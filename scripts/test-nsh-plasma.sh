@@ -19,6 +19,6 @@ for n in {1..45}; do
   if plasma_eval 'if (desktopsForActivity(currentActivity()).length) print("READY")' 2>/dev/null | grep -q READY; then break; fi
   sleep 1
 done
-nsh test desktop/App.tsx --target linux < scripts/test-nsh-desktop.mjs
+node scripts/run-nsh-native-check.mjs desktop linux
 observed=$(plasma_eval 'desktopsForActivity(currentActivity()).forEach(d => { d.currentConfigGroup=["Wallpaper","org.kde.image","General"]; print(d.readConfig("Image")); })')
 [[ "$observed" == *BingWallpaperLib/Wallpapers/*.jpg* ]]
