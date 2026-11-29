@@ -1,0 +1,19 @@
+[package]
+name = "bing-wallpaper-migration-guide"
+version = "0.3.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Globalization", "Win32_Graphics_Gdi", "Win32_System_LibraryLoader", "Win32_UI_Controls", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+
+[build-dependencies]
+embed-resource = "3"
+image = { version = "0.25", default-features = false, features = ["webp"] }
+
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1

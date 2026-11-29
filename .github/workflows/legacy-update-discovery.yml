@@ -1,0 +1,34 @@
+name: Check the shipped 0.2.37 updater
+on:
+  workflow_dispatch:
+    inputs:
+      state:
+        description: Public migration guide availability
+        type: choice
+        options: [Published, Before]
+        default: Published
+  push:
+    branches: [codex/legacy-guide-baseline]
+permissions:
+  contents: read
+jobs:
+  discovery:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Run the original client against its public update servers
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED: ${{ inputs.state || 'Before' }}
+        run: |
+          gh release download v0.2.37 --repo $env:GITHUB_REPOSITORY --pattern bing-wallpaper-lib-v0.2.37-x64.exe --dir $env:RUNNER_TEMP
+          if ($LASTEXITCODE) {throw 'Could not download 0.2.37'}
+          ./scripts/test-legacy-update-discovery.ps1 -OldExe (Join-Path $env:RUNNER_TEMP 'bing-wallpaper-lib-v0.2.37-x64.exe') -State $env:EXPECTED
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: legacy-update-discovery
+          path: target/legacy-discovery
+          if-no-files-found: warn

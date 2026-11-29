@@ -1,0 +1,61 @@
+#pragma code_page(65001)
+#include <windows.h>
+
+1 ICON "@ICON@"
+1 RT_MANIFEST "@MANIFEST@"
+
+#define ABOUT_STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+#define PHOTO CONTROL "", 110, "Static", SS_OWNERDRAW, 10, 12, 124, 69
+
+200 DIALOGEX 0, 0, 350, 122
+STYLE ABOUT_STYLE
+CAPTION "必应每日壁纸库 · 手动升级"
+FONT 9, "Microsoft YaHei UI"
+BEGIN
+    PHOTO
+    LTEXT "从 0.2.37 升级", -1, 145, 12, 195, 12
+    LTEXT "1. 从下方任一发行页下载 Windows x64 单文件。\n2. 从系统托盘退出旧版。\n3. 把新文件单独放好，双击打开。", -1, 145, 28, 198, 40
+    LTEXT "原程序、收藏和壁纸都会保留。早于 Windows 10 1809 的系统请继续使用旧版。", -1, 145, 69, 196, 27
+    PUSHBUTTON "GitCode 下载页", 301, 10, 100, 76, 15
+    PUSHBUTTON "GitHub 下载页", 302, 91, 100, 76, 15
+    DEFPUSHBUTTON "关闭说明", IDCANCEL, 264, 100, 76, 15
+END
+
+201 DIALOGEX 0, 0, 350, 122
+STYLE ABOUT_STYLE
+CAPTION "Bing Wallpaper Library · Manual upgrade"
+FONT 9, "Segoe UI"
+BEGIN
+    PHOTO
+    LTEXT "Upgrade from 0.2.37", -1, 145, 12, 195, 12
+    LTEXT "1. Download the Windows x64 app below.\n2. Quit the old app from the system tray.\n3. Save the new file separately, then open it.", -1, 145, 28, 198, 37
+    LTEXT "Your old app, favorites and photos stay in place. On Windows older than 10 version 1809, keep using 0.2.37.", -1, 145, 69, 197, 28
+    PUSHBUTTON "Open GitCode", 301, 10, 100, 76, 15
+    PUSHBUTTON "Open GitHub", 302, 91, 100, 76, 15
+    DEFPUSHBUTTON "Close guide", IDCANCEL, 264, 100, 76, 15
+END
+
+1 VERSIONINFO
+ FILEVERSION 0,3,0,1
+ PRODUCTVERSION 0,3,0,1
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName", "小南瓜"
+            VALUE "FileDescription", "Bing Wallpaper Library - manual upgrade guide for 0.2.37"
+            VALUE "FileVersion", "0.3.0.1"
+            VALUE "ProductName", "Bing Wallpaper Library Migration Guide"
+            VALUE "ProductVersion", "0.3.0.1"
+            VALUE "OriginalFilename", "bing-wallpaper-lib-v0.3.0-migration-x64.exe"
+            VALUE "LegalCopyright", "© 2023–2026 小南瓜"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END
