@@ -1,0 +1,94 @@
+name: Recheck staged desktop artifacts
+on:
+  workflow_call:
+    inputs:
+      build_run:
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evidence:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Verify the original Linux acceptance and Windows build checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_RUN: ${{ inputs.build_run }}
+        run: |
+          set -euo pipefail
+          [[ "$BUILD_RUN" =~ ^[0-9]+$ ]]
+          route="repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN"
+          gh api "$route" | jq -e --arg repo "$GITHUB_REPOSITORY" '.head_repository.full_name==$repo and .path==".github/workflows/nsh-desktop.yml" and (.event=="push" or .event=="workflow_dispatch") and .conclusion=="failure"'
+          gh api "$route/jobs?filter=latest&per_page=100" > jobs.json
+          jq -e '[.jobs[] | select((.name | startswith("package (ubuntu-")) and .conclusion=="success")] | length==1' jobs.json
+          jq -e '.jobs[] | select(.name | startswith("package (windows-")) | .steps as $steps |
+            ([$steps[] | select(.conclusion=="failure") | .name] == ["Check and test TSX"]) and
+            (["Package portable Windows executable", "Test native extension", "Open the standalone Windows exe with outbound access blocked", "Check native extension", "Verify anonymous release comparison and manifest signing"] - [$steps[] | select(.conclusion=="success") | .name] == [])' jobs.json
+  windows:
+    needs: evidence
+    runs-on: windows-2022
+    timeout-minutes: 75
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target/nsh-cargo
+      CARGO_INCREMENTAL: '0'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_PROFILE_TEST_DEBUG: '0'
+      BING_WALLPAPER_UPDATE_PUBLIC_KEY: ${{ vars.BING_WALLPAPER_UPDATE_PUBLIC_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target/nsh-cargo
+          key: win-legacy-nsh-072-${{ hashFiles('desktop/windows/Cargo.lock', 'desktop/ext/wallpaper-native/Cargo.lock', 'rust-toolchain.toml') }}
+      - name: Install the checked NSH CLI
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          Set-Location $env:RUNNER_TEMP
+          $name='nsh-windows-x86_64.zip'
+          gh release download v0.7.2 --repo longbridge/nsh --pattern $name --pattern "$name.sha256"
+          if ($LASTEXITCODE -or (Get-FileHash $name).Hash -ine ((Get-Content "$name.sha256" -Raw).Trim() -split '\s+')[0]) {throw 'NSH archive mismatch'}
+          Expand-Archive $name -DestinationPath .
+          (Resolve-Path nsh/bin).Path >> $env:GITHUB_PATH
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-signed-windows
+          path: signed
+      - name: Open the actual signed release offline
+        shell: pwsh
+        run: ./scripts/test-nsh-portable.ps1 -Exe (Get-Item signed/*.exe).FullName -Offline
+      - name: Check TSX and rerun every Windows UI suite and migration fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd desktop
+          nsh check
+          nsh test App.test.tsx
+          nsh test Archive.headless.test.tsx
+          nsh test Downloads.headless.test.tsx
+          cd ..
+          node scripts/test-nsh-migration.mjs
+      - name: Exercise the native window, keyboard and wallpaper command
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p target/nsh-validation
+          node scripts/run-nsh-native-check.mjs appearance windows
+          node scripts/run-nsh-native-check.mjs desktop windows
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verified-native-windows
+          path: target/nsh-validation/*.png
+          if-no-files-found: ignore
+  installed-linux:
+    needs: evidence
+    uses: ./.github/workflows/gnome-session-rehearsal.yml
+    with:
+      package_run: ${{ inputs.build_run }}

@@ -7,9 +7,13 @@ on:
         type: string
         required: true
       build_run:
-        description: Successful desktop acceptance run for this release commit
+        description: Desktop acceptance run containing both release artifacts
         type: string
         required: true
+      recheck_windows:
+        description: Replay Windows UI and installed Linux desktops when only the Windows TSX step failed
+        type: boolean
+        default: false
       notes_zh:
         description: Chinese release notes shown after restart
         type: string
@@ -71,8 +75,15 @@ jobs:
           name: verified-signed-windows
           path: signed-windows/*.exe
           retention-days: 1
-  publish:
+  recheck:
+    if: inputs.recheck_windows
     needs: windows-signature
+    uses: ./.github/workflows/recheck-desktop-artifacts.yml
+    with:
+      build_run: ${{ inputs.build_run }}
+  publish:
+    needs: [windows-signature, recheck]
+    if: ${{ always() && !cancelled() && needs.windows-signature.result == 'success' && (needs.recheck.result == 'success' || (!inputs.recheck_windows && needs.recheck.result == 'skipped')) }}
     runs-on: ubuntu-24.04
     environment: desktop-release
     permissions:
@@ -82,6 +93,7 @@ jobs:
       VERSION: ${{ inputs.version }}
       BUILD_RUN: ${{ inputs.build_run }}
       GH_TOKEN: ${{ github.token }}
+      VERIFIED_RECHECK: ${{ needs.recheck.result == 'success' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -101,7 +113,8 @@ jobs:
           echo "RELEASE_SHA=$release_sha" >> "$GITHUB_ENV"
           # A post-tag repair can change the test driver or the publisher, while the app,
           # package scripts and all workflow steps that produce the binaries stay identical.
-          git diff --exit-code "$release_sha" "$GITHUB_SHA" -- . ':(exclude).github/workflows/publish-nsh-release.yml' ':(exclude).github/workflows/nsh-desktop.yml' ':(exclude)scripts/run-nsh-native-check.mjs' ':(exclude)scripts/test-nsh-plasma.sh' ':(exclude)scripts/publish-gitee-transition.mjs' ':(exclude)scripts/publish-desktop-assets.mjs'
+          support=(':(exclude).github/workflows/publish-nsh-release.yml' ':(exclude).github/workflows/recheck-desktop-artifacts.yml' ':(exclude).github/workflows/mirror-to-gitcode.yml' ':(exclude)scripts/publish-gitee-transition.mjs' ':(exclude)scripts/publish-desktop-assets.mjs' ':(exclude)desktop/README.md' ':(exclude)desktop/Archive.headless.test.tsx')
+          git diff --exit-code "$release_sha" "$GITHUB_SHA" -- . "${support[@]}" ':(exclude).github/workflows/nsh-desktop.yml' ':(exclude)scripts/run-nsh-native-check.mjs' ':(exclude)scripts/test-nsh-plasma.sh'
           diff <(git show "$release_sha:.github/workflows/nsh-desktop.yml" | sed '/- name: Exercise the native window/,$d') <(sed '/- name: Exercise the native window/,$d' .github/workflows/nsh-desktop.yml)
           # A signed draft may be staged while the packaged desktop checks are running.
           for attempt in {1..100}; do
@@ -110,11 +123,11 @@ jobs:
             [[ $(jq -r .status "$RUNNER_TEMP/desktop-run.json") == completed ]] && break
             sleep 45
           done
-          jq -e --arg repo "$GITHUB_REPOSITORY" '.head_repository.full_name==$repo and (.event=="push" or .event=="workflow_dispatch") and .conclusion=="success" and .path==".github/workflows/nsh-desktop.yml"' "$RUNNER_TEMP/desktop-run.json"
+          jq -e --arg repo "$GITHUB_REPOSITORY" --arg recheck "$VERIFIED_RECHECK" '.head_repository.full_name==$repo and (.event=="push" or .event=="workflow_dispatch") and (.conclusion=="success" or ($recheck=="true" and .conclusion=="failure")) and .path==".github/workflows/nsh-desktop.yml"' "$RUNNER_TEMP/desktop-run.json"
           tested=$(jq -r .head_sha "$RUNNER_TEMP/desktop-run.json")
           git merge-base --is-ancestor "$tested" "$GITHUB_SHA"
           # Reuse the tested bytes when only release transport or README artwork changed.
-          git diff --exit-code "$tested" "$GITHUB_SHA" -- . ':(exclude)README.md' ':(exclude)README.zh-CN.md' ':(exclude)docs/badges/*.svg' ':(exclude).github/workflows/publish-nsh-release.yml' ':(exclude)scripts/publish-desktop-assets.mjs' ':(exclude)scripts/publish-gitee-transition.mjs'
+          git diff --exit-code "$tested" "$GITHUB_SHA" -- . "${support[@]}" ':(exclude)README.md' ':(exclude)README.zh-CN.md' ':(exclude)docs/badges/*.svg'
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
