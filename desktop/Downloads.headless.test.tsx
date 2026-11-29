@@ -1,5 +1,44 @@
 import { expect, open, test } from "nsh/test";
 
+test("every day of a six-row month takes a pointer selection in a short download window", async () => {
+  const today = new Date();
+  const end = new Date(Date.UTC(today.getFullYear(), today.getMonth() + 1, 0));
+  const first = new Date(Date.UTC(today.getFullYear(), today.getMonth(), 1));
+  let monthsBack = 0;
+  while (first.getUTCDay() + new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate() <= 35) {
+    first.setUTCMonth(first.getUTCMonth() - 1);
+    monthsBack++;
+  }
+  const items = [];
+  for (let time = end.getTime(); time >= first.getTime(); time -= 86400000) {
+    const date = new Date(time).toISOString().slice(0, 10);
+    items.push({ date, headline: date, description: "", thumbnail: "", preview: "" });
+  }
+  const app = await open("./App.tsx", {platform:"windows",width:624,height:296, reducedMotion:true,
+    modules: {"wallpaper-native": {"Library.catalog":JSON.stringify(items),"Library.source":""}}});
+  await app.waitFor("nav-downloads");
+  await app.press("nav-downloads");
+  await app.press("range-picker");
+  for (let i=0; i<monthsBack; i++) await app.press("label:Previous page");
+  expect(app.texts()).toContain("Sun");
+  const month = first.toISOString().slice(0,7);
+  const days = items.filter((photo) => photo.date.startsWith(month)).reverse();
+  for (const {date} of days) {
+    const button = "label:" + date;
+    await app.press(button);
+    expect(app.accessibility(button)?.selected).toBe(true);
+    await app.press(button);
+    await app.waitFor("close-range",{state:"gone"});
+    expect(app.texts()).toContain(date + " — " + date);
+    expect(app.accessibility("start-batch")?.name).toBe("Start download · 1");
+    await app.press("range-picker");
+  }
+  const beforeArchive = new Date(first.getTime() - 86400000).toISOString().slice(0,10);
+  expect(app.accessibility("label:" + beforeArchive)?.disabled).toBe(true);
+  await app.keyboard.press("escape");
+  await app.waitFor("close-range",{state:"gone"});
+}, 60000);
+
 test("batches by month, favorite, history and inclusive calendar range and retries a failed date", async () => {
   const now = new Date();
   const currentMonth = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");

@@ -57,6 +57,7 @@ try {
     await app.press("select-remove.png");
     await app.press("delete-selected");
     await app.press("confirm-delete");
+    await app.waitFor("select-remove.png", { state: "gone" });
     await app.waitFor("select-original.png");
     await app.press("nav-settings");
     await app.waitFor("folder-path");
@@ -85,8 +86,20 @@ try {
   `);
   assert.equal(await readFile(join(data, "settings.pre-nsh.json"), "utf8"), settings);
   assert.deepEqual(JSON.parse(await readFile(join(data, "favorites.json"), "utf8")), []);
+  const tornFavorites = '["2024-01';
+  await writeFile(join(data, "favorites.json"), tornFavorites);
+  await exercise(`
+    await app.setViewport(1120,840);
+    await app.waitFor("latest-photo",{timeout:30000});
+    const date=app.accessibility("latest-photo").name.split(" · ").pop();
+    await app.press("hero-favorite-"+date);
+    await app.waitUntil(() => app.texts().some((s) => s.includes("favorites.json")));
+    await app.press("nav-downloads");
+    await app.waitFor("range-picker");
+  `);
+  assert.equal(await readFile(join(data, "favorites.json"), "utf8"), tornFavorites);
   console.log(
-    "PASS · legacy favorites, custom directory, partial exclusion, confirmed deletion, original digest and idempotent backup",
+    "PASS · legacy favorites, custom directory, partial exclusion, confirmed deletion, original digest, idempotent backup and damaged favorites",
   );
 } finally {
   await rm(fixture, { recursive: true, force: true });

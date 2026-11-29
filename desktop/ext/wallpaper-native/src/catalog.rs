@@ -1,7 +1,9 @@
 use crate::{archive, model::WallpaperEntry, paths, region::Source};
 use anyhow::{Context, Result, anyhow, ensure};
+use sha2::{Digest, Sha256};
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{LazyLock, RwLock};
+use std::{fs, io::ErrorKind, path::Path};
 
 static CATALOG: LazyLock<RwLock<Vec<WallpaperEntry>>> =
     LazyLock::new(|| RwLock::new(archive::local_entries()));
@@ -115,11 +117,48 @@ pub async fn refresh(source: Source) -> Result<String> {
     if crate::region::selected()? != Some(source) {
         return Ok(String::new());
     }
-    paths::write_atomic(&paths::cache_file()?, &serde_json::to_vec(&entries)?)?;
+    if let Some(backup) = save_cache(&paths::cache_file()?, &entries)? {
+        errors.push(format!("已保留无法解析的原归档：{backup}"));
+    }
     let mut current = CATALOG.write().map_err(|_| anyhow!("壁纸库不可用"))?;
     if *current != entries {
         *current = entries;
         REVISION.fetch_add(1, Ordering::Release);
     }
     Ok(errors.join(" / "))
+}
+
+fn save_cache(path: &Path, entries: &[WallpaperEntry]) -> Result<Option<String>> {
+    let mut backup = None;
+    match fs::read(path) {
+        Ok(bytes) if serde_json::from_slice::<Vec<WallpaperEntry>>(&bytes).is_err() => {
+            let hash = Sha256::digest(&bytes);
+            let name = format!("wallpapers_cache.invalid-{hash:x}.json");
+            let recovery = path.with_file_name(&name);
+            paths::write_atomic(&recovery, &bytes).context("保留损坏的旧归档失败")?;
+            backup = Some(name);
+        }
+        Err(e) if e.kind() != ErrorKind::NotFound => return Err(e).context("读取原归档失败"),
+        _ => {}
+    }
+    paths::write_atomic(path, &serde_json::to_vec(entries)?)?;
+    Ok(backup)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn repaired_archive_retains_exact_damaged_bytes_across_refreshes() {
+        let dir = tempfile::tempdir().unwrap();
+        let cache = dir.path().join("wallpapers_cache.json");
+        let torn = b"[{\"date\":\"2018-";
+        fs::write(&cache, torn).unwrap();
+        let backup = save_cache(&cache, &[]).unwrap().unwrap();
+        assert_eq!(fs::read(dir.path().join(backup)).unwrap(), torn);
+        assert_eq!(fs::read(&cache).unwrap(), b"[]");
+        assert!(save_cache(&cache, &[]).unwrap().is_none());
+        assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 2);
+    }
 }

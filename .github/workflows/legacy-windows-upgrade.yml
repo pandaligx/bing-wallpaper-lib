@@ -41,6 +41,11 @@ jobs:
       - name: Build the unsigned Windows executable
         shell: pwsh
         run: ./scripts/build-nsh-windows.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-unsigned-test
+          path: target/nsh-release/*.exe
+          if-no-files-found: error
       - name: Exercise both release executables on the same disposable user profile
         shell: pwsh
         run: ./scripts/test-legacy-windows-upgrade.ps1 -OldExe "$env:RUNNER_TEMP/bing-wallpaper-lib-v0.2.37-x64.exe" -NewExe (Get-Item target/nsh-release/*.exe).FullName
@@ -50,7 +55,3 @@ jobs:
           name: windows-legacy-upgrade
           path: target/legacy-upgrade-report
           if-no-files-found: ignore
-      - uses: actions/upload-artifact@v4
-        with:
-          name: windows-unsigned-test
-          path: target/nsh-release/*.exe

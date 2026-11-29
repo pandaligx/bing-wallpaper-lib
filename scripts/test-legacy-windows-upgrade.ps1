@@ -12,6 +12,7 @@ $photos = Join-Path $env:RUNNER_TEMP '旧图库 & Wallpapers'
 $report = (New-Item -ItemType Directory -Force target/legacy-upgrade-report).FullName
 $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 $entry = 'BingWallpaperLib'
+$periodicTask = 'BingWallpaperLibPeriodicWallpaper'
 $results = [ordered]@{oldSHA256=(Get-FileHash $old).Hash; newSHA256=(Get-FileHash $new).Hash}
 function Check($ok, [string]$description) {
     if (!$ok) {throw $description}
@@ -54,12 +55,16 @@ function Find-Control($name) {
     $tree.FindFirst([Windows.Automation.TreeScope]::Descendants,$match)
 }
 function Press($name) {
-    Wait-For {Find-Control $name} $name
-    $control=Find-Control $name
-    $pattern=$null
-    if ($control.TryGetCurrentPattern([Windows.Automation.InvokePattern]::Pattern,[ref]$pattern)) {$pattern.Invoke()}
-    elseif ($control.TryGetCurrentPattern([Windows.Automation.TogglePattern]::Pattern,[ref]$pattern)) {$pattern.Toggle()}
-    else {throw "Control has no press pattern: $name"}
+    Wait-For {
+        $tree=[Windows.Automation.AutomationElement]::FromHandle($script:running.MainWindowHandle)
+        $match=[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty,$name)
+        foreach ($control in $tree.FindAll([Windows.Automation.TreeScope]::Descendants,$match)) {
+            $pattern=$null
+            if ($control.TryGetCurrentPattern([Windows.Automation.InvokePattern]::Pattern,[ref]$pattern)) {$pattern.Invoke();return $true}
+            if ($control.TryGetCurrentPattern([Windows.Automation.TogglePattern]::Pattern,[ref]$pattern)) {$pattern.Toggle();return $true}
+        }
+        return $false
+    } $name
 }
 $rules = @()
 try {
@@ -78,17 +83,21 @@ try {
     [IO.File]::WriteAllText("$part.aria2",'legacy-resume-control')
     [IO.File]::WriteAllText($favorite,'["2017-07-01"]')
     [IO.File]::WriteAllText($cache,'[{"date":"2017-07-01","headline":"Archive sentinel","title":"Cache-only photo","url":"https://www.bing.com/th?id=OHR.UpgradeFixture_1920x1080.jpg"}]')
-    [IO.File]::WriteAllText($settings,(@{language='english';theme_preference='dark';download_resolution='two_k';download_dir=$photos;startup_enabled=$true;periodic_task_enabled=$false;periodic_interval_minutes=137;last_periodic_latest_date='2024-02-29';wallpaper_target=@{type='monitor';monitor_id='disconnected-legacy-screen'};unrecognized_fixture='preserve'} | ConvertTo-Json))
+    [IO.File]::WriteAllText($settings,(@{language='english';theme_preference='dark';download_resolution='two_k';download_dir=$photos;startup_enabled=$true;periodic_task_enabled=$true;periodic_interval_minutes=137;last_periodic_latest_date='2024-02-29';wallpaper_target=@{type='monitor';monitor_id='disconnected-legacy-screen'};unrecognized_fixture='preserve'} | ConvertTo-Json))
     $settingsHash=(Get-FileHash $settings).Hash
     $favoritesHash=(Get-FileHash $favorite).Hash
     $originalHash=(Get-FileHash $original).Hash
     $partialHash=(Get-FileHash "$part.aria2").Hash
     if (!(Test-Path $runKey)) {$null=New-Item -Path $runKey}
     $null=New-ItemProperty -Path $runKey -Name $entry -Value '"C:\legacy\moved.exe" --background' -Force
+    $action=New-ScheduledTaskAction -Execute 'C:\legacy\moved.exe' -Argument '--scheduled-wallpaper'
+    $trigger=New-ScheduledTaskTrigger -Once -At (Get-Date).AddDays(1)
+    $null=Register-ScheduledTask -TaskName $periodicTask -Action $action -Trigger $trigger
     foreach ($exe in @($old,$new)) {
         $rules+=New-NetFirewallRule -DisplayName ('Wallpaper upgrade '+[guid]::NewGuid()) -Program $exe -Action Block -Direction Outbound
     }
     Check ((Run-Flag $old '--repair-update-paths') -eq 0 -and (Get-ItemPropertyValue $runKey $entry).Contains($old)) '0.2.37 repaired its registered path'
+    Check ((Get-ScheduledTask $periodicTask).Actions.Execute -eq $old) '0.2.37 owns the legacy scheduled task'
     $null=Open-App $old
     Wait-For {
         try {$rows=@(Get-Content -LiteralPath $cache -Raw | ConvertFrom-Json); $rows.Count -gt 2000 -and $rows.date -contains '2017-07-01'} catch {$false}
@@ -106,6 +115,8 @@ try {
         Check (!(Find-Control 'Preview partial.jpg')) "Pass $pass excludes partial downloads"
         if ($pass -eq 1) {
             Wait-For {(Get-ItemPropertyValue $runKey $entry).Contains($new)} 'automatic path migration'
+            $task=Get-ScheduledTask $periodicTask
+            Check ($task.Actions.Execute -eq $new -and $task.Actions.Arguments -eq '--scheduled-wallpaper') 'New version repairs the periodic task alongside the login entry'
             Check ((Run-Flag $old '--background') -eq 0) '0.2.37 exits while the new version owns the profile'
             Press 'Settings'
             Press 'Smooth mouse wheel'
@@ -118,6 +129,29 @@ try {
         Check ((Get-FileHash $original).Hash -eq $originalHash -and (Get-FileHash $part).Hash -eq $originalHash -and (Get-FileHash "$part.aria2").Hash -eq $partialHash -and @(Get-ChildItem $photos -File).Count -eq 3) "Pass $pass preserves originals and resume data"
     }
     Check ((Run-Flag $new '--repair-update-paths') -eq 0) 'Legacy update repair command completes without opening the new GUI'
+    $favoriteBytes=[IO.File]::ReadAllBytes($favorite)
+    $settingsBytes=[IO.File]::ReadAllBytes($settings)
+    try {
+        [IO.File]::WriteAllText($favorite,'["torn')
+        $tornHash=(Get-FileHash $favorite).Hash
+        $null=Open-App $new
+        Wait-For {
+            $tree=[Windows.Automation.AutomationElement]::FromHandle($script:running.MainWindowHandle)
+            $buttons=$tree.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::Button))
+            @($buttons | Where-Object {$_.Current.Name -match '^Preview · \d{4}-\d{2}-\d{2}$'}).Count -gt 0
+        } 'archive opens with a torn favorites file'
+        Press 'Downloaded wallpapers'
+        Wait-For {Find-Control ("Preview "+$name)} 'local gallery opens with a torn favorites file'
+        Close-App
+        Check ((Get-FileHash $favorite).Hash -eq $tornHash) 'A damaged favorites file survives opening the archive and local gallery'
+        [IO.File]::WriteAllText($settings,'{"download_dir":')
+        $tornHash=(Get-FileHash $settings).Hash
+        Check ((Run-Flag $new '--repair-update-paths') -ne 0 -and (Get-FileHash $settings).Hash -eq $tornHash -and (Get-FileHash $backup).Hash -eq $settingsHash) 'A damaged settings file and its original backup survive a rejected repair'
+    } finally {
+        Close-App
+        [IO.File]::WriteAllBytes($favorite,$favoriteBytes)
+        [IO.File]::WriteAllBytes($settings,$settingsBytes)
+    }
 } finally {
     Close-App
     foreach ($rule in $rules) {Remove-NetFirewallRule -Name $rule.Name}
