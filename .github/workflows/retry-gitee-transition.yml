@@ -5,8 +5,12 @@ permissions:
 jobs:
   mirror:
     if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v0.3.0-publish.')
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    runs-on: macos-15
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [windows, linux]
     environment: desktop-release
     steps:
       - uses: actions/checkout@v4
@@ -31,4 +35,5 @@ jobs:
         env:
           GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
           PUBLIC_KEY: ${{ vars.BING_WALLPAPER_UPDATE_PUBLIC_KEY }}
-        run: node scripts/publish-gitee-transition.mjs release-files --from-signed-release
+          PLATFORM: ${{ matrix.platform }}
+        run: node scripts/publish-gitee-transition.mjs release-files --from-signed-release "$PLATFORM"
