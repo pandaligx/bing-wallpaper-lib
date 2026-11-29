@@ -272,6 +272,7 @@ dependencies = [
  "nsh-base",
  "nsh-engine",
  "nsh-platform-windows",
+ "serde_json",
  "wallpaper-native",
  "windows 0.58.0",
 ]

@@ -4,6 +4,7 @@
 #include <dxgi1_2.h>
 #include <wrl/client.h>
 #include <array>
+#include <cstdlib>
 #include <chrono>
 #include <cstdint>
 #include <cstdio>
@@ -17,7 +18,7 @@ static void check(HRESULT hr, const char* operation) {
     if (FAILED(hr)) throw std::runtime_error(operation);
 }
 
-static int measure(HWND window) {
+static int measure(HWND window, int seconds) {
     SetProcessDPIAware();
     RECT client{};
     if (!GetClientRect(window, &client)) throw std::runtime_error("Missing client area");
@@ -63,20 +64,46 @@ static int measure(HWND window) {
     texture.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
     texture.Usage = D3D11_USAGE_STAGING;
     texture.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
-    ComPtr<ID3D11Texture2D> sample;
-    check(device->CreateTexture2D(&texture, nullptr, &sample), "CreateTexture2D");
+    // Reading the texture just submitted makes this probe wait for the current
+    // GPU frame. Read three desktop frames behind, and keep their QPC timestamps.
+    struct Capture { ComPtr<ID3D11Texture2D> pixels; long long timestamp; };
+    std::array<Capture, 4> copies{};
+    for (auto& frame : copies)
+        check(device->CreateTexture2D(&texture, nullptr, &frame.pixels), "CreateTexture2D");
+    size_t queued = 0, consumed = 0;
     std::vector<unsigned char> previous(stride * height);
-    std::array<int, 12> distinct{};
+    std::vector<int> distinct(seconds), skipped(seconds);
     std::vector<long long> timestamps;
     LARGE_INTEGER frequency{};
     QueryPerformanceFrequency(&frequency);
+    LARGE_INTEGER startQpc{};
+    QueryPerformanceCounter(&startQpc);
     puts("ready");
     fflush(stdout);
     auto start = Clock::now();
     bool havePrevious = false;
+    auto readOldest = [&] {
+        const auto& frame = copies[consumed++ % copies.size()];
+        D3D11_MAPPED_SUBRESOURCE mapped{};
+        check(context->Map(frame.pixels.Get(), 0, D3D11_MAP_READ, 0, &mapped), "Map");
+        bool changed = false;
+        for (UINT row = 0; row < height; ++row) {
+            auto* src = static_cast<unsigned char*>(mapped.pData) + row * mapped.RowPitch;
+            auto* dst = previous.data() + row * stride;
+            changed |= memcmp(src, dst, stride) != 0;
+            memcpy(dst, src, stride);
+        }
+        context->Unmap(frame.pixels.Get(), 0);
+        const auto elapsed = frame.timestamp - startQpc.QuadPart;
+        const auto second = elapsed / frequency.QuadPart;
+        if (elapsed >= 0 && second < seconds && havePrevious && changed) {
+            ++distinct[second];
+            if (second > 0 && second < seconds - 1) timestamps.push_back(frame.timestamp);
+        }
+        havePrevious = true;
+    };
     for (;;) {
-        const auto second = std::chrono::duration_cast<std::chrono::seconds>(Clock::now() - start).count();
-        if (second >= distinct.size()) break;
+        if (Clock::now() - start >= std::chrono::seconds(seconds)) break;
         if (!visible()) throw std::runtime_error("The sampled region was covered");
         DXGI_OUTDUPL_FRAME_INFO info{};
         ComPtr<IDXGIResource> resource;
@@ -86,35 +113,31 @@ static int measure(HWND window) {
         if (info.LastPresentTime.QuadPart) {
             ComPtr<ID3D11Texture2D> desktop;
             check(resource.As(&desktop), "Desktop texture");
-            context->CopySubresourceRegion(sample.Get(), 0, 0, 0, 0, desktop.Get(), 0, &region);
-            D3D11_MAPPED_SUBRESOURCE mapped{};
-            check(context->Map(sample.Get(), 0, D3D11_MAP_READ, 0, &mapped), "Map");
-            bool changed = false;
-            for (UINT row = 0; row < height; ++row) {
-                auto* src = static_cast<unsigned char*>(mapped.pData) + row * mapped.RowPitch;
-                auto* dst = previous.data() + row * stride;
-                changed |= memcmp(src, dst, stride) != 0;
-                memcpy(dst, src, stride);
-            }
-            context->Unmap(sample.Get(), 0);
-            if (havePrevious && changed) {
-                ++distinct[second];
-                if (second > 0 && second < 11) timestamps.push_back(info.LastPresentTime.QuadPart);
-            }
-            havePrevious = true;
+            auto& frame = copies[queued++ % copies.size()];
+            frame.timestamp = info.LastPresentTime.QuadPart;
+            context->CopySubresourceRegion(frame.pixels.Get(), 0, 0, 0, 0, desktop.Get(), 0, &region);
+            const auto elapsed = frame.timestamp - startQpc.QuadPart;
+            const auto second = elapsed / frequency.QuadPart;
+            if (elapsed >= 0 && second < seconds && info.AccumulatedFrames > 1)
+                skipped[second] += info.AccumulatedFrames - 1;
+            if (queued - consumed == copies.size()) readOldest();
         }
         check(frames->ReleaseFrame(), "ReleaseFrame");
     }
+    while (consumed < queued) readOldest();
     for (auto count : distinct) printf("%d\n", count);
+    for (auto count : skipped) printf("%d\n", count);
     for (size_t i = 1; i < timestamps.size(); ++i)
         printf("%.3f\n", (timestamps[i] - timestamps[i - 1]) * 1000.0 / frequency.QuadPart);
     return havePrevious ? 0 : 1;
 }
 
 int main(int argc, char** argv) {
-    if (argc != 2) return 2;
+    if (argc != 3) return 2;
+    const int seconds = std::atoi(argv[2]);
+    if (seconds < 5 || seconds > 180) return 2;
     try {
-        return measure(reinterpret_cast<HWND>(static_cast<uintptr_t>(_strtoui64(argv[1], nullptr, 10))));
+        return measure(reinterpret_cast<HWND>(static_cast<uintptr_t>(_strtoui64(argv[1], nullptr, 10))), seconds);
     } catch (const std::exception& error) {
         fprintf(stderr, "%s\n", error.what());
         return 1;

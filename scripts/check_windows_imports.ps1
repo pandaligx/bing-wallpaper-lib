@@ -15,7 +15,7 @@ $imports = & $dumpbin /nologo /imports $exe
 if ($LASTEXITCODE -ne 0) { throw 'dumpbin could not read the executable imports.' }
 $dlls = @($imports | Where-Object { $_ -match '^\s+\S+\.dll\s*$' } | ForEach-Object { $_.Trim() } | Sort-Object -Unique)
 if (-not $dlls.Count) { throw 'No DLL imports found; cannot verify executable.' }
-$forbidden = @($dlls | Where-Object { $_ -match '^(icu.*|vcruntime.*|msvcp.*|ucrtbase|api-ms-win-crt-.*)\.dll$' })
+$forbidden = @($dlls | Where-Object { $_ -match '^(icu.*|vcruntime.*|msvc[pra].*|concrt.*|vcomp.*|vccorlib.*|mfc.*|atl[0-9].*|ucrtbased?|api-ms-win-crt-.*)\.dll$' })
 if ($forbidden.Count) { throw "Unexpected runtime DLL dependencies: $($forbidden -join ', ')" }
 # These functions are resolved with GetProcAddress and must never be static imports.
 $newDpiImports = @($imports | Where-Object { $_ -match '\s(GetDpiForWindow|GetSystemMetricsForDpi)\s*$' })

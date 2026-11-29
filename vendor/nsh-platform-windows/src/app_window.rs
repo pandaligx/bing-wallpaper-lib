@@ -638,6 +638,10 @@ fn resized(surface: &Rc<Surface>, window: &AppWindow) {
 
 /// Draws `window` (`WM_PAINT`, and at once when resized).
 fn paint(surface: &Rc<Surface>, window: &AppWindow) {
+    paint_scene(surface, window, false);
+}
+
+fn paint_scene(surface: &Rc<Surface>, window: &AppWindow, same_scene: bool) {
     window.invalid.set(false);
     let web = window.web.borrow().upgrade();
     // Deferred: the swap chain posts `WM_NSH_PAINT` when it has room, so
@@ -656,6 +660,7 @@ fn paint(surface: &Rc<Surface>, window: &AppWindow) {
             placed: &window.placed,
             composed: &window.composed,
         },
+        same_scene,
     );
     if deferred {
         window.invalid.set(true);
@@ -870,13 +875,7 @@ pub(crate) fn handle(
             if let Some(window) = &window {
                 let idle = surface.continuous_present.get() && !window.invalid.get();
                 if !idle || !crate::gfx::repeat_visible(&window.swap, hwnd) {
-                    paint(surface, window);
-                    if idle
-                        && !window.invalid.get()
-                        && let Some(chain) = window.swap.borrow_mut().as_mut()
-                    {
-                        chain.identical = chain.shows_a_frame();
-                    }
+                    paint_scene(surface, window, idle);
                 }
             }
             Some(Some(LRESULT(0)))

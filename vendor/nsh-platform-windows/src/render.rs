@@ -1501,7 +1501,7 @@ impl Readback {
 /// Returns true when the frame is deferred: the swap chain has no room for
 /// it yet (`SwapChain::ready`), the surface stays invalid and `WM_NSH_PAINT`
 /// comes when it has.
-pub(crate) fn frame(surface: &Rc<Surface>) -> bool {
+pub(crate) fn frame(surface: &Rc<Surface>, same_scene: bool) -> bool {
     // Shader views that came into sight render for the frames after it.
     crate::shader::reveal();
     let Ok(gfx) = gfx::get() else { return false };
@@ -1520,7 +1520,13 @@ pub(crate) fn frame(surface: &Rc<Surface>) -> bool {
     }
     if swap.is_none() {
         let base = surface.base.borrow().clone();
-        match gfx::SwapChain::new(&gfx, hwnd, size, base.as_deref()) {
+        match gfx::SwapChain::new(
+            &gfx,
+            hwnd,
+            size,
+            base.as_deref(),
+            surface.continuous_present.get(),
+        ) {
             Ok(s) => *swap = Some(s),
             Err(err) => {
                 log::error!("cannot create the swap chain: {err}");
@@ -1581,11 +1587,14 @@ pub(crate) fn frame(surface: &Rc<Surface>) -> bool {
         .map(|rects| merged(pixel_rects(&rects, scale, size)));
     // All of it outside the window (an animation scrolled away): the window
     // already shows this frame, and drawing it whole would cost every frame.
-    if changed.as_ref().is_some_and(Vec::is_empty) && chain.shows_a_frame() {
+    let offscreen = changed.as_ref().is_some_and(Vec::is_empty) && chain.shows_a_frame();
+    if offscreen && !surface.continuous_present.get() {
         return false;
     }
+    // Even offscreen-only damage must return the DXGI token to the continuous loop.
+    let same_scene = (same_scene || offscreen) && !resized;
     let changed = changed.filter(|rects| !rects.is_empty());
-    // What the back buffer, two presents old, needs drawn again, with
+    // What this back buffer needs drawn again, with
     // the whole area of each shader reading what is behind it that this
     // meets: what it reads is then all this frame's.
     let redraw = chain.to_draw(changed.as_deref()).map(|rects| {
@@ -1627,7 +1636,7 @@ pub(crate) fn frame(surface: &Rc<Surface>) -> bool {
                 return false;
             }
             let shown = std::time::Instant::now();
-            if let Err(err) = chain.present(changed) {
+            if let Err(err) = chain.present(changed, same_scene) {
                 log::warn!("present failed: {err}");
                 drop(swap);
                 device_lost(surface);
@@ -1871,7 +1880,11 @@ pub(crate) struct WindowFrame<'a> {
 ///
 /// Returns true when the frame is deferred, as the main window's
 /// ([`frame`]).
-pub(crate) fn window_frame(surface: &Rc<Surface>, frame: WindowFrame<'_>) -> bool {
+pub(crate) fn window_frame(
+    surface: &Rc<Surface>,
+    frame: WindowFrame<'_>,
+    same_scene: bool,
+) -> bool {
     let WindowFrame {
         root,
         hwnd,
@@ -1892,7 +1905,7 @@ pub(crate) fn window_frame(surface: &Rc<Surface>, frame: WindowFrame<'_>) -> boo
         *swap = None;
     }
     if swap.is_none() {
-        match gfx::SwapChain::new(&gfx, hwnd, size, base) {
+        match gfx::SwapChain::new(&gfx, hwnd, size, base, surface.continuous_present.get()) {
             Ok(s) => *swap = Some(s),
             Err(err) => {
                 log::error!("cannot create a window's swap chain: {err}");
@@ -1949,7 +1962,7 @@ pub(crate) fn window_frame(surface: &Rc<Surface>, frame: WindowFrame<'_>) -> boo
                 device_lost(surface);
                 return false;
             }
-            if let Err(err) = chain.present(None) {
+            if let Err(err) = chain.present(None, same_scene) {
                 log::warn!("present failed: {err}");
                 *swap = None;
                 device_lost(surface);

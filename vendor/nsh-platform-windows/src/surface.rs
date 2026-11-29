@@ -894,7 +894,7 @@ impl Surface {
     }
 
     /// A DXGI latency signal. Input invalidations use the ordinary damage path.
-    /// Once both flip buffers match, an idle frame needs only a synchronized present.
+    /// Once all flip buffers match, an idle frame needs only a synchronized present.
     pub(crate) fn present_ready(self: &Rc<Self>) {
         if !self.continuous_present.get() || self.invalid.get() {
             self.paint();
@@ -903,22 +903,20 @@ impl Surface {
         if crate::gfx::repeat_visible(&self.swap, self.hwnd()) {
             return;
         }
-        // After damage, draw the unchanged scene into the other buffer once.
-        self.paint();
-        if !self.invalid.get()
-            && let Some(chain) = self.swap.borrow_mut().as_mut()
-        {
-            chain.identical = chain.shows_a_frame();
-        }
+        self.paint_scene(true);
     }
 
     /// Draws the window (WM_PAINT).
     pub(crate) fn paint(self: &Rc<Self>) {
+        self.paint_scene(false);
+    }
+
+    fn paint_scene(self: &Rc<Self>, same_scene: bool) {
         self.invalid.set(false);
         self.painting.set(true);
         // Deferred: the swap chain posts `WM_NSH_PAINT` when it has room, so
         // `invalid` stays set (no second `WM_PAINT` meanwhile).
-        let deferred = crate::render::frame(self);
+        let deferred = crate::render::frame(self, same_scene);
         self.painting.set(false);
         if deferred {
             self.invalid.set(true);

@@ -2,6 +2,7 @@ import { computed, effect, Image, keymap, List, signal, View, windowSize } from 
 import { currentWindow } from "nsh/desktop";
 import { Text } from "./Text";
 import type { ListRef, ViewRef } from "nsh";
+import { CarouselImage } from "./CarouselImage";
 import { PhotoViewer } from "./PhotoViewer";
 import { Button, Progress, Toolbar } from "nsh/base";
 import {
@@ -125,10 +126,7 @@ function Featured(props: { available: number; visible: boolean }) {
         onPress={() => step(delta)}
         class="flex-1 h-full overflow-hidden rounded-xl justify-center bg-muted"
       >
-        <Image
-          src={at(delta).thumbnail}
-          style={{ width: "100%", height: "88%", objectFit: "cover", filter: "blur(5px)", opacity: 0.75 }}
-        />
+        <CarouselImage side src={at(delta).thumbnail} />
       </Button>
     );
   }
@@ -149,7 +147,7 @@ function Featured(props: { available: number; visible: boolean }) {
           class="overflow-hidden rounded-xl bg-muted focus-visible:ring-2 focus-visible:ring-ring"
           style={{ width: width(), height: "100%" }}
         >
-          <Image src={at().preview} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          <CarouselImage src={at().preview} />
           <View class="absolute bottom-0 inset-x-0 items-center px-3 pt-4 pb-2" style={captionShade}>
             <Text class="text-sm font-semibold text-white text-center line-clamp-1">
               {at().headline || at().date}
@@ -164,7 +162,7 @@ function Featured(props: { available: number; visible: boolean }) {
     </View>
   );
 }
-const captionShade = { backgroundImage: "linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,0.65))" };
+const captionShade = { pointerEvents: "none" as const, backgroundImage: "linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,0.65))" };
 export function Gallery(props: { sidebarWidth: number }) {
   const scrolled = signal(false);
   let grid: ListRef | undefined;
@@ -237,15 +235,15 @@ export function Gallery(props: { sidebarWidth: number }) {
                 testID={"photo-" + photo().date}
                 onPress={() => openPreview(photo(), opener)}
                 accessibilityLabel={t("Preview") + " · " + photo().date + " · " + (photo().headline ?? "")}
-                class="hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring active:opacity-80"
+                class="focus-visible:ring-2 focus-visible:ring-ring active:opacity-90"
               >
                 <Thumbnail src={photo().thumbnail} failed={() => missing.set(true)} />
                 <If when={hovered() || missing() || !photo().thumbnail}>
                   <View
-                    class="absolute bottom-0 inset-x-0 items-center p-1"
-                    style={{ backgroundColor: "rgba(255,255,255,0.85)", backdropFilter: "blur(8px)" }}
+                    class="absolute bottom-0 inset-x-0 items-center px-2 pt-4 pb-1"
+                    style={captionShade}
                   >
-                    <Text class="text-xs font-semibold text-black text-center line-clamp-1">
+                    <Text class="text-xs font-semibold text-white text-center line-clamp-1">
                       {photo().headline || photo().date}
                     </Text>
                   </View>

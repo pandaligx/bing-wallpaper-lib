@@ -47,13 +47,15 @@ export function Action(props: ActionProps) {
           : hasText()
             ? "min-h-7 justify-center px-2 "
             : "h-7 w-7 justify-center ") +
-        (props.primary
-          ? props.row
-            ? "bg-sidebar-accent"
-            : "bg-primary"
-          : props.row || !hasText()
-            ? "hover:bg-accent"
-            : "border border-border bg-card hover:bg-accent")
+        (props.onGlass
+          ? "rounded-full hover:bg-black/20 active:bg-black/30"
+          : props.primary
+            ? props.row
+              ? "bg-sidebar-accent"
+              : "bg-primary"
+            : props.row || !hasText()
+              ? "hover:bg-accent"
+              : "border border-border bg-card hover:bg-accent")
       }
     >
       {props.icon ? (

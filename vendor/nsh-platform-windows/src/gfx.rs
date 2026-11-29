@@ -4,10 +4,10 @@
 //! device context on it serve every surface of the thread ([`with`]); each
 //! window has a flip-model swap chain ([`SwapChain`]) the context draws
 //! into in turn. The swap chain is sequential: a back buffer keeps the
-//! frame it showed two presents ago, so a frame draws only what changed
+//! frame from its last turn in the rotation, so a frame draws only what changed
 //! since then and presents its changed rectangles (`Present1`). A window
 //! draws only when its swap chain has room for a frame
-//! ([`SwapChain::ready`]): one frame in flight, so no present waits for
+//! ([`SwapChain::ready`]): the latency waitable object prevents a present from blocking until
 //! the vertical blank and several windows share a thread (docs/dev/windows.md
 //! "Frame pacing"). When the device is lost (a driver update, a GPU reset),
 //! [`lost`] drops it and bumps [`generation`]: caches of device resources
@@ -259,7 +259,7 @@ pub(crate) fn composed(hwnd: HWND) -> bool {
 }
 
 /// Handles a latency signal for unchanged content. A fresh or out-of-date
-/// back buffer has to be drawn once before both buffers can repeat.
+/// back buffer has to be drawn before the preserved flip buffers can repeat.
 pub(crate) fn repeat_visible(swap: &std::cell::RefCell<Option<SwapChain>>, hwnd: HWND) -> bool {
     if !composed(hwnd) {
         return true;
@@ -268,15 +268,14 @@ pub(crate) fn repeat_visible(swap: &std::cell::RefCell<Option<SwapChain>>, hwnd:
     let Some(chain) = slot.as_mut() else {
         return false;
     };
-    if !chain.identical || chain.stale() {
+    if chain.stale() || chain.history.copies_needed != 0 {
         return false;
     }
     if chain.ready() {
-        if chain.present(Some(Vec::new())).is_err() {
+        if chain.present(Some(Vec::new()), true).is_err() {
             *slot = None;
             return false;
         }
-        chain.identical = true;
         chain.await_next_present();
     }
     true
@@ -295,17 +294,52 @@ pub(crate) struct SwapChain {
     pub(crate) size: (u32, u32),
     /// The generation of the device it was made on.
     generation: u64,
-    /// What the last frame presented changed (pixels); `None`: all of it
-    /// (or the buffers' content is unknown: new, resized).
-    last: Option<Vec<RECT>>,
-    /// A frame was presented since the buffers were made or resized.
+    history: FlipHistory,
     shown: bool,
-    /// Both preserved flip-sequential buffers contain the same complete scene.
-    pub(crate) identical: bool,
     /// A transparent window's: composed, premultiplied alpha.
     premultiplied: bool,
-    /// Frame pacing: one frame in flight per swap chain.
+    /// Per-window pacing on the DXGI frame latency object.
     latency: Latency,
+}
+
+/// Damage since each preserved back buffer was last displayed. A missing entry
+/// means that the entire buffer must be reconstructed (new device, resize, or full repaint).
+struct FlipHistory {
+    buffers: u32,
+    last: Option<Vec<RECT>>,
+    older: Option<Vec<RECT>>,
+    copies_needed: u32,
+}
+
+impl FlipHistory {
+    fn new(buffers: u32) -> Self {
+        Self {
+            buffers,
+            last: None,
+            older: None,
+            copies_needed: buffers,
+        }
+    }
+
+    fn record(&mut self, changed: Option<Vec<RECT>>, same_scene: bool) {
+        self.older = self.last.take();
+        self.last = changed;
+        self.copies_needed = if same_scene {
+            self.copies_needed.saturating_sub(1)
+        } else {
+            self.buffers - 1
+        };
+    }
+
+    fn to_draw(&self, changed: Option<&[RECT]>) -> Option<Vec<RECT>> {
+        let last = self.last.as_deref()?;
+        let older = if self.buffers == 3 {
+            self.older.as_deref()?
+        } else {
+            &[]
+        };
+        Some(changed?.iter().chain(last).chain(older).copied().collect())
+    }
 }
 
 /// What a callback of the thread pool shares with the window's thread.
@@ -352,13 +386,12 @@ unsafe extern "system" fn latency_signaled(context: *mut std::ffi::c_void, _time
 }
 
 impl Latency {
-    /// The latency waitable object of `swap`, one frame in flight, waking
-    /// `hwnd`.
-    fn new(swap: &IDXGISwapChain1, hwnd: HWND) -> Result<Latency> {
+    /// The latency waitable object of `swap`, bounded to `max_latency` frames, waking `hwnd`.
+    fn new(swap: &IDXGISwapChain1, hwnd: HWND, max_latency: u32) -> Result<Latency> {
         let swap: IDXGISwapChain2 = swap.cast()?;
         // SAFETY: COM calls on a live swap chain made with the waitable flag.
         let handle = unsafe {
-            swap.SetMaximumFrameLatency(1)?;
+            swap.SetMaximumFrameLatency(max_latency)?;
             swap.GetFrameLatencyWaitableObject()
         };
         Ok(Latency {
@@ -374,6 +407,11 @@ impl Latency {
 
     /// Whether a frame may be drawn and presented now (takes a token).
     fn ready(&self) -> bool {
+        // The registered callback owns the next token. With two available slots,
+        // polling the same semaphore concurrently could consume an extra token.
+        if self.wake.armed.load(Ordering::Acquire) {
+            return self.wake.holding.load(Ordering::Acquire);
+        }
         if self.wake.holding.load(Ordering::Acquire) {
             return true;
         }
@@ -424,6 +462,12 @@ impl Latency {
         if self.wake.armed.swap(true, Ordering::AcqRel) {
             return;
         }
+        // A callback can finish between ready() and this registration. Its
+        // paint message is already on the way and owns the held token.
+        if self.wake.holding.load(Ordering::Acquire) {
+            self.wake.armed.store(false, Ordering::Release);
+            return;
+        }
         let prev = self.wait.replace(HANDLE::default());
         if !prev.is_invalid() {
             // SAFETY: a wait that fired; non-blocking release.
@@ -471,15 +515,18 @@ impl SwapChain {
         hwnd: HWND,
         size: (u32, u32),
         composition: Option<&crate::compose::Composition>,
+        continuous: bool,
     ) -> Result<SwapChain> {
         if let Some(composition) = composition {
             let size = (size.0.max(1), size.1.max(1));
             let swap = crate::compose::composition_swap_chain(gfx, size, SWAP_CHAIN_FLAGS)?;
             composition.set_base(&swap)?;
-            return SwapChain::made(swap, hwnd, size, true);
+            return SwapChain::made(swap, hwnd, size, true, 2);
         }
         // SAFETY: plain factory creation.
         let factory: IDXGIFactory2 = unsafe { CreateDXGIFactory2(DXGI_CREATE_FACTORY_FLAGS(0))? };
+        // Continuous browsing can overlap CPU and GPU work across one slow refresh.
+        let buffer_count = if continuous { 3 } else { 2 };
         let desc = DXGI_SWAP_CHAIN_DESC1 {
             Width: size.0.max(1),
             Height: size.1.max(1),
@@ -490,7 +537,7 @@ impl SwapChain {
                 Quality: 0,
             },
             BufferUsage: DXGI_USAGE_RENDER_TARGET_OUTPUT,
-            BufferCount: 2,
+            BufferCount: buffer_count,
             // While a resize is drawn DWM already shows the window at its new
             // size: the last frame stays as it was, where stretching it would
             // move everything in the window by part of a pixel, every frame.
@@ -504,7 +551,7 @@ impl SwapChain {
         };
         // SAFETY: `hwnd` is a live window of this thread; `desc` is valid.
         let swap = unsafe { factory.CreateSwapChainForHwnd(&gfx.d3d, hwnd, &desc, None, None)? };
-        SwapChain::made(swap, hwnd, size, false)
+        SwapChain::made(swap, hwnd, size, false, buffer_count)
     }
 
     fn made(
@@ -512,21 +559,18 @@ impl SwapChain {
         hwnd: HWND,
         size: (u32, u32),
         premultiplied: bool,
+        buffer_count: u32,
     ) -> Result<SwapChain> {
-        // One frame in flight, as a window always had, so input is drawn by
-        // the next vblank. Set on this swap chain, not the device, and waited
-        // for without blocking ([`SwapChain::ready`]): with the waitable
-        // flag `Present` no longer waits for the queue to drain, so a chain
-        // not gated would queue frames up to the device's limit.
-        let latency = Latency::new(&swap, hwnd)?;
+        // Reserve one back buffer for drawing. The continuous opaque window can
+        // queue one extra vblank; other windows retain their original latency.
+        let latency = Latency::new(&swap, hwnd, buffer_count - 1)?;
         Ok(SwapChain {
             swap,
             target: None,
             size: (size.0.max(1), size.1.max(1)),
             generation: generation(),
-            last: None,
+            history: FlipHistory::new(buffer_count),
             shown: false,
-            identical: false,
             premultiplied,
             latency,
         })
@@ -563,9 +607,8 @@ impl SwapChain {
                 .ResizeBuffers(0, size.0, size.1, DXGI_FORMAT_UNKNOWN, SWAP_CHAIN_FLAGS)?;
         }
         self.size = size;
-        self.last = None;
+        self.history = FlipHistory::new(self.history.buffers);
         self.shown = false;
-        self.identical = false;
         Ok(())
     }
 
@@ -596,11 +639,9 @@ impl SwapChain {
     }
 
     /// What a frame that changes `changed` (pixels; `None`: everything)
-    /// draws: the back buffer holds the frame of two presents ago, so the
-    /// last frame's changes too. `None`: the whole buffer.
+    /// draws: all damage since this particular back buffer was last shown. `None`: the whole buffer.
     pub(crate) fn to_draw(&self, changed: Option<&[RECT]>) -> Option<Vec<RECT>> {
-        let (changed, last) = (changed?, self.last.as_deref()?);
-        Some(changed.iter().chain(last).copied().collect())
+        self.history.to_draw(changed)
     }
 
     /// Whether a frame can be presented without waiting for the vertical
@@ -633,7 +674,7 @@ impl SwapChain {
 
     /// Queues the frame drawn for the next vertical blank; `changed`:
     /// the rectangles that differ from the last frame (`None`: all).
-    pub(crate) fn present(&mut self, changed: Option<Vec<RECT>>) -> Result<()> {
+    pub(crate) fn present(&mut self, changed: Option<Vec<RECT>>, same_scene: bool) -> Result<()> {
         let result = match &changed {
             Some(rects) if !rects.is_empty() => {
                 let mut rects = rects.clone();
@@ -652,9 +693,52 @@ impl SwapChain {
         };
         // The token went with the frame.
         self.latency.wake.holding.store(false, Ordering::Release);
-        self.identical = false;
         self.shown = result.is_ok();
-        self.last = if result.is_ok() { changed } else { None };
+        if self.shown {
+            self.history.record(changed, same_scene);
+        } else {
+            self.history = FlipHistory::new(self.history.buffers);
+        }
         result
+    }
+}
+
+#[cfg(test)]
+mod flip_history_tests {
+    use super::*;
+
+    #[test]
+    fn repairs_every_buffer_before_repeating_a_scene() {
+        for count in [2, 3] {
+            let mut history = FlipHistory::new(count);
+            for i in 0..count {
+                assert!(history.copies_needed > 0);
+                history.record(None, i != 0);
+            }
+            assert_eq!(history.copies_needed, 0);
+            let a = RECT {
+                left: 1,
+                ..Default::default()
+            };
+            let b = RECT {
+                left: 2,
+                ..Default::default()
+            };
+            let c = RECT {
+                left: 3,
+                ..Default::default()
+            };
+            history.record(Some(vec![a]), false);
+            assert_eq!(history.copies_needed, count - 1);
+            history.record(Some(vec![b]), false);
+            let actual = history.to_draw(Some(&[c])).unwrap();
+            if count == 3 {
+                assert_eq!(actual, vec![c, b, a]);
+            } else {
+                assert_eq!(actual, vec![c, b]);
+            }
+            history.record(None, false);
+            assert!(history.to_draw(Some(&[c])).is_none());
+        }
     }
 }

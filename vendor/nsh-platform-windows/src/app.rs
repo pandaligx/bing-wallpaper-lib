@@ -915,7 +915,7 @@ mod tests {
             crate::system::window_background(surface),
             nsh_core::Color::TRANSPARENT
         );
-        crate::render::frame(surface);
+        crate::render::frame(surface, false);
         if crate::gfx::get().is_ok() {
             let swap = surface.swap.borrow();
             assert!(swap.as_ref().is_some_and(|s| s.premultiplied()));

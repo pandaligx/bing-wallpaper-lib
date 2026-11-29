@@ -6,6 +6,11 @@ for (const scheme of ["light", "dark"]) {
   await app.setColorScheme(scheme);
   await settle();
   await app.screenshot("target/nsh-validation/" + scheme + "-library.png");
+  const date = app.texts().find(value => /^\d{4}-\d\d-\d\d$/.test(value) && app.layout("photo-" + value));
+  if (!date) throw Error("Visible dated tile missing");
+  await app.hover("photo-" + date);
+  await settle();
+  await app.screenshot("target/nsh-validation/" + scheme + "-tile-hover.png");
   const first = app.accessibility("latest-photo").name;
   await app.press("hero-next");
   await app.waitUntil(() => app.accessibility("latest-photo").name !== first);
@@ -14,6 +19,9 @@ for (const scheme of ["light", "dark"]) {
   await app.waitFor("close-preview");
   await settle();
   await app.screenshot("target/nsh-validation/" + scheme + "-viewer.png");
+  await app.hover("close-preview");
+  await settle();
+  await app.screenshot("target/nsh-validation/" + scheme + "-close-hover.png");
   if (app.layout("preview-zoom")) throw Error("Removed zoom slider is still mounted");
   await app.press("close-preview");
   await app.waitFor("close-preview",{state:"gone"});
