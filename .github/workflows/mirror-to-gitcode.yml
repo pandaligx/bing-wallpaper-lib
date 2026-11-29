@@ -8,11 +8,10 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ${{ contains(github.ref_name, '-source.') && 'mirror-gitcode-source-repair' || 'mirror-gitcode' }}
+  group: mirror-gitcode
   cancel-in-progress: false
 jobs:
   mirror:
-    if: '!contains(github.ref_name, ''-source.'')'
     runs-on: ubuntu-latest
     timeout-minutes: 62
     steps:
@@ -35,44 +34,6 @@ jobs:
             fi
             sleep 60
           done
-          echo "::error::The public GitCode mirror is missing GitHub refs after one hour"
+          echo "::error::GitCode pull mirror is behind. Open Project settings > Repository mirroring > Pull > Sync now, then rerun this verification."
           cat "$RUNNER_TEMP/missing-refs" || true
           exit 1
-
-  sync-release-source:
-    if: startsWith(github.ref, 'refs/tags/v') && contains(github.ref_name, '-source.')
-    environment: desktop-release
-    runs-on: ubuntu-24.04
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Fast-forward the GitCode default branch and verify the release refs
-        env:
-          GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          [[ "$GITHUB_REF_NAME" =~ ^(v[0-9]+\.[0-9]+\.[0-9]+)-source\.[1-9][0-9]*$ ]]
-          release=${BASH_REMATCH[1]}
-          git merge-base --is-ancestor "refs/tags/$release" HEAD
-          git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
-          url=https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib.git
-          askpass=$(mktemp "$RUNNER_TEMP/gitcode-askpass-XXXXXX")
-          trap 'rm -f "$askpass"' EXIT
-          cat > "$askpass" <<'SH'
-          #!/bin/sh
-          case "$1" in *Username*) printf '%s\n' 'gcw_qWIjmve7';; *Password*) printf '%s\n' "$GITCODE_TOKEN";; *) exit 1;; esac
-          SH
-          chmod 700 "$askpass"
-          refs=("refs/tags/$release" "refs/tags/$GITHUB_REF_NAME")
-          while read -r tag; do
-            [[ -z "$tag" ]] || refs+=("$tag")
-          done < <(git for-each-ref --format='%(refname)' "refs/tags/$release-publish.*")
-          GIT_ASKPASS="$askpass" GIT_TERMINAL_PROMPT=0 git push "$url" refs/remotes/origin/main:refs/heads/main "${refs[@]}"
-          printf '%s\trefs/heads/main\n' "$(git rev-parse refs/remotes/origin/main)" > "$RUNNER_TEMP/source-expected"
-          for tag in "${refs[@]}"; do printf '%s\t%s\n' "$(git rev-parse "$tag")" "$tag" >> "$RUNNER_TEMP/source-expected"; done
-          git ls-remote --refs "$url" refs/heads/main "${refs[@]}" | sort > "$RUNNER_TEMP/source-actual"
-          sort "$RUNNER_TEMP/source-expected" | diff - "$RUNNER_TEMP/source-actual"

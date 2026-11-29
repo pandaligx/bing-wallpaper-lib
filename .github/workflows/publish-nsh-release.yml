@@ -174,29 +174,18 @@ jobs:
           node scripts/publish-gitee-transition.mjs release-files
       - name: Verify the GitCode tag before attaching files
         timeout-minutes: 20
-        env:
-          GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
           gitcode=https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib.git
           tag="refs/tags/v$VERSION"
-          if [[ -z $(git ls-remote --refs "$gitcode" "$tag") ]]; then
-            askpass=$(mktemp "$RUNNER_TEMP/gitcode-askpass-XXXXXX")
-            trap 'rm -f "$askpass"' EXIT
-            cat > "$askpass" <<'SH'
-          #!/bin/sh
-          case "$1" in *Username*) printf '%s\n' 'gcw_qWIjmve7';; *Password*) printf '%s\n' "$GITCODE_TOKEN";; *) exit 1;; esac
-          SH
-            chmod 700 "$askpass"
-            GIT_ASKPASS="$askpass" GIT_TERMINAL_PROMPT=0 git push "$gitcode" "$tag:$tag" || echo 'Waiting for the configured pull mirror'
-          fi
           for attempt in {1..30}; do
             actual=$(git ls-remote "$gitcode" "$tag" "$tag^{}" | tail -1 | cut -f1)
             [[ "$actual" != "$RELEASE_SHA" ]] || exit 0
             [[ -z "$actual" ]] || { echo 'GitCode tag points to a different commit'; exit 1; }
             sleep 30
           done
+          echo '::error::GitCode is a pull mirror. Use Project settings > Repository mirroring > Pull > Sync now and verify the public tag.'
           exit 1
       - name: Upload distribution files and publish the signed manifest last
         env:
