@@ -1,55 +1,35 @@
 name: Windows 0.2.37 profile upgrade
 on:
-  workflow_dispatch:
   push:
     branches: [codex/windows-legacy-upgrade]
 permissions:
   contents: read
+  actions: read
 jobs:
   upgrade:
     runs-on: windows-2022
-    timeout-minutes: 90
-    env:
-      CARGO_INCREMENTAL: "0"
-      CARGO_PROFILE_DEV_DEBUG: "0"
-      CARGO_TARGET_DIR: ${{ github.workspace }}/target/nsh-cargo
+    timeout-minutes: 12
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/download-artifact@v4
         with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            target/nsh-cargo
-          key: win-legacy-nsh-072-${{ hashFiles('desktop/windows/Cargo.lock', 'desktop/ext/wallpaper-native/Cargo.lock', 'rust-toolchain.toml') }}
-      - name: Download pinned NSH and the original Windows release
+          github-token: ${{ github.token }}
+          run-id: 46241597162
+          name: verified-signed-windows
+          path: signed
+      - name: Exercise both signed Windows releases on the same disposable user profile
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $ErrorActionPreference='Stop'
-          Push-Location $env:RUNNER_TEMP
-          gh release download v0.7.2 --repo longbridge/nsh --pattern nsh-windows-x86_64.zip --pattern nsh-windows-x86_64.zip.sha256
-          if ($LASTEXITCODE) { throw 'NSH download failed' }
-          $want=((Get-Content -Raw nsh-windows-x86_64.zip.sha256).Trim() -split '\s+')[0]
-          if ((Get-FileHash nsh-windows-x86_64.zip).Hash -ne $want) {throw 'NSH checksum mismatch'}
-          Expand-Archive nsh-windows-x86_64.zip -DestinationPath .
-          (Resolve-Path nsh/bin).Path >> $env:GITHUB_PATH
-          gh release download v0.2.37 --repo pandaligx/bing-wallpaper-lib --pattern bing-wallpaper-lib-v0.2.37-x64.exe
-          if ($LASTEXITCODE -or (Get-FileHash bing-wallpaper-lib-v0.2.37-x64.exe).Hash -ne '3467d0d3874f05428fc03b83fe2487807950f00b5a7cfc7d576239de0d5d4ee4') {throw 'Legacy release mismatch'}
-          Pop-Location
-      - name: Build the unsigned Windows executable
-        shell: pwsh
-        run: ./scripts/build-nsh-windows.ps1
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: windows-unsigned-test
-          path: target/nsh-release/*.exe
-          if-no-files-found: error
-      - name: Exercise both release executables on the same disposable user profile
-        shell: pwsh
-        run: ./scripts/test-legacy-windows-upgrade.ps1 -OldExe "$env:RUNNER_TEMP/bing-wallpaper-lib-v0.2.37-x64.exe" -NewExe (Get-Item target/nsh-release/*.exe).FullName
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+          $ErrorActionPreference = 'Stop'
+          $old = Join-Path $env:RUNNER_TEMP 'bing-wallpaper-lib-v0.2.37-x64.exe'
+          gh release download v0.2.37 --repo $env:GITHUB_REPOSITORY --pattern bing-wallpaper-lib-v0.2.37-x64.exe --dir $env:RUNNER_TEMP
+          if ($LASTEXITCODE -or (Get-FileHash $old).Hash -ine '3467d0d3874f05428fc03b83fe2487807950f00b5a7cfc7d576239de0d5d4ee4') { throw 'Unexpected old executable' }
+          $new = (Get-Item signed/BingWallpaperLib-v0.3.0-windows-x64.exe).FullName
+          if ((Get-FileHash $new).Hash -ine 'eb49659f7909142da237ae3eeed26509df13a2290c6b57e6f0b34b959716303f' -or (Get-AuthenticodeSignature $new).Status -ne 'Valid') { throw 'Unexpected new executable' }
+          ./scripts/test-legacy-windows-upgrade.ps1 -OldExe $old -NewExe $new
+      - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: windows-legacy-upgrade
