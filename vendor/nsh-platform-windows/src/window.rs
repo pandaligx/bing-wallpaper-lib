@@ -1452,7 +1452,7 @@ fn handle(
             // In full screen it keeps covering its monitor.
             if !is_full_screen(hwnd) {
                 // SAFETY: `lparam` is the suggested window rectangle.
-                let r = unsafe { &*(lparam.0 as *const RECT) };
+                let r = crate::window_state::fit_dpi_change(hwnd, unsafe { *(lparam.0 as *const RECT) });
                 // SAFETY: plain call on this window.
                 let _ = unsafe {
                     SetWindowPos(
@@ -1682,6 +1682,9 @@ fn handle(
             crate::system::settings_changed(surface);
             // The taskbar moved, or the work area changed.
             if msg == WM_SETTINGCHANGE {
+                if wparam.0 == SPI_SETWORKAREA.0 as usize {
+                    crate::window_state::fit_after_display_change(hwnd);
+                }
                 crate::window_state::displays_changed(surface);
             }
         }
@@ -1833,6 +1836,7 @@ fn window_api(
             None
         }
         WM_DISPLAYCHANGE => {
+            crate::window_state::fit_after_display_change(hwnd);
             crate::text::invalidate_rendering_params();
             crate::window_state::displays_changed(surface);
             surface.invalidate();

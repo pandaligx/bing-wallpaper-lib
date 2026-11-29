@@ -1,4 +1,4 @@
-use crate::{local_thumbnails, settings::AppSettings};
+use crate::local_thumbnails;
 use anyhow::{Context, Result, ensure};
 use base64::{Engine, engine::general_purpose::STANDARD};
 use std::path::{Component, Path, PathBuf};
@@ -31,7 +31,7 @@ fn file(root: &Path, name: &str) -> Result<PathBuf> {
 }
 
 pub fn files() -> Result<String> {
-    let root = AppSettings::load().effective_download_dir()?;
+    let root = crate::preferences::load()?.effective_download_dir()?;
     let mut names = Vec::new();
     for entry in std::fs::read_dir(&root)? {
         let entry = entry?;
@@ -47,7 +47,7 @@ pub fn files() -> Result<String> {
 }
 
 pub fn image(name: &str, preview: bool) -> Result<String> {
-    let path = file(&AppSettings::load().effective_download_dir()?, name)?;
+    let path = file(&crate::preferences::load()?.effective_download_dir()?, name)?;
     let data = if preview {
         let mut reader = image::ImageReader::open(&path)?.with_guessed_format()?;
         let mut limits = image::Limits::default();
@@ -57,18 +57,19 @@ pub fn image(name: &str, preview: bool) -> Result<String> {
         reader.limits(limits);
         let img = reader.decode()?.thumbnail(1920, 1080);
         let mut buf = Vec::new();
-        image::codecs::jpeg::JpegEncoder::new_with_quality(&mut buf, 85).encode_image(&img)?;
+        image::codecs::jpeg::JpegEncoder::new_with_quality(&mut buf, 85)
+            .encode_image(&img.to_rgb8())?;
         buf
     } else {
-        let finger = local_thumbnails::fingerprint(&path)?;
-        let thumb = local_thumbnails::ensure(&path, &finger)?;
-        std::fs::read(thumb)?
+        local_thumbnails::with_thumbnail(&path, &local_thumbnails::fingerprint(&path)?, |p| {
+            Ok(std::fs::read(p)?)
+        })?
     };
     Ok(format!("data:image/jpeg;base64,{}", STANDARD.encode(data)))
 }
 
 pub fn details(name: &str) -> Result<String> {
-    let path = file(&AppSettings::load().effective_download_dir()?, name)?;
+    let path = file(&crate::preferences::load()?.effective_download_dir()?, name)?;
     let (width, height) = image::ImageReader::open(&path)?
         .with_guessed_format()?
         .into_dimensions()?;
@@ -78,15 +79,18 @@ pub fn details(name: &str) -> Result<String> {
     )
 }
 
-pub fn apply(name: &str) -> Result<()> {
-    let settings = AppSettings::load();
+pub fn apply(name: &str, monitor: Option<String>) -> Result<()> {
+    let settings = crate::preferences::load()?;
     let path = file(&settings.effective_download_dir()?, name)?;
     crate::transfer::validate_image(&path)?;
-    crate::platform::apply(&path, &settings.wallpaper_target)
+    crate::platform::apply(
+        &path,
+        &crate::monitor_target(monitor, settings.wallpaper_target),
+    )
 }
 
 pub fn delete(names: &str) -> Result<String> {
-    let root = AppSettings::load().effective_download_dir()?;
+    let root = crate::preferences::load()?.effective_download_dir()?;
     let selected: std::collections::BTreeSet<String> = serde_json::from_str(names)?;
     let mut deleted = Vec::new();
     let mut failed = Vec::new();

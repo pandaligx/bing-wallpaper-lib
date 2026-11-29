@@ -33,7 +33,6 @@ fn target() -> Result<PathBuf> {
                 .canonicalize()?,
         )
     }
-
 }
 fn marker(child: &mut Child, expected: &str, timeout: Duration) -> Result<()> {
     let expected = expected.to_owned();
@@ -85,9 +84,14 @@ pub fn acknowledge() {
         let _ = out.flush();
     }
 }
-fn prepare(version: &str, work: &Path, current: &Path) -> Result<PathBuf> {
+fn prepare(
+    provider: crate::region::Source,
+    version: &str,
+    work: &Path,
+    current: &Path,
+) -> Result<PathBuf> {
     let payload = work.join("download");
-    crate::release::copy_verified(version, &payload)?;
+    crate::release::copy_verified(provider, version, &payload)?;
     fs::set_permissions(&payload, fs::metadata(current)?.permissions())?;
     Ok(payload)
 }
@@ -117,7 +121,8 @@ fn run(version: &str) -> Result<()> {
         .prefix(".bing-wallpaper-upgrade-")
         .tempdir_in(parent)
         .context("安装目录不可写")?;
-    let next = prepare(version, staging.path(), &current)?;
+    let provider = crate::region::selected()?.context("请选择更新地区")?;
+    let next = prepare(provider, version, staging.path(), &current)?;
     println!("{STAGED}");
     std::io::stdout().flush()?;
     let mut input = std::io::stdin().lock();
@@ -130,6 +135,7 @@ fn run(version: &str) -> Result<()> {
     let result = activate(&current, &next, &backup, |p| {
         let mut child = command(p)
             .env("BING_WALLPAPER_CONFIRM_WINDOW", "1")
+            .env("BING_WALLPAPER_UPDATED_FROM", provider.name())
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .spawn()?;

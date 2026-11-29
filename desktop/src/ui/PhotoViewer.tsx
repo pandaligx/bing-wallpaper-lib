@@ -10,6 +10,7 @@ export const blurWindowContent = signal(false);
 
 interface ViewerProps {
   identity: string;
+  aspect?: number;
   title: string;
   closeId: string;
   close: () => void;
@@ -29,8 +30,11 @@ export function PhotoViewer(props: ViewerProps) {
     offset = signal({ x: 0, y: 0 });
   let drag: { x: number; y: number } | undefined;
   const width = () =>
-    Math.max(1, Math.min(1400, windowSize().width - 32, ((windowSize().height - 108) * 16) / 9));
-  const height = () => (width() * 9) / 16;
+    Math.max(
+      1,
+      Math.min(1400, windowSize().width - 32, (windowSize().height - 108) * (props.aspect ?? 16 / 9)),
+    );
+  const height = () => width() / (props.aspect ?? 16 / 9);
   function pan(x: number, y: number, scale: number) {
     const clamp = (v: number, size: number) => Math.max(-size, Math.min(size, v));
     offset.set({ x: clamp(x, (width() * (scale - 1)) / 2), y: clamp(y, (height() * (scale - 1)) / 2) });
@@ -58,13 +62,16 @@ export function PhotoViewer(props: ViewerProps) {
       class="m-auto"
       style={{ width: width(), alignSelf: "center" }}
       accessibilityLabel={props.title}
+      closeOnBackdropPress
+      backdropTestID="preview-backdrop"
       backdropStyle={{ backdropFilter: "blur(18px)", backgroundColor: "rgba(100,108,123,0.23)" }}
       onOpen={() => close?.focus()}
       onOpenChange={({ open }) => {
         if (!open) props.close();
       }}
     >
-      <View class="items-center gap-2">
+      <View class="items-center">
+        <View testID="preview-empty-space" class="absolute inset-0" onPress={props.close} />
         <View
           testID="preview-image"
           class="overflow-hidden rounded-xl"
@@ -122,7 +129,7 @@ export function PhotoViewer(props: ViewerProps) {
             />
           </View>
         </View>
-        <View class="flex-row items-center justify-center rounded-full bg-card px-2 py-1">
+        <View class="mt-2 flex-row items-center justify-center rounded-full bg-card px-2 py-1">
           {props.actions()}
         </View>
       </View>

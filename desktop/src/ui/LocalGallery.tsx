@@ -3,7 +3,8 @@ import { Text } from "./Text";
 import type { ViewRef } from "nsh";
 import { Button, Dialog } from "nsh/base";
 import { Library } from "wallpaper-native";
-import { canApply, run, notify, reportError, t } from "../preferences";
+import { canApply, run, notify, reportError, smoothWheel, t } from "../preferences";
+import { WallpaperAction } from "./WallpaperAction";
 import { PhotoViewer } from "./PhotoViewer";
 import { localFiles as files, scanLocalFiles } from "../library";
 import { columns } from "./Gallery";
@@ -14,34 +15,49 @@ function LocalImage(props: {
   name: string;
   preview?: boolean;
   revision?: number;
-  cache: Map<string, string>;
+  loadImage: (name: string, preview: boolean, revision: number) => Promise<string>;
 }) {
-  const src = signal("");
+  const src = signal(""),
+    failed = signal(false),
+    decoded = signal(false);
+  let onImageError = () => {};
+
   effect(() => {
-    void props.revision;
     const name = props.name,
-      preview = !!props.preview;
-    let visible = true;
-    const cached = preview ? undefined : props.cache.get(name);
-    src.set(cached ?? "");
-    if (cached) {
-      props.cache.delete(name);
-      props.cache.set(name, cached);
-    } else
-      void Library.localImage(name, preview)
+      preview = !!props.preview,
+      revision = props.revision ?? 0;
+    let visible = true,
+      timer: ReturnType<typeof setTimeout> | undefined;
+    src.set("");
+    decoded.set(false);
+    failed.set(false);
+    function load(attempt: number) {
+      const retry = (error: unknown) => {
+        if (!visible) return;
+        src.set("");
+        if (attempt < 2) timer = setTimeout(() => load(attempt + 1), 150 * (attempt + 1));
+        else {
+          failed.set(true);
+          reportError(error, () => {
+            if (visible) {
+              failed.set(false);
+              load(0);
+            }
+          });
+        }
+      };
+      onImageError = () => retry(t("Preview unavailable") + " · " + name);
+      void props
+        .loadImage(name, preview, revision)
         .then((data) => {
-          if (!visible) return;
-          if (!preview) {
-            props.cache.set(name, data);
-            if (props.cache.size > 120) props.cache.delete(props.cache.keys().next().value!);
-          }
-          src.set(data);
+          if (visible) src.set(data);
         })
-        .catch((error) => {
-          if (visible) reportError(error);
-        });
+        .catch(retry);
+    }
+    load(0);
     return () => {
       visible = false;
+      clearTimeout(timer);
       if (preview) setTimeout(releaseUnusedImages, 0);
     };
   });
@@ -49,12 +65,19 @@ function LocalImage(props: {
     <View
       testID={props.preview ? "local-preview-image" : "local-thumbnail-" + props.name}
       class={props.preview ? "" : "bg-muted overflow-hidden shrink-0"}
-      style={{ width: "100%", aspectRatio: 16 / 9 }}
+      style={props.preview ? { width: "100%", height: "100%" } : { width: "100%", aspectRatio: 16 / 9 }}
     >
+      <If when={failed()}>
+        <Text class="m-auto text-xs text-muted-foreground">{t("Preview unavailable")}</Text>
+      </If>
       <If when={src()}>
         {(url) => (
           <Image
+            testID={(props.preview ? "local-full-" : "local-image-") + props.name}
             src={url()}
+            onLoad={() => decoded.set(true)}
+            accessibilityState={{ busy: !decoded() }}
+            onError={() => onImageError()}
             style={{ width: "100%", height: "100%", objectFit: props.preview ? "contain" : "cover" }}
           />
         )}
@@ -110,6 +133,30 @@ export function LocalGallery(props: { sidebarWidth: number }) {
     return keymap.bind({ left: () => step(-1), right: () => step(1), escape: closePreview });
   });
   const cache = new Map<string, string>();
+  const pending = new Map<string, Promise<string>>();
+  function loadImage(name: string, preview: boolean, generation: number): Promise<string> {
+    if (preview) return Library.localImage(name, true);
+    const key = generation + ":" + name;
+    const hit = cache.get(key);
+    if (hit) {
+      cache.delete(key);
+      cache.set(key, hit);
+      return Promise.resolve(hit);
+    }
+    const shared = pending.get(key);
+    if (shared) return shared;
+    const request = Library.localImage(name, false)
+      .then((data) => {
+        if (generation === revision()) {
+          cache.set(key, data);
+          if (cache.size > 120) cache.delete(cache.keys().next().value!);
+        }
+        return data;
+      })
+      .finally(() => pending.delete(key));
+    pending.set(key, request);
+    return request;
+  }
   async function scan() {
     cache.clear();
     await scanLocalFiles();
@@ -117,13 +164,30 @@ export function LocalGallery(props: { sidebarWidth: number }) {
     revision.update((v) => v + 1);
     selection.update((s) => s.filter((name) => names.includes(name)));
   }
-  run(scan);
+  run(scanLocalFiles);
+  const previewAspect = signal(16 / 9);
+  effect(() => {
+    const name = preview();
+    if (!name) return;
+    let current = true;
+    previewAspect.set(16 / 9);
+    void Library.localDetails(name)
+      .then((raw) => {
+        const { width, height } = JSON.parse(raw);
+        if (current && width > 0 && height > 0) previewAspect.set(width / height);
+      })
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+  });
   function toggle(name: string) {
     selection.update((s) => (s.includes(name) ? s.filter((n) => n !== name) : [...s, name]));
   }
-  function applyLocal(name: string) {
+  function applyLocal(name: string, monitor?: string) {
     run(async () => {
-      await Library.applyLocal(name);
+      if (monitor === undefined) await Library.applyLocal(name);
+      else await Library.applyLocalToMonitor(name, monitor);
       notify(t("Applied"));
     });
   }
@@ -180,7 +244,8 @@ export function LocalGallery(props: { sidebarWidth: number }) {
         <Text class="text-xs text-muted-foreground">{t("No downloaded wallpapers yet")}</Text>
       </If>
       <List
-        smoothWheel={false}
+        smoothWheel={smoothWheel()}
+        testID="local-grid"
         each={files()}
         keyExtractor={(name) => name}
         numColumns={columns(props.sidebarWidth)}
@@ -203,17 +268,15 @@ export function LocalGallery(props: { sidebarWidth: number }) {
                 accessibilityLabel={t("Preview") + " " + name()}
                 class="w-full min-w-0 focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <LocalImage name={name()} revision={revision()} cache={cache} />
+                <LocalImage name={name()} revision={revision()} loadImage={loadImage} />
                 <Text class="text-xs px-2 py-1 text-foreground line-clamp-1 text-center">{name()}</Text>
                 <FileDetails name={name()} revision={revision()} />
               </Button>
               <View class="flex-row flex-wrap gap-1 px-2 pb-2">
-                <Action
-                  icon="monitor"
+                <WallpaperAction
                   id={"apply-local-" + name()}
-                  label={t("Set as wallpaper")}
                   disabled={!canApply()}
-                  press={() => applyLocal(name())}
+                  apply={(id) => applyLocal(name(), id)}
                 />
                 <Action
                   icon="square-check"
@@ -238,21 +301,16 @@ export function LocalGallery(props: { sidebarWidth: number }) {
           <PhotoViewer
             identity={name()}
             title={name()}
+            aspect={previewAspect()}
             closeId="close-local"
             close={closePreview}
-            photo={() => <LocalImage name={name()} preview cache={cache} />}
+            photo={() => <LocalImage name={name()} preview loadImage={loadImage} />}
             details={() => <FileDetails name={name()} revision={revision()} overlay />}
             actions={() => (
               <View class="flex-row items-center">
                 <Action icon="chevron-left" label={t("Previous")} press={() => step(-1)} />
                 <Action icon="chevron-right" label={t("Next")} press={() => step(1)} />
-                <Action
-                  icon="monitor"
-                  tint
-                  disabled={!canApply()}
-                  label={t("Set as wallpaper")}
-                  press={() => applyLocal(name())}
-                />
+                <WallpaperAction disabled={!canApply()} apply={(id) => applyLocal(name(), id)} />
                 <Action icon="trash-2" label={t("Delete")} press={() => confirm.set([name()])} />
               </View>
             )}

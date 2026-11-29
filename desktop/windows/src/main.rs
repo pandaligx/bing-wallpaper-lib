@@ -2,6 +2,7 @@
 
 #[path = "../../../src/elevate.rs"]
 mod elevate;
+mod legacy_profile;
 
 use nsh_platform_windows::{AppOptions, AppSource, Bundle, run_app, set_ui_sets};
 use std::process::ExitCode;
@@ -22,6 +23,12 @@ impl log::Log for FrameLog {
 }
 
 fn main() -> ExitCode {
+    if std::env::args().nth(1).as_deref() == Some("--repair-update-paths") {
+        return match wallpaper_native::repair_update_paths() {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(_) => ExitCode::FAILURE,
+        };
+    }
     if std::env::args().nth(1).as_deref() == Some("--install-wallpaper-update") {
         return if std::env::args()
             .nth(2)
@@ -65,6 +72,7 @@ fn main() -> ExitCode {
             title: format!("必应每日壁纸库 v{}", env!("CARGO_PKG_VERSION")),
             size: (1160, 780),
             single_instance: true,
+            acquire_profile: Some(legacy_profile::acquire),
             continuous_present: true,
             fps,
             limits: nsh_platform_windows::Limits::standalone(),

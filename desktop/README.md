@@ -20,6 +20,8 @@ The migration baseline is the repository commit `e6ce419`. The root Cargo projec
 
 ## Data and native tasks
 
+Windows 0.2.37 用户首次切换 NSH 版时退出旧版（含托盘），手动打开维护者签名的新 exe。两个版本使用同一用户数据目录，升级时保留旧 exe、收藏和原图。Gitee 计划只承载这一次过渡发行；之后由 GitCode 和 GitHub 分发。正式切换仍需维护者授权。开发分支的 Windows 0.2.37 profile upgrade 工作流在一次性 Windows 用户目录连续启动两份程序，产物仅供验收。
+
 Changing a legacy setting preserves unknown keys and saves the original bytes once in `settings.pre-nsh.json`. The gallery reads the configured download directory. A matching intact image can be reused. A legacy `.aria2` file keeps its partial download out of the gallery. Generated thumbnails live in the application cache.
 
 The Windows executable accepts `--daily-wallpaper` and `--scheduled-wallpaper`. The AppImage dispatches the same flags to its bundled helper. Each job takes a cross-process lock and records success after applying the image. Registration uses Windows Task Scheduler or the user's systemd instance.
@@ -46,6 +48,8 @@ The Windows executable accepts `--daily-wallpaper` and `--scheduled-wallpaper`. 
 ```
 
 ## Release integrity
+
+The maintainer supplies Chinese and English release notes through the release workflow. Standalone signing reads the same two strings from `release-notes.json` (fields `zh` and `en`) next to the artifacts. The signed manifest carries the notes displayed by the verified replacement on restart.
 
 The client reads the selected provider's public release API. Before staging a newer package, it authenticates `signed-release.json`, checks the platform filename, and verifies the downloaded size and SHA-256. On installation a supervisor from the running version verifies a second copy on the installation volume. It keeps the previous executable or bundle until the new process opens its offline library. A startup failure restores the old installation. Real distribution-channel upgrade and rollback results belong in the validation record.
 

@@ -41,6 +41,16 @@ struct Manifest {
     format: u8,
     version: String,
     artifacts: Vec<Artifact>,
+    #[serde(default)]
+    notes: Notes,
+}
+
+#[derive(Default, Deserialize)]
+struct Notes {
+    #[serde(default)]
+    zh: String,
+    #[serde(default)]
+    en: String,
 }
 
 #[derive(Deserialize)]
@@ -226,14 +236,42 @@ pub async fn check(source: Source, download: bool) -> Result<String> {
     Ok(serde_json::json!({"state":"available","version":expected.to_string(),"minimum":asset.minimum_system,"bytes":asset.bytes,"provider":source.name()}).to_string())
 }
 
+/// Only the replacement process launched by the update supervisor announces this release.
+pub fn installed_notes() -> Result<String> {
+    let Some(provider) = std::env::var_os("BING_WALLPAPER_UPDATED_FROM") else {
+        return Ok(String::new());
+    };
+    let name = provider.to_string_lossy();
+    ensure!(name == "GitCode" || name == "GitHub", "无效的更新来源");
+    let current = Version::parse(env!("CARGO_PKG_VERSION"))?;
+    let path = crate::paths::app_data_dir()?
+        .join("updates")
+        .join(name.as_ref())
+        .join(current.to_string())
+        .join("signed-release.json");
+    let key = option_env!("BING_WALLPAPER_UPDATE_PUBLIC_KEY").context("缺少更新公钥")?;
+    let manifest = verified(
+        &std::fs::read(path)?,
+        &URL_SAFE_NO_PAD.decode(key)?,
+        &current,
+    )?;
+    let cn = name == "GitCode";
+    Ok(serde_json::json!({"version": current.to_string(), "cn": cn,
+        "text": if cn { manifest.notes.zh } else { manifest.notes.en }})
+    .to_string())
+}
+
 /// Copy the staged distribution artifact and authenticate the actual copy on the installation volume.
-pub(crate) fn copy_verified(version_text: &str, destination: &std::path::Path) -> Result<()> {
+pub(crate) fn copy_verified(
+    source: Source,
+    version_text: &str,
+    destination: &std::path::Path,
+) -> Result<()> {
     let expected = Version::parse(version_text)?;
     ensure!(
         expected > Version::parse(env!("CARGO_PKG_VERSION"))? && expected.pre.is_empty(),
         "无效的更新版本"
     );
-    let source = crate::region::selected()?.context("请选择更新地区")?;
     let root = crate::paths::app_data_dir()?
         .join("updates")
         .join(source.name())
@@ -315,13 +353,19 @@ mod tests {
     fn verifies_exact_manifest_bytes_and_release_tag() {
         let doc = Ed25519KeyPair::generate_pkcs8(&SystemRandom::new()).unwrap();
         let pair = Ed25519KeyPair::from_pkcs8(doc.as_ref()).unwrap();
-        let payload = br#"{"format":1,"version":"1.0.0","artifacts":[]}"#;
+        let payload = br#"{"format":1,"version":"1.0.0","artifacts":[],"notes":{"zh":"CN notes","en":"EN notes"}}"#;
         let sig = pair.sign(payload);
         let wrap = |bytes: &[u8]| {
             serde_json::to_vec(&serde_json::json!({"payload":STANDARD.encode(bytes),"signature":STANDARD.encode(sig.as_ref())})).unwrap()
         };
         let expected = Version::new(1, 0, 0);
-        assert!(verified(&wrap(payload), pair.public_key().as_ref(), &expected).is_ok());
+        let notes = verified(&wrap(payload), pair.public_key().as_ref(), &expected)
+            .unwrap()
+            .notes;
+        assert_eq!(
+            (notes.zh.as_str(), notes.en.as_str()),
+            ("CN notes", "EN notes")
+        );
         assert!(verified(&wrap(b"changed"), pair.public_key().as_ref(), &expected).is_err());
         assert!(
             verified(

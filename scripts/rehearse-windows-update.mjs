@@ -4,7 +4,7 @@ import { createHash, generateKeyPairSync } from "node:crypto";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { createReadStream } from "node:fs";
-import { cp, copyFile, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { appendFile, cp, copyFile, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { signManifest } from "./sign-desktop-release.mjs";
@@ -20,7 +20,7 @@ const executable = join(run, "BingWallpaperLib.exe"),
   candidate = join(run, "new.exe"),
   original = join(run, "old.exe");
 const profile = join(run, "profile", "BingWallpaperLib");
-const staging = join(profile, "updates", "GitHub", "0.3.1");
+const notes = { en: "Verified English release notes", zh: "已验证的中文更新日志" };
 const id = "cn.lgxng.wallpaper.rehearsal." + run.split("-").pop().toLowerCase();
 const { privateKey, publicKey } = generateKeyPairSync("ed25519");
 const env = {
@@ -55,6 +55,7 @@ for (const path of [
   "assets/data",
   "vendor/nsh-platform-windows",
   "desktop/icon.png",
+  "desktop/nsh.json",
   "desktop/windows/Cargo.toml",
   "desktop/windows/Cargo.lock",
   "desktop/windows/build.rs",
@@ -66,12 +67,15 @@ for (const path of [
 ]) {
   await cp(join(root, path), join(source, path), { recursive: true });
 }
+// Reuse dependency artifacts while keeping the normal desktop launcher available to the maintainer.
+await appendFile(join(source, "desktop/windows/Cargo.toml"),
+  '\n[[bin]]\nname = "wallpaper-update-rehearsal"\npath = "src/main.rs"\n');
 await replace("desktop/windows/src/main.rs", "cn.lgxng.bingwallpaperlib", id);
 await replace("src/startup.rs", 'const VALUE_NAME: &str = "BingWallpaperLib"', 'const VALUE_NAME: &str = "' + id + '"');
 await replace("src/task_scheduler.rs", "BingWallpaperLibPeriodicWallpaper", id + ".periodic");
 await replace("desktop/ext/wallpaper-native/src/registration.rs", "BingWallpaperLibDailyWallpaper", id + ".daily");
-await mkdir(staging, { recursive: true });
-await writeFile(join(profile, "update-region"), "international");
+await mkdir(profile, { recursive: true });
+await writeFile(join(profile, "settings.json"), JSON.stringify({ auto_update_enabled: false }));
 const target = join(root, "target", "nsh-cargo"),
   arch = "x86_64-pc-windows-msvc";
 async function build(out) {
@@ -88,7 +92,7 @@ async function build(out) {
     "--manifest-path",
     join(source, "desktop/windows/Cargo.toml"),
   ]);
-  await copyFile(join(target, arch, "release", "bing-wallpaper-desktop.exe"), out);
+  await copyFile(join(target, arch, "release", "wallpaper-update-rehearsal.exe"), out);
 }
 await build(original);
 for (const path of ["desktop/windows/Cargo.toml", "desktop/ext/wallpaper-native/Cargo.toml"])
@@ -115,13 +119,36 @@ async function stopIsolatedWindow() {
     { env: { ...env, BING_REHEARSAL_EXE: executable } },
   );
 }
-async function exercise(file, success) {
+async function verifyVisibleNotes(text) {
+  const script = [
+    "Add-Type -AssemblyName UIAutomationClient",
+    "$limit = [DateTime]::UtcNow.AddSeconds(20)",
+    "$match = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty, $env:BING_REHEARSAL_NOTES)",
+    "do {",
+    "  $process = Get-Process -Name BingWallpaperLib -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $env:BING_REHEARSAL_EXE } | Select-Object -First 1",
+    "  if ($process -and $process.MainWindowHandle -ne 0) {",
+    "    $root = [Windows.Automation.AutomationElement]::FromHandle($process.MainWindowHandle)",
+    "    if ($root.FindFirst([Windows.Automation.TreeScope]::Descendants, $match)) { exit 0 }",
+    "  }",
+    "  Start-Sleep -Milliseconds 200",
+    "} while ([DateTime]::UtcNow -lt $limit)",
+    "throw 'Expected regional release notes were absent from the replacement window'",
+  ].join("\n");
+  await command("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", script], {
+    env: { ...env, BING_REHEARSAL_EXE: executable, BING_REHEARSAL_NOTES: text },
+  });
+}
+async function exercise(file, success, provider = "GitHub") {
+  const staging = join(profile, "updates", provider, "0.3.1");
+  await mkdir(staging, { recursive: true });
+  await writeFile(join(profile, "update-region"), provider === "GitCode" ? "cn" : "international");
   await copyFile(original, executable);
   await copyFile(file, join(staging, downloadName));
   const signature = signManifest(
     {
       format: 1,
       version: "0.3.1",
+      notes,
       artifacts: [
         {
           os: "windows",
@@ -157,6 +184,7 @@ async function exercise(file, success) {
     assert.ok(staged, output);
     assert.equal(code === 0, success, output);
     assert.deepEqual(await digest(executable), await digest(success ? candidate : original));
+    if (success) await verifyVisibleNotes(provider === "GitCode" ? notes.zh : notes.en);
   } finally {
     clearTimeout(timer);
     lines.close();
@@ -164,6 +192,7 @@ async function exercise(file, success) {
   }
 }
 await exercise(candidate, true);
+await exercise(candidate, true, "GitCode");
 const broken = join(run, "broken");
 await writeFile(broken, "unlaunchable test payload");
 await exercise(broken, false);
@@ -171,7 +200,7 @@ await exercise(broken, false);
 await writeFile(
   join(run, "result.json"),
   JSON.stringify(
-    { old: await digest(original), updated: await digest(candidate), success: true, rollback: true },
+    { old: await digest(original), updated: await digest(candidate), success: true, rollback: true, displayedNotes: ["GitHub/en", "GitCode/zh"] },
     null,
     2,
   ),

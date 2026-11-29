@@ -9,12 +9,12 @@ use std::{fs, process::Command};
 pub mod windows;
 
 #[cfg(windows)]
-pub(crate) fn repair_portable_tasks() -> Result<()> {
+pub(crate) fn repair_portable_tasks(force: bool) -> Result<()> {
     let root = paths::config_dir()?;
     let marker = root.join("nsh-installed-path");
     let exe = std::env::current_exe()?;
     let key = format!("{}\n{}", env!("CARGO_PKG_VERSION"), exe.display());
-    if fs::read_to_string(&marker).is_ok_and(|existing| existing == key) {
+    if !force && fs::read_to_string(&marker).is_ok_and(|existing| existing == key) {
         return Ok(());
     }
     let lock = fs::OpenOptions::new()
@@ -31,7 +31,7 @@ pub(crate) fn repair_portable_tasks() -> Result<()> {
     if settings.periodic_task_enabled && windows::is_enabled() {
         install(false, &settings)?;
     }
-    if !settings.periodic_task_enabled && crate::integration::has_startup_entry() {
+    if crate::integration::has_startup_entry() {
         crate::integration::startup_enabled(true)?;
     }
     paths::write_atomic(&marker, key.as_bytes())

@@ -3723,7 +3723,7 @@ mod tests {
     fn renamed_pacifico(name: &str) -> Vec<u8> {
         assert_eq!(name.len(), "Pacifico".len());
         let mut data =
-            include_bytes!("../../../examples/gallery/fonts/Pacifico-Regular.ttf").to_vec();
+            include_bytes!("../tests/fonts/Pacifico-Regular.ttf").to_vec();
         let num_tables = u16::from_be_bytes([data[4], data[5]]) as usize;
         let mut name_table = None;
         let mut head_table = None;

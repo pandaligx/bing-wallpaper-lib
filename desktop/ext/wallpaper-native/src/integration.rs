@@ -1,4 +1,4 @@
-use crate::{paths, region, settings::AppSettings};
+use crate::{paths, region};
 use anyhow::{Context, Result, ensure};
 use std::path::PathBuf;
 #[cfg(not(windows))]
@@ -63,7 +63,7 @@ fn picked(command: &mut Command) -> Result<Option<PathBuf>> {
 
 pub fn open_location(kind: &str) -> Result<()> {
     let location = if kind == "folder" {
-        AppSettings::load().effective_download_dir()?
+        crate::preferences::load()?.effective_download_dir()?
     } else if kind == "log" {
         crate::diagnostics::path()?
     } else if kind == "issue" {

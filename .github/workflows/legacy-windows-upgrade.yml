@@ -1,0 +1,56 @@
+name: Windows 0.2.37 profile upgrade
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/windows-legacy-upgrade]
+permissions:
+  contents: read
+jobs:
+  upgrade:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target/nsh-cargo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target/nsh-cargo
+          key: win-legacy-nsh-072-${{ hashFiles('desktop/windows/Cargo.lock', 'desktop/ext/wallpaper-native/Cargo.lock', 'rust-toolchain.toml') }}
+      - name: Download pinned NSH and the original Windows release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          Push-Location $env:RUNNER_TEMP
+          gh release download v0.7.2 --repo longbridge/nsh --pattern nsh-windows-x86_64.zip --pattern nsh-windows-x86_64.zip.sha256
+          if ($LASTEXITCODE) { throw 'NSH download failed' }
+          $want=((Get-Content -Raw nsh-windows-x86_64.zip.sha256).Trim() -split '\s+')[0]
+          if ((Get-FileHash nsh-windows-x86_64.zip).Hash -ne $want) {throw 'NSH checksum mismatch'}
+          Expand-Archive nsh-windows-x86_64.zip -DestinationPath .
+          (Resolve-Path nsh/bin).Path >> $env:GITHUB_PATH
+          gh release download v0.2.37 --repo pandaligx/bing-wallpaper-lib --pattern bing-wallpaper-lib-v0.2.37-x64.exe
+          if ($LASTEXITCODE -or (Get-FileHash bing-wallpaper-lib-v0.2.37-x64.exe).Hash -ne '3467d0d3874f05428fc03b83fe2487807950f00b5a7cfc7d576239de0d5d4ee4') {throw 'Legacy release mismatch'}
+          Pop-Location
+      - name: Build the unsigned Windows executable
+        shell: pwsh
+        run: ./scripts/build-nsh-windows.ps1
+      - name: Exercise both release executables on the same disposable user profile
+        shell: pwsh
+        run: ./scripts/test-legacy-windows-upgrade.ps1 -OldExe "$env:RUNNER_TEMP/bing-wallpaper-lib-v0.2.37-x64.exe" -NewExe (Get-Item target/nsh-release/*.exe).FullName
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-legacy-upgrade
+          path: target/legacy-upgrade-report
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-unsigned-test
+          path: target/nsh-release/*.exe

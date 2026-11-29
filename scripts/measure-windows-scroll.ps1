@@ -74,6 +74,14 @@ public static class WallpaperScrollInput {
     static extern bool SetWaitableTimer(IntPtr timer, ref long due, int period, IntPtr callback, IntPtr arg, bool resume);
     [DllImport("kernel32.dll")] static extern uint WaitForSingleObject(IntPtr handle, uint timeout);
     [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr handle);
+    [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr window);
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] static extern bool BringWindowToTop(IntPtr window);
+    public static bool Focus(IntPtr window) {
+        BringWindowToTop(window);
+        SetForegroundWindow(window);
+        return GetForegroundWindow() == window;
+    }
     public static void Run(IntPtr hwnd, bool precision, int rate, int seconds, int reverseEverySeconds) {
         Point pt = new Point {x=680,y=420};
         if (!ClientToScreen(hwnd,ref pt)) throw new Exception("Window missing");
@@ -110,6 +118,12 @@ try {
     } until (($window.MainWindowHandle -ne 0 -and ($NoFrameMonitor -or (Get-Content $log -ErrorAction SilentlyContinue | Select-String '^fps '))) -or [DateTime]::UtcNow -ge $limit)
     if ($window.MainWindowHandle -eq 0) { throw 'Native window was unavailable' }
     Start-Sleep -Seconds $WarmupSeconds
+    if (![WallpaperScrollInput]::Focus($window.MainWindowHandle)) {
+        $shell = New-Object -ComObject WScript.Shell
+        [void]$shell.AppActivate($window.Id)
+        Start-Sleep -Milliseconds 250
+        if (![WallpaperScrollInput]::Focus($window.MainWindowHandle)) { throw 'Cannot foreground the benchmark window' }
+    }
     if (!$PresentOnly) {
         $samplerInfo = [Diagnostics.ProcessStartInfo]::new($sampler, ("$($window.MainWindowHandle.ToInt64()) $Seconds"))
         $samplerInfo.UseShellExecute = $false

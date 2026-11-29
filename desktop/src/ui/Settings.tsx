@@ -4,7 +4,17 @@ import { Text } from "./Text";
 import { Dialog, Input, Slider, Toolbar } from "nsh/base";
 import { Library } from "wallpaper-native";
 import { checking, checkUpdate, load, refresh, setSource, source, sourcePreference } from "../library";
-import { configure, preferences, uiFontSize, run, startup, notify, reportError, t } from "../preferences";
+import {
+  configure,
+  preferences,
+  uiFontSize,
+  run,
+  startup,
+  notify,
+  reportError,
+  smoothWheel,
+  t,
+} from "../preferences";
 import type { Preferences } from "../preferences";
 import { Icon, type IconName } from "./Icon";
 import { Action } from "./Action";
@@ -115,7 +125,7 @@ export function Settings() {
       <Text testID="page-title" class="text-base font-semibold text-foreground">
         {t("Settings")}
       </Text>
-      <Scroll smoothWheel={false} testID="settings-content" class="flex-1">
+      <Scroll smoothWheel={smoothWheel()} testID="settings-content" class="flex-1">
         <View testID="settings-groups" class="gap-3 pb-3">
           <SettingsGroup id="group-appearance" icon="palette" label={t("Appearance")}>
             <View class="gap-1">
@@ -138,6 +148,12 @@ export function Settings() {
                 choose={(v) => save({ language: v })}
               />
             </View>
+            <Toggle
+              id="smooth-wheel"
+              label={t("Smooth mouse wheel")}
+              value={smoothWheel()}
+              change={(smooth_wheel) => save({ smooth_wheel })}
+            />
             <View class="flex-row items-center gap-2">
               <FieldLabel label={t("Font size")} />
               <Slider
@@ -400,6 +416,12 @@ export function Settings() {
                 />
               </Toolbar>
             </View>
+            <Toggle
+              id="automatic-updates"
+              label={t("Automatic updates")}
+              value={s().auto_update_enabled ?? true}
+              change={(auto_update_enabled) => save({ auto_update_enabled })}
+            />
             <View class="min-h-8 flex-row items-center gap-2">
               <FieldLabel label={t("Updates")} />
               <Toolbar class="gap-1" accessibilityLabel={t("Updates")}>
@@ -419,78 +441,80 @@ export function Settings() {
               </Toolbar>
             </View>
           </SettingsGroup>
-          <View class="min-h-10 flex-row flex-wrap items-center gap-2 border-t border-border px-2 pt-1">
-            <Icon name="info" ink="muted-foreground" />
-            <Text class="min-w-0 flex-1 text-xs text-muted-foreground">
-              {t("Version")} {Library.appVersion()} ({appInfo().build}) · © 2023-2026 小南瓜
-            </Text>
-            <Action
-              row
-              icon="circle-alert"
-              id="diagnostics"
-              label={t("Diagnostics")}
-              press={() => run(async () => diagnostic.set(await Library.diagnosticReport()))}
-            />
-            <If when={diagnostic() !== null}>
-              <Dialog
-                open
-                class="m-auto rounded-xl bg-card"
-                style={{ width: Math.min(530, windowSize().width - 32), alignSelf: "center" }}
-                backdropStyle={{ backdropFilter: "blur(8px)", backgroundColor: "rgba(65,70,80,0.18)" }}
-                onOpenChange={({ open }) => {
-                  if (!open) diagnostic.set(null);
-                }}
-              >
-                <View class="gap-2 p-4">
-                  <View class="flex-row items-center">
-                    <Text class="flex-1 text-xs font-bold text-foreground">{t("Diagnostics")}</Text>
-                    <Action
-                      id="close-diagnostics"
-                      icon="x"
-                      label={t("Close")}
-                      press={() => diagnostic.set(null)}
-                    />
+          <SettingsGroup id="group-about" label={t("About")} icon="info">
+            <Text class="text-sm text-foreground">{t("Bing Wallpaper Library")}</Text>
+            <View class="min-h-8 flex-row flex-wrap items-center gap-2">
+              <Text class="min-w-0 flex-1 text-xs text-muted-foreground">
+                {t("Version")} {Library.appVersion()} ({appInfo().build}) · © 2023-2026 小南瓜
+              </Text>
+              <Action
+                row
+                icon="circle-alert"
+                id="diagnostics"
+                label={t("Diagnostics")}
+                press={() => run(async () => diagnostic.set(await Library.diagnosticReport()))}
+              />
+              <If when={diagnostic() !== null}>
+                <Dialog
+                  open
+                  class="m-auto rounded-xl bg-card"
+                  style={{ width: Math.min(530, windowSize().width - 32), alignSelf: "center" }}
+                  backdropStyle={{ backdropFilter: "blur(8px)", backgroundColor: "rgba(65,70,80,0.18)" }}
+                  onOpenChange={({ open }) => {
+                    if (!open) diagnostic.set(null);
+                  }}
+                >
+                  <View class="gap-2 p-4">
+                    <View class="flex-row items-center">
+                      <Text class="flex-1 text-xs font-bold text-foreground">{t("Diagnostics")}</Text>
+                      <Action
+                        id="close-diagnostics"
+                        icon="x"
+                        label={t("Close")}
+                        press={() => diagnostic.set(null)}
+                      />
+                    </View>
+                    <Scroll
+                      class="rounded-lg bg-muted p-2"
+                      style={{ height: Math.min(210, windowSize().height / 3) }}
+                    >
+                      <Text class="text-xs text-foreground">{diagnostic()}</Text>
+                    </Scroll>
+                    <View class="flex-row gap-1">
+                      <Action
+                        icon="list-checks"
+                        label={t("Copy log")}
+                        press={() =>
+                          run(async () => {
+                            if ((await Clipboard.writeText(diagnostic() || "")) === "failed")
+                              throw Error(t("Failed"));
+                            notify(t("Copied"));
+                          })
+                        }
+                      />
+                      <Action
+                        icon="folder-open"
+                        label={t("Open log")}
+                        press={() => run(() => Library.openLocation("log"))}
+                      />
+                      <Action
+                        row
+                        icon="external-link"
+                        label={t("Create issue")}
+                        press={() => run(() => Library.openLocation("issue"))}
+                      />
+                    </View>
                   </View>
-                  <Scroll
-                    class="rounded-lg bg-muted p-2"
-                    style={{ height: Math.min(210, windowSize().height / 3) }}
-                  >
-                    <Text class="text-xs text-foreground">{diagnostic()}</Text>
-                  </Scroll>
-                  <View class="flex-row gap-1">
-                    <Action
-                      icon="list-checks"
-                      label={t("Copy log")}
-                      press={() =>
-                        run(async () => {
-                          if ((await Clipboard.writeText(diagnostic() || "")) === "failed")
-                            throw Error(t("Failed"));
-                          notify(t("Copied"));
-                        })
-                      }
-                    />
-                    <Action
-                      icon="folder-open"
-                      label={t("Open log")}
-                      press={() => run(() => Library.openLocation("log"))}
-                    />
-                    <Action
-                      row
-                      icon="external-link"
-                      label={t("Create issue")}
-                      press={() => run(() => Library.openLocation("issue"))}
-                    />
-                  </View>
-                </View>
-              </Dialog>
-            </If>
-            <Action
-              icon="external-link"
-              label={t("Project home")}
-              disabled={!source()}
-              press={() => run(() => Library.openLocation("project"))}
-            />
-          </View>
+                </Dialog>
+              </If>
+              <Action
+                icon="external-link"
+                label={t("Project home")}
+                disabled={!source()}
+                press={() => run(() => Library.openLocation("project"))}
+              />
+            </View>
+          </SettingsGroup>
         </View>
       </Scroll>
     </View>

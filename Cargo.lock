@@ -740,6 +740,7 @@ dependencies = [
  "serde",
  "serde_json",
  "smol",
+ "tempfile",
  "uuid",
  "windows 0.58.0",
 ]

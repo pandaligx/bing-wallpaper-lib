@@ -164,6 +164,8 @@ pub struct AppSettings {
     /// Use the display-paced wheel curve in the NSH desktop gallery.
     #[serde(default = "default_smooth_wheel")]
     pub smooth_wheel: bool,
+    #[serde(default = "default_auto_update")]
+    pub auto_update_enabled: bool,
     #[serde(default)]
     pub accent_color: Option<String>,
     #[serde(default = "default_ui_font_size")]
@@ -221,6 +223,10 @@ const fn default_ui_font_size() -> u8 {
     12
 }
 
+const fn default_auto_update() -> bool {
+    true
+}
+
 fn default_smooth_wheel() -> bool {
     true
 }
@@ -231,6 +237,7 @@ impl Default for AppSettings {
             download_dir: None,
             theme_preference: ThemePreference::default(),
             smooth_wheel: default_smooth_wheel(),
+            auto_update_enabled: default_auto_update(),
             accent_color: None,
             ui_font_size: default_ui_font_size(),
             language: LanguagePreference::default(),
@@ -308,6 +315,8 @@ mod tests {
     fn old_settings_without_language_follow_the_system() {
         let settings: AppSettings = serde_json::from_str("{}").unwrap();
         assert_eq!(settings.language, LanguagePreference::System);
+        assert_eq!(settings.theme_preference, ThemePreference::System);
+        assert!(settings.smooth_wheel && settings.auto_update_enabled);
     }
 
     #[test]

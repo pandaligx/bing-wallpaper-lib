@@ -5,6 +5,8 @@ import { Library } from "wallpaper-native";
 export interface Preferences {
   language: string;
   ui_font_size?: number;
+  smooth_wheel?: boolean;
+  auto_update_enabled?: boolean;
   theme_preference: "system" | "light" | "dark";
   download_dir: string | null;
   download_resolution: string;
@@ -24,6 +26,7 @@ export interface Preferences {
 }
 
 export const preferences = signal<Preferences | null>(null);
+export const smoothWheel = () => preferences()?.smooth_wheel ?? true;
 export const uiFontSize = signal(12);
 export const status = signal("");
 export const isError = signal(false);
@@ -59,7 +62,17 @@ const keys =
     "|",
   );
 keys.push("Speed", "Remaining");
+export const monthNames = "January February March April May June July August September October November December".split(" ");
 const extras: Record<string, string[]> = {
+  Sun: ["日", "日", "일", "Вс", "dim."],
+  Mon: ["一", "月", "월", "Пн", "lun."],
+  Tue: ["二", "火", "화", "Вт", "mar."],
+  Wed: ["三", "水", "수", "Ср", "mer."],
+  Thu: ["四", "木", "목", "Чт", "jeu."],
+  Fri: ["五", "金", "금", "Пт", "ven."],
+  Sat: ["六", "土", "토", "Сб", "sam."],
+  "Previous page": ["上一页", "前のページ", "이전 페이지", "Предыдущая страница", "Page précédente"],
+  "Next page": ["下一页", "次のページ", "다음 페이지", "Следующая страница", "Page suivante"],
   "Smooth mouse wheel": [
     "平滑滚轮",
     "ホイールを滑らかに",
@@ -67,6 +80,19 @@ const extras: Record<string, string[]> = {
     "Плавная прокрутка колеса",
     "Défilement fluide à la molette",
   ],
+  "Quit wallpaper library?": ["退出壁纸库？", "壁紙ライブラリを終了しますか？", "배경 화면 라이브러리를 종료할까요?", "Выйти из библиотеки обоев?", "Quitter la photothèque ?"],
+  "Show/hide sidebar": ["显示/隐藏侧边栏", "サイドバーの表示/非表示", "사이드바 표시/숨기기", "Показать/скрыть боковую панель", "Afficher/masquer la barre latérale"],
+  "Automatic updates": ["自动下载更新", "更新を自動ダウンロード", "업데이트 자동 다운로드", "Автозагрузка обновлений", "Télécharger les mises à jour"],
+  "Restart to update": ["重启以更新", "再起動して更新", "다시 시작하여 업데이트", "Перезапустить для обновления", "Redémarrer pour mettre à jour"],
+  "File location": ["文件位置", "ファイルの場所", "파일 위치", "Расположение файла", "Emplacement du fichier"],
+  "Download scope": ["下载范围", "ダウンロード範囲", "다운로드 범위", "Диапазон загрузки", "Sélection à télécharger"],
+  "Tasks": ["任务", "タスク", "작업", "Задачи", "Tâches"],
+  "All tasks": ["全部任务", "すべて", "모든 작업", "Все задачи", "Toutes les tâches"],
+  "Queued": ["队列中", "待機・実行中", "대기 및 진행", "В очереди", "En cours"],
+  "Finished": ["已结束", "終了", "완료됨", "Завершённые", "Terminées"],
+  "Clear list": ["清除记录", "履歴を消去", "기록 지우기", "Очистить записи", "Effacer les entrées"],
+  "Keep downloaded files": ["已下载的文件会保留。", "ダウンロード済みのファイルは保持されます。", "다운로드한 파일은 유지됩니다.", "Скачанные файлы сохранятся.", "Les fichiers téléchargés seront conservés."],
+  "Preview unavailable": ["缩略图不可用", "プレビューなし", "미리 보기 없음", "Миниатюра недоступна", "Aperçu indisponible"],
   "Local photos": ["本地图库", "ローカル写真", "로컬 사진", "Локальные фото", "Photos locales"],
   January: ["1月", "1月", "1월", "январь", "janvier"],
   February: ["2月", "2月", "2월", "февраль", "février"],

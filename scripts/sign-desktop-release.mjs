@@ -33,7 +33,12 @@ export async function makeManifest(directory, version) {
     const digest = await fingerprint(createReadStream(join(directory, filename)));
     artifacts.push({ os, arch, minimumSystem, filename, ...digest });
   }
-  return { format: 1, version, artifacts };
+  const notes = JSON.parse(await readFile(join(directory, "release-notes.json"), "utf8"));
+  for (const language of ["zh", "en"]) {
+    if (typeof notes[language] !== "string" || !notes[language].trim())
+      throw new Error("release-notes.json requires Chinese (zh) and English (en) release notes");
+  }
+  return { format: 1, version, artifacts, notes: { en: notes.en.trim(), zh: notes.zh.trim() } };
 }
 
 async function anonymousRequest(provider, address, timeout, request) {

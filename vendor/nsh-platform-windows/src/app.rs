@@ -215,6 +215,9 @@ pub struct AppOptions {
     /// forward and tells the app (`Application.on("secondInstance", ...)`),
     /// and exits before it opens a window.
     pub single_instance: bool,
+    /// Check application-specific compatibility after forwarding a second launch,
+    /// before mounting a window or accessing its profile.
+    pub acquire_profile: Option<fn() -> bool>,
     /// The file types the app opens (nsh.json `fileTypes`, from the
     /// package's `nsh\app.json`): [`run_app`] registers them for the
     /// current user (Open With) and hands the files it is started with to
@@ -251,6 +254,7 @@ impl Default for AppOptions {
             storage: None,
             schemes: Vec::new(),
             single_instance: false,
+            acquire_profile: None,
             file_types: Vec::new(),
             notifications: false,
             login_item: false,
@@ -705,6 +709,9 @@ fn run_on_this_thread(source: AppSource, options: AppOptions) -> std::process::E
         options.single_instance,
     ) {
         return std::process::ExitCode::SUCCESS;
+    }
+    if options.acquire_profile.is_some_and(|acquire| !acquire()) {
+        return std::process::ExitCode::FAILURE;
     }
     // The app to run, when it is known now (a dev server's comes later).
     let app = match &source {

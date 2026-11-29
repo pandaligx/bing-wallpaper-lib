@@ -44,20 +44,40 @@ interface Update {
 export const update = signal<Update | null>(null);
 export const checking = signal(false);
 export const downloadingUpdate = signal(false);
+let pendingUpdate: Promise<void> | undefined;
 export async function checkUpdate(download = false, automatic = false) {
-  if (checking() || !source()) return;
   const provider = source();
+  if (!provider) return;
+  if (pendingUpdate) {
+    await pendingUpdate;
+    if (source() !== provider) return;
+    if (update()?.state === "staged") return;
+  }
+  if (checking()) return;
+  pendingUpdate = queryUpdate(provider, download, automatic);
+  try {
+    await pendingUpdate;
+  } finally {
+    pendingUpdate = undefined;
+  }
+}
+async function queryUpdate(provider: string, download: boolean, automatic: boolean) {
   checking.set(true);
   downloadingUpdate.set(download);
   try {
     const result: Update = JSON.parse(await Library.checkUpdate(download));
     if (source() !== provider) return;
     if (result.state === "current") {
-      if (!automatic) notify(t("Already up to date") + " · " + provider);
-    } else update.set(result);
-  } catch (error) {
-    if (!automatic) {
       update.set(null);
+      if (!automatic) notify(t("Already up to date") + " · " + provider);
+    } else if (
+      result.state === "staged" ||
+      update()?.state !== "staged" ||
+      update()?.version !== result.version
+    )
+      update.set(result);
+  } catch (error) {
+    if (source() === provider && (!automatic || download)) {
       reportError(error, () => void checkUpdate(download));
     }
   } finally {
@@ -109,7 +129,11 @@ async function loadCatalog() {
 }
 export async function load() {
   await loadCatalog();
-  saved.set(JSON.parse(Library.favorites()));
+  try {
+    saved.set(JSON.parse(Library.favorites()));
+  } catch (error) {
+    reportError(error);
+  }
   source.set(Library.source());
   sourcePreference.set(Library.regionPreference());
 }
@@ -153,6 +177,7 @@ export interface Job {
   photo: Photo;
   state: "Waiting" | "Active" | "Done" | "Skipped" | "Failed" | "Pause" | "Cancelled";
   apply: boolean;
+  monitor?: string;
   error?: string;
   path?: string;
 }
@@ -218,7 +243,11 @@ async function worker() {
       try {
         Library.beginDownload(date);
         reserved = true;
-        const result = JSON.parse(await Library.download(date, job.apply));
+        const result = JSON.parse(
+          job.apply && job.monitor !== undefined
+            ? await Library.downloadToMonitor(date, job.monitor)
+            : await Library.download(date, job.apply),
+        );
         change(date, { state: result.reused ? "Skipped" : "Done", path: result.path });
         if (job.apply) {
           applied.set(true);
@@ -241,7 +270,7 @@ async function worker() {
     if (workers === 0) void scanLocalFiles().catch(reportError);
   }
 }
-export function enqueue(items: Photo[], apply = false) {
+export function enqueue(items: Photo[], apply = false, monitor?: string) {
   if (apply) applied.set(false);
   const busy = new Set(
     jobs()
@@ -252,7 +281,7 @@ export function enqueue(items: Photo[], apply = false) {
   for (const photo of items)
     if (!busy.has(photo.date) && !stopping.has(photo.date)) {
       busy.add(photo.date);
-      add.push({ photo, apply, state: "Waiting" });
+      add.push({ photo, apply, monitor, state: "Waiting" });
     }
   if (!add.length) return;
   notify("");
@@ -307,6 +336,6 @@ export function removeJobs(dates: string[]) {
   );
   saveHistory();
 }
-export function download(photo: Photo, apply: boolean) {
-  enqueue([photo], apply);
+export function download(photo: Photo, apply: boolean, monitor?: string) {
+  enqueue([photo], apply, monitor);
 }

@@ -1,8 +1,10 @@
-import { computed, effect, Image, keymap, List, signal, View, windowSize } from "nsh";
+import { computed, createMotion, effect, Image, keymap, List, signal, View, windowSize } from "nsh";
 import { currentWindow } from "nsh/desktop";
 import { Text } from "./Text";
 import type { ListRef, ViewRef } from "nsh";
+import { Icon } from "./Icon";
 import { CarouselImage } from "./CarouselImage";
+import { WallpaperAction } from "./WallpaperAction";
 import { PhotoViewer } from "./PhotoViewer";
 import { Button, Progress, Toolbar } from "nsh/base";
 import {
@@ -18,11 +20,12 @@ import {
   transfers,
 } from "../library";
 import type { Photo } from "../library";
-import { canApply, t } from "../preferences";
-import { Action, GlassAction } from "./Action";
+import { canApply, smoothWheel, t } from "../preferences";
+import { Action, GlassAction, glassMaterial } from "./Action";
 import { releaseUnusedImages, Thumbnail } from "./Thumbnail";
 
 const positions = new Map<string, number>();
+const slideDurationMs = 4000;
 let previewOpener: ViewRef | undefined;
 function openPreview(photo: Photo, opener?: ViewRef) {
   previewOpener = opener;
@@ -55,12 +58,10 @@ function CardActions(props: { photo: Photo; featured?: boolean }) {
             press={() => openPreview(props.photo, previewButton)}
           />
         </If>
-        <Action
-          icon="monitor"
+        <WallpaperAction
           id={(props.featured ? "hero-" : "card-") + "apply-" + props.photo.date}
-          label={t("Set as wallpaper")}
           disabled={busy() || !canApply()}
-          press={() => download(props.photo, true)}
+          apply={(id) => download(props.photo, true, id)}
         />
         <Action
           icon="download"
@@ -91,7 +92,7 @@ function CardActions(props: { photo: Photo; featured?: boolean }) {
     </View>
   );
 }
-function Featured(props: { available: number; visible: boolean }) {
+function Featured(props: { available: number; viewportHeight: number; visible: boolean; measured: (height: number) => void }) {
   const win = currentWindow();
   const slides = computed(() => {
     const recent = photos().slice(0, 14); // The native catalog has one entry per date, newest first.
@@ -101,40 +102,69 @@ function Featured(props: { available: number; visible: boolean }) {
     const cutoff = firstDay.toISOString().slice(0, 10);
     return recent.filter((photo) => photo.date >= cutoff);
   });
-  const index = signal(0),
-    hovered = signal(false);
+  const index = signal(0);
+  const countdown = createMotion({ initial: { scaleX: 0, opacity: 1 } });
   const at = (delta = 0) => slides()[(index() + delta + slides().length) % slides().length];
   const step = (delta: number) => index.set((index() + delta + slides().length) % slides().length);
-  const centerShare = () => slides().length === 1 ? 1 : 0.62;
-  const height = () => Math.max(1, Math.round(Math.min(
-    props.available * centerShare() * 9 / 16, windowSize().height * 0.48,
-  )));
+  const centerShare = () => (slides().length === 1 ? 1 : 0.62);
+  const height = () =>
+    Math.max(1, Math.round(Math.min((props.available * centerShare() * 9) / 16, windowSize().height * 0.48, props.viewportHeight ? props.viewportHeight - 36 : Infinity)));
   let opener: ViewRef | undefined;
+  const playing = computed(() => props.visible && !selected() && slides().length > 1 &&
+    win.state()?.visible !== false);
   effect(() => {
-    if (win.state()?.visible === false || !props.visible || hovered() || selected() || slides().length < 2)
-      return;
-    const timer = setInterval(() => step(1), 4000);
-    return () => clearInterval(timer);
+    // Track the slide identity so manual navigation always starts a fresh four seconds.
+    const date = at()?.date;
+    countdown.scaleX.set(0);
+    if (!date || !playing()) return;
+    // Only this two-pixel progress indicator moves, even with reduced system motion.
+    // The native compositor fills it linearly and fades its tip out at the handoff.
+    void countdown.play({
+      keyframes: [
+        { offset: 0, scaleX: 0, opacity: 1 },
+        { offset: 0.96, scaleX: 0.96, opacity: 1 },
+        { offset: 1, scaleX: 1, opacity: 0 },
+      ],
+      duration: slideDurationMs,
+      easing: "linear",
+      iterations: "infinite",
+      ignoreReduceMotion: true,
+    });
+    const timer = setTimeout(() => step(1), slideDurationMs);
+    return () => {
+      clearTimeout(timer);
+      countdown.stop();
+    };
   });
   function side(delta: number) {
+    const hovered = signal(false);
     return (
       <Button
         testID={delta < 0 ? "hero-prev" : "hero-next"}
         accessibilityLabel={t(delta < 0 ? "Previous" : "Next")}
+        onMouseEnter={() => hovered.set(true)}
+        onMouseLeave={() => hovered.set(false)}
         onPress={() => step(delta)}
-        class="flex-1 overflow-hidden rounded-lg bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+        class="flex-1 overflow-hidden rounded-lg bg-muted active:opacity-80 focus-visible:ring-2 focus-visible:ring-ring"
         style={{ height: Math.round(height() * 0.76) }}
       >
         <CarouselImage side src={at(delta).thumbnail} />
+        <View class="absolute inset-0 items-center justify-center" style={{ pointerEvents: "none" }}>
+          <View
+            class="size-8 overflow-hidden items-center justify-center rounded-full border border-white/50"
+            style={glassMaterial}
+          >
+            <View testID={delta < 0 ? "hero-prev-wash" : "hero-next-wash"}
+              class={"absolute inset-0 rounded-full transition-colors duration-150 " + (hovered() ? "bg-black/20" : "bg-transparent")} />
+            <Icon name={delta < 0 ? "chevron-left" : "chevron-right"} ink="white" size={18} />
+          </View>
+        </View>
       </Button>
     );
   }
   return (
-    <View class="gap-1" onMouseEnter={() => hovered.set(true)} onMouseLeave={() => hovered.set(false)}>
-      <View
-        class="flex-row items-center justify-center gap-2 overflow-hidden"
-        style={{ height: height() }}
-      >
+    <View class="gap-1">
+      <View class="flex-row items-center justify-center gap-2 overflow-hidden" style={{ height: height() }} onLayout={({bounds}) => props.measured(bounds.size.height)}>
         <If when={slides().length > 1}>{side(-1)}</If>
         <Button
           testID="latest-photo"
@@ -149,10 +179,18 @@ function Featured(props: { available: number; visible: boolean }) {
           <CarouselImage src={at().preview} />
           <View class="absolute bottom-0 inset-x-0 items-center px-3 pt-4 pb-2" style={captionShade}>
             <If when={!!at().headline && at().headline !== at().date}>
-              <Text class="text-sm font-semibold text-white text-center line-clamp-1">{at().headline}</Text>
+              <Text class="text-sm text-white text-center line-clamp-1">{at().headline}</Text>
             </If>
-            <Text testID="hero-date" class="text-xs text-white text-center">{at().date}</Text>
+            <Text testID="hero-date" class="text-xs text-white text-center">
+              {at().date}
+            </Text>
           </View>
+          <If when={slides().length > 1}>
+            <View testID="hero-countdown" class="absolute bottom-0 inset-x-0 overflow-hidden bg-white/25"
+              style={{ height: 2, pointerEvents: "none" }}>
+              <View class="absolute inset-0 bg-white/90" style={{ transformOrigin: "left center", opacity: countdown.opacity, transform: [{ scaleX: countdown.scaleX }] }} />
+            </View>
+          </If>
         </Button>
         <If when={slides().length > 1}>{side(1)}</If>
       </View>
@@ -162,9 +200,18 @@ function Featured(props: { available: number; visible: boolean }) {
     </View>
   );
 }
-const captionShade = { pointerEvents: "none" as const, backgroundImage: "linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,0.65))" };
+const captionShade = {
+  pointerEvents: "none" as const,
+  backgroundImage: "linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,0.65))",
+};
 export function Gallery(props: { sidebarWidth: number }) {
-  const scrolled = signal(false);
+  const scrolled = signal(false), heroVisible = signal(true), viewportHeight = signal(0);
+  let offsetY = 0, heroHeight = 0;
+  function updateScroll(y: number) {
+    offsetY = y;
+    scrolled.set(y > 12);
+    heroVisible.set(!heroHeight || y < heroHeight);
+  }
   let grid: ListRef | undefined;
   let previous = "";
   let version = 0;
@@ -188,8 +235,9 @@ export function Gallery(props: { sidebarWidth: number }) {
         <Text class="text-xs text-muted-foreground">{t("No favorite wallpapers yet")}</Text>
       </If>
       <List
-        smoothWheel={false}
+        smoothWheel={smoothWheel()}
         testID="wallpaper-grid"
+        onLayout={({ bounds }) => viewportHeight.set(bounds.size.height)}
         ref={(node) => {
           grid = node;
         }}
@@ -198,7 +246,8 @@ export function Gallery(props: { sidebarWidth: number }) {
         class="flex-1"
         header={
           <If when={page() === "home" && photos().length > 0}>
-            <Featured available={windowSize().width - props.sidebarWidth - 24} visible={!scrolled()} />
+            <Featured available={windowSize().width - props.sidebarWidth - 24} viewportHeight={viewportHeight()} visible={heroVisible()}
+              measured={(height) => { heroHeight = height; updateScroll(offsetY); }} />
           </If>
         }
         numColumns={columns(props.sidebarWidth)}
@@ -208,11 +257,12 @@ export function Gallery(props: { sidebarWidth: number }) {
           ) + 32
         }
         initialScrollIndex={positions.get(section()) || undefined}
-        onScrollEnd={({ offset }) => scrolled.set(offset.y > 12)}
+        scrollEventThrottle={80}
+        onScroll={({offset}) => updateScroll(offset.y)}
+        onScrollEnd={({offset}) => updateScroll(offset.y)}
         onViewableItemsChange={({ viewableItems }) => {
           if (viewableItems.length) {
             positions.set(section(), viewableItems[0].index);
-            if (viewableItems[0].index > 0) scrolled.set(true);
           }
         }}
         contentStyle={{ gap: 6 }}
@@ -238,11 +288,8 @@ export function Gallery(props: { sidebarWidth: number }) {
               >
                 <Thumbnail src={photo().thumbnail} failed={() => missing.set(true)} />
                 <If when={hovered() || missing() || !photo().thumbnail}>
-                  <View
-                    class="absolute bottom-0 inset-x-0 items-center px-2 pt-4 pb-1"
-                    style={captionShade}
-                  >
-                    <Text class="text-xs font-semibold text-white text-center line-clamp-1">
+                  <View class="absolute bottom-0 inset-x-0 items-center px-2 pt-4 pb-1" style={captionShade}>
+                    <Text class="text-xs text-white text-center line-clamp-1">
                       {photo().headline || photo().date}
                     </Text>
                   </View>
@@ -342,13 +389,10 @@ export function Preview(props: { photo: Photo }) {
             disabled={active().includes(item().date)}
             press={() => download(item(), false)}
           />
-          <Action
-            icon="monitor"
+          <WallpaperAction
             id="apply-photo"
-            tint
-            label={t("Set as wallpaper")}
             disabled={!canApply() || active().includes(item().date)}
-            press={() => download(item(), true)}
+            apply={(id) => download(item(), true, id)}
           />
         </View>
       )}

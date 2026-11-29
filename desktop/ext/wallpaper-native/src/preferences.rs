@@ -16,10 +16,13 @@ fn read(dir: &Path) -> Result<(Option<Vec<u8>>, Value)> {
     }
 }
 
-pub fn get() -> Result<String> {
+pub fn load() -> Result<AppSettings> {
     let (_, value) = read(&paths::config_dir()?)?;
-    let settings: AppSettings = serde_json::from_value(value)?;
-    Ok(serde_json::to_string(&settings)?)
+    serde_json::from_value(value).context("settings.json 中的设置无效")
+}
+
+pub fn get() -> Result<String> {
+    Ok(serde_json::to_string(&load()?)?)
 }
 
 pub fn update(patch: &str) -> Result<String> {
@@ -34,6 +37,7 @@ pub fn update(patch: &str) -> Result<String> {
                     | "download_dir"
                     | "theme_preference"
                     | "smooth_wheel"
+                    | "auto_update_enabled"
                     | "ui_font_size"
                     | "startup_enabled"
                     | "background_resident_enabled"

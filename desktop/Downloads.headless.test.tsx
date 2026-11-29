@@ -49,9 +49,13 @@ test("batches by month, favorite, history and inclusive calendar range and retri
   expect(app.accessibility("retry-" + dates[0])?.name).toBe("Retry");
   expect(calls.slice().sort()).toEqual(dates.slice(0, 2).sort());
   await app.press("retry-" + dates[0]);
+  await app.waitFor("details-" + dates[0]);
+  await app.press("details-" + dates[0]);
   await app.waitFor("fixture/" + dates[0] + ".jpg");
   await app.press("batch-favorites");
   await app.press("start-batch");
+  await app.waitFor("details-" + dates[2]);
+  await app.press("details-" + dates[2]);
   await app.waitFor("fixture/" + dates[2] + ".jpg");
   expect(calls.filter((d) => d === dates[0]).length).toBe(2);
   expect(calls.filter((d) => d === dates[2]).length).toBe(1);
@@ -106,7 +110,32 @@ test("restores interrupted transfers, cancels a paused task and retries it", asy
   expect(stopped).toEqual([date]);
   expect(app.accessibility("retry-" + date)?.name).toBe("Retry");
   await app.press("retry-" + date);
+  await app.waitFor("details-" + date);
+  await app.press("details-" + date);
   await app.waitFor("fixture/completed.jpg");
   await app.press("remove-" + date);
-  await app.waitFor("fixture/completed.jpg", { state: "gone" });
+  await app.waitFor("details-" + date, { state: "gone" });
+});
+
+test("clears thousands of paused records in one confirmation and retains finished tasks", async () => {
+  const photos = Array.from({length: 2400}, (_, i) => ({
+    date: new Date(Date.UTC(2026, 10, 28 - i)).toISOString().slice(0, 10),
+    headline: "Photo " + i, thumbnail: "", preview: "", description: "",
+  }));
+  const jobs = photos.map((p, i) => ({date: p.date, apply: false, state: i ? "Pause" : "Done"}));
+  let remaining = jobs.length;
+  const app = await open("./App.tsx", { platform: "windows", width: 1100, height: 760, modules: {
+    "wallpaper-native": {"Library.source": "", "Library.catalog": JSON.stringify(photos),
+      "Library.downloadHistory": JSON.stringify(jobs),
+      "Library.saveDownloadHistory": (rows: string) => { remaining = JSON.parse(rows).length; }},
+  }});
+  await app.waitFor("latest-photo");
+  await app.press("nav-downloads");
+  await app.press("filter-Pause");
+  await app.waitUntil(() => app.accessibility("clear-task-view")?.name?.includes("2399") === true);
+  await app.press("clear-task-view");
+  await app.press("confirm-remove-tasks");
+  await app.waitUntil(() => remaining === 1);
+  await app.press("filter-Finished");
+  await app.waitFor("remove-" + photos[0].date);
 });

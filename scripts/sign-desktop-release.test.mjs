@@ -1,7 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash, generateKeyPairSync, verify } from "node:crypto";
-import { signManifest, verifyPublished } from "./sign-desktop-release.mjs";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { makeManifest, signManifest, verifyPublished } from "./sign-desktop-release.mjs";
 
 test("both public copies must match the local bytes before signing", async () => {
   const body = Buffer.from("test release binary");
@@ -44,4 +47,23 @@ test("both public copies must match the local bytes before signing", async () =>
   assert(verify(null, payload, publicKey, signature));
   payload[0] ^= 1;
   assert(!verify(null, payload, publicKey, signature));
+});
+
+test("signs both regional release notes with the same artifact fingerprints", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "wallpaper-signed-notes-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  for (const suffix of ["windows-x64.exe", "linux-x86_64.AppImage"]) {
+    await writeFile(join(dir, "BingWallpaperLib-v1.2.3-" + suffix), "fixture");
+  }
+  const file = join(dir, "release-notes.json");
+  const notes = { zh: "修复缩略图", en: "Fix thumbnails" };
+  await writeFile(file, JSON.stringify(notes));
+  const manifest = await makeManifest(dir, "1.2.3");
+  const { privateKey, publicKey } = generateKeyPairSync("ed25519");
+  const envelope = signManifest(manifest, privateKey);
+  const payload = Buffer.from(envelope.payload, "base64");
+  assert.deepEqual(JSON.parse(payload).notes, notes);
+  assert.ok(verify(null, payload, publicKey, Buffer.from(envelope.signature, "base64")));
+  await writeFile(file, JSON.stringify({ zh: notes.zh, en: " " }));
+  await assert.rejects(makeManifest(dir, "1.2.3"), /release notes/);
 });

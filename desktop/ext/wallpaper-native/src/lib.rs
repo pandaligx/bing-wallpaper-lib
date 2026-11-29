@@ -47,6 +47,12 @@ pub fn mark_portable() {
     PORTABLE.store(true, std::sync::atomic::Ordering::Release);
 }
 
+#[cfg(windows)]
+pub fn repair_update_paths() -> AppResult<()> {
+    registration::repair_portable_tasks(true)
+        .inspect_err(|error| diagnostics::record(&format!("--repair-update-paths: {error:#}")))
+}
+
 fn runtime() -> AppResult<&'static Runtime> {
     static RUNTIME: OnceLock<Result<Runtime, String>> = OnceLock::new();
     RUNTIME
@@ -69,9 +75,51 @@ async fn disk<T: Send + 'static>(
         .map_err(message)
 }
 
+fn monitor_target(
+    monitor: Option<String>,
+    fallback: settings::WallpaperTarget,
+) -> settings::WallpaperTarget {
+    match monitor {
+        None => fallback,
+        Some(id) if id.is_empty() => settings::WallpaperTarget::All,
+        Some(id) => settings::WallpaperTarget::Monitor(id),
+    }
+}
+
+async fn download_image(
+    date: String,
+    apply: bool,
+    monitor: Option<String>,
+) -> Result<String, String> {
+    let entry = catalog::entry(&date).map_err(message)?;
+    runtime()
+        .map_err(message)?
+        .spawn(async move {
+            let settings = crate::preferences::load()?;
+            let target = monitor_target(monitor, settings.wallpaper_target.clone());
+            let result =
+                transfer::controlled_download(entry, settings, queue::control(&date)).await;
+            if result
+                .as_ref()
+                .is_err_and(|e| e.to_string() == "queue:cancelled")
+            {
+                transfer::discard_paused(&date).await?;
+            }
+            let (path, reused) = result?;
+            if apply {
+                let file = path.clone();
+                tokio::task::spawn_blocking(move || platform::apply(&file, &target)).await??;
+            }
+            Ok::<_, anyhow::Error>(serde_json::json!({"path":path,"reused":reused}).to_string())
+        })
+        .await
+        .map_err(|e| e.to_string())?
+        .map_err(message)
+}
+
 fn favorites() -> AppResult<BTreeSet<chrono::NaiveDate>> {
     match std::fs::read(paths::favorites_file()?) {
-        Ok(data) => Ok(serde_json::from_slice(&data)?),
+        Ok(data) => serde_json::from_slice(&data).context("favorites.json 中的收藏日期无法读取"),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(BTreeSet::new()),
         Err(e) => Err(e.into()),
     }
@@ -122,7 +170,7 @@ impl Library {
     pub async fn repair_tasks() -> Result<(), String> {
         #[cfg(windows)]
         if PORTABLE.load(std::sync::atomic::Ordering::Acquire) {
-            return disk(registration::repair_portable_tasks).await;
+            return disk(|| registration::repair_portable_tasks(false)).await;
         }
         Ok(())
     }
@@ -152,7 +200,7 @@ impl Library {
     pub async fn tick_daily() -> Result<String, String> {
         disk(|| {
             schedule::run("--daily-wallpaper")?;
-            Ok(settings::AppSettings::load()
+            Ok(crate::preferences::load()?
                 .last_auto_wallpaper_date
                 .map_or_else(String::new, |date| date.to_string()))
         })
@@ -205,7 +253,7 @@ impl Library {
     /// Return the effective wallpaper download directory.
     pub async fn download_folder() -> Result<String, String> {
         disk(|| {
-            Ok(settings::AppSettings::load()
+            Ok(crate::preferences::load()?
                 .effective_download_dir()?
                 .to_string_lossy()
                 .into_owned())
@@ -314,30 +362,12 @@ impl Library {
 
     /// Download and validate the selected resolution, optionally setting it as the desktop.
     pub async fn download(date: String, apply: bool) -> Result<String, String> {
-        let entry = catalog::entry(&date).map_err(message)?;
-        runtime()
-            .map_err(message)?
-            .spawn(async move {
-                let settings = settings::AppSettings::load();
-                let target = settings.wallpaper_target.clone();
-                let result =
-                    transfer::controlled_download(entry, settings, queue::control(&date)).await;
-                if result
-                    .as_ref()
-                    .is_err_and(|e| e.to_string() == "queue:cancelled")
-                {
-                    transfer::discard_paused(&date).await?;
-                }
-                let (path, reused) = result?;
-                if apply {
-                    let file = path.clone();
-                    tokio::task::spawn_blocking(move || platform::apply(&file, &target)).await??;
-                }
-                Ok::<_, anyhow::Error>(serde_json::json!({"path":path,"reused":reused}).to_string())
-            })
-            .await
-            .map_err(|e| e.to_string())?
-            .map_err(message)
+        download_image(date, apply, None).await
+    }
+
+    /// Apply a download to one screen (empty ID means all screens) for this operation.
+    pub async fn download_to_monitor(date: String, monitor: String) -> Result<String, String> {
+        download_image(date, true, Some(monitor)).await
     }
 
     /// Reserve a date before the asynchronous download starts, including its metadata probe.
@@ -409,12 +439,28 @@ impl Library {
 
     /// Read a cached thumbnail or a preview bounded to 1080p.
     pub async fn local_image(name: String, preview: bool) -> Result<String, String> {
+        static THUMBNAILS: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(2);
+        let _permit = if preview {
+            None
+        } else {
+            Some(THUMBNAILS.acquire().await.map_err(|e| e.to_string())?)
+        };
         disk(move || local::image(&name, preview)).await
     }
 
     /// Apply a completed local image without contacting a remote server.
     pub async fn apply_local(name: String) -> Result<(), String> {
-        disk(move || local::apply(&name)).await
+        disk(move || local::apply(&name, None)).await
+    }
+
+    /// Apply an existing image to a one-time display selection.
+    pub async fn apply_local_to_monitor(name: String, monitor: String) -> Result<(), String> {
+        disk(move || local::apply(&name, Some(monitor))).await
+    }
+
+    /// Read signed release notes after a supervised update launches its new window.
+    pub async fn installed_notes() -> Result<String, String> {
+        disk(release::installed_notes).await
     }
 
     /// Delete a confirmed selection and report the result for each name.

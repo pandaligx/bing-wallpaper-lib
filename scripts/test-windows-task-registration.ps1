@@ -28,7 +28,7 @@ foreach ($change in @(
 Add-Content -LiteralPath (Join-Path $manifestDir 'src/lib.rs') -Encoding utf8 -Value @'
 pub fn exercise_scheduler(input: &str) -> anyhow::Result<()> {
     if input == "repair" {
-        return registration::repair_portable_tasks();
+        return registration::repair_portable_tasks(false);
     }
     registration::configure(input)?;
     Ok(())

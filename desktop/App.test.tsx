@@ -114,3 +114,87 @@ test("copies the displayed diagnostic log and opens only the requested destinati
   expect(destinations).toEqual(["log","issue"]);
   await app.press("close-diagnostics");
 });
+
+test("stages a discovered update and offers restart only after verification", async () => {
+  const requests: boolean[] = [];
+  const app = await open("./App.tsx", {platform:"windows", width:1100, height:740, modules:{
+    "wallpaper-native": { "Library.source":"GitHub", "Library.refresh":"", "Library.diagnosticReport":"Diagnostic report",
+      "Library.checkUpdate": (download: boolean) => {
+        requests.push(download);
+        return JSON.stringify({state:download ? "staged" : "available",version:"0.3.1",provider:"GitHub"});
+      },
+    }
+  }});
+  await app.waitFor("toolbar-update");
+  await app.waitUntil(() => app.accessibility("toolbar-update")?.name === "Restart to update");
+  expect(requests).toEqual([false,true]);
+  await app.press("toolbar-update");
+  await app.waitFor("label:Later");
+  await app.press("label:Later");
+  await app.waitFor("toolbar-update");
+});
+
+test("keeps gallery and navigation inside scaled Windows work areas including the taskbar", async () => {
+  const app = await open("./App.tsx", {platform:"windows", locale:"fr-FR",width:1100,height:740, reducedMotion:true,
+    modules: {"wallpaper-native": {"Library.source":""}}});
+  await app.waitFor("latest-photo");
+  for (const [px, py] of [[1366,768],[1920,1080],[2560,1440],[3440,1440],[3840,2160]]) {
+    for (const factor of [1,1.25,1.5,1.75,2,2.25,2.5,3]) {
+      // Windows reserves 48 logical points for the taskbar, plus room for the window frame.
+      const w = Math.min(1160, Math.floor(px/factor) - 16);
+      const h = Math.min(780, Math.floor(py/factor) - 64);
+      await app.setViewport(w,h);
+      const rail = app.layout("navigation-rail")!, grid = app.layout("wallpaper-grid")!;
+      expect(grid.x >= rail.x + rail.width - 1 && grid.x + grid.width <= w + 1).toBe(true);
+      for (const id of ["latest-photo", "hero-next", "toolbar-language", "nav-settings"]) {
+        const box = app.layout(id)!;
+        if (!box || box.x < -1 || box.y < -1 || box.width <= 0 || box.height <= 0 ||
+            box.x + box.width > w + 1 || box.y + box.height > h + 1)
+          throw Error(id + " exceeds " + w + "x" + h + " at " + factor + "x: " + JSON.stringify(box));
+      }
+    }
+  }
+});
+
+test("keeps settings, downloads and preview controls reachable at high desktop scaling", async () => {
+  const app = await open("./App.tsx", {platform:"windows",locale:"en-US",width:1100,height:740, reducedMotion:true,
+    modules: {"wallpaper-native": {"Library.source":"GitHub", "Library.refresh":"", "Library.diagnosticReport":"Diagnostic report"}}});
+  await app.waitFor("latest-photo");
+  for (const factor of [1.5,1.75,2,2.25,2.5,3]) {
+    const w = Math.min(1160, Math.floor(1920/factor) - 16);
+    const h = Math.min(780, Math.floor(1080/factor) - 64);
+    await app.setViewport(w,h);
+    await app.press("latest-photo");
+    await app.waitFor("close-preview");
+    await app.press("close-preview");
+    await app.press("nav-downloads");
+    await app.waitFor("range-picker");
+    await app.press("batch-all");
+    await app.press("range-picker");
+    await app.keyboard.press("escape");
+    await app.press("nav-settings");
+    await app.scroll("settings-content", 10000);
+    await app.waitFor("diagnostics");
+    await app.press("diagnostics");
+    await app.waitFor("close-diagnostics");
+    await app.press("close-diagnostics");
+    await app.press("nav-home");
+    await app.waitFor("latest-photo");
+  }
+});
+
+test("keeps a fresh toolbar clear when automatic updates are off and opens the regional changelog on upgrade", async () => {
+  for (const cn of [true,false]) {
+    let checks = 0;
+    const detail = cn ? "缩略图已修复" : "Thumbnail fixes";
+    const app = await open("./App.tsx", {platform:"windows",width:1050,height:710,locale:cn?"en-US":"zh-CN",
+      modules: {"wallpaper-native": {"Library.source":cn?"GitCode":"GitHub","Library.refresh":"",
+        "Library.preferences":JSON.stringify({language:"system",theme_preference:"system",auto_update_enabled:false}),
+        "Library.checkUpdate":() => { checks++; return JSON.stringify({state:"current"}); },
+        "Library.installedNotes":JSON.stringify({version:"0.3.1",cn,text:detail})}}});
+    await app.waitFor(detail);
+    await app.press(cn ? "完成" : "Done");
+    expect(app.layout("toolbar-update")).toBe(null);
+    expect(checks).toBe(0);
+  }
+});

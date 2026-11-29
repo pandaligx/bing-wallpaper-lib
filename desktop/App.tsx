@@ -1,7 +1,7 @@
 import { computed, effect, Image, mount, Scroll, signal, View, windowSize } from "nsh";
 import { Text } from "./src/ui/Text";
 import { Dialog, MenuButton, Progress } from "nsh/base";
-import { Application, currentWindow, Tray, Window } from "nsh/desktop";
+import { Application, currentWindow, displays, Tray, Window } from "nsh/desktop";
 import { Library } from "wallpaper-native";
 import {
   active,
@@ -27,10 +27,13 @@ import {
   update,
 } from "./src/library";
 import {
+  smoothWheel,
+  uiFontSize,
   applied,
   canApply,
   configure,
   loadPreferences,
+  monthNames,
   preferences,
   run,
   startup,
@@ -42,16 +45,15 @@ import {
   retryNotice,
   t,
 } from "./src/preferences";
+import { observeMonitors } from "./src/ui/WallpaperAction";
 import { Icon } from "./src/ui/Icon";
 import { blurWindowContent } from "./src/ui/PhotoViewer";
-import { Action } from "./src/ui/Action";
+import { Action, ActionHint } from "./src/ui/Action";
 import { Gallery, Preview } from "./src/ui/Gallery";
 import { LocalGallery } from "./src/ui/LocalGallery";
 import { DownloadCenter } from "./src/ui/DownloadCenter";
 import { languages, Region, Settings } from "./src/ui/Settings";
 
-const monthNames =
-  "January February March April May June July August September October November December".split(" ");
 const destinations = [
   { key: "home", icon: "house", label: "Home" },
   { key: "favorites", icon: "heart", label: "Favorites" },
@@ -95,7 +97,11 @@ const cursor = signal(0),
 
 function App() {
   const win = currentWindow();
+  let cancelExit: import("nsh").ViewRef | undefined;
+  const showUpdate = signal(false);
+  const installed = signal<{ version: string; cn: boolean; text: string } | null>(null);
   syncLanguage();
+  observeMonitors();
 
   const inGallery = () => page() === "home" || page() === "month" || page() === "favorites";
   const temporaryTray = signal(false);
@@ -215,16 +221,36 @@ function App() {
         run(async () => {
           const error = await Library.lastUpdateError();
           if (error) reportError(error);
+          const notes = await Library.installedNotes();
+          if (notes) installed.set(JSON.parse(notes));
         });
       }, 0);
     if (source()) {
       void refresh();
-      void checkUpdate(false, true);
     }
   });
   run(async () => {
     await loadPreferences();
     if (Library.backgroundLaunch() && canHide()) win.hide();
+  });
+  const automaticUpdates = computed(() => preferences()?.auto_update_enabled ?? !!preferences());
+  effect(() => {
+    const enabled = automaticUpdates();
+    const provider = source();
+    if (!ready() || !provider || !enabled) return;
+    let current = true;
+    const check = async () => {
+      await checkUpdate(false, true);
+      if (current && source() === provider && update()?.state === "available") await checkUpdate(true, true);
+    };
+    void Promise.resolve().then(() => {
+      if (current) void check();
+    });
+    const timer = setInterval(() => void check(), 6 * 60 * 60 * 1000);
+    return () => {
+      current = false;
+      clearInterval(timer);
+    };
   });
   let dailyBusy = false;
   let lastDaily: string | null | undefined;
@@ -262,7 +288,13 @@ function App() {
   });
   const narrow = () => windowSize().width < 800;
   const expandedRail = () => (narrow() ? drawer() : !sidebarCollapsed());
-  const sidebarWidth = () => (expandedRail() ? 166 : 46);
+  const sidebarWidth = () =>
+    expandedRail()
+      ? Math.min(
+          windowSize().width * 0.42,
+          Math.max(166, Math.min(260, t("Bing Wallpaper Library").length * uiFontSize() * 0.58 + 56)),
+        )
+      : 46;
   const brand = Library.brandIcon();
   const badgeCount = (id: string) =>
     ({
@@ -293,21 +325,28 @@ function App() {
             class="shrink-0 border-r border-sidebar-border bg-sidebar"
             style={{ width: sidebarWidth(), paddingTop: win.titleBar().left > 0 ? win.titleBar().height : 0 }}
           >
-            <View testID="sidebar-brand" class="h-10 flex-row items-center gap-2 px-2" desktop={{ windowDrag: true }}>
+            <View
+              testID="sidebar-brand"
+              class={(windowSize().height < 260 ? "min-h-7" : "min-h-10") + " shrink-0 flex-row items-center gap-2 px-2"}
+              desktop={{ windowDrag: true }}
+            >
               <Image
                 src={brand}
                 accessibilityLabel={t("Bing Wallpaper Library")}
                 style={{ width: 28, height: 28, objectFit: "contain" }}
               />
               <If when={expandedRail()}>
-                <Text class="flex-1 text-xs font-bold text-foreground line-clamp-1">{t("Bing Wallpaper Library")}</Text>
+                <Text class="min-w-0 flex-1 text-xs font-bold text-foreground">
+                  {t("Bing Wallpaper Library")}
+                </Text>
               </If>
             </View>
-            <View class="gap-1 px-2 py-1">
+            <View class={windowSize().height < 260 ? "px-2" : "gap-1 px-2 py-1"}>
               <Each of={destinations.slice(0, 4)}>
                 {(entry) => (
                   <Action
                     count={expandedRail() ? badgeCount(entry().key) : undefined}
+                    rail
                     row={expandedRail()}
                     icon={entry().icon}
                     id={"nav-" + entry().key}
@@ -323,7 +362,7 @@ function App() {
               <Text class="border-t border-sidebar-border px-3 pt-2 pb-1 text-xs font-semibold text-muted-foreground">
                 {t("Archive")}
               </Text>
-              <Scroll smoothWheel={false} testID="sidebar" class="flex-1 px-2">
+              <Scroll smoothWheel={smoothWheel()} testID="sidebar" class="flex-1 px-2">
                 <Each of={index()}>
                   {(group) => (
                     <View>
@@ -365,8 +404,9 @@ function App() {
             <If when={!expandedRail()}>
               <View class="flex-1" />
             </If>
-            <View class="border-t border-sidebar-border p-2">
+            <View class={"border-t border-sidebar-border " + (windowSize().height < 260 ? "px-2" : "p-2")}>
               <Action
+                rail
                 row={expandedRail()}
                 icon="settings-2"
                 id="nav-settings"
@@ -407,11 +447,12 @@ function App() {
               icon="panel-left"
               id="navigation"
               small
-              label={t("Navigation")}
+              label={t("Show/hide sidebar")}
               press={() => (narrow() ? drawer.set(!drawer()) : sidebarCollapsed.set(!sidebarCollapsed()))}
             />
             <MenuButton
               testID="toolbar-theme"
+              tooltip={<ActionHint id="hint-theme" label={t("Theme")} />}
               class={menuClass}
               accessibilityLabel={t("Theme")}
               items={(["system", "light", "dark"] as const).map((id) => ({
@@ -419,12 +460,15 @@ function App() {
                 label: t(id === "system" ? "Follow system" : id === "light" ? "Light" : "Dark"),
                 checked: preferences()?.theme_preference === id,
               }))}
-              onSelect={({ id }) => run(() => configure({ theme_preference: id as "system" | "light" | "dark" }))}
+              onSelect={({ id }) =>
+                run(() => configure({ theme_preference: id as "system" | "light" | "dark" }))
+              }
             >
               <Icon name="palette" size={14} />
             </MenuButton>
             <MenuButton
               testID="toolbar-language"
+              tooltip={<ActionHint id="hint-language" label={t("Language")} />}
               class={menuClass}
               accessibilityLabel={t("Language")}
               items={languages.map(([id, label]) => ({
@@ -437,6 +481,23 @@ function App() {
               <Icon name="languages" size={14} />
             </MenuButton>
             <View class="flex-1 h-full" desktop={{ windowDrag: true }} />
+            <If when={update()}>
+              {(item) => (
+                <Action
+                  small
+                  id="toolbar-update"
+                  icon={item().state === "staged" ? "rotate-ccw" : "arrow-down-to-line"}
+                  label={t(
+                    item().state === "staged"
+                      ? "Restart to update"
+                      : downloadingUpdate()
+                        ? "Download progress"
+                        : "Update available",
+                  )}
+                  press={() => showUpdate.set(true)}
+                />
+              )}
+            </If>
           </View>
           <View class="flex-1 gap-2 p-3">
             <If when={page() !== "home" && page() !== "settings"}>
@@ -498,13 +559,13 @@ function App() {
         </View>
       </View>
       <If when={selected()}>{(photo) => <Preview photo={photo()} />}</If>
-      <If when={update()}>
+      <If when={showUpdate() ? update() : null}>
         {(item) => (
           <Dialog
             open
             class="m-auto rounded-lg bg-card"
             onOpenChange={({ open }) => {
-              if (!open) update.set(null);
+              if (!open) showUpdate.set(false);
             }}
           >
             <View class="gap-3 p-4">
@@ -519,7 +580,7 @@ function App() {
                 <UpdateProgress bytes={item().bytes} />
               </If>
               <View class="flex-row flex-wrap gap-2">
-                <Action label={t("Later")} press={() => update.set(null)} />
+                <Action label={t("Later")} press={() => showUpdate.set(false)} />
                 <Action
                   icon="external-link"
                   label={t("View release notes")}
@@ -528,7 +589,7 @@ function App() {
                 <Action
                   primary
                   disabled={checking()}
-                  label={t(item().state === "staged" ? "Update now" : "Download")}
+                  label={t(item().state === "staged" ? "Restart to update" : "Download")}
                   press={() => {
                     if (item().state === "staged") void installUpdate();
                     else void checkUpdate(true);
@@ -539,11 +600,40 @@ function App() {
           </Dialog>
         )}
       </If>
+      <If when={installed()}>
+        {(item) => (
+          <Dialog
+            open
+            class="m-auto rounded-xl bg-card"
+            style={{ width: Math.min(490, windowSize().width - 32), alignSelf: "center" }}
+            backdropStyle={{ backgroundColor: "rgba(32,36,42,0.24)" }}
+            onOpenChange={({ open }) => {
+              if (!open) installed.set(null);
+            }}
+          >
+            <View class="gap-3 p-5">
+              <Text class="text-base font-semibold text-foreground">
+                {item().cn ? "更新内容" : "What’s new"} · {item().version}
+              </Text>
+              <Scroll style={{ maxHeight: windowSize().height * 0.55 }} smoothWheel={smoothWheel()}>
+                <Text class="text-xs text-foreground">
+                  {item().text || (item().cn ? "已更新到此版本。" : "Updated to this version.")}
+                </Text>
+              </Scroll>
+              <View class="flex-row justify-end">
+                <Action primary label={item().cn ? "完成" : "Done"} press={() => installed.set(null)} />
+              </View>
+            </View>
+          </Dialog>
+        )}
+      </If>
       <If when={confirmingExit()}>
         <Dialog
           open
           class="m-auto rounded-xl bg-card"
           role="alertdialog"
+          accessibilityLabel={t("Exit application")}
+          onOpen={() => cancelExit?.focus()}
           style={{ width: Math.min(360, windowSize().width - 32), alignSelf: "center" }}
           backdropStyle={{ backgroundColor: "rgba(32,36,42,0.24)", backdropFilter: "blur(8px)" }}
           onOpenChange={({ open }) => {
@@ -551,9 +641,26 @@ function App() {
           }}
         >
           <View testID="exit-prompt" class="gap-3 p-4">
-            <Text class="text-xs font-semibold text-foreground">{t("Exit app prompt")}</Text>
-            <View class="flex-row gap-2">
-              <Action id="cancel-exit" label={t("Cancel")} press={() => confirmingExit.set(false)} />
+            <View class="flex-row items-center gap-3">
+              <Image src={brand} style={{ width: 36, height: 36 }} />
+              <View class="min-w-0 flex-1 gap-1">
+                <Text class="text-sm font-semibold text-foreground">{t("Quit wallpaper library?")}</Text>
+                <If when={active().length > 0}>
+                  <Text class="text-xs text-muted-foreground">
+                    {t("Active")} · {active().length}
+                  </Text>
+                </If>
+              </View>
+            </View>
+            <View class="flex-row flex-wrap justify-end gap-2 border-t border-border pt-2">
+              <Action
+                id="cancel-exit"
+                buttonRef={(node) => {
+                  cancelExit = node;
+                }}
+                label={t("Cancel")}
+                press={() => confirmingExit.set(false)}
+              />
               <If when={Library.trayAvailable()}>
                 <Action
                   label={t("Minimize to tray")}
@@ -572,11 +679,18 @@ function App() {
     </View>
   );
 }
+function initialSize() {
+  const work = displays().find((display) => display.primary)?.visibleBounds.size;
+  const fit = (wanted: number, available?: number) =>
+    available && available > 16 ? Math.min(wanted, Math.floor(available) - 16) : wanted;
+  return { width: fit(1160, work?.width), height: fit(780, work?.height) };
+}
+
 mount(() => (
   <Window
     id="main"
     title="必应每日壁纸库"
-    defaultSize={{ width: 1160, height: 780 }}
+    defaultSize={initialSize()}
     defaultPosition="center"
     restoreBounds={false}
     titleBar={{ style: "hidden", height: 32 }}

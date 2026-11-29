@@ -19,7 +19,9 @@ use nsh_core::{
 pub(crate) use screens::{Screen, Screens};
 use windows::Win32::{
     Foundation::{HWND, POINT, RECT},
-    Graphics::Gdi::{ClientToScreen, MONITOR_DEFAULTTONEAREST, MonitorFromWindow},
+    Graphics::Gdi::{
+        ClientToScreen, HMONITOR, MONITOR_DEFAULTTONEAREST, MonitorFromRect, MonitorFromWindow,
+    },
     UI::WindowsAndMessaging::*,
 };
 
@@ -122,17 +124,18 @@ fn margins(hwnd: HWND, rect: RECT) -> Margins {
 
 /// The work area of the monitor `hwnd` is on, in pixels.
 fn work_area_of(hwnd: HWND) -> Option<RECT> {
+    // SAFETY: only obtains the HMONITOR associated with this live window.
+    monitor_work_area(unsafe { MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST) })
+}
+
+fn monitor_work_area(monitor: HMONITOR) -> Option<RECT> {
     use windows::Win32::Graphics::Gdi::{GetMonitorInfoW, MONITORINFO};
     let mut info = MONITORINFO {
         cbSize: std::mem::size_of::<MONITORINFO>() as u32,
         ..Default::default()
     };
     // SAFETY: plain calls with a local out value.
-    unsafe {
-        let monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
-        GetMonitorInfoW(monitor, &mut info).as_bool()
-    }
-    .then_some(info.rcWork)
+    unsafe { GetMonitorInfoW(monitor, &mut info).as_bool() }.then_some(info.rcWork)
 }
 
 /// What `rect` takes beyond the frame the desktop compositor shows of
@@ -612,6 +615,60 @@ pub(crate) fn center(hwnd: HWND, display: Option<DisplayId>) {
     }
 }
 
+/// Fit the complete Win32 frame, including resize borders, in physical work-area pixels.
+fn fit_frame(rect: RECT, work: RECT) -> RECT {
+    let width = (rect.right - rect.left).min(work.right - work.left);
+    let height = (rect.bottom - rect.top).min(work.bottom - work.top);
+    let left = rect.left.clamp(work.left, work.right - width);
+    let top = rect.top.clamp(work.top, work.bottom - height);
+    RECT {
+        left,
+        top,
+        right: left + width,
+        bottom: top + height,
+    }
+}
+
+/// Preserve a user's partial overlap while dragging. Resize only if the proposed frame
+/// could not fit on the destination monitor even if it were fully moved onto it.
+pub(crate) fn fit_dpi_change(hwnd: HWND, suggested: RECT) -> RECT {
+    if zoomed(hwnd) || window::is_full_screen(hwnd) {
+        return suggested;
+    }
+    // SAFETY: Windows provided a valid rectangle in desktop pixels.
+    let monitor = unsafe { MonitorFromRect(&suggested, MONITOR_DEFAULTTONEAREST) };
+    if let Some(work) = monitor_work_area(monitor)
+        && (suggested.right - suggested.left > work.right - work.left
+            || suggested.bottom - suggested.top > work.bottom - work.top)
+    {
+        return fit_frame(suggested, work);
+    }
+    suggested
+}
+
+pub(crate) fn fit_after_display_change(hwnd: HWND) {
+    if !top_level(hwnd) || unsafe { IsIconic(hwnd) }.as_bool() {
+        return;
+    }
+    if let Some(current) = window_rect(hwnd) {
+        let rect = fit_dpi_change(hwnd, current);
+        if rect != current {
+            // SAFETY: updates the bounds of the existing top-level window without activating it.
+            let _ = unsafe {
+                SetWindowPos(
+                    hwnd,
+                    None,
+                    rect.left,
+                    rect.top,
+                    rect.right - rect.left,
+                    rect.bottom - rect.top,
+                    SWP_NOZORDER | SWP_NOACTIVATE,
+                )
+            };
+        }
+    }
+}
+
 /// The outer rectangle (pixels) that a window with content `content`
 /// (points) gets with its visible top left corner at `origin` (screen
 /// points; what shows of it centered on `center_on`'s work area, a
@@ -646,7 +703,12 @@ pub(crate) fn opening_rect(
             area.origin.y + (area.size.height - (t + content.height + b)) / 2.0,
         ));
         let inner = screen.native_bounds(Bounds::new(point(at.x + l, at.y + t), content));
-        Some(outset(inner, extents))
+        let requested = outset(inner, extents);
+        Some(if origin.is_none() {
+            fit_frame(requested, screen.work)
+        } else {
+            requested
+        })
     })
 }
 
@@ -724,6 +786,111 @@ mod tests {
     use nsh_core::geometry::{point, px, size};
 
     use super::*;
+
+    #[test]
+    fn centered_opening_fits_physical_work_area_at_desktop_dpis() {
+        use windows::core::w;
+        // A real, hidden top-level HWND. The OS supplies frame extents and applies
+        // SetWindowPos while the production monitor enumeration is substituted.
+        // SAFETY: STATIC is a system window class and we destroy it on this thread.
+        let hwnd = unsafe {
+            CreateWindowExW(
+                WINDOW_EX_STYLE::default(),
+                w!("STATIC"),
+                w!(""),
+                WS_OVERLAPPEDWINDOW,
+                0,
+                0,
+                100,
+                100,
+                None,
+                None,
+                None,
+                None,
+            )
+        }
+        .unwrap();
+        for (width, height) in [
+            (1366, 768),
+            (1920, 1080),
+            (2560, 1440),
+            (3440, 1440),
+            (3840, 2160),
+        ] {
+            for dpi in [96, 120, 144, 168, 192, 216, 240, 288] {
+                let scale = dpi as f32 / 96.;
+                for (left, top, taskbar_left) in [(0, 0, false), (-width, -180, true)] {
+                    let native = RECT {
+                        left,
+                        top,
+                        right: left + width,
+                        bottom: top + height,
+                    };
+                    let bar = (48. * scale) as i32;
+                    let work = if taskbar_left {
+                        RECT {
+                            left: left + bar,
+                            ..native
+                        }
+                    } else {
+                        RECT {
+                            bottom: native.bottom - bar,
+                            ..native
+                        }
+                    };
+                    let bounds = Bounds::new(
+                        point(px(left as f32 / scale), px(top as f32 / scale)),
+                        size(px(width as f32 / scale), px(height as f32 / scale)),
+                    );
+                    let mut screen = Screen {
+                        monitor: HMONITOR::default(),
+                        native,
+                        work,
+                        scale,
+                        display: Display::new(DisplayId(1), bounds, bounds, true),
+                    };
+                    screen.display.visible_bounds = screen.bounds(work);
+                    SCREENS.with(|screens| screens.replace(Some(Screens(vec![screen]))));
+                    let frame = opening_rect(size(px(1160.), px(780.)), None, None, None, |_| {
+                        ((8, 2, 8, 8), (7, 0, 7, 7))
+                    })
+                    .unwrap();
+                    assert!(
+                        frame.left >= work.left
+                            && frame.top >= work.top
+                            && frame.right <= work.right
+                            && frame.bottom <= work.bottom,
+                        "{width}x{height} at {dpi} dpi: {frame:?}"
+                    );
+                    assert!(
+                        ((frame.right - frame.left)
+                            - ((1160. * scale).round() as i32 + 16).min(work.right - work.left))
+                        .abs()
+                            <= 1
+                    );
+                    assert!(
+                        ((frame.bottom - frame.top)
+                            - ((780. * scale).round() as i32 + 10).min(work.bottom - work.top))
+                        .abs()
+                            <= 1
+                    );
+                    open_at(hwnd, size(px(1160.), px(780.)), None, None, None);
+                    let actual = window_rect(hwnd).unwrap();
+                    assert!(
+                        actual.left >= work.left
+                            && actual.top >= work.top
+                            && actual.right <= work.right
+                            && actual.bottom <= work.bottom,
+                        "HWND {width}x{height} at {dpi} dpi: frame {actual:?}, work area {work:?}"
+                    );
+                    assert!(actual.right - actual.left > 200 && actual.bottom - actual.top > 200);
+                }
+            }
+        }
+        // SAFETY: the test's own window.
+        unsafe { DestroyWindow(hwnd) }.unwrap();
+        SCREENS.with(|screens| screens.replace(None));
+    }
 
     #[test]
     fn bounds_change_by_the_fields_given() {

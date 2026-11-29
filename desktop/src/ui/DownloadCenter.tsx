@@ -1,27 +1,36 @@
-import { computed, List, signal, View } from "nsh";
+import { computed, List, signal, View, windowSize } from "nsh";
 import { Text } from "./Text";
-import { DatePicker, Dialog, Progress } from "nsh/base";
+import { Button, Dialog, Progress } from "nsh/base";
+import type { ViewRef } from "nsh";
 import { enqueue, jobs, removeJobs, pauseJobs, month, stopJob, photos, saved, transfers } from "../library";
 import type { Job, Photo } from "../library";
-import { t, uiFontSize } from "../preferences";
+import { smoothWheel, t } from "../preferences";
 import { Action } from "./Action";
+import { RangeCalendar, type DateRange } from "./RangeCalendar";
 
-const range = signal<[string | null, string | null]>([null, null]);
+const range = signal<DateRange>([null, null]);
 function Task(props: { job: Job }) {
   const job = () => props.job;
+  const details = signal(false);
   const transfer = () => transfers().find((tr) => tr.date === job().photo.date && tr.state === "active");
   return (
-    <View class="gap-1 rounded-lg bg-card px-3 py-2">
+    <View class="min-h-10 gap-1 border-b border-border px-2 py-1">
       <View class="flex-row items-center gap-2">
-        <View class="flex-1 gap-1">
-          <Text class="text-xs font-semibold text-foreground">
-            {job().photo.headline || job().photo.date}
-          </Text>
+        <View class="min-w-0 flex-1 gap-1">
+          <Text class="text-xs text-foreground line-clamp-1">{job().photo.headline || job().photo.date}</Text>
           <Text class="text-xs text-muted-foreground">
             {job().photo.date} · {t(job().state)}
           </Text>
         </View>
         <View class="flex-row items-center gap-1">
+          <If when={job().path}>
+            <Action
+              id={"details-" + job().photo.date}
+              icon="info"
+              label={t("File location")}
+              press={() => details.set(!details())}
+            />
+          </If>
           <If when={job().state === "Waiting" || job().state === "Active"}>
             <Action
               icon="pause"
@@ -43,7 +52,7 @@ function Task(props: { job: Job }) {
               icon={job().state === "Pause" ? "play" : "rotate-ccw"}
               id={"retry-" + job().photo.date}
               label={t(job().state === "Pause" ? "Resume" : "Retry")}
-              press={() => enqueue([job().photo], job().apply)}
+              press={() => enqueue([job().photo], job().apply, job().monitor)}
             />
           </If>
           <If when={!["Active", "Waiting"].includes(job().state)}>
@@ -56,7 +65,7 @@ function Task(props: { job: Job }) {
           </If>
         </View>
       </View>
-      <If when={job().path || job().error}>
+      <If when={job().error || (details() && job().path)}>
         <Text class={job().error ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
           {job().error || job().path}
         </Text>
@@ -83,6 +92,12 @@ function Task(props: { job: Job }) {
   );
 }
 export function DownloadCenter() {
+  const calendarOpen = signal(false);
+  let rangeButton: ViewRef | undefined;
+  function closeCalendar() {
+    calendarOpen.set(false);
+    rangeButton?.focus();
+  }
   const scope = signal<"all" | "month" | "favorites" | "range" | null>(null);
   const removing = signal<string[]>([]);
   const min = () => photos()[photos().length - 1]?.date ?? "";
@@ -116,104 +131,166 @@ export function DownloadCenter() {
       .filter((j) => j.state !== "Active" && j.state !== "Waiting")
       .map((j) => j.photo.date),
   );
+  const groups = ["All tasks", "Queued", "Pause", "Finished", "Failed"] as const;
+  type Group = (typeof groups)[number];
+  const group = signal<Group>("All tasks");
+  function category(state: Job["state"]): Group {
+    if (state === "Waiting" || state === "Active") return "Queued";
+    if (state === "Pause" || state === "Failed") return state;
+    return "Finished";
+  }
+  const counts = computed(() => {
+    const result = { "All tasks": jobs().length, Queued: 0, Pause: 0, Finished: 0, Failed: 0 };
+    for (const job of jobs()) result[category(job.state)]++;
+    return result;
+  });
+  const filtered = computed(() =>
+    group() === "All tasks" ? jobs() : jobs().filter((j) => category(j.state) === group()),
+  );
+  const clearable = computed(() =>
+    filtered()
+      .filter((j) => category(j.state) !== "Queued")
+      .map((j) => j.photo.date),
+  );
+  const short = () => windowSize().height < 520;
+  const controls = () => (
+    <View class="gap-2">
+      <View class="shrink-0 gap-2 rounded-xl border border-border bg-card p-2">
+        <Text class="text-xs font-semibold text-foreground">{t("Download scope")}</Text>
+        <View class="flex-row flex-wrap gap-2">
+          <Action
+            icon="archive"
+            id="batch-all"
+            label={t("All history")}
+            disabled={!max()}
+            primary={scope() === "all"}
+            row
+            press={() => scope.set("all")}
+          />
+          <Action
+            icon="calendar-days"
+            id="batch-month"
+            label={t("Current month") + " · " + currentMonth()}
+            disabled={!max()}
+            primary={scope() === "month"}
+            row
+            press={() => scope.set("month")}
+          />
+          <Action
+            icon="heart"
+            id="batch-favorites"
+            label={t("Favorites") + " · " + saved().length}
+            disabled={!saved().length}
+            row
+            primary={scope() === "favorites"}
+            press={() => scope.set("favorites")}
+          />
+        </View>
+        <View class="flex-row flex-wrap items-center gap-2">
+          <View
+            onKeyDown={({ key }) => {
+              if (["delete", "backspace"].includes(key.toLowerCase())) {
+                range.set([null, null]);
+                scope.set("range");
+              }
+            }}
+          >
+            <Button
+              testID="range-picker"
+              ref={(node) => {
+                rangeButton = node;
+              }}
+              disabled={!max()}
+              accessibilityLabel={t("Select a date range")}
+              onPress={() => calendarOpen.set(true)}
+              class="rounded-lg border border-border bg-card p-2 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <Text class="text-xs text-foreground">
+                {span()[0] ? span()[0] + " — " + span()[1] : t("Select a date range")}
+              </Text>
+            </Button>
+          </View>
+          <Action
+            row
+            primary
+            icon="play"
+            id="start-batch"
+            disabled={!selection().length}
+            label={t("Start download") + (selection().length ? " · " + selection().length : "")}
+            press={() => enqueue(selection())}
+          />
+          <Action
+            icon="pause"
+            id="pause-batch"
+            label={t("Pause")}
+            disabled={!selectedTasks().some((j) => j.state === "Waiting" || j.state === "Active")}
+            press={() => pauseJobs(selectedTasks())}
+          />
+          <Action
+            icon="trash-2"
+            id="remove-batch"
+            label={t("Remove task")}
+            disabled={!removable().length}
+            press={() => removing.set(removable())}
+          />
+        </View>
+      </View>
+      <View class="flex-row items-center gap-2">
+        <Text class="flex-1 text-sm font-semibold text-foreground">{t("Tasks")}</Text>
+        <Action
+          id="clear-task-view"
+          row
+          icon="trash-2"
+          label={t("Clear list") + " · " + clearable().length}
+          disabled={!clearable().length}
+          press={() => removing.set(clearable())}
+        />
+      </View>
+      <View class="flex-row flex-wrap gap-1">
+        <Each of={groups}>
+          {(item) => (
+            <Action
+              id={"filter-" + item()}
+              label={t(item()) + " · " + counts()[item()]}
+              primary={group() === item()}
+              press={() => group.set(item())}
+            />
+          )}
+        </Each>
+      </View>
+      <If when={!filtered().length}>
+        <Text class="p-3 text-xs text-muted-foreground">{t("Empty")}</Text>
+      </If>
+    </View>
+  );
   return (
     <View class="flex-1 gap-2">
-      <View class="flex-row flex-wrap gap-2">
-        <Action
-          icon="archive"
-          id="batch-all"
-          label={t("All history")}
-          disabled={!max()}
-          primary={scope() === "all"}
-          row
-          press={() => scope.set("all")}
-        />
-        <Action
-          icon="calendar-days"
-          id="batch-month"
-          label={t("Current month") + " · " + currentMonth()}
-          disabled={!max()}
-          primary={scope() === "month"}
-          row
-          press={() => scope.set("month")}
-        />
-        <Action
-          icon="heart"
-          id="batch-favorites"
-          label={t("Favorites") + " · " + saved().length}
-          disabled={!saved().length}
-          row
-          primary={scope() === "favorites"}
-          press={() => scope.set("favorites")}
-        />
-      </View>
-      <View class="flex-row flex-wrap items-center gap-2">
-        <DatePicker
-          testID="range-picker"
-          range
-          popupClass="rounded-xl border border-border bg-popover p-3 shadow-lg"
-          calendarClass="gap-1"
-          headerClass="flex-row items-center justify-between pb-1"
-          itemClass="min-w-7 min-h-7 items-center justify-center rounded text-foreground hover:bg-accent selected:bg-primary selected:text-primary-foreground data-range-middle:bg-accent disabled:opacity-35 focus-visible:ring-2 focus-visible:ring-ring"
-          itemStyle={{ fontSize: uiFontSize() }}
-          value={range()}
-          disabled={!max()}
-          disabledMatcher={(date) => date < min() || date > max()}
-          yearRange={[Number(min().slice(0, 4)), Number(max().slice(0, 4)) + 1]}
-          accessibilityLabel={t("Select a date range")}
-          onChange={({ value }) => {
-            range.set(Array.isArray(value) ? value : [null, null]);
-            scope.set("range");
-          }}
-          trigger={
-            <Text class="text-xs rounded-lg border border-border p-2 text-foreground">
-              {span()[0] ? span()[0] + " — " + (span()[1] || "…") : t("Select a date range")}
-            </Text>
-          }
-        />
-        <Action
-          row
-          primary
-          icon="play"
-          id="start-batch"
-          disabled={!selection().length}
-          label={t("Start download") + (selection().length ? " · " + selection().length : "")}
-          press={() => enqueue(selection())}
-        />
-        <Action
-          icon="pause"
-          id="pause-batch"
-          label={t("Pause")}
-          disabled={!selectedTasks().some((j) => j.state === "Waiting" || j.state === "Active")}
-          press={() => pauseJobs(selectedTasks())}
-        />
-        <Action
-          icon="trash-2"
-          id="remove-batch"
-          label={t("Remove task")}
-          disabled={!removable().length}
-          press={() => removing.set(removable())}
-        />
-      </View>
-      <Text class="text-xs text-muted-foreground">
-        {jobs().length
-          ? ["Waiting", "Active", "Done", "Skipped", "Failed", "Pause", "Cancelled"]
-              .map((state) => [state, jobs().filter((j) => j.state === state).length] as const)
-              .filter(([, count]) => count > 0)
-              .map(([state, count]) => t(state) + " " + count)
-              .join("  ·  ")
-          : t("Empty")}
-      </Text>
+      <If when={!short()}>{controls()}</If>
       <List
-        smoothWheel={false}
-        each={jobs()}
+        smoothWheel={smoothWheel()}
+        testID="task-list"
+        header={<If when={short()}>{controls()}</If>}
+        each={filtered()}
         keyExtractor={(j) => j.photo.date}
-        estimatedItemSize={75}
+        estimatedItemSize={48}
         class="flex-1"
-        contentStyle={{ gap: 4 }}
+        contentStyle={{ gap: 0 }}
       >
         {(j) => <Task job={j()} />}
       </List>
+      <If when={calendarOpen()}>
+        <RangeCalendar
+          min={min()}
+          max={max()}
+          value={range()}
+          close={closeCalendar}
+          choose={(value) => {
+            range.set(value);
+            scope.set("range");
+            closeCalendar();
+          }}
+        />
+      </If>
       <If when={removing().length > 0}>
         <Dialog
           open
@@ -226,6 +303,7 @@ export function DownloadCenter() {
             <Text class="text-sm font-semibold">
               {t("Remove task")} · {removing().length}
             </Text>
+            <Text class="text-xs text-muted-foreground">{t("Keep downloaded files")}</Text>
             <View class="flex-row gap-2">
               <Action label={t("Cancel")} press={() => removing.set([])} />
               <Action

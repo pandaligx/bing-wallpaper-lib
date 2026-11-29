@@ -5,7 +5,7 @@ test("starts on the newest date and wraps within its two calendar weeks", async 
   const dates = ["2026-04-01", "2026-03-31", "2026-03-22", "2026-03-19", "2026-03-18"];
   const items = dates.map((date) => ({ date, headline: "A photo", description: "", thumbnail: "", preview: "" }));
   const app = await open("./App.tsx", {
-    platform: "windows", width: 1160, height: 780,
+    platform: "windows", width: 1160, height: 780, clock: {}, reducedMotion: true,
     modules: { "wallpaper-native": { "Library.catalog": JSON.stringify(items), "Library.source": "" } },
   });
   await app.waitFor("hero-date");
@@ -18,6 +18,13 @@ test("starts on the newest date and wraps within its two calendar weeks", async 
   expect(caption()).toBe(dates[0]);
   await app.press("hero-next");
   expect(caption()).toBe(dates[1]);
+  const wash = () => app.viewStyle("hero-next-wash")?.backgroundColor;
+  await app.hover("latest-photo");
+  const rest = wash();
+  await app.hover("hero-next");
+  expect(wash() !== rest).toBe(true);
+  await app.hover("latest-photo");
+  expect(wash()).toBe(rest);
   const center = app.layout("latest-photo")!;
   for (const id of ["hero-prev", "hero-next"]) {
     const side = app.layout(id)!;
@@ -39,6 +46,58 @@ test("starts on the newest date and wraps within its two calendar weeks", async 
     expect(brand.y).toBeLessThan(4);
     expect(back.x).toBeGreaterThan(rail.x + rail.width);
     expect(back.y).toBeLessThan(brand.y + brand.height);
+  }
+});
+
+test("rotates a partially visible hero and restarts the countdown after manual navigation", async () => {
+  const catalog = Array.from({length: 90}, (_, i) => {
+    const date = new Date(Date.UTC(2026, 10, 29 - i)).toISOString().slice(0, 10);
+    return {date, headline: date, description: "", thumbnail: "", preview: ""};
+  });
+  const app = await open("./App.tsx", { platform: "windows", width: 1060, height: 660, clock: {}, reducedMotion: true,
+    modules: { "wallpaper-native": { "Library.catalog": JSON.stringify(catalog), "Library.source": "" } }
+  });
+  await app.waitFor("hero-countdown");
+  const caption = () => app.accessibility("hero-date")?.name;
+  await app.scroll("wallpaper-grid", 32);
+  await app.waitFor("gallery-top");
+  await app.hover("latest-photo");
+  const before = caption();
+  await app.clock!.runFor(4050);
+  expect(caption()).toBe(catalog[1].date);
+  expect(before).toBe(catalog[0].date);
+  await app.clock!.runFor(3000);
+  await app.press("hero-next");
+  await app.clock!.runFor(2000);
+  expect(caption()).toBe(catalog[2].date);
+  await app.clock!.runFor(2050);
+  expect(caption()).toBe(catalog[3].date);
+  await app.scroll("wallpaper-grid", 800);
+  await app.clock!.runFor(5050);
+  await app.press("gallery-top");
+  await app.waitFor("hero-date");
+  expect(caption()).toBe(catalog[3].date);
+  await app.clock!.runFor(4050);
+  expect(caption()).toBe(catalog[4].date);
+  // At the exact boundary even one remaining pixel should keep the timer running.
+  const height = app.layout("latest-photo")!.height;
+  await app.scroll("wallpaper-grid", height - 1);
+  await app.clock!.runFor(4050);
+  await app.press("gallery-top");
+  expect(caption()).toBe(catalog[5].date);
+  await app.scroll("wallpaper-grid", height);
+  await app.clock!.runFor(4050);
+  await app.press("gallery-top");
+  expect(caption()).toBe(catalog[5].date);
+});
+
+test("shows localized toolbar hints for both menu buttons", async () => {
+  const app = await open("./App.tsx", { platform:"windows", locale:"en-US", width:960, height:660 });
+  await app.waitFor("latest-photo");
+  for (const [id, label] of [["theme", "Theme"], ["language", "Language"]]) {
+    await app.hover("toolbar-" + id);
+    await app.waitFor("hint-" + id);
+    expect(app.accessibility("hint-" + id)?.name).toBe(label);
   }
 });
 
@@ -166,4 +225,48 @@ test("keeps a ten-thousand-item archive virtualized through scrolling and resizi
   await app.setViewport(620, 640);
   expect(app.texts().filter((t) => t.startsWith("Fixture ")).length).toBeLessThan(250);
   expect(app.texts().filter((t) => t.startsWith("Fixture ")).length).toBeGreaterThan(0);
+});
+
+test("recovers a thumbnail on the same page and applies a one-time monitor selection", async () => {
+  const files = Array.from({ length: 29 }, (_, i) => "Photo-" + i + ".png");
+  const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j5WQAAAAASUVORK5CYII=";
+  let attempts = 0;
+  const targets: string[] = [];
+  const app = await open("./App.tsx", { platform:"windows", width: 1060, height:720, modules:{
+    "wallpaper-native": { "Library.source":"", "Library.canApplyWallpaper":true,
+      "Library.localFiles":JSON.stringify(files),
+      "Library.localDetails": () => JSON.stringify({width:800,height:1000,bytes:1500}),
+      "Library.localImage": (name: string) => {
+        if (name === files[0] && ++attempts === 1) throw Error("transient read");
+        return png;
+      },
+      "Library.monitors":JSON.stringify([{id:"one",label:"Internal"},{id:"two",label:"External"}]),
+      "Library.applyLocalToMonitor": (_: string, monitor: string) => { targets.push(monitor); },
+    }
+  }});
+  await app.waitFor("latest-photo");
+  await app.press("nav-local");
+  await app.waitFor("local-image-" + files[0]);
+  expect(attempts).toBe(2);
+  const apply = "apply-local-" + files[0];
+  await app.hover(apply);
+  await app.waitFor(apply + "-two");
+  await app.press(apply + "-two");
+  await app.waitUntil(() => targets.length === 1);
+  await app.press(apply);
+  await app.press(apply + "-all");
+  expect(targets).toEqual(["two",""]);
+  await app.press("label:Preview " + files[0]);
+  await app.waitFor("close-local");
+  const image = app.layout("preview-image")!;
+  expect(Math.abs(image.width / image.height - 0.8)).toBeLessThan(0.02);
+  await expect(app.press("preview-backdrop")).rejects.toMatchObject({code:"ERR_NSH_TEST_COVERED"});
+  await app.waitFor("close-local");
+  await app.press("preview-backdrop", {position:{x:4,y:4}});
+  await app.waitFor("close-local", {state:"gone"});
+  await app.press("label:Preview " + files[0]);
+  await app.waitFor("close-local");
+  const panel = app.layout("preview-empty-space")!;
+  await app.press("preview-empty-space", {position:{x:4,y:panel.height-4}});
+  await app.waitFor("close-local", {state:"gone"});
 });

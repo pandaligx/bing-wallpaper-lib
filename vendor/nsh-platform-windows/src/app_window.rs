@@ -899,7 +899,7 @@ pub(crate) fn handle(
             // In full screen it keeps covering its monitor.
             if !crate::window::is_full_screen(hwnd) {
                 // SAFETY: `lparam` is the suggested window rectangle.
-                let r = unsafe { &*(lparam.0 as *const RECT) };
+                let r = crate::window_state::fit_dpi_change(hwnd, unsafe { *(lparam.0 as *const RECT) });
                 // SAFETY: plain call on this window.
                 let _ = unsafe {
                     SetWindowPos(
