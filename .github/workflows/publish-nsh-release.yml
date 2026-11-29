@@ -56,7 +56,8 @@ jobs:
           EXPECTED: ${{ inputs.signed_windows_sha256 }}
         run: |
           $ErrorActionPreference = 'Stop'
-          if ($env:VERSION -notmatch '^\d+\.\d+\.\d+$' -or $env:GITHUB_REF -cne "refs/tags/v$env:VERSION" -or $env:EXPECTED -notmatch '^[0-9a-fA-F]{64}$') { throw 'Invalid tag or signed file digest' }
+          $releaseRef = [regex]::Escape("refs/tags/v$env:VERSION")
+          if ($env:VERSION -notmatch '^\d+\.\d+\.\d+$' -or $env:GITHUB_REF -cnotmatch "^$releaseRef(-publish\.[1-9][0-9]*)?$" -or $env:EXPECTED -notmatch '^[0-9a-fA-F]{64}$') { throw 'Invalid tag or signed file digest' }
           $name = "BingWallpaperLib-v$env:VERSION-windows-x64.exe"
           gh release download "v$env:VERSION" --repo $env:GITHUB_REPOSITORY --pattern $name --dir signed-windows
           if ($LASTEXITCODE) { throw 'The signed Windows attachment is required' }
@@ -91,7 +92,17 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$BUILD_RUN" =~ ^[0-9]+$ ]]
-          [[ "$GITHUB_REF" == "refs/tags/v$VERSION" ]]
+          release_ref="refs/tags/v$VERSION"
+          if [[ "$GITHUB_REF" != "$release_ref" ]]; then
+            [[ "$GITHUB_REF" == "$release_ref-publish."* && "${GITHUB_REF##*.}" =~ ^[1-9][0-9]*$ ]]
+          fi
+          release_sha=$(git rev-parse "$release_ref^{commit}")
+          git merge-base --is-ancestor "$release_sha" "$GITHUB_SHA"
+          echo "RELEASE_SHA=$release_sha" >> "$GITHUB_ENV"
+          # A post-tag repair can change the test driver or the publisher, while the app,
+          # package scripts and all workflow steps that produce the binaries stay identical.
+          git diff --exit-code "$release_sha" "$GITHUB_SHA" -- . ':(exclude).github/workflows/publish-nsh-release.yml' ':(exclude).github/workflows/nsh-desktop.yml' ':(exclude)scripts/run-nsh-native-check.mjs' ':(exclude)scripts/test-nsh-plasma.sh' ':(exclude)scripts/publish-gitee-transition.mjs' ':(exclude)scripts/publish-desktop-assets.mjs'
+          diff <(git show "$release_sha:.github/workflows/nsh-desktop.yml" | sed '/- name: Exercise the native window/,$d') <(sed '/- name: Exercise the native window/,$d' .github/workflows/nsh-desktop.yml)
           # A signed draft may be staged while the packaged desktop checks are running.
           for attempt in {1..100}; do
             gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN" > "$RUNNER_TEMP/desktop-run.json"
@@ -124,8 +135,9 @@ jobs:
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets,isDraft > "$RUNNER_TEMP/release-assets.json"
           if jq -e .isDraft "$RUNNER_TEMP/release-assets.json" >/dev/null; then
             linux="BingWallpaperLib-$tag-linux-x86_64.AppImage"
-            if ! jq -e --arg n "$linux" '.assets | any(.name==$n)' "$RUNNER_TEMP/release-assets.json" >/dev/null; then
-              gh release upload "$tag" "release-files/$linux" --repo "$GITHUB_REPOSITORY"
+            linux_digest=sha256:$(sha256sum "release-files/$linux" | cut -d' ' -f1)
+            if ! jq -e --arg n "$linux" --arg d "$linux_digest" '.assets | any(.name==$n and .digest==$d)' "$RUNNER_TEMP/release-assets.json" >/dev/null; then
+              gh release upload "$tag" "release-files/$linux" --repo "$GITHUB_REPOSITORY" --clobber
             fi
             gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets > "$RUNNER_TEMP/release-assets.json"
             for name in "BingWallpaperLib-$tag-windows-x64.exe" "$linux"; do
@@ -134,27 +146,16 @@ jobs:
             done
             gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest
           fi
-      - name: Upload distribution files and publish the signed manifest last
+      - name: Prepare bilingual release notes
         env:
           NOTES_ZH: ${{ inputs.notes_zh }}
           NOTES_EN: ${{ inputs.notes_en }}
-          VERIFIED_WINDOWS_SHA256: ${{ needs.windows-signature.outputs.sha256 }}
-          GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
-          SIGNING_KEY: ${{ secrets.BING_WALLPAPER_UPDATE_SIGNING_KEY }}
-          PUBLIC_KEY: ${{ vars.BING_WALLPAPER_UPDATE_PUBLIC_KEY }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          : "${SIGNING_KEY:?Missing release signing key}"
-          umask 077
-          key=$(mktemp "$RUNNER_TEMP/release-signing-XXXXXX")
-          trap 'rm -f "$key"' EXIT
-          printf '%s\n' "$SIGNING_KEY" > "$key"
-          node -e 'const c=require("node:crypto"); if(c.createPublicKey(process.env.SIGNING_KEY).export({format:"jwk"}).x !== process.env.PUBLIC_KEY) process.exit(1)'
-          jq -n --arg zh "$NOTES_ZH" --arg en "$NOTES_EN" '{zh:$zh, en:$en}' > release-files/release-notes.json
-          node scripts/publish-desktop-assets.mjs release-files "$VERSION" "$key"
+        run: jq -n --arg zh "$NOTES_ZH" --arg en "$NOTES_EN" '{zh:$zh, en:$en}' > release-files/release-notes.json
       - name: Mirror the final Gitee transition release
+        id: gitee
         if: inputs.version == '0.3.0'
+        continue-on-error: true
+        timeout-minutes: 15
         env:
           GITEE_USERNAME: ${{ secrets.GITEE_USERNAME }}
           GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
@@ -169,5 +170,50 @@ jobs:
           case "$1" in *Username*) printf '%s\n' "$GITEE_USERNAME";; *Password*) printf '%s\n' "$GITEE_TOKEN";; *) exit 1;; esac
           SH
           chmod 700 "$askpass"
-          GIT_ASKPASS="$askpass" GIT_TERMINAL_PROMPT=0 git push https://gitee.com/pandaligx/bing-wallpaper-lib.git "$GITHUB_SHA:refs/heads/main" refs/tags/v0.3.0:refs/tags/v0.3.0
+          GIT_ASKPASS="$askpass" GIT_TERMINAL_PROMPT=0 git push https://gitee.com/pandaligx/bing-wallpaper-lib.git "$RELEASE_SHA:refs/heads/main" refs/tags/v0.3.0:refs/tags/v0.3.0
           node scripts/publish-gitee-transition.mjs release-files
+      - name: Verify the GitCode tag before attaching files
+        timeout-minutes: 20
+        env:
+          GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gitcode=https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib.git
+          tag="refs/tags/v$VERSION"
+          if [[ -z $(git ls-remote --refs "$gitcode" "$tag") ]]; then
+            askpass=$(mktemp "$RUNNER_TEMP/gitcode-askpass-XXXXXX")
+            trap 'rm -f "$askpass"' EXIT
+            cat > "$askpass" <<'SH'
+          #!/bin/sh
+          case "$1" in *Username*) printf '%s\n' 'gcw_qWIjmve7';; *Password*) printf '%s\n' "$GITCODE_TOKEN";; *) exit 1;; esac
+          SH
+            chmod 700 "$askpass"
+            GIT_ASKPASS="$askpass" GIT_TERMINAL_PROMPT=0 git push "$gitcode" "$tag:$tag" || echo 'Waiting for the configured pull mirror'
+          fi
+          for attempt in {1..30}; do
+            actual=$(git ls-remote "$gitcode" "$tag" "$tag^{}" | tail -1 | cut -f1)
+            [[ "$actual" != "$RELEASE_SHA" ]] || exit 0
+            [[ -z "$actual" ]] || { echo 'GitCode tag points to a different commit'; exit 1; }
+            sleep 30
+          done
+          exit 1
+      - name: Upload distribution files and publish the signed manifest last
+        env:
+          VERIFIED_WINDOWS_SHA256: ${{ needs.windows-signature.outputs.sha256 }}
+          GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
+          SIGNING_KEY: ${{ secrets.BING_WALLPAPER_UPDATE_SIGNING_KEY }}
+          PUBLIC_KEY: ${{ vars.BING_WALLPAPER_UPDATE_PUBLIC_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${SIGNING_KEY:?Missing release signing key}"
+          umask 077
+          key=$(mktemp "$RUNNER_TEMP/release-signing-XXXXXX")
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$SIGNING_KEY" > "$key"
+          node -e 'const c=require("node:crypto"); if(c.createPublicKey(process.env.SIGNING_KEY).export({format:"jwk"}).x !== process.env.PUBLIC_KEY) process.exit(1)'
+          node scripts/publish-desktop-assets.mjs release-files "$VERSION" "$key"
+      - name: Confirm the Gitee transition completed
+        if: inputs.version == '0.3.0' && steps.gitee.outcome == 'failure'
+        run: exit 1

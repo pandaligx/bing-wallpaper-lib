@@ -5,7 +5,7 @@ import { fingerprint, makeManifest } from "./sign-desktop-release.mjs";
 const tag = "v0.3.0";
 const root = process.argv[2];
 const token = process.env.GITEE_TOKEN;
-if (!root || !token || process.env.GITHUB_REF !== "refs/tags/" + tag) {
+if (!root || !token || !/^refs\/tags\/v0\.3\.0(?:-publish\.[1-9]\d*)?$/.test(process.env.GITHUB_REF || "")) {
   throw Error("The Gitee transition requires the approved v0.3.0 release job");
 }
 const manifest = await makeManifest(root, "0.3.0");
@@ -20,7 +20,7 @@ let response = await fetch(byTag);
 if (response.status === 404) {
   await response.body?.cancel();
   response = await fetch(api, { method: "POST", redirect: "error", body: new URLSearchParams({
-    access_token: token, tag_name: tag, target_commitish: process.env.GITHUB_SHA,
+    access_token: token, tag_name: tag, target_commitish: process.env.RELEASE_SHA || process.env.GITHUB_SHA,
     name: tag, prerelease: "false", body: manifest.notes.zh + "\n\n" + manifest.notes.en,
   }) });
 }
