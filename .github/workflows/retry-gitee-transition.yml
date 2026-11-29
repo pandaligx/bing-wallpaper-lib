@@ -1,0 +1,32 @@
+name: Resume final Gitee transition
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  mirror:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: desktop-release
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read the signed public release and check both tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=refs/tags/v0.3.0
+          source=$(git ls-remote --refs "https://github.com/$GITHUB_REPOSITORY.git" "$tag" | cut -f1)
+          mirror=$(git ls-remote --refs https://gitee.com/pandaligx/bing-wallpaper-lib.git "$tag" | cut -f1)
+          [[ "$source" =~ ^[0-9a-f]{40}$ && "$source" == "$mirror" ]]
+          echo "RELEASE_SHA=$source" >> "$GITHUB_ENV"
+          gh release download v0.3.0 --repo "$GITHUB_REPOSITORY" --dir release-files \
+            --pattern BingWallpaperLib-v0.3.0-windows-x64.exe \
+            --pattern BingWallpaperLib-v0.3.0-linux-x86_64.AppImage --pattern signed-release.json
+      - name: Verify the signed bytes and complete the Gitee release
+        env:
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+          PUBLIC_KEY: ${{ vars.BING_WALLPAPER_UPDATE_PUBLIC_KEY }}
+        run: node scripts/publish-gitee-transition.mjs release-files --from-signed-release
