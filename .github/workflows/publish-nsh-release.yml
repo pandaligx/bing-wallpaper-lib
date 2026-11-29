@@ -140,6 +140,22 @@ jobs:
         with:
           name: verified-signed-windows
           path: release-files
+      - name: Keep the classic Windows updater working on later GitHub releases
+        if: inputs.version != '0.3.0'
+        shell: bash
+        run: |
+          set -euo pipefail
+          name=bing-wallpaper-lib-v0.3.0-migration-x64.exe
+          sha=653f2e4192dd07c0d2340495f191e1016374f6d26a3f70abbe8983eb296b020f
+          tag="v$VERSION"
+          assets() { gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets; }
+          if ! assets | jq -e --arg n "$name" '.assets | any(.name==$n)' >/dev/null; then
+            dir=$(mktemp -d "$RUNNER_TEMP/classic-XXXXXX")
+            gh release download v0.3.0 --repo "$GITHUB_REPOSITORY" --pattern "$name" --dir "$dir"
+            echo "$sha  $dir/$name" | sha256sum --check --status
+            gh release upload "$tag" "$dir/$name#Classic updater · manual migration" --repo "$GITHUB_REPOSITORY"
+          fi
+          assets | jq -e --arg n "$name" --arg h "sha256:$sha" '.assets | any(.name==$n and .digest==$h)'
       - name: Open the GitHub draft after both final attachments match
         shell: bash
         run: |

@@ -36,6 +36,8 @@ Windows 0.2.37 用户首次切换 NSH 版时退出旧版（含托盘），手动
 cargo build --locked --release --bin bing-wallpaper-lib --features legacy-manual-migration --target x86_64-pc-windows-msvc
 ```
 
+后续 GitHub 正式发行沿用 v0.3.0 已签名的迁移附件。发布流程在开放草稿前按固定 SHA-256 校验，确保只访问 GitHub 的经典版仍能匹配 `releases/latest` 的文件名。Gitee 停留在 v0.3.0。
+
 Changing a legacy setting preserves unknown keys and saves the original bytes once in `settings.pre-nsh.json`. The gallery reads the configured download directory. A matching intact image can be reused. A legacy `.aria2` file keeps its partial download out of the gallery. Generated thumbnails live in the application cache.
 
 The Windows executable accepts `--daily-wallpaper` and `--scheduled-wallpaper`. The AppImage dispatches the same flags to its bundled helper. Each job takes a cross-process lock and records success after applying the image. Registration uses Windows Task Scheduler or the user's systemd instance.

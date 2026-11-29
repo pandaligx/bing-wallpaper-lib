@@ -14,7 +14,35 @@ on:
 permissions:
   contents: read
 jobs:
+  candidate:
+    if: inputs.state == 'Staged'
+    runs-on: ubuntu-latest
+    # GitHub requires push access to read a draft. This job only transfers the
+    # pinned bytes; the Windows runners which execute them have read-only access.
+    permissions:
+      contents: write
+    steps:
+      - name: Read the exact local signing candidate from the private draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_HASH: ${{ inputs.candidate_sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_HASH" =~ ^[0-9a-fA-F]{64}$ ]]
+          tag=v0.3.0-classic-validation
+          name=bing-wallpaper-lib-v0.3.0-migration-x64.exe
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft | grep -Fx true
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "$name"
+          echo "$EXPECTED_HASH  $name" | sha256sum --check
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: classic-test-candidate
+          path: bing-wallpaper-lib-v0.3.0-migration-x64.exe
+          if-no-files-found: error
+          retention-days: 1
   discovery:
+    needs: candidate
+    if: ${{ !cancelled() && (needs.candidate.result == 'success' || inputs.state != 'Staged') }}
     strategy:
       fail-fast: false
       matrix:
@@ -33,22 +61,22 @@ jobs:
             choco install tesseract -y --no-progress
             if ($LASTEXITCODE) {throw 'OCR installation failed'}
           }
-      - name: Fetch the candidate for a pre-publication rehearsal
+      - uses: actions/download-artifact@v4
+        if: inputs.state == 'Staged'
+        with:
+          name: classic-test-candidate
+          path: ${{ runner.temp }}/candidate
+      - name: Verify the staging candidate and fetch the original updater code
         if: inputs.state == 'Staged'
         shell: pwsh
         env:
-          GH_TOKEN: ${{ github.token }}
           EXPECTED_HASH: ${{ inputs.candidate_sha256 }}
           LEGACY: ${{ matrix.legacy }}
         run: |
           if ($env:EXPECTED_HASH -notmatch '^[0-9a-fA-F]{64}$') { throw 'Supply the hash of the local signing candidate' }
-          $tag='v0.3.0-classic-validation'
-          $draft=gh release view $tag --repo $env:GITHUB_REPOSITORY --json isDraft | ConvertFrom-Json
-          if (!$draft.isDraft) { throw 'Staging requires a private draft' }
           $name='bing-wallpaper-lib-v0.3.0-migration-x64.exe'
           $dir=Join-Path $env:RUNNER_TEMP 'candidate'
-          gh release download $tag --repo $env:GITHUB_REPOSITORY --pattern $name --dir $dir
-          if ($LASTEXITCODE -or (Get-FileHash (Join-Path $dir $name)).Hash -ne $env:EXPECTED_HASH) { throw 'Candidate hash mismatch' }
+          if ((Get-FileHash (Join-Path $dir $name)).Hash -ne $env:EXPECTED_HASH) { throw 'Candidate hash mismatch' }
           git fetch --depth=1 --no-tags origin "refs/tags/v${env:LEGACY}:refs/tags/v${env:LEGACY}"
           if ($LASTEXITCODE) { throw 'Could not fetch the original handoff code' }
       - name: Download the original released executable

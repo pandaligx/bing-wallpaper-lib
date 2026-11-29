@@ -68,9 +68,10 @@ function Start-StagedHandoff {
 
 function Test-CompatFile([string]$File) {
     if ((Get-Item -LiteralPath $File).VersionInfo.ProductName -ne 'Bing Wallpaper Library Classic') { throw 'Wrong compatibility file' }
+    if ((Get-AuthenticodeSignature -LiteralPath $File).Status -ne 'Valid') { throw 'Compatibility package signature failed' }
     if ($State -eq 'Staged') {
         if ((Get-FileHash -LiteralPath $File).Hash -ne (Get-FileHash -LiteralPath $Candidate).Hash) { throw 'Staged file was changed' }
-    } elseif ((Get-AuthenticodeSignature -LiteralPath $File).Status -ne 'Valid') { throw 'Compatibility package signature failed' }
+    }
 }
 
 function Wait-Until([scriptblock]$Condition,[string]$Description,[int]$Seconds=100) {
