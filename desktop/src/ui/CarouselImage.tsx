@@ -85,7 +85,7 @@ export function CarouselImage(props: { src: string; side?: boolean }) {
     <View
       style={{
         width: "100%",
-        height: props.side ? "88%" : "100%",
+        height: "100%",
         opacity: props.side ? 0.75 : 1,
         pointerEvents: "none",
       }}

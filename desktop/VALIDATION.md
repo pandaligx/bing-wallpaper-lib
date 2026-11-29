@@ -1,5 +1,13 @@
 # NSH 桌面版验收记录
 
+## 2026-11-29 · Windows Build 4，首页轮播与窗口布局
+
+本地单文件为 `BingWallpaperLib-v0.3.0-build4-e509ad5f-windows-x64.exe`，Windows 文件版本 `0.3.0.4`，48,660,992 字节，未签名 SHA-256 为 `e509ad5fa4001c30e7a520810a2cb6f79a1d5ba3fa947ddebc85ef674cc1e680`。发布构建通过静态 CRT 和系统 DLL 导入检查。
+
+原生明暗窗口均看到了首页首图的标题和日期。实测启动首图为 2026-11-29，侧图垂直居中，高度为主图的 76%。滚动后右下角出现圆形玻璃箭头，点击回到页首并收起。覆盖跨月、缺日及窗口宽度 1160 和 620 的回归验证了十四日边界、双向回绕、侧栏顶对齐和工具栏跟随侧栏宽度。NSH 全套用例通过 67 项，跳过默认关闭的 Bing 联网下载用例，另通过 Windows 明暗界面测试。
+
+在 170 Hz 显示器上运行上述 exe，每秒发送 240 次直接滚动输入，连续向下 60 秒。PresentMon 按进程采集，排除首尾各一秒后，实际显示 9,860 帧，平均 170.00 FPS，P99 帧间隔 6.06 ms，最长 6.34 ms，错过 0 次刷新。原始记录位于本地 `target/nsh-validation/build4/scroll/scroll.json`，界面截图位于 `target/nsh-validation/build4/themes/`。
+
 ## 2026-11-29 · Windows Build 3，170 Hz 浏览与首图过渡
 
 测试文件为 `BingWallpaperLib-v0.3.0-build3-cd4c5f57-windows-x64.exe`，Windows 文件版本 `0.3.0.3`，大小 48,656,896 字节。未签名 SHA-256 为 `cd4c5f578190a3ae02b9c5c979be7df0a5a34b9e7c75603f261a819b773a86f5`。测试机为 Windows 11 Build 26300、RTX 4060 Ti、驱动 621.40、2560 × 1440、170 Hz。

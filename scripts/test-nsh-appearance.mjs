@@ -25,6 +25,12 @@ for (const scheme of ["light", "dark"]) {
   if (app.layout("preview-zoom")) throw Error("Removed zoom slider is still mounted");
   await app.press("close-preview");
   await app.waitFor("close-preview",{state:"gone"});
+  await app.scroll("wallpaper-grid", 1250);
+  await app.waitFor("gallery-top");
+  await settle();
+  await app.screenshot("target/nsh-validation/" + scheme + "-gallery-top.png");
+  await app.press("gallery-top");
+  await app.waitFor("gallery-top", {state: "gone"});
   await app.press("nav-settings");
   await app.waitFor("folder-path");
   await settle();

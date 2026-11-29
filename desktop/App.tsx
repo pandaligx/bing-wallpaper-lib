@@ -284,72 +284,21 @@ function App() {
       class="flex-1 bg-background text-xs text-foreground"
       style={{ filter: blurWindowContent() ? "blur(18px)" : undefined }}
     >
-      <View
-        class="flex-row items-center gap-1 px-2 bg-sidebar"
-        style={{ height: 32, paddingRight: win.titleBar().right }}
-      >
-        <Action
-          icon="chevron-left"
-          id="nav-back"
-          small
-          label={t("Back")}
-          disabled={cursor() === 0}
-          press={() => travel(-1)}
-        />
-        <Action
-          icon="chevron-right"
-          id="nav-forward"
-          small
-          label={t("Forward")}
-          disabled={cursor() >= latest()}
-          press={() => travel(1)}
-        />
-        <Action
-          icon="panel-left"
-          id="navigation"
-          small
-          label={t("Navigation")}
-          press={() => (narrow() ? drawer.set(!drawer()) : sidebarCollapsed.set(!sidebarCollapsed()))}
-        />
-        <MenuButton
-          testID="toolbar-theme"
-          class={menuClass}
-          accessibilityLabel={t("Theme")}
-          items={(["system", "light", "dark"] as const).map((id) => ({
-            id,
-            label: t(id === "system" ? "Follow system" : id === "light" ? "Light" : "Dark"),
-            checked: preferences()?.theme_preference === id,
-          }))}
-          onSelect={({ id }) => run(() => configure({ theme_preference: id as "system" | "light" | "dark" }))}
-        >
-          <Icon name="palette" size={14} />
-        </MenuButton>
-        <MenuButton
-          testID="toolbar-language"
-          class={menuClass}
-          accessibilityLabel={t("Language")}
-          items={languages.map(([id, label]) => ({
-            id,
-            label: t(label),
-            checked: preferences()?.language === id,
-          }))}
-          onSelect={({ id }) => run(() => configure({ language: id }))}
-        >
-          <Icon name="languages" size={14} />
-        </MenuButton>
-        <View class="flex-1 h-full" desktop={{ windowDrag: true }} />
-      </View>
       <View class="flex-1 flex-row">
         <If when={sidebarWidth() > 0}>
-          <View class="border-r border-sidebar-border bg-sidebar" style={{ width: sidebarWidth() }}>
-            <View class="flex-row items-center gap-2 px-2 py-2">
+          <View
+            testID="navigation-rail"
+            class="shrink-0 border-r border-sidebar-border bg-sidebar"
+            style={{ width: sidebarWidth(), paddingTop: win.titleBar().left > 0 ? win.titleBar().height : 0 }}
+          >
+            <View testID="sidebar-brand" class="h-10 flex-row items-center gap-2 px-2" desktop={{ windowDrag: true }}>
               <Image
                 src={brand}
                 accessibilityLabel={t("Bing Wallpaper Library")}
-                style={{ width: 30, height: 30, objectFit: "contain" }}
+                style={{ width: 28, height: 28, objectFit: "contain" }}
               />
               <If when={expandedRail()}>
-                <Text class="flex-1 text-xs font-bold text-foreground">{t("Bing Wallpaper Library")}</Text>
+                <Text class="flex-1 text-xs font-bold text-foreground line-clamp-1">{t("Bing Wallpaper Library")}</Text>
               </If>
             </View>
             <View class="gap-1 px-2 py-1">
@@ -426,62 +375,124 @@ function App() {
             </View>
           </View>
         </If>
-        <View class="flex-1 gap-2 p-3">
-          <If when={page() !== "home"}>
-            <Text testID="page-title" class="text-base font-semibold text-foreground">
-              {title()}
-            </Text>
-          </If>
-          <If when={!ready()}>
-            <Text class="text-xs">{t("Loading wallpaper list...")}</Text>
-          </If>
-          <If when={ready() && !source() && page() !== "settings"}>
-            <Region />
-          </If>
-          <If when={inGallery()}>
-            <Gallery sidebarWidth={sidebarWidth()} />
-          </If>
-          <If when={page() === "local"}>
-            <LocalGallery sidebarWidth={sidebarWidth()} />
-          </If>
-          <If when={page() === "downloads"}>
-            <DownloadCenter />
-          </If>
-          <If when={page() === "settings" && !!preferences()}>
-            <Settings />
-          </If>
-          <If when={!!status()}>
-            <View
-              class="flex-row items-center gap-2 border-t border-border py-1"
-              accessibilityLiveRegion={isError() ? "assertive" : "polite"}
+        <View class="flex-1 min-w-0">
+          <View
+            testID="window-toolbar"
+            class="shrink-0 flex-row items-center gap-1 bg-background"
+            style={{
+              height: Math.max(32, win.titleBar().height),
+              paddingRight: win.titleBar().right,
+              paddingLeft: Math.max(12, win.titleBar().left - sidebarWidth() + 8),
+            }}
+          >
+            <Action
+              icon="chevron-left"
+              id="nav-back"
+              small
+              label={t("Back")}
+              disabled={cursor() === 0}
+              press={() => travel(-1)}
+            />
+            <Action
+              icon="chevron-right"
+              id="nav-forward"
+              small
+              label={t("Forward")}
+              disabled={cursor() >= latest()}
+              press={() => travel(1)}
+            />
+            <Action
+              icon="panel-left"
+              id="navigation"
+              small
+              label={t("Navigation")}
+              press={() => (narrow() ? drawer.set(!drawer()) : sidebarCollapsed.set(!sidebarCollapsed()))}
+            />
+            <MenuButton
+              testID="toolbar-theme"
+              class={menuClass}
+              accessibilityLabel={t("Theme")}
+              items={(["system", "light", "dark"] as const).map((id) => ({
+                id,
+                label: t(id === "system" ? "Follow system" : id === "light" ? "Light" : "Dark"),
+                checked: preferences()?.theme_preference === id,
+              }))}
+              onSelect={({ id }) => run(() => configure({ theme_preference: id as "system" | "light" | "dark" }))}
             >
-              <Icon
-                name={isError() ? "circle-alert" : "circle-check"}
-                ink={isError() ? "destructive" : "muted-foreground"}
-              />
-              <Text
-                testID={applied() && status() === t("Applied") ? "applied" : "status"}
-                class="flex-1 text-xs text-foreground"
-              >
-                {status()}
+              <Icon name="palette" size={14} />
+            </MenuButton>
+            <MenuButton
+              testID="toolbar-language"
+              class={menuClass}
+              accessibilityLabel={t("Language")}
+              items={languages.map(([id, label]) => ({
+                id,
+                label: t(label),
+                checked: preferences()?.language === id,
+              }))}
+              onSelect={({ id }) => run(() => configure({ language: id }))}
+            >
+              <Icon name="languages" size={14} />
+            </MenuButton>
+            <View class="flex-1 h-full" desktop={{ windowDrag: true }} />
+          </View>
+          <View class="flex-1 gap-2 p-3">
+            <If when={page() !== "home"}>
+              <Text testID="page-title" class="text-base font-semibold text-foreground">
+                {title()}
               </Text>
-              <If when={retryNotice()}>
-                {(retry) => (
-                  <Action
-                    icon="rotate-ccw"
-                    id="retry-status"
-                    label={t("Retry")}
-                    press={() => {
-                      const action = retry();
-                      notify("");
-                      action();
-                    }}
-                  />
-                )}
-              </If>
-              <Action id="dismiss-status" icon="x" label={t("Close")} press={() => notify("")} />
-            </View>
-          </If>
+            </If>
+            <If when={!ready()}>
+              <Text class="text-xs">{t("Loading wallpaper list...")}</Text>
+            </If>
+            <If when={ready() && !source() && page() !== "settings"}>
+              <Region />
+            </If>
+            <If when={inGallery()}>
+              <Gallery sidebarWidth={sidebarWidth()} />
+            </If>
+            <If when={page() === "local"}>
+              <LocalGallery sidebarWidth={sidebarWidth()} />
+            </If>
+            <If when={page() === "downloads"}>
+              <DownloadCenter />
+            </If>
+            <If when={page() === "settings" && !!preferences()}>
+              <Settings />
+            </If>
+            <If when={!!status()}>
+              <View
+                class="flex-row items-center gap-2 border-t border-border py-1"
+                accessibilityLiveRegion={isError() ? "assertive" : "polite"}
+              >
+                <Icon
+                  name={isError() ? "circle-alert" : "circle-check"}
+                  ink={isError() ? "destructive" : "muted-foreground"}
+                />
+                <Text
+                  testID={applied() && status() === t("Applied") ? "applied" : "status"}
+                  class="flex-1 text-xs text-foreground"
+                >
+                  {status()}
+                </Text>
+                <If when={retryNotice()}>
+                  {(retry) => (
+                    <Action
+                      icon="rotate-ccw"
+                      id="retry-status"
+                      label={t("Retry")}
+                      press={() => {
+                        const action = retry();
+                        notify("");
+                        action();
+                      }}
+                    />
+                  )}
+                </If>
+                <Action id="dismiss-status" icon="x" label={t("Close")} press={() => notify("")} />
+              </View>
+            </If>
+          </View>
         </View>
       </View>
       <If when={selected()}>{(photo) => <Preview photo={photo()} />}</If>

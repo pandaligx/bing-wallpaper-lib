@@ -19,7 +19,7 @@ import {
 } from "../library";
 import type { Photo } from "../library";
 import { canApply, t } from "../preferences";
-import { Action } from "./Action";
+import { Action, GlassAction } from "./Action";
 import { releaseUnusedImages, Thumbnail } from "./Thumbnail";
 
 const positions = new Map<string, number>();
@@ -105,12 +105,20 @@ function CardActions(props: { photo: Photo; featured?: boolean }) {
 }
 function Featured(props: { available: number; visible: boolean }) {
   const win = currentWindow();
-  const slides = computed(() => photos().slice(0, 7));
+  const slides = computed(() => {
+    const recent = photos().slice(0, 14); // The native catalog has one entry per date, newest first.
+    if (!recent.length) return recent;
+    const firstDay = new Date(recent[0].date + "T00:00:00Z");
+    firstDay.setUTCDate(firstDay.getUTCDate() - 13);
+    const cutoff = firstDay.toISOString().slice(0, 10);
+    return recent.filter((photo) => photo.date >= cutoff);
+  });
   const index = signal(0),
     hovered = signal(false);
   const at = (delta = 0) => slides()[(index() + delta + slides().length) % slides().length];
   const step = (delta: number) => index.set((index() + delta + slides().length) % slides().length);
   const width = () => Math.max(1, Math.min(624, props.available * 0.68));
+  const height = () => (width() * 9) / 16;
   let opener: ViewRef | undefined;
   effect(() => {
     if (win.state()?.visible === false || !props.visible || hovered() || selected() || slides().length < 2)
@@ -124,7 +132,8 @@ function Featured(props: { available: number; visible: boolean }) {
         testID={delta < 0 ? "hero-prev" : "hero-next"}
         accessibilityLabel={t(delta < 0 ? "Previous" : "Next")}
         onPress={() => step(delta)}
-        class="flex-1 h-full overflow-hidden rounded-xl justify-center bg-muted"
+        class="flex-1 overflow-hidden rounded-lg bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+        style={{ height: Math.round(height() * 0.76), maxWidth: Math.round(width() * 0.42) }}
       >
         <CarouselImage side src={at(delta).thumbnail} />
       </Button>
@@ -134,7 +143,7 @@ function Featured(props: { available: number; visible: boolean }) {
     <View class="gap-1" onMouseEnter={() => hovered.set(true)} onMouseLeave={() => hovered.set(false)}>
       <View
         class="flex-row items-center justify-center gap-2 overflow-hidden"
-        style={{ height: (width() * 9) / 16 }}
+        style={{ height: height() }}
       >
         <If when={slides().length > 1}>{side(-1)}</If>
         <Button
@@ -149,9 +158,10 @@ function Featured(props: { available: number; visible: boolean }) {
         >
           <CarouselImage src={at().preview} />
           <View class="absolute bottom-0 inset-x-0 items-center px-3 pt-4 pb-2" style={captionShade}>
-            <Text class="text-sm font-semibold text-white text-center line-clamp-1">
-              {at().headline || at().date}
-            </Text>
+            <If when={!!at().headline && at().headline !== at().date}>
+              <Text class="text-sm font-semibold text-white text-center line-clamp-1">{at().headline}</Text>
+            </If>
+            <Text testID="hero-date" class="text-xs text-white text-center">{at().date}</Text>
           </View>
         </Button>
         <If when={slides().length > 1}>{side(1)}</If>
@@ -258,8 +268,8 @@ export function Gallery(props: { sidebarWidth: number }) {
         }}
       </List>
       <If when={scrolled()}>
-        <View class="absolute bottom-3 right-4 rounded-full bg-card border border-border shadow-sm">
-          <Action
+        <View class="absolute bottom-3 right-4">
+          <GlassAction
             id="gallery-top"
             icon="arrow-up"
             label={t("Back to top")}

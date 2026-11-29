@@ -92,3 +92,15 @@ export function Action(props: ActionProps) {
     </Button>
   );
 }
+
+// The same small material sits above photos and the scrolling grid in either theme.
+export function GlassAction(props: ActionProps) {
+  return (
+    <View
+      class="rounded-full border border-white/50 overflow-hidden"
+      style={{ backgroundColor: "rgba(35,41,48,0.45)", backdropFilter: "blur(12px)" }}
+    >
+      <Action {...props} onGlass />
+    </View>
+  );
+}

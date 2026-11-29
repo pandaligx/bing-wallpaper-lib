@@ -3,7 +3,7 @@ import { Text } from "./Text";
 import type { ViewRef } from "nsh";
 import { Dialog } from "nsh/base";
 import { t } from "../preferences";
-import { Action } from "./Action";
+import { GlassAction } from "./Action";
 
 // GTK can blur a widget subtree, while the native dialog is drawn in a separate overlay.
 export const blurWindowContent = signal(false);
@@ -110,14 +110,10 @@ export function PhotoViewer(props: ViewerProps) {
             <Text class="text-sm text-white font-semibold text-center line-clamp-1">{props.title}</Text>
             {props.details()}
           </View>
-          <View
-            class="absolute top-2 right-2 rounded-full border border-white/50 overflow-hidden"
-            style={{ backgroundColor: "rgba(35,41,48,0.38)", backdropFilter: "blur(12px)" }}
-          >
-            <Action
+          <View class="absolute top-2 right-2">
+            <GlassAction
               id={props.closeId}
               icon="x"
-              onGlass
               label={t("Close")}
               press={props.close}
               buttonRef={(node) => {

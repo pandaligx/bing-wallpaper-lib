@@ -1,5 +1,41 @@
 import { expect, open, test } from "nsh/test";
 
+test("starts on the newest date and wraps within its two calendar weeks", async () => {
+  // Cross a month and leave a gap. March 18 is exactly fourteen days before the latest photo.
+  const dates = ["2026-04-01", "2026-03-31", "2026-03-22", "2026-03-19", "2026-03-18"];
+  const items = dates.map((date) => ({ date, headline: "A photo", description: "", thumbnail: "", preview: "" }));
+  const app = await open("./App.tsx", {
+    platform: "windows", width: 1160, height: 780,
+    modules: { "wallpaper-native": { "Library.catalog": JSON.stringify(items), "Library.source": "" } },
+  });
+  await app.waitFor("hero-date");
+  const caption = () => app.accessibility("hero-date")?.name;
+  expect(caption()).toBe(dates[0]);
+  await app.hover("latest-photo");
+  await app.press("hero-prev");
+  expect(caption()).toBe(dates[3]);
+  await app.press("hero-next");
+  expect(caption()).toBe(dates[0]);
+  await app.press("hero-next");
+  expect(caption()).toBe(dates[1]);
+  const center = app.layout("latest-photo")!;
+  for (const id of ["hero-prev", "hero-next"]) {
+    const side = app.layout(id)!;
+    expect(side.height).toBeLessThan(center.height * 0.8);
+    expect(side.width).toBeLessThan(center.width);
+    expect(Math.abs(side.y + side.height / 2 - center.y - center.height / 2)).toBeLessThan(2);
+  }
+  for (const width of [1160, 620]) {
+    await app.setViewport(width, 780);
+    const rail = app.layout("navigation-rail")!;
+    const brand = app.layout("sidebar-brand")!;
+    const back = app.layout("nav-back")!;
+    expect(brand.y).toBeLessThan(4);
+    expect(back.x).toBeGreaterThan(rail.x + rail.width);
+    expect(back.y).toBeLessThan(brand.y + brand.height);
+  }
+});
+
 test("acts directly on individual photos in the gallery, favorites and local folder", async () => {
   const photos = ["2026-11-26", "2026-11-25"].map((date) => ({
     date,
