@@ -52,10 +52,20 @@ async function checked(response, operation) {
 for (const site of releases) {
   if (!site.token) throw Error("Missing publishing credential for " + site.name);
   site.headers = { Authorization: "Bearer " + site.token, "User-Agent": "BingWallpaperLib-release" };
-  const response = await checked(
-    await fetch(site.base + "/releases/tags/" + tag, { headers: site.headers, redirect: "error" }),
-    site.name + " release lookup",
-  );
+  let response = await fetch(site.base + "/releases/tags/" + tag, { headers: site.headers, redirect: "error" });
+  if (site.name === "GitCode" && response.status === 404) {
+    await response.body?.cancel();
+    const commit = execFileSync("git", ["rev-list", "-n", "1", "refs/tags/" + tag], { encoding: "utf8" }).trim();
+    response = await fetch(site.base + "/releases", {
+      method: "POST", redirect: "error", headers: { ...site.headers, "Content-Type": "application/json" },
+      body: JSON.stringify({ tag_name: tag, target_commitish: commit, name: tag,
+        body: manifest.notes.zh + "\n\n" + manifest.notes.en, release_status: "latest" }),
+    });
+    await checked(response, "Create GitCode release");
+    await response.body?.cancel();
+    response = await fetch(site.base + "/releases/tags/" + tag, { headers: site.headers, redirect: "error" });
+  }
+  await checked(response, site.name + " release");
   site.release = await response.json();
   if (site.release.tag_name !== tag || site.release.draft)
     throw Error(site.name + " requires an existing public release for " + tag);

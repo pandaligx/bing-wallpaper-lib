@@ -5,7 +5,9 @@
   <g fill="white" transform="translate(16 17) scale(1.25)"><path d="M0 0h11v11H0z M13 0h11v11H13z M0 13h11v11H0z M13 13h11v11H13z"/></g>
   <path d="M59 14v36" stroke="white" opacity=".30"/>
   <g fill="white" font-family="Segoe UI, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
-    <text x="72" y="25" font-size="12" font-weight="500">Free download · x64 · EXE</text>
+    <text x="72" y="25" font-size="12" font-weight="500">Free download</text>
     <text x="71" y="49" font-size="23" font-weight="650">Windows</text>
+    <text x='213' y='25' font-size='11' text-anchor='end'>x64</text>
+    <text x='213' y='48' font-size='11' text-anchor='end'>EXE</text>
   </g>
 </svg>
