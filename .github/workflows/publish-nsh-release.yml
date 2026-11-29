@@ -29,6 +29,9 @@ jobs:
   windows-signature:
     runs-on: windows-2022
     environment: desktop-release
+    # GitHub only exposes draft release attachments to callers with push access.
+    permissions:
+      contents: write
     outputs:
       sha256: ${{ steps.verify.outputs.sha256 }}
     steps:
