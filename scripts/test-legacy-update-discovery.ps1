@@ -110,10 +110,28 @@ function Read-Window($Process,[string]$Name) {
     $text | Set-Content (Join-Path $report "$Name-ocr.txt")
     $bounds=[Windows.Automation.AutomationElement]::FromHandle($Process.MainWindowHandle).Current.BoundingRectangle
     $point=$null
-    for($i=1;$i -lt $words.Count;$i++){
-        $one=$words[$i-1]; $two=$words[$i]
-        if($one.text -eq 'Update' -and $two.text -eq 'now' -and $one.block_num -eq $two.block_num -and $one.line_num -eq $two.line_num){
-            $point=@{X=$bounds.X+([int]$one.left+[int]$two.left+[int]$two.width)/2;Y=$bounds.Y+[int]$one.top+[int]$one.height/2}
+    # In the shipped English translation the body is literally "New version prompt".
+    # The dark primary button is next to Later; page-wide OCR skips its white text.
+    $later=$words | Where-Object text -eq 'Later' | Select-Object -First 1
+    if ($Name -eq 'update-available' -and $later -and $text -match 'Update available' -and $text -match 'View release notes') {
+        $bitmap=[Drawing.Bitmap]::new((Join-Path $report "$Name.png"))
+        try {
+            $height=[int]$later.height
+            $line=[int]$later.top-[Math]::Max(2,[int]($height/3))
+            $left=[int]$later.left+[int]$later.width
+            $limit=[Math]::Min($bitmap.Width,$left+18*$height)
+            $start=$left
+            for($x=$left;$x -lt $limit;$x++){
+                if($bitmap.GetPixel($x,$line).GetBrightness() -lt 0.25){continue}
+                $width=$x-$start
+                if($width -ge 5*$height -and $width -le 15*$height){
+                    $point=@{X=$bounds.X+$start+$width/2;Y=$bounds.Y+[int]$later.top+$height/2}
+                    break
+                }
+                $start=$x+1
+            }
+        } finally {
+            $bitmap.Dispose()
         }
     }
     [pscustomobject]@{Text=$text; Point=$point}
@@ -133,8 +151,8 @@ try {
         } else {
             $screen = Wait-Until {
                 $capture=Read-Window $running 'update-available'
-                if($capture.Point -and $capture.Text -match '0\.3\.0') {$capture}
-            } 'the named Update now button beside version 0.3.0'
+                if($capture.Point) {$capture}
+            } 'the primary action in the original update dialog'
             Add-Type -TypeDefinition 'using System.Runtime.InteropServices; public static class Mouse { [DllImport("user32")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32")] public static extern void mouse_event(uint flags,uint x,uint y,uint data,System.UIntPtr extra); }'
             $null=[Mouse]::SetCursorPos([int]$screen.Point.X,[int]$screen.Point.Y)
             [Mouse]::mouse_event(2,0,0,0,[UIntPtr]::Zero)
