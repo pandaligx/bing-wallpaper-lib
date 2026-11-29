@@ -2,9 +2,12 @@
 
 [English](README.md) · **简体中文**
 
-浏览必应每日摄影，按年月找回喜欢的照片，下载原图或设为桌面壁纸。
+在 Windows 和 Linux 上浏览必应每日壁纸。按年月找回历年照片，收藏喜欢的风景，批量下载 4K 壁纸，也能让桌面每天自动换一张。
 
-![版本 0.3.0、NSH 0.7.2、Rust、GPL-3.0](docs/badges/project.svg)
+[![GitHub Stars](https://img.shields.io/github/stars/pandaligx/bing-wallpaper-lib?style=flat&label=GitHub%20Stars&color=916819)](https://github.com/pandaligx/bing-wallpaper-lib/stargazers)
+[![GitHub 发行附件累计下载量](https://img.shields.io/github/downloads/pandaligx/bing-wallpaper-lib/total?style=flat&label=GitHub%20downloads&color=286B78)](https://github.com/pandaligx/bing-wallpaper-lib/releases)
+[![支持 Windows x64 与 Linux x86_64](docs/badges/platforms.svg)](#下载)
+[![Rust + NSH](docs/badges/project.svg)](desktop/README.md)
 
 ## 下载
 
@@ -18,13 +21,15 @@
 
 其他下载入口：[GitHub 发行页](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.0) · [GitCode 发行页](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/v0.3.0) · [Gitee 过渡发行页](https://gitee.com/pandaligx/bing-wallpaper-lib/releases)。旧系统可继续使用 [Windows 0.2.37](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.2.37)。
 
-![壁纸库首页，左侧按年月导航，右侧展示最新摄影及历史图库](docs/nsh-compact/windows-home-light.png)
+![中文版首页，布拉格暮色下的桥梁居中展示，左侧可按年月浏览历史壁纸](docs/screenshots/0.3.0/home-zh.webp)
 
 ## 浏览与下载
 
 - 首页从最新日期开始，可按年、月跳转。离线时能浏览归档，联网后每 30 分钟刷新。打开 1080p 预览后用方向键切图，按 Esc 返回。
 - 在下载中心选择当月、全部历史、收藏或日期范围，再点「开始下载」。支持原图 UHD、4K、2K 和 1K，可以暂停、重试或清理任务。符合条件的已有图片会直接复用。
 - 本地图库读取你选择的文件夹。可以预览、设为壁纸或批量删除，删除前会显示所选数量。
+
+![苏格兰林间的红松鼠，预览图底部显示拍摄说明、日期和壁纸操作按钮](docs/screenshots/0.3.0/preview-zh.webp)
 
 ## 自动壁纸与设置
 
@@ -36,7 +41,7 @@
 
 先从托盘退出旧版，再手动打开新版 exe。新版沿用 `%LOCALAPPDATA%\BingWallpaperLib` 中的收藏、归档和下载路径。首次修改设置会生成 `settings.pre-nsh.json`。旧版带 `.aria2` 的未完成文件会保留。
 
-后续更新由中国大陆的 GitCode 或其他地区的 GitHub 提供。地区可在设置中单独选择，界面语言可独立切换。Gitee 仅用于本次过渡。
+0.3.0 使用 Rust + NSH 重写界面，下载改用进程内的 gosh-dl，无需安装或运行 aria2c。后续更新由中国大陆的 GitCode 或其他地区的 GitHub 提供。地区和界面语言可分别选择。Gitee 仅提供本次过渡版本。[查看 0.3.0 完整更新日志](docs/releases/0.3.0.md#简体中文)
 
 ## 开发与来源
 

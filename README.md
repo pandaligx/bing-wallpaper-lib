@@ -2,9 +2,12 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-Browse daily Bing photography by date, collect your favorites and set a photo as your desktop wallpaper.
+Browse the Bing daily wallpaper archive on Windows and Linux. Find a photo by month, save your favorites, batch download 4K wallpapers or let your desktop change to the latest photo each day.
 
-![Version 0.3.0, NSH 0.7.2, Rust and GPL-3.0](docs/badges/project.svg)
+[![GitHub Stars](https://img.shields.io/github/stars/pandaligx/bing-wallpaper-lib?style=flat&label=GitHub%20Stars&color=916819)](https://github.com/pandaligx/bing-wallpaper-lib/stargazers)
+[![Total GitHub release asset downloads](https://img.shields.io/github/downloads/pandaligx/bing-wallpaper-lib/total?style=flat&label=GitHub%20downloads&color=286B78)](https://github.com/pandaligx/bing-wallpaper-lib/releases)
+[![Windows x64 and Linux x86_64](docs/badges/platforms.svg)](#download)
+[![Rust + NSH](docs/badges/project.svg)](desktop/README.md)
 
 ## Download
 
@@ -18,13 +21,15 @@ Browse daily Bing photography by date, collect your favorites and set a photo as
 
 Other download locations include [GitHub Releases](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.0), [GitCode Releases](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/v0.3.0) and the [Gitee transition release page](https://gitee.com/pandaligx/bing-wallpaper-lib/releases). For older Windows installations, use [version 0.2.37](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.2.37).
 
-![Gallery with the latest photo and an archive organized by year and month](docs/nsh-compact/windows-home-en.png)
+![English gallery showing snow over Bryce Canyon, with the wallpaper archive arranged by year and month](docs/screenshots/0.3.0/home-en.webp)
 
 ## Browse and download
 
 - Start with the latest photo or jump to any month in the sidebar. The archive opens offline and refreshes every 30 minutes when connected. Use the arrow keys to browse 1080p previews and Escape to return.
 - Choose a month, all history, favorites or a date range in the download center, then select **Start download**. Save the original UHD image or choose 4K, 2K or 1K. Pause, retry or clear tasks. Matching photos already on disk are reused.
 - Open your download folder in the local gallery to preview photos, set wallpaper or select multiple files for deletion. The confirmation shows how many files you selected.
+
+![Bryce Canyon in the photo viewer, with its date, credits and wallpaper controls along the bottom](docs/screenshots/0.3.0/preview-en.webp)
 
 ## Automatic wallpaper and preferences
 
@@ -36,7 +41,7 @@ Appearance and language follow the system by default. Choose light or dark mode,
 
 Quit the old Windows application from its tray icon, then open the new executable manually. The new version reads your favorites, archive and download path from `%LOCALAPPDATA%\BingWallpaperLib`. Your first settings edit saves the original file as `settings.pre-nsh.json`. Unfinished downloads with an `.aria2` file stay on disk.
 
-Subsequent updates come from GitCode in mainland China and GitHub elsewhere. The update region and interface language can be set independently. Gitee carries this transition release.
+Version 0.3.0 introduces the Rust + NSH interface and uses gosh-dl to run downloads inside the app. There is no aria2c installation or background process. Subsequent updates come from GitCode in mainland China and GitHub elsewhere. Choose the update region and interface language independently. This is the final Gitee release. [Read the full 0.3.0 release notes](docs/releases/0.3.0.md#english)
 
 ## Development and credits
 

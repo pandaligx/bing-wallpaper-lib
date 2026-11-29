@@ -1,11 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="340" height="26" viewBox="0 0 340 26" role="img" aria-labelledby="title">
-  <title id="title">v0.3.0 · NSH 0.7.2 · Rust · GPL-3.0</title>
-  <g stroke="#c9d3dc" fill="#f4f7f9">
-    <rect x=".5" y=".5" width="77" height="25" rx="7"/><rect x="85.5" y=".5" width="93" height="25" rx="7"/>
-    <rect x="186.5" y=".5" width="60" height="25" rx="7"/><rect x="254.5" y=".5" width="85" height="25" rx="7"/>
-  </g>
-  <circle cx="16" cy="13" r="3.5" fill="#16774f"/>
-  <g fill="#213243" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="middle">
-    <text x="46" y="17">v0.3.0</text><text x="132" y="17">NSH 0.7.2</text><text x="217" y="17">Rust</text><text x="297" y="17">GPL-3.0</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="88" height="20" viewBox="0 0 88 20" role="img" aria-labelledby="title">
+  <title id="title">Rust + NSH</title>
+  <clipPath id="round"><rect width="88" height="20" rx="3"/></clipPath>
+  <g clip-path="url(#round)"><path fill="#555" d="M0 0h38v20H0z"/><path fill="#714966" d="M38 0h50v20H38z"/></g>
+  <g font-family="Verdana,DejaVu Sans,sans-serif" font-size="11" fill="#fff" text-anchor="middle">
+    <text x="19" y="14">Rust</text><text x="63" y="14">+ NSH</text>
   </g>
 </svg>
