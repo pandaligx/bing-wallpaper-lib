@@ -1,5 +1,41 @@
 import { expect, open, test } from "nsh/test";
 
+test("restores the system language from both pickers and follows subsequent system changes", async () => {
+  let language = "system";
+  const settings = () => JSON.stringify({
+    language, theme_preference: "system", wallpaper_target: { type: "all" },
+    auto_wallpaper_hour: 8, auto_wallpaper_minute: 0, periodic_interval_minutes: 60,
+  });
+  const app = await open("./App.tsx", {
+    platform: "windows", locale: "zh-CN", width: 1160, height: 780,
+    modules: { "wallpaper-native": {
+      "Library.preferences": settings, "Library.source": "",
+      "Library.configure": (patch: string) => { language = JSON.parse(patch).language; return settings(); },
+    } },
+  });
+  const home = (name: string) => app.waitUntil(() => app.accessibility("nav-home")?.name === name);
+  await home("主页");
+  await app.press("toolbar-language");
+  await app.chooseMenuItem("English");
+  await home("Home");
+  await app.press("nav-settings");
+  await app.press("language");
+  await app.press("Follow system");
+  await home("主页");
+  expect(language).toBe("system");
+  await app.press("language");
+  await app.press("English");
+  await home("Home");
+  await app.setLocaleSettings({ languages: ["fr-FR"] });
+  expect(app.accessibility("nav-home")?.name).toBe("Home");
+  await app.press("toolbar-language");
+  await app.chooseMenuItem("Follow system");
+  await home("Accueil");
+  expect(language).toBe("system");
+  await app.setLocaleSettings({ languages: ["zh-CN"] });
+  await home("主页");
+});
+
 test("opens a dated preview, archive month, favorites, downloads, local gallery and settings", async () => {
   const app = await open("./App.tsx", { width: 1100, height: 740 });
   await app.waitFor("latest-photo", { timeout: 30000 });

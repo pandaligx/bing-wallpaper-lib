@@ -1,4 +1,4 @@
-import { localeSettings, setColorScheme, setTheme, signal } from "nsh";
+import { computed, effect, locale, localeSettings, setColorScheme, setTheme, signal } from "nsh";
 import { setLocale } from "nsh/i18n";
 import { Library } from "wallpaper-native";
 
@@ -103,6 +103,11 @@ const extras: Record<string, string[]> = {
     "Saisissez de 1 à 1439 minutes",
   ],
   Display: ["显示器", "ディスプレイ", "디스플레이", "Монитор", "Écran"],
+  "Desktop and startup": ["桌面与启动", "デスクトップと起動", "데스크톱 및 시작", "Рабочий стол и запуск", "Bureau et démarrage"],
+  "Daily wallpaper": ["每日更换", "毎日の壁紙", "매일 변경", "Ежедневная смена", "Changement quotidien"],
+  "Periodic wallpaper": ["周期更换", "定期的な変更", "주기적 변경", "Смена по интервалу", "Changement périodique"],
+  "Updates and archive": ["更新与归档", "更新とアーカイブ", "업데이트 및 보관함", "Обновления и архив", "Mises à jour et archives"],
+  Updates: ["软件更新", "アプリの更新", "앱 업데이트", "Обновления", "Mises à jour"],
   Close: ["关闭", "閉じる", "닫기", "Закрыть", "Fermer"],
   Previous: ["上一张", "前へ", "이전", "Назад", "Précédent"],
   Next: ["下一张", "次へ", "다음", "Далее", "Suivant"],
@@ -176,19 +181,31 @@ const extras: Record<string, string[]> = {
 export function t(key: string) {
   return labels()[key] ?? key;
 }
-let themeApplied = false;
-function accept(raw: string) {
-  const value: Preferences = JSON.parse(raw);
-  if (value.language !== preferences()?.language || !preferences()) {
-    if (value.language === "system") setLocale(null);
-    const lang = localeSettings().languages[0] ?? "en";
-    const translated = JSON.parse(Library.labels(value.language, lang, JSON.stringify(keys)));
+export function syncLanguage() {
+  const preference = computed(() => preferences()?.language);
+  let appliedOverride: string | null | undefined;
+  effect(() => {
+    const choice = preference();
+    if (!choice) return;
+    // Clearing NSH's override is asynchronous. Stay subscribed to the host's
+    // preferred languages so its restored value also updates the app's labels.
+    const systemTag = choice === "system" ? (localeSettings().languages[0] || locale()) : "";
+    const translated = JSON.parse(Library.labels(choice, systemTag, JSON.stringify(keys)));
     const ix = ["zh", "ja", "ko", "ru", "fr"].indexOf(translated.locale.split("-")[0]);
     for (const [key, variants] of Object.entries(extras))
       translated.labels[key] = ix < 0 ? key : variants[ix];
     labels.set(translated.labels);
-    setLocale(value.language === "system" ? null : translated.locale);
-  }
+    const override = choice === "system" ? null : translated.locale;
+    if (override !== appliedOverride) {
+      appliedOverride = override;
+      setLocale(override);
+    }
+  });
+}
+
+let themeApplied = false;
+function accept(raw: string) {
+  const value: Preferences = JSON.parse(raw);
   uiFontSize.set(Math.min(20, Math.max(10, value.ui_font_size ?? 12)));
   if (!themeApplied) {
     const light = "#0067c5",

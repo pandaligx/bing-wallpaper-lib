@@ -34,6 +34,7 @@ import {
   preferences,
   run,
   startup,
+  syncLanguage,
   status,
   isError,
   notify,
@@ -94,6 +95,7 @@ const cursor = signal(0),
 
 function App() {
   const win = currentWindow();
+  syncLanguage();
 
   const inGallery = () => page() === "home" || page() === "month" || page() === "favorites";
   const temporaryTray = signal(false);
@@ -437,7 +439,7 @@ function App() {
             <View class="flex-1 h-full" desktop={{ windowDrag: true }} />
           </View>
           <View class="flex-1 gap-2 p-3">
-            <If when={page() !== "home"}>
+            <If when={page() !== "home" && page() !== "settings"}>
               <Text testID="page-title" class="text-base font-semibold text-foreground">
                 {title()}
               </Text>

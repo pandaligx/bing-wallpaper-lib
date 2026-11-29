@@ -25,14 +25,42 @@ test("starts on the newest date and wraps within its two calendar weeks", async 
     expect(side.width).toBeLessThan(center.width);
     expect(Math.abs(side.y + side.height / 2 - center.y - center.height / 2)).toBeLessThan(2);
   }
-  for (const width of [1160, 620]) {
+  for (const width of [1160, 2560, 620]) {
     await app.setViewport(width, 780);
+    const grid = app.layout("wallpaper-grid")!;
+    const left = app.layout("hero-prev")!;
+    const right = app.layout("hero-next")!;
+    expect(Math.abs(left.x - grid.x)).toBeLessThan(3);
+    expect(Math.abs(right.x + right.width - grid.x - grid.width)).toBeLessThan(3);
+    await app.waitFor("photo-" + dates[0]);
     const rail = app.layout("navigation-rail")!;
     const brand = app.layout("sidebar-brand")!;
     const back = app.layout("nav-back")!;
     expect(brand.y).toBeLessThan(4);
     expect(back.x).toBeGreaterThan(rail.x + rail.width);
     expect(back.y).toBeLessThan(brand.y + brand.height);
+  }
+});
+
+test("centers a single column of settings while preserving the folder draft on resize", async () => {
+  const app = await open("./App.tsx", { width: 1160, height: 780 });
+  await app.waitFor("latest-photo");
+  await app.press("nav-settings");
+  await app.waitFor("folder-path");
+  await app.type("folder-path", "unsaved-folder");
+  const draft = app.value("folder-path");
+  expect(draft?.includes("unsaved-folder")).toBe(true);
+  for (const width of [1160, 2560, 620]) {
+    await app.setViewport(width, 780);
+    const groups = ["appearance", "storage", "desktop", "daily", "periodic", "maintenance"];
+    const boxes = groups.map((group) => app.layout("group-" + group)!);
+    expect(new Set(boxes.map((box) => Math.round(box.x))).size).toBe(1);
+    expect(boxes.every((box, i) => !i || box.y >= boxes[i-1].y + boxes[i-1].height)).toBe(true);
+    const grid = app.layout("settings-groups")!;
+    const rail = app.layout("navigation-rail")!;
+    expect(Math.abs((grid.x - rail.x - rail.width) - (width - grid.x - grid.width))).toBeLessThan(3);
+    expect(Math.abs(app.layout("page-title")!.x - grid.x)).toBeLessThan(3);
+    expect(app.value("folder-path")).toBe(draft);
   }
 });
 

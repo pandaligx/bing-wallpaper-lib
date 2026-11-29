@@ -57,33 +57,21 @@ function CardActions(props: { photo: Photo; featured?: boolean }) {
         </If>
         <Action
           icon="monitor"
-          id={
-            (props.featured && props.photo.date !== photos()[0]?.date ? "hero-" : "card-") +
-            "apply-" +
-            props.photo.date
-          }
+          id={(props.featured ? "hero-" : "card-") + "apply-" + props.photo.date}
           label={t("Set as wallpaper")}
           disabled={busy() || !canApply()}
           press={() => download(props.photo, true)}
         />
         <Action
           icon="download"
-          id={
-            (props.featured && props.photo.date !== photos()[0]?.date ? "hero-" : "card-") +
-            "download-" +
-            props.photo.date
-          }
+          id={(props.featured ? "hero-" : "card-") + "download-" + props.photo.date}
           label={t("Download")}
           disabled={busy()}
           press={() => download(props.photo, false)}
         />
         <Action
           icon="heart"
-          id={
-            (props.featured && props.photo.date !== photos()[0]?.date ? "hero-" : "card-") +
-            "favorite-" +
-            props.photo.date
-          }
+          id={(props.featured ? "hero-" : "card-") + "favorite-" + props.photo.date}
           filled={saved().includes(props.photo.date)}
           label={t(saved().includes(props.photo.date) ? "Cancel favorite" : "Favorite")}
           press={() => favorite(props.photo)}
@@ -117,8 +105,10 @@ function Featured(props: { available: number; visible: boolean }) {
     hovered = signal(false);
   const at = (delta = 0) => slides()[(index() + delta + slides().length) % slides().length];
   const step = (delta: number) => index.set((index() + delta + slides().length) % slides().length);
-  const width = () => Math.max(1, Math.min(624, props.available * 0.68));
-  const height = () => (width() * 9) / 16;
+  const centerShare = () => slides().length === 1 ? 1 : 0.62;
+  const height = () => Math.max(1, Math.round(Math.min(
+    props.available * centerShare() * 9 / 16, windowSize().height * 0.48,
+  )));
   let opener: ViewRef | undefined;
   effect(() => {
     if (win.state()?.visible === false || !props.visible || hovered() || selected() || slides().length < 2)
@@ -133,7 +123,7 @@ function Featured(props: { available: number; visible: boolean }) {
         accessibilityLabel={t(delta < 0 ? "Previous" : "Next")}
         onPress={() => step(delta)}
         class="flex-1 overflow-hidden rounded-lg bg-muted focus-visible:ring-2 focus-visible:ring-ring"
-        style={{ height: Math.round(height() * 0.76), maxWidth: Math.round(width() * 0.42) }}
+        style={{ height: Math.round(height() * 0.76) }}
       >
         <CarouselImage side src={at(delta).thumbnail} />
       </Button>
@@ -154,7 +144,7 @@ function Featured(props: { available: number; visible: boolean }) {
           accessibilityLabel={t("Preview") + " · " + at().date}
           onPress={() => openPreview(at(), opener)}
           class="overflow-hidden rounded-xl bg-muted focus-visible:ring-2 focus-visible:ring-ring"
-          style={{ width: width(), height: "100%" }}
+          style={{ width: `${centerShare() * 100}%`, height: "100%" }}
         >
           <CarouselImage src={at().preview} />
           <View class="absolute bottom-0 inset-x-0 items-center px-3 pt-4 pb-2" style={captionShade}>
@@ -178,7 +168,6 @@ export function Gallery(props: { sidebarWidth: number }) {
   let grid: ListRef | undefined;
   let previous = "";
   let version = 0;
-  const list = computed(() => (page() === "home" ? photos().slice(1) : entries()));
   effect(() => {
     const key = section(),
       count = columns(props.sidebarWidth);
@@ -204,12 +193,12 @@ export function Gallery(props: { sidebarWidth: number }) {
         ref={(node) => {
           grid = node;
         }}
-        each={list()}
+        each={entries()}
         keyExtractor={(p) => p.date}
         class="flex-1"
         header={
           <If when={page() === "home" && photos().length > 0}>
-            <Featured available={windowSize().width - props.sidebarWidth - 30} visible={!scrolled()} />
+            <Featured available={windowSize().width - props.sidebarWidth - 24} visible={!scrolled()} />
           </If>
         }
         numColumns={columns(props.sidebarWidth)}

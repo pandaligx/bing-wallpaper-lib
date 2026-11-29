@@ -1,7 +1,7 @@
 // Native NSH test input. Captures the gallery, both preview themes and grouped settings.
 await app.setViewport(1100, 740);
 await app.waitFor("latest-photo", {timeout: 30000});
-const settle = () => new Promise(resolve => setTimeout(resolve, 500));
+const settle = () => new Promise(resolve => setTimeout(resolve, 300));
 for (const scheme of ["light", "dark"]) {
   await app.setColorScheme(scheme);
   await settle();
@@ -35,6 +35,13 @@ for (const scheme of ["light", "dark"]) {
   await app.waitFor("folder-path");
   await settle();
   await app.screenshot("target/nsh-validation/" + scheme + "-preferences.png");
+  await app.setViewport(1800, 950);
+  await settle();
+  await app.screenshot("target/nsh-validation/" + scheme + "-preferences-wide.png");
+  await app.setViewport(620, 740);
+  await settle();
+  await app.screenshot("target/nsh-validation/" + scheme + "-preferences-narrow.png");
+  await app.setViewport(1100, 740);
   await app.press("nav-downloads");
   await app.press("range-picker");
   await settle();
@@ -42,6 +49,10 @@ for (const scheme of ["light", "dark"]) {
   await app.keyboard.press("escape");
   await app.press("nav-home");
   await app.waitFor("latest-photo");
+  await app.setViewport(1800, 950);
+  await settle();
+  await app.screenshot("target/nsh-validation/" + scheme + "-library-wide.png");
+  await app.setViewport(1100, 740);
 }
 await app.press("nav-settings");
 await app.scroll("settings-content", 1800);

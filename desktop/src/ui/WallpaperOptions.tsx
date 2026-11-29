@@ -1,17 +1,10 @@
-import { View, windowSize } from "nsh";
+import { View } from "nsh";
 import { Text } from "./Text";
 import { Icon } from "./Icon";
 import { Select, Switch } from "nsh/base";
 
 export function FieldLabel(props: { label: string }) {
-  return (
-    <Text
-      class="text-xs text-foreground"
-      style={{ width: windowSize().width < 640 ? 130 : 188, flexShrink: 1 }}
-    >
-      {props.label}
-    </Text>
-  );
+  return <Text class="min-w-0 flex-1 text-xs text-foreground">{props.label}</Text>;
 }
 
 export type Choice = { title: string; value: string; disabled?: boolean };
@@ -24,7 +17,7 @@ export function ChoiceField(props: {
   choose: (v: string) => void;
 }) {
   return (
-    <View class="min-h-7 flex-row flex-wrap items-center gap-2">
+    <View class="min-h-8 flex-row items-center gap-2">
       <If when={!props.hideLabel}>
         <FieldLabel label={props.label} />
       </If>
@@ -39,8 +32,8 @@ export function ChoiceField(props: {
         popupClass="rounded border border-border bg-card p-1"
         itemClass="rounded px-2 py-1 hover:bg-accent"
         trigger={
-          <View class="h-7 flex-row items-center gap-2 rounded border border-input px-2 hover:bg-accent">
-            <Text class="text-xs text-foreground">
+          <View class="min-h-7 min-w-0 flex-row items-center gap-2 rounded-md border border-input bg-background px-2 hover:bg-accent">
+            <Text class="min-w-0 shrink text-xs text-foreground line-clamp-1">
               {props.items.find((i) => i.value === props.value)?.title ?? props.value}
             </Text>
             <Icon name="chevron-down" ink="muted-foreground" />
@@ -59,7 +52,7 @@ export function Toggle(props: {
   change: (v: boolean) => void;
 }) {
   return (
-    <View class="min-h-7 flex-row items-center gap-2">
+    <View class="min-h-8 flex-row items-center gap-2">
       <FieldLabel label={props.label} />
       <Switch
         testID={props.id}
