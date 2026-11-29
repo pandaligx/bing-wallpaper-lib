@@ -32,6 +32,18 @@ jobs:
     outputs:
       sha256: ${{ steps.verify.outputs.sha256 }}
     steps:
+      - name: Check the GitCode publishing credential
+        shell: pwsh
+        env:
+          GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (!$env:GITCODE_TOKEN) { throw 'Missing GitCode publishing credential' }
+          $headers = @{Authorization = 'Bearer ' + $env:GITCODE_TOKEN}
+          $project = Invoke-RestMethod 'https://api.gitcode.com/api/v5/repos/gcw_qWIjmve7/bing-wallpaper-lib' -Headers $headers
+          if (!$project.id -or ($project.path -and $project.path -ne 'bing-wallpaper-lib')) { throw 'Unexpected GitCode project' }
+          if ($null -ne $project.permissions.push -and !$project.permissions.push) { throw 'GitCode denied write access to this repository' }
+          if ($project.permissions.push) { 'GitCode confirmed repository write access' } else { 'GitCode repository reachable; upload permission will be checked during publication' }
       - name: Verify the maintainer's signed Windows executable
         id: verify
         shell: pwsh
@@ -77,7 +89,13 @@ jobs:
           set -euo pipefail
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$BUILD_RUN" =~ ^[0-9]+$ ]]
           [[ "$GITHUB_REF" == "refs/tags/v$VERSION" ]]
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN" > "$RUNNER_TEMP/desktop-run.json"
+          # A signed draft may be staged while the packaged desktop checks are running.
+          for attempt in {1..100}; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN" > "$RUNNER_TEMP/desktop-run.json"
+            jq -e --arg repo "$GITHUB_REPOSITORY" '.head_repository.full_name==$repo and (.event=="push" or .event=="workflow_dispatch") and .path==".github/workflows/nsh-desktop.yml"' "$RUNNER_TEMP/desktop-run.json" >/dev/null
+            [[ $(jq -r .status "$RUNNER_TEMP/desktop-run.json") == completed ]] && break
+            sleep 45
+          done
           jq -e --arg repo "$GITHUB_REPOSITORY" '.head_repository.full_name==$repo and (.event=="push" or .event=="workflow_dispatch") and .conclusion=="success" and .path==".github/workflows/nsh-desktop.yml"' "$RUNNER_TEMP/desktop-run.json"
           tested=$(jq -r .head_sha "$RUNNER_TEMP/desktop-run.json")
           git merge-base --is-ancestor "$tested" "$GITHUB_SHA"
@@ -95,6 +113,24 @@ jobs:
         with:
           name: verified-signed-windows
           path: release-files
+      - name: Open the GitHub draft after both final attachments match
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets,isDraft > "$RUNNER_TEMP/release-assets.json"
+          if jq -e .isDraft "$RUNNER_TEMP/release-assets.json" >/dev/null; then
+            linux="BingWallpaperLib-$tag-linux-x86_64.AppImage"
+            if ! jq -e --arg n "$linux" '.assets | any(.name==$n)' "$RUNNER_TEMP/release-assets.json" >/dev/null; then
+              gh release upload "$tag" "release-files/$linux" --repo "$GITHUB_REPOSITORY"
+            fi
+            gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets > "$RUNNER_TEMP/release-assets.json"
+            for name in "BingWallpaperLib-$tag-windows-x64.exe" "$linux"; do
+              digest=sha256:$(sha256sum "release-files/$name" | cut -d' ' -f1)
+              jq -e --arg n "$name" --arg d "$digest" '[.assets[] | select(.name==$n and .digest==$d)] | length==1' "$RUNNER_TEMP/release-assets.json" >/dev/null
+            done
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          fi
       - name: Upload distribution files and publish the signed manifest last
         env:
           NOTES_ZH: ${{ inputs.notes_zh }}
