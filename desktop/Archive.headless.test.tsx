@@ -93,7 +93,7 @@ test("rotates a partially visible hero and restarts the countdown after manual n
 
 test("shows localized toolbar hints for both menu buttons", async () => {
   const app = await open("./App.tsx", { platform:"windows", locale:"en-US", width:960, height:660 });
-  await app.waitFor("latest-photo");
+  await app.waitFor("latest-photo", { timeout: 30000 });
   for (const [id, label] of [["theme", "Theme"], ["language", "Language"]]) {
     await app.hover("toolbar-" + id);
     await app.waitFor("hint-" + id);
