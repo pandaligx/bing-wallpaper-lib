@@ -722,6 +722,7 @@ name = "bing-wallpaper-lib"
 version = "0.2.37"
 dependencies = [
  "anyhow",
+ "bing-wallpaper-migration-guide",
  "chrono",
  "dirs 5.0.1",
  "embed-resource",
@@ -743,6 +744,14 @@ dependencies = [
  "tempfile",
  "uuid",
  "windows 0.58.0",
+]
+
+[[package]]
+name = "bing-wallpaper-migration-guide"
+version = "0.3.0"
+dependencies = [
+ "image",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

@@ -1,6 +1,7 @@
-#![cfg_attr(not(test), windows_subsystem = "windows")]
-
-use std::{process::ExitCode, ptr};
+use std::{
+    ptr,
+    sync::atomic::{AtomicBool, Ordering},
+};
 use windows_sys::{
     Win32::{
         Foundation::{HWND, LPARAM, WPARAM},
@@ -112,22 +113,14 @@ unsafe extern "system" fn dialog(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: L
     1
 }
 
-fn exit_status(repair_requested: bool, dialog_opened: bool) -> ExitCode {
-    // 0.2.37 deletes its executable on a successful --repair-update-paths.
-    // Its failure branch restarts the original application without deleting it.
-    if repair_requested || !dialog_opened {
-        ExitCode::FAILURE
-    } else {
-        ExitCode::SUCCESS
+/// Display the offline instructions, with download pages opened only by a button.
+pub fn show() {
+    static OPEN: AtomicBool = AtomicBool::new(false);
+    if OPEN.swap(true, Ordering::AcqRel) {
+        return;
     }
-}
-
-fn main() -> ExitCode {
-    let repair_requested = std::env::args_os()
-        .nth(1)
-        .is_some_and(|arg| arg == "--repair-update-paths");
     // SAFETY: The integer resource IDs name compiled-in DIALOGEX templates.
-    let result = unsafe {
+    unsafe {
         let template = if GetUserDefaultUILanguage() & 0x03ff == 0x04 {
             200
         } else {
@@ -139,20 +132,7 @@ fn main() -> ExitCode {
             ptr::null_mut(),
             Some(dialog),
             0,
-        )
-    };
-    exit_status(repair_requested, result != -1)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn every_legacy_handoff_retains_the_installed_executable() {
-        assert_eq!(exit_status(true, true), ExitCode::FAILURE);
-        assert_eq!(exit_status(true, false), ExitCode::FAILURE);
-        assert_eq!(exit_status(false, true), ExitCode::SUCCESS);
-        assert_eq!(exit_status(false, false), ExitCode::FAILURE);
+        );
     }
+    OPEN.store(false, Ordering::Release);
 }

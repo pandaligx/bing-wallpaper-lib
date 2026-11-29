@@ -9,7 +9,27 @@ fn main() {
     if target_os == "windows" {
         println!("cargo:rerun-if-changed=ico/icon.rc");
         println!("cargo:rerun-if-changed=ico/icon.ico");
-        embed_resource::compile("ico/icon.rc", embed_resource::NONE)
+        let resource = if std::env::var_os("CARGO_FEATURE_LEGACY_MANUAL_MIGRATION").is_some() {
+            let template = "desktop/legacy-update-guide/guide.rc";
+            println!("cargo:rerun-if-changed={template}");
+            let icon = std::fs::canonicalize("ico/icon.ico").expect("app icon");
+            let icon = icon
+                .to_string_lossy()
+                .trim_start_matches(r"\\?\")
+                .replace('\\', "/");
+            let rc = std::fs::read_to_string(template)
+                .expect("guide dialog template")
+                .replace("@ICON@", &icon);
+            let file = std::path::PathBuf::from(
+                std::env::var_os("OUT_DIR").expect("Cargo output directory"),
+            )
+            .join("guide.rc");
+            std::fs::write(&file, rc).expect("write native resources");
+            file
+        } else {
+            "ico/icon.rc".into()
+        };
+        embed_resource::compile(resource, embed_resource::NONE)
             .manifest_optional()
             .unwrap();
     }

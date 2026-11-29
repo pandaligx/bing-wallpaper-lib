@@ -22,6 +22,20 @@ The migration baseline is the repository commit `e6ce419`. The root Cargo projec
 
 Windows 0.2.37 用户首次切换 NSH 版时退出旧版（含托盘），手动打开维护者签名的新 exe。两个版本使用同一用户数据目录，升级时保留旧 exe、收藏和原图。Gitee 计划只承载这一次过渡发行；之后由 GitCode 和 GitHub 分发。正式切换仍需维护者授权。开发分支的 Windows 0.2.37 profile upgrade 工作流在一次性 Windows 用户目录连续启动两份程序，产物仅供验收。
 
+### Windows 经典版迁移附件
+
+0.2.36 和 0.2.37 都先从 Gitee 的 `releases/latest` 和 `attach_files` 查找附件，失败后查询 GitHub。它们都识别 `bing-wallpaper-lib-v0.3.0-migration-x64.exe`，但启动方式不同。
+
+- 0.2.37 把附件复制到原 exe 旁，以 `--repair-update-paths` 启动。这个入口在提权和读写设置之前显示迁移说明，关闭后返回 1。旧更新脚本据此重新启动原 exe。
+- 0.2.36 将附件复制到原来的程序路径，然后无参数启动。此时打开完整经典图库，沿用原来的设置、收藏、下载目录及经典版 aria2 引擎。在设置中点检查更新可再次查看手动迁移说明。
+- 新版程序为 `BingWallpaperLib-v0.3.0-windows-x64.exe`，使用进程内 gosh-dl。迁移附件独立于其签名更新清单。
+
+在仓库根目录运行以下命令，将输出的 `bing-wallpaper-lib.exe` 复制为上述迁移附件名。维护者签名后核验 Authenticode、静态 CRT 和两站公开下载的 SHA-256，再用 **Classic Windows update compatibility** 工作流的 `Published` 模式从原版程序点更新，分别核对两个旧版本的行为。
+
+```powershell
+cargo build --locked --release --bin bing-wallpaper-lib --features legacy-manual-migration --target x86_64-pc-windows-msvc
+```
+
 Changing a legacy setting preserves unknown keys and saves the original bytes once in `settings.pre-nsh.json`. The gallery reads the configured download directory. A matching intact image can be reused. A legacy `.aria2` file keeps its partial download out of the gallery. Generated thumbnails live in the application cache.
 
 The Windows executable accepts `--daily-wallpaper` and `--scheduled-wallpaper`. The AppImage dispatches the same flags to its bundled helper. Each job takes a cross-process lock and records success after applying the image. Registration uses Windows Task Scheduler or the user's systemd instance.

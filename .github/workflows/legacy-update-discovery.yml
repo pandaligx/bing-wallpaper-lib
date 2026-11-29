@@ -1,34 +1,77 @@
-name: Check the shipped 0.2.37 updater
+name: Classic Windows update compatibility
 on:
   workflow_dispatch:
     inputs:
       state:
         description: Public migration guide availability
         type: choice
-        options: [Published, Before]
+        options: [Published, Staged, Before]
         default: Published
-  push:
-    branches: [codex/legacy-guide-baseline]
+      candidate_sha256:
+        description: Exact SHA-256 of the candidate in the private validation draft (Staged only)
+        required: false
+        type: string
 permissions:
   contents: read
 jobs:
   discovery:
+    strategy:
+      fail-fast: false
+      matrix:
+        legacy: ${{ fromJSON(inputs.state == 'Before' && '["0.2.37"]' || '["0.2.37","0.2.36"]') }}
     runs-on: windows-2022
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - name: Run the original client against its public update servers
+        with:
+          persist-credentials: false
+      - name: Install English OCR for the classic GPUI window
+        if: inputs.state != 'Before'
+        shell: pwsh
+        run: |
+          if (!(Test-Path "$env:ProgramFiles/Tesseract-OCR/tesseract.exe")) {
+            choco install tesseract -y --no-progress
+            if ($LASTEXITCODE) {throw 'OCR installation failed'}
+          }
+      - name: Fetch the candidate for a pre-publication rehearsal
+        if: inputs.state == 'Staged'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-          EXPECTED: ${{ inputs.state || 'Before' }}
+          EXPECTED_HASH: ${{ inputs.candidate_sha256 }}
+          LEGACY: ${{ matrix.legacy }}
         run: |
-          gh release download v0.2.37 --repo $env:GITHUB_REPOSITORY --pattern bing-wallpaper-lib-v0.2.37-x64.exe --dir $env:RUNNER_TEMP
-          if ($LASTEXITCODE) {throw 'Could not download 0.2.37'}
-          ./scripts/test-legacy-update-discovery.ps1 -OldExe (Join-Path $env:RUNNER_TEMP 'bing-wallpaper-lib-v0.2.37-x64.exe') -State $env:EXPECTED
-      - uses: actions/upload-artifact@v4
+          if ($env:EXPECTED_HASH -notmatch '^[0-9a-fA-F]{64}$') { throw 'Supply the hash of the local signing candidate' }
+          $tag='v0.3.0-classic-validation'
+          $draft=gh release view $tag --repo $env:GITHUB_REPOSITORY --json isDraft | ConvertFrom-Json
+          if (!$draft.isDraft) { throw 'Staging requires a private draft' }
+          $name='bing-wallpaper-lib-v0.3.0-migration-x64.exe'
+          $dir=Join-Path $env:RUNNER_TEMP 'candidate'
+          gh release download $tag --repo $env:GITHUB_REPOSITORY --pattern $name --dir $dir
+          if ($LASTEXITCODE -or (Get-FileHash (Join-Path $dir $name)).Hash -ne $env:EXPECTED_HASH) { throw 'Candidate hash mismatch' }
+          git fetch --depth=1 --no-tags origin "refs/tags/v${env:LEGACY}:refs/tags/v${env:LEGACY}"
+          if ($LASTEXITCODE) { throw 'Could not fetch the original handoff code' }
+      - name: Download the original released executable
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LEGACY: ${{ matrix.legacy }}
+        run: |
+          $file="bing-wallpaper-lib-v$env:LEGACY-x64.exe"
+          gh release download "v$env:LEGACY" --repo $env:GITHUB_REPOSITORY --pattern $file --dir $env:RUNNER_TEMP
+          if ($LASTEXITCODE) {throw 'Could not download the original executable'}
+      - name: Exercise the legacy application
+        shell: pwsh
+        env:
+          EXPECTED: ${{ inputs.state }}
+          LEGACY: ${{ matrix.legacy }}
+        run: |
+          $old=Join-Path $env:RUNNER_TEMP "bing-wallpaper-lib-v$env:LEGACY-x64.exe"
+          $candidate=Join-Path $env:RUNNER_TEMP 'candidate/bing-wallpaper-lib-v0.3.0-migration-x64.exe'
+          ./scripts/test-legacy-update-discovery.ps1 -OldExe $old -State $env:EXPECTED -Candidate $candidate
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: legacy-update-discovery
+          name: legacy-update-discovery-${{ matrix.legacy }}
           path: target/legacy-discovery
           if-no-files-found: warn

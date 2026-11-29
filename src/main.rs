@@ -29,7 +29,6 @@ mod local_thumbnails;
 mod model;
 mod paths;
 mod scheduled_wallpaper;
-mod wallpaper_selection;
 mod settings;
 mod single_instance;
 mod startup;
@@ -37,6 +36,7 @@ mod task_scheduler;
 mod tray;
 mod ui;
 mod updater;
+mod wallpaper_selection;
 mod wallpaper_setter;
 mod window_sizing;
 
@@ -57,6 +57,16 @@ const REFRESH_INTERVAL: Duration = Duration::from_secs(30 * 60);
 const AUTO_WALLPAPER_CHECK_INTERVAL: Duration = Duration::from_secs(5);
 
 fn main() {
+    // The 0.2.37 batch file keeps and relaunches its original exe on nonzero exit.
+    // Handle this before UAC so a successful elevation handoff cannot authorize deletion.
+    #[cfg(feature = "legacy-manual-migration")]
+    if std::env::args_os()
+        .nth(1)
+        .is_some_and(|arg| arg == "--repair-update-paths")
+    {
+        bing_wallpaper_migration_guide::show();
+        std::process::exit(1);
+    }
     let scheduled_wallpaper_mode =
         std::env::args().any(|argument| argument == "--scheduled-wallpaper");
 
@@ -90,10 +100,13 @@ fn main() {
         return;
     }
 
-    match updater::finish_legacy_update() {
-        Ok(true) => return,
-        Ok(false) => {}
-        Err(err) => log::error!("校正更新后的程序文件名失败: {err:#}"),
+    // Up to 0.2.36 the updater copied new bytes directly to a working launch path.
+    if !cfg!(feature = "legacy-manual-migration") {
+        match updater::finish_legacy_update() {
+            Ok(true) => return,
+            Ok(false) => {}
+            Err(err) => log::error!("校正更新后的程序文件名失败: {err:#}"),
+        }
     }
 
     let app = gpui_platform::application().with_assets(crate::assets::Assets);
@@ -290,6 +303,9 @@ fn apply_theme_preference(preference: ThemePreference, window: Option<&mut Windo
 /// `WeakEntity` 直接定位并更新 `WallpaperLibrary` 所在的窗口，不会触碰 `Root`
 /// 的更新锁，因此不会与 `open_dialog` 内部的加锁冲突。
 async fn check_update_once(view: &Entity<WallpaperLibrary>, cx: &mut AsyncApp) {
+    if cfg!(feature = "legacy-manual-migration") {
+        return;
+    }
     let http = cx.update(|app| app.http_client());
     match updater::check_for_update(http).await {
         Ok(Some(release)) => {

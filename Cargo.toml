@@ -5,11 +5,15 @@ edition = "2021"
 description = "必应每日壁纸库 - 每日自动获取并管理 Bing 每日壁纸"
 default-run = "bing-wallpaper-lib"
 
+[features]
+legacy-manual-migration = ["dep:bing-wallpaper-migration-guide"]
+
 [[bin]]
 name = "bing-wallpaper-lib"
 path = "src/main.rs"
 
 [dependencies]
+bing-wallpaper-migration-guide = { path = "desktop/legacy-update-guide", optional = true }
 futures = "0.3"
 tempfile = "3"
 # GPUI UI 框架 (来自 Zed 项目)

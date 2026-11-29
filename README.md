@@ -39,7 +39,7 @@ Appearance and language follow the system by default. Choose light or dark mode,
 
 ## Upgrading from 0.2.37
 
-Quit the old Windows application from its tray icon, then open the new executable manually. The new version reads your favorites, archive and download path from `%LOCALAPPDATA%\BingWallpaperLib`. Your first settings edit saves the original file as `settings.pre-nsh.json`. Unfinished downloads with an `.aria2` file stay on disk.
+Save `BingWallpaperLib-v0.3.0-windows-x64.exe` alongside your old executable, quit the classic app from the system tray and open the new file. You can reopen the classic app at any time. The new version reads your favorites, archive and download path from `%LOCALAPPDATA%\BingWallpaperLib`. Your first settings edit saves the original file as `settings.pre-nsh.json`. Unfinished downloads with an `.aria2` file stay on disk.
 
 Version 0.3.0 introduces the Rust + NSH interface and uses gosh-dl to run downloads inside the app. There is no aria2c installation or background process. Subsequent updates come from GitCode in mainland China and GitHub elsewhere. Choose the update region and interface language independently. This is the final Gitee release. [Read the full 0.3.0 release notes](docs/releases/0.3.0.md#english)
 

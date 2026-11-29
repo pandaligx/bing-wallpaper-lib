@@ -1648,6 +1648,11 @@ impl WallpaperLibrary {
     /// “检查更新”触发，会用通知提示“已是最新版本”/“检查失败”；为 `false` 表示
     /// 启动时自动静默检查，未发现更新或检查失败时不打扰用户。
     fn check_for_updates(&mut self, manual: bool, window: &mut Window, cx: &mut Context<Self>) {
+        #[cfg(feature = "legacy-manual-migration")]
+        if manual {
+            std::thread::spawn(bing_wallpaper_migration_guide::show);
+            return;
+        }
         let http = self.http.clone();
         cx.spawn_in(window, async move |this, cx| {
             let result = crate::updater::check_for_update(http).await;

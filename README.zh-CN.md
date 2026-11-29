@@ -39,7 +39,7 @@
 
 ## 从 0.2.37 升级
 
-先从托盘退出旧版，再手动打开新版 exe。新版沿用 `%LOCALAPPDATA%\BingWallpaperLib` 中的收藏、归档和下载路径。首次修改设置会生成 `settings.pre-nsh.json`。旧版带 `.aria2` 的未完成文件会保留。
+下载 `BingWallpaperLib-v0.3.0-windows-x64.exe` 到旧 exe 旁边，从托盘退出旧版，再打开新文件。可以随时重新打开经典版。新版沿用 `%LOCALAPPDATA%\BingWallpaperLib` 中的收藏、归档和下载路径。首次修改设置会生成 `settings.pre-nsh.json`。旧版带 `.aria2` 的未完成文件会保留。
 
 0.3.0 使用 Rust + NSH 重写界面，下载改用进程内的 gosh-dl，无需安装或运行 aria2c。后续更新由中国大陆的 GitCode 或其他地区的 GitHub 提供。地区和界面语言可分别选择。Gitee 仅提供本次过渡版本。[查看 0.3.0 完整更新日志](docs/releases/0.3.0.md#简体中文)
 
