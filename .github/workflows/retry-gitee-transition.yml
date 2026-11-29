@@ -4,7 +4,7 @@ permissions:
   contents: read
 jobs:
   mirror:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v0.3.0-publish.')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     environment: desktop-release
@@ -12,6 +12,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Read the signed public release and check both tags
         env:
           GH_TOKEN: ${{ github.token }}
@@ -21,6 +22,7 @@ jobs:
           source=$(git ls-remote --refs "https://github.com/$GITHUB_REPOSITORY.git" "$tag" | cut -f1)
           mirror=$(git ls-remote --refs https://gitee.com/pandaligx/bing-wallpaper-lib.git "$tag" | cut -f1)
           [[ "$source" =~ ^[0-9a-f]{40}$ && "$source" == "$mirror" ]]
+          git merge-base --is-ancestor "$source" "$GITHUB_SHA"
           echo "RELEASE_SHA=$source" >> "$GITHUB_ENV"
           gh release download v0.3.0 --repo "$GITHUB_REPOSITORY" --dir release-files \
             --pattern BingWallpaperLib-v0.3.0-windows-x64.exe \

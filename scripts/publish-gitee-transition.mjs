@@ -10,7 +10,7 @@ const root = process.argv[2];
 const token = process.env.GITEE_TOKEN;
 const replay = process.argv[3] === "--from-signed-release";
 const ref = process.env.GITHUB_REF || "";
-const validRef = replay ? ref === "refs/heads/main" : /^refs\/tags\/v0\.3\.0(?:-publish\.[1-9]\d*)?$/.test(ref);
+const validRef = /^refs\/tags\/v0\.3\.0(?:-publish\.[1-9]\d*)?$/.test(ref);
 if (!root || !token || !validRef) {
   throw Error("The Gitee transition requires the approved v0.3.0 release job");
 }
@@ -40,7 +40,12 @@ else release = await (await checked(lookup, "Read Gitee release")).json();
 if (release === null) {
   const response = await fetch(api, { method: "POST", redirect: "error", body: new URLSearchParams({
     access_token: token, tag_name: tag, target_commitish: process.env.RELEASE_SHA || process.env.GITHUB_SHA,
-    name: tag, prerelease: "false", body: manifest.notes.zh + "\n\n" + manifest.notes.en,
+    name: tag, prerelease: "false", body: [
+      manifest.notes.zh,
+      "这是 Gitee 的最后一个过渡版本。0.2.37 用户请先完全退出旧版（含托盘），再手动打开下方签名的 Windows exe。后续版本见 [GitCode](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases) 或 [GitHub](https://github.com/pandaligx/bing-wallpaper-lib/releases)。",
+      manifest.notes.en,
+      "This is the final release on Gitee. Exit 0.2.37 from the tray and open the new signed Windows executable once. Future releases are available on GitCode and GitHub.",
+    ].join("\n\n"),
   }) });
   release = await (await checked(response, "Create Gitee release")).json();
 }
