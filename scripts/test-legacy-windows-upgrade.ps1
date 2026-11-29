@@ -66,6 +66,14 @@ function Press($name) {
         return $false
     } $name
 }
+function Exit-NewApp {
+    Check ($script:running.CloseMainWindow()) 'Windows delivered the normal close request'
+    Wait-For {$script:running.HasExited -or (Find-Control 'Quit wallpaper library?')} 'exit confirmation'
+    if (!$script:running.HasExited) {Press 'Exit application'}
+    Wait-For {$script:running.HasExited} 'normal shutdown'
+    Check ($script:running.ExitCode -eq 0) 'New version exits normally after saving preferences'
+    Close-App
+}
 $rules = @()
 try {
     Check ($results.oldSHA256 -eq '3467d0d3874f05428fc03b83fe2487807950f00b5a7cfc7d576239de0d5d4ee4') 'Original v0.2.37 release hash'
@@ -83,7 +91,7 @@ try {
     [IO.File]::WriteAllText("$part.aria2",'legacy-resume-control')
     [IO.File]::WriteAllText($favorite,'["2017-07-01"]')
     [IO.File]::WriteAllText($cache,'[{"date":"2017-07-01","headline":"Archive sentinel","title":"Cache-only photo","url":"https://www.bing.com/th?id=OHR.UpgradeFixture_1920x1080.jpg"}]')
-    [IO.File]::WriteAllText($settings,(@{language='english';theme_preference='dark';download_resolution='two_k';download_dir=$photos;startup_enabled=$true;periodic_task_enabled=$true;periodic_interval_minutes=137;last_periodic_latest_date='2024-02-29';wallpaper_target=@{type='monitor';monitor_id='disconnected-legacy-screen'};unrecognized_fixture='preserve'} | ConvertTo-Json))
+    [IO.File]::WriteAllText($settings,(@{language='english';theme_preference='dark';download_resolution='two_k';download_dir=$photos;startup_enabled=$true;background_resident_enabled=$false;periodic_task_enabled=$true;periodic_interval_minutes=137;last_periodic_latest_date='2024-02-29';wallpaper_target=@{type='monitor';monitor_id='disconnected-legacy-screen'};unrecognized_fixture='preserve'} | ConvertTo-Json))
     $settingsHash=(Get-FileHash $settings).Hash
     $favoritesHash=(Get-FileHash $favorite).Hash
     $originalHash=(Get-FileHash $original).Hash
@@ -120,9 +128,11 @@ try {
             Check ((Run-Flag $old '--background') -eq 0) '0.2.37 exits while the new version owns the profile'
             Press 'Settings'
             Press 'Smooth mouse wheel'
-            Wait-For {Test-Path $backup} 'pre-migration backup on edit'
+            Wait-For {
+                (Test-Path $backup) -and (Get-Content $settings -Raw | ConvertFrom-Json).smooth_wheel -eq $false
+            } 'backup and committed preferences edit'
         }
-        Close-App
+        if ($pass -eq 1) {Exit-NewApp} else {Close-App}
         $s=Get-Content $settings -Raw | ConvertFrom-Json
         Check ($s.download_dir -eq $photos -and $s.periodic_interval_minutes -eq 137 -and $s.language -eq 'english' -and $s.theme_preference -eq 'dark' -and $s.download_resolution -eq 'two_k' -and $s.last_periodic_latest_date -eq '2024-02-29' -and $s.wallpaper_target.monitor_id -eq 'disconnected-legacy-screen' -and $s.unrecognized_fixture -eq 'preserve' -and $s.smooth_wheel -eq $false) "Pass $pass retains legacy settings"
         Check ((Get-FileHash $cache).Hash -eq $cacheHash -and (Get-FileHash $favorite).Hash -eq $favoritesHash -and (Get-FileHash $backup).Hash -eq $settingsHash) "Pass $pass preserves archive, favorites and exact first backup"
