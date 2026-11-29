@@ -7,7 +7,7 @@ on:
         type: boolean
         default: false
   push:
-    branches: [rewrite/nsh-desktop]
+    branches: [rewrite/nsh-desktop, codex/release-0.3.0]
     paths:
       - "desktop/**"
       - "!desktop/*.md"

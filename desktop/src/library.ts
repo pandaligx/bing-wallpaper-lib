@@ -111,8 +111,15 @@ interface Transfer {
 export const transfers = signal<Transfer[]>([]);
 
 export function pollTransfers() {
+  const dates = active();
+  const updating = downloadingUpdate();
+  if (!dates.length && !updating) {
+    transfers.set([]);
+    return;
+  }
   try {
-    transfers.set(JSON.parse(Library.progress()));
+    const samples: Transfer[] = JSON.parse(Library.progress());
+    transfers.set(samples.filter((row) => row.update ? updating : dates.includes(row.date)));
   } catch (error) {
     reportError(error);
   }

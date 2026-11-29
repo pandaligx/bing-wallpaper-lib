@@ -204,8 +204,8 @@ function App() {
     });
   });
   effect(() => {
-    if (!active().length && !downloadingUpdate()) return;
     pollTransfers();
+    if (!active().length && !downloadingUpdate()) return;
     const timer = setInterval(pollTransfers, 250);
     return () => clearInterval(timer);
   });

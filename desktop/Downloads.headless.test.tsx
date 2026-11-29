@@ -1,5 +1,32 @@
 import { expect, open, test } from "nsh/test";
 
+test("finishing the last of 29 monthly downloads clears its last progress sample", async () => {
+  const photos = Array.from({ length: 29 }, (_, i) => ({
+    date: "2026-11-" + String(29 - i).padStart(2, "0"),
+    headline: "Photo " + i, description: "", thumbnail: "", preview: "",
+  }));
+  const last = photos[28].date;
+  const app = await open("./App.tsx", {
+    width: 1050, height: 740, locale: "en-US",
+    modules: { "wallpaper-native": {
+      "Library.source": "", "Library.downloadHistory": "[]",
+      "Library.catalog": JSON.stringify(photos),
+      "Library.beginDownload": null, "Library.finishDownload": null, "Library.saveDownloadHistory": null,
+      "Library.progress": JSON.stringify([{ id: "last", date: last, state: "active", received: 512, total: 1024, speed: 512 }]),
+      "Library.download": (date: string) => JSON.stringify({ path: "fixture/" + date + ".jpg", reused: date !== last }),
+    } },
+  });
+  await app.waitFor("latest-photo");
+  await app.press("nav-downloads");
+  await app.press("batch-month");
+  await app.press("start-batch");
+  await app.waitUntil(() => app.accessibility("filter-Finished")?.name === "Finished · 29");
+  expect(app.accessibility("filter-Queued")?.name).toBe("Queued · 0");
+  await app.scroll("task-list", 2500);
+  await app.waitFor("details-" + last);
+  await app.waitFor("label:Download progress", { state: "gone", timeout: 1200 });
+});
+
 test("every day of a six-row month takes a pointer selection in a short download window", async () => {
   const today = new Date();
   const end = new Date(Date.UTC(today.getFullYear(), today.getMonth() + 1, 0));

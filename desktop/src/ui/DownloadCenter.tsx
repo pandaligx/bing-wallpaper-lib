@@ -12,7 +12,10 @@ const range = signal<DateRange>([null, null]);
 function Task(props: { job: Job }) {
   const job = () => props.job;
   const details = signal(false);
-  const transfer = () => transfers().find((tr) => tr.date === job().photo.date && tr.state === "active");
+  const transfer = () =>
+    job().state === "Active"
+      ? transfers().find((tr) => tr.date === job().photo.date && tr.state === "active")
+      : undefined;
   return (
     <View class="min-h-10 gap-1 border-b border-border px-2 py-1">
       <View class="flex-row items-center gap-2">

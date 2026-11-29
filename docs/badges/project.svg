@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="26" viewBox="0 0 340 26" role="img" aria-labelledby="title">
+  <title id="title">v0.3.0 · NSH 0.7.2 · Rust · GPL-3.0</title>
+  <g stroke="#c9d3dc" fill="#f4f7f9">
+    <rect x=".5" y=".5" width="77" height="25" rx="7"/><rect x="85.5" y=".5" width="93" height="25" rx="7"/>
+    <rect x="186.5" y=".5" width="60" height="25" rx="7"/><rect x="254.5" y=".5" width="85" height="25" rx="7"/>
+  </g>
+  <circle cx="16" cy="13" r="3.5" fill="#16774f"/>
+  <g fill="#213243" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="middle">
+    <text x="46" y="17">v0.3.0</text><text x="132" y="17">NSH 0.7.2</text><text x="217" y="17">Rust</text><text x="297" y="17">GPL-3.0</text>
+  </g>
+</svg>

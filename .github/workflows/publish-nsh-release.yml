@@ -10,6 +10,14 @@ on:
         description: Successful desktop acceptance run for this release commit
         type: string
         required: true
+      notes_zh:
+        description: Chinese release notes shown after restart
+        type: string
+        required: true
+      notes_en:
+        description: English release notes shown after restart
+        type: string
+        required: true
       signed_windows_sha256:
         description: SHA-256 of the maintainer-signed Windows exe attached to the approved GitHub release
         type: string
@@ -84,6 +92,8 @@ jobs:
           path: release-files
       - name: Upload distribution files and publish the signed manifest last
         env:
+          NOTES_ZH: ${{ inputs.notes_zh }}
+          NOTES_EN: ${{ inputs.notes_en }}
           VERIFIED_WINDOWS_SHA256: ${{ needs.windows-signature.outputs.sha256 }}
           GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
           SIGNING_KEY: ${{ secrets.BING_WALLPAPER_UPDATE_SIGNING_KEY }}
@@ -97,4 +107,5 @@ jobs:
           trap 'rm -f "$key"' EXIT
           printf '%s\n' "$SIGNING_KEY" > "$key"
           node -e 'const c=require("node:crypto"); if(c.createPublicKey(process.env.SIGNING_KEY).export({format:"jwk"}).x !== process.env.PUBLIC_KEY) process.exit(1)'
+          jq -n --arg zh "$NOTES_ZH" --arg en "$NOTES_EN" '{zh:$zh, en:$en}' > release-files/release-notes.json
           node scripts/publish-desktop-assets.mjs release-files "$VERSION" "$key"

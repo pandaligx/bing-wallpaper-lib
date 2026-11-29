@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="228" height="64" viewBox="0 0 228 64" role="img" aria-labelledby="title">
+  <title id="title">Free download for Windows · x64 · EXE</title>
+
+  <rect x=".5" y=".5" width="227" height="63" rx="12" fill="#0963AF" stroke="#074D88"/>
+  <g fill="white" transform="translate(16 17) scale(1.25)"><path d="M0 0h11v11H0z M13 0h11v11H13z M0 13h11v11H0z M13 13h11v11H13z"/></g>
+  <path d="M59 14v36" stroke="white" opacity=".30"/>
+  <g fill="white" font-family="Segoe UI, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+    <text x="72" y="25" font-size="12" font-weight="500">Free download · x64 · EXE</text>
+    <text x="71" y="49" font-size="23" font-weight="650">Windows</text>
+  </g>
+</svg>
