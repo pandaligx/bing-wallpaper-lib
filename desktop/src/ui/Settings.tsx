@@ -18,6 +18,7 @@ import {
 import type { Preferences } from "../preferences";
 import { Icon, type IconName } from "./Icon";
 import { Action } from "./Action";
+import { dialogClass, glass } from "./Glass";
 import { ChoiceField, FieldLabel, Toggle } from "./WallpaperOptions";
 
 export function Region() {
@@ -72,7 +73,7 @@ function SettingsGroup(props: { id: string; label: string; icon: IconName; child
       testID={props.id}
       role="group"
       accessibilityLabel={props.label}
-      class="min-w-0 rounded-xl border border-border bg-card"
+      class="min-w-0 rounded-xl"
     >
       <View class="min-h-9 flex-row items-center gap-2 border-b border-border px-3 py-1">
         <Icon name={props.icon} ink="muted-foreground" />
@@ -82,7 +83,7 @@ function SettingsGroup(props: { id: string; label: string; icon: IconName; child
     </View>
   );
 }
-const inputClass = "h-7 min-w-20 rounded border border-input bg-card px-2 text-xs text-foreground";
+const inputClass = "h-7 min-w-20 rounded-lg border border-input bg-card px-2 text-xs text-foreground";
 
 export function Settings() {
   const s = () => preferences()!;
@@ -122,9 +123,7 @@ export function Settings() {
   };
   return (
     <View class="min-h-0 flex-1 self-center gap-2" style={{ width: "100%", maxWidth: 820 }}>
-      <Text testID="page-title" class="text-base font-semibold text-foreground">
-        {t("Settings")}
-      </Text>
+      <Text testID="page-title" class="self-start py-1 text-base font-semibold text-foreground">{t("Settings")}</Text>
       <Scroll smoothWheel={smoothWheel()} testID="settings-content" class="flex-1">
         <View testID="settings-groups" class="gap-3 pb-3">
           <SettingsGroup id="group-appearance" icon="palette" label={t("Appearance")}>
@@ -164,10 +163,11 @@ export function Settings() {
                 value={uiFontSize()}
                 accessibilityLabel={t("Font size")}
                 style={{ width: 120 }}
-                trackClass="h-6 justify-center"
-                indicatorClass="h-1 rounded-full bg-muted-foreground"
+                trackClass="h-8 justify-center"
+                indicatorClass="h-1.5 rounded-full bg-muted"
                 rangeClass="rounded-full bg-primary"
-                thumbClass="size-3 rounded-full bg-primary"
+                thumbClass="h-6 w-9 rounded-full bg-white"
+                thumbStyle={{ boxShadow: "0 1px 3px rgba(0,0,0,.18)" }}
                 onChange={({ value }) => {
                   if (typeof value === "number") uiFontSize.set(value);
                 }}
@@ -182,7 +182,7 @@ export function Settings() {
             <View class="min-h-8 flex-row items-center gap-2">
               <Text class="shrink text-xs text-foreground">{t("Wallpaper download folder")}</Text>
               <Input
-                style={{ flex: 1, fontSize: uiFontSize() }}
+                style={{ ...glass("well"), flex: 1, fontSize: uiFontSize() }}
                 testID="folder-path"
                 accessibilityLabel={t("Wallpaper download folder")}
                 class={inputClass}
@@ -287,7 +287,7 @@ export function Settings() {
             <View class="flex-row flex-wrap items-center gap-2">
               <FieldLabel label={t("Execution time")} />
               <Input
-                style={{ width: 84, fontSize: uiFontSize() }}
+                style={{ ...glass("well"), width: 84, fontSize: uiFontSize() }}
                 class={inputClass}
                 value={time() ?? clock()}
                 accessibilityLabel={t("Execution time")}
@@ -354,7 +354,7 @@ export function Settings() {
             <View class="flex-row flex-wrap items-center gap-2">
               <FieldLabel label={t("Repeat interval") + " (min)"} />
               <Input
-                style={{ width: 84, fontSize: uiFontSize() }}
+                style={{ ...glass("well"), width: 84, fontSize: uiFontSize() }}
                 class={inputClass}
                 accessibilityLabel={t("Repeat interval")}
                 value={interval() ?? String(s().periodic_interval_minutes)}
@@ -457,9 +457,9 @@ export function Settings() {
               <If when={diagnostic() !== null}>
                 <Dialog
                   open
-                  class="m-auto rounded-xl bg-card"
-                  style={{ width: Math.min(530, windowSize().width - 32), alignSelf: "center" }}
-                  backdropStyle={{ backdropFilter: "blur(8px)", backgroundColor: "rgba(65,70,80,0.18)" }}
+                  class={dialogClass}
+                  style={{ ...glass("popup"), width: Math.min(530, windowSize().width - 32), alignSelf: "center" }}
+                  backdropStyle={glass("scrim")}
                   onOpenChange={({ open }) => {
                     if (!open) diagnostic.set(null);
                   }}
@@ -476,7 +476,7 @@ export function Settings() {
                     </View>
                     <Scroll
                       class="rounded-lg bg-muted p-2"
-                      style={{ height: Math.min(210, windowSize().height / 3) }}
+                      style={{ ...glass("well"), height: Math.min(210, windowSize().height / 3) }}
                     >
                       <Text class="text-xs text-foreground">{diagnostic()}</Text>
                     </Scroll>

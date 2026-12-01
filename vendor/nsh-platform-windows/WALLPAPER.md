@@ -1,5 +1,7 @@
 # Windows rendering in the portable launcher
 
+Backdrop shaders read Direct2D pixels using the source bitmap's alpha mode. The opaque DXGI swap chain and premultiplied offscreen targets require different staging bitmaps. An opaque target supplies alpha 255 to the shader. The test `shader_readback_preserves_picture_for_opaque_and_transparent_targets` alternates both formats on the same reader.
+
 The launcher uses the project's copy of `nsh-platform-windows` 0.7.2, upstream commit `0c29b5e3351128f489fe53bfb167160801707191`. Scrollable views follow the smooth wheel preference (enabled by default). Wheel notches use the native scroll animator and precision input retains its native deltas.
 
 The launcher opts into continuous presentation while its window is visible. The opaque flip-sequential swap chain uses three preserved buffers and a maximum frame latency of two. DXGI's latency waitable object paces submission. This allows CPU and GPU work to overlap across one refresh interval. Composed transparent windows and hosts without continuous presentation keep two buffers. A minimized or cloaked window stops requesting presentations.

@@ -1,5 +1,33 @@
 import { expect, open, test } from "nsh/test";
 
+test("honors reduced transparency in both themes and keeps the gallery and calendar usable", async () => {
+  const app = await open("./App.tsx", {
+    platform: "windows", width: 1000, height: 680,
+    modules: { "wallpaper-native": {
+      "Library.opaqueMaterials": true, "Library.source": "",
+      "Library.catalog": JSON.stringify([{ date: "2026-03-01", headline: "Beach", description: "", thumbnail: "", preview: "" }]),
+    } },
+  });
+  await app.waitFor("latest-photo");
+  for (const [scheme, color] of [["light", "#f5f5f7ff"], ["dark", "#222225ff"]] as const) {
+    await app.setColorScheme(scheme);
+    await app.waitUntil(() => app.viewStyle("window-surface")?.backgroundColor === color);
+    for (const section of ["navigation-rail", "window-toolbar"]) {
+      const fill = app.viewStyle(section)?.backgroundColor;
+      expect(!fill || fill === "#00000000").toBe(true);
+    }
+    await app.press("latest-photo");
+    await app.waitFor("close-preview");
+    await app.keyboard.press("escape");
+    await app.press("nav-downloads");
+    await app.press("range-picker");
+    await app.waitFor("close-range");
+    await app.keyboard.press("escape");
+    await app.waitFor("close-range", { state: "gone" });
+    await app.press("nav-home");
+  }
+});
+
 test("restores the system language from both pickers and follows subsequent system changes", async () => {
   let language = "system";
   const settings = () => JSON.stringify({
@@ -16,7 +44,7 @@ test("restores the system language from both pickers and follows subsequent syst
   const home = (name: string) => app.waitUntil(() => app.accessibility("nav-home")?.name === name);
   await home("主页");
   await app.press("toolbar-language");
-  await app.chooseMenuItem("English");
+  await app.press("English");
   await home("Home");
   await app.press("nav-settings");
   await app.press("language");
@@ -29,7 +57,7 @@ test("restores the system language from both pickers and follows subsequent syst
   await app.setLocaleSettings({ languages: ["fr-FR"] });
   expect(app.accessibility("nav-home")?.name).toBe("Home");
   await app.press("toolbar-language");
-  await app.chooseMenuItem("Follow system");
+  await app.press("Follow system");
   await home("Accueil");
   expect(language).toBe("system");
   await app.setLocaleSettings({ languages: ["zh-CN"] });

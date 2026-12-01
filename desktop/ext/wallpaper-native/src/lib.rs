@@ -413,6 +413,11 @@ impl Library {
         platform::monitors().map_err(message)
     }
 
+    /// Whether native accessibility or appearance settings request solid surfaces.
+    pub async fn opaque_materials() -> Result<bool, String> {
+        disk(|| Ok(platform::opaque_materials())).await
+    }
+
     /// Return the effective preferences, including values used by the legacy Windows app.
     pub async fn preferences() -> Result<String, String> {
         disk(preferences::get).await

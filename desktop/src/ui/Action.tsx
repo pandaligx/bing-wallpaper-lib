@@ -3,6 +3,7 @@ import { View } from "nsh";
 import type { ViewRef } from "nsh";
 import { Button, Tooltip } from "nsh/base";
 import { Icon, type IconName } from "./Icon";
+import { glass, glassPress, PhotoLens, popupClass } from "./Glass";
 
 interface ActionProps {
   id?: string;
@@ -15,6 +16,7 @@ interface ActionProps {
   icon?: IconName;
   row?: boolean;
   primary?: boolean;
+  destructive?: boolean;
   filled?: boolean;
   rail?: boolean;
   disabled?: boolean;
@@ -22,17 +24,16 @@ interface ActionProps {
 }
 
 export function ActionHint(props: { label: string; id?: string }) {
-  return <Tooltip class="rounded border border-border bg-popover px-2 py-1">
+  return <Tooltip class={popupClass + " px-2 py-1"} style={glass("popup")}>
     <Text testID={props.id} class="text-xs text-popover-foreground">{props.label}</Text>
   </Tooltip>;
 }
 
-export const glassMaterial = { backgroundColor: "rgba(35,41,48,0.45)", backdropFilter: "blur(12px)" };
-
 export function Action(props: ActionProps) {
   const hasText = () => !props.icon || !!props.row;
+  const lens = props.onGlass ? glassPress() : undefined;
   const base =
-    "flex-row items-center rounded-lg transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring active:opacity-70 disabled:opacity-40 ";
+    "flex-row items-center rounded-full transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40 ";
   return (
     <Button
       ref={props.buttonRef}
@@ -41,7 +42,12 @@ export function Action(props: ActionProps) {
       selected={props.row || props.rail ? props.primary : props.filled}
       disabled={props.disabled}
       onPress={props.press}
+      onLayout={lens ? ({bounds}) => lens.size(bounds.size.width, bounds.size.height) : undefined}
+      onMouseMove={lens ? (e) => lens.move(e.pagePosition, e.position) : undefined}
+      onPressDown={lens?.down}
+      onPressUp={lens?.up}
       tooltip={!hasText() ? <ActionHint label={props.label} /> : undefined}
+      style={lens ? lens.style : ((props.row || !hasText()) && !props.primary) ? undefined : glass("button")}
       class={
         base +
         (props.row
@@ -50,16 +56,17 @@ export function Action(props: ActionProps) {
             ? "min-h-7 justify-center px-2 "
             : "h-7 w-7 justify-center ") +
         (props.onGlass
-          ? "rounded-full hover:bg-black/20 active:bg-black/30"
+          ? "rounded-full"
           : props.primary
             ? props.row || props.rail
               ? "bg-sidebar-accent"
-              : "bg-primary"
+              : props.destructive ? "bg-danger-fill" : "bg-primary"
             : props.row || !hasText()
               ? "hover:bg-accent"
               : "border border-border bg-card hover:bg-accent")
       }
     >
+      {lens ? <PhotoLens pressed={lens.held()} pointer={lens.pointer()} /> : null}
       {props.icon ? (
         <Icon
           name={props.icon}
@@ -95,14 +102,6 @@ export function Action(props: ActionProps) {
   );
 }
 
-// The same small material sits above photos and the scrolling grid in either theme.
 export function GlassAction(props: ActionProps) {
-  return (
-    <View
-      class="rounded-full border border-white/50 overflow-hidden"
-      style={glassMaterial}
-    >
-      <Action {...props} onGlass />
-    </View>
-  );
+  return <Action {...props} onGlass />;
 }

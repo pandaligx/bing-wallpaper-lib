@@ -7,7 +7,7 @@ on:
         type: boolean
         default: false
   push:
-    branches: [rewrite/nsh-desktop, codex/release-0.3.0]
+    branches: [rewrite/nsh-desktop, codex/release-0.3.0, codex/liquid-glass]
     paths:
       - "desktop/**"
       - "!desktop/*.md"

@@ -7,7 +7,7 @@ publish = false
 [workspace]
 
 [dependencies]
-nsh-platform-windows = { version = "=0.7.2", default-features = false, features = ["js", "net", "svg"] }
+nsh-platform-windows = { version = "=0.7.2", default-features = false, features = ["js", "net", "svg", "shader"] }
 nsh-base = { version = "=0.7.2", default-features = false }
 nsh-engine = { version = "=0.7.2", default-features = false }
 wallpaper-native = { path = "../ext/wallpaper-native" }

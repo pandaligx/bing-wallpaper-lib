@@ -21,7 +21,8 @@ import {
 } from "../library";
 import type { Photo } from "../library";
 import { canApply, smoothWheel, t } from "../preferences";
-import { Action, GlassAction, glassMaterial } from "./Action";
+import { Action, GlassAction } from "./Action";
+import { captionShade, capsuleClass, glass, glassPress, PhotoLens, progressFill, progressTrack } from "./Glass";
 import { releaseUnusedImages, Thumbnail } from "./Thumbnail";
 
 const positions = new Map<string, number>();
@@ -47,7 +48,8 @@ function CardActions(props: { photo: Photo; featured?: boolean }) {
   const progress = () => transfers().find((tr) => tr.date === props.photo.date && tr.state === "active");
   return (
     <View class="gap-1">
-      <Toolbar class="gap-1" accessibilityLabel={props.photo.headline || props.photo.date}>
+      <Toolbar class={props.featured ? capsuleClass + " gap-1 px-2" : "gap-1"}
+        style={props.featured ? glass("panel") : undefined} accessibilityLabel={props.photo.headline || props.photo.date}>
         <If when={props.featured}>
           <Action
             icon="eye"
@@ -84,8 +86,8 @@ function CardActions(props: { photo: Photo; featured?: boolean }) {
             value={(100 * tr().received) / (tr().total || 1)}
             indeterminate={!tr().total}
             accessibilityLabel={t("Download progress")}
-            trackClass="h-2 rounded bg-muted"
-            indicatorClass="h-2 rounded bg-primary"
+            trackClass={progressTrack}
+            indicatorClass={progressFill}
           />
         )}
       </If>
@@ -138,24 +140,30 @@ function Featured(props: { available: number; viewportHeight: number; visible: b
   });
   function side(delta: number) {
     const hovered = signal(false);
+    const lens = glassPress();
+    lens.size(32, 32);
     return (
       <Button
         testID={delta < 0 ? "hero-prev" : "hero-next"}
         accessibilityLabel={t(delta < 0 ? "Previous" : "Next")}
         onMouseEnter={() => hovered.set(true)}
         onMouseLeave={() => hovered.set(false)}
+        onMouseMove={(e) => lens.move(e.pagePosition)}
+        onPressDown={lens.down}
+        onPressUp={lens.up}
         onPress={() => step(delta)}
-        class="flex-1 overflow-hidden rounded-lg bg-muted active:opacity-80 focus-visible:ring-2 focus-visible:ring-ring"
+        class="flex-1 overflow-hidden rounded-lg bg-muted focus-visible:ring-2 focus-visible:ring-ring"
         style={{ height: Math.round(height() * 0.76) }}
       >
         <CarouselImage side src={at(delta).thumbnail} />
         <View class="absolute inset-0 items-center justify-center" style={{ pointerEvents: "none" }}>
           <View
-            class="size-8 overflow-hidden items-center justify-center rounded-full border border-white/50"
-            style={glassMaterial}
+            class="size-8 items-center justify-center rounded-full"
+            style={lens.style}
           >
+            <PhotoLens pressed={lens.held()} />
             <View testID={delta < 0 ? "hero-prev-wash" : "hero-next-wash"}
-              class={"absolute inset-0 rounded-full transition-colors duration-150 " + (hovered() ? "bg-black/20" : "bg-transparent")} />
+              class={"absolute inset-0 rounded-full transition-colors duration-150 " + (hovered() ? "bg-black/5" : "bg-transparent")} />
             <Icon name={delta < 0 ? "chevron-left" : "chevron-right"} ink="white" size={18} />
           </View>
         </View>
@@ -200,10 +208,6 @@ function Featured(props: { available: number; viewportHeight: number; visible: b
     </View>
   );
 }
-const captionShade = {
-  pointerEvents: "none" as const,
-  backgroundImage: "linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,0.65))",
-};
 export function Gallery(props: { sidebarWidth: number }) {
   const scrolled = signal(false), heroVisible = signal(true), viewportHeight = signal(0);
   let offsetY = 0, heroHeight = 0;
@@ -273,7 +277,8 @@ export function Gallery(props: { sidebarWidth: number }) {
             missing = signal(false);
           return (
             <View
-              class="overflow-hidden rounded-lg bg-card"
+              class="overflow-hidden rounded-xl border border-border bg-card"
+              style={glass("cell")}
               onMouseEnter={() => hovered.set(true)}
               onMouseLeave={() => hovered.set(false)}
             >
@@ -352,8 +357,8 @@ export function Preview(props: { photo: Photo }) {
                 value={(100 * tr().received) / (tr().total || 1)}
                 indeterminate={!tr().total}
                 accessibilityLabel={t("Download progress")}
-                trackClass="h-2 rounded bg-muted"
-                indicatorClass="h-2 rounded bg-primary"
+                trackClass={progressTrack}
+                indicatorClass={progressFill}
               />
             )}
           </If>

@@ -1,5 +1,6 @@
 import { effect, Image, keymap, List, signal, View, windowSize } from "nsh";
 import { Text } from "./Text";
+import { dialogClass, glass } from "./Glass";
 import type { ViewRef } from "nsh";
 import { Button, Dialog } from "nsh/base";
 import { Library } from "wallpaper-native";
@@ -213,7 +214,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
   };
   return (
     <View class="flex-1 gap-2">
-      <View class="flex-row flex-wrap gap-2">
+      <View class="flex-row flex-wrap self-start gap-2 rounded-xl px-2 py-1">
         <Action icon="refresh-cw" id="scan-local" label={t("Refresh")} press={() => run(scan)} />
         <Action
           icon="folder-open"
@@ -256,7 +257,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
         {(name) => {
           let button: ViewRef | undefined;
           return (
-            <View class="w-full min-w-0 gap-1 overflow-hidden rounded-lg border border-border bg-card">
+            <View class="w-full min-w-0 gap-1 overflow-hidden rounded-xl border border-border bg-card" style={glass("cell")}>
               <Button
                 ref={(node) => {
                   button = node;
@@ -320,7 +321,9 @@ export function LocalGallery(props: { sidebarWidth: number }) {
       <If when={confirm().length > 0}>
         <Dialog
           open
-          class="m-auto rounded-lg bg-card"
+          class={dialogClass}
+          style={glass("popup")}
+          backdropStyle={glass("scrim")}
           onOpenChange={({ open }) => {
             if (!open) confirm.set([]);
           }}
@@ -331,7 +334,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
             </Text>
             <View class="flex-row gap-2">
               <Action id="cancel-delete" label={t("Cancel")} press={() => confirm.set([])} />
-              <Action id="confirm-delete" primary label={t("Delete")} press={() => run(remove)} />
+              <Action id="confirm-delete" primary destructive label={t("Delete")} press={() => run(remove)} />
             </View>
           </View>
         </Dialog>

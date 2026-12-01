@@ -1,5 +1,6 @@
 import { computed, List, signal, View, windowSize } from "nsh";
 import { Text } from "./Text";
+import { dialogClass, glass, progressFill, progressTrack } from "./Glass";
 import { Button, Dialog, Progress } from "nsh/base";
 import type { ViewRef } from "nsh";
 import { enqueue, jobs, removeJobs, pauseJobs, month, stopJob, photos, saved, transfers } from "../library";
@@ -17,7 +18,7 @@ function Task(props: { job: Job }) {
       ? transfers().find((tr) => tr.date === job().photo.date && tr.state === "active")
       : undefined;
   return (
-    <View class="min-h-10 gap-1 border-b border-border px-2 py-1">
+    <View class="min-h-10 gap-1 rounded-lg border-b border-border bg-card px-2 py-1" style={glass("cell")}>
       <View class="flex-row items-center gap-2">
         <View class="min-w-0 flex-1 gap-1">
           <Text class="text-xs text-foreground line-clamp-1">{job().photo.headline || job().photo.date}</Text>
@@ -81,8 +82,8 @@ function Task(props: { job: Job }) {
               value={(100 * tr().received) / (tr().total || 1)}
               indeterminate={!tr().total}
               accessibilityLabel={t("Download progress")}
-              trackClass="h-2 rounded bg-muted"
-              indicatorClass="h-2 rounded bg-primary"
+              trackClass={progressTrack}
+              indicatorClass={progressFill}
             />
             <Text class="text-xs">
               {(tr().received / 1048576).toFixed(1)} / {tr().total ? (tr().total! / 1048576).toFixed(1) : "?"}{" "}
@@ -158,7 +159,7 @@ export function DownloadCenter() {
   const short = () => windowSize().height < 520;
   const controls = () => (
     <View class="gap-2">
-      <View class="shrink-0 gap-2 rounded-xl border border-border bg-card p-2">
+      <View class="shrink-0 gap-2 rounded-xl p-2">
         <Text class="text-xs font-semibold text-foreground">{t("Download scope")}</Text>
         <View class="flex-row flex-wrap gap-2">
           <Action
@@ -206,7 +207,8 @@ export function DownloadCenter() {
               disabled={!max()}
               accessibilityLabel={t("Select a date range")}
               onPress={() => calendarOpen.set(true)}
-              class="rounded-lg border border-border bg-card p-2 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+              class="rounded-full border border-border bg-card px-3 py-1 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+              style={glass("button")}
             >
               <Text class="text-xs text-foreground">
                 {span()[0] ? span()[0] + " — " + span()[1] : t("Select a date range")}
@@ -249,7 +251,7 @@ export function DownloadCenter() {
           press={() => removing.set(clearable())}
         />
       </View>
-      <View class="flex-row flex-wrap gap-1">
+      <View class="flex-row flex-wrap self-start gap-1 rounded-xl bg-card p-1" style={glass("well")}>
         <Each of={groups}>
           {(item) => (
             <Action
@@ -297,7 +299,9 @@ export function DownloadCenter() {
       <If when={removing().length > 0}>
         <Dialog
           open
-          class="m-auto rounded-xl bg-card p-4"
+          class={dialogClass + " p-4"}
+          style={glass("popup")}
+          backdropStyle={glass("scrim")}
           onOpenChange={({ open }) => {
             if (!open) removing.set([]);
           }}
@@ -312,6 +316,7 @@ export function DownloadCenter() {
               <Action
                 id="confirm-remove-tasks"
                 primary
+                destructive
                 label={t("Delete")}
                 press={() => {
                   removeJobs(removing());

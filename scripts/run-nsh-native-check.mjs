@@ -15,14 +15,17 @@ const dir = join(root, 'desktop', '.nsh');
 mkdirSync(dir, { recursive: true });
 const file = join(dir, `native-${scenario}-${process.pid}.test.tsx`);
 const steps = readFileSync(new URL(`test-nsh-${scenario}.mjs`, import.meta.url), 'utf8');
+const evidence = join(root, 'target', 'nsh-validation');
+mkdirSync(evidence, { recursive: true });
 const source = `import { open, test } from 'nsh/test';\n` +
   `test('native ${scenario}', async () => {\nconst app = await open('../App.tsx');\n` +
+  `const capture = name => app.screenshot(${JSON.stringify(evidence.replaceAll('\\', '/') + '/')} + name);\n` +
   `${steps}\n}, ${scenarios.get(scenario)});\n`;
 writeFileSync(file, source, { flag: 'wx' });
 try {
   const args = ['test', file, '--target', target];
   if (target === 'windows') args.push('--foreground');
-  const result = spawnSync('nsh', args, { stdio: 'inherit', cwd: root });
+  const result = spawnSync(process.env.NSH_BIN || 'nsh', args, { stdio: 'inherit', cwd: join(root, 'desktop') });
   if (result.error) throw result.error;
   process.exitCode = result.status ?? 1;
 } finally {

@@ -1,6 +1,6 @@
 import { computed, effect, Image, mount, Scroll, signal, View, windowSize } from "nsh";
 import { Text } from "./src/ui/Text";
-import { Dialog, MenuButton, Progress } from "nsh/base";
+import { Dialog, Progress } from "nsh/base";
 import { Application, currentWindow, displays, Tray, Window } from "nsh/desktop";
 import { Library } from "wallpaper-native";
 import {
@@ -48,7 +48,9 @@ import {
 import { observeMonitors } from "./src/ui/WallpaperAction";
 import { Icon } from "./src/ui/Icon";
 import { blurWindowContent } from "./src/ui/PhotoViewer";
-import { Action, ActionHint } from "./src/ui/Action";
+import { Action } from "./src/ui/Action";
+import { dialogClass, glass, opaqueMaterials, progressFill, progressTrack } from "./src/ui/Glass";
+import { ToolbarChoice } from "./src/ui/WallpaperOptions";
 import { Gallery, Preview } from "./src/ui/Gallery";
 import { LocalGallery } from "./src/ui/LocalGallery";
 import { DownloadCenter } from "./src/ui/DownloadCenter";
@@ -76,8 +78,8 @@ function UpdateProgress(props: { bytes?: number }) {
         value={total() ? (100 * received()) / total() : 0}
         indeterminate={!row() || !total()}
         accessibilityLabel={t("Download progress")}
-        trackClass="h-2 rounded bg-muted"
-        indicatorClass="h-2 rounded bg-primary"
+        trackClass={progressTrack}
+        indicatorClass={progressFill}
       />
       <Text class="text-xs text-muted-foreground">
         {(received() / 1048576).toFixed(1)} / {(total() / 1048576).toFixed(1)} MiB
@@ -102,6 +104,19 @@ function App() {
   const installed = signal<{ version: string; cn: boolean; text: string } | null>(null);
   syncLanguage();
   observeMonitors();
+  effect(() => {
+    let revision = 0;
+    async function readAppearance() {
+      const request = ++revision;
+      try {
+        const value = await Library.opaqueMaterials();
+        if (request === revision) opaqueMaterials.set(value);
+      } catch (error) { reportError(error); }
+    }
+    readAppearance();
+    const stop = win.on("focusChange", ({ focused }) => { if (focused) readAppearance(); });
+    return () => { ++revision; stop(); };
+  });
 
   const inGallery = () => page() === "home" || page() === "month" || page() === "favorites";
   const temporaryTray = signal(false);
@@ -303,8 +318,6 @@ function App() {
       local: localFiles().length,
       downloads: jobs().length,
     })[id];
-  const menuClass =
-    "h-7 w-7 items-center justify-center rounded-lg hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring";
   const title = () =>
     page() === "month"
       ? month()
@@ -315,14 +328,15 @@ function App() {
         );
   return (
     <View
-      class="flex-1 bg-background text-xs text-foreground"
-      style={{ filter: blurWindowContent() ? "blur(18px)" : undefined }}
+      testID="window-surface"
+      class="flex-1 text-xs text-foreground"
+      style={{ ...glass("canvas"), filter: blurWindowContent() ? "blur(18px)" : undefined }}
     >
       <View class="flex-1 flex-row">
         <If when={sidebarWidth() > 0}>
           <View
             testID="navigation-rail"
-            class="shrink-0 border-r border-sidebar-border bg-sidebar"
+            class="shrink-0"
             style={{ width: sidebarWidth(), paddingTop: win.titleBar().left > 0 ? win.titleBar().height : 0 }}
           >
             <View
@@ -420,7 +434,7 @@ function App() {
         <View class="flex-1 min-w-0">
           <View
             testID="window-toolbar"
-            class="shrink-0 flex-row items-center gap-1 bg-background"
+            class="shrink-0 flex-row items-center gap-1"
             style={{
               height: Math.max(32, win.titleBar().height),
               paddingRight: win.titleBar().right,
@@ -450,36 +464,19 @@ function App() {
               label={t("Show/hide sidebar")}
               press={() => (narrow() ? drawer.set(!drawer()) : sidebarCollapsed.set(!sidebarCollapsed()))}
             />
-            <MenuButton
-              testID="toolbar-theme"
-              tooltip={<ActionHint id="hint-theme" label={t("Theme")} />}
-              class={menuClass}
-              accessibilityLabel={t("Theme")}
+            <ToolbarChoice id="theme" icon="palette" label={t("Theme")}
+              value={preferences()?.theme_preference ?? "system"}
               items={(["system", "light", "dark"] as const).map((id) => ({
-                id,
-                label: t(id === "system" ? "Follow system" : id === "light" ? "Light" : "Dark"),
-                checked: preferences()?.theme_preference === id,
+                value: id, title: t(id === "system" ? "Follow system" : id === "light" ? "Light" : "Dark"),
               }))}
-              onSelect={({ id }) =>
+              choose={(id) =>
                 run(() => configure({ theme_preference: id as "system" | "light" | "dark" }))
               }
-            >
-              <Icon name="palette" size={14} />
-            </MenuButton>
-            <MenuButton
-              testID="toolbar-language"
-              tooltip={<ActionHint id="hint-language" label={t("Language")} />}
-              class={menuClass}
-              accessibilityLabel={t("Language")}
-              items={languages.map(([id, label]) => ({
-                id,
-                label: t(label),
-                checked: preferences()?.language === id,
-              }))}
-              onSelect={({ id }) => run(() => configure({ language: id }))}
-            >
-              <Icon name="languages" size={14} />
-            </MenuButton>
+            />
+            <ToolbarChoice id="language" icon="languages" label={t("Language")}
+              items={languages.map(([value, label]) => ({ value, title: t(label) }))}
+              value={preferences()?.language ?? "system"}
+              choose={(id) => run(() => configure({ language: id }))} />
             <View class="flex-1 h-full" desktop={{ windowDrag: true }} />
             <If when={update()}>
               {(item) => (
@@ -501,9 +498,7 @@ function App() {
           </View>
           <View class="flex-1 gap-2 p-3">
             <If when={page() !== "home" && page() !== "settings"}>
-              <Text testID="page-title" class="text-base font-semibold text-foreground">
-                {title()}
-              </Text>
+              <Text testID="page-title" class="self-start py-1 text-base font-semibold text-foreground">{title()}</Text>
             </If>
             <If when={!ready()}>
               <Text class="text-xs">{t("Loading wallpaper list...")}</Text>
@@ -525,7 +520,8 @@ function App() {
             </If>
             <If when={!!status()}>
               <View
-                class="flex-row items-center gap-2 border-t border-border py-1"
+                class="flex-row items-center gap-2 rounded-xl border border-border bg-card px-2 py-1"
+                style={glass("floating")}
                 accessibilityLiveRegion={isError() ? "assertive" : "polite"}
               >
                 <Icon
@@ -563,7 +559,9 @@ function App() {
         {(item) => (
           <Dialog
             open
-            class="m-auto rounded-lg bg-card"
+            class={dialogClass}
+            style={glass("popup")}
+            backdropStyle={glass("scrim")}
             onOpenChange={({ open }) => {
               if (!open) showUpdate.set(false);
             }}
@@ -604,9 +602,9 @@ function App() {
         {(item) => (
           <Dialog
             open
-            class="m-auto rounded-xl bg-card"
-            style={{ width: Math.min(490, windowSize().width - 32), alignSelf: "center" }}
-            backdropStyle={{ backgroundColor: "rgba(32,36,42,0.24)" }}
+            class={dialogClass}
+            style={{ ...glass("popup"), width: Math.min(490, windowSize().width - 32), alignSelf: "center" }}
+            backdropStyle={glass("scrim")}
             onOpenChange={({ open }) => {
               if (!open) installed.set(null);
             }}
@@ -630,12 +628,12 @@ function App() {
       <If when={confirmingExit()}>
         <Dialog
           open
-          class="m-auto rounded-xl bg-card"
+          class={dialogClass}
           role="alertdialog"
           accessibilityLabel={t("Exit application")}
           onOpen={() => cancelExit?.focus()}
-          style={{ width: Math.min(360, windowSize().width - 32), alignSelf: "center" }}
-          backdropStyle={{ backgroundColor: "rgba(32,36,42,0.24)", backdropFilter: "blur(8px)" }}
+          style={{ ...glass("popup"), width: Math.min(360, windowSize().width - 32), alignSelf: "center" }}
+          backdropStyle={glass("scrim")}
           onOpenChange={({ open }) => {
             if (!open) confirmingExit.set(false);
           }}

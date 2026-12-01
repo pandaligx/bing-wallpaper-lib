@@ -4,6 +4,7 @@ import type { ViewRef } from "nsh";
 import { Dialog } from "nsh/base";
 import { t } from "../preferences";
 import { GlassAction } from "./Action";
+import { captionShade, glass, opaqueMaterials, GlassFace } from "./Glass";
 
 // GTK can blur a widget subtree, while the native dialog is drawn in a separate overlay.
 export const blurWindowContent = signal(false);
@@ -21,7 +22,7 @@ interface ViewerProps {
 
 export function PhotoViewer(props: ViewerProps) {
   effect(() => {
-    if (platform.os !== "linux") return;
+    if (platform.os !== "linux" || opaqueMaterials()) return;
     blurWindowContent.set(true);
     return () => blurWindowContent.set(false);
   });
@@ -64,7 +65,7 @@ export function PhotoViewer(props: ViewerProps) {
       accessibilityLabel={props.title}
       closeOnBackdropPress
       backdropTestID="preview-backdrop"
-      backdropStyle={{ backdropFilter: "blur(18px)", backgroundColor: "rgba(100,108,123,0.23)" }}
+      backdropStyle={glass("photoScrim")}
       onOpen={() => close?.focus()}
       onOpenChange={({ open }) => {
         if (!open) props.close();
@@ -109,10 +110,7 @@ export function PhotoViewer(props: ViewerProps) {
           </View>
           <View
             class="absolute bottom-0 inset-x-0 items-center px-4 pt-5 pb-3"
-            style={{
-              pointerEvents: "none",
-              backgroundImage: "linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,0.65))",
-            }}
+            style={captionShade}
           >
             <Text class="text-sm text-white font-semibold text-center line-clamp-1">{props.title}</Text>
             {props.details()}
@@ -129,7 +127,8 @@ export function PhotoViewer(props: ViewerProps) {
             />
           </View>
         </View>
-        <View class="mt-2 flex-row items-center justify-center rounded-full bg-card px-2 py-1">
+        <View class="mt-2 flex-row items-center justify-center rounded-full px-2 py-1">
+          <GlassFace finish="field" radius={20} />
           {props.actions()}
         </View>
       </View>

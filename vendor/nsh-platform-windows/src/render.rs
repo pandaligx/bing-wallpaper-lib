@@ -1374,7 +1374,16 @@ pub(crate) fn target_bitmap(
     size: (u32, u32),
     scale: f32,
 ) -> windows::core::Result<ID2D1Bitmap1> {
-    bitmap(dc, size, scale, D2D1_BITMAP_OPTIONS_TARGET)
+    bitmap(
+        dc,
+        size,
+        scale,
+        D2D1_BITMAP_OPTIONS_TARGET,
+        D2D1_PIXEL_FORMAT {
+            format: DXGI_FORMAT_B8G8R8A8_UNORM,
+            alphaMode: D2D1_ALPHA_MODE_PREMULTIPLIED,
+        },
+    )
 }
 
 fn bitmap(
@@ -1382,6 +1391,7 @@ fn bitmap(
     (width, height): (u32, u32),
     scale: f32,
     options: windows::Win32::Graphics::Direct2D::D2D1_BITMAP_OPTIONS,
+    format: D2D1_PIXEL_FORMAT,
 ) -> windows::core::Result<ID2D1Bitmap1> {
     // SAFETY: a COM call on the live context.
     unsafe {
@@ -1390,10 +1400,7 @@ fn bitmap(
             None,
             0,
             &D2D1_BITMAP_PROPERTIES1 {
-                pixelFormat: D2D1_PIXEL_FORMAT {
-                    format: DXGI_FORMAT_B8G8R8A8_UNORM,
-                    alphaMode: D2D1_ALPHA_MODE_PREMULTIPLIED,
-                },
+                pixelFormat: format,
                 dpiX: 96.0 * scale,
                 dpiY: 96.0 * scale,
                 bitmapOptions: options,
@@ -1423,7 +1430,7 @@ pub(crate) fn read_back(
 #[derive(Default)]
 pub(crate) struct Readback {
     target: Option<(BitmapKey, ID2D1Bitmap1)>,
-    read: Option<(BitmapKey, ID2D1Bitmap1)>,
+    read: Option<((BitmapKey, D2D1_PIXEL_FORMAT), ID2D1Bitmap1)>,
     pixels: Pixels,
 }
 
@@ -1461,7 +1468,11 @@ impl Readback {
         rect: D2D_RECT_U,
     ) -> windows::core::Result<&Pixels> {
         let size = (rect.right - rect.left, rect.bottom - rect.top);
-        let key = BitmapKey(size, 1.0f32.to_bits(), gfx::generation());
+        // CopyFromBitmap requires matching alpha modes. An ordinary desktop
+        // window uses IGNORE, while an offscreen child uses PREMULTIPLIED.
+        // SAFETY: source is the live bitmap supplied by the draw pass.
+        let format = unsafe { source.GetPixelFormat() };
+        let key = (BitmapKey(size, 1.0f32.to_bits(), gfx::generation()), format);
         let read = match &self.read {
             Some((k, bitmap)) if *k == key => bitmap.clone(),
             _ => {
@@ -1470,6 +1481,7 @@ impl Readback {
                     size,
                     1.0,
                     D2D1_BITMAP_OPTIONS_CPU_READ | D2D1_BITMAP_OPTIONS_CANNOT_DRAW,
+                    format,
                 )?;
                 self.read = Some((key, bitmap.clone()));
                 bitmap
@@ -1492,6 +1504,13 @@ impl Readback {
         }
         self.pixels.width = width;
         self.pixels.height = height;
+        if format.alphaMode == D2D1_ALPHA_MODE_IGNORE {
+            // DXGI does not define alpha in an opaque swap chain. Shader
+            // inputs are premultiplied RGBA, so publish fully opaque pixels.
+            for alpha in data.iter_mut().skip(3).step_by(4) {
+                *alpha = 255;
+            }
+        }
         Ok(&self.pixels)
     }
 }
@@ -3821,6 +3840,49 @@ mod tests {
         };
         // SAFETY: a COM call on the live context.
         unsafe { gfx.dc.CreateBitmap(size, None, 0, &props) }.unwrap()
+    }
+
+    #[test]
+    fn shader_readback_preserves_picture_for_opaque_and_transparent_targets() {
+        let Ok(gfx) = gfx::get() else { return };
+        let mut staging = Readback::default();
+        let rect = D2D_RECT_U {
+            left: 0,
+            top: 0,
+            right: 1,
+            bottom: 1,
+        };
+        for (mode, alpha, expected) in [
+            (D2D1_ALPHA_MODE_IGNORE, 0, 255),
+            (D2D1_ALPHA_MODE_PREMULTIPLIED, 128, 128),
+            (D2D1_ALPHA_MODE_IGNORE, 5, 255),
+        ] {
+            let bgra: [u8; 4] = [21, 67, 110, alpha];
+            let props = D2D1_BITMAP_PROPERTIES1 {
+                pixelFormat: D2D1_PIXEL_FORMAT {
+                    format: DXGI_FORMAT_B8G8R8A8_UNORM,
+                    alphaMode: mode,
+                },
+                dpiX: 96.0,
+                dpiY: 96.0,
+                ..Default::default()
+            };
+            // SAFETY: bgra contains the one pixel requested and lives through CreateBitmap.
+            let image = unsafe {
+                gfx.dc.CreateBitmap(
+                    D2D_SIZE_U {
+                        width: 1,
+                        height: 1,
+                    },
+                    Some(bgra.as_ptr().cast()),
+                    4,
+                    &props,
+                )
+            }
+            .unwrap();
+            let sample = staging.read(&gfx.dc, &image, rect).unwrap();
+            assert_eq!(sample.data, [21, 67, 110, expected]);
+        }
     }
 
     fn read_opaque(gfx: &Gfx, bitmap: &ID2D1Bitmap1, size: (u32, u32)) -> Vec<u8> {

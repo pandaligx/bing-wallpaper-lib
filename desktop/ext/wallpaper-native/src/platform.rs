@@ -2,6 +2,93 @@ use crate::settings::WallpaperTarget;
 use anyhow::{Context, Result};
 use std::path::Path;
 
+#[cfg(windows)]
+pub fn opaque_materials() -> bool {
+    use ::windows::{
+        Win32::{
+            System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_DWORD, RegGetValueW},
+            UI::{
+                Accessibility::{HCF_HIGHCONTRASTON, HIGHCONTRASTW},
+                WindowsAndMessaging::{
+                    SPI_GETHIGHCONTRAST, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS, SystemParametersInfoW,
+                },
+            },
+        },
+        core::w,
+    };
+    let mut contrast = HIGHCONTRASTW {
+        cbSize: size_of::<HIGHCONTRASTW>() as u32,
+        ..Default::default()
+    };
+    let mut transparency = 1_u32;
+    let mut bytes = size_of::<u32>() as u32;
+    // Both APIs write into the supplied structures with their exact byte lengths.
+    unsafe {
+        let high = SystemParametersInfoW(
+            SPI_GETHIGHCONTRAST,
+            contrast.cbSize,
+            Some((&raw mut contrast).cast()),
+            SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS(0),
+        );
+        let enabled = RegGetValueW(
+            HKEY_CURRENT_USER,
+            w!(r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"),
+            w!("EnableTransparency"),
+            RRF_RT_REG_DWORD,
+            None,
+            Some((&raw mut transparency).cast()),
+            Some(&raw mut bytes),
+        );
+        (high.is_ok() && contrast.dwFlags.contains(HCF_HIGHCONTRASTON))
+            || (enabled.is_ok() && transparency == 0)
+    }
+}
+
+#[cfg(target_os = "macos")]
+pub fn opaque_materials() -> bool {
+    ["reduceTransparency", "increaseContrast"]
+        .iter()
+        .any(|key| {
+            run(
+                "/usr/bin/defaults",
+                &["read", "com.apple.universalaccess", key],
+            )
+            .is_ok_and(|value| value == "1")
+        })
+}
+
+#[cfg(target_os = "linux")]
+pub fn opaque_materials() -> bool {
+    // KDE and GNOME expose the same cross-desktop high-contrast preference.
+    run(
+        "gdbus",
+        &[
+            "call",
+            "--session",
+            "--timeout",
+            "2",
+            "--dest",
+            "org.freedesktop.portal.Desktop",
+            "--object-path",
+            "/org/freedesktop/portal/desktop",
+            "--method",
+            "org.freedesktop.portal.Settings.ReadOne",
+            "org.freedesktop.appearance",
+            "contrast",
+        ],
+    )
+    .map_or_else(
+        |_| {
+            run(
+                "gsettings",
+                &["get", "org.gnome.desktop.a11y.interface", "high-contrast"],
+            )
+            .is_ok_and(|value| value == "true")
+        },
+        |value| value.contains("uint32 1>"),
+    )
+}
+
 pub fn available() -> bool {
     #[cfg(target_os = "linux")]
     {
