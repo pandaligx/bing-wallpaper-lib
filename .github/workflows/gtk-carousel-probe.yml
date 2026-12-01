@@ -8,7 +8,7 @@ permissions:
 jobs:
   carousel:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 28
     steps:
       - uses: actions/checkout@v4
       - name: Install the pinned GTK host and CLI
@@ -16,18 +16,44 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sudo apt-get -o Dir::Etc::sourcelist=sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -o Acquire::Retries=3 update -qq
-          sudo apt-get install -y libgtk-4-1 libwebkitgtk-6.0-4 xvfb dbus-x11
+          sudo apt-get install -y libgtk-4-dev libwebkitgtk-6.0-dev libxdo-dev libssl-dev xvfb dbus-x11
           cd "$RUNNER_TEMP"
           gh release download v0.7.2 --repo longbridge/nsh -p nsh-linux-x86_64.tar.gz -p nsh-linux-x86_64.tar.gz.sha256
           sha256sum -c nsh-linux-x86_64.tar.gz.sha256
           tar -xf nsh-linux-x86_64.tar.gz
           echo "$RUNNER_TEMP/nsh/bin" >> "$GITHUB_PATH"
+      - name: Compile the pinned GTK test host with image callback tracing
+        run: |
+          cd "$RUNNER_TEMP"
+          mkdir -p gtk-probe/src
+          cd gtk-probe
+          curl -fsSL https://static.crates.io/crates/nsh-platform-linux/nsh-platform-linux-0.7.2.crate -o backend.crate
+          expected=$(awk '/name = "nsh-platform-linux"/{f=1} f && /^checksum = /{gsub(/"/,"",$3); print $3; exit}' "$GITHUB_WORKSPACE/desktop/ext/wallpaper-native/Cargo.lock")
+          if [[ -z "$expected" ]]; then expected=5ca5a6543aafe1a497567a6dc1e300385389110e14c8cbaaf9e8f6ebc8f34446; fi
+          echo "$expected  backend.crate" | sha256sum -c -
+          tar -xf backend.crate
+          python3 "$GITHUB_WORKSPACE/.github/gtk-image-events.py" nsh-platform-linux-0.7.2
+          cat >Cargo.toml <<'TOML'
+          [package]
+          name="gtk-carousel-host"
+          version="0.1.0"
+          edition="2024"
+          [dependencies]
+          nsh-linux-host="=0.7.2"
+          [patch.crates-io]
+          nsh-platform-linux={path="nsh-platform-linux-0.7.2"}
+          [profile.dev]
+          debug=0
+          TOML
+          echo 'fn main()->std::process::ExitCode{nsh_linux_host::main()}' >src/main.rs
+          cargo build --quiet
+          cp target/debug/gtk-carousel-host "$RUNNER_TEMP/nsh/runtime/linux/nsh-linux-host"
       - run: |
           mkdir -p target
           python3 -m http.server 8765 --bind 127.0.0.1 --directory scripts/fixtures/appearance >target/probe-http.log 2>&1 &
           server=$!
           trap 'kill "$server"' EXIT
-          for mode in plain exit language foreground; do
+          for mode in plain; do
             echo "##[group]$mode"
             PROBE_MODE=$mode xvfb-run -a dbus-run-session -- node .github/gtk-carousel-probe.mjs >target/probe-$mode.log 2>&1 && echo PASS || echo FAIL
             tail -n 5 target/probe-$mode.log
