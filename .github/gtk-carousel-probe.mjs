@@ -50,8 +50,9 @@ write('App.tsx', 'import {trace} from "./src/ui/CarouselImage";\n' + read(join(d
 write('probe.test.tsx',`import {open,test} from "nsh/test";
   test("GTK reuses the next photograph", async () => {
     const app=await open("./App.tsx"); await app.setViewport(1100,740); await app.waitFor("hero-date");
-    await app.window("main").pressClose(); await app.waitFor("cancel-exit"); await app.press("cancel-exit"); await app.waitFor("exit-prompt",{state:"gone"});
-    await app.press("toolbar-language"); await app.waitFor("English"); await app.keyboard.press("escape"); await app.hover("photo-2026-12-15");
+    ${['exit','foreground'].includes(mode) ? 'await app.window("main").pressClose(); await app.waitFor("cancel-exit"); await app.press("cancel-exit"); await app.waitFor("exit-prompt",{state:"gone"});' : ''}
+    ${['language','foreground'].includes(mode) ? 'await app.press("toolbar-language"); await app.waitFor("English"); await app.keyboard.press("escape");' : ''}
+    await app.hover("photo-2026-12-15");
     const date=()=>app.accessibility("latest-photo")?.name;
     const first=date(); await app.press("hero-next");
     try {await app.waitUntil(()=>date()!==first,{timeout:7000});
@@ -64,6 +65,6 @@ write('probe.test.tsx',`import {open,test} from "nsh/test";
       }
     } catch(e) { throw Error("Carousel trace: "+app.accessibility("probe")?.label+" // "+e); }
   },45000);`);
-const r=spawnSync('nsh',['test','probe.test.tsx','--target','linux'],{cwd:dir,stdio:'inherit'});
+const r=spawnSync('nsh',['test','probe.test.tsx','--target','linux',...(mode==='foreground'?['--foreground']:[])],{cwd:dir,stdio:'inherit'});
 if(r.error) throw r.error;
 process.exitCode=r.status??1;
