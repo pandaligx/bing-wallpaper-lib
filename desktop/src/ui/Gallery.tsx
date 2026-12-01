@@ -139,6 +139,7 @@ function Featured(props: { available: number; viewportHeight: number; visible: b
   function side(delta: number) {
     const hovered = signal(false);
     const lens = glassPress();
+    let arrowX = 0, arrowY = 0;
     lens.size(32, 32);
     return (
       <Button
@@ -146,7 +147,11 @@ function Featured(props: { available: number; viewportHeight: number; visible: b
         accessibilityLabel={t(delta < 0 ? "Previous" : "Next")}
         onMouseEnter={() => hovered.set(true)}
         onMouseLeave={() => hovered.set(false)}
-        onMouseMove={(e) => lens.move(e.pagePosition)}
+        onLayout={({bounds}) => {
+          arrowX = (bounds.size.width - 32) / 2;
+          arrowY = (bounds.size.height - 32) / 2;
+        }}
+        onMouseMove={(e) => lens.move(e.pagePosition, { x: e.position.x - arrowX, y: e.position.y - arrowY })}
         onPressDown={lens.down}
         onPressUp={lens.up}
         onPress={() => step(delta)}
@@ -159,7 +164,7 @@ function Featured(props: { available: number; viewportHeight: number; visible: b
             class="size-8 items-center justify-center rounded-full"
             style={lens.style}
           >
-            <PhotoLens pressed={lens.held()} />
+            <PhotoLens pressed={lens.held()} pointer={lens.pointer()} />
             <View testID={delta < 0 ? "hero-prev-wash" : "hero-next-wash"}
               class={"absolute inset-0 rounded-full transition-colors duration-150 " + (hovered() ? "bg-black/5" : "bg-transparent")} />
             <Icon name={delta < 0 ? "chevron-left" : "chevron-right"} ink="white" size={18} />

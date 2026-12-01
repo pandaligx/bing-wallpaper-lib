@@ -77,6 +77,18 @@ for (const scheme of ["light", "dark"]) {
   await app.waitFor("folder-path");
   await settle();
   await capture(scheme + "-preferences.png");
+  if (platform === "linux") {
+    await app.dragAndHold("show-fps-track", { x: -14 });
+    await settle();
+    await capture(scheme + "-switch-held.png");
+    await app.drop();
+  } else {
+    await app.drag("show-fps-track", { x: -14 });
+  }
+  await app.waitFor("toolbar-fps", {state: "gone"});
+  await app.waitUntil(() => app.accessibility("show-fps")?.checked === "false");
+  await app.drag("show-fps-track", { x: 14 });
+  await app.waitFor("toolbar-fps");
   await app.press("photo-motion");
   await app.waitFor("Disabled");
   await settle();

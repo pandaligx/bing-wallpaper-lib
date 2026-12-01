@@ -12,4 +12,12 @@ cargo build --locked --release --manifest-path "$manifest" --bin bing-wallpaper-
 export BING_WALLPAPER_TASK="$CARGO_TARGET_DIR/release/bing-wallpaper-task"
 export BING_APPIMAGETOOL=${NSH_APPIMAGETOOL:-$(command -v appimagetool)}
 NSH_APPIMAGETOOL="$root/scripts/nsh-appimagetool.sh" nsh package --target linux --format appimage
+# The app and test runners resolve their own generated Cargo workspaces.
+# Check the backend actually compiled into the release, including cached builds.
+gtk_deps=$(find "$CARGO_TARGET_DIR" "$root/desktop/.nsh" -type f -path '*/release/*' -name 'nsh_platform_linux-*.d' \
+  -exec grep -Fq '/linux/nsh-platform-linux/src/image.rs' {} \; -print)
+if [[ -z "$gtk_deps" ]]; then
+  echo 'AppImage did not build with the project GTK image callback fix' >&2
+  exit 1
+fi
 cp .nsh/out/BingWallpaperLib-x86_64.AppImage "$out/BingWallpaperLib-v$version-linux-x86_64.AppImage"

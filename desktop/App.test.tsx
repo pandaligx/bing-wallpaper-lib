@@ -32,6 +32,15 @@ test("shows FPS beside the language picker by default and saves the switch", asy
   await app.press("show-fps");
   await app.waitFor("toolbar-fps");
   expect(show).toBe(true);
+  await app.drag("show-fps-track", { x: -14 });
+  await app.waitFor("toolbar-fps", { state: "gone" });
+  expect(app.accessibility("show-fps")?.checked).toBe("false");
+  await app.drag("show-fps-track", { x: 14 });
+  await app.waitFor("toolbar-fps");
+  expect(app.accessibility("show-fps")?.checked).toBe("true");
+  await app.press("show-fps-track");
+  await app.waitFor("toolbar-fps", { state: "gone" });
+  expect(show).toBe(false);
 });
 
 test("defaults photo transitions to system and keeps an explicit choice", async () => {

@@ -21,6 +21,7 @@ const evidence = join(root, 'target', 'nsh-validation');
 mkdirSync(evidence, { recursive: true });
 const source = `import { open, test } from 'nsh/test';\n` +
   `test('native ${scenario}', async () => {\nconst app = await open('../App.tsx');\n` +
+  `const platform = ${JSON.stringify(target)};\n` +
   `const capture = name => app.screenshot(${JSON.stringify(evidence.replaceAll('\\', '/') + '/')} + name);\n` +
   `${steps}\n}, ${scenarios.get(scenario)});\n`;
 writeFileSync(file, source, { flag: 'wx' });
