@@ -1,5 +1,7 @@
 # Windows rendering in the portable launcher
 
+When a glass button grows or shrinks under the pointer, its backdrop texture samples the screen rectangle that the scaled button covers. The shader reads that texture in normalized coordinates. The native test `scaled_lens_reads_the_screen_rectangle_it_covers` checks the sample size and the colors on either side of a fixed edge at three scales.
+
 The portable Windows host patches `nsh-engine` from crates.io 0.7.2 (crate checksum `70103d046b643549dbdaa81da88aeb9ea59c631f1cc94c07e533eb33261944db`). With the host's `window-adapter` feature, the shader device first tries the DX12 adapter with the same DXGI LUID as the D3D11 window. Other backends remain available when that adapter cannot open. The diagnostic report records the shader device, shared-texture fallback count and the recent main-window presentation rates sampled by the toolbar.
 
 Backdrop shaders read Direct2D pixels using the source bitmap's alpha mode. The opaque DXGI swap chain and premultiplied offscreen targets require different staging bitmaps. An opaque target supplies alpha 255 to the shader. The test `shader_readback_preserves_picture_for_opaque_and_transparent_targets` alternates both formats on the same reader.

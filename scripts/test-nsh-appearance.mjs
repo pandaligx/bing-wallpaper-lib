@@ -2,6 +2,12 @@
 await app.setViewport(1100, 740);
 await app.waitFor("latest-photo", {timeout: 30000});
 const settle = () => new Promise(resolve => setTimeout(resolve, 300));
+// Read the date the featured photo actually opens. Both caption layers exist
+// during a crossfade, and GTK may expose the text descendants as one label.
+const heroDate = () => {
+  const button = app.accessibility("latest-photo");
+  return (button?.label || button?.name || "").match(/\d{4}-\d\d-\d\d/)?.[0];
+};
 for (const scheme of ["light", "dark"]) {
   await app.setColorScheme(scheme);
   await settle();
@@ -10,10 +16,10 @@ for (const scheme of ["light", "dark"]) {
   await app.waitFor("exit-prompt");
   await settle();
   if (scheme === "dark") {
-    const caption = app.accessibility("hero-date")?.name;
+    const caption = heroDate();
     if (!caption) throw Error("Exit dialog background has no current slide");
     await new Promise(resolve => setTimeout(resolve, 4300));
-    if (app.accessibility("hero-date")?.name !== caption) throw Error("Carousel moved behind the exit dialog");
+    if (heroDate() !== caption) throw Error("Carousel moved behind the exit dialog");
   }
   await capture(scheme + "-exit.png");
   await app.press("cancel-exit");
@@ -28,13 +34,20 @@ for (const scheme of ["light", "dark"]) {
   await app.hover("photo-" + date);
   await settle();
   await capture(scheme + "-tile-hover.png");
-  // Read the active photograph's caption after its initial decode. GTK can
-  // expose the outer button before it has propagated its accessible name.
   await app.waitFor("hero-date", {timeout: 30000});
-  const caption = () => app.accessibility("hero-date")?.name;
-  const first = caption();
+  await app.waitUntil(() => !!heroDate());
+  const first = heroDate();
   await app.press("hero-next");
-  await app.waitUntil(() => !!caption() && caption() !== first, {timeout: 15000});
+  try {
+    await app.waitUntil(() => {
+      const date = heroDate();
+      return !!date && date !== first && !!app.layout("hero-download-" + date);
+    }, {timeout: 15000});
+  } catch (error) {
+    await capture(scheme + "-hero-after-next.png");
+    throw Error("Next photo: started " + first + ", preview now " + heroDate() +
+      ", displayed caption " + app.accessibility("hero-date")?.name + ". " + error);
+  }
   await app.press("hero-prev");
   await app.press("latest-photo");
   await app.waitFor("close-preview");

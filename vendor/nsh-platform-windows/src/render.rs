@@ -3197,6 +3197,41 @@ mod tests {
         fill_with_damage_and_compare_whole(&surface, &gfx, &back, size, &areas);
     }
 
+    #[test]
+    fn scaled_lens_reads_the_screen_rectangle_it_covers() {
+        let Ok(gfx) = gfx::get() else { return };
+        for (zoom, width, height) in [(1.5, 48, 24), (0.5, 16, 8), (1.0, 32, 16)] {
+            let surface = Surface::new(Default::default());
+            if surface.shader_renderer().is_none() {
+                return;
+            }
+            let size = (96, 64);
+            surface.resized(size, 1.0);
+            let root = &surface.root;
+            let left = view(Some(root), 2, ViewKind::View, rect(0.0, 0.0, 40.0, 64.0));
+            left.state_mut().style.background_color = Color(0xff0000ff);
+            let right = view(Some(root), 3, ViewKind::View, rect(40.0, 0.0, 56.0, 64.0));
+            right.state_mut().style.background_color = Color(0x0000ffff);
+            let lens = view(Some(root), 4, ViewKind::View, rect(24.0, 16.0, 32.0, 16.0));
+            lens.state_mut().style.transform.push(TransformKind::Scale, zoom);
+            let shader = nsh_core::shader::Shader::compile(
+                "fn shade(uv: vec2f) -> vec4f { return sample_backdrop(uv); }",
+            )
+            .unwrap();
+            let layer = nsh_core::shader::ShaderLayer::new(shader, &[], &mut Vec::new());
+            crate::shader::set(&surface, &lens, Some(std::sync::Arc::new(layer)));
+            let bitmap = target(&gfx, size);
+            crate::shader::set_capture();
+            draw_into(&surface, &gfx, &bitmap, 1.0, false, None, None, None).unwrap();
+            let samples = crate::shader::take_capture();
+            assert_eq!(samples.len(), 1);
+            assert_eq!(samples[0].len(), width * height * 4);
+            let row = &samples[0][width * (height / 2) * 4..];
+            assert_eq!(&row[(width / 2 - 1) * 4..][..4], &[0, 0, 255, 255]);
+            assert_eq!(&row[(width / 2) * 4..][..4], &[255, 0, 0, 255]);
+        }
+    }
+
     /// A parent that reads a backdrop is given the current pixels under it
     /// in a partial frame, exactly as in a whole one, even when its own
     /// painted area misses the damage: once for the parent, and once for a

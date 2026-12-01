@@ -637,6 +637,19 @@ fn pixels_of(frame: Size<Points>, o: f32, scale: f32) -> Option<(u32, u32)> {
     })
 }
 
+/// A scaled sample can be larger than the lens, but a transform should not
+/// allocate a readback larger than both the window and the original sample.
+fn scaled_backdrop_size(local: (u32, u32), mapped: (u32, u32), window: (u32, u32)) -> (u32, u32) {
+    use windows::Win32::Graphics::Direct3D11::D3D11_REQ_TEXTURE2D_U_OR_V_DIMENSION as LIMIT;
+
+    let area = |(w, h): (u32, u32)| u64::from(w) * u64::from(h);
+    if mapped.0 <= LIMIT && mapped.1 <= LIMIT && area(mapped) <= area(window).max(area(local)) {
+        mapped
+    } else {
+        local
+    }
+}
+
 fn whole((right, bottom): (u32, u32)) -> D2D_RECT_U {
     D2D_RECT_U {
         left: 0,
@@ -1150,10 +1163,10 @@ pub(crate) fn take_backdrop(cx: &mut DrawCx<'_>, view: &NshView) {
         return;
     }
     let scale = cx.scale;
-    let Some(px) = pixels_of(frame, o, scale) else {
+    let Some(local_px) = pixels_of(frame, o, scale) else {
         return;
     };
-    let Some((x, y, _, _)) =
+    let Some((x, y, w, h)) =
         cx.transform
             .bounds(-o, -o, frame.width.0 + 2.0 * o, frame.height.0 + 2.0 * o)
     else {
@@ -1180,6 +1193,13 @@ pub(crate) fn take_backdrop(cx: &mut DrawCx<'_>, view: &NshView) {
         return;
     }
     let device = cx.gfx.d3d.clone();
+    let transform = cx.transform.to_3x2();
+    let scaled = cx.transform.is_affine()
+        && transform.M12 == 0.0
+        && transform.M21 == 0.0
+        && transform.M11 > 0.0
+        && transform.M22 > 0.0
+        && (transform.M11 != 1.0 || transform.M22 != 1.0);
     let read = cx.flatten(|dc| {
         // SAFETY: COM calls on the live context and its target; the
         // pending drawing is flushed first.
@@ -1189,11 +1209,23 @@ pub(crate) fn take_backdrop(cx: &mut DrawCx<'_>, view: &NshView) {
         };
         // SAFETY: a COM call on a live bitmap.
         let window = unsafe { target.GetPixelSize() };
+        // sample_backdrop uses normalized UVs. When a button springs larger,
+        // its input must cover the same screen rectangle as the painted lens.
+        // Retain the local-size path for non-axis-aligned or oversized captures.
+        let px = if scaled {
+            let mapped = (
+                (w * scale).round().max(1.0) as u32,
+                (h * scale).round().max(1.0) as u32,
+            );
+            scaled_backdrop_size(local_px, mapped, (window.width, window.height))
+        } else {
+            local_px
+        };
         let (x, y) = ((x * scale).round() as i64, (y * scale).round() as i64);
         let left = x.clamp(0, window.width as i64);
         let top = y.clamp(0, window.height as i64);
-        let right = (x + px.0 as i64).clamp(0, window.width as i64);
-        let bottom = (y + px.1 as i64).clamp(0, window.height as i64);
+        let right = x.saturating_add(i64::from(px.0)).clamp(0, i64::from(window.width));
+        let bottom = y.saturating_add(i64::from(px.1)).clamp(0, i64::from(window.height));
         if deferred && right > left && bottom > top {
             let rect = windows::Win32::Graphics::Direct3D11::D3D11_BOX {
                 left: left as u32, top: top as u32, front: 0,
