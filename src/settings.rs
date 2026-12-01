@@ -18,6 +18,15 @@ pub enum ThemePreference {
     Dark,
 }
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PhotoMotion {
+    #[default]
+    Full,
+    System,
+    Off,
+}
+
 impl ThemePreference {
     pub fn from_settings() -> Self {
         AppSettings::load().theme_preference
@@ -164,6 +173,8 @@ pub struct AppSettings {
     /// Use the display-paced wheel curve in the NSH desktop gallery.
     #[serde(default = "default_smooth_wheel")]
     pub smooth_wheel: bool,
+    #[serde(default)]
+    pub photo_motion: PhotoMotion,
     #[serde(default = "default_auto_update")]
     pub auto_update_enabled: bool,
     #[serde(default)]
@@ -237,6 +248,7 @@ impl Default for AppSettings {
             download_dir: None,
             theme_preference: ThemePreference::default(),
             smooth_wheel: default_smooth_wheel(),
+            photo_motion: PhotoMotion::default(),
             auto_update_enabled: default_auto_update(),
             accent_color: None,
             ui_font_size: default_ui_font_size(),
@@ -317,6 +329,7 @@ mod tests {
         assert_eq!(settings.language, LanguagePreference::System);
         assert_eq!(settings.theme_preference, ThemePreference::System);
         assert!(settings.smooth_wheel && settings.auto_update_enabled);
+        assert_eq!(settings.photo_motion, PhotoMotion::Full);
     }
 
     #[test]

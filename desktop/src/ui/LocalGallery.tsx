@@ -1,8 +1,8 @@
 import { effect, Image, keymap, List, signal, View, windowSize } from "nsh";
 import { Text } from "./Text";
-import { dialogClass, glass } from "./Glass";
+import { GlassDialog, dialogClass, glass } from "./Glass";
 import type { ViewRef } from "nsh";
-import { Button, Dialog } from "nsh/base";
+import { Button } from "nsh/base";
 import { Library } from "wallpaper-native";
 import { canApply, run, notify, reportError, smoothWheel, t } from "../preferences";
 import { WallpaperAction } from "./WallpaperAction";
@@ -131,7 +131,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
   const revision = signal(0);
   effect(() => {
     if (!preview() || confirm().length) return;
-    return keymap.bind({ left: () => step(-1), right: () => step(1), escape: closePreview });
+    return keymap.bind({ left: () => step(-1), right: () => step(1) });
   });
   const cache = new Map<string, string>();
   const pending = new Map<string, Promise<string>>();
@@ -305,7 +305,11 @@ export function LocalGallery(props: { sidebarWidth: number }) {
             aspect={previewAspect()}
             closeId="close-local"
             close={closePreview}
-            photo={() => <LocalImage name={name()} preview loadImage={loadImage} />}
+            anchor={previewOpener}
+            photo={() => <View class="absolute inset-0">
+              <Image src={cache.get(revision() + ":" + name())} class="absolute inset-0" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+              <LocalImage name={name()} preview loadImage={loadImage} />
+            </View>}
             details={() => <FileDetails name={name()} revision={revision()} overlay />}
             actions={() => (
               <View class="flex-row items-center">
@@ -319,10 +323,9 @@ export function LocalGallery(props: { sidebarWidth: number }) {
         )}
       </If>
       <If when={confirm().length > 0}>
-        <Dialog
+        <GlassDialog
           open
           class={dialogClass}
-          style={glass("popup")}
           backdropStyle={glass("scrim")}
           onOpenChange={({ open }) => {
             if (!open) confirm.set([]);
@@ -337,7 +340,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
               <Action id="confirm-delete" primary destructive label={t("Delete")} press={() => run(remove)} />
             </View>
           </View>
-        </Dialog>
+        </GlassDialog>
       </If>
     </View>
   );

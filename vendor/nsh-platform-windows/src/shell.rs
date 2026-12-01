@@ -441,6 +441,8 @@ pub(crate) struct Shell {
     pub(crate) inactive: Cell<bool>,
     /// Inside the system's move or resize loop.
     pub(crate) sizing: Cell<bool>,
+    /// DWM is translating the most recently presented frame during a title-bar drag.
+    pub(crate) moving_picture: Cell<bool>,
     /// Alt+F4 was pressed, for the `WM_CLOSE` it makes.
     pub(crate) close_key: Cell<bool>,
     /// The `SC_CLOSE` the `WM_CLOSE` comes from.
@@ -471,6 +473,7 @@ impl Shell {
             pressed: Cell::new(0),
             inactive: Cell::new(false),
             sizing: Cell::new(false),
+            moving_picture: Cell::new(false),
             close_key: Cell::new(false),
             close_command: Cell::new(None),
             close_caption: Cell::new(false),

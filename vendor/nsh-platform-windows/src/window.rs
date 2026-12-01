@@ -1440,13 +1440,14 @@ fn handle(
             // shows the window's redirection surface past the last frame
             // meanwhile, black unless filled (DWM never shows a window swap
             // chain's own background color).
-            fill_background(surface, hwnd);
+            let live = surface.live_geometry(hwnd);
+            if !live { fill_background(surface, hwnd); }
             sync_size(surface, hwnd);
             // The frame's material follows the zoom state.
             crate::shell::zoom_changed(hwnd);
             // Drawn now, so that the window never shows stretched or
             // stale pixels while it is resized.
-            surface.paint();
+            if !live { surface.paint(); }
         }
         WM_DPICHANGED => {
             // In full screen it keeps covering its monitor.
@@ -1692,8 +1693,10 @@ fn handle(
         // Shown, hidden, minimized or restored (before default handling
         // sends `WM_SIZE`).
         WM_WINDOWPOSCHANGED if data.top_level => {
-            crate::window_state::report_main(surface);
-            crate::system::lifecycle_changed(surface);
+            if !surface.live_geometry(hwnd) {
+                crate::window_state::report_main(surface);
+                crate::system::lifecycle_changed(surface);
+            }
         }
         // An embedded surface's: its root window's ([`observe_root`]).
         WM_NSH_ROOT => crate::system::lifecycle_changed(surface),
@@ -1746,7 +1749,28 @@ fn window_api(
 ) -> Option<Option<LRESULT>> {
     let shell = &data.shell;
     let main = data.window.is_none();
+    const DRAG_SETTLED: usize = 0x4e53484d;
     match msg {
+        WM_MOVING if shell.sizing.get() && surface.continuous_present.get() => {
+            // The compositor can move the existing picture without painting it again.
+            // Resume animations even when the user holds the caption still.
+            shell.moving_picture.set(true);
+            // SAFETY: the timer belongs to this window and is replaced on the next move.
+            unsafe { SetTimer(Some(hwnd), DRAG_SETTLED, 45, None) };
+            None
+        }
+        WM_PAINT | WM_NSH_PAINT if shell.moving_picture.get() => {
+            // Keep the pending scene damage; the end of the move requests a full frame.
+            let _ = unsafe { ValidateRect(Some(hwnd), None) };
+            Some(Some(LRESULT(0)))
+        }
+        WM_TIMER if wparam.0 == DRAG_SETTLED => {
+            let _ = unsafe { KillTimer(Some(hwnd), DRAG_SETTLED) };
+            shell.moving_picture.set(false);
+            surface.invalidate();
+            invalidate(hwnd);
+            Some(Some(LRESULT(0)))
+        }
         WM_GETMINMAXINFO => {
             // SAFETY: `lparam` is the window's MINMAXINFO.
             let info = unsafe { &mut *(lparam.0 as *mut MINMAXINFO) };
@@ -1798,10 +1822,17 @@ fn window_api(
         }
         WM_EXITSIZEMOVE => {
             shell.sizing.set(false);
+            if shell.moving_picture.replace(false) {
+                let _ = unsafe { KillTimer(Some(hwnd), DRAG_SETTLED) };
+            }
             crate::chrome::hold_ended(hwnd);
             match data.window {
                 Some(id) => crate::app_window::state_changed(surface, id),
                 None => crate::window_state::report_main(surface),
+            }
+            if surface.continuous_present.get() {
+                surface.invalidate();
+                invalidate(hwnd);
             }
             None
         }
@@ -1827,7 +1858,7 @@ fn window_api(
             None
         }
         WM_WINDOWPOSCHANGED => {
-            if let Some(id) = data.window {
+            if let Some(id) = data.window && !surface.live_geometry(hwnd) {
                 crate::app_window::state_changed(surface, id);
                 // Shown, hidden, minimized or restored: the app's state
                 // follows its own windows (the host never shows).

@@ -22,6 +22,13 @@ await app.waitFor("apply-photo", {state: "gone"});
 await new Promise(resolve => setTimeout(resolve, 500));
 await app.keyboard.press("enter");
 await app.waitFor("apply-photo");
+const date = previewDate()?.slice(0, 10);
+if (!date) throw Error("Missing date before applying the wallpaper");
 await app.press("apply-photo");
 await app.press("close-preview");
-await app.waitFor("applied", {timeout: 120000});
+await app.waitFor("close-preview", {state: "gone"});
+// A cached file may finish before the viewer closes and the transient toast expires.
+// The task only gets its file location after native wallpaper application succeeds.
+await app.press("nav-downloads");
+await app.waitUntil(() => !!app.layout("details-" + date) || !!app.layout("retry-" + date), {timeout: 120000});
+if (!app.layout("details-" + date)) throw Error("Wallpaper task failed: " + app.texts().join(" | "));

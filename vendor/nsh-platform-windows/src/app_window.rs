@@ -626,7 +626,9 @@ fn resized(surface: &Rc<Surface>, window: &AppWindow) {
         surface.control(|c| c.set_root_size(window.id, size, EdgeInsets::default()));
         // Drawn at the new size rather than the last layout clipped or
         // short of the edge, as the main window's.
-        surface.await_layout(window.id, size);
+        if !surface.live_geometry(window.hwnd) {
+            surface.await_layout(window.id, size);
+        }
         // The dialogs presented in it follow its size.
         crate::navigation::surface_resized(surface, size.width.0, size.height.0);
         crate::system::window_resized(surface, window.id, size.width.0, size.height.0);
@@ -887,11 +889,12 @@ pub(crate) fn handle(
             if let Some(window) = &window {
                 // What DWM shows past the last frame meanwhile, as the main
                 // window's.
-                fill_background(surface, id, hwnd);
+                let live = surface.live_geometry(hwnd);
+                if !live { fill_background(surface, id, hwnd); }
                 resized(surface, window);
                 // Drawn now, so that it never shows stretched or stale
                 // pixels while it is resized.
-                paint(surface, window);
+                if !live { paint(surface, window); }
             }
             Some(Some(LRESULT(0)))
         }

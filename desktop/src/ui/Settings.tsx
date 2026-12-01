@@ -1,7 +1,7 @@
 import { appInfo, Clipboard, Scroll, signal, View, windowSize } from "nsh";
 import type { JSX } from "nsh";
 import { Text } from "./Text";
-import { Dialog, Input, Slider, Toolbar } from "nsh/base";
+import { Input, Slider, Toolbar } from "nsh/base";
 import { Library } from "wallpaper-native";
 import { checking, checkUpdate, load, refresh, setSource, source, sourcePreference } from "../library";
 import {
@@ -18,7 +18,7 @@ import {
 import type { Preferences } from "../preferences";
 import { Icon, type IconName } from "./Icon";
 import { Action } from "./Action";
-import { dialogClass, glass } from "./Glass";
+import { GlassDialog, dialogClass, glass } from "./Glass";
 import { ChoiceField, FieldLabel, Toggle } from "./WallpaperOptions";
 
 export function Region() {
@@ -153,6 +153,9 @@ export function Settings() {
               value={smoothWheel()}
               change={(smooth_wheel) => save({ smooth_wheel })}
             />
+            <ChoiceField id="photo-motion" label={t("Photo transitions")} value={s().photo_motion ?? "full"}
+              items={choices([["full", "Enabled"], ["system", "Follow system"], ["off", "Disabled"]])}
+              choose={(v) => save({ photo_motion: v as Preferences["photo_motion"] })} />
             <View class="flex-row items-center gap-2">
               <FieldLabel label={t("Font size")} />
               <Slider
@@ -455,10 +458,10 @@ export function Settings() {
                 press={() => run(async () => diagnostic.set(await Library.diagnosticReport()))}
               />
               <If when={diagnostic() !== null}>
-                <Dialog
+                <GlassDialog
                   open
                   class={dialogClass}
-                  style={{ ...glass("popup"), width: Math.min(530, windowSize().width - 32), alignSelf: "center" }}
+                  style={{ width: Math.min(530, windowSize().width - 32), alignSelf: "center" }}
                   backdropStyle={glass("scrim")}
                   onOpenChange={({ open }) => {
                     if (!open) diagnostic.set(null);
@@ -505,7 +508,7 @@ export function Settings() {
                       />
                     </View>
                   </View>
-                </Dialog>
+                </GlassDialog>
               </If>
               <Action
                 icon="external-link"

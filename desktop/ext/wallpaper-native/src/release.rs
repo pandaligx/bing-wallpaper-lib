@@ -91,7 +91,7 @@ pub(crate) fn allowed(source: Source, url: &Url) -> bool {
 async fn read(client: &Client, source: Source, path: &str) -> Result<Vec<u8>> {
     let url = Url::parse(path)?;
     ensure!(allowed(source, &url), "更新地址与已选地区不匹配");
-    let mut response = client.get(url).send().await?.error_for_status()?;
+    let mut response = crate::regional_http::get(client, url).await?;
     let mut body = Vec::new();
     while let Some(chunk) = response.chunk().await? {
         ensure!(body.len() + chunk.len() <= LIMIT, "发布信息过大");
@@ -131,6 +131,16 @@ fn platform_package() -> Result<(&'static str, &'static str, &'static str)> {
 }
 
 pub async fn check(source: Source, download: bool) -> Result<String> {
+    match check_release(source, download).await {
+        Err(e) if e.is::<crate::regional_http::Limited>() => {
+            let limited = e.downcast::<crate::regional_http::Limited>()?;
+            Ok(serde_json::json!({"state":"deferred", "retryAt":limited.0, "provider":source.name()}).to_string())
+        }
+        result => result,
+    }
+}
+
+async fn check_release(source: Source, download: bool) -> Result<String> {
     let client = Client::builder()
         .timeout(Duration::from_secs(25))
         .user_agent("BingWallpaperLib/0.3")

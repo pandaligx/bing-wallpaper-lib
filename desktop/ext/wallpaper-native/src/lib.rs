@@ -18,6 +18,7 @@ mod platform;
 mod preferences;
 mod queue;
 mod region;
+mod regional_http;
 mod registration;
 mod release;
 mod schedule;

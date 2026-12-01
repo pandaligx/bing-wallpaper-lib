@@ -52,7 +52,7 @@ use windows::{
                     DXGI_SAMPLE_DESC,
                 },
                 CreateDXGIFactory2, DXGI_CREATE_FACTORY_FLAGS, DXGI_PRESENT,
-                DXGI_PRESENT_PARAMETERS, DXGI_SCALING_NONE, DXGI_SWAP_CHAIN_DESC1,
+                DXGI_PRESENT_PARAMETERS, DXGI_SCALING_NONE, DXGI_SCALING_STRETCH, DXGI_SWAP_CHAIN_DESC1,
                 DXGI_SWAP_CHAIN_FLAG, DXGI_SWAP_CHAIN_FLAG_FRAME_LATENCY_WAITABLE_OBJECT,
                 DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL, DXGI_USAGE_RENDER_TARGET_OUTPUT, IDXGIDevice,
                 IDXGIDevice1, IDXGIFactory2, IDXGISurface, IDXGISwapChain1, IDXGISwapChain2,
@@ -538,12 +538,13 @@ impl SwapChain {
             },
             BufferUsage: DXGI_USAGE_RENDER_TARGET_OUTPUT,
             BufferCount: buffer_count,
-            // While a resize is drawn DWM already shows the window at its new
-            // size: the last frame stays as it was, where stretching it would
-            // move everything in the window by part of a pixel, every frame.
-            // Past it DWM shows the redirection surface, which `WM_SIZE` fills
-            // with the window's background.
-            Scaling: DXGI_SCALING_NONE,
+            // Keep the last presented picture covering the continuous window until
+            // its replacement is ready. Embedded hosts keep their pixel mapping.
+            Scaling: if continuous {
+                DXGI_SCALING_STRETCH
+            } else {
+                DXGI_SCALING_NONE
+            },
             // Back buffers keep their pixels: frames draw only what changed.
             SwapEffect: DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL,
             AlphaMode: DXGI_ALPHA_MODE_IGNORE,

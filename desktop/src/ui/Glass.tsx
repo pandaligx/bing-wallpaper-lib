@@ -1,5 +1,6 @@
 import { colorScheme, createMotion, reduceMotion, shadersAvailable, Shader, signal, View } from "nsh";
 import type { ViewStyle } from "nsh";
+import { Dialog, type DialogProps } from "nsh/base";
 
 // Glisse regular, clear and filled treatments, adapted to the native renderer.
 // Keep each recipe immutable so recycled gallery cells share their decorations.
@@ -35,6 +36,13 @@ export function glass(part: Material): ViewStyle {
 }
 export const popupClass = "rounded-xl border border-border";
 export const dialogClass = "m-auto self-center " + popupClass;
+export function GlassDialog(props: DialogProps) {
+  const shadow = () => colorScheme() === "dark" ? "0 8px 22px rgba(0,0,0,.30)" : "0 8px 22px rgba(25,25,35,.14)";
+  return <Dialog {...props} style={[props.style, { backgroundColor: "transparent", borderRadius: 14, boxShadow: shadow() }]}>
+    <GlassFace radius={14} finish="dialog" />
+    {props.children}
+  </Dialog>;
+}
 export const menuItemClass = "min-h-7 justify-center rounded-lg px-2 hover:bg-accent focus:bg-accent selected:bg-sidebar-accent";
 export const capsuleClass = "rounded-full border border-border bg-card";
 export const progressTrack = "h-2 rounded-full border border-border bg-muted";
@@ -99,11 +107,12 @@ fn shade(uv: vec2f) -> vec4f {
   return vec4f(mix(bordered, vec3f(1.0), glint + lit * (1.0 - glint)), cover);
 }`;
 
-type Finish = "clear" | "regular" | "field";
+type Finish = "clear" | "regular" | "field" | "dialog";
 export function GlassFace(props: { radius: number; finish?: Finish; pressed?: boolean; pointer?: [number, number]; id?: string }) {
   const night = () => colorScheme() === "dark";
   const fill = () => {
     switch (props.finish) {
+      case "dialog": return night() ? "#1c1c1fbc" : "#fafafcc9";
       case "clear": return props.pressed ? (night() ? "#ffffff3d" : "#ffffff47") : (night() ? "#ffffff1f" : "#ffffff24");
       case "field": return props.pressed ? (night() ? "#96969666" : "#ececf0cc") : (night() ? "#6e6e6e59" : "#fcfcfc80");
       default: return props.pressed ? (night() ? "#4646469e" : "#ececf0d9") : (night() ? "#2828289e" : "#ffffff99");

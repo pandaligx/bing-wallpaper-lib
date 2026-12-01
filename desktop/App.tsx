@@ -1,6 +1,6 @@
 import { computed, effect, Image, mount, Scroll, signal, View, windowSize } from "nsh";
 import { Text } from "./src/ui/Text";
-import { Dialog, Progress } from "nsh/base";
+import { Progress } from "nsh/base";
 import { Application, currentWindow, displays, Tray, Window } from "nsh/desktop";
 import { Library } from "wallpaper-native";
 import {
@@ -49,7 +49,7 @@ import { observeMonitors } from "./src/ui/WallpaperAction";
 import { Icon } from "./src/ui/Icon";
 import { blurWindowContent } from "./src/ui/PhotoViewer";
 import { Action } from "./src/ui/Action";
-import { dialogClass, glass, opaqueMaterials, progressFill, progressTrack } from "./src/ui/Glass";
+import { GlassDialog, dialogClass, glass, opaqueMaterials, progressFill, progressTrack } from "./src/ui/Glass";
 import { ToolbarChoice } from "./src/ui/WallpaperOptions";
 import { Gallery, Preview } from "./src/ui/Gallery";
 import { LocalGallery } from "./src/ui/LocalGallery";
@@ -557,10 +557,9 @@ function App() {
       <If when={selected()}>{(photo) => <Preview photo={photo()} />}</If>
       <If when={showUpdate() ? update() : null}>
         {(item) => (
-          <Dialog
+          <GlassDialog
             open
             class={dialogClass}
-            style={glass("popup")}
             backdropStyle={glass("scrim")}
             onOpenChange={({ open }) => {
               if (!open) showUpdate.set(false);
@@ -595,15 +594,15 @@ function App() {
                 />
               </View>
             </View>
-          </Dialog>
+          </GlassDialog>
         )}
       </If>
       <If when={installed()}>
         {(item) => (
-          <Dialog
+          <GlassDialog
             open
             class={dialogClass}
-            style={{ ...glass("popup"), width: Math.min(490, windowSize().width - 32), alignSelf: "center" }}
+            style={{ width: Math.min(490, windowSize().width - 32), alignSelf: "center" }}
             backdropStyle={glass("scrim")}
             onOpenChange={({ open }) => {
               if (!open) installed.set(null);
@@ -622,17 +621,17 @@ function App() {
                 <Action primary label={item().cn ? "完成" : "Done"} press={() => installed.set(null)} />
               </View>
             </View>
-          </Dialog>
+          </GlassDialog>
         )}
       </If>
       <If when={confirmingExit()}>
-        <Dialog
+        <GlassDialog
           open
           class={dialogClass}
           role="alertdialog"
           accessibilityLabel={t("Exit application")}
           onOpen={() => cancelExit?.focus()}
-          style={{ ...glass("popup"), width: Math.min(360, windowSize().width - 32), alignSelf: "center" }}
+          style={{ width: Math.min(360, windowSize().width - 32), alignSelf: "center" }}
           backdropStyle={glass("scrim")}
           onOpenChange={({ open }) => {
             if (!open) confirmingExit.set(false);
@@ -672,7 +671,7 @@ function App() {
               <Action primary label={t("Exit application")} press={() => Application.quit()} />
             </View>
           </View>
-        </Dialog>
+        </GlassDialog>
       </If>
     </View>
   );

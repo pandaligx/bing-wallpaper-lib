@@ -9,10 +9,18 @@ function Measure-DisplayedFrames([string]$Csv, [int]$Duration) {
     if (!(Test-Path -LiteralPath $Csv)) { return }
     $trace = @(Import-Csv -LiteralPath $Csv)
     if (!$trace.Count) { return }
+    $clockColumn = 'TimeInSeconds'
+    $toMs = 1000.0
+    if ($trace[0].PSObject.Properties['TimeInMs']) {
+        $clockColumn = 'TimeInMs'
+        $toMs = 1.0
+    } elseif (!$trace[0].PSObject.Properties[$clockColumn]) {
+        throw 'PresentMon trace has no recognized timestamp'
+    }
     $samples = @($trace | Where-Object {
         $_.MsUntilDisplayed -and $_.MsUntilDisplayed -ne 'NA' -and $_.MsBetweenDisplayChange -ne 'NA'
     } | ForEach-Object {
-        $shown = [double]$_.TimeInMs + [double]$_.MsUntilDisplayed
+        $shown = [double]$_.$clockColumn * $toMs + [double]$_.MsUntilDisplayed
         if ($shown -ge 1000 -and $shown -lt 1000*($Duration-1) -and [double]$_.MsBetweenDisplayChange -gt 0) {
             [pscustomobject]@{ Second = [int][Math]::Floor($shown/1000)-1; Ms = [double]$_.MsBetweenDisplayChange }
         }
@@ -27,7 +35,7 @@ function Measure-DisplayedFrames([string]$Csv, [int]$Duration) {
         # On a fixed-refresh display, 2x (or 3x) the median spans extra vblanks.
         $missed += [Math]::Max(0, [int][Math]::Round($sample.Ms/$median)-1)
     }
-    $coversWindow = [double]$trace[0].TimeInMs -le 1000 -and [double]$trace[-1].TimeInMs -ge 1000*($Duration-1)
+    $coversWindow = [double]$trace[0].$clockColumn * $toMs -le 1000 -and [double]$trace[-1].$clockColumn * $toMs -ge 1000*($Duration-1)
     [pscustomobject]@{
         traceCoversWindow = $coversWindow
         frames = $samples.Count; seconds = $Duration-2; averageFps = if ($coversWindow) { $samples.Count/($Duration-2) }

@@ -16,6 +16,8 @@ Use `nsh run --target linux` on Linux. Windows release builds use the repository
 
 Windows reads the existing user archive, favourites and download settings from `%LOCALAPPDATA%/BingWallpaperLib`. The project archive provider is GitCode for mainland China and GitHub elsewhere. Images and recent records are supplied by Bing. Verify both mirrors anonymously before opening the update channel.
 
+The project archive is refreshed every four hours after a successful cache write. Bing's recent entries are checked every 30 minutes. A GitCode API 429 puts both archive and release checks on hold until `Retry-After`, or for 30 minutes when that header is missing. This deadline survives a restart. The local archive stays available throughout.
+
 The migration baseline is the repository commit `e6ce419`. The root Cargo project builds the previous Windows implementation for side-by-side testing. Do not promote the prototype to the existing release channel before desktop, migration and update acceptance tests are complete.
 
 ## Data and native tasks

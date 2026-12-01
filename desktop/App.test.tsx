@@ -19,6 +19,7 @@ test("honors reduced transparency in both themes and keeps the gallery and calen
     await app.press("latest-photo");
     await app.waitFor("close-preview");
     await app.keyboard.press("escape");
+    await app.waitFor("close-preview", { state: "gone" });
     await app.press("nav-downloads");
     await app.press("range-picker");
     await app.waitFor("close-range");
@@ -195,6 +196,7 @@ test("keeps settings, downloads and preview controls reachable at high desktop s
     await app.press("latest-photo");
     await app.waitFor("close-preview");
     await app.press("close-preview");
+    await app.waitFor("close-preview", { state: "gone" });
     await app.press("nav-downloads");
     await app.waitFor("range-picker");
     await app.press("batch-all");

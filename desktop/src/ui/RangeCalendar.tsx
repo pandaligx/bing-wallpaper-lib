@@ -1,10 +1,11 @@
 import { Scroll, View, windowSize } from "nsh";
-import { Calendar, Dialog } from "nsh/base";
+import { Calendar } from "nsh/base";
 import type { CalendarEntry } from "nsh/base";
 import { monthNames, smoothWheel, t, uiFontSize } from "../preferences";
 import { Action } from "./Action";
 import { Icon } from "./Icon";
 import { Text } from "./Text";
+import { GlassDialog, dialogClass, glass } from "./Glass";
 
 export type DateRange = [string | null, string | null];
 const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -30,11 +31,12 @@ export function RangeCalendar(props: {
     );
   }
   return (
-    <Dialog
+    <GlassDialog
       open
       accessibilityLabel={t("Select a date range")}
-      class="m-auto self-center rounded-xl border border-border bg-popover p-2 shadow-lg"
+      class={dialogClass + " p-2"}
       style={{ width: Math.min(318, windowSize().width - 16) }}
+      backdropStyle={glass("scrim")}
       onOpenChange={({ open }) => {
         if (!open) props.close();
       }}
@@ -71,6 +73,6 @@ export function RangeCalendar(props: {
           }}
         />
       </Scroll>
-    </Dialog>
+    </GlassDialog>
   );
 }

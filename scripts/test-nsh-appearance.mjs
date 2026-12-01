@@ -6,6 +6,12 @@ for (const scheme of ["light", "dark"]) {
   await app.setColorScheme(scheme);
   await settle();
   await capture(scheme + "-library.png");
+  await app.window("main").pressClose();
+  await app.waitFor("exit-prompt");
+  await settle();
+  await capture(scheme + "-exit.png");
+  await app.press("cancel-exit");
+  await app.waitFor("exit-prompt", {state: "gone"});
   await app.press("toolbar-language");
   await app.waitFor("English");
   await settle();

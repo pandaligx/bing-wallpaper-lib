@@ -1,7 +1,7 @@
 import { computed, List, signal, View, windowSize } from "nsh";
 import { Text } from "./Text";
-import { dialogClass, glass, progressFill, progressTrack } from "./Glass";
-import { Button, Dialog, Progress } from "nsh/base";
+import { GlassDialog, dialogClass, glass, progressFill, progressTrack } from "./Glass";
+import { Button, Progress } from "nsh/base";
 import type { ViewRef } from "nsh";
 import { enqueue, jobs, removeJobs, pauseJobs, month, stopJob, photos, saved, transfers } from "../library";
 import type { Job, Photo } from "../library";
@@ -297,10 +297,9 @@ export function DownloadCenter() {
         />
       </If>
       <If when={removing().length > 0}>
-        <Dialog
+        <GlassDialog
           open
           class={dialogClass + " p-4"}
-          style={glass("popup")}
           backdropStyle={glass("scrim")}
           onOpenChange={({ open }) => {
             if (!open) removing.set([]);
@@ -325,7 +324,7 @@ export function DownloadCenter() {
               />
             </View>
           </View>
-        </Dialog>
+        </GlassDialog>
       </If>
     </View>
   );

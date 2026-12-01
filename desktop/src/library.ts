@@ -65,8 +65,12 @@ async function queryUpdate(provider: string, download: boolean, automatic: boole
   checking.set(true);
   downloadingUpdate.set(download);
   try {
-    const result: Update = JSON.parse(await Library.checkUpdate(download));
+    const result: Update | { state: "deferred"; retryAt: number } = JSON.parse(await Library.checkUpdate(download));
     if (source() !== provider) return;
+    if (result.state === "deferred") {
+      if (!automatic) notify(provider + " · " + t("Retry after") + " " + new Date(result.retryAt * 1000).toLocaleTimeString());
+      return;
+    }
     if (result.state === "current") {
       update.set(null);
       if (!automatic) notify(t("Already up to date") + " · " + provider);

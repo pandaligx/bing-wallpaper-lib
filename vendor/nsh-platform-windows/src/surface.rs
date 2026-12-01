@@ -733,8 +733,14 @@ impl Surface {
         for f in self.on_resized.borrow().iter() {
             f(width, height);
         }
-        self.await_layout(ROOT_ID, Size::new(Points(width), Points(height)));
+        if !self.live_geometry(self.hwnd()) {
+            self.await_layout(ROOT_ID, Size::new(Points(width), Points(height)));
+        }
         self.invalidate();
+    }
+
+    pub(crate) fn live_geometry(&self, hwnd: HWND) -> bool {
+        self.continuous_present.get() && crate::window::shell(hwnd).is_some_and(|s| s.sizing.get())
     }
 
     /// Waits for the engine's layout of root `id` at `size` and applies what

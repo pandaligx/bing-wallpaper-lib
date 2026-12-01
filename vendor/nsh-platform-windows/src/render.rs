@@ -1557,24 +1557,20 @@ pub(crate) fn frame(surface: &Rc<Surface>, same_scene: bool) -> bool {
         return false;
     };
     let resized = chain.size != (size.0.max(1), size.1.max(1));
-    if let Err(err) = chain.resize(&gfx, size) {
-        log::error!("cannot resize the swap chain: {err}");
-        *swap = None;
-        return false;
-    }
-    // A window that is resized draws now, once its frame in flight is shown:
-    // a resize's frames presented faster than the display shows them would
-    // queue up, and the window would trail the pointer by all of them. That
-    // wait holds the thread up for a vblank at most, the one exception: the
-    // others wait until the compositor has room, so that no window's present
-    // holds the thread up for another's vblank. The damage stays.
-    let ready = if resized {
+    // Keep the last presented image attached until a full replacement can
+    // be painted and submitted in this pass. Resizing first discards it.
+    let ready = if resized && !surface.continuous_present.get() {
         chain.wait_ready()
     } else {
         chain.ready()
     };
     if !ready {
         return true;
+    }
+    if let Err(err) = chain.resize(&gfx, size) {
+        log::error!("cannot resize the swap chain: {err}");
+        *swap = None;
+        return false;
     }
     if (surface.target_scale.get() - scale).abs() > f32::EPSILON {
         chain.drop_target();
@@ -1936,20 +1932,20 @@ pub(crate) fn window_frame(
         return false;
     };
     let resized = chain.size != (size.0.max(1), size.1.max(1));
-    if let Err(err) = chain.resize(&gfx, size) {
-        log::error!("cannot resize a window's swap chain: {err}");
-        *swap = None;
-        return false;
-    }
-    // As the main window's ([`frame`]): resized, it draws once its frame in
-    // flight is shown; otherwise it waits until its swap chain has room.
-    let ready = if resized {
+    // Keep the last presented image attached until a full replacement can
+    // be painted and submitted in this pass. Resizing first discards it.
+    let ready = if resized && !surface.continuous_present.get() {
         chain.wait_ready()
     } else {
         chain.ready()
     };
     if !ready {
         return true;
+    }
+    if let Err(err) = chain.resize(&gfx, size) {
+        log::error!("cannot resize a window's swap chain: {err}");
+        *swap = None;
+        return false;
     }
     if (target_scale.replace(scale) - scale).abs() > f32::EPSILON {
         chain.drop_target();

@@ -37,7 +37,7 @@ pub fn list() -> Result<String> {
 }
 
 async fn text(client: &reqwest::Client, url: &str) -> Result<String> {
-    let mut response = client.get(url).send().await?.error_for_status()?;
+    let mut response = crate::regional_http::get(client, reqwest::Url::parse(url)?).await?;
     let mut data = Vec::new();
     while let Some(chunk) = response.chunk().await? {
         ensure!(
@@ -76,21 +76,48 @@ pub async fn refresh(source: Source) -> Result<String> {
             }
         }))
         .build()?;
-    let remote = text(&client, source.archive()).await;
+    let cache = paths::cache_file()?;
+    let timestamp = cache.with_file_name(format!("archive-{}-fetched-at", source.name()));
+    let lock = fs::OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .open(cache.with_file_name("archive-refresh.lock"))?;
+    match fs2::FileExt::try_lock_exclusive(&lock) {
+        Ok(()) => {}
+        Err(e) if e.raw_os_error() == fs2::lock_contended_error().raw_os_error() => {
+            return Ok(String::new());
+        }
+        Err(e) => return Err(e.into()),
+    }
+    // The project archive updates every four hours. Bing's recent window
+    // continues on its own half-hour cadence.
+    let now = chrono::Utc::now().timestamp();
+    let last = crate::regional_http::timestamp(&timestamp)?;
+    let due = !cache.is_file() || last > now || now.saturating_sub(last) >= 4 * 3600;
+    let remote = if due {
+        Some(text(&client, source.archive()).await)
+    } else {
+        None
+    };
     let mut entries = archive::local_entries();
     let mut updated = false;
+    let mut fetched_archive = false;
     let mut errors = Vec::new();
     match remote {
-        Ok(json) => {
+        Some(Ok(json)) => {
             let data = archive::parse_zxyongyo_archive(&json);
             if !data.is_empty() {
                 entries = archive::merge_entries_prefer_primary(data, entries);
                 updated = true;
+                fetched_archive = true;
             } else {
                 errors.push(format!("{} 归档为空", source.name()));
             }
         }
-        Err(e) => errors.push(format!("{} 归档：{e}", source.name())),
+        Some(Err(e)) if e.is::<crate::regional_http::Limited>() => {}
+        Some(Err(e)) => errors.push(format!("{} 归档：{e}", source.name())),
+        None => {}
     }
     for host in ["cn.bing.com", "www.bing.com"] {
         let mut recent = Vec::new();
@@ -117,8 +144,11 @@ pub async fn refresh(source: Source) -> Result<String> {
     if crate::region::selected()? != Some(source) {
         return Ok(String::new());
     }
-    if let Some(backup) = save_cache(&paths::cache_file()?, &entries)? {
+    if let Some(backup) = save_cache(&cache, &entries)? {
         errors.push(format!("已保留无法解析的原归档：{backup}"));
+    }
+    if fetched_archive {
+        paths::write_atomic(&timestamp, now.to_string().as_bytes())?;
     }
     let mut current = CATALOG.write().map_err(|_| anyhow!("壁纸库不可用"))?;
     if *current != entries {

@@ -81,11 +81,12 @@ export function Toggle(props: {
         accessibilityLabel={props.label}
         onChange={({ checked }) => props.change(checked)}
         trackClass="justify-center rounded-full"
-        trackStyle={{ width: 62, height: 26, backgroundColor: props.value
+        hitSlop={4}
+        trackStyle={{ width: 40, height: 19, backgroundColor: props.value
           ? (colorScheme() === "dark" ? "#30d158" : "#34c759")
           : (colorScheme() === "dark" ? "rgba(235,235,245,.3)" : "rgba(59,59,66,.3)") }}
-        thumbStyle={{ width: 37, height: 23, marginLeft: 1.5, boxShadow: "0 1px 3px rgba(0,0,0,.18)" }}
-        thumbClass="rounded-full bg-white transition-transform duration-150 checked:translate-x-[22.5px] active:scale-110"
+        thumbStyle={{ width: 22, height: 16, marginLeft: 1.5, boxShadow: "0 1px 3px rgba(0,0,0,.18)" }}
+        thumbClass="rounded-full bg-white transition-transform duration-150 checked:translate-x-[15px] active:scale-105"
       />
     </View>
   );

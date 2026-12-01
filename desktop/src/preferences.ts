@@ -1,4 +1,4 @@
-import { computed, effect, locale, localeSettings, setColorScheme, setTheme, signal } from "nsh";
+import { computed, effect, locale, localeSettings, reduceMotion, setColorScheme, setTheme, signal } from "nsh";
 import { setLocale } from "nsh/i18n";
 import { Library } from "wallpaper-native";
 
@@ -6,6 +6,7 @@ export interface Preferences {
   language: string;
   ui_font_size?: number;
   smooth_wheel?: boolean;
+  photo_motion?: "full" | "system" | "off";
   auto_update_enabled?: boolean;
   theme_preference: "system" | "light" | "dark";
   download_dir: string | null;
@@ -27,6 +28,10 @@ export interface Preferences {
 
 export const preferences = signal<Preferences | null>(null);
 export const smoothWheel = () => preferences()?.smooth_wheel ?? true;
+export function photoMotion() {
+  const preference = preferences()?.photo_motion ?? "full";
+  return preference === "system" ? (reduceMotion() ? "reduced" : "full") : preference;
+}
 export const uiFontSize = signal(12);
 export const status = signal("");
 export const isError = signal(false);
@@ -64,6 +69,9 @@ const keys =
 keys.push("Speed", "Remaining");
 export const monthNames = "January February March April May June July August September October November December".split(" ");
 const extras: Record<string, string[]> = {
+  "Photo transitions": ["图片动效", "写真のアニメーション", "사진 전환 효과", "Анимация фотографий", "Transitions des photos"],
+  "Enabled": ["开启", "オン", "켜짐", "Включено", "Activées"],
+  "Disabled": ["关闭", "オフ", "꺼짐", "Выключено", "Désactivées"],
   Sun: ["日", "日", "일", "Вс", "dim."],
   Mon: ["一", "月", "월", "Пн", "lun."],
   Tue: ["二", "火", "화", "Вт", "mar."],
@@ -180,6 +188,7 @@ const extras: Record<string, string[]> = {
   Cancelled: ["已取消", "キャンセル済み", "취소됨", "Отменено", "Annulé"],
   Pause: ["暂停", "一時停止", "일시 정지", "Пауза", "Pause"],
   Retry: ["重试", "再試行", "재시도", "Повторить", "Réessayer"],
+  "Retry after": ["可重试时间", "再試行可能時刻", "다시 시도 가능 시간", "Повторите после", "Réessayer après"],
   Save: ["保存", "保存", "저장", "Сохранить", "Enregistrer"],
   Cancel: ["取消", "キャンセル", "취소", "Отмена", "Annuler"],
   Region: ["更新地区", "更新地域", "업데이트 지역", "Регион обновлений", "Région des mises à jour"],

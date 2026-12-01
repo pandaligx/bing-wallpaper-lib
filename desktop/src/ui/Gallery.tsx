@@ -28,21 +28,24 @@ import { releaseUnusedImages, Thumbnail } from "./Thumbnail";
 const positions = new Map<string, number>();
 const slideDurationMs = 4000;
 let previewOpener: ViewRef | undefined;
-function openPreview(photo: Photo, opener?: ViewRef) {
+let previewAnchor: ViewRef | undefined;
+function openPreview(photo: Photo, opener?: ViewRef, anchor = opener) {
   previewOpener = opener;
+  previewAnchor = anchor;
   selected.set(photo);
 }
 function closePreview() {
   selected.set(null);
   const opener = previewOpener;
   previewOpener = undefined;
+  previewAnchor = undefined;
   if (opener) setTimeout(() => opener.focus(), 0);
 }
 export function columns(sidebarWidth: number) {
   return Math.max(1, Math.floor((windowSize().width - sidebarWidth - 40) / 230));
 }
 const section = () => (page() === "month" ? month() : page());
-function CardActions(props: { photo: Photo; featured?: boolean }) {
+function CardActions(props: { photo: Photo; featured?: boolean; anchor?: () => ViewRef | undefined }) {
   let previewButton: ViewRef | undefined;
   const busy = () => active().includes(props.photo.date);
   const progress = () => transfers().find((tr) => tr.date === props.photo.date && tr.state === "active");
@@ -57,7 +60,7 @@ function CardActions(props: { photo: Photo; featured?: boolean }) {
             buttonRef={(node) => {
               previewButton = node;
             }}
-            press={() => openPreview(props.photo, previewButton)}
+            press={() => openPreview(props.photo, previewButton, props.anchor?.())}
           />
         </If>
         <WallpaperAction
@@ -105,6 +108,7 @@ function Featured(props: { available: number; viewportHeight: number; visible: b
     return recent.filter((photo) => photo.date >= cutoff);
   });
   const index = signal(0);
+  const presented = signal<Photo | null>(null);
   const countdown = createMotion({ initial: { scaleX: 0, opacity: 1 } });
   const at = (delta = 0) => slides()[(index() + delta + slides().length) % slides().length];
   const step = (delta: number) => index.set((index() + delta + slides().length) % slides().length);
@@ -155,7 +159,7 @@ function Featured(props: { available: number; viewportHeight: number; visible: b
         class="flex-1 overflow-hidden rounded-lg bg-muted focus-visible:ring-2 focus-visible:ring-ring"
         style={{ height: Math.round(height() * 0.76) }}
       >
-        <CarouselImage side src={at(delta).thumbnail} />
+        <CarouselImage side photo={at(delta)} />
         <View class="absolute inset-0 items-center justify-center" style={{ pointerEvents: "none" }}>
           <View
             class="size-8 items-center justify-center rounded-full"
@@ -179,20 +183,12 @@ function Featured(props: { available: number; viewportHeight: number; visible: b
           ref={(node) => {
             opener = node;
           }}
-          accessibilityLabel={t("Preview") + " · " + at().date}
-          onPress={() => openPreview(at(), opener)}
+          accessibilityLabel={t("Preview") + " · " + (presented() ?? at()).date}
+          onPress={() => openPreview(presented() ?? at(), opener)}
           class="overflow-hidden rounded-xl bg-muted focus-visible:ring-2 focus-visible:ring-ring"
           style={{ width: `${centerShare() * 100}%`, height: "100%" }}
         >
-          <CarouselImage src={at().preview} />
-          <View class="absolute bottom-0 inset-x-0 items-center px-3 pt-4 pb-2" style={captionShade}>
-            <If when={!!at().headline && at().headline !== at().date}>
-              <Text class="text-sm text-white text-center line-clamp-1">{at().headline}</Text>
-            </If>
-            <Text testID="hero-date" class="text-xs text-white text-center">
-              {at().date}
-            </Text>
-          </View>
+          <CarouselImage photo={at()} shown={(photo) => presented.set(photo)} />
           <If when={slides().length > 1}>
             <View testID="hero-countdown" class="absolute bottom-0 inset-x-0 overflow-hidden bg-white/25"
               style={{ height: 2, pointerEvents: "none" }}>
@@ -203,7 +199,7 @@ function Featured(props: { available: number; viewportHeight: number; visible: b
         <If when={slides().length > 1}>{side(1)}</If>
       </View>
       <View class="flex-row items-center justify-center">
-        <CardActions featured photo={at()} />
+        <CardActions featured photo={presented() ?? at()} anchor={() => opener} />
       </View>
     </View>
   );
@@ -335,7 +331,7 @@ export function Preview(props: { photo: Photo }) {
     const next = list()[index() + delta];
     if (next) selected.set(next);
   }
-  keymap.bind({ left: () => step(-1), right: () => step(1), escape: closePreview });
+  keymap.bind({ left: () => step(-1), right: () => step(1) });
   const transfer = () => transfers().find((tr) => tr.date === item().date && tr.state === "active");
   return (
     <PhotoViewer
@@ -343,8 +339,14 @@ export function Preview(props: { photo: Photo }) {
       title={item().headline || item().date}
       closeId="close-preview"
       close={closePreview}
+      anchor={previewAnchor}
       photo={() => (
-        <Image src={item().preview} style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+        <View class="absolute inset-0">
+          <If when={item().thumbnail && item().thumbnail !== item().preview}>
+            <Image src={item().thumbnail} class="absolute inset-0" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+          </If>
+          <Image src={item().preview} class="absolute inset-0" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+        </View>
       )}
       details={() => (
         <View>
