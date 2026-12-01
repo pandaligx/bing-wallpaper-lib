@@ -4,15 +4,17 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { nativeTestDirectory } from "./nsh-test-host.mjs";
 
 const [platform, photo, destination] = process.argv.slice(2);
 if (!["windows", "linux", "macos"].includes(platform) || !photo || !destination) {
   throw Error("Usage: node scripts/capture-nsh-glass.mjs windows|linux|macos image.jpg output-directory");
 }
 const root = fileURLToPath(new URL("../", import.meta.url));
+const working = nativeTestDirectory(root, platform);
+mkdirSync(join(root, "desktop/.nsh"), { recursive: true });
 const fixture = mkdtempSync(join(root, "desktop/.nsh/glisse-"));
-const desktop = join(root, "desktop");
-const output = relative(desktop, resolve(destination)).replaceAll("\\", "/");
+const output = relative(working, resolve(destination)).replaceAll("\\", "/");
 mkdirSync(resolve(destination), { recursive: true });
 const image = "data:image/jpeg;base64," + readFileSync(photo).toString("base64");
 try {
@@ -56,7 +58,7 @@ try {
     }, 60000);`);
   const args = ["test", test, "--target", platform];
   if (platform === "windows") args.push("--foreground");
-  const child = spawnSync(process.env.NSH_BIN || "nsh", args, { cwd: desktop, stdio: "inherit" });
+  const child = spawnSync(process.env.NSH_BIN || "nsh", args, { cwd: working, stdio: "inherit" });
   if (child.error) throw child.error;
   process.exitCode = child.status ?? 1;
 } finally {

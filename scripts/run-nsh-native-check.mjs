@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { nativeTestDirectory } from './nsh-test-host.mjs';
 
 const [scenario, target] = process.argv.slice(2);
 const scenarios = new Map([['appearance', 180000], ['desktop', 180000]]);
@@ -25,7 +26,7 @@ writeFileSync(file, source, { flag: 'wx' });
 try {
   const args = ['test', file, '--target', target];
   if (target === 'windows') args.push('--foreground');
-  const result = spawnSync(process.env.NSH_BIN || 'nsh', args, { stdio: 'inherit', cwd: join(root, 'desktop') });
+  const result = spawnSync(process.env.NSH_BIN || 'nsh', args, { stdio: 'inherit', cwd: nativeTestDirectory(root, target) });
   if (result.error) throw result.error;
   process.exitCode = result.status ?? 1;
 } finally {

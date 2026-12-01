@@ -77,10 +77,23 @@ public static class WallpaperScrollInput {
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr window);
     [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] static extern bool BringWindowToTop(IntPtr window);
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
+    [DllImport("user32.dll")] static extern bool AttachThreadInput(uint from, uint to, bool attach);
+    [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
     public static bool Focus(IntPtr window) {
-        BringWindowToTop(window);
-        SetForegroundWindow(window);
-        return GetForegroundWindow() == window;
+        IntPtr foreground = GetForegroundWindow();
+        if (foreground == window) return true;
+        uint process;
+        uint owner = GetWindowThreadProcessId(foreground, out process);
+        uint caller = GetCurrentThreadId();
+        bool joined = owner != 0 && owner != caller && AttachThreadInput(caller, owner, true);
+        try {
+            BringWindowToTop(window);
+            SetForegroundWindow(window);
+            return GetForegroundWindow() == window;
+        } finally {
+            if (joined) AttachThreadInput(caller, owner, false);
+        }
     }
     public static void Run(IntPtr hwnd, bool precision, int rate, int seconds, int reverseEverySeconds) {
         Point pt = new Point {x=680,y=420};
@@ -118,6 +131,7 @@ try {
     } until (($window.MainWindowHandle -ne 0 -and ($NoFrameMonitor -or (Get-Content $log -ErrorAction SilentlyContinue | Select-String '^fps '))) -or [DateTime]::UtcNow -ge $limit)
     if ($window.MainWindowHandle -eq 0) { throw 'Native window was unavailable' }
     Start-Sleep -Seconds $WarmupSeconds
+    $window.Refresh()
     if (![WallpaperScrollInput]::Focus($window.MainWindowHandle)) {
         $shell = New-Object -ComObject WScript.Shell
         [void]$shell.AppActivate($window.Id)
@@ -136,7 +150,7 @@ try {
     $inputRate = if ($InputMode -eq 'precision') { $PrecisionEventsPerSecond } else { $NotchesPerSecond }
     if ($PresentMon) {
         $targetArgs = if ($TrackByName) { @("--process_name", [IO.Path]::GetFileName($binary)) } else { @("--process_id", $window.Id) }
-        $capture = Start-Process -FilePath (Resolve-Path $PresentMon) -ArgumentList ($targetArgs + @("--timed", ($Seconds + 1), "--terminate_after_timed", "--output_file", ('"'+(Join-Path $out "presents.csv")+'"'))) -WindowStyle Hidden -RedirectStandardError (Join-Path $out "presentmon.log") -RedirectStandardOutput (Join-Path $out "presentmon.stdout") -PassThru
+        $capture = Start-Process -FilePath (Resolve-Path $PresentMon) -ArgumentList ($targetArgs + @("--v1_metrics", "--timed", ($Seconds + 1), "--terminate_after_timed", "--output_file", ('"'+(Join-Path $out "presents.csv")+'"'))) -WindowStyle Hidden -RedirectStandardError (Join-Path $out "presentmon.log") -RedirectStandardOutput (Join-Path $out "presentmon.stdout") -PassThru
     }
     [WallpaperScrollInput]::Run($window.MainWindowHandle, $InputMode -eq 'precision', $inputRate, $Seconds, $ReverseEverySeconds)
     if (!$PresentOnly) {
