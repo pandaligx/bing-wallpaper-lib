@@ -1,6 +1,7 @@
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, relative, dirname } from 'node:path';
+import { join, relative, dirname, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const dir = mkdtempSync(join(tmpdir(), 'gtk-carousel-'));
@@ -16,7 +17,7 @@ for (const file of ['App.tsx', ...readdirSync('desktop/src', {recursive: true}).
   const native = './' + relative(dirname(file), 'probe-library').replaceAll('\\', '/');
   write(file, read(join(dir, file)).replaceAll('"wallpaper-native"', JSON.stringify(native)));
 }
-const photos = ['snow.jpg','squirrel.jpg'].map(name => 'data:image/jpeg;base64,' + readFileSync('scripts/fixtures/appearance/' + name).toString('base64'));
+const photos = ['snow.jpg','squirrel.jpg'].map(name => pathToFileURL(resolve('scripts/fixtures/appearance/' + name)).href);
 write('probe-library.ts', `const images = ${JSON.stringify(photos)};
   const catalog = Array.from({length: 14}, (_, i) => ({ date: new Date(Date.UTC(2026,11,15-i)).toISOString().slice(0,10), headline: i % 2 ? "Autumn canopy":"Winter landscape", description:"", thumbnail:images[i%2], preview:images[i%2] }));
   const methods = { catalogRevision:() => 1, catalog:() => JSON.stringify(catalog), windowFrameRate:()=>60, labels:()=> "{}", opaqueMaterials:async()=>false, favorites:()=> "[]", localFiles:async()=>"[]", downloadHistory:async()=>"[]", trayAvailable:()=>false, backgroundLaunch:()=>false, regionPreference:()=>"auto", canApplyWallpaper:async()=>true, preferences:async()=>JSON.stringify({language:"english",theme_preference:"system",show_fps:true,wallpaper_target:{type:"all"}}) };
@@ -31,8 +32,7 @@ let source = read(join(dir, item))
   .replace('mounted = false;', 'if(!props.side)log("dispose"); mounted = false;')
   .replace('decoded[slot] = sources[slot](); ready(slot);', 'if(!props.side)log("load "+slot); decoded[slot] = sources[slot](); ready(slot);');
 // Keep the incoming photo drawable, underneath the displayed one.
-source=source.replace('opacity: slot === 0 ? 1 : blend.opacity','opacity: 1, zIndex: active() === slot ? 1 : 0')
-  .replace('else sources[next].set(url);', 'else { if(!props.side)log("set "+next+" length"+url.length); sources[next].set(url); }')
+source=source.replace('else sources[next].set(url);', 'else { if(!props.side)log("set "+next+" length"+url.length); sources[next].set(url); }')
   .replace('onLoad={() =>','onLoadStart={() => {if(!props.side)log("start "+slot)}} onLoad={() =>');
 write(item,source);
 write('App.tsx', 'import {trace} from "./src/ui/CarouselImage";\n' + read(join(dir,'App.tsx')).replace('<FrameCounter />','<Text testID="probe" accessibilityLabel={trace()}>FPS</Text>'));
