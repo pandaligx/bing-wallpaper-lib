@@ -55,7 +55,7 @@ jobs:
           python3 -m http.server 8765 --bind 127.0.0.1 --directory scripts/fixtures/appearance >target/probe-http.log 2>&1 &
           server=$!
           trap 'kill "$server"' EXIT
-          for mode in plain; do
+          for mode in plain http; do
             echo "##[group]$mode"
             NSH_GTK_TRACE="$PWD/target/probe-$mode-native.log" PROBE_MODE=$mode xvfb-run -a dbus-run-session -- node .github/gtk-carousel-probe.mjs >target/probe-$mode.log 2>&1 && echo PASS || echo FAIL
             tail -n 5 target/probe-$mode.log

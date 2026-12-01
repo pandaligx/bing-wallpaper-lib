@@ -16,6 +16,7 @@ patch("if WAITING.with_borrow(|w| w.contains_key(&id)) {", 'eprintln!("GLASS fet
 patch("if self.ticket.is_some() {", 'if self.ticket.is_some() { eprintln!("GLASS forget {}",self.ids.0);')
 patch("let Some(image) = s.image.as_mut().filter(|i| i.generation == generation) else {\n            return;\n        };\n        image.load = None;\n        let mut hook", 'eprintln!("GLASS loaded node={id} gen={generation} live={:?} handler={} ok={}",s.image.as_ref().map(|i|i.generation),events.contains(EventKind::Load),result.is_ok()); let Some(image) = s.image.as_mut().filter(|i| i.generation == generation) else { return; }; image.load = None; let mut hook')
 s=s.replace('eprintln!("GLASS ', 'trace!("GLASS ')
+s=s.replace('glib::MainContext::default().invoke(move || {', 'glib::MainContext::default().invoke_with_priority(glib::Priority::HIGH_IDLE, move || {')
 marker='pub use nsh_core::image::loader::AssetBase;'
 assert marker in s
 s=s.replace(marker, marker + '''
