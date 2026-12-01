@@ -22,4 +22,18 @@ jobs:
           sha256sum -c nsh-linux-x86_64.tar.gz.sha256
           tar -xf nsh-linux-x86_64.tar.gz
           echo "$RUNNER_TEMP/nsh/bin" >> "$GITHUB_PATH"
-      - run: xvfb-run -a dbus-run-session -- node .github/gtk-carousel-probe.mjs
+      - run: |
+          mkdir -p target
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory scripts/fixtures/appearance >target/probe-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          for mode in http retry size; do
+            echo "##[group]$mode"
+            PROBE_MODE=$mode xvfb-run -a dbus-run-session -- node .github/gtk-carousel-probe.mjs >target/probe-$mode.log 2>&1 && echo PASS || echo FAIL
+            tail -n 5 target/probe-$mode.log
+            echo "##[endgroup]"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gtk-carousel-evidence
+          path: target/probe-*
