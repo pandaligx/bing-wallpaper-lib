@@ -239,6 +239,9 @@ pub(crate) struct Surface {
     fps: RefCell<Option<Rc<crate::fps::Fps>>>,
     /// Paces animation frames while something animates.
     ticker: RefCell<Option<crate::window::Ticker>>,
+    /// The main swap chain's most recent animation tick. The DWM clock
+    /// takes over when this window stops receiving DXGI frame wakes.
+    last_present_tick: Cell<Option<std::time::Instant>>,
     pub(crate) continuous_present: Cell<bool>,
     /// Extra frame clients (transitions, glides, spinners): called on every
     /// frame until they are done, each with its deadline ([`Next::At`]; a
@@ -355,6 +358,7 @@ impl Surface {
             host_tokens: RefCell::new(None),
             js_frame: Cell::new(false),
             ticker: RefCell::new(None),
+            last_present_tick: Cell::new(None),
             continuous_present: Cell::new(false),
             frame_clients: RefCell::default(),
             keeper: Cell::new(None),
@@ -410,8 +414,15 @@ impl Surface {
         }
         self.shader_renderer.borrow()
             .get_or_init(|| {
+                #[cfg(not(feature = "window-adapter"))]
                 let renderer =
                     nsh_engine::shader::Renderer::new(nsh_engine::shader::PixelFormat::Bgra);
+                #[cfg(feature = "window-adapter")]
+                let renderer = nsh_engine::shader::Renderer::with_window_adapter(
+                    nsh_engine::shader::PixelFormat::Bgra, Some(crate::gfx::get().ok()?.adapter_luid),
+                );
+                #[cfg(feature = "window-adapter")]
+                crate::fps::graphics(renderer.as_ref().map_or("D3D11 · shader unavailable", |r| &r.window_adapter_summary));
                 if renderer.is_none() {
                     self.control(EngineControl::shaders_unavailable);
                 }
@@ -433,6 +444,7 @@ impl Surface {
         }
         let mut env = self.environment.get();
         if software {
+            crate::fps::graphics("WARP · software rendering");
             self.shaders_before_software.set(Some(env.shaders));
             env.shaders = false;
         } else if let Some(previous) = self.shaders_before_software.take() {
@@ -1383,9 +1395,24 @@ impl Surface {
         });
     }
 
+    /// Sample animations just before the visible window consumes its
+    /// frame-latency token. Independent clocks can otherwise submit the
+    /// preceding scroll position twice while reporting a full present rate.
+    pub(crate) fn tick_for_present(self: &Rc<Self>, hwnd: HWND) {
+        if self.continuous_present.get() && self.wants_frames()
+            && self.shaders_before_software.get().is_none()
+            && crate::fps::is_main(hwnd.0 as isize) && crate::gfx::composed(hwnd)
+        {
+            self.last_present_tick.set(Some(std::time::Instant::now()));
+            self.frame(true);
+        }
+    }
+
     /// One frame of the ticker (`WM_NSH_TICK`).
     pub(crate) fn tick(self: &Rc<Self>) {
-        self.frame(true);
+        if self.last_present_tick.get().is_none_or(|t| t.elapsed() > std::time::Duration::from_millis(50)) {
+            self.frame(true);
+        }
         if let Some(t) = &*self.ticker.borrow() {
             if self.wants_frames() {
                 t.ticked();

@@ -371,6 +371,7 @@ impl ShaderState {
                         log::debug!(
                             "shader: cannot open a shared frame ({e}); reading frames back"
                         );
+                        crate::fps::shared_texture_failed();
                         UNSHARED.with(|u| u.borrow_mut().push((self.surface.clone(), id)));
                         // The switch happens before the next frame: ask for it.
                         if let Some(surface) = self.surface.upgrade() {

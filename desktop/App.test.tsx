@@ -1,5 +1,39 @@
 import { expect, open, test } from "nsh/test";
 
+test("shows FPS beside the language picker by default and saves the switch", async () => {
+  let show: boolean | undefined;
+  const settings = () => JSON.stringify({
+    language: "system", theme_preference: "system", show_fps: show,
+    wallpaper_target: { type: "all" }, auto_wallpaper_hour: 8, auto_wallpaper_minute: 0, periodic_interval_minutes: 60,
+  });
+  const app = await open("./App.tsx", {
+    platform: "windows", width: 860, height: 640,
+    modules: { "wallpaper-native": {
+      "Library.preferences": settings, "Library.source": "",
+      "Library.configure": (patch: string) => { show = JSON.parse(patch).show_fps; return settings(); },
+    } },
+  });
+  await app.waitFor("toolbar-fps");
+  const buttons = ["nav-back", "nav-forward", "navigation", "toolbar-theme", "toolbar-language"].map(id => app.layout(id)!);
+  const spacing = buttons[1].x - (buttons[0].x + buttons[0].width);
+  for (let i = 1; i < buttons.length; i++) {
+    const gap = buttons[i].x - (buttons[i - 1].x + buttons[i - 1].width);
+    expect(Math.abs(gap - spacing)).toBeLessThan(1);
+    expect(Math.abs(buttons[i].y - buttons[0].y)).toBeLessThan(1);
+  }
+  const language = app.layout("toolbar-language")!;
+  expect(app.layout("toolbar-fps")!.x >= language.x + language.width - 1).toBe(true);
+  await app.press("nav-settings");
+  await app.press("show-fps");
+  await app.waitFor("toolbar-fps", { state: "gone" });
+  expect(show).toBe(false);
+  await app.press("nav-home");
+  await app.press("nav-settings");
+  await app.press("show-fps");
+  await app.waitFor("toolbar-fps");
+  expect(show).toBe(true);
+});
+
 test("defaults photo transitions to system and keeps an explicit choice", async () => {
   let motion: string | undefined;
   const settings = () => JSON.stringify({
@@ -33,6 +67,8 @@ test("honors reduced transparency in both themes and keeps the gallery and calen
     platform: "windows", width: 1000, height: 680,
     modules: { "wallpaper-native": {
       "Library.opaqueMaterials": true, "Library.source": "",
+      "Library.preferences": JSON.stringify({ language: "en", theme_preference: "system",
+        wallpaper_target: { type: "all" }, auto_wallpaper_hour: 8, auto_wallpaper_minute: 0, periodic_interval_minutes: 60 }),
       "Library.catalog": JSON.stringify([{ date: "2026-03-01", headline: "Beach", description: "", thumbnail: "", preview: "" }]),
     } },
   });

@@ -1,6 +1,6 @@
 import { effect, Image, keymap, List, signal, View, windowSize } from "nsh";
 import { Text } from "./Text";
-import { GlassDialog, dialogClass, glass } from "./Glass";
+import { GlassDialog, GlassToolbar, dialogClass, glass } from "./Glass";
 import type { ViewRef } from "nsh";
 import { Button } from "nsh/base";
 import { Library } from "wallpaper-native";
@@ -10,7 +10,6 @@ import { PhotoViewer } from "./PhotoViewer";
 import { localFiles as files, scanLocalFiles } from "../library";
 import { columns } from "./Gallery";
 import { Action } from "./Action";
-import { releaseUnusedImages } from "./Thumbnail";
 
 function LocalImage(props: {
   name: string;
@@ -59,7 +58,7 @@ function LocalImage(props: {
     return () => {
       visible = false;
       clearTimeout(timer);
-      if (preview) setTimeout(releaseUnusedImages, 0);
+      if (preview) setTimeout(() => Library.trimImages(), 0);
     };
   });
   return (
@@ -214,7 +213,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
   };
   return (
     <View class="flex-1 gap-2">
-      <View class="flex-row flex-wrap self-start gap-2 rounded-xl px-2 py-1">
+      <GlassToolbar label={t("Local photos")}>
         <Action icon="refresh-cw" id="scan-local" label={t("Refresh")} press={() => run(scan)} />
         <Action
           icon="folder-open"
@@ -240,7 +239,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
           disabled={!selection().length}
           press={() => confirm.set([...selection()])}
         />
-      </View>
+      </GlassToolbar>
       <If when={!files().length}>
         <Text class="text-xs text-muted-foreground">{t("No downloaded wallpapers yet")}</Text>
       </If>
@@ -282,7 +281,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
                 <Action
                   icon="square-check"
                   id={"select-" + name()}
-                  primary={selection().includes(name())}
+                  selected={selection().includes(name())}
                   label={t("Select")}
                   press={() => toggle(name())}
                 />
@@ -325,6 +324,8 @@ export function LocalGallery(props: { sidebarWidth: number }) {
       <If when={confirm().length > 0}>
         <GlassDialog
           open
+          role="alertdialog"
+          accessibilityLabel={t("Delete selected") + " (" + confirm().length + ")?"}
           class={dialogClass}
           backdropStyle={glass("scrim")}
           onOpenChange={({ open }) => {

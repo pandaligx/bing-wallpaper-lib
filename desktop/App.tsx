@@ -1,6 +1,7 @@
-import { computed, effect, Image, mount, Scroll, signal, View, windowSize } from "nsh";
+import { TransferProgress } from "./src/ui/TransferProgress";
+import { computed, effect, Image, mount, perfStats, Scroll, setFpsEnabled, setFpsMode, signal, View, windowSize } from "nsh";
 import { Text } from "./src/ui/Text";
-import { Progress, Toolbar } from "nsh/base";
+import { Toolbar } from "nsh/base";
 import { Application, currentWindow, displays, Tray, Window } from "nsh/desktop";
 import { Library } from "wallpaper-native";
 import {
@@ -49,12 +50,35 @@ import { observeMonitors } from "./src/ui/WallpaperAction";
 import { Icon } from "./src/ui/Icon";
 import { blurWindowContent } from "./src/ui/PhotoViewer";
 import { Action } from "./src/ui/Action";
-import { GlassDialog, GlassToolbarGroup, dialogClass, glass, opaqueMaterials, progressFill, progressTrack } from "./src/ui/Glass";
+import { GlassDialog, dialogClass, glass, opaqueMaterials } from "./src/ui/Glass";
 import { ToolbarChoice } from "./src/ui/WallpaperOptions";
 import { Gallery, Preview } from "./src/ui/Gallery";
 import { LocalGallery } from "./src/ui/LocalGallery";
 import { DownloadCenter } from "./src/ui/DownloadCenter";
 import { languages, Region, Settings } from "./src/ui/Settings";
+
+function FrameCounter() {
+  const nativeReading = signal<number | null>(null);
+  const useProfiler = signal(false);
+  effect(() => {
+    if (Library.windowFrameRate(true) !== -1) {
+      const timer = setInterval(() => nativeReading.set(Library.windowFrameRate(false)), 1000);
+      return () => clearInterval(timer);
+    }
+    useProfiler.set(true);
+    setFpsMode("hidden");
+    setFpsEnabled(true);
+    return () => setFpsEnabled(false);
+  });
+  const reading = computed(() => {
+    const fps = useProfiler() ? perfStats()?.fps : nativeReading();
+    return fps != null && fps >= 0 ? Math.round(fps) + " FPS" : "— FPS";
+  });
+  return <View testID="toolbar-fps" class="w-14 shrink-0 items-center justify-center"
+    desktop={{ windowDrag: true }}>
+    <Text class="text-xs text-muted-foreground">{reading()}</Text>
+  </View>;
+}
 
 const destinations = [
   { key: "home", icon: "house", label: "Home" },
@@ -74,13 +98,7 @@ function UpdateProgress(props: { bytes?: number }) {
     speed() && total() ? Math.ceil(Math.max(0, total() - received()) / speed()) + " s" : "…";
   return (
     <View class="gap-1">
-      <Progress
-        value={total() ? (100 * received()) / total() : 0}
-        indeterminate={!row() || !total()}
-        accessibilityLabel={t("Download progress")}
-        trackClass={progressTrack}
-        indicatorClass={progressFill}
-      />
+      <TransferProgress label={t("Download progress")} received={received()} total={row() ? total() : undefined} />
       <Text class="text-xs text-muted-foreground">
         {(received() / 1048576).toFixed(1)} / {(total() / 1048576).toFixed(1)} MiB
         {" · "}
@@ -360,11 +378,10 @@ function App() {
                 {(entry) => (
                   <Action
                     count={expandedRail() ? badgeCount(entry().key) : undefined}
-                    rail
                     row={expandedRail()}
                     icon={entry().icon}
                     id={"nav-" + entry().key}
-                    primary={page() === entry().key}
+                    selected={page() === entry().key}
                     label={t(entry().label)}
                     shortLabel={entry().key === "local" ? t("Local photos") : undefined}
                     press={() => go(entry().key)}
@@ -401,7 +418,7 @@ function App() {
                                 id={"month-" + ym()}
                                 label={ym()}
                                 shortLabel={t(monthNames[Number(ym().slice(5)) - 1])}
-                                primary={page() === "month" && month() === ym()}
+                                selected={page() === "month" && month() === ym()}
                                 press={() => {
                                   go("month", ym());
                                 }}
@@ -420,11 +437,10 @@ function App() {
             </If>
             <View class={"border-t border-sidebar-border " + (windowSize().height < 260 ? "px-2" : "p-2")}>
               <Action
-                rail
                 row={expandedRail()}
                 icon="settings-2"
                 id="nav-settings"
-                primary={page() === "settings"}
+                selected={page() === "settings"}
                 label={t("Settings")}
                 press={() => go("settings")}
               />
@@ -442,47 +458,44 @@ function App() {
             }}
           >
             <Toolbar accessibilityLabel={t("Navigation")} class="shrink-0 flex-row items-center gap-1">
-            <GlassToolbarGroup label={t("Navigation")}>
-            <Action
-              icon="chevron-left"
-              id="nav-back"
-              small
-              label={t("Back")}
-              disabled={cursor() === 0}
-              press={() => travel(-1)}
-            />
-            <Action
-              icon="chevron-right"
-              id="nav-forward"
-              small
-              label={t("Forward")}
-              disabled={cursor() >= latest()}
-              press={() => travel(1)}
-            />
-            <Action
-              icon="panel-left"
-              id="navigation"
-              small
-              label={t("Show/hide sidebar")}
-              press={() => (narrow() ? drawer.set(!drawer()) : sidebarCollapsed.set(!sidebarCollapsed()))}
-            />
-            </GlassToolbarGroup>
-            <GlassToolbarGroup label={t("Appearance")}>
-            <ToolbarChoice id="theme" icon="palette" label={t("Theme")}
-              value={preferences()?.theme_preference ?? "system"}
-              items={(["system", "light", "dark"] as const).map((id) => ({
-                value: id, title: t(id === "system" ? "Follow system" : id === "light" ? "Light" : "Dark"),
-              }))}
-              choose={(id) =>
-                run(() => configure({ theme_preference: id as "system" | "light" | "dark" }))
-              }
-            />
-            <ToolbarChoice id="language" icon="languages" label={t("Language")}
-              items={languages.map(([value, label]) => ({ value, title: t(label) }))}
-              value={preferences()?.language ?? "system"}
-              choose={(id) => run(() => configure({ language: id }))} />
-            </GlassToolbarGroup>
+              <Action
+                icon="chevron-left"
+                id="nav-back"
+                small
+                label={t("Back")}
+                disabled={cursor() === 0}
+                press={() => travel(-1)}
+              />
+              <Action
+                icon="chevron-right"
+                id="nav-forward"
+                small
+                label={t("Forward")}
+                disabled={cursor() >= latest()}
+                press={() => travel(1)}
+              />
+              <Action
+                icon="panel-left"
+                id="navigation"
+                small
+                label={t("Show/hide sidebar")}
+                press={() => (narrow() ? drawer.set(!drawer()) : sidebarCollapsed.set(!sidebarCollapsed()))}
+              />
+              <ToolbarChoice id="theme" icon="palette" label={t("Theme")}
+                value={preferences()?.theme_preference ?? "system"}
+                items={(["system", "light", "dark"] as const).map((id) => ({
+                  value: id, title: t(id === "system" ? "Follow system" : id === "light" ? "Light" : "Dark"),
+                }))}
+                choose={(id) =>
+                  run(() => configure({ theme_preference: id as "system" | "light" | "dark" }))
+                }
+              />
+              <ToolbarChoice id="language" icon="languages" label={t("Language")}
+                items={languages.map(([value, label]) => ({ value, title: t(label) }))}
+                value={preferences()?.language ?? "system"}
+                choose={(id) => run(() => configure({ language: id }))} />
             </Toolbar>
+            <If when={preferences() && preferences()?.show_fps !== false}><FrameCounter /></If>
             <View class="flex-1 h-full" desktop={{ windowDrag: true }} />
             <If when={update()}>
               {(item) => (
@@ -513,7 +526,7 @@ function App() {
               <Region />
             </If>
             <If when={inGallery()}>
-              <Gallery sidebarWidth={sidebarWidth()} />
+              <Gallery sidebarWidth={sidebarWidth()} covered={confirmingExit() || !!installed() || (showUpdate() && !!update())} />
             </If>
             <If when={page() === "local"}>
               <LocalGallery sidebarWidth={sidebarWidth()} />
@@ -567,6 +580,7 @@ function App() {
             open
             class={dialogClass}
             backdropStyle={glass("scrim")}
+            accessibilityLabel={t("Update available") + " · " + item().version}
             onOpenChange={({ open }) => {
               if (!open) showUpdate.set(false);
             }}
@@ -608,6 +622,7 @@ function App() {
           <GlassDialog
             open
             class={dialogClass}
+            accessibilityLabel={(item().cn ? "更新内容" : "What’s new") + " · " + item().version}
             style={{ width: Math.min(490, windowSize().width - 32), alignSelf: "center" }}
             backdropStyle={glass("scrim")}
             onOpenChange={({ open }) => {

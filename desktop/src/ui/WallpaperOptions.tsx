@@ -85,23 +85,21 @@ export function Toggle(props: {
   change: (v: boolean) => void;
 }) {
   return (
-    <View class="min-h-8 flex-row items-center gap-2">
-      <FieldLabel label={props.label} />
-      <Switch
+    <Switch
         testID={props.id}
         checked={props.value}
         disabled={props.disabled}
         accessibilityLabel={props.label}
         onChange={({ checked }) => props.change(checked)}
-        trackClass="justify-center rounded-full"
-        hitSlop={4}
+        trackClass="shrink-0 justify-center rounded-full"
         trackStyle={{ width: 40, height: 19, backgroundColor: props.value
           ? (colorScheme() === "dark" ? "#30d158" : "#34c759")
           : (colorScheme() === "dark" ? "rgba(235,235,245,.3)" : "rgba(59,59,66,.3)") }}
-        class="rounded-full focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-45"
+        class="min-h-8 flex-row-reverse items-center gap-2 rounded-lg focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-45"
         thumbStyle={{ ...glass("thumb"), width: 22, height: 16, marginLeft: 1.5 }}
         thumbClass={glassThumbClass() + " checked:translate-x-[15px]"}
-      />
-    </View>
+    >
+      <FieldLabel label={props.label} />
+    </Switch>
   );
 }

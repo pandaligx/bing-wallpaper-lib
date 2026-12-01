@@ -204,6 +204,7 @@ test("acts directly on individual photos in the gallery, favorites and local fol
   await app.waitUntil(() => applied.length === 1);
   expect(applied).toEqual([file]);
   await app.press("delete-local-" + file);
+  await app.waitFor("role:alertdialog[Delete selected (1)?]");
   await app.press("cancel-delete");
   await app.waitFor("delete-local-" + file);
 });

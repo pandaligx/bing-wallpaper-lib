@@ -44,6 +44,8 @@ mod geom;
 mod gfx;
 mod global_shortcut;
 mod image;
+pub use fps::{window_frame_rate, window_graphics_report};
+pub use image::release_image;
 mod input;
 mod keyboard;
 mod keymap;

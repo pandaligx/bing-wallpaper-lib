@@ -22,3 +22,4 @@ done
 node scripts/run-nsh-native-check.mjs desktop linux
 observed=$(plasma_eval 'desktopsForActivity(currentActivity()).forEach(d => { d.currentConfigGroup=["Wallpaper","org.kde.image","General"]; print(d.readConfig("Image")); })')
 [[ "$observed" == *BingWallpaperLib/Wallpapers/*.jpg* ]]
+node scripts/run-nsh-native-check.mjs appearance linux

@@ -1,7 +1,8 @@
+import { TransferProgress } from "./TransferProgress";
 import { computed, List, signal, View, windowSize } from "nsh";
 import { Text } from "./Text";
-import { GlassDialog, GlassFace, dialogClass, glass, progressFill, progressTrack } from "./Glass";
-import { Button, Progress } from "nsh/base";
+import { GlassDialog, GlassFace, dialogClass, glass } from "./Glass";
+import { Button } from "nsh/base";
 import type { ViewRef } from "nsh";
 import { enqueue, jobs, removeJobs, pauseJobs, month, stopJob, photos, saved, transfers } from "../library";
 import type { Job, Photo } from "../library";
@@ -78,14 +79,7 @@ function Task(props: { job: Job }) {
       <If when={transfer()}>
         {(tr) => (
           <View class="flex-row items-center gap-2">
-            <Progress
-              class="flex-1"
-              value={(100 * tr().received) / (tr().total || 1)}
-              indeterminate={!tr().total}
-              accessibilityLabel={t("Download progress")}
-              trackClass={progressTrack}
-              indicatorClass={progressFill}
-            />
+            <TransferProgress class="flex-1" label={t("Download progress")} received={tr().received} total={tr().total} />
             <Text class="text-xs">
               {(tr().received / 1048576).toFixed(1)} / {tr().total ? (tr().total! / 1048576).toFixed(1) : "?"}{" "}
               MiB · {Math.round(tr().speed / 1024)} KiB/s
@@ -168,7 +162,7 @@ export function DownloadCenter() {
             id="batch-all"
             label={t("All history")}
             disabled={!max()}
-            primary={scope() === "all"}
+            selected={scope() === "all"}
             row
             press={() => scope.set("all")}
           />
@@ -177,7 +171,7 @@ export function DownloadCenter() {
             id="batch-month"
             label={t("Current month") + " · " + currentMonth()}
             disabled={!max()}
-            primary={scope() === "month"}
+            selected={scope() === "month"}
             row
             press={() => scope.set("month")}
           />
@@ -187,7 +181,7 @@ export function DownloadCenter() {
             label={t("Favorites") + " · " + saved().length}
             disabled={!saved().length}
             row
-            primary={scope() === "favorites"}
+            selected={scope() === "favorites"}
             press={() => scope.set("favorites")}
           />
         </View>
@@ -291,6 +285,9 @@ export function DownloadCenter() {
       <If when={removing().length > 0}>
         <GlassDialog
           open
+          role="alertdialog"
+          accessibilityLabel={t("Remove task") + " · " + removing().length}
+          accessibilityDescription={t("Keep downloaded files")}
           class={dialogClass + " p-4"}
           backdropStyle={glass("scrim")}
           onOpenChange={({ open }) => {

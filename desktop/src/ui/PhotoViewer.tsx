@@ -1,4 +1,4 @@
-import { createMotion, effect, platform, signal, View, windowSize } from "nsh";
+import { computed, createMotion, effect, platform, signal, View, windowSize } from "nsh";
 import { Text } from "./Text";
 import type { ViewRef } from "nsh";
 import { Dialog } from "nsh/base";
@@ -28,8 +28,8 @@ export function PhotoViewer(props: ViewerProps) {
     return () => blurWindowContent.set(false);
   });
   let close: ViewRef | undefined;
-  const zoom = signal(1),
-    offset = signal({ x: 0, y: 0 });
+  const zoomMotion = createMotion();
+  let zoom = 1, offset = { x: 0, y: 0 };
   let drag: { x: number; y: number } | undefined;
   const width = () =>
     Math.max(
@@ -37,17 +37,26 @@ export function PhotoViewer(props: ViewerProps) {
       Math.min(1400, windowSize().width - 32, (windowSize().height - 108) * (props.aspect ?? 16 / 9)),
     );
   const height = () => width() / (props.aspect ?? 16 / 9);
-  const picture = createMotion({ initial: { opacity: 0 } });
-  const controls = createMotion({ initial: { opacity: 0 } });
-  const backdrop = createMotion({ initial: { opacity: 0 } });
+  const progress = createMotion({initial: {opacity: 0}}).opacity;
+  const fallback = { x: 0, y: 0, scale: 0.88 };
+  const origin = signal(fallback);
+  const blend = (from: number, to: number) => progress.interpolate({ inputRange: [0, 1], outputRange: [from, to] });
+  const pictureTransform = computed(() => [
+    { translateX: blend(origin().x, 0) }, { translateY: blend(origin().y, 0) }, { scale: blend(origin().scale, 1) },
+  ]);
+  // Keep the full-size photograph opaque through most of its travel so that
+  // Direct2D does not allocate an opacity layer at every intermediate size.
+  const pictureOpacity = progress.interpolate({inputRange: [0, .16, 1], outputRange: [0, 1, 1]});
+  const controlsOpacity = progress.interpolate({inputRange: [0, .65, 1], outputRange: [0, 0, 1]});
+  const backdropOpacity = progress.interpolate({inputRange: [0, .65, 1], outputRange: [0, 1, 1]});
   const openedPhoto = props.identity;
   let frame: ViewRef | undefined;
-  let closing = false, mounted = true;
+  let closing = false, mounted = true, opening = false;
+  let openingSize = windowSize();
   function measure(node?: ViewRef) {
     return node?.measure().catch(() => null);
   }
   async function endpoint() {
-    const fallback = { x: 0, y: 0, scale: 0.88 };
     if (openedPhoto !== props.identity) return fallback;
     const [from, to] = await Promise.all([measure(props.anchor), measure(frame)]);
     if (!from || !to || !to.bounds.size.width || !to.bounds.size.height) return fallback;
@@ -64,65 +73,59 @@ export function PhotoViewer(props: ViewerProps) {
   async function appear() {
     close?.focus();
     if (photoMotion() !== "full") {
-      picture.opacity.set(1);
-      controls.opacity.set(1);
-      backdrop.opacity.set(1);
+      progress.set(1);
       return;
     }
-    void backdrop.play({ keyframes: { opacity: [0, 1] }, duration: 180, ignoreReduceMotion: true });
+    opening = true;
+    openingSize = windowSize();
     const start = await endpoint();
     if (!mounted || closing) return;
-    void picture.play({
-      keyframes: [{ opacity: 0, translateX: start.x, translateY: start.y, scale: start.scale },
-        { opacity: 1, translateX: 0, translateY: 0, scale: 1 }],
-      duration: 320, easing: "easeOut", ignoreReduceMotion: true,
-    });
-    void controls.play({ keyframes: { opacity: [0, 1] }, duration: 180, delay: 80, ignoreReduceMotion: true });
+    origin.set(start);
+    await progress.timing(1, {duration: 320, easing: "easeOut"});
+    opening = false;
   }
   async function dismiss() {
     if (!mounted || closing) return;
     closing = true;
     if (photoMotion() === "full") {
-      const end = await endpoint();
-      if (!mounted) return;
-      // A quick second click reverses from the current pose, even mid-opening.
-      const [opacity, translateX, translateY, scale, toolsOpacity, shadeOpacity] = await Promise.all(
-        [picture.opacity, picture.translateX, picture.translateY, picture.scale, controls.opacity, backdrop.opacity].map(channel => channel.getValue()));
-      if (!mounted) return;
-      void backdrop.play({ keyframes: { opacity: [shadeOpacity, 0] }, duration: 230, ignoreReduceMotion: true });
-      void controls.play({ keyframes: { opacity: [toolsOpacity, 0] }, duration: 100, ignoreReduceMotion: true });
-      await picture.play({
-        keyframes: [{ opacity, translateX, translateY, scale },
-          { opacity: 0, translateX: end.x, translateY: end.y, scale: end.scale }],
-        duration: 230, easing: "easeInOut", ignoreReduceMotion: true,
-      });
+      const size = windowSize();
+      if (!opening && (openedPhoto !== props.identity || openingSize.width !== size.width || openingSize.height !== size.height)) {
+        const end = await endpoint();
+        if (!mounted) return;
+        origin.set(end);
+      }
+      // Retarget the one native clock at its live position, also on early Escape.
+      await progress.timing(0, {duration: 230, easing: "easeInOut"});
     }
     if (mounted) props.close();
   }
   effect(() => () => {
     mounted = false;
-    picture.stop();
-    controls.stop();
-    backdrop.stop();
+    void progress.stop();
+    zoomMotion.stop();
   });
-  function pan(x: number, y: number, scale: number) {
+  function position(x: number, y: number, scale: number, animate: boolean) {
     const clamp = (v: number, size: number) => Math.max(-size, Math.min(size, v));
-    offset.set({ x: clamp(x, (width() * (scale - 1)) / 2), y: clamp(y, (height() * (scale - 1)) / 2) });
+    offset = { x: clamp(x, (width() * (scale - 1)) / 2), y: clamp(y, (height() * (scale - 1)) / 2) };
+    zoom = scale;
+    for (const [channel, value] of [[zoomMotion.translateX, offset.x], [zoomMotion.translateY, offset.y], [zoomMotion.scale, zoom]] as const) {
+      if (animate) void channel.timing(value, {duration: 120, easing: "easeOut"});
+      else channel.set(value);
+    }
   }
-  function magnify(value: number, x = width() / 2, y = height() / 2) {
+  function magnify(value: number, x: number, y: number, animate: boolean) {
     const next = Math.min(4, Math.max(1, value)),
-      ratio = next / zoom();
-    pan(
-      offset().x * ratio + (x - width() / 2) * (1 - ratio),
-      offset().y * ratio + (y - height() / 2) * (1 - ratio),
-      next,
+      ratio = next / zoom;
+    if (ratio === 1) return;
+    position(
+      offset.x * ratio + (x - width() / 2) * (1 - ratio),
+      offset.y * ratio + (y - height() / 2) * (1 - ratio),
+      next, animate,
     );
-    zoom.set(next);
   }
   effect(() => {
     void props.identity;
-    zoom.set(1);
-    offset.set({ x: 0, y: 0 });
+    position(0, 0, 1, false);
     drag = undefined;
   });
   return (
@@ -135,7 +138,7 @@ export function PhotoViewer(props: ViewerProps) {
       closeOnEscape={false}
       closeOnBackdropPress={false}
       backdropTestID="preview-backdrop"
-      backdropStyle={[glass("photoScrim"), { opacity: backdrop.opacity }]}
+      backdropStyle={[glass("photoScrim"), { opacity: backdropOpacity }]}
       onOpen={() => void appear()}
       onCancel={() => void dismiss()}
     >
@@ -145,20 +148,21 @@ export function PhotoViewer(props: ViewerProps) {
           <View
             testID="preview-picture-motion"
             class="overflow-hidden rounded-xl"
-            style={[{ width: "100%", height: "100%" }, picture.style]}
+            style={{ width: "100%", height: "100%", transform: pictureTransform(), opacity: pictureOpacity }}
             onWheel={(e) =>
               magnify(
-                zoom() * Math.exp(-e.delta.y * (e.deltaMode === "lines" ? 0.12 : 0.009)),
+                zoom * Math.exp(-e.delta.y * (e.deltaMode === "lines" ? 0.12 : 0.009)),
                 e.position.x,
                 e.position.y,
+                e.deltaMode === "lines" && photoMotion() === "full",
               )
             }
             onMouseMove={(e) => {
-              if (e.pressedButton !== "left" || zoom() === 1) {
+              if (e.pressedButton !== "left" || zoom === 1) {
                 drag = undefined;
                 return;
               }
-              if (drag) pan(offset().x + e.position.x - drag.x, offset().y + e.position.y - drag.y, zoom());
+              if (drag) position(offset.x + e.position.x - drag.x, offset.y + e.position.y - drag.y, zoom, false);
               drag = e.position;
             }}
             onMouseUp={() => {
@@ -172,7 +176,7 @@ export function PhotoViewer(props: ViewerProps) {
               style={{
                 width: "100%",
                 height: "100%",
-                transform: [{ translateX: offset().x }, { translateY: offset().y }, { scale: zoom() }],
+                transform: [{ translateX: zoomMotion.translateX }, { translateY: zoomMotion.translateY }, { scale: zoomMotion.scale }],
               }}
             >
               {props.photo()}
@@ -197,7 +201,7 @@ export function PhotoViewer(props: ViewerProps) {
             </View>
           </View>
         </View>
-        <View class="mt-2 flex-row items-center justify-center rounded-full px-2 py-1" style={{ opacity: controls.opacity }}>
+        <View class="mt-2 flex-row items-center justify-center rounded-full px-2 py-1" style={{ opacity: controlsOpacity }}>
           <GlassFace finish="field" radius={20} />
           {props.actions()}
         </View>

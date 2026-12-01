@@ -19,7 +19,7 @@ static void check(HRESULT hr, const char* operation) {
     if (FAILED(hr)) throw std::runtime_error(operation);
 }
 
-static int measure(HWND window, int seconds, bool resizing) {
+static int measure(HWND window, int seconds, bool resizing, bool timedChanges) {
     SetProcessDPIAware();
     RECT client{};
     if (!GetClientRect(window, &client)) throw std::runtime_error("Missing client area");
@@ -80,6 +80,7 @@ static int measure(HWND window, int seconds, bool resizing) {
     QueryPerformanceFrequency(&frequency);
     LARGE_INTEGER startQpc{};
     QueryPerformanceCounter(&startQpc);
+    if (timedChanges) printf("qpc %lld\n", frequency.QuadPart);
     puts("ready");
     fflush(stdout);
     auto start = Clock::now();
@@ -122,7 +123,7 @@ static int measure(HWND window, int seconds, bool resizing) {
         const auto second = elapsed / frequency.QuadPart;
         if (elapsed >= 0 && second < seconds && havePrevious && changed) {
             ++distinct[second];
-            if (second > 0 && second < seconds - 1) timestamps.push_back(frame.timestamp);
+            if (timedChanges || (second > 0 && second < seconds - 1)) timestamps.push_back(frame.timestamp);
         }
         havePrevious = true;
     };
@@ -178,6 +179,10 @@ static int measure(HWND window, int seconds, bool resizing) {
                samples, wholeBlack, edgeBlack, combined);
         return samples > 30 ? 0 : 1;
     }
+    if (timedChanges) {
+        for (const auto tick : timestamps) printf("%lld\n", tick);
+        return havePrevious ? 0 : 1;
+    }
     for (auto count : distinct) printf("%d\n", count);
     for (auto count : skipped) printf("%d\n", count);
     for (size_t i = 1; i < timestamps.size(); ++i)
@@ -186,11 +191,13 @@ static int measure(HWND window, int seconds, bool resizing) {
 }
 
 int main(int argc, char** argv) {
-    if (argc != 3 && (argc != 4 || strcmp(argv[3], "--resize") != 0)) return 2;
+    const bool resizing = argc == 4 && strcmp(argv[3], "--resize") == 0;
+    const bool timedChanges = argc == 4 && strcmp(argv[3], "--timestamps") == 0;
+    if (argc != 3 && !resizing && !timedChanges) return 2;
     const int seconds = std::atoi(argv[2]);
     if (seconds < 5 || seconds > 180) return 2;
     try {
-        return measure(reinterpret_cast<HWND>(static_cast<uintptr_t>(_strtoui64(argv[1], nullptr, 10))), seconds, argc == 4);
+        return measure(reinterpret_cast<HWND>(static_cast<uintptr_t>(_strtoui64(argv[1], nullptr, 10))), seconds, resizing, timedChanges);
     } catch (const std::exception& error) {
         fprintf(stderr, "%s\n", error.what());
         return 1;

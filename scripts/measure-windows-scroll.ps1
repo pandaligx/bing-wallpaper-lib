@@ -2,7 +2,7 @@
 param([Parameter(Mandatory)][string]$Exe, [Parameter(Mandatory)][string]$OutputDir,
       [ValidateSet('notches','precision')][string]$InputMode = 'notches',
       [ValidateRange(5,180)][int]$Seconds = 12, [ValidateRange(0.1,180)][double]$ReverseEverySeconds = 2, [ValidateRange(0,120)][int]$WarmupSeconds = 4,
-      [ValidateRange(1,60)][int]$NotchesPerSecond = 24,
+      [ValidateRange(1,60)][int]$NotchesPerSecond = 24, [switch]$RepeatedReversals,
       [ValidateRange(30,1000)][int]$PrecisionEventsPerSecond = 150, [switch]$NoFrameMonitor, [switch]$PresentOnly, [string]$PresentMon, [switch]$TrackByName, [switch]$Maximized)
 $ErrorActionPreference = 'Stop'
 function Measure-DisplayedFrames([string]$Csv, [int]$Duration) {
@@ -105,7 +105,7 @@ public static class WallpaperScrollInput {
             if (joined) AttachThreadInput(caller, owner, false);
         }
     }
-    public static void Run(IntPtr hwnd, bool precision, int rate, int seconds, double reverseEverySeconds) {
+    public static void Run(IntPtr hwnd, bool precision, int rate, int seconds, double reverseEverySeconds, bool reverseStress=false, bool leadIn=false) {
         Point pt = new Point {x=680,y=420};
         if (!ClientToScreen(hwnd,ref pt)) throw new Exception("Window missing");
         var location = new IntPtr((pt.y << 16) | (pt.x & 65535));
@@ -115,8 +115,15 @@ public static class WallpaperScrollInput {
         try {
             var clock = Stopwatch.StartNew();
             int eventsPerDirection = Math.Max(1, (int)Math.Round(reverseEverySeconds * rate));
+            int[] strokes = {9,9,18,18,6,6,15,15};
+            int leg = 0, sent = 0;
             for (int i=0;i<seconds*rate;i++) {
                 int delta = (i / eventsPerDirection % 2 == 0 ? -1 : 1) * (precision ? 12 : 120);
+                if (leadIn) delta = -480;
+                else if (reverseStress) {
+                    delta = leg % 2 == 0 ? 480 : -480;
+                    if (++sent == strokes[leg]) { sent = 0; leg = (leg+1) % strokes.Length; }
+                }
                 if (!PostMessage(hwnd,0x020a,new IntPtr(delta << 16),location)) throw new Exception("Wheel delivery failed");
                 long remaining = (long)((i+1)*10000000.0/rate) - clock.Elapsed.Ticks;
                 if (remaining > 0) {
@@ -153,6 +160,10 @@ try {
         Start-Sleep -Milliseconds 250
         if (![WallpaperScrollInput]::Focus($window.MainWindowHandle)) { throw 'Cannot foreground the benchmark window' }
     }
+    if ($RepeatedReversals) {
+        [WallpaperScrollInput]::Run($window.MainWindowHandle, $false, 15, 2, 4, $false, $true)
+        Start-Sleep -Seconds 1
+    }
     if (!$PresentOnly) {
         $samplerInfo = [Diagnostics.ProcessStartInfo]::new($sampler, ("$($window.MainWindowHandle.ToInt64()) $Seconds"))
         $samplerInfo.UseShellExecute = $false
@@ -162,12 +173,12 @@ try {
         if ($observer.StandardOutput.ReadLine() -ne 'ready') { throw 'Cannot observe the benchmark window' }
     }
     $initial = @(Get-Content $log).Count
-    $inputRate = if ($InputMode -eq 'precision') { $PrecisionEventsPerSecond } else { $NotchesPerSecond }
+    $inputRate = if ($RepeatedReversals) { 15 } elseif ($InputMode -eq 'precision') { $PrecisionEventsPerSecond } else { $NotchesPerSecond }
     if ($PresentMon) {
         $targetArgs = if ($TrackByName) { @("--process_name", [IO.Path]::GetFileName($binary)) } else { @("--process_id", $window.Id) }
         $capture = Start-Process -FilePath (Resolve-Path $PresentMon) -ArgumentList ($targetArgs + @("--v1_metrics", "--timed", ($Seconds + 1), "--terminate_after_timed", "--output_file", ('"'+(Join-Path $out "presents.csv")+'"'))) -WindowStyle Hidden -RedirectStandardError (Join-Path $out "presentmon.log") -RedirectStandardOutput (Join-Path $out "presentmon.stdout") -PassThru
     }
-    [WallpaperScrollInput]::Run($window.MainWindowHandle, $InputMode -eq 'precision', $inputRate, $Seconds, $ReverseEverySeconds)
+    [WallpaperScrollInput]::Run($window.MainWindowHandle, $InputMode -eq 'precision', $inputRate, $Seconds, $ReverseEverySeconds, [bool]$RepeatedReversals, $false)
     if (!$PresentOnly) {
         $samples = @($observer.StandardOutput.ReadToEnd().Trim() -split '\s+')
         $visible = @($samples | Select-Object -First $Seconds | ForEach-Object { [int]$_ })
@@ -197,6 +208,7 @@ try {
     $result | Add-Member NoteProperty reverseEverySeconds $ReverseEverySeconds
     $result | Add-Member NoteProperty maximized ([bool]$Maximized)
     $result | Add-Member NoteProperty inputEventsPerSecond $inputRate
+    $result | Add-Member NoteProperty repeatedReversals ([bool]$RepeatedReversals)
     if (!$PresentOnly) {
         $middle = @($visible[1..($Seconds-2)] | Sort-Object)
         $low = [int][Math]::Floor(($middle.Count-1)/2)

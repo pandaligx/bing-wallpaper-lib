@@ -72,6 +72,8 @@ use windows::{
 pub(crate) struct Gfx {
     /// Basic Render Driver and explicit WARP both rasterize on the CPU.
     pub(crate) software: bool,
+    #[cfg(feature = "window-adapter")]
+    pub(crate) adapter_luid: (i32, u32),
     /// The Direct3D device (swap chains, video frames).
     pub(crate) d3d: ID3D11Device,
     /// The Direct2D factory (geometries, stroke styles).
@@ -194,8 +196,9 @@ impl Gfx {
         let dxgi: IDXGIDevice = d3d.cast()?;
         // The default adapter may itself be Microsoft's software rasterizer.
         let adapter: IDXGIAdapter1 = unsafe { dxgi.GetAdapter()? }.cast()?;
+        let desc = unsafe { adapter.GetDesc1()? };
         let software = driver == D3D_DRIVER_TYPE_WARP
-            || unsafe { adapter.GetDesc1()? }.Flags & DXGI_ADAPTER_FLAG_SOFTWARE.0 as u32 != 0;
+            || desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE.0 as u32 != 0;
         // The device queues three frames in all by default, whatever the
         // swap chains allow each: with several windows a present would wait
         // for the vertical blank of another window's frames. Every swap
@@ -212,6 +215,8 @@ impl Gfx {
         let dc = unsafe { device.CreateDeviceContext(D2D1_DEVICE_CONTEXT_OPTIONS_NONE)? };
         Ok(Gfx {
             software,
+            #[cfg(feature = "window-adapter")]
+            adapter_luid: (desc.AdapterLuid.HighPart, desc.AdapterLuid.LowPart),
             d3d,
             factory,
             device,
@@ -857,6 +862,7 @@ impl SwapChain {
         self.latency.wake.holding.store(false, Ordering::Release);
         self.shown = result.is_ok();
         if self.shown {
+            crate::fps::presented(self.latency.wake.hwnd);
             self.history.record(changed, same_scene);
         } else {
             self.history = FlipHistory::new(self.history.buffers);

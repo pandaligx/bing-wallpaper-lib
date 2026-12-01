@@ -107,6 +107,8 @@ test("batches by month, favorite, history and inclusive calendar range and retri
   await app.press("nav-downloads");
   await app.press("batch-month");
   expect(calls).toEqual([]);
+  expect(app.accessibility("batch-month")?.selected).toBe(true);
+  expect(app.accessibility("start-batch")?.selected).toBe(false);
   await app.press("start-batch");
   await app.waitFor("retry-" + dates[0]);
   expect(app.texts().some((line) => line.includes("test connection closed"))).toBe(true);
@@ -200,6 +202,7 @@ test("clears thousands of paused records in one confirmation and retains finishe
   await app.press("filter-Pause");
   await app.waitUntil(() => app.accessibility("clear-task-view")?.name?.includes("2399") === true);
   await app.press("clear-task-view");
+  await app.waitFor("role:alertdialog[Remove task · 2399]");
   await app.press("confirm-remove-tasks");
   await app.waitUntil(() => remaining === 1);
   await app.press("filter-Finished");

@@ -6,6 +6,7 @@ export interface Preferences {
   language: string;
   ui_font_size?: number;
   smooth_wheel?: boolean;
+  show_fps?: boolean;
   photo_motion?: "full" | "system" | "off";
   auto_update_enabled?: boolean;
   theme_preference: "system" | "light" | "dark";
@@ -81,6 +82,7 @@ const extras: Record<string, string[]> = {
   Sat: ["六", "土", "토", "Сб", "sam."],
   "Previous page": ["上一页", "前のページ", "이전 페이지", "Предыдущая страница", "Page précédente"],
   "Next page": ["下一页", "次のページ", "다음 페이지", "Следующая страница", "Page suivante"],
+  "Show FPS": ["显示 FPS", "FPS を表示", "FPS 표시", "Показывать FPS", "Afficher les FPS"],
   "Smooth mouse wheel": [
     "平滑滚轮",
     "ホイールを滑らかに",

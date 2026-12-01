@@ -48,6 +48,23 @@ pub fn mark_portable() {
     PORTABLE.store(true, std::sync::atomic::Ordering::Release);
 }
 
+static RELEASE_IMAGE: OnceLock<fn(&str)> = OnceLock::new();
+static WINDOW_FRAME_RATE: OnceLock<fn(bool) -> i32> = OnceLock::new();
+static WINDOW_GRAPHICS_REPORT: OnceLock<fn() -> String> = OnceLock::new();
+
+pub fn set_graphics_report(read: fn() -> String) {
+    let _ = WINDOW_GRAPHICS_REPORT.set(read);
+}
+
+pub fn set_frame_rate_reader(read: fn(bool) -> i32) {
+    let _ = WINDOW_FRAME_RATE.set(read);
+}
+
+/// Installed by the standalone host that owns the decoded bitmap cache.
+pub fn set_image_releaser(release: fn(&str)) {
+    let _ = RELEASE_IMAGE.set(release);
+}
+
 #[cfg(windows)]
 pub fn repair_update_paths() -> AppResult<()> {
     registration::repair_portable_tasks(true)
@@ -166,6 +183,20 @@ impl Library {
     /// Drop unused decoded images while keeping leases for visible views.
     pub fn trim_images() {
         nsh_core::image::budget().clear();
+    }
+    /// Release one gallery URL when this host exposes its decoded image cache.
+    pub fn release_image(url: String) -> bool {
+        if let Some(release) = RELEASE_IMAGE.get() {
+            release(&url);
+            true
+        } else {
+            false
+        }
+    }
+
+    /// Main window submissions per second, or -1 when using the NSH monitor.
+    pub fn window_frame_rate(reset: bool) -> i32 {
+        WINDOW_FRAME_RATE.get().map_or(-1, |read| read(reset))
     }
     /// Repair enabled legacy tasks after the portable GUI is successfully opened or moved.
     pub async fn repair_tasks() -> Result<(), String> {

@@ -469,16 +469,23 @@ pub(crate) fn blend(
     }
 }
 
-/// A copy of what the pass drew so far in the window rectangle `(x, y, w,
-/// h)` (points), with where it lies (points, whole pixels); `None` when
-/// the pass cannot read its target (an offscreen pass) or the rectangle is
-/// outside it.
+/// Per-view storage. The texture outlives a frame, its captured pixels do not.
+pub(crate) struct BackdropCopy {
+    bitmap: ID2D1Bitmap1,
+    generation: u64,
+    size: D2D_SIZE_U,
+    format: windows::Win32::Graphics::Direct2D::Common::D2D1_PIXEL_FORMAT,
+    scale: f32,
+}
+
+/// Copies the current window rectangle and returns its position in points.
 pub(crate) fn backdrop(
     cx: &mut DrawCx<'_>,
     x: f32,
     y: f32,
     w: f32,
     h: f32,
+    scratch: Option<&RefCell<Option<Box<BackdropCopy>>>>,
 ) -> Option<(ID2D1Image, f32, f32)> {
     if !cx.backdrop {
         return None;
@@ -500,23 +507,43 @@ pub(crate) fn backdrop(
             if right <= left || bottom <= top {
                 return None;
             }
-            let copy = dc
-                .CreateBitmap(
-                    D2D_SIZE_U {
-                        width: right - left,
-                        height: bottom - top,
-                    },
+            let size = D2D_SIZE_U {
+                width: right - left,
+                height: bottom - top,
+            };
+            let format = target.GetPixelFormat();
+            let generation = crate::gfx::generation();
+            let existing = scratch.and_then(|slot| {
+                let slot = slot.borrow();
+                let copy = slot.as_ref()?;
+                (copy.generation == generation && copy.size == size
+                    && copy.format == format && copy.scale == scale)
+                    .then(|| copy.bitmap.clone())
+            });
+            // The preceding Flush submitted any draw that still sampled this texture.
+            // Only a live view owns a reusable copy. Recorded effects keep immutable inputs.
+            let copy = if let Some(existing) = existing {
+                existing
+            } else {
+                let bitmap = dc.CreateBitmap(
+                    size,
                     None,
                     0,
                     &D2D1_BITMAP_PROPERTIES1 {
-                        pixelFormat: target.GetPixelFormat(),
+                        pixelFormat: format,
                         dpiX: 96.0 * scale,
                         dpiY: 96.0 * scale,
                         bitmapOptions: D2D1_BITMAP_OPTIONS_NONE,
                         colorContext: std::mem::ManuallyDrop::new(None),
                     },
-                )
-                .ok()?;
+                ).ok()?;
+                if let Some(slot) = scratch {
+                    *slot.borrow_mut() = Some(Box::new(BackdropCopy {
+                        bitmap: bitmap.clone(), size, scale, format, generation,
+                    }));
+                }
+                bitmap
+            };
             copy.CopyFromBitmap(
                 Some(&D2D_POINT_2U { x: 0, y: 0 }),
                 &target,

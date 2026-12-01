@@ -58,18 +58,22 @@ def exercise(exe, output, software_only):
             return sum(ImageStat.Stat(ImageChops.difference(a, b)).mean) / 3
 
         def interact(label):
-            initial = wait_for(gallery, "painted gallery")
+            wait_for(gallery, "painted gallery")
             time.sleep(.4)
-            initial = picture()
+            # Network thumbnails may finish between opening and returning.
+            # The navigation rail only changes when the modal blurs it.
+            def rail():
+                return ImageGrab.grab((left+12, top+46, left+136, top+178)).convert("RGB")
+            initial = rail()
             win.u.SetCursorPos(left+width*42//100, top+height*64//100)
             win.u.mouse_event(2, 0, 0, 0, 0)
             win.u.mouse_event(4, 0, 0, 0, 0)
-            wait_for(lambda: distance(initial, picture()) > 15, "visible preview")
+            wait_for(lambda: distance(initial, rail()) > 10, "visible preview")
             time.sleep(.45)
-            preview = picture()
+            preview = rail()
             win.u.keybd_event(27, 0, 0, 0)
             win.u.keybd_event(27, 0, 2, 0)
-            wait_for(lambda: distance(initial, picture()) < 9, "return to the gallery")
+            wait_for(lambda: distance(initial, rail()) < 9, "return to the gallery")
             return dict(stage=label, previewPixelDifference=round(distance(initial, preview), 2))
 
         if software_only:

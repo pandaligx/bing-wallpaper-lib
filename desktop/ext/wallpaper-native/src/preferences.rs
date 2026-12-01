@@ -37,6 +37,7 @@ pub fn update(patch: &str) -> Result<String> {
                     | "download_dir"
                     | "theme_preference"
                     | "smooth_wheel"
+                    | "show_fps"
                     | "photo_motion"
                     | "auto_update_enabled"
                     | "ui_font_size"

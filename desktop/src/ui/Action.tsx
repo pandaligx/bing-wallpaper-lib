@@ -1,5 +1,5 @@
 import { Text } from "./Text";
-import { View } from "nsh";
+import { signal, View } from "nsh";
 import type { ViewRef } from "nsh";
 import { Button, Tooltip } from "nsh/base";
 import { Icon, type IconName } from "./Icon";
@@ -18,7 +18,7 @@ interface ActionProps {
   primary?: boolean;
   destructive?: boolean;
   filled?: boolean;
-  rail?: boolean;
+  selected?: boolean;
   disabled?: boolean;
   buttonRef?: (button: ViewRef) => void;
 }
@@ -32,6 +32,7 @@ export function ActionHint(props: { label: string; id?: string }) {
 export function Action(props: ActionProps) {
   const hasText = () => !props.icon || !!props.row;
   const lens = props.onGlass || (!props.row && !props.icon) ? glassPress() : undefined;
+  const hover = props.onGlass ? signal(false) : undefined;
   const base =
     "flex-row items-center rounded-full transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40 ";
   return (
@@ -39,11 +40,13 @@ export function Action(props: ActionProps) {
       ref={props.buttonRef}
       testID={props.id}
       accessibilityLabel={props.label}
-      selected={props.row || props.rail ? props.primary : props.filled}
+      selected={props.selected ?? props.filled}
       disabled={props.disabled}
       onPress={props.press}
       onLayout={lens ? ({bounds}) => lens.size(bounds.size.width, bounds.size.height) : undefined}
       onMouseMove={lens ? (e) => lens.move(e.pagePosition, e.position) : undefined}
+      onMouseEnter={hover ? () => hover.set(true) : undefined}
+      onMouseLeave={hover ? () => hover.set(false) : undefined}
       onPressDown={lens?.down}
       onPressUp={lens?.up}
       tooltip={!hasText() ? <ActionHint label={props.label} /> : undefined}
@@ -57,15 +60,15 @@ export function Action(props: ActionProps) {
             : "h-7 w-7 justify-center ") +
         (props.onGlass
           ? "rounded-full"
-          : props.primary
-            ? props.row || props.rail
-              ? "bg-sidebar-accent"
-              : props.destructive ? "bg-danger-fill" : "bg-primary"
-            : "hover:bg-accent")
+          : props.primary ? (props.destructive ? "bg-danger-fill" : "bg-primary")
+          : props.selected ? "bg-sidebar-accent"
+          : "hover:bg-accent active:bg-sidebar-accent")
       }
     >
       {lens && props.onGlass ? <PhotoLens pressed={lens.held()} pointer={lens.pointer()} />
-        : lens && !props.primary ? <GlassFace radius={14} pressed={lens.held()} pointer={lens.pointer()} /> : null}
+        : lens && !props.primary && !props.selected ? <GlassFace radius={14} pressed={lens.held()} pointer={lens.pointer()} /> : null}
+      {hover ? <View importantForAccessibility="no-hide-descendants" style={{ pointerEvents: "none" }}
+        class={"absolute inset-0 rounded-full transition-colors duration-150 " + (hover() ? "bg-black/5" : "bg-transparent")} /> : null}
       {props.icon ? (
         <Icon
           name={props.icon}
@@ -74,7 +77,7 @@ export function Action(props: ActionProps) {
           ink={
             props.onGlass
               ? "white"
-              : props.primary && !props.row && !props.rail
+              : props.primary
                 ? "primary-foreground"
                 : props.filled
                   ? "primary"
@@ -85,7 +88,7 @@ export function Action(props: ActionProps) {
       {hasText() ? (
         <Text
           class={
-            (props.primary && !props.row && !props.rail ? "text-primary-foreground" : "text-foreground") +
+            (props.primary ? "text-primary-foreground" : "text-foreground") +
             " min-w-0 shrink text-xs line-clamp-1"
           }
         >

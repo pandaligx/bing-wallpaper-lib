@@ -92,8 +92,12 @@ pub fn path() -> Result<PathBuf> {
 pub fn report() -> Result<String> {
     let lines = fs::read_to_string(path()?)?;
     let tail: Vec<_> = lines.lines().rev().take(16).collect();
+    let graphics = crate::WINDOW_GRAPHICS_REPORT.get().map(|read| {
+        let materials = if crate::platform::opaque_materials() { "opaque" } else { "translucent" };
+        format!("\n{}\nSystem material: {materials}", read())
+    }).unwrap_or_default();
     Ok(format!(
-        "Bing Wallpaper Library {} · {} {}\n{}",
+        "Bing Wallpaper Library {} · {} {}{graphics}\n{}",
         env!("CARGO_PKG_VERSION"),
         std::env::consts::OS,
         std::env::consts::ARCH,

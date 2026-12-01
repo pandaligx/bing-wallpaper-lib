@@ -376,6 +376,9 @@ fn open(surface: &Rc<Surface>, view: &NshView, open: &OpenWindow) {
         Ok(hwnd) => hwnd,
         Err(err) => return log::error!("window: cannot create a window: {err}"),
     };
+    if options.id == "main" {
+        crate::fps::main_window(hwnd.0 as isize);
+    }
     let composition = if composed {
         match crate::compose::Composition::new(hwnd) {
             Ok(c) => Some(c),
@@ -891,6 +894,7 @@ pub(crate) fn handle(
             // SAFETY: a plain call on this window.
             let _ = unsafe { windows::Win32::Graphics::Gdi::ValidateRect(Some(hwnd), None) };
             if let Some(window) = &window {
+                surface.tick_for_present(hwnd);
                 let idle = surface.continuous_present.get() && !window.invalid.get();
                 if !idle || !crate::gfx::repeat_visible(surface, &window.swap, hwnd) {
                     paint_scene(surface, window, idle);

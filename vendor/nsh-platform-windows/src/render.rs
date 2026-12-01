@@ -1992,7 +1992,9 @@ pub(crate) fn window_frame(
         }
     };
     let window = Some((root, size));
-    match draw_into(
+    let fps = surface.fps();
+    let started = fps.as_ref().map(|_| std::time::Instant::now());
+    let drawn = draw_into(
         surface,
         &gfx,
         &target,
@@ -2001,7 +2003,9 @@ pub(crate) fn window_frame(
         composition,
         None,
         window,
-    ) {
+    );
+    let painted = started.map(|time| time.elapsed());
+    match drawn {
         Ok(drawn) => {
             if let Some(c) = composition
                 && let Err(err) = c.present(drawn.layers.len())
@@ -2011,11 +2015,15 @@ pub(crate) fn window_frame(
                 recover_device(surface, hwnd);
                 return true;
             }
+            let shown = fps.as_ref().map(|_| std::time::Instant::now());
             if let Err(err) = chain.present(None, same_scene) {
                 log::warn!("present failed: {err}");
                 *swap = None;
                 recover_device(surface, hwnd);
                 return true;
+            }
+            if let (Some(fps), Some(painted), Some(shown)) = (fps, painted, shown) {
+                fps.painted(painted, shown.elapsed());
             }
             if surface.continuous_present.get() && !gfx.software && gfx::composed(hwnd) {
                 chain.await_next_present();

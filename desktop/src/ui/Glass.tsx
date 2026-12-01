@@ -1,7 +1,7 @@
 import { colorScheme, createMotion, reduceMotion, shadersAvailable, Shader, signal, View } from "nsh";
 import type { ViewStyle } from "nsh";
 import type { JSX } from "nsh";
-import { Dialog, ToolbarGroup, type DialogProps } from "nsh/base";
+import { Dialog, Toolbar, type DialogProps } from "nsh/base";
 
 // Glisse regular, clear and filled treatments, adapted to the native renderer.
 // Keep each recipe immutable so recycled gallery cells share their decorations.
@@ -13,6 +13,8 @@ function materials(dark: boolean) {
     canvas: { backgroundColor: dark ? "#222225" : "#f5f5f7" },
     panel: { backgroundColor: tint, boxShadow: `inset 0 0 0 0.5px ${edge}` },
     cell: { backgroundColor: "transparent" },
+    progressRail: { backgroundColor: dark ? "rgba(255,255,255,.10)" : "rgba(0,0,0,.10)" },
+    progressInk: { backgroundColor: dark ? "#0091ff" : "#0088ff" },
     button: { boxShadow: `inset 0 0 0 0.5px ${edge}` },
     well: { boxShadow: `inset 0 0 0 0.5px ${edge}` },
     field: { boxShadow: dark
@@ -41,7 +43,7 @@ export function glass(part: Material): ViewStyle {
 }
 export const popupClass = "rounded-xl border border-border";
 export const dialogClass = "m-auto self-center " + popupClass;
-export function GlassDialog(props: DialogProps) {
+export function GlassDialog(props: DialogProps & { accessibilityLabel: string }) {
   const shadow = () => colorScheme() === "dark" ? "0 8px 22px rgba(0,0,0,.30)" : "0 8px 22px rgba(25,25,35,.14)";
   return <Dialog {...props} style={[props.style, { backgroundColor: "transparent", borderRadius: 14, boxShadow: shadow() }]}>
     <GlassFace radius={14} finish="dialog" />
@@ -49,15 +51,13 @@ export function GlassDialog(props: DialogProps) {
   </Dialog>;
 }
 export const menuItemClass = "min-h-7 justify-center rounded-lg px-2 hover:bg-accent focus:bg-accent selected:bg-sidebar-accent";
-export const capsuleClass = "rounded-full border border-border bg-card";
-export function GlassToolbarGroup(props: { label: string; children?: JSX.Element }) {
-  return <ToolbarGroup accessibilityLabel={props.label} class="h-7 shrink-0 flex-row items-center rounded-full">
-    <GlassFace finish="regular" radius={14} />
+const toolbarCapsule = "h-7 shrink-0 flex-row items-center rounded-full px-1";
+export function GlassToolbar(props: { label: string; plain?: boolean; children?: JSX.Element }) {
+  return <Toolbar accessibilityLabel={props.label} class={props.plain ? "gap-1" : toolbarCapsule + " self-start"}>
+    <If when={!props.plain}><GlassFace finish="field" radius={14} onCanvas /></If>
     {props.children}
-  </ToolbarGroup>;
+  </Toolbar>;
 }
-export const progressTrack = "h-2 rounded-full border border-border bg-muted";
-export const progressFill = "h-2 rounded-full bg-primary";
 export function glassThumbClass() {
   const press = opaqueMaterials() ? "active:bg-white" : "active:bg-white/40";
   return "rounded-full bg-white focus-visible:ring-2 focus-visible:ring-ring " + press +
@@ -70,8 +70,8 @@ export const captionShade = {
 
 // Kelvin Zhang's marked-backdrop optics and rimMap, ported from Glisse 1.0.1
 // src/internal/{optics,refraction,lens}.ts. See glisse-LICENSE.txt.
-export const lensSource = `
-struct Uniforms { radius: f32, shine: f32, saturation: f32, gain: f32, pressure: f32, pointer: vec2f, tint: vec4f, edge: vec4f }
+function lensProgram(onCanvas: boolean) { return `
+struct Uniforms { radius: f32, shine: f32, saturation: f32, gain: f32, pressure: f32, pointer: vec2f, tint: vec4f, edge: vec4f, ground: vec4f }
 fn shade(uv: vec2f) -> vec4f {
   let halfBox = max(nsh.size * 0.5, vec2f(0.5));
   let shorter = min(halfBox.x, halfBox.y);
@@ -88,7 +88,7 @@ fn shade(uv: vec2f) -> vec4f {
   let offset = normal * pull / (2.0 * halfBox);
   let base = uv - offset;
   let spread = offset * 0.12;
-  var seen = sample_backdrop(base);
+  ${onCanvas ? "let seen = uniforms.ground;" : `var seen = sample_backdrop(base);
   if (pull * 0.12 * nsh.scale > 0.2) {
     let a = sample_backdrop(base + spread);
     let b = sample_backdrop(base + spread * 0.6667);
@@ -99,7 +99,7 @@ fn shade(uv: vec2f) -> vec4f {
     seen = vec4f((a.r + b.r*0.6667 + c.r*0.3333)*0.5,
       (b.g*0.3333 + c.g*0.6667 + seen.g + e.g*0.6667 + f.g*0.3333)/3.0,
       (e.b*0.3333 + f.b*0.6667 + g.b)*0.5, seen.a);
-  }
+  }`}
   let gained = min(seen.rgb * uniforms.gain, vec3f(1.0));
   let grey = dot(gained, vec3f(0.2126, 0.7152, 0.0722));
   let saturated = clamp(mix(vec3f(grey), gained, uniforms.saturation), vec3f(0.0), vec3f(1.0));
@@ -121,14 +121,17 @@ fn shade(uv: vec2f) -> vec4f {
     return vec4f(uniforms.tint.rgb, cover * (glint + uniforms.tint.a * (1.0-glint)));
   }
   return vec4f(mix(bordered, vec3f(1.0), glint + lit * (1.0 - glint)), cover);
-}`;
+}`; }
+export const lensSource = lensProgram(false);
+// Page toolbar capsules sit on the solid canvas, where all optical samples match.
+const toolbarLens = lensProgram(true);
 
 type Finish = "clear" | "regular" | "field" | "dialog";
-export function GlassFace(props: { radius: number; finish?: Finish; pressed?: boolean; pointer?: [number, number]; id?: string }) {
+export function GlassFace(props: { radius: number; finish?: Finish; pressed?: boolean; pointer?: [number, number]; id?: string; onCanvas?: boolean }) {
   const night = () => colorScheme() === "dark";
   const fill = () => {
     switch (props.finish) {
-      case "dialog": return night() ? "#1c1c1fbc" : "#fafafcc9";
+      case "dialog": return night() ? "#1c1c1f88" : "#fafafca3";
       case "clear": return props.pressed ? (night() ? "#ffffff3d" : "#ffffff47") : (night() ? "#ffffff1f" : "#ffffff24");
       case "field": return props.pressed ? (night() ? "#96969666" : "#ececf0cc") : (night() ? "#6e6e6e59" : "#fcfcfc80");
       default: return props.pressed ? (night() ? "#4646469e" : "#ececf0d9") : (night() ? "#2828289e" : "#ffffff99");
@@ -139,16 +142,22 @@ export function GlassFace(props: { radius: number; finish?: Finish; pressed?: bo
   return (
     <View class="absolute inset-0" importantForAccessibility="no-hide-descendants"
       style={{ ...(props.finish === "field" ? glass("field") : {}), borderRadius: props.radius, pointerEvents: "none",
-        backdropFilter: opaqueMaterials() ? undefined : `blur(${blur()}px)` }}>
+        backdropFilter: opaqueMaterials() || props.onCanvas ? undefined : `blur(${blur()}px)` }}>
       <If when={!opaqueMaterials() && props.radius > 0 && shadersAvailable()} else={
         <View testID={props.id} class="absolute inset-0" style={{ borderRadius: props.radius,
-          backgroundColor: opaqueMaterials() ? (props.finish === "clear" ? "#333338" : night() ? "#28282b" : "#f7f7fa") : fill() }} />
+          backgroundColor: opaqueMaterials() ? (props.finish === "clear" ? "#333338" : night() ? "#28282b" : "#f7f7fa")
+            : props.finish === "dialog" ? "transparent" : fill() }} />
       }>
-        <Shader source={lensSource} class="absolute inset-0" style={{ borderRadius: props.radius }}
+        <Shader source={props.onCanvas ? toolbarLens : lensSource} class="absolute inset-0" style={{ borderRadius: props.radius }}
           uniforms={{ radius: props.radius, saturation: saturation(), gain: props.finish === "field" && night() ? 1.1 : 1,
             shine: props.finish === "field" ? (night() ? 0.27 : 0.5) : (night() ? 0.13 : 0.3),
             pressure: props.pressed ? 1 : 0, pointer: props.pointer ?? [0.5, 0.5],
-            tint: fill(), edge: night() ? "#ffffff14" : "#00000014" }} />
+            ground: (night() ? dark : light).canvas.backgroundColor,
+            tint: props.finish === "dialog" ? "#00000000" : fill(), edge: night() ? "#ffffff14" : "#00000014" }} />
+      </If>
+      <If when={props.finish === "dialog" && !opaqueMaterials()}>
+        <View class="absolute inset-0" style={{ borderRadius: props.radius, backgroundColor: fill(),
+          boxShadow: night() ? "inset 0 0 0 0.5px rgba(255,255,255,.20)" : "inset 0 0 0 0.5px rgba(255,255,255,.55)" }} />
       </If>
     </View>
   );

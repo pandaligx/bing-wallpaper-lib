@@ -7,7 +7,7 @@ publish = false
 [workspace]
 
 [dependencies]
-nsh-platform-windows = { version = "=0.7.2", default-features = false, features = ["js", "net", "svg", "shader"] }
+nsh-platform-windows = { version = "=0.7.2", default-features = false, features = ["js", "net", "svg", "window-adapter"] }
 nsh-base = { version = "=0.7.2", default-features = false }
 nsh-engine = { version = "=0.7.2", default-features = false }
 wallpaper-native = { path = "../ext/wallpaper-native" }
@@ -17,6 +17,7 @@ windows = { version = "0.58", features = ["Win32_Security", "Win32_System_Thread
 [patch.crates-io]
 # See vendor/nsh-platform-windows/WALLPAPER.md for the Windows scroll and presentation integration.
 nsh-platform-windows = { path = "../../vendor/nsh-platform-windows" }
+nsh-engine = { path = "../../vendor/nsh-engine" }
 
 [build-dependencies]
 embed-resource = "3"

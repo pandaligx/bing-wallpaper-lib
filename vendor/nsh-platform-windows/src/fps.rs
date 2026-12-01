@@ -25,7 +25,10 @@
 
 use std::{
     cell::{Cell, RefCell},
-    sync::Arc,
+    sync::{
+        Arc, Mutex,
+        atomic::{AtomicIsize, AtomicU64, Ordering},
+    },
     time::{Duration, Instant},
 };
 
@@ -34,6 +37,69 @@ use windows::Win32::Graphics::Dwm::{DWM_TIMING_INFO, DwmGetCompositionTimingInfo
 
 /// How often a line is logged.
 const PERIOD: Duration = Duration::from_secs(1);
+
+static PRESENTS: AtomicU64 = AtomicU64::new(0);
+static GRAPHICS: Mutex<String> = Mutex::new(String::new());
+static SHARED_FAILURES: AtomicU64 = AtomicU64::new(0);
+static READINGS: Mutex<std::collections::VecDeque<(Instant, i32)>> = Mutex::new(std::collections::VecDeque::new());
+
+pub(crate) fn graphics(path: &str) {
+    *GRAPHICS.lock().unwrap_or_else(|e| e.into_inner()) = path.to_owned();
+    log::info!(target: "nsh::graphics", "renderer path: {path}");
+}
+
+pub(crate) fn shared_texture_failed() {
+    SHARED_FAILURES.fetch_add(1, Ordering::Relaxed);
+}
+
+/// A user-readable snapshot of the active GPU path and recent one-second present counts.
+pub fn window_graphics_report() -> String {
+    use std::fmt::Write;
+    let mut report = GRAPHICS.lock().unwrap_or_else(|e| e.into_inner()).clone();
+    let _ = write!(report, "\nShared texture fallbacks: {}", SHARED_FAILURES.load(Ordering::Relaxed));
+    let samples = READINGS.lock().unwrap_or_else(|e| e.into_inner());
+    let recent: Vec<_> = samples.iter().filter(|(time, _)| time.elapsed().as_secs() < 60)
+        .map(|(_, fps)| fps.to_string()).collect();
+    if !recent.is_empty() {
+        let _ = write!(report, "\nDXGI FPS (1 s samples, last 60 s): {}", recent.join(" "));
+    }
+    report
+}
+static MAIN_WINDOW: AtomicIsize = AtomicIsize::new(0);
+
+pub(crate) fn main_window(hwnd: isize) {
+    MAIN_WINDOW.store(hwnd, Ordering::Relaxed);
+}
+
+pub(crate) fn is_main(hwnd: isize) -> bool {
+    let main = MAIN_WINDOW.load(Ordering::Relaxed);
+    main == 0 || main == hwnd
+}
+
+pub(crate) fn presented(hwnd: isize) {
+    if is_main(hwnd) {
+        PRESENTS.fetch_add(1, Ordering::Relaxed);
+    }
+}
+
+/// Actual main-window submissions over the elapsed sampling interval, including
+/// stalls. Reading this lightweight counter does not enable the detailed profiler.
+pub fn window_frame_rate(reset: bool) -> i32 {
+    static PREVIOUS: Mutex<Option<(Instant, u64)>> = Mutex::new(None);
+    let now = Instant::now();
+    let count = PRESENTS.load(Ordering::Relaxed);
+    let mut previous = PREVIOUS.lock().unwrap_or_else(|e| e.into_inner());
+    match previous.replace((now, count)) {
+        Some((start, frames)) if !reset && now > start => {
+            let fps = ((count - frames) as f64 / (now - start).as_secs_f64()).round() as i32;
+            let mut samples = READINGS.lock().unwrap_or_else(|e| e.into_inner());
+            if samples.len() == 60 { samples.pop_front(); }
+            samples.push_back((now, fps));
+            fps
+        }
+        _ => -2,
+    }
+}
 
 thread_local! {
     /// Some monitor measures on this (main) thread, and the canvases'

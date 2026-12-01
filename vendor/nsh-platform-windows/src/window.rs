@@ -1445,6 +1445,7 @@ fn handle(
             // the same frame again.
             // SAFETY: a plain call on this window.
             let _ = unsafe { ValidateRect(Some(hwnd), None) };
+            surface.tick_for_present(hwnd);
             surface.present_ready();
             return Some(LRESULT(0));
         }

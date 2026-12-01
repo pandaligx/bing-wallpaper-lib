@@ -176,6 +176,8 @@ pub(crate) struct ViewState {
     /// What a shader draws under the content and children
     /// ([`crate::shader`]).
     pub(crate) shader: Option<crate::shader::ShaderState>,
+    /// Scratch texture for this view's live backdrop filter. Pixels are overwritten each draw.
+    pub(crate) backdrop_copy: RefCell<Option<Box<crate::decor::layer::BackdropCopy>>>,
     /// Text field (input views).
     pub(crate) input: Option<Rc<crate::text_input::InputState>>,
     /// Hosted items, drawn above the children.
@@ -216,6 +218,7 @@ impl ViewState {
             image: None,
             canvas: None,
             shader: None,
+            backdrop_copy: RefCell::default(),
             input: None,
             natives: Vec::new(),
             overflow: None,

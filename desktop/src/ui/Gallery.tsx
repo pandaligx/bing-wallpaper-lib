@@ -1,3 +1,4 @@
+import { TransferProgress } from "./TransferProgress";
 import { computed, createMotion, effect, Image, keymap, List, signal, View, windowSize } from "nsh";
 import { currentWindow } from "nsh/desktop";
 import { Text } from "./Text";
@@ -6,7 +7,7 @@ import { Icon } from "./Icon";
 import { CarouselImage } from "./CarouselImage";
 import { WallpaperAction } from "./WallpaperAction";
 import { PhotoViewer } from "./PhotoViewer";
-import { Button, Progress, Toolbar } from "nsh/base";
+import { Button } from "nsh/base";
 import {
   active,
   download,
@@ -22,8 +23,8 @@ import {
 import type { Photo } from "../library";
 import { canApply, smoothWheel, t } from "../preferences";
 import { Action, GlassAction } from "./Action";
-import { captionShade, capsuleClass, glass, glassPress, PhotoLens, progressFill, progressTrack } from "./Glass";
-import { releaseUnusedImages, Thumbnail } from "./Thumbnail";
+import { captionShade, GlassToolbar, glass, glassPress, PhotoLens } from "./Glass";
+import { releasePreview, Thumbnail } from "./Thumbnail";
 
 const positions = new Map<string, number>();
 const slideDurationMs = 4000;
@@ -51,8 +52,7 @@ function CardActions(props: { photo: Photo; featured?: boolean; anchor?: () => V
   const progress = () => transfers().find((tr) => tr.date === props.photo.date && tr.state === "active");
   return (
     <View class="gap-1">
-      <Toolbar class={props.featured ? capsuleClass + " gap-1 px-2" : "gap-1"}
-        style={props.featured ? glass("panel") : undefined} accessibilityLabel={props.photo.headline || props.photo.date}>
+      <GlassToolbar plain={!props.featured} label={props.photo.headline || props.photo.date}>
         <If when={props.featured}>
           <Action
             icon="eye"
@@ -82,16 +82,10 @@ function CardActions(props: { photo: Photo; featured?: boolean; anchor?: () => V
           label={t(saved().includes(props.photo.date) ? "Cancel favorite" : "Favorite")}
           press={() => favorite(props.photo)}
         />
-      </Toolbar>
+      </GlassToolbar>
       <If when={progress()}>
         {(tr) => (
-          <Progress
-            value={(100 * tr().received) / (tr().total || 1)}
-            indeterminate={!tr().total}
-            accessibilityLabel={t("Download progress")}
-            trackClass={progressTrack}
-            indicatorClass={progressFill}
-          />
+          <TransferProgress label={t("Download progress")} received={tr().received} total={tr().total} />
         )}
       </If>
     </View>
@@ -204,7 +198,7 @@ function Featured(props: { available: number; viewportHeight: number; visible: b
     </View>
   );
 }
-export function Gallery(props: { sidebarWidth: number }) {
+export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
   const scrolled = signal(false), heroVisible = signal(true), viewportHeight = signal(0);
   let offsetY = 0, heroHeight = 0;
   function updateScroll(y: number) {
@@ -246,7 +240,7 @@ export function Gallery(props: { sidebarWidth: number }) {
         class="flex-1"
         header={
           <If when={page() === "home" && photos().length > 0}>
-            <Featured available={windowSize().width - props.sidebarWidth - 24} viewportHeight={viewportHeight()} visible={heroVisible()}
+            <Featured available={windowSize().width - props.sidebarWidth - 24} viewportHeight={viewportHeight()} visible={heroVisible() && !props.covered}
               measured={(height) => { heroHeight = height; updateScroll(offsetY); }} />
           </If>
         }
@@ -321,8 +315,9 @@ export function Gallery(props: { sidebarWidth: number }) {
   );
 }
 export function Preview(props: { photo: Photo }) {
-  effect(() => () => {
-    setTimeout(releaseUnusedImages, 0);
+  effect(() => {
+    const url = props.photo.preview;
+    return () => { setTimeout(() => releasePreview(url), 0); };
   });
   const item = () => props.photo;
   const list = () => entries();
@@ -355,13 +350,7 @@ export function Preview(props: { photo: Photo }) {
           </Text>
           <If when={transfer()}>
             {(tr) => (
-              <Progress
-                value={(100 * tr().received) / (tr().total || 1)}
-                indeterminate={!tr().total}
-                accessibilityLabel={t("Download progress")}
-                trackClass={progressTrack}
-                indicatorClass={progressFill}
-              />
+              <TransferProgress label={t("Download progress")} received={tr().received} total={tr().total} />
             )}
           </If>
         </View>

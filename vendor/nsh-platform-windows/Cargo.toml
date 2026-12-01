@@ -88,6 +88,7 @@ net = [
 plot = ["nsh-base/plot"]
 rich-editor = ["nsh-base/rich-editor"]
 shader = ["nsh-engine/shader"]
+window-adapter = ["shader"]
 svg = ["nsh-core/svg"]
 term = ["nsh-base/term"]
 updater = ["nsh-core/updater"]
@@ -226,3 +227,7 @@ version = "0.3"
 missing_docs = "warn"
 private_interfaces = "deny"
 unreachable_pub = "deny"
+
+# Also resolve the window-adapter feature when testing this crate directly.
+[patch.crates-io]
+nsh-engine = { path = "../nsh-engine" }

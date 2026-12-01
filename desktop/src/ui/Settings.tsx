@@ -1,7 +1,7 @@
 import { appInfo, Clipboard, Scroll, signal, View, windowSize } from "nsh";
 import type { JSX } from "nsh";
 import { Text } from "./Text";
-import { Slider, Toolbar } from "nsh/base";
+import { Slider } from "nsh/base";
 import { Library } from "wallpaper-native";
 import { checking, checkUpdate, load, refresh, setSource, source, sourcePreference } from "../library";
 import {
@@ -18,7 +18,7 @@ import {
 import type { Preferences } from "../preferences";
 import { Icon, type IconName } from "./Icon";
 import { Action } from "./Action";
-import { GlassDialog, dialogClass, glass, glassThumbClass } from "./Glass";
+import { GlassDialog, GlassToolbar, dialogClass, glass, glassThumbClass } from "./Glass";
 import { ChoiceField, FieldLabel, GlassInput, Toggle } from "./WallpaperOptions";
 
 export function Region() {
@@ -31,19 +31,19 @@ export function Region() {
       <View class="flex-row flex-wrap gap-2">
         <Action
           label={t("Follow system")}
-          primary={sourcePreference() === "auto"}
+          selected={sourcePreference() === "auto"}
           press={() => setSource("auto")}
         />
         <Action
           id="region-cn"
           label="GitCode · CN"
-          primary={sourcePreference() === "cn"}
+          selected={sourcePreference() === "cn"}
           press={() => setSource("cn")}
         />
         <Action
           id="region-other"
           label="GitHub"
-          primary={sourcePreference() === "international"}
+          selected={sourcePreference() === "international"}
           press={() => setSource("international")}
         />
       </View>
@@ -152,6 +152,8 @@ export function Settings() {
               value={smoothWheel()}
               change={(smooth_wheel) => save({ smooth_wheel })}
             />
+            <Toggle id="show-fps" label={t("Show FPS")} value={s().show_fps ?? true}
+              change={(show_fps) => save({ show_fps })} />
             <ChoiceField id="photo-motion" label={t("Photo transitions")} value={s().photo_motion ?? "system"}
               items={choices([["system", "Follow system"], ["full", "Enabled"], ["off", "Disabled"]])}
               choose={(v) => save({ photo_motion: v as Preferences["photo_motion"] })} />
@@ -189,7 +191,7 @@ export function Settings() {
                 value={path()}
                 onChange={({ value }) => path.set(value)}
               />
-              <Toolbar accessibilityLabel={t("Wallpaper download folder")} class="gap-1">
+              <GlassToolbar label={t("Wallpaper download folder")}>
                 <Action
                   icon="folder-search"
                   label={t("Choose and save")}
@@ -229,7 +231,7 @@ export function Settings() {
                   label={t("Open folder")}
                   press={() => run(() => Library.openLocation("folder"))}
                 />
-              </Toolbar>
+              </GlassToolbar>
             </View>
             <ChoiceField
               id="resolution"
@@ -392,7 +394,7 @@ export function Settings() {
             />
             <View class="min-h-8 flex-row items-center gap-2">
               <FieldLabel label={t("Archive")} />
-              <Toolbar class="gap-1" accessibilityLabel={t("Archive")}>
+              <GlassToolbar label={t("Archive")}>
                 <Action
                   icon="refresh-cw"
                   label={t("Refresh wallpaper list")}
@@ -410,7 +412,7 @@ export function Settings() {
                     })
                   }
                 />
-              </Toolbar>
+              </GlassToolbar>
             </View>
             <Toggle
               id="automatic-updates"
@@ -420,7 +422,7 @@ export function Settings() {
             />
             <View class="min-h-8 flex-row items-center gap-2">
               <FieldLabel label={t("Updates")} />
-              <Toolbar class="gap-1" accessibilityLabel={t("Updates")}>
+              <GlassToolbar label={t("Updates")}>
                 <Action
                   icon="arrow-down-to-line"
                   id="check-update"
@@ -434,7 +436,7 @@ export function Settings() {
                   disabled={!source()}
                   press={() => run(() => Library.openLocation("releases"))}
                 />
-              </Toolbar>
+              </GlassToolbar>
             </View>
           </SettingsGroup>
           <SettingsGroup id="group-about" label={t("About")} icon="info">
@@ -453,6 +455,7 @@ export function Settings() {
               <If when={diagnostic() !== null}>
                 <GlassDialog
                   open
+                  accessibilityLabel={t("Diagnostics")}
                   class={dialogClass}
                   style={{ width: Math.min(530, windowSize().width - 32), alignSelf: "center" }}
                   backdropStyle={glass("scrim")}
