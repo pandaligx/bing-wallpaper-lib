@@ -30,9 +30,10 @@ let source = read(join(dir, item))
   .replace('function failed(slot: number) {','function failed(slot: number) { if(!props.side)log("fail "+slot);')
   .replace('mounted = false;', 'if(!props.side)log("dispose"); mounted = false;')
   .replace('decoded[slot] = sources[slot](); ready(slot);', 'if(!props.side)log("load "+slot); decoded[slot] = sources[slot](); ready(slot);');
-// Test source replacement on GTK using a new native image bound to its URI.
-source=source.replace('<Image src={sources[slot]() || undefined}', '<Each of={sources[slot]() ? [sources[slot]()] : []}>{(src) => <Image src={src()}')
-  .replace('objectFit: "cover" }} />','objectFit: "cover" }} />}</Each>');
+// Keep the incoming photo drawable, underneath the displayed one.
+source=source.replace('opacity: slot === 0 ? 1 : blend.opacity','opacity: 1, zIndex: active() === slot ? 1 : 0')
+  .replace('else sources[next].set(url);', 'else { if(!props.side)log("set "+next+" length"+url.length); sources[next].set(url); }')
+  .replace('onLoad={() =>','onLoadStart={() => {if(!props.side)log("start "+slot)}} onLoad={() =>');
 write(item,source);
 write('App.tsx', 'import {trace} from "./src/ui/CarouselImage";\n' + read(join(dir,'App.tsx')).replace('<FrameCounter />','<Text testID="probe" accessibilityLabel={trace()}>FPS</Text>'));
 write('probe.test.tsx',`import {open,test} from "nsh/test";
