@@ -1,0 +1,24 @@
+name: GTK carousel diagnosis
+on:
+  push:
+    branches: [codex/liquid-glass]
+    paths: ['.github/gtk-carousel-probe.mjs', '.github/workflows/gtk-carousel-probe.yml']
+permissions:
+  contents: read
+jobs:
+  carousel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the pinned GTK host and CLI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get install -y libgtk-4-1 libwebkitgtk-6.0-4 xvfb dbus-x11
+          cd "$RUNNER_TEMP"
+          gh release download v0.7.2 --repo longbridge/nsh -p nsh-linux-x86_64.tar.gz -p nsh-linux-x86_64.tar.gz.sha256
+          sha256sum -c nsh-linux-x86_64.tar.gz.sha256
+          tar -xf nsh-linux-x86_64.tar.gz
+          echo "$RUNNER_TEMP/nsh/bin" >> "$GITHUB_PATH"
+      - run: xvfb-run -a dbus-run-session -- node .github/gtk-carousel-probe.mjs
