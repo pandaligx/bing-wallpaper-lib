@@ -1,5 +1,33 @@
 import { expect, open, test } from "nsh/test";
 
+test("defaults photo transitions to system and keeps an explicit choice", async () => {
+  let motion: string | undefined;
+  const settings = () => JSON.stringify({
+    language: "system", theme_preference: "system", photo_motion: motion,
+    wallpaper_target: { type: "all" }, auto_wallpaper_hour: 8, auto_wallpaper_minute: 0, periodic_interval_minutes: 60,
+  });
+  const app = await open("./App.tsx", {
+    platform: "windows", locale: "en-US", reducedMotion: true, width: 1160, height: 780,
+    modules: { "wallpaper-native": {
+      "Library.preferences": settings, "Library.source": "",
+      "Library.configure": (patch: string) => { motion = JSON.parse(patch).photo_motion; return settings(); },
+    } },
+  });
+  await app.press("nav-settings");
+  await app.waitFor("photo-motion");
+  const systemLabels = () => app.texts().filter(text => text === "Follow system").length;
+  const atDefault = systemLabels();
+  await app.press("photo-motion");
+  await app.press("Disabled");
+  await app.waitUntil(() => motion === "off" && systemLabels() === atDefault - 1);
+  await app.press("nav-home");
+  await app.press("nav-settings");
+  await app.waitFor("Disabled");
+  await app.press("photo-motion");
+  await app.press("Follow system");
+  await app.waitUntil(() => motion === "system" && systemLabels() === atDefault);
+});
+
 test("honors reduced transparency in both themes and keeps the gallery and calendar usable", async () => {
   const app = await open("./App.tsx", {
     platform: "windows", width: 1000, height: 680,

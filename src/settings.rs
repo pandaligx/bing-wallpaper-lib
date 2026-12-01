@@ -22,8 +22,8 @@ pub enum ThemePreference {
 #[serde(rename_all = "snake_case")]
 pub enum PhotoMotion {
     #[default]
-    Full,
     System,
+    Full,
     Off,
 }
 
@@ -329,7 +329,12 @@ mod tests {
         assert_eq!(settings.language, LanguagePreference::System);
         assert_eq!(settings.theme_preference, ThemePreference::System);
         assert!(settings.smooth_wheel && settings.auto_update_enabled);
-        assert_eq!(settings.photo_motion, PhotoMotion::Full);
+        assert_eq!(settings.photo_motion, PhotoMotion::System);
+        for (value, expected) in [("full", PhotoMotion::Full), ("off", PhotoMotion::Off)] {
+            let settings: AppSettings =
+                serde_json::from_value(serde_json::json!({ "photo_motion": value })).unwrap();
+            assert_eq!(settings.photo_motion, expected);
+        }
     }
 
     #[test]

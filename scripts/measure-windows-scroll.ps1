@@ -1,9 +1,9 @@
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$Exe, [Parameter(Mandatory)][string]$OutputDir,
       [ValidateSet('notches','precision')][string]$InputMode = 'notches',
-      [ValidateRange(5,180)][int]$Seconds = 12, [ValidateRange(1,180)][int]$ReverseEverySeconds = 2, [ValidateRange(0,120)][int]$WarmupSeconds = 4,
+      [ValidateRange(5,180)][int]$Seconds = 12, [ValidateRange(0.1,180)][double]$ReverseEverySeconds = 2, [ValidateRange(0,120)][int]$WarmupSeconds = 4,
       [ValidateRange(1,60)][int]$NotchesPerSecond = 24,
-      [ValidateRange(30,1000)][int]$PrecisionEventsPerSecond = 150, [switch]$NoFrameMonitor, [switch]$PresentOnly, [string]$PresentMon, [switch]$TrackByName)
+      [ValidateRange(30,1000)][int]$PrecisionEventsPerSecond = 150, [switch]$NoFrameMonitor, [switch]$PresentOnly, [string]$PresentMon, [switch]$TrackByName, [switch]$Maximized)
 $ErrorActionPreference = 'Stop'
 function Measure-DisplayedFrames([string]$Csv, [int]$Duration) {
     if (!(Test-Path -LiteralPath $Csv)) { return }
@@ -83,6 +83,8 @@ public static class WallpaperScrollInput {
     [DllImport("kernel32.dll")] static extern uint WaitForSingleObject(IntPtr handle, uint timeout);
     [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr handle);
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr window);
+    [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr window, int command);
+    [DllImport("user32.dll")] public static extern bool IsZoomed(IntPtr window);
     [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] static extern bool BringWindowToTop(IntPtr window);
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
@@ -103,7 +105,7 @@ public static class WallpaperScrollInput {
             if (joined) AttachThreadInput(caller, owner, false);
         }
     }
-    public static void Run(IntPtr hwnd, bool precision, int rate, int seconds, int reverseEverySeconds) {
+    public static void Run(IntPtr hwnd, bool precision, int rate, int seconds, double reverseEverySeconds) {
         Point pt = new Point {x=680,y=420};
         if (!ClientToScreen(hwnd,ref pt)) throw new Exception("Window missing");
         var location = new IntPtr((pt.y << 16) | (pt.x & 65535));
@@ -112,8 +114,9 @@ public static class WallpaperScrollInput {
         if (timer == IntPtr.Zero) throw new System.ComponentModel.Win32Exception();
         try {
             var clock = Stopwatch.StartNew();
+            int eventsPerDirection = Math.Max(1, (int)Math.Round(reverseEverySeconds * rate));
             for (int i=0;i<seconds*rate;i++) {
-                int delta = (i / (reverseEverySeconds*rate) % 2 == 0 ? -1 : 1) * (precision ? 12 : 120);
+                int delta = (i / eventsPerDirection % 2 == 0 ? -1 : 1) * (precision ? 12 : 120);
                 if (!PostMessage(hwnd,0x020a,new IntPtr(delta << 16),location)) throw new Exception("Wheel delivery failed");
                 long remaining = (long)((i+1)*10000000.0/rate) - clock.Elapsed.Ticks;
                 if (remaining > 0) {
@@ -138,6 +141,10 @@ try {
         if ($window.HasExited) { throw 'Test window exited. Close existing wallpaper windows before measuring.' }
     } until (($window.MainWindowHandle -ne 0 -and ($NoFrameMonitor -or (Get-Content $log -ErrorAction SilentlyContinue | Select-String '^fps '))) -or [DateTime]::UtcNow -ge $limit)
     if ($window.MainWindowHandle -eq 0) { throw 'Native window was unavailable' }
+    if ($Maximized) {
+        [void][WallpaperScrollInput]::ShowWindow($window.MainWindowHandle, 3)
+        if (![WallpaperScrollInput]::IsZoomed($window.MainWindowHandle)) { throw 'Benchmark window did not maximize' }
+    }
     Start-Sleep -Seconds $WarmupSeconds
     $window.Refresh()
     if (![WallpaperScrollInput]::Focus($window.MainWindowHandle)) {
@@ -188,6 +195,7 @@ try {
     }
     $result | Add-Member NoteProperty seconds $Seconds
     $result | Add-Member NoteProperty reverseEverySeconds $ReverseEverySeconds
+    $result | Add-Member NoteProperty maximized ([bool]$Maximized)
     $result | Add-Member NoteProperty inputEventsPerSecond $inputRate
     if (!$PresentOnly) {
         $middle = @($visible[1..($Seconds-2)] | Sort-Object)

@@ -1,5 +1,7 @@
 """Exercise the real Win32 move/size loops immediately after scrolling a packaged app."""
 import argparse
+import bisect
+import csv
 import ctypes as c
 import json
 import math
@@ -121,8 +123,10 @@ def gesture(hwnd, kind, output, timing_only):
         u.mouse_event(2,0,0,0,0)
         begin = time.perf_counter()
         for i in range(1, 481):
-            phase = 2*math.pi*i/240
-            u.SetCursorPos(round(start[0]+110*math.sin(phase)),round(start[1]+75*math.sin(phase)))
+            # A constant-speed triangle changes physical pixels at every input.
+            # A sine wave can round to the same pixel for dozens of milliseconds.
+            travel = 1 - abs(4 * ((i / 240 + .25) % 1) - 2)
+            u.SetCursorPos(round(start[0] + 110 * travel), round(start[1] + 75 * travel))
             input_times.append(time.perf_counter())
             time.sleep(max(0, begin+i/120-time.perf_counter()))
     finally:
@@ -144,9 +148,85 @@ def gesture(hwnd, kind, output, timing_only):
         raise RuntimeError(f"Native {kind} loop travelled only {excursion} pixels")
     gaps = sorted((t2-t1)*1000 for (t1,_),(t2,_) in zip(changes,changes[1:]))
     input_gaps = sorted(1000*(b-a) for a,b in zip(input_times,input_times[1:]))
-    return dict(captures=count, black=black, blank=blank, p95_input_gap_ms=round(input_gaps[math.ceil(.95*len(input_gaps))-1],2),
+    first_motion = next(t for t, _ in changes if t >= begin)
+    return dict(captures=count, black=black, blank=blank, first_motion_ms=round(1000*(first_motion-begin), 2),
+                p95_input_gap_ms=round(input_gaps[math.ceil(.95*len(input_gaps))-1],2),
                 motion_updates=len(changes), span_pixels=excursion, p95_motion_gap_ms=round(gaps[math.ceil(.95*len(gaps))-1],2),
                 longest_motion_gap_ms=round(gaps[-1],2))
+
+
+def stress_resize(hwnd, observer_path, output, live, release_large, trajectory):
+    seconds = 24
+    path = []
+    if trajectory:
+        with trajectory.open(newline="", encoding="utf8") as stream:
+            path = [(float(r["seconds"]), int(r["width"]), int(r["height"])) for r in csv.DictReader(stream)]
+        times = [r[0] for r in path]
+        seconds = math.ceil(times[-1])
+    x, y, r, b = bounds(hwnd)
+    corner = (r - 3, b - 3)
+    probe = subprocess.Popen([str(observer_path.resolve()), str(hwnd), str(seconds + 3), "--resize"],
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    sizes = []
+    down = False
+    try:
+        if probe.stdout.readline().strip() != "ready":
+            raise RuntimeError("Desktop duplication observer did not start: " + probe.stderr.read())
+        u.SetCursorPos(*corner)
+        time.sleep(.15)
+        hit = u.SendMessageW(hwnd, 0x84, 0, ((corner[1] & 65535) << 16) | (corner[0] & 65535))
+        if hit != 17:
+            raise RuntimeError(f"Expected bottom-right sizing handle, got {hit}")
+        u.mouse_event(2, 0, 0, 0, 0)
+        down = True
+        start = time.perf_counter()
+        for index in range(seconds * 120):
+            # Keep the same button press for eight large out-and-back excursions.
+            travel = max(-1, min(1, 1.12 * (1 - abs(4 * ((index / 360 + .25) % 1) - 2))))
+            # Finish at a new size so outline-only desktops also test the release.
+            if index >= (seconds - 1) * 120:
+                travel = 1 if release_large else -1
+            dx, dy = 545 * travel, 270 * travel
+            if path:
+                now = index / 120
+                sample = min(len(path)-2, max(0, bisect.bisect_right(times, now)-1))
+                a, b = path[sample], path[sample+1]
+                fraction = min(1, (now-a[0])/(b[0]-a[0]))
+                dx = a[1] + (b[1]-a[1])*fraction - path[0][1]
+                dy = a[2] + (b[2]-a[2])*fraction - path[0][2]
+            u.SetCursorPos(corner[0] + round(dx), corner[1] + round(dy))
+            l, t, right, bottom = bounds(hwnd)
+            sizes.append((right - l, bottom - t))
+            time.sleep(max(0, start + (index + 1) / 120 - time.perf_counter()))
+        u.mouse_event(4, 0, 0, 0, 0)
+        down = False
+        stdout, stderr = probe.communicate(timeout=12)
+        if probe.returncode:
+            raise RuntimeError(stderr or stdout)
+        result = json.loads(stdout.strip())
+        widths, heights = zip(*sizes)
+        l, t, right, bottom = bounds(hwnd)
+        result.update(minWidth=min(widths), maxWidth=max(widths), minHeight=min(heights), maxHeight=max(heights),
+                      finalWidth=right-l, finalHeight=bottom-t,
+                      durationSeconds=seconds, fullWindowDrag=bool(live))
+        ImageGrab.grab(bbox=bounds(hwnd), all_screens=True).save(output / "released.png")
+        (output / "resize-frames.json").write_text(json.dumps(result, indent=2), encoding="utf8")
+        print(json.dumps(result), flush=True)
+        if live and max(widths) - min(widths) < 600:
+            raise RuntimeError("The window did not perform the requested live resize")
+        size_change = result["finalWidth"] - (r - x)
+        if path and abs(size_change - (path[-1][1]-path[0][1])) > 40:
+            raise RuntimeError("Released window differs from the recorded trajectory")
+        if not path and (size_change if release_large else -size_change) < 300:
+            raise RuntimeError("The released window did not reach the requested size")
+        if result["wholeBlack"] or result["edgeBlack"]:
+            raise RuntimeError("A composed black frame or edge was observed")
+    finally:
+        if down:
+            u.mouse_event(4, 0, 0, 0, 0)
+        if probe.poll() is None:
+            probe.terminate()
+            probe.wait(5)
 
 
 def main():
@@ -155,6 +235,10 @@ def main():
     parser.add_argument("output",type=Path)
     parser.add_argument("--live", action="store_true", help="Temporarily enable live window dragging for this run")
     parser.add_argument("--timing-only", action="store_true", help="Measure geometry without the desktop capture workload")
+    parser.add_argument("--stress-observer", type=Path, help="DXGI pixel sampler for a sustained bottom-right resize")
+    parser.add_argument("--preview", action="store_true", help="Open the hero preview before the resize stress test")
+    parser.add_argument("--release-large", action="store_true", help="Finish the stress test at the largest size")
+    parser.add_argument("--trajectory", type=Path, help="Replay measured client widths and heights from a CSV")
     args=parser.parse_args()
     args.output.mkdir(parents=True,exist_ok=True)
     env=dict(os.environ,BING_WALLPAPER_CONFIRM_WINDOW="1")
@@ -167,7 +251,7 @@ def main():
     try:
         if not u.SystemParametersInfoW(0x26,0,c.byref(original),0):
             raise c.WinError()
-        if not original.value:
+        if not original.value and (args.live or not args.stress_observer):
             if not args.live or not u.SystemParametersInfoW(0x25,1,None,0):
                 raise RuntimeError("Live window dragging is disabled")
             changed=True
@@ -180,6 +264,15 @@ def main():
             raise RuntimeError("Could not open a separate instance of the designated executable")
         time.sleep(4)
         focus(hwnd)
+        if args.stress_observer:
+            if args.preview:
+                l, t, r, b = bounds(hwnd)
+                u.SetCursorPos(l + (r-l)*3//5, t + (b-t)//5)
+                u.mouse_event(2,0,0,0,0)
+                u.mouse_event(4,0,0,0,0)
+                time.sleep(1)
+            stress_resize(hwnd, args.stress_observer, args.output, original.value or changed, args.release_large, args.trajectory)
+            return
         result = {kind:gesture(hwnd,kind,args.output,args.timing_only) for kind in ("move","resize")}
         (args.output/"window-motion.json").write_text(json.dumps(result,indent=2), encoding="utf8")
         print(json.dumps(result))

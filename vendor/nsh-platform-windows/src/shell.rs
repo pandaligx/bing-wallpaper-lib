@@ -443,6 +443,8 @@ pub(crate) struct Shell {
     pub(crate) sizing: Cell<bool>,
     /// DWM is translating the most recently presented frame during a title-bar drag.
     pub(crate) moving_picture: Cell<bool>,
+    /// During a live resize the last composed picture stays up until this layout arrives.
+    pub(crate) pending_layout: Cell<Option<Size<Points>>>,
     /// Alt+F4 was pressed, for the `WM_CLOSE` it makes.
     pub(crate) close_key: Cell<bool>,
     /// The `SC_CLOSE` the `WM_CLOSE` comes from.
@@ -474,6 +476,7 @@ impl Shell {
             inactive: Cell::new(false),
             sizing: Cell::new(false),
             moving_picture: Cell::new(false),
+            pending_layout: Cell::new(None),
             close_key: Cell::new(false),
             close_command: Cell::new(None),
             close_caption: Cell::new(false),

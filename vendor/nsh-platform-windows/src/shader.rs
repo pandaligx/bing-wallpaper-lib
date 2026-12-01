@@ -54,6 +54,8 @@
 //! ([`set_args`]), so the views they start are queued and started once it
 //! is not ([`start_pending`]).
 
+mod staging;
+
 use std::{
     cell::RefCell,
     hash::{Hash, Hasher},
@@ -137,6 +139,31 @@ pub(crate) struct ShaderState {
     /// Where what is behind it is read back, kept for the next, and the
     /// picture of its box made of it.
     backdrop: (Readback, Pixels),
+    staging: staging::Staging,
+}
+
+/// Preserve the mounted layer and any registered tick while releasing every
+/// frame, texture and fence associated with the previous graphics device.
+pub(crate) fn renderer_changed(surface: &Rc<Surface>, view: &NshView, software: bool) {
+    let mut state = view.state_mut();
+    let Some(shader) = state.shader.as_mut() else { return };
+    let layer = shader.view.layer().cloned();
+    *shader = ShaderState {
+        surface: Rc::downgrade(surface),
+        ticking: shader.ticking,
+        owner: shader.owner,
+        screen: shader.screen,
+        ..ShaderState::default()
+    };
+    if !software && layer.is_some() {
+        shader.renderer = surface.shader_renderer();
+        shader.view.show_on_surfaces(true);
+    }
+    shader.view.set_layer(layer);
+    drop(state);
+    if !software {
+        tick(view);
+    }
 }
 
 /// A frame as a Direct2D bitmap.
@@ -730,7 +757,7 @@ fn tick(view: &NshView) {
         if shader.ticking
             || shader.hidden
             || shader.renderer.is_none()
-            || !shader.view.wants_frame()
+            || !(shader.view.wants_frame() || shader.staging.pending())
         {
             return;
         }
@@ -767,6 +794,7 @@ fn frame(surface: &Rc<Surface>, view: &NshView) -> bool {
         }
         return false;
     }
+    collect_backdrop(view);
     let scale = surface.scale();
     let draw = {
         let mut state = view.state_mut();
@@ -797,7 +825,7 @@ fn frame(surface: &Rc<Surface>, view: &NshView) -> bool {
     view.state()
         .shader
         .as_ref()
-        .is_some_and(|s| s.view.wants_frame() || s.until.is_some())
+        .is_some_and(|s| s.view.wants_frame() || s.until.is_some() || s.staging.pending())
 }
 
 /// Whether `view` may show: attached to its surface, with neither it nor
@@ -1131,16 +1159,26 @@ pub(crate) fn take_backdrop(cx: &mut DrawCx<'_>, view: &NshView) {
         return;
     };
     // Kept from the last read: no bitmap made and nothing allocated again.
-    let Some((mut readback, mut picture)) = view
+    let Some(((mut readback, mut picture), mut staging)) = view
         .state_mut()
         .shader
         .as_mut()
-        .map(|s| std::mem::take(&mut s.backdrop))
+        .map(|s| (std::mem::take(&mut s.backdrop), std::mem::take(&mut s.staging)))
     else {
         return;
     };
     // Layers pushed reach the target when they pop: it is read while they
     // are closed.
+    let deferred = cx.live_backdrops && !staging.unavailable;
+    if deferred && staging.pending() {
+        staging.dirty = true;
+        let mut state = view.state_mut();
+        let shader = state.shader.as_mut().unwrap();
+        shader.staging = staging;
+        shader.backdrop = (readback, picture);
+        return;
+    }
+    let device = cx.gfx.d3d.clone();
     let read = cx.flatten(|dc| {
         // SAFETY: COM calls on the live context and its target; the
         // pending drawing is flushed first.
@@ -1155,6 +1193,19 @@ pub(crate) fn take_backdrop(cx: &mut DrawCx<'_>, view: &NshView) {
         let top = y.clamp(0, window.height as i64);
         let right = (x + px.0 as i64).clamp(0, window.width as i64);
         let bottom = (y + px.1 as i64).clamp(0, window.height as i64);
+        if deferred && right > left && bottom > top {
+            let rect = windows::Win32::Graphics::Direct3D11::D3D11_BOX {
+                left: left as u32, top: top as u32, front: 0,
+                right: right as u32, bottom: bottom as u32, back: 1,
+            };
+            match staging.submit(&device, &target, rect, px, ((left-x) as usize, (top-y) as usize)) {
+                Ok(()) => return None,
+                Err(e) => {
+                    log::debug!("shader: using synchronous backdrop for this target: {e}");
+                    staging.unavailable = true;
+                }
+            }
+        }
         // Transparent beyond the window.
         picture.width = px.0;
         picture.height = px.1;
@@ -1186,8 +1237,41 @@ pub(crate) fn take_backdrop(cx: &mut DrawCx<'_>, view: &NshView) {
     if read.is_some() {
         give(view, ShaderInput::Backdrop, &picture);
     }
+    let queued = staging.pending();
     if let Some(shader) = view.state_mut().shader.as_mut() {
         shader.backdrop = (readback, picture);
+        shader.staging = staging;
+    }
+    if queued {
+        tick(view);
+    }
+}
+
+/// Deliver the last GPU copy before rendering the next shader frame. If another
+/// draw arrived in the meantime, also sample the final settled backdrop.
+fn collect_backdrop(view: &NshView) {
+    let mut state = view.state_mut();
+    let Some(shader) = state.shader.as_mut() else { return };
+    if !shader.staging.pending() { return; }
+    match shader.staging.collect(&mut shader.backdrop.1) {
+        Ok(false) => (),
+        Err(e) => {
+            log::debug!("shader: backdrop staging lost: {e}");
+            shader.staging = staging::Staging::default();
+            shader.staging.unavailable = true;
+            drop(state);
+            view.redraw();
+        }
+        Ok(true) => {
+            let dirty = std::mem::take(&mut shader.staging.dirty);
+            let picture = std::mem::take(&mut shader.backdrop.1);
+            drop(state);
+            give(view, ShaderInput::Backdrop, &picture);
+            if let Some(shader) = view.state_mut().shader.as_mut() {
+                shader.backdrop.1 = picture;
+            }
+            if dirty { view.redraw(); }
+        }
     }
 }
 

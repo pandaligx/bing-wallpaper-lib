@@ -3,7 +3,7 @@ import { View } from "nsh";
 import type { ViewRef } from "nsh";
 import { Button, Tooltip } from "nsh/base";
 import { Icon, type IconName } from "./Icon";
-import { glass, glassPress, PhotoLens, popupClass } from "./Glass";
+import { GlassFace, glass, glassPress, PhotoLens, popupClass } from "./Glass";
 
 interface ActionProps {
   id?: string;
@@ -31,7 +31,7 @@ export function ActionHint(props: { label: string; id?: string }) {
 
 export function Action(props: ActionProps) {
   const hasText = () => !props.icon || !!props.row;
-  const lens = props.onGlass ? glassPress() : undefined;
+  const lens = props.onGlass || (!props.row && !props.icon) ? glassPress() : undefined;
   const base =
     "flex-row items-center rounded-full transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40 ";
   return (
@@ -61,12 +61,11 @@ export function Action(props: ActionProps) {
             ? props.row || props.rail
               ? "bg-sidebar-accent"
               : props.destructive ? "bg-danger-fill" : "bg-primary"
-            : props.row || !hasText()
-              ? "hover:bg-accent"
-              : "border border-border bg-card hover:bg-accent")
+            : "hover:bg-accent")
       }
     >
-      {lens ? <PhotoLens pressed={lens.held()} pointer={lens.pointer()} /> : null}
+      {lens && props.onGlass ? <PhotoLens pressed={lens.held()} pointer={lens.pointer()} />
+        : lens && !props.primary ? <GlassFace radius={14} pressed={lens.held()} pointer={lens.pointer()} /> : null}
       {props.icon ? (
         <Icon
           name={props.icon}

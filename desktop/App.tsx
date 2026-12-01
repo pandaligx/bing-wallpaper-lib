@@ -1,6 +1,6 @@
 import { computed, effect, Image, mount, Scroll, signal, View, windowSize } from "nsh";
 import { Text } from "./src/ui/Text";
-import { Progress } from "nsh/base";
+import { Progress, Toolbar } from "nsh/base";
 import { Application, currentWindow, displays, Tray, Window } from "nsh/desktop";
 import { Library } from "wallpaper-native";
 import {
@@ -49,7 +49,7 @@ import { observeMonitors } from "./src/ui/WallpaperAction";
 import { Icon } from "./src/ui/Icon";
 import { blurWindowContent } from "./src/ui/PhotoViewer";
 import { Action } from "./src/ui/Action";
-import { GlassDialog, dialogClass, glass, opaqueMaterials, progressFill, progressTrack } from "./src/ui/Glass";
+import { GlassDialog, GlassToolbarGroup, dialogClass, glass, opaqueMaterials, progressFill, progressTrack } from "./src/ui/Glass";
 import { ToolbarChoice } from "./src/ui/WallpaperOptions";
 import { Gallery, Preview } from "./src/ui/Gallery";
 import { LocalGallery } from "./src/ui/LocalGallery";
@@ -441,6 +441,8 @@ function App() {
               paddingLeft: Math.max(12, win.titleBar().left - sidebarWidth() + 8),
             }}
           >
+            <Toolbar accessibilityLabel={t("Navigation")} class="shrink-0 flex-row items-center gap-1">
+            <GlassToolbarGroup label={t("Navigation")}>
             <Action
               icon="chevron-left"
               id="nav-back"
@@ -464,6 +466,8 @@ function App() {
               label={t("Show/hide sidebar")}
               press={() => (narrow() ? drawer.set(!drawer()) : sidebarCollapsed.set(!sidebarCollapsed()))}
             />
+            </GlassToolbarGroup>
+            <GlassToolbarGroup label={t("Appearance")}>
             <ToolbarChoice id="theme" icon="palette" label={t("Theme")}
               value={preferences()?.theme_preference ?? "system"}
               items={(["system", "light", "dark"] as const).map((id) => ({
@@ -477,6 +481,8 @@ function App() {
               items={languages.map(([value, label]) => ({ value, title: t(label) }))}
               value={preferences()?.language ?? "system"}
               choose={(id) => run(() => configure({ language: id }))} />
+            </GlassToolbarGroup>
+            </Toolbar>
             <View class="flex-1 h-full" desktop={{ windowDrag: true }} />
             <If when={update()}>
               {(item) => (

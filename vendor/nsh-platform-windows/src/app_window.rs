@@ -548,6 +548,21 @@ pub(crate) fn invalidate_all(surface: &Surface) {
     }
 }
 
+/// Release flip chains before the old device flushes deferred destruction.
+/// The window whose paint detected removal has already released its chain.
+pub(crate) fn discard_graphics(surface: &Surface) {
+    if let Ok(windows) = surface.windows.try_borrow() {
+        for window in windows.iter() {
+            if let Ok(mut swap) = window.swap.try_borrow_mut() {
+                swap.take();
+            }
+            if let Some(composition) = &window.composition {
+                composition.device_lost();
+            }
+        }
+    }
+}
+
 /// The app's appearance changed: the windows' frames follow it.
 pub(crate) fn appearance_changed(surface: &Surface) {
     let Ok(windows) = surface.windows.try_borrow() else {
@@ -623,6 +638,7 @@ fn resized(surface: &Rc<Surface>, window: &AppWindow) {
         window.view.moved();
     }
     if window.reported.replace(Some(size)) != Some(size) {
+        surface.expect_resize(window.hwnd, size);
         surface.control(|c| c.set_root_size(window.id, size, EdgeInsets::default()));
         // Drawn at the new size rather than the last layout clipped or
         // short of the edge, as the main window's.
@@ -876,7 +892,7 @@ pub(crate) fn handle(
             let _ = unsafe { windows::Win32::Graphics::Gdi::ValidateRect(Some(hwnd), None) };
             if let Some(window) = &window {
                 let idle = surface.continuous_present.get() && !window.invalid.get();
-                if !idle || !crate::gfx::repeat_visible(&window.swap, hwnd) {
+                if !idle || !crate::gfx::repeat_visible(surface, &window.swap, hwnd) {
                     paint_scene(surface, window, idle);
                 }
             }
@@ -890,7 +906,9 @@ pub(crate) fn handle(
                 // What DWM shows past the last frame meanwhile, as the main
                 // window's.
                 let live = surface.live_geometry(hwnd);
-                if !live { fill_background(surface, id, hwnd); }
+                if !surface.continuous_present.get() {
+                    fill_background(surface, id, hwnd);
+                }
                 resized(surface, window);
                 // Drawn now, so that it never shows stretched or stale
                 // pixels while it is resized.

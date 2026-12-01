@@ -123,7 +123,7 @@ fn margins(hwnd: HWND, rect: RECT) -> Margins {
 }
 
 /// The work area of the monitor `hwnd` is on, in pixels.
-fn work_area_of(hwnd: HWND) -> Option<RECT> {
+pub(crate) fn work_area_of(hwnd: HWND) -> Option<RECT> {
     // SAFETY: only obtains the HMONITOR associated with this live window.
     monitor_work_area(unsafe { MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST) })
 }

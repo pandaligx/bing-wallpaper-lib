@@ -1,6 +1,7 @@
 import { colorScheme, createMotion, reduceMotion, shadersAvailable, Shader, signal, View } from "nsh";
 import type { ViewStyle } from "nsh";
-import { Dialog, type DialogProps } from "nsh/base";
+import type { JSX } from "nsh";
+import { Dialog, ToolbarGroup, type DialogProps } from "nsh/base";
 
 // Glisse regular, clear and filled treatments, adapted to the native renderer.
 // Keep each recipe immutable so recycled gallery cells share their decorations.
@@ -14,6 +15,10 @@ function materials(dark: boolean) {
     cell: { backgroundColor: "transparent" },
     button: { boxShadow: `inset 0 0 0 0.5px ${edge}` },
     well: { boxShadow: `inset 0 0 0 0.5px ${edge}` },
+    field: { boxShadow: dark
+      ? "inset 0 2px 5px rgba(0,0,0,.14), 0 0 0 0.5px rgba(255,255,255,.16), 0 1px 2px rgba(0,0,0,.18)"
+      : "inset 0 2px 5px rgba(70,70,80,.04), 0 0 0 0.5px rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.07)" },
+    thumb: { boxShadow: "inset 0 0 0 0.5px rgba(255,255,255,.70), 0 1px 3px rgba(0,0,0,.22)" },
     floating: { boxShadow: raised, backdropFilter: "blur(16px) saturate(150%)",
       backgroundColor: dark ? "rgba(40,40,40,.78)" : "rgba(255,255,255,.78)" },
     popup: { backdropFilter: "blur(16px) saturate(150%)", boxShadow: raised,
@@ -45,8 +50,19 @@ export function GlassDialog(props: DialogProps) {
 }
 export const menuItemClass = "min-h-7 justify-center rounded-lg px-2 hover:bg-accent focus:bg-accent selected:bg-sidebar-accent";
 export const capsuleClass = "rounded-full border border-border bg-card";
+export function GlassToolbarGroup(props: { label: string; children?: JSX.Element }) {
+  return <ToolbarGroup accessibilityLabel={props.label} class="h-7 shrink-0 flex-row items-center rounded-full">
+    <GlassFace finish="regular" radius={14} />
+    {props.children}
+  </ToolbarGroup>;
+}
 export const progressTrack = "h-2 rounded-full border border-border bg-muted";
 export const progressFill = "h-2 rounded-full bg-primary";
+export function glassThumbClass() {
+  const press = opaqueMaterials() ? "active:bg-white" : "active:bg-white/40";
+  return "rounded-full bg-white focus-visible:ring-2 focus-visible:ring-ring " + press +
+    (reduceMotion() ? "" : " transition-transform duration-150 active:scale-110");
+}
 export const captionShade = {
   pointerEvents: "none" as const,
   backgroundImage: "linear-gradient(180deg, rgba(8,14,22,0), rgba(8,14,22,.74))",
@@ -122,7 +138,7 @@ export function GlassFace(props: { radius: number; finish?: Finish; pressed?: bo
   const saturation = () => props.finish === "field" ? (night() ? 1.7 : 1.95) : 1.5;
   return (
     <View class="absolute inset-0" importantForAccessibility="no-hide-descendants"
-      style={{ borderRadius: props.radius, pointerEvents: "none",
+      style={{ ...(props.finish === "field" ? glass("field") : {}), borderRadius: props.radius, pointerEvents: "none",
         backdropFilter: opaqueMaterials() ? undefined : `blur(${blur()}px)` }}>
       <If when={!opaqueMaterials() && props.radius > 0 && shadersAvailable()} else={
         <View testID={props.id} class="absolute inset-0" style={{ borderRadius: props.radius,

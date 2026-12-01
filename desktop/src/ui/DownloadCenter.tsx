@@ -1,6 +1,6 @@
 import { computed, List, signal, View, windowSize } from "nsh";
 import { Text } from "./Text";
-import { GlassDialog, dialogClass, glass, progressFill, progressTrack } from "./Glass";
+import { GlassDialog, GlassFace, dialogClass, glass, progressFill, progressTrack } from "./Glass";
 import { Button, Progress } from "nsh/base";
 import type { ViewRef } from "nsh";
 import { enqueue, jobs, removeJobs, pauseJobs, month, stopJob, photos, saved, transfers } from "../library";
@@ -8,6 +8,7 @@ import type { Job, Photo } from "../library";
 import { smoothWheel, t } from "../preferences";
 import { Action } from "./Action";
 import { RangeCalendar, type DateRange } from "./RangeCalendar";
+import { GlassSegments } from "./GlassSegments";
 
 const range = signal<DateRange>([null, null]);
 function Task(props: { job: Job }) {
@@ -207,9 +208,9 @@ export function DownloadCenter() {
               disabled={!max()}
               accessibilityLabel={t("Select a date range")}
               onPress={() => calendarOpen.set(true)}
-              class="rounded-full border border-border bg-card px-3 py-1 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
-              style={glass("button")}
+              class="min-h-7 justify-center rounded-full px-3 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
             >
+              <GlassFace finish="field" radius={14} />
               <Text class="text-xs text-foreground">
                 {span()[0] ? span()[0] + " — " + span()[1] : t("Select a date range")}
               </Text>
@@ -251,18 +252,9 @@ export function DownloadCenter() {
           press={() => removing.set(clearable())}
         />
       </View>
-      <View class="flex-row flex-wrap self-start gap-1 rounded-xl bg-card p-1" style={glass("well")}>
-        <Each of={groups}>
-          {(item) => (
-            <Action
-              id={"filter-" + item()}
-              label={t(item()) + " · " + counts()[item()]}
-              primary={group() === item()}
-              press={() => group.set(item())}
-            />
-          )}
-        </Each>
-      </View>
+      <GlassSegments options={groups} value={group()} label={t("Tasks")}
+        title={(item) => t(item) + " · " + counts()[item]}
+        itemId={(item) => "filter-" + item} select={(item) => group.set(item)} />
       <If when={!filtered().length}>
         <Text class="p-3 text-xs text-muted-foreground">{t("Empty")}</Text>
       </If>

@@ -1,5 +1,35 @@
 # NSH 桌面版验收记录
 
+## 2026-12-01 · Windows Build 16 滚动与游戏加加监控
+
+同机依次运行已签名正式版 0.3.0.9、测试版 0.3.0.15 和 0.3.0.16。2560×1440 屏幕上的窗口客户区为 1160×780。游戏加加使用原有配置。顶部监控条的左边缘在一组相同读数的截图中依次位于窗口内 x=242、942、242。Build 15 偏移的 700 像素等于显示器与客户区宽度差的一半。
+
+在 170 Hz 下最大化窗口，每秒发送 40 次普通滚轮输入，每 0.45 秒反向。每次运行 32 秒，统计中间 30 秒。PresentMon 按应用进程采集显示事件，桌面复制同时采集图库内真正变化的像素。
+
+| 版本 | 平均显示 FPS | 每秒变化画面数中位数 | 可见画面 P99 间隔 | 漏刷新周期 |
+|---|---:|---:|---:|---:|
+| 0.3.0.9 | 170.03 | 167 | 11.77 ms | 0 |
+| 0.3.0.15 | 170.03 | 167 | 11.81 ms | 0 |
+| 0.3.0.16 | 170.00 | 170 | 6.09 ms | 1 |
+
+144 Hz 下在默认窗口往返滚动约 25 秒，每半秒采集一次游戏加加顶部读数。Build 16 显示 143–144 FPS。用户录像中的 101 FPS 在本机 Build 15 上也未复现。测试结束后主屏恢复 170 Hz。用此前用户录像的尺寸轨迹复测 Build 16，采集到 3,698 帧，整窗黑帧和边缘黑帧均为 0，观察器合并了 7 帧。模拟设备丢失切换到 WARP、恢复硬件、直接以 WARP 启动三项均可打开预览并返回图库。
+
+本地单文件测试包为 `BingWallpaperLib-v0.3.0-build16-windows-x64.exe`，SHA-256 为 `AB5D1642E928C9EB37D1BBC040E96B582609D6DAD330D47D118495054C2160B8`。原始采样位于 `target/nsh-validation/build16-final-*`，三版游戏加加对照图位于 `target/nsh-validation/video-160720/gamepp-comparison.png`。
+
+## 2026-11-29 · 0.3.0 正式版与经典版升级
+
+Windows 正式版为 Build 9。Windows 单文件和 Linux AppImage 位于本地 `target/nsh-local/release-0.3.0/release-files/`，同目录的 `signed-release.json` 包含两份文件的长度、SHA-256 和 Ed25519 签名。Windows 程序的 Authenticode 签名与时间戳已核验。[正式发行页](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.0)
+
+| 文件 | 字节 | SHA-256 |
+| --- | ---: | --- |
+| `BingWallpaperLib-v0.3.0-windows-x64.exe` | 49,218,432 | `eb49659f7909142da237ae3eeed26509df13a2290c6b57e6f0b34b959716303f` |
+| `BingWallpaperLib-v0.3.0-linux-x86_64.AppImage` | 42,531,320 | `864b8772207b9de79001040e6dbbd52d0f88006cd2a46f98d3b5c2abfe2a6b1b` |
+| `bing-wallpaper-lib-v0.3.0-migration-x64.exe` | 25,837,496 | `653f2e4192dd07c0d2340495f191e1016374f6d26a3f70abbe8983eb296b020f` |
+
+两台独立 Windows 测试机使用原版程序从公开发行页更新。0.2.36 更新后从原路径打开经典图库。0.2.37 关闭迁移说明后重新打开原 exe，文件摘要一致。两组设置、收藏和已有图片均通过逐文件校验。已签兼容包位于 `target/nsh-local/release-0.3.0/classic-compat/published/`。[Windows 实测记录](https://github.com/pandaligx/bing-wallpaper-lib/actions/runs/46266714587)
+
+本地三端 RC1 安装包归档在 `target/nsh-local/v0.3.0-rc.1/`。下面各阶段的临时构建路径用于追溯当次测试。Windows 10 1809 干净机、实体混合 DPI 双屏、实际睡眠恢复和 macOS 正式签名公证仍待验收。
+
 ## 2026-11-29 · Windows Build 8，0.2.37 数据迁移
 
 最终交付文件为 `target/nsh-local/verified-upgrade/BingWallpaperLib-v0.3.0-build8-e48f2b28-windows-x64.exe`，文件版本 0.3.0.8，48,679,936 字节，SHA-256 为 `e48f2b2878474a2522cbb163236e251e3e2224e949d0e37b7a58af88dbcf8382`。交付文件取自升级验收作业，已逐一核对 CI 附件摘要、迁移报告中的 exe 摘要和交付副本摘要。维护者签名前供本地测试。Windows 10 1809 实机待验。

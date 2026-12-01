@@ -1,13 +1,25 @@
 import { colorScheme, View } from "nsh";
 import { Text } from "./Text";
 import { Icon } from "./Icon";
-import { Select, Switch } from "nsh/base";
-import { glass, menuItemClass, popupClass } from "./Glass";
+import { Input, Select, Switch, type InputProps } from "nsh/base";
+import { uiFontSize } from "../preferences";
+import { GlassFace, glass, glassThumbClass, menuItemClass, popupClass } from "./Glass";
 import { ActionHint } from "./Action";
 import type { IconName } from "./Icon";
 
 export function FieldLabel(props: { label: string }) {
   return <Text class="min-w-0 flex-1 text-xs text-foreground">{props.label}</Text>;
+}
+
+export function GlassInput(props: Pick<InputProps, "value" | "onChange" | "accessibilityLabel" | "testID"> & { grow?: boolean }) {
+  return (
+    <View class={props.grow ? "h-7 min-w-20 flex-1" : "h-7"} style={props.grow ? undefined : { width: 84 }}>
+      <GlassFace finish="field" radius={14} />
+      <Input testID={props.testID} accessibilityLabel={props.accessibilityLabel} value={props.value} onChange={props.onChange}
+        class="h-full w-full rounded-full bg-transparent px-2 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+        style={{ fontSize: uiFontSize() }} />
+    </View>
+  );
 }
 
 export type Choice = { title: string; value: string; disabled?: boolean };
@@ -52,7 +64,8 @@ export function ChoiceField(props: {
         popupStyle={glass("popup")}
         itemClass={menuItemClass}
         trigger={
-          <View class="min-h-7 min-w-0 flex-row items-center gap-2 rounded-full border border-input bg-card px-2 hover:bg-accent" style={glass("button")}>
+          <View class="min-h-7 min-w-0 flex-row items-center gap-2 rounded-full px-2 hover:bg-accent">
+            <GlassFace finish="field" radius={14} />
             <Text class="min-w-0 shrink text-xs text-foreground line-clamp-1">
               {props.items.find((i) => i.value === props.value)?.title ?? props.value}
             </Text>
@@ -85,8 +98,9 @@ export function Toggle(props: {
         trackStyle={{ width: 40, height: 19, backgroundColor: props.value
           ? (colorScheme() === "dark" ? "#30d158" : "#34c759")
           : (colorScheme() === "dark" ? "rgba(235,235,245,.3)" : "rgba(59,59,66,.3)") }}
-        thumbStyle={{ width: 22, height: 16, marginLeft: 1.5, boxShadow: "0 1px 3px rgba(0,0,0,.18)" }}
-        thumbClass="rounded-full bg-white transition-transform duration-150 checked:translate-x-[15px] active:scale-105"
+        class="rounded-full focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-45"
+        thumbStyle={{ ...glass("thumb"), width: 22, height: 16, marginLeft: 1.5 }}
+        thumbClass={glassThumbClass() + " checked:translate-x-[15px]"}
       />
     </View>
   );

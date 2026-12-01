@@ -204,4 +204,8 @@ test("clears thousands of paused records in one confirmation and retains finishe
   await app.waitUntil(() => remaining === 1);
   await app.press("filter-Finished");
   await app.waitFor("remove-" + photos[0].date);
+  await app.keyboard.press("right");
+  await app.waitUntil(() => app.accessibility("filter-Failed")?.checked === "true");
+  await app.keyboard.press("left");
+  await app.waitFor("remove-" + photos[0].date);
 });

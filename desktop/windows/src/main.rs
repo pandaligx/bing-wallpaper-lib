@@ -11,7 +11,9 @@ struct FrameLog;
 
 impl log::Log for FrameLog {
     fn enabled(&self, meta: &log::Metadata<'_>) -> bool {
-        meta.target() == nsh_engine::perf::LOG_TARGET && meta.level() == log::Level::Info
+        (matches!(meta.target(), nsh_engine::perf::LOG_TARGET | "nsh::graphics")
+            && meta.level() <= log::Level::Info)
+            || (meta.target().starts_with("nsh_platform_windows") && meta.level() <= log::Level::Warn)
     }
     fn log(&self, record: &log::Record<'_>) {
         if self.enabled(record.metadata()) {

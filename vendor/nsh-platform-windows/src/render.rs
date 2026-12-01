@@ -146,6 +146,8 @@ pub(crate) struct DrawCx<'a> {
     /// True when drawing offscreen (a snapshot): child windows are not
     /// moved.
     pub(crate) offscreen: bool,
+    /// A live HWND can collect a shader's backdrop on a later display tick.
+    pub(crate) live_backdrops: bool,
     /// True when the context's target holds what lies behind the view
     /// being drawn (the window's pass, a snapshot), so blend modes and
     /// backdrop filters can read it ([`crate::decor`]); false in passes
@@ -260,6 +262,7 @@ impl<'a> DrawCx<'a> {
             drawn: Vec::new(),
             offscreen: false,
             backdrop: true,
+            live_backdrops: false,
             alpha: 1.0,
             fade: 1.0,
             composed: Vec::new(),
@@ -1523,7 +1526,6 @@ impl Readback {
 pub(crate) fn frame(surface: &Rc<Surface>, same_scene: bool) -> bool {
     // Shader views that came into sight render for the frames after it.
     crate::shader::reveal();
-    let Ok(gfx) = gfx::get() else { return false };
     let hwnd = surface.hwnd();
     if hwnd.is_invalid() {
         return false;
@@ -1533,6 +1535,11 @@ pub(crate) fn frame(surface: &Rc<Surface>, same_scene: bool) -> bool {
     if size.0 == 0 || size.1 == 0 {
         return false;
     }
+    let Ok(gfx) = gfx::get() else {
+        crate::window::retry_graphics(hwnd);
+        return true;
+    };
+    surface.software_rendering(gfx.software);
     let mut swap = surface.swap.borrow_mut();
     if swap.as_ref().is_some_and(|s| s.stale()) {
         *swap = None;
@@ -1549,13 +1556,18 @@ pub(crate) fn frame(surface: &Rc<Surface>, same_scene: bool) -> bool {
             Ok(s) => *swap = Some(s),
             Err(err) => {
                 log::error!("cannot create the swap chain: {err}");
-                return false;
+                drop(swap);
+                recover_device(surface, hwnd);
+                return true;
             }
         }
     }
     let Some(chain) = swap.as_mut() else {
         return false;
     };
+    if chain.retain_during_resize(hwnd, size) {
+        return true;
+    }
     let resized = chain.size != (size.0.max(1), size.1.max(1));
     // Keep the last presented image attached until a full replacement can
     // be painted and submitted in this pass. Resizing first discards it.
@@ -1567,10 +1579,11 @@ pub(crate) fn frame(surface: &Rc<Surface>, same_scene: bool) -> bool {
     if !ready {
         return true;
     }
-    if let Err(err) = chain.resize(&gfx, size) {
+    if let Err(err) = chain.resize(&gfx, hwnd, size) {
         log::error!("cannot resize the swap chain: {err}");
-        *swap = None;
-        return false;
+        drop(swap);
+        recover_device(surface, hwnd);
+        return true;
     }
     if (surface.target_scale.get() - scale).abs() > f32::EPSILON {
         chain.drop_target();
@@ -1580,7 +1593,9 @@ pub(crate) fn frame(surface: &Rc<Surface>, same_scene: bool) -> bool {
         Ok(t) => t,
         Err(err) => {
             log::error!("cannot get the back buffer: {err}");
-            return false;
+            drop(swap);
+            recover_device(surface, hwnd);
+            return true;
         }
     };
     // Only a window with web views or composed components has a composition:
@@ -1647,17 +1662,17 @@ pub(crate) fn frame(surface: &Rc<Surface>, same_scene: bool) -> bool {
             {
                 log::warn!("present failed: {err}");
                 drop(swap);
-                device_lost(surface);
-                return false;
+                recover_device(surface, hwnd);
+                return true;
             }
             let shown = std::time::Instant::now();
             if let Err(err) = chain.present(changed, same_scene) {
                 log::warn!("present failed: {err}");
                 drop(swap);
-                device_lost(surface);
-                return false;
+                recover_device(surface, hwnd);
+                return true;
             }
-            if surface.continuous_present.get() && gfx::composed(hwnd) {
+            if surface.continuous_present.get() && !gfx.software && gfx::composed(hwnd) {
                 chain.await_next_present();
             }
             if let (Some(fps), Some(painted)) = (&fps, painted) {
@@ -1670,9 +1685,10 @@ pub(crate) fn frame(surface: &Rc<Surface>, same_scene: bool) -> bool {
                 base.backdrops_placed(&drawn.backdrops);
             }
         }
-        Err(err) if err.code() == D2DERR_RECREATE_TARGET => {
+        Err(err) if err.code() == D2DERR_RECREATE_TARGET || gfx::device_removed() => {
             drop(swap);
-            device_lost(surface);
+            recover_device(surface, hwnd);
+            return true;
         }
         Err(err) => {
             log::error!("drawing failed: {err}");
@@ -1842,11 +1858,18 @@ fn with_backdrops(mut rects: Vec<RECT>, readers: &[RECT]) -> Vec<RECT> {
     }
 }
 
-fn device_lost(surface: &Rc<Surface>) {
+pub(crate) fn recover_device(surface: &Rc<Surface>, hwnd: windows::Win32::Foundation::HWND) {
+    gfx::recover_on_software();
+    device_lost(surface);
+    crate::window::retry_graphics(hwnd);
+}
+
+pub(crate) fn device_lost(surface: &Rc<Surface>) {
     // The pages and dialogs changing through a shader drew with the lost
     // device: they end at once.
     crate::navigation::device_lost(surface);
     *surface.swap.borrow_mut() = None;
+    crate::app_window::discard_graphics(surface);
     if let Some(c) = surface.composition() {
         c.device_lost();
     }
@@ -1912,10 +1935,14 @@ pub(crate) fn window_frame(
         placed,
         composed,
     } = frame;
-    let Ok(gfx) = gfx::get() else { return false };
     if size.0 == 0 || size.1 == 0 {
         return false;
     }
+    let Ok(gfx) = gfx::get() else {
+        crate::window::retry_graphics(hwnd);
+        return true;
+    };
+    surface.software_rendering(gfx.software);
     if swap.as_ref().is_some_and(|s| s.stale()) {
         *swap = None;
     }
@@ -1924,13 +1951,17 @@ pub(crate) fn window_frame(
             Ok(s) => *swap = Some(s),
             Err(err) => {
                 log::error!("cannot create a window's swap chain: {err}");
-                return false;
+                recover_device(surface, hwnd);
+                return true;
             }
         }
     }
     let Some(chain) = swap.as_mut() else {
         return false;
     };
+    if chain.retain_during_resize(hwnd, size) {
+        return true;
+    }
     let resized = chain.size != (size.0.max(1), size.1.max(1));
     // Keep the last presented image attached until a full replacement can
     // be painted and submitted in this pass. Resizing first discards it.
@@ -1942,10 +1973,11 @@ pub(crate) fn window_frame(
     if !ready {
         return true;
     }
-    if let Err(err) = chain.resize(&gfx, size) {
+    if let Err(err) = chain.resize(&gfx, hwnd, size) {
         log::error!("cannot resize a window's swap chain: {err}");
         *swap = None;
-        return false;
+        recover_device(surface, hwnd);
+        return true;
     }
     if (target_scale.replace(scale) - scale).abs() > f32::EPSILON {
         chain.drop_target();
@@ -1954,7 +1986,9 @@ pub(crate) fn window_frame(
         Ok(t) => t,
         Err(err) => {
             log::error!("cannot get a window's back buffer: {err}");
-            return false;
+            *swap = None;
+            recover_device(surface, hwnd);
+            return true;
         }
     };
     let window = Some((root, size));
@@ -1974,16 +2008,16 @@ pub(crate) fn window_frame(
             {
                 log::warn!("present failed: {err}");
                 *swap = None;
-                device_lost(surface);
-                return false;
+                recover_device(surface, hwnd);
+                return true;
             }
             if let Err(err) = chain.present(None, same_scene) {
                 log::warn!("present failed: {err}");
                 *swap = None;
-                device_lost(surface);
-                return false;
+                recover_device(surface, hwnd);
+                return true;
             }
-            if surface.continuous_present.get() && gfx::composed(hwnd) {
+            if surface.continuous_present.get() && !gfx.software && gfx::composed(hwnd) {
                 chain.await_next_present();
             }
             crate::surface::items_placed(placed, drawn.items, None);
@@ -1992,9 +2026,10 @@ pub(crate) fn window_frame(
                 base.backdrops_placed(&drawn.backdrops);
             }
         }
-        Err(err) if err.code() == D2DERR_RECREATE_TARGET => {
+        Err(err) if err.code() == D2DERR_RECREATE_TARGET || gfx::device_removed() => {
             *swap = None;
-            device_lost(surface);
+            recover_device(surface, hwnd);
+            return true;
         }
         Err(err) => log::error!("drawing a window failed: {err}"),
     }
@@ -2053,6 +2088,7 @@ pub(crate) fn draw_into(
         }
     };
     cx.offscreen = offscreen;
+    cx.live_backdrops = !offscreen && !hwnd.is_invalid();
     cx.opaque_target = opaque_target;
     // A window of the app's own draws its root alone; where its views were
     // painted is not the main window's.

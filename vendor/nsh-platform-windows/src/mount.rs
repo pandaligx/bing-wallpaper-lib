@@ -25,6 +25,10 @@ impl Views {
         self.0.borrow().get(&id).cloned()
     }
 
+    pub(crate) fn shader_views(&self) -> Vec<NshView> {
+        self.0.borrow().values().filter(|v| v.state().shader.is_some()).cloned().collect()
+    }
+
     fn insert(&self, id: NodeId, view: NshView) {
         self.0.borrow_mut().insert(id, view);
     }

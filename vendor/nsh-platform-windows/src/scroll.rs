@@ -524,12 +524,14 @@ fn draw_spinner(cx: &mut DrawCx<'_>, x: f32, y: f32, progress: Percentage, spin:
 /// A wheel or touchpad scroll starts on `view` (a touchpad gesture: it
 /// ends with [`wheel_settle`]).
 pub(crate) fn wheel_begin(surface: &Rc<Surface>, view: &NshView) {
+    view.state_mut().notch_direction = 0;
     shared::wheel_begin(&Host::new(surface, view));
 }
 
 /// Scrolls `view` by `(dx, dy)` points (positive toward the end). Without
 /// [`wheel_begin`] it is a mouse wheel, which settles when idle.
 pub(crate) fn wheel(surface: &Rc<Surface>, view: &NshView, dx: f32, dy: f32) {
+    view.state_mut().notch_direction = 0;
     shared::wheel(&Host::new(surface, view), point(Points(dx), Points(dy)));
 }
 
@@ -549,9 +551,20 @@ pub(crate) fn wheel_notch(
     // The wallpaper app sets smoothWheel only for views opting into its wheel preference.
     // Other views and all other animations continue to use the system motion setting.
     if shared::smooth_wheel(&host) {
+        let along = if host.scroll(|s, _| s.horizontal).unwrap_or(false) && d.x.0 != 0.0 { d.x.0 } else { d.y.0 };
+        if along != 0.0 {
+            let direction = if along < 0.0 { -1 } else { 1 };
+            let previous = std::mem::replace(&mut view.state_mut().notch_direction, direction);
+            if previous == -direction {
+                // A reversed notch starts from the visible position. Continuing
+                // to retarget the old destination first consumes its queued travel.
+                shared::wheel_settle(&host);
+            }
+        }
         shared::wheel_smooth(&host, d);
         return None;
     }
+    view.state_mut().notch_direction = 0;
     Some((d.x.0, d.y.0))
 }
 
@@ -741,6 +754,29 @@ mod tests {
             s.horizontal = horizontal;
         }
         view
+    }
+
+    #[test]
+    fn reverse_notch_moves_from_the_displayed_offset() {
+        let surface = Surface::new(Default::default());
+        let view = scroll_view(320.0, 240.0, (320.0, 3000.0), false);
+        view.insert_before(&surface.root, None);
+        {
+            let mut state = view.state_mut();
+            let scroll = state.scroll.as_mut().unwrap();
+            scroll.behavior.enabled = true;
+            scroll.behavior.smooth_wheel = true;
+            scroll.y = Points(500.0);
+        }
+        let line = point(Points(16.0), Points(16.0));
+        for _ in 0..6 {
+            assert!(wheel_notch(&surface, &view, 0.0, 48.0, line).is_none());
+        }
+        let visible = view.state().scroll.as_ref().unwrap().y;
+        assert!(wheel_notch(&surface, &view, 0.0, -48.0, line).is_none());
+        let host = Host::new(&surface, &view);
+        shared::frame(&host, host.now() + 12.0);
+        assert!(view.state().scroll.as_ref().unwrap().y < visible);
     }
 
     #[test]

@@ -165,6 +165,8 @@ pub(crate) struct ViewState {
     pub(crate) concealed: bool,
     /// Scroll state (scroll views).
     pub(crate) scroll: Option<ScrollState>,
+    /// Direction of the last smooth mouse notch on this scroll view.
+    pub(crate) notch_direction: i8,
     /// Text content (text views).
     pub(crate) text: Option<crate::text::DrawnText>,
     /// Image content (image views).
@@ -209,6 +211,7 @@ impl ViewState {
                 s.can_zoom = true;
                 s
             }),
+            notch_direction: 0,
             text: None,
             image: None,
             canvas: None,

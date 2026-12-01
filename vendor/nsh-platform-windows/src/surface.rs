@@ -258,7 +258,8 @@ pub(crate) struct Surface {
     on_hot_update_failed: RefCell<Option<Box<dyn Fn()>>>,
     /// The GPU device shader views render with, opened when the first
     /// shader is mounted (`None` inside: there is none).
-    shader_renderer: std::cell::OnceCell<Option<Rc<nsh_engine::shader::Renderer>>>,
+    shader_renderer: RefCell<std::cell::OnceCell<Option<Rc<nsh_engine::shader::Renderer>>>>,
+    shaders_before_software: Cell<Option<bool>>,
     /// The views whose shader reads what is behind them (`sample_backdrop`),
     /// or did ([`crate::shader::backdrop_areas`] leaves those out).
     pub(crate) backdrop_readers: RefCell<Vec<NodeId>>,
@@ -363,7 +364,8 @@ impl Surface {
             epoch: std::time::Instant::now(),
             on_error: RefCell::new(None),
             on_hot_update_failed: RefCell::new(None),
-            shader_renderer: std::cell::OnceCell::new(),
+            shader_renderer: RefCell::default(),
+            shaders_before_software: Cell::new(None),
             backdrop_readers: RefCell::default(),
             asset_base: RefCell::new(None),
             audio: Default::default(),
@@ -401,7 +403,12 @@ impl Surface {
     /// the first time one asks; without one the app hears that shader views
     /// draw nothing (`shadersAvailable()`).
     pub(crate) fn shader_renderer(&self) -> Option<Rc<nsh_engine::shader::Renderer>> {
-        self.shader_renderer
+        // Probing D3D12/Vulkan synchronously while the display driver is being
+        // replaced stalls the UI thread, even when Direct2D already uses WARP.
+        if self.shaders_before_software.get().is_some() || crate::gfx::get().ok()?.software {
+            return None;
+        }
+        self.shader_renderer.borrow()
             .get_or_init(|| {
                 let renderer =
                     nsh_engine::shader::Renderer::new(nsh_engine::shader::PixelFormat::Bgra);
@@ -417,7 +424,32 @@ impl Surface {
     /// on a machine with none (tests open no GPU device).
     #[cfg(test)]
     pub(crate) fn without_shader_renderer(&self) {
-        let _ = self.shader_renderer.set(None);
+        let _ = self.shader_renderer.borrow().set(None);
+    }
+
+    pub(crate) fn software_rendering(self: &Rc<Self>, software: bool) {
+        if software == self.shaders_before_software.get().is_some() {
+            return;
+        }
+        let mut env = self.environment.get();
+        if software {
+            self.shaders_before_software.set(Some(env.shaders));
+            env.shaders = false;
+        } else if let Some(previous) = self.shaders_before_software.take() {
+            env.shaders = previous;
+        }
+        // Only shader capability changed. Reapplying the window theme here
+        // can synchronously enter WM_PAINT while switching graphics devices.
+        self.environment.set(env);
+        self.control(|engine| engine.set_environment(env));
+        for view in self.views.shader_views() {
+            crate::shader::renderer_changed(self, &view, software);
+        }
+        if software {
+            // Keep the producer alive until the consuming views have dropped
+            // all of its textures, fences and outstanding reads.
+            self.shader_renderer.borrow_mut().take();
+        }
     }
 
     /// The surface with `key`, if it is alive.
@@ -582,6 +614,9 @@ impl Surface {
         crate::keymap::clear(self);
         self.js_frame.set(false);
         self.resize_late.set(false);
+        if let Some(shell) = crate::window::shell(self.hwnd()) {
+            shell.pending_layout.set(None);
+        }
         self.frame_clients.borrow_mut().clear();
         crate::app_window::close_all(self);
         self.invalidate();
@@ -672,6 +707,9 @@ impl Surface {
     pub(crate) fn set_environment(&self, mut environment: Environment) {
         // The embedding app's settings over the system's.
         self.host_environment.get().apply(&mut environment);
+        if self.shaders_before_software.get().is_some() {
+            environment.shaders = false;
+        }
         if self.environment.replace(environment) != environment {
             self.control(|c| c.set_environment(environment));
             crate::system::environment_applied(self);
@@ -726,7 +764,9 @@ impl Surface {
             s.frame.size.width.0 = width;
             s.frame.size.height.0 = height;
         }
-        self.control(|c| c.resize(Size::new(Points(width), Points(height))));
+        let size = Size::new(Points(width), Points(height));
+        self.expect_resize(self.hwnd(), size);
+        self.control(|c| c.resize(size));
         self.window_environment();
         crate::navigation::surface_resized(self, width, height);
         crate::system::surface_resized(self, width, height);
@@ -741,6 +781,13 @@ impl Surface {
 
     pub(crate) fn live_geometry(&self, hwnd: HWND) -> bool {
         self.continuous_present.get() && crate::window::shell(hwnd).is_some_and(|s| s.sizing.get())
+    }
+
+    pub(crate) fn expect_resize(&self, hwnd: HWND, size: Size<Points>) {
+        if let Some(shell) = crate::window::shell(hwnd) {
+            let pending = self.live_geometry(hwnd) && self.control.borrow().is_some();
+            shell.pending_layout.set(pending.then_some(size));
+        }
     }
 
     /// Waits for the engine's layout of root `id` at `size` and applies what
@@ -906,7 +953,7 @@ impl Surface {
             self.paint();
             return;
         }
-        if crate::gfx::repeat_visible(&self.swap, self.hwnd()) {
+        if crate::gfx::repeat_visible(self, &self.swap, self.hwnd()) {
             return;
         }
         self.paint_scene(true);
@@ -1096,7 +1143,23 @@ impl Surface {
                     f();
                 }
             }
-            Message::Resized(..) => self.resize_late.set(false),
+            Message::Resized(id, size) => {
+                self.resize_late.set(false);
+                let hwnd = if id == ROOT_ID {
+                    Some(self.hwnd())
+                } else {
+                    crate::app_window::hwnd_of(self, id)
+                };
+                if let Some(hwnd) = hwnd
+                    && let Some(shell) = crate::window::shell(hwnd)
+                    && shell.pending_layout.get() == Some(size)
+                {
+                    shell.pending_layout.set(None);
+                    // A deferred paint left the surface dirty without consuming a
+                    // DXGI slot. Wake that window even if no further input arrives.
+                    crate::window::invalidate(hwnd);
+                }
+            }
             Message::Run(task) => task.run(),
         }
         false

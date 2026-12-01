@@ -1,7 +1,7 @@
 import { appInfo, Clipboard, Scroll, signal, View, windowSize } from "nsh";
 import type { JSX } from "nsh";
 import { Text } from "./Text";
-import { Input, Slider, Toolbar } from "nsh/base";
+import { Slider, Toolbar } from "nsh/base";
 import { Library } from "wallpaper-native";
 import { checking, checkUpdate, load, refresh, setSource, source, sourcePreference } from "../library";
 import {
@@ -18,8 +18,8 @@ import {
 import type { Preferences } from "../preferences";
 import { Icon, type IconName } from "./Icon";
 import { Action } from "./Action";
-import { GlassDialog, dialogClass, glass } from "./Glass";
-import { ChoiceField, FieldLabel, Toggle } from "./WallpaperOptions";
+import { GlassDialog, dialogClass, glass, glassThumbClass } from "./Glass";
+import { ChoiceField, FieldLabel, GlassInput, Toggle } from "./WallpaperOptions";
 
 export function Region() {
   return (
@@ -83,7 +83,6 @@ function SettingsGroup(props: { id: string; label: string; icon: IconName; child
     </View>
   );
 }
-const inputClass = "h-7 min-w-20 rounded-lg border border-input bg-card px-2 text-xs text-foreground";
 
 export function Settings() {
   const s = () => preferences()!;
@@ -153,8 +152,8 @@ export function Settings() {
               value={smoothWheel()}
               change={(smooth_wheel) => save({ smooth_wheel })}
             />
-            <ChoiceField id="photo-motion" label={t("Photo transitions")} value={s().photo_motion ?? "full"}
-              items={choices([["full", "Enabled"], ["system", "Follow system"], ["off", "Disabled"]])}
+            <ChoiceField id="photo-motion" label={t("Photo transitions")} value={s().photo_motion ?? "system"}
+              items={choices([["system", "Follow system"], ["full", "Enabled"], ["off", "Disabled"]])}
               choose={(v) => save({ photo_motion: v as Preferences["photo_motion"] })} />
             <View class="flex-row items-center gap-2">
               <FieldLabel label={t("Font size")} />
@@ -169,8 +168,8 @@ export function Settings() {
                 trackClass="h-8 justify-center"
                 indicatorClass="h-1.5 rounded-full bg-muted"
                 rangeClass="rounded-full bg-primary"
-                thumbClass="h-6 w-9 rounded-full bg-white"
-                thumbStyle={{ boxShadow: "0 1px 3px rgba(0,0,0,.18)" }}
+                thumbClass={glassThumbClass() + " h-6 w-9"}
+                thumbStyle={glass("thumb")}
                 onChange={({ value }) => {
                   if (typeof value === "number") uiFontSize.set(value);
                 }}
@@ -184,11 +183,9 @@ export function Settings() {
           <SettingsGroup id="group-storage" icon="hard-drive" label={t("Storage")}>
             <View class="min-h-8 flex-row items-center gap-2">
               <Text class="shrink text-xs text-foreground">{t("Wallpaper download folder")}</Text>
-              <Input
-                style={{ ...glass("well"), flex: 1, fontSize: uiFontSize() }}
+              <GlassInput grow
                 testID="folder-path"
                 accessibilityLabel={t("Wallpaper download folder")}
-                class={inputClass}
                 value={path()}
                 onChange={({ value }) => path.set(value)}
               />
@@ -289,9 +286,7 @@ export function Settings() {
             />
             <View class="flex-row flex-wrap items-center gap-2">
               <FieldLabel label={t("Execution time")} />
-              <Input
-                style={{ ...glass("well"), width: 84, fontSize: uiFontSize() }}
-                class={inputClass}
+              <GlassInput
                 value={time() ?? clock()}
                 accessibilityLabel={t("Execution time")}
                 onChange={({ value }) => time.set(value)}
@@ -356,9 +351,7 @@ export function Settings() {
             />
             <View class="flex-row flex-wrap items-center gap-2">
               <FieldLabel label={t("Repeat interval") + " (min)"} />
-              <Input
-                style={{ ...glass("well"), width: 84, fontSize: uiFontSize() }}
-                class={inputClass}
+              <GlassInput
                 accessibilityLabel={t("Repeat interval")}
                 value={interval() ?? String(s().periodic_interval_minutes)}
                 onChange={({ value }) => interval.set(value)}

@@ -1,7 +1,7 @@
 // NSH's stdin runner gives the whole scenario 30 seconds. Named tests also
 // support a deadline for screenshot-heavy runs and real wallpaper downloads.
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -31,8 +31,29 @@ const profile = scenario === 'appearance' && !process.env.BING_WALLPAPER_TEST_PR
 try {
   if (profile) {
     const data = join(profile, 'BingWallpaperLib');
-    mkdirSync(data);
-    writeFileSync(join(data, 'settings.json'), JSON.stringify({ background_resident_enabled: false }));
+    const photos = join(data, 'Wallpapers');
+    mkdirSync(photos, { recursive: true });
+    writeFileSync(join(data, 'settings.json'), JSON.stringify({ background_resident_enabled: false, language: 'english' }));
+    // The native carousel commits a slide only after the new photo decodes.
+    // Use real local photos for optical/interaction checks. The desktop scenario
+    // separately exercises the live Bing download and system wallpaper APIs.
+    const files = [
+      ['snow.jpg', 'Winter landscape'],
+      ['squirrel.jpg', 'Autumn canopy'],
+    ].map(([name, title]) => {
+      const path = join(root, 'scripts/fixtures/appearance', name);
+      const url = 'data:image/jpeg;base64,' + readFileSync(path).toString('base64');
+      return { name, title, path, url };
+    });
+    const snapshot = JSON.parse(readFileSync(join(root, 'assets/data/zxyongyo-bing-wallpaper.json'), 'utf8'));
+    const last = Math.max(Date.now(), ...snapshot.images.map(photo => Date.parse(photo.date)));
+    const catalog = Array.from({ length: 14 }, (_, i) => {
+      const date = new Date(last + (14 - i) * 86400000).toISOString().slice(0, 10);
+      const { name, title, path, url } = files[i % files.length];
+      if (i < files.length) copyFileSync(path, join(photos, date + '_' + name));
+      return { date, headline: title, title, url };
+    });
+    writeFileSync(join(data, 'wallpapers_cache.json'), JSON.stringify(catalog));
   }
   const args = ['test', file, '--target', target];
   if (target === 'windows') args.push('--foreground');

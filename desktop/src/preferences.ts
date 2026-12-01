@@ -29,7 +29,7 @@ export interface Preferences {
 export const preferences = signal<Preferences | null>(null);
 export const smoothWheel = () => preferences()?.smooth_wheel ?? true;
 export function photoMotion() {
-  const preference = preferences()?.photo_motion ?? "full";
+  const preference = preferences()?.photo_motion ?? "system";
   return preference === "system" ? (reduceMotion() ? "reduced" : "full") : preference;
 }
 export const uiFontSize = signal(12);

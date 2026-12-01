@@ -99,6 +99,13 @@ pub(crate) const WM_NSH_PAINT: u32 = WM_APP + 11;
 pub(crate) const WM_NSH_KEYDOWN: u32 = WM_APP + 12;
 /// A captured `WM_SYSKEYDOWN`, as [`WM_NSH_KEYDOWN`].
 pub(crate) const WM_NSH_SYSKEYDOWN: u32 = WM_APP + 13;
+pub(crate) const WM_NSH_GPU_TIMEOUT: u32 = WM_APP + 14;
+const GRAPHICS_RETRY_TIMER: usize = 0x4e534847;
+
+pub(crate) fn retry_graphics(hwnd: HWND) {
+    // SAFETY: a window-owned timer, removed on delivery or HWND destruction.
+    unsafe { SetTimer(Some(hwnd), GRAPHICS_RETRY_TIMER, crate::gfx::RETRY_MS, None) };
+}
 
 /// How often the ticker asks for the compositor again while nothing
 /// composes ([`Ticker`]): frames resume within this once it does.
@@ -1332,6 +1339,25 @@ fn handle(
             return Some(DefWindowProcW(hwnd, original, wparam, lparam));
         }
     }
+    if msg == WM_NSH_GPU_TIMEOUT {
+        if wparam.0 == crate::gfx::generation() as usize {
+            // A healthy occluded/background window may stop receiving vblanks.
+            // Silence alone warrants fallback only for the visible foreground app.
+            let foreground_stall = lparam.0 >= 3 && crate::gfx::composed(hwnd)
+                && unsafe { GetAncestor(hwnd, GA_ROOT) == GetForegroundWindow() };
+            if crate::gfx::device_removed() || foreground_stall {
+                crate::render::recover_device(surface, hwnd);
+            } else if crate::gfx::composed(hwnd) {
+                invalidate(hwnd);
+            }
+        }
+        return Some(LRESULT(0));
+    }
+    if msg == WM_TIMER && wparam.0 == GRAPHICS_RETRY_TIMER {
+        let _ = unsafe { KillTimer(Some(hwnd), GRAPHICS_RETRY_TIMER) };
+        invalidate(hwnd);
+        return Some(LRESULT(0));
+    }
     // What the app's window API asks of a top-level window: its limits,
     // policies and state.
     if (data.top_level || data.window.is_some())
@@ -1441,7 +1467,9 @@ fn handle(
             // meanwhile, black unless filled (DWM never shows a window swap
             // chain's own background color).
             let live = surface.live_geometry(hwnd);
-            if !live { fill_background(surface, hwnd); }
+            if !surface.continuous_present.get() {
+                fill_background(surface, hwnd);
+            }
             sync_size(surface, hwnd);
             // The frame's material follows the zoom state.
             crate::shell::zoom_changed(hwnd);
@@ -1867,6 +1895,12 @@ fn window_api(
             None
         }
         WM_DISPLAYCHANGE => {
+            if crate::gfx::device_removed() {
+                crate::render::recover_device(surface, hwnd);
+            } else if let Some(hardware) = crate::gfx::restored_hardware() {
+                crate::render::device_lost(surface);
+                crate::gfx::use_restored_hardware(hardware);
+            }
             crate::window_state::fit_after_display_change(hwnd);
             crate::text::invalidate_rendering_params();
             crate::window_state::displays_changed(surface);
