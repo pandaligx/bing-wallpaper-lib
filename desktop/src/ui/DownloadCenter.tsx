@@ -7,7 +7,7 @@ import type { ViewRef } from "nsh";
 import { enqueue, jobs, removeJobs, pauseJobs, month, stopJob, photos, saved, transfers } from "../library";
 import type { Job, Photo } from "../library";
 import { smoothWheel, t } from "../preferences";
-import { Action } from "./Action";
+import { Action, AlertActions } from "./Action";
 import { RangeCalendar, type DateRange } from "./RangeCalendar";
 import { GlassSegments } from "./GlassSegments";
 
@@ -299,19 +299,14 @@ export function DownloadCenter() {
               {t("Remove task")} · {removing().length}
             </Text>
             <Text class="text-xs text-muted-foreground">{t("Keep downloaded files")}</Text>
-            <View class="flex-row gap-2">
-              <Action label={t("Cancel")} press={() => removing.set([])} />
-              <Action
-                id="confirm-remove-tasks"
-                primary
-                destructive
-                label={t("Delete")}
-                press={() => {
+            <AlertActions actions={[
+              { label: t("Cancel"), press: () => removing.set([]) },
+              { id: "confirm-remove-tasks", primary: true, destructive: true, label: t("Delete"),
+                press: () => {
                   removeJobs(removing());
                   removing.set([]);
-                }}
-              />
-            </View>
+                } },
+            ]} />
           </View>
         </GlassDialog>
       </If>

@@ -1,4 +1,4 @@
-import { effect, Image, keymap, List, signal, View, windowSize } from "nsh";
+import { effect, Image, keymap, List, signal, View } from "nsh";
 import { Text } from "./Text";
 import { GlassDialog, GlassToolbar, dialogClass, glass } from "./Glass";
 import type { ViewRef } from "nsh";
@@ -9,7 +9,7 @@ import { WallpaperAction } from "./WallpaperAction";
 import { PhotoViewer } from "./PhotoViewer";
 import { localFiles as files, scanLocalFiles } from "../library";
 import { columns } from "./Gallery";
-import { Action } from "./Action";
+import { Action, AlertActions } from "./Action";
 
 function LocalImage(props: {
   name: string;
@@ -336,10 +336,10 @@ export function LocalGallery(props: { sidebarWidth: number }) {
             <Text class="text-sm font-semibold text-foreground">
               {t("Delete selected")} ({confirm().length})?
             </Text>
-            <View class="flex-row gap-2">
-              <Action id="cancel-delete" label={t("Cancel")} press={() => confirm.set([])} />
-              <Action id="confirm-delete" primary destructive label={t("Delete")} press={() => run(remove)} />
-            </View>
+            <AlertActions actions={[
+              { id: "cancel-delete", label: t("Cancel"), press: () => confirm.set([]) },
+              { id: "confirm-delete", primary: true, destructive: true, label: t("Delete"), press: () => run(remove) },
+            ]} />
           </View>
         </GlassDialog>
       </If>

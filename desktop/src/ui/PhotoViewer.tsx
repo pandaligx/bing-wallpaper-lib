@@ -1,13 +1,10 @@
-import { computed, createMotion, effect, platform, signal, View, windowSize } from "nsh";
+import { computed, createMotion, effect, signal, View, windowSize } from "nsh";
 import { Text } from "./Text";
 import type { ViewRef } from "nsh";
 import { Dialog } from "nsh/base";
 import { photoMotion, t } from "../preferences";
 import { GlassAction } from "./Action";
-import { captionShade, glass, opaqueMaterials, GlassFace } from "./Glass";
-
-// GTK can blur a widget subtree, while the native dialog is drawn in a separate overlay.
-export const blurWindowContent = signal(false);
+import { captionShade, glass, GlassFace, useDialogBackdrop } from "./Glass";
 
 interface ViewerProps {
   identity: string;
@@ -22,11 +19,7 @@ interface ViewerProps {
 }
 
 export function PhotoViewer(props: ViewerProps) {
-  effect(() => {
-    if (platform.os !== "linux" || opaqueMaterials()) return;
-    blurWindowContent.set(true);
-    return () => blurWindowContent.set(false);
-  });
+  useDialogBackdrop(18);
   let close: ViewRef | undefined;
   const zoomMotion = createMotion();
   let zoom = 1, offset = { x: 0, y: 0 };

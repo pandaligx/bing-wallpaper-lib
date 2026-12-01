@@ -1,5 +1,5 @@
 import { Text } from "./Text";
-import { signal, View } from "nsh";
+import { signal, View, windowSize } from "nsh";
 import type { ViewRef } from "nsh";
 import { Button, Tooltip } from "nsh/base";
 import { Icon, type IconName } from "./Icon";
@@ -15,6 +15,7 @@ interface ActionProps {
   press: () => void;
   icon?: IconName;
   row?: boolean;
+  dialogLayout?: "row" | "column";
   primary?: boolean;
   destructive?: boolean;
   filled?: boolean;
@@ -50,9 +51,11 @@ export function Action(props: ActionProps) {
       onPressDown={lens?.down}
       onPressUp={lens?.up}
       tooltip={!hasText() ? <ActionHint label={props.label} /> : undefined}
-      style={lens ? lens.style : ((props.row || !hasText()) && !props.primary) ? undefined : glass("button")}
+      style={[lens?.style, props.dialogLayout && !props.primary ? glass("dialogAction")
+        : !lens && (props.primary || (!props.row && hasText())) ? glass("button") : undefined]}
+      activeStyle={props.dialogLayout && !props.primary ? glass("dialogActionPressed") : undefined}
       class={
-        base +
+        base + (props.dialogLayout === "row" ? "flex-1 min-w-0 " : props.dialogLayout === "column" ? "self-stretch " : "") +
         (props.row
           ? "h-7 min-w-0 gap-2 px-2 "
           : hasText()
@@ -66,7 +69,7 @@ export function Action(props: ActionProps) {
       }
     >
       {lens && props.onGlass ? <PhotoLens pressed={lens.held()} pointer={lens.pointer()} />
-        : lens && !props.primary && !props.selected ? <GlassFace radius={14} pressed={lens.held()} pointer={lens.pointer()} /> : null}
+        : lens && !props.dialogLayout && !props.primary && !props.selected ? <GlassFace radius={14} pressed={lens.held()} pointer={lens.pointer()} /> : null}
       {hover ? <View importantForAccessibility="no-hide-descendants" style={{ pointerEvents: "none" }}
         class={"absolute inset-0 rounded-full transition-colors duration-150 " + (hover() ? "bg-black/5" : "bg-transparent")} /> : null}
       {props.icon ? (
@@ -89,7 +92,7 @@ export function Action(props: ActionProps) {
         <Text
           class={
             (props.primary ? "text-primary-foreground" : "text-foreground") +
-            " min-w-0 shrink text-xs line-clamp-1"
+            " min-w-0 shrink text-xs " + (props.dialogLayout ? "text-center" : "line-clamp-1")
           }
         >
           {props.shortLabel ?? props.label}
@@ -106,4 +109,14 @@ export function Action(props: ActionProps) {
 
 export function GlassAction(props: ActionProps) {
   return <Action {...props} onGlass />;
+}
+
+// Two equal actions share a row. A third takes its own row, as in a Glisse alert.
+export function AlertActions(props: { actions: readonly ActionProps[] }) {
+  const stacked = () => props.actions.length > 2 || windowSize().width < 300;
+  return <View class={stacked() ? "gap-2" : "flex-row gap-2"}>
+    <Each of={props.actions}>{(action) =>
+      <Action {...action()} dialogLayout={stacked() ? "column" : "row"} />
+    }</Each>
+  </View>;
 }

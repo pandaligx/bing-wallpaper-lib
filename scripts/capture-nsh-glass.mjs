@@ -36,7 +36,7 @@ try {
   writeFileSync(test, `
     import { open, test } from "nsh/test";
     test("renders Glisse over the reference photo", async () => {
-      const app = await open("./Scene.tsx");
+      const app = await open("./Scene.tsx", { reducedMotion: false });
       await app.setViewport(640, 360);
       await app.waitFor("lens");
       for (const scheme of ["light","dark"]) {

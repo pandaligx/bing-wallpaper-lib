@@ -1,7 +1,8 @@
-import { colorScheme, createMotion, reduceMotion, shadersAvailable, Shader, signal, View } from "nsh";
+import { colorScheme, createMotion, effect, platform, reduceMotion, shadersAvailable, Shader, signal, View, windowSize } from "nsh";
 import type { ViewStyle } from "nsh";
 import type { JSX } from "nsh";
 import { Dialog, Toolbar, type DialogProps } from "nsh/base";
+import { uiFontSize } from "../preferences";
 
 // Glisse regular, clear and filled treatments, adapted to the native renderer.
 // Keep each recipe immutable so recycled gallery cells share their decorations.
@@ -16,6 +17,8 @@ function materials(dark: boolean) {
     progressRail: { backgroundColor: dark ? "rgba(255,255,255,.10)" : "rgba(0,0,0,.10)" },
     progressInk: { backgroundColor: dark ? "#0091ff" : "#0088ff" },
     button: { boxShadow: `inset 0 0 0 0.5px ${edge}` },
+    dialogAction: { backgroundColor: dark ? "rgba(255,255,255,.15)" : "rgba(0,0,0,.10)" },
+    dialogActionPressed: { backgroundColor: dark ? "rgba(255,255,255,.24)" : "rgba(0,0,0,.17)" },
     well: { boxShadow: `inset 0 0 0 0.5px ${edge}` },
     field: { boxShadow: dark
       ? "inset 0 2px 5px rgba(0,0,0,.14), 0 0 0 0.5px rgba(255,255,255,.16), 0 1px 2px rgba(0,0,0,.18)"
@@ -32,6 +35,21 @@ function materials(dark: boolean) {
 const light = materials(false), dark = materials(true);
 type Material = keyof typeof light;
 export const opaqueMaterials = signal(false);
+// GTK puts dialog content in a separate overlay. Blur the page widget beneath
+// it and retain the strongest remaining blur when stacked dialogs close.
+const gtkBackdrops = new Map<symbol, number>();
+export const windowBlurRadius = signal(0);
+export function useDialogBackdrop(radius: number, open: () => boolean = () => true) {
+  if (platform.os !== "linux") return;
+  const owner = Symbol();
+  const refresh = () => windowBlurRadius.set(Math.max(0, ...gtkBackdrops.values()));
+  effect(() => {
+    if (!open() || opaqueMaterials()) return;
+    gtkBackdrops.set(owner, radius);
+    refresh();
+    return () => { gtkBackdrops.delete(owner); refresh(); };
+  });
+}
 
 export function glass(part: Material): ViewStyle {
   const night = colorScheme() === "dark";
@@ -44,9 +62,15 @@ export function glass(part: Material): ViewStyle {
 export const popupClass = "rounded-xl border border-border";
 export const dialogClass = "m-auto self-center " + popupClass;
 export function GlassDialog(props: DialogProps & { accessibilityLabel: string }) {
+  useDialogBackdrop(8, () => props.open !== false);
+  const alert = () => props.role === "alertdialog";
+  const radius = () => alert() ? 26 : 14;
   const shadow = () => colorScheme() === "dark" ? "0 8px 22px rgba(0,0,0,.30)" : "0 8px 22px rgba(25,25,35,.14)";
-  return <Dialog {...props} style={[props.style, { backgroundColor: "transparent", borderRadius: 14, boxShadow: shadow() }]}>
-    <GlassFace radius={14} finish="dialog" />
+  return <Dialog {...props} style={[
+    alert() ? { width: Math.min(300 * uiFontSize() / 12, windowSize().width - 32) } : undefined,
+    props.style, { backgroundColor: "transparent", borderRadius: radius(), boxShadow: shadow() },
+  ]}>
+    <GlassFace radius={radius()} finish="dialog" />
     {props.children}
   </Dialog>;
 }

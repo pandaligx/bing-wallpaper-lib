@@ -48,9 +48,8 @@ import {
 } from "./src/preferences";
 import { observeMonitors } from "./src/ui/WallpaperAction";
 import { Icon } from "./src/ui/Icon";
-import { blurWindowContent } from "./src/ui/PhotoViewer";
-import { Action } from "./src/ui/Action";
-import { GlassDialog, dialogClass, glass, opaqueMaterials } from "./src/ui/Glass";
+import { Action, AlertActions } from "./src/ui/Action";
+import { GlassDialog, dialogClass, glass, opaqueMaterials, windowBlurRadius } from "./src/ui/Glass";
 import { ToolbarChoice } from "./src/ui/WallpaperOptions";
 import { Gallery, Preview } from "./src/ui/Gallery";
 import { LocalGallery } from "./src/ui/LocalGallery";
@@ -348,7 +347,7 @@ function App() {
     <View
       testID="window-surface"
       class="flex-1 text-xs text-foreground"
-      style={{ ...glass("canvas"), filter: blurWindowContent() ? "blur(18px)" : undefined }}
+      style={{ ...glass("canvas"), filter: windowBlurRadius() ? `blur(${windowBlurRadius()}px)` : undefined }}
     >
       <View class="flex-1 flex-row">
         <If when={sidebarWidth() > 0}>
@@ -652,46 +651,36 @@ function App() {
           role="alertdialog"
           accessibilityLabel={t("Exit application")}
           onOpen={() => cancelExit?.focus()}
-          style={{ width: Math.min(360, windowSize().width - 32), alignSelf: "center" }}
           backdropStyle={glass("scrim")}
           onOpenChange={({ open }) => {
             if (!open) confirmingExit.set(false);
           }}
         >
-          <View testID="exit-prompt" class="gap-3 p-4">
-            <View class="flex-row items-center gap-3">
-              <Image src={brand} style={{ width: 36, height: 36 }} />
-              <View class="min-w-0 flex-1 gap-1">
-                <Text class="text-sm font-semibold text-foreground">{t("Quit wallpaper library?")}</Text>
-                <If when={active().length > 0}>
-                  <Text class="text-xs text-muted-foreground">
-                    {t("Active")} · {active().length}
-                  </Text>
-                </If>
+          <Scroll smoothWheel={smoothWheel()} style={{ maxHeight: Math.max(48, windowSize().height - 32) }}>
+            <View testID="exit-prompt" class="gap-4 p-4">
+              <View class="flex-row items-center gap-3">
+                <Image src={brand} style={{ width: 36, height: 36 }} />
+                <View class="min-w-0 flex-1 gap-1">
+                  <Text class="text-sm font-semibold text-foreground">{t("Quit wallpaper library?")}</Text>
+                  <If when={active().length > 0}>
+                    <Text class="text-xs text-muted-foreground">{t("Active")} · {active().length}</Text>
+                  </If>
+                </View>
               </View>
-            </View>
-            <View class="flex-row flex-wrap justify-end gap-2 border-t border-border pt-2">
-              <Action
-                id="cancel-exit"
-                buttonRef={(node) => {
-                  cancelExit = node;
-                }}
-                label={t("Cancel")}
-                press={() => confirmingExit.set(false)}
-              />
-              <If when={Library.trayAvailable()}>
-                <Action
-                  label={t("Minimize to tray")}
-                  press={() => {
+              <AlertActions actions={[
+                { id: "cancel-exit", buttonRef: node => { cancelExit = node; },
+                  label: t("Cancel"), press: () => confirmingExit.set(false) },
+                ...(Library.trayAvailable() ? [{
+                  id: "minimize-to-tray", label: t("Minimize to tray"), press: () => {
                     confirmingExit.set(false);
                     temporaryTray.set(true);
                     hide();
-                  }}
-                />
-              </If>
-              <Action primary label={t("Exit application")} press={() => Application.quit()} />
+                  },
+                }] : []),
+                { id: "confirm-exit", primary: true, label: t("Exit application"), press: () => Application.quit() },
+              ]} />
             </View>
-          </View>
+          </Scroll>
         </GlassDialog>
       </If>
     </View>

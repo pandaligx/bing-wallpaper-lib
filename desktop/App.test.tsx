@@ -163,6 +163,29 @@ test("opens a dated preview, archive month, favorites, downloads, local gallery 
   await app.waitFor("latest-photo", { timeout: 30000 });
 });
 
+test("restores the Linux preview when a second dialog closes", async () => {
+  const app = await open("./App.tsx", {
+    platform: "linux", width: 900, height: 660,
+    modules: { "wallpaper-native": { "Library.trayAvailable": false, "Library.opaqueMaterials": false, "Library.source": "" } },
+  });
+  await app.waitFor("latest-photo");
+  await app.window("main").pressClose();
+  await app.waitFor("cancel-exit");
+  await app.press("cancel-exit");
+  await app.waitFor("exit-prompt", { state: "gone" });
+  await app.press("latest-photo");
+  await app.waitFor("close-preview");
+  await app.window("main").pressClose();
+  await app.waitFor("cancel-exit");
+  await app.press("cancel-exit");
+  await app.waitFor("exit-prompt", { state: "gone" });
+  await app.waitFor("close-preview");
+  await app.press("close-preview");
+  await app.waitFor("close-preview", { state: "gone" });
+  await app.press("nav-downloads");
+  await app.waitFor("batch-all");
+});
+
 test("centers the exit confirmation and restores the window on cancel", async () => {
   const app = await open("./App.tsx", {
     platform: "windows",
@@ -178,9 +201,30 @@ test("centers the exit confirmation and restores the window on cancel", async ()
   const box = app.layout("exit-prompt")!;
   expect(Math.abs(box.x + box.width / 2 - 450)).toBeLessThan(3);
   expect(Math.abs(box.y + box.height / 2 - 330)).toBeLessThan(3);
+  const cancel = app.layout("cancel-exit")!, quit = app.layout("confirm-exit")!;
+  expect(Math.abs(cancel.width - quit.width)).toBeLessThan(1);
+  expect(cancel.y).toBe(quit.y);
   await app.press("cancel-exit");
   await app.waitFor("cancel-exit", { state: "gone" });
   await app.waitFor("latest-photo");
+});
+
+test("stacks the three resident window actions and cancels without quitting", async () => {
+  const app = await open("./App.tsx", {
+    platform: "windows", width: 640, height: 360,
+    modules: { "wallpaper-native": { "Library.trayAvailable": true, "Library.source": "",
+      "Library.preferences": JSON.stringify({ background_resident_enabled: false, language: "russian", ui_font_size: 20 }) } },
+  });
+  await app.waitFor("latest-photo");
+  await app.window("main").pressClose();
+  await app.waitFor("minimize-to-tray");
+  const buttons = ["cancel-exit", "minimize-to-tray", "confirm-exit"].map(id => app.layout(id)!);
+  for (let i = 1; i < buttons.length; i++) {
+    expect(buttons[i].y >= buttons[i - 1].y + buttons[i - 1].height).toBe(true);
+    expect(Math.abs(buttons[i].width - buttons[0].width)).toBeLessThan(1);
+  }
+  await app.press("cancel-exit");
+  await app.waitFor("exit-prompt", { state: "gone" });
 });
 
 test("copies the displayed diagnostic log and opens only the requested destination", async () => {
