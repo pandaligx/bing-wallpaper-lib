@@ -40,12 +40,14 @@ jobs:
           edition="2024"
           [dependencies]
           nsh-linux-host="=0.7.2"
+          nsh-base={version="=0.7.2",default-features=false}
+          nsh-platform-linux={version="=0.7.2",default-features=false}
           [patch.crates-io]
           nsh-platform-linux={path="nsh-platform-linux-0.7.2"}
           [profile.dev]
           debug=0
           TOML
-          echo 'fn main()->std::process::ExitCode{nsh_linux_host::main()}' >src/main.rs
+          echo 'fn main()->std::process::ExitCode{nsh_platform_linux::set_ui_sets(vec![nsh_base::registry()]);nsh_linux_host::main()}' >src/main.rs
           cargo build --quiet
           cp target/debug/gtk-carousel-host "$RUNNER_TEMP/nsh/runtime/linux/nsh-linux-host"
       - run: |
@@ -55,7 +57,7 @@ jobs:
           trap 'kill "$server"' EXIT
           for mode in plain; do
             echo "##[group]$mode"
-            PROBE_MODE=$mode xvfb-run -a dbus-run-session -- node .github/gtk-carousel-probe.mjs >target/probe-$mode.log 2>&1 && echo PASS || echo FAIL
+            NSH_GTK_TRACE="$PWD/target/probe-$mode-native.log" PROBE_MODE=$mode xvfb-run -a dbus-run-session -- node .github/gtk-carousel-probe.mjs >target/probe-$mode.log 2>&1 && echo PASS || echo FAIL
             tail -n 5 target/probe-$mode.log
             echo "##[endgroup]"
           done
