@@ -30,6 +30,9 @@ let source = read(join(dir, item))
   .replace('function failed(slot: number) {','function failed(slot: number) { if(!props.side)log("fail "+slot);')
   .replace('mounted = false;', 'if(!props.side)log("dispose"); mounted = false;')
   .replace('decoded[slot] = sources[slot](); ready(slot);', 'if(!props.side)log("load "+slot); decoded[slot] = sources[slot](); ready(slot);');
+// Test source replacement on GTK using a new native image bound to its URI.
+source=source.replace('<Image src={sources[slot]() || undefined}', '<Each of={sources[slot]() ? [sources[slot]()] : []}>{(src) => <Image src={src()}')
+  .replace('objectFit: "cover" }} />','objectFit: "cover" }} />}</Each>');
 write(item,source);
 write('App.tsx', 'import {trace} from "./src/ui/CarouselImage";\n' + read(join(dir,'App.tsx')).replace('<FrameCounter />','<Text testID="probe" accessibilityLabel={trace()}>FPS</Text>'));
 write('probe.test.tsx',`import {open,test} from "nsh/test";
@@ -39,7 +42,12 @@ write('probe.test.tsx',`import {open,test} from "nsh/test";
     await app.press("toolbar-language"); await app.waitFor("English"); await app.keyboard.press("escape"); await app.hover("photo-2026-12-15");
     const date=()=>app.accessibility("latest-photo")?.name;
     const first=date(); await app.press("hero-next");
-    try {await app.waitUntil(()=>date()!==first,{timeout:7000});} catch(e) { throw Error("Carousel trace: "+app.accessibility("probe")?.label+" // "+e); }
+    try {await app.waitUntil(()=>date()!==first,{timeout:7000});
+      for(const id of ["hero-next","hero-prev","hero-prev","hero-next"]) {
+        await new Promise(r=>setTimeout(r,650)); const before=date(); await app.press(id);
+        await app.waitUntil(()=>date()!==before,{timeout:3500});
+      }
+    } catch(e) { throw Error("Carousel trace: "+app.accessibility("probe")?.label+" // "+e); }
   },45000);`);
 const r=spawnSync('nsh',['test','probe.test.tsx','--target','linux'],{cwd:dir,stdio:'inherit'});
 if(r.error) throw r.error;
