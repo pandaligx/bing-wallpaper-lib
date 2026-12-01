@@ -20,6 +20,7 @@ const photos = ['snow.jpg','squirrel.jpg'].map(name => 'data:image/jpeg;base64,'
 write('probe-library.ts', `const images = ${JSON.stringify(photos)};
   const catalog = Array.from({length: 14}, (_, i) => ({ date: new Date(Date.UTC(2026,11,15-i)).toISOString().slice(0,10), headline: i % 2 ? "Autumn canopy":"Winter landscape", description:"", thumbnail:images[i%2], preview:images[i%2] }));
   const methods = { catalogRevision:() => 1, catalog:() => JSON.stringify(catalog), windowFrameRate:()=>60, labels:()=> "{}", opaqueMaterials:async()=>false, favorites:()=> "[]", localFiles:async()=>"[]", downloadHistory:async()=>"[]", trayAvailable:()=>false, backgroundLaunch:()=>false, regionPreference:()=>"auto", canApplyWallpaper:async()=>true, preferences:async()=>JSON.stringify({language:"english",theme_preference:"system",show_fps:true,wallpaper_target:{type:"all"}}) };
+  Object.assign(methods,{repairTasks:async()=>"",logError:async()=>{},labels:()=>JSON.stringify({locale:"en",labels:{}})});
   export const Library = new Proxy(methods,{get:(obj,key)=>obj[key] ?? (()=>"")});`);
 const item = 'src/ui/CarouselImage.tsx';
 let source = read(join(dir, item))

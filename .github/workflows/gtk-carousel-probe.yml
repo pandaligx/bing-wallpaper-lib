@@ -15,6 +15,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          sudo apt-get -o Dir::Etc::sourcelist=sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -o Acquire::Retries=3 update -qq
           sudo apt-get install -y libgtk-4-1 libwebkitgtk-6.0-4 xvfb dbus-x11
           cd "$RUNNER_TEMP"
           gh release download v0.7.2 --repo longbridge/nsh -p nsh-linux-x86_64.tar.gz -p nsh-linux-x86_64.tar.gz.sha256
