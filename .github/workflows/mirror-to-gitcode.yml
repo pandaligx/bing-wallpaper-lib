@@ -8,32 +8,41 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: mirror-gitcode
-  cancel-in-progress: false
+  group: gitcode-mirror-${{ github.workflow }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 jobs:
   mirror:
     runs-on: ubuntu-latest
-    timeout-minutes: 62
+    timeout-minutes: 145
     steps:
       - name: Wait for the public pull mirror to contain main and release tags
         shell: bash
         env:
           GIT_TERMINAL_PROMPT: "0"
+          LC_ALL: C
         run: |
           set -euo pipefail
           origin=https://github.com/pandaligx/bing-wallpaper-lib.git
           mirror=https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib.git
-          for attempt in {1..60}; do
-            git ls-remote --refs "$origin" refs/heads/main 'refs/tags/v*' | sort > "$RUNNER_TEMP/origin-refs"
-            if git ls-remote --refs "$mirror" refs/heads/main 'refs/tags/v*' | sort > "$RUNNER_TEMP/mirror-refs" &&
-               test -s "$RUNNER_TEMP/origin-refs" &&
-               comm -23 "$RUNNER_TEMP/origin-refs" "$RUNNER_TEMP/mirror-refs" > "$RUNNER_TEMP/missing-refs" &&
-               test ! -s "$RUNNER_TEMP/missing-refs"; then
-              echo "Public main and release tags match on both sites"
-              exit 0
+          read_refs() {
+            timeout 45s git ls-remote --refs "$1" refs/heads/main 'refs/tags/v*' | sort > "$2" &&
+              grep -q $'\trefs/heads/main$' "$2"
+          }
+          # GitCode allows ordinary manual pulls two hours apart.
+          deadline=$((SECONDS + 135 * 60))
+          while (( SECONDS < deadline )); do
+            reason="Could not read public refs from both sites."
+            if read_refs "$origin" "$RUNNER_TEMP/origin-refs" &&
+               read_refs "$mirror" "$RUNNER_TEMP/mirror-refs"; then
+              comm -23 "$RUNNER_TEMP/origin-refs" "$RUNNER_TEMP/mirror-refs" > "$RUNNER_TEMP/missing-refs"
+              if [[ ! -s "$RUNNER_TEMP/missing-refs" ]]; then
+                echo "Public main and release tags match on both sites"
+                exit 0
+              fi
+              reason="GitCode is behind. Use Project settings > Repository mirroring > Pull > Sync now."
             fi
-            sleep 60
+            sleep 120
           done
-          echo "::error::GitCode pull mirror is behind. Open Project settings > Repository mirroring > Pull > Sync now, then rerun this verification."
-          cat "$RUNNER_TEMP/missing-refs" || true
+          echo "::error::$reason"
+          if [[ "$reason" == "GitCode is behind."* ]]; then cat "$RUNNER_TEMP/missing-refs"; fi
           exit 1
