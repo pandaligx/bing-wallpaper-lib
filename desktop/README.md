@@ -14,6 +14,8 @@ cargo clippy --locked --manifest-path ext/wallpaper-native/Cargo.toml --all-targ
 
 Use `nsh run --target linux` on Linux. Windows release builds use the repository's `scripts/build-nsh-windows.ps1` and embed the compiled bytecode in a portable executable. On Linux install GTK 4.14+, WebKitGTK 6.0 and appimagetool, then run `bash ../scripts/package-nsh-unix.sh linux`. The desktop workflow builds test artifacts without publishing releases.
 
+The GTK backend under `linux/nsh-platform-linux` comes from the pinned `nsh-platform-linux` 0.7.2 crate (SHA-256 `5ca5a6543aafe1a497567a6dc1e300385389110e14c8cbaaf9e8f6ebc8f34446`). Its `src/image.rs` dispatches decoded images and progress before GTK's next redraw so a busy carousel can display the incoming photograph. The project Cargo configuration selects it for native tests and packaging. The package script checks the release compiler's dependency records for this source.
+
 Windows reads the existing user archive, favourites and download settings from `%LOCALAPPDATA%/BingWallpaperLib`. The project archive provider is GitCode for mainland China and GitHub elsewhere. Images and recent records are supplied by Bing. Verify both mirrors anonymously before opening the update channel.
 
 The project archive is refreshed every four hours after a successful cache write. Bing's recent entries are checked every 30 minutes. A GitCode API 429 puts both archive and release checks on hold until `Retry-After`, or for 30 minutes when that header is missing. This deadline survives a restart. The local archive stays available throughout.

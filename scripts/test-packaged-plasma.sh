@@ -53,3 +53,69 @@ changed = sum(max(pixel) > 20 for pixel in diff.getdata()) / 16000
 assert changed > 0.20, f"Desktop pixels changed only {changed:.1%}"
 print(f"PASS · packaged AppImage changed {changed:.1%} of the Plasma desktop")
 PY
+
+# KWin sends the same close request as the title-bar button. Check the dialog
+# and the restored sidebar in the installed runner, with a real tray host.
+/usr/bin/python3 - "$image" "$profile/settings.json" "$evidence" <<'PY'
+import io, json, os, signal, subprocess, sys, time
+from pathlib import Path
+from PIL import Image, ImageChops, ImageStat
+
+image, settings, evidence = map(Path, sys.argv[1:])
+def output(*args):
+    return subprocess.check_output(args, text=True).strip()
+
+def frame(window):
+    data = subprocess.check_output(["import", "-silent", "-window", window, "png:-"], timeout=8)
+    return Image.open(io.BytesIO(data)).convert("RGB")
+
+def sidebar_edges(shot):
+    area = shot.convert("L").crop((10, 40, 142, 170))
+    return ImageStat.Stat(ImageChops.difference(area.crop((0,0,131,130)), area.crop((1,0,132,130)))).rms[0]
+
+def wait_frame(window, name, accept):
+    deadline = time.monotonic() + 18
+    last = None
+    while time.monotonic() < deadline:
+        last = frame(window)
+        if accept(sidebar_edges(last)):
+            last.save(evidence / (name + ".png"))
+            return last
+        time.sleep(0.25)
+    last.save(evidence / (name + "-timeout.png"))
+    raise AssertionError(f"{name}: sidebar edge RMS {sidebar_edges(last):.2f}")
+
+for theme in ("light", "dark"):
+    config = json.loads(settings.read_text())
+    config.update(language="english", theme_preference=theme, background_resident_enabled=False, auto_update_enabled=False)
+    settings.write_text(json.dumps(config))
+    with (evidence / (theme + "-runner.log")).open("w") as log:
+        app = subprocess.Popen([str(image)], stdout=log, stderr=log, start_new_session=True)
+        try:
+            deadline = time.monotonic() + 45
+            window = None
+            while app.poll() is None and time.monotonic() < deadline:
+                for line in output("wmctrl", "-lp").splitlines():
+                    fields = line.split(None, 4)
+                    if len(fields) == 5 and fields[2].isdigit() and int(fields[2]) and os.getpgid(int(fields[2])) == app.pid:
+                        window = fields[0]
+                        break
+                if window: break
+                time.sleep(0.25)
+            assert window, "AppImage did not map a window on Plasma"
+            subprocess.run(["wmctrl","-ia",window], check=True)
+            baseline = sidebar_edges(wait_frame(window, theme+"-library", lambda v: v>6))
+            subprocess.run(["wmctrl","-ic",window], check=True)
+            alert = wait_frame(window, theme+"-exit", lambda v: v<baseline*.35)
+            w, h = alert.size
+            card = alert.crop((w//2-180,h//2-100,w//2+180,h//2+100)).resize((720,400))
+            card.save(evidence / (theme + "-dialog.png"))
+            text = output("tesseract", str(evidence/(theme+"-dialog.png")), "stdout", "--psm", "6").lower()
+            assert "cancel" in text and ("exit" in text or "quit" in text), text
+            subprocess.run(["xdotool","key","Escape"], check=True)
+            restored = sidebar_edges(wait_frame(window, theme+"-restored", lambda v: v>baseline*.8))
+            print(f"PASS · {theme} KWin close and cancel, sidebar {baseline:.2f} -> {sidebar_edges(alert):.2f} -> {restored:.2f}")
+        finally:
+            if app.poll() is None: os.killpg(app.pid, signal.SIGTERM)
+            app.wait(timeout=15)
+PY

@@ -6,7 +6,7 @@ on:
         type: string
         required: true
   push:
-    branches: [rewrite/nsh-desktop]
+    branches: [rewrite/nsh-desktop, codex/liquid-glass]
     paths:
       - ".github/workflows/gnome-session-rehearsal.yml"
       - "scripts/test-gnome-session.sh"
@@ -17,7 +17,7 @@ permissions:
 jobs:
   desktop:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 65
     strategy:
       fail-fast: false
       matrix:
@@ -36,7 +36,7 @@ jobs:
           PREVIOUS: ${{ github.event.before }}
         run: |
           set -euo pipefail
-          inputs=(desktop/App.tsx desktop/src desktop/ext desktop/icon.png desktop/nsh.json desktop/nsh.lock desktop/assets src assets ico .cargo scripts/nsh-appimagetool.sh scripts/package-nsh-unix.sh)
+          inputs=(desktop/App.tsx desktop/src desktop/ext desktop/.cargo desktop/linux desktop/icon.png desktop/nsh.json desktop/nsh.lock desktop/assets src assets ico .cargo scripts/nsh-appimagetool.sh scripts/package-nsh-unix.sh)
           run="$PACKAGE_RUN"
           if [[ -z "$run" ]]; then
             if ! git diff --quiet "$PREVIOUS" HEAD -- "${inputs[@]}"; then
@@ -57,7 +57,7 @@ jobs:
           if [[ "${{ matrix.desktop }}" == gnome ]]; then
             sudo apt-get install -y --no-install-recommends gnome-shell gsettings-desktop-schemas
           else
-            sudo apt-get install -y --no-install-recommends plasma-desktop plasma-workspace kwin-x11 kactivitymanagerd
+            sudo apt-get install -y --no-install-recommends plasma-desktop plasma-workspace kwin-x11 kactivitymanagerd wmctrl xdotool tesseract-ocr-eng tesseract-ocr
           fi
       - uses: actions/download-artifact@v4
         if: steps.candidate.outputs.run
