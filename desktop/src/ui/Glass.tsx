@@ -82,11 +82,6 @@ export function GlassToolbar(props: { label: string; plain?: boolean; children?:
     {props.children}
   </Toolbar>;
 }
-export function glassThumbClass() {
-  const press = opaqueMaterials() ? "active:bg-white" : "active:bg-white/40";
-  return "rounded-full bg-white focus-visible:ring-2 focus-visible:ring-ring " + press +
-    (reduceMotion() ? "" : " transition-transform duration-150 active:scale-110");
-}
 export const captionShade = {
   pointerEvents: "none" as const,
   backgroundImage: "linear-gradient(180deg, rgba(8,14,22,0), rgba(8,14,22,.74))",
@@ -94,13 +89,16 @@ export const captionShade = {
 
 // Kelvin Zhang's marked-backdrop optics and rimMap, ported from Glisse 1.0.1
 // src/internal/{optics,refraction,lens}.ts. See glisse-LICENSE.txt.
-function lensProgram(surface: "backdrop" | "canvas" | "thumb") { return `
+function lensProgram(surface: "backdrop" | "canvas" | "thumb" | "slider") {
+  const optics = surface === "slider" ? { depth: 0.3, bend: 2.6, zoom: 1.08, dispersion: -0.08 }
+    : surface === "thumb" ? { depth: 0.35, bend: 0.6, zoom: 0.8, dispersion: 0.10 } : undefined;
+  return `
 struct Uniforms { radius: f32, shine: f32, saturation: f32, gain: f32, pressure: f32, pointer: vec2f, tint: vec4f, edge: vec4f, ground: vec4f }
 fn shade(uv: vec2f) -> vec4f {
   let halfBox = max(nsh.size * 0.5, vec2f(0.5));
   let shorter = min(halfBox.x, halfBox.y);
   let radius = min(uniforms.radius, shorter);
-  let depth = min(shorter * ${surface === "thumb" ? "0.35" : "0.6"}, 36.0);
+  let depth = min(shorter * ${optics?.depth ?? "0.6"}, 36.0);
   let point = (uv * 2.0 - 1.0) * halfBox;
   let q = abs(point) - halfBox + radius;
   let edge = length(max(q, vec2f(0.0))) + min(max(q.x, q.y), 0.0) - radius;
@@ -108,13 +106,13 @@ fn shade(uv: vec2f) -> vec4f {
   var normal = select(vec2f(0.0, sign(point.y)), vec2f(sign(point.x), 0.0), corner.x > corner.y);
   if (all(corner > vec2f(0.0))) { normal = sign(point) * normalize(corner); }
   let x = clamp(-edge / max(depth, 0.001), 0.0, 1.0);
-  let pull = depth * ${surface === "thumb" ? "0.6" : "1.0"} * (1.0 - sqrt((2.0 - x) * x));
+  let pull = depth * ${optics?.bend ?? "1.0"} * (1.0 - sqrt((2.0 - x) * x));
   let offset = normal * pull / (2.0 * halfBox);
-  let base = ${surface === "thumb" ? "vec2f(0.5) + (uv - vec2f(0.5)) / 0.8" : "uv"} - offset;
-  let dispersion = ${surface === "thumb" ? "0.10" : "0.12"};
+  let base = ${optics ? `vec2f(0.5) + (uv - vec2f(0.5)) / ${optics.zoom}` : "uv"} - offset;
+  let dispersion = ${optics?.dispersion ?? "0.12"};
   let spread = offset * dispersion;
   ${surface === "canvas" ? "let seen = uniforms.ground;" : `var seen = sample_backdrop(base);
-  if (pull * dispersion * nsh.scale > 0.2) {
+  if (pull * abs(dispersion) * nsh.scale > 0.2) {
     let a = sample_backdrop(base + spread);
     let b = sample_backdrop(base + spread * 0.6667);
     let c = sample_backdrop(base + spread * 0.3333);
@@ -133,7 +131,7 @@ fn shade(uv: vec2f) -> vec4f {
   let inward = max(-edge, 0.0);
   let along = inward / (1.22 * sqrt(max(1.0, facing)));
   let cover = clamp(0.5 - edge * nsh.scale, 0.0, 1.0);
-  ${surface === "thumb" ? `let line = clamp(1.0 + edge / 1.5, 0.0, 1.0);
+  ${optics ? `let line = clamp(1.0 + edge / 1.5, 0.0, 1.0);
   let glow = clamp(1.0 + edge / max(1.5, shorter * 0.14), 0.0, 1.0);
   let light = dot(normal, vec2f(-0.7071));
   let lit = uniforms.shine * (0.3 + 0.7 * max(max(light, 0.0), -0.6 * light)) * max(line * line, 0.45 * glow * glow);`
@@ -155,12 +153,15 @@ export const lensSource = lensProgram("backdrop");
 // Page toolbar capsules sit on the solid canvas, where all optical samples match.
 const toolbarLens = lensProgram("canvas");
 const thumbLens = lensProgram("thumb");
+const sliderLens = lensProgram("slider");
 
-type Finish = "clear" | "regular" | "field" | "dialog" | "thumb";
+type Finish = "clear" | "regular" | "field" | "dialog" | "thumb" | "slider";
 export function GlassFace(props: { radius: number; finish?: Finish; pressed?: boolean; pointer?: [number, number]; id?: string; onCanvas?: boolean }) {
   const night = () => colorScheme() === "dark";
+  const isThumb = () => props.finish === "thumb" || props.finish === "slider";
   const fill = () => {
     switch (props.finish) {
+      case "slider":
       case "thumb": return "#ffffff00";
       case "dialog": return night() ? "#1c1c1f88" : "#fafafca3";
       case "clear": return props.pressed ? (night() ? "#ffffff3d" : "#ffffff47") : (night() ? "#ffffff1f" : "#ffffff24");
@@ -168,7 +169,7 @@ export function GlassFace(props: { radius: number; finish?: Finish; pressed?: bo
       default: return props.pressed ? (night() ? "#4646469e" : "#ececf0d9") : (night() ? "#2828289e" : "#ffffff99");
     }
   };
-  const blur = () => props.finish === "thumb" ? 1 : props.finish === "clear" ? 0.5 : props.finish === "field" ? 3 : 16;
+  const blur = () => props.finish === "slider" ? 0.3 : props.finish === "thumb" ? 1 : props.finish === "clear" ? 0.5 : props.finish === "field" ? 3 : 16;
   const saturation = () => props.finish === "thumb" ? 1.45 : props.finish === "field" ? (night() ? 1.7 : 1.95) : 1.5;
   return (
     <View class="absolute inset-0" importantForAccessibility="no-hide-descendants"
@@ -177,11 +178,11 @@ export function GlassFace(props: { radius: number; finish?: Finish; pressed?: bo
       <If when={!opaqueMaterials() && props.radius > 0 && shadersAvailable()} else={
         <View testID={props.id} class="absolute inset-0" style={{ borderRadius: props.radius,
           backgroundColor: opaqueMaterials() ? (props.finish === "clear" ? "#333338" : night() ? "#28282b" : "#f7f7fa")
-            : props.finish === "thumb" ? "#ffffff59" : props.finish === "dialog" ? "transparent" : fill() }} />
+            : isThumb() ? "#ffffff59" : props.finish === "dialog" ? "transparent" : fill() }} />
       }>
-        <Shader source={props.onCanvas ? toolbarLens : props.finish === "thumb" ? thumbLens : lensSource} class="absolute inset-0" style={{ borderRadius: props.radius }}
+        <Shader source={props.onCanvas ? toolbarLens : props.finish === "slider" ? sliderLens : props.finish === "thumb" ? thumbLens : lensSource} class="absolute inset-0" style={{ borderRadius: props.radius }}
           uniforms={{ radius: props.radius, saturation: saturation(), gain: props.finish === "field" && night() ? 1.1 : 1,
-            shine: props.finish === "thumb" ? 0.9 : props.finish === "field" ? (night() ? 0.27 : 0.5) : (night() ? 0.13 : 0.3),
+            shine: isThumb() ? 0.9 : props.finish === "field" ? (night() ? 0.27 : 0.5) : (night() ? 0.13 : 0.3),
             pressure: props.pressed ? 1 : 0, pointer: props.pointer ?? [0.5, 0.5],
             ground: (night() ? dark : light).canvas.backgroundColor,
             tint: props.finish === "dialog" ? "#00000000" : fill(), edge: night() ? "#ffffff14" : "#00000014" }} />

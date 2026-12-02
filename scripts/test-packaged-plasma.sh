@@ -70,15 +70,21 @@ def frame(window):
     return Image.open(io.BytesIO(data)).convert("RGB")
 
 def sidebar_edges(shot):
-    area = shot.convert("L").crop((10, 40, 142, 170))
+    area = shot.convert("L").crop((36, 40, 168, 170))
     return ImageStat.Stat(ImageChops.difference(area.crop((0,0,131,130)), area.crop((1,0,132,130)))).rms[0]
+
+def words(area):
+    stream = io.BytesIO()
+    area.resize((area.width*2, area.height*2)).save(stream, "PNG")
+    return subprocess.check_output(["tesseract","stdin","stdout","--psm","6"],
+        input=stream.getvalue(), stderr=subprocess.DEVNULL, timeout=8).decode().lower()
 
 def wait_frame(window, name, accept):
     deadline = time.monotonic() + 18
     last = None
     while time.monotonic() < deadline:
         last = frame(window)
-        if accept(sidebar_edges(last)):
+        if accept(last):
             last.save(evidence / (name + ".png"))
             return last
         time.sleep(0.25)
@@ -104,16 +110,23 @@ for theme in ("light", "dark"):
                 time.sleep(0.25)
             assert window, "AppImage did not map a window on Plasma"
             subprocess.run(["wmctrl","-ia",window], check=True)
-            baseline = sidebar_edges(wait_frame(window, theme+"-library", lambda v: v>6))
+            def gallery(shot):
+                labels = words(shot.crop((25,30,195,200)))
+                return "home" in labels and ("favorites" in labels or "archive" in labels)
+            home = wait_frame(window, theme+"-library", gallery)
+            baseline = sidebar_edges(home)
+            assert baseline > 6, baseline
+            hud = words(home.crop((home.width-320,50,home.width-18,151)))
+            assert not ("fps" in hud and any(word in hud for word in ("p95","heap","mem","core"))), hud
             subprocess.run(["wmctrl","-ic",window], check=True)
-            alert = wait_frame(window, theme+"-exit", lambda v: v<baseline*.35)
+            alert = wait_frame(window, theme+"-exit", lambda shot: sidebar_edges(shot)<baseline*.35)
             w, h = alert.size
             card = alert.crop((w//2-180,h//2-100,w//2+180,h//2+100)).resize((720,400))
             card.save(evidence / (theme + "-dialog.png"))
             text = output("tesseract", str(evidence/(theme+"-dialog.png")), "stdout", "--psm", "6").lower()
             assert "cancel" in text and ("exit" in text or "quit" in text), text
             subprocess.run(["xdotool","key","Escape"], check=True)
-            restored = sidebar_edges(wait_frame(window, theme+"-restored", lambda v: v>baseline*.8))
+            restored = sidebar_edges(wait_frame(window, theme+"-restored", lambda shot: sidebar_edges(shot)>baseline*.8 and gallery(shot)))
             print(f"PASS · {theme} KWin close and cancel, sidebar {baseline:.2f} -> {sidebar_edges(alert):.2f} -> {restored:.2f}")
         finally:
             if app.poll() is None: os.killpg(app.pid, signal.SIGTERM)

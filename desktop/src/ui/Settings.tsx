@@ -1,7 +1,6 @@
 import { appInfo, Clipboard, Scroll, signal, View, windowSize } from "nsh";
 import type { JSX } from "nsh";
 import { Text } from "./Text";
-import { Slider } from "nsh/base";
 import { Library } from "wallpaper-native";
 import { checking, checkUpdate, load, refresh, setSource, source, sourcePreference } from "../library";
 import {
@@ -18,8 +17,8 @@ import {
 import type { Preferences } from "../preferences";
 import { Icon, type IconName } from "./Icon";
 import { Action } from "./Action";
-import { GlassDialog, GlassToolbar, dialogClass, glass, glassThumbClass } from "./Glass";
-import { ChoiceField, FieldLabel, GlassInput, Toggle } from "./WallpaperOptions";
+import { GlassDialog, GlassToolbar, dialogClass, glass } from "./Glass";
+import { ChoiceField, FieldLabel, FontSizeSlider, GlassInput, Toggle } from "./WallpaperOptions";
 
 export function Region() {
   return (
@@ -159,26 +158,7 @@ export function Settings() {
               choose={(v) => save({ photo_motion: v as Preferences["photo_motion"] })} />
             <View class="flex-row items-center gap-2">
               <FieldLabel label={t("Font size")} />
-              <Slider
-                testID="font-size"
-                min={10}
-                max={20}
-                step={1}
-                value={uiFontSize()}
-                accessibilityLabel={t("Font size")}
-                style={{ width: 120 }}
-                trackClass="h-8 justify-center"
-                indicatorClass="h-1.5 rounded-full bg-muted"
-                rangeClass="rounded-full bg-primary"
-                thumbClass={glassThumbClass() + " h-6 w-9"}
-                thumbStyle={glass("thumb")}
-                onChange={({ value }) => {
-                  if (typeof value === "number") uiFontSize.set(value);
-                }}
-                onChangeEnd={({ value }) => {
-                  if (typeof value === "number") save({ ui_font_size: value });
-                }}
-              />
+              <FontSizeSlider label={t("Font size")} save={(size) => save({ ui_font_size: size })} />
               <Text class="text-xs text-muted-foreground">{uiFontSize()}</Text>
             </View>
           </SettingsGroup>

@@ -212,6 +212,7 @@ pub(crate) struct Surface {
     pub(crate) selection: crate::selectable_view::State,
     /// The performance monitor, while it measures ([`crate::fps`]).
     fps: RefCell<Option<Rc<crate::fps::Fps>>>,
+    fps_mode: Cell<nsh_core::FpsMode>,
     pub(crate) fps_overlay: RefCell<glib::WeakRef<gtk::Overlay>>,
 }
 
@@ -306,6 +307,7 @@ impl Surface {
             chrome: Default::default(),
             selection: Default::default(),
             fps: RefCell::new(None),
+            fps_mode: Cell::default(),
             fps_overlay: RefCell::default(),
         });
         SURFACES.with(|s| s.borrow_mut().insert(key, Rc::downgrade(&surface)));
@@ -339,9 +341,18 @@ impl Surface {
         if let Some(overlay) = self.fps_overlay.borrow().upgrade() {
             crate::fps::show(&overlay, &fps);
         }
+        fps.set_mode(self.fps_mode.get());
         self.control(|c| c.set_perf_monitor(Some(fps.monitor.clone())));
         *self.fps.borrow_mut() = Some(fps);
         crate::window::fps_follow_any(self);
+    }
+
+    /// A toolbar may request only readings before it enables the monitor.
+    pub(crate) fn set_fps_mode(&self, mode: nsh_core::FpsMode) {
+        self.fps_mode.set(mode);
+        if let Some(fps) = self.fps.borrow().as_ref() {
+            fps.set_mode(mode);
+        }
     }
 
     /// The performance monitor measures and shows in app `<Window>`

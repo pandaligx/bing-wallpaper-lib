@@ -1,6 +1,9 @@
 // Native NSH test input. Captures the gallery, both preview themes and grouped settings.
 await app.setViewport(1100, 740);
 await app.waitFor("latest-photo", {timeout: 30000});
+await app.waitFor("toolbar-fps", {timeout: 30000});
+await app.waitFor("hero-date", {timeout: 30000});
+await app.waitUntil(() => app.texts().some(text => /\b\d+ FPS\b/.test(text)), {timeout: 15000});
 const settle = () => new Promise(resolve => setTimeout(resolve, 300));
 // Read the date the featured photo actually opens. Both caption layers exist
 // during a crossfade, and GTK may expose the text descendants as one label.
@@ -13,7 +16,12 @@ for (const scheme of ["light", "dark"]) {
   await settle();
   await capture(scheme + "-library.png");
   await app.window("main").pressClose();
-  await app.waitFor("exit-prompt");
+  try {
+    await app.waitFor("exit-prompt");
+  } catch (error) {
+    await capture(scheme + "-close-timeout.png");
+    throw error;
+  }
   await settle();
   if (scheme === "dark") {
     const caption = heroDate();
@@ -89,6 +97,15 @@ for (const scheme of ["light", "dark"]) {
   await app.waitUntil(() => app.accessibility("show-fps")?.checked === "false");
   await app.drag("show-fps-track", { x: 14 });
   await app.waitFor("toolbar-fps");
+  if (platform === "linux") {
+    await app.dragAndHold("role:adjustable[Font size]", { x: 12 });
+    await app.waitFor("font-size-lens");
+    await settle();
+    await capture(scheme + "-slider-held.png");
+    await app.drop();
+    await app.waitFor("font-size-lens", {state: "gone"});
+    await app.drag("role:adjustable[Font size]", { x: -12 });
+  }
   await app.press("photo-motion");
   await app.waitFor("Disabled");
   await settle();

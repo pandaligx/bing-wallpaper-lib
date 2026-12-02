@@ -1,7 +1,7 @@
 import { colorScheme, createAnimatedValue, effect, reduceMotion, signal, View } from "nsh";
 import { Text } from "./Text";
 import { Icon } from "./Icon";
-import { Input, Select, Switch, type InputProps } from "nsh/base";
+import { Input, Select, Slider, Switch, type InputProps } from "nsh/base";
 import { uiFontSize } from "../preferences";
 import { GlassFace, glass, menuItemClass, opaqueMaterials, popupClass } from "./Glass";
 import { ActionHint } from "./Action";
@@ -85,25 +85,16 @@ interface ToggleProps {
   change: (v: boolean) => void;
 }
 
-function SwitchTrack(props: ToggleProps) {
-  const travel = 15;
-  const position = createAnimatedValue(props.value ? travel : 0);
+function thumbLift(kind: "slider" | "switch") {
   const lift = createAnimatedValue(0);
   const lens = signal(false);
-  const scale = lift.interpolate({ inputRange: [0, 1], outputRange: [1, 0.9 / 0.65] });
-  const face = lift.interpolate({ inputRange: [0, 1], outputRange: [1, 0.15] });
-  const fill = position.interpolate({ inputRange: [0, travel], outputRange: [0, 1] });
-  const x = position.interpolate({
-    inputRange: [-travel, 0, travel, travel * 2], outputRange: [-travel / 22, 0, travel, travel + travel / 22],
-  });
+  const scale = lift.interpolate({ inputRange: [0, 1], outputRange: [1, kind === "slider" ? 1 / 0.6 : 0.9 / 0.65] });
+  const face = lift.interpolate({ inputRange: [0, 1], outputRange: [1, kind === "slider" ? 0.05 : 0.15] });
   let disposed = false;
-  let dragging = false;
-  function settle(checked: boolean) {
-    const end = checked ? travel : 0;
-    if (reduceMotion()) position.set(end);
-    else void position.spring(end, { stiffness: 1000, damping: 80 });
-  }
+  let held = false;
   function press(down: boolean) {
+    if (down === held) return;
+    held = down;
     if (down) lens.set(true);
     if (reduceMotion()) {
       lift.set(down ? 1 : 0);
@@ -114,8 +105,50 @@ function SwitchTrack(props: ToggleProps) {
       });
     }
   }
+  effect(() => () => { disposed = true; void lift.stop(); });
+  return { lens, scale, face, press };
+}
+
+export function FontSizeSlider(props: { label: string; save: (size: number) => void }) {
+  const { lens, scale, face, press } = thumbLift("slider");
+  return <View class="h-8 justify-center" style={{ width: 120 }}
+    onTouchStartCapture={() => press(true)} onTouchEndCapture={() => press(false)}
+    onTouchCancelCapture={() => press(false)}>
+    <Slider testID="font-size" min={10} max={20} step={1} value={uiFontSize()}
+      accessibilityLabel={props.label} class="w-full"
+      trackClass="h-8 justify-center" indicatorClass="h-1.5 rounded-full bg-muted" rangeClass="rounded-full bg-primary"
+      thumbClass={"h-6 w-9 rounded-full focus-visible:ring-2 focus-visible:ring-ring " + (lens() ? "bg-transparent" : "bg-white")}
+      thumbStyle={lens() ? undefined : glass("thumb")}
+      onChange={({ value }) => { if (typeof value === "number") uiFontSize.set(value); }}
+      onChangeEnd={({ value }) => { press(false); if (typeof value === "number") props.save(value); }} />
+    <If when={lens()}>
+      <View class="absolute inset-y-0 w-0 items-center justify-center" importantForAccessibility="no-hide-descendants"
+        style={{ start: `${(uiFontSize() - 10) * 10}%`, pointerEvents: "none" }}>
+        <View testID="font-size-lens" class="h-6 w-9 rounded-full" style={{ ...glass("thumb"), transform: [{ scale }] }}>
+          <If when={!opaqueMaterials()}><GlassFace finish="slider" radius={12} /></If>
+          <View class="absolute inset-0 rounded-full bg-white" style={{ opacity: opaqueMaterials() ? 1 : face }} />
+        </View>
+      </View>
+    </If>
+  </View>;
+}
+
+function SwitchTrack(props: ToggleProps) {
+  const travel = 15;
+  const position = createAnimatedValue(props.value ? travel : 0);
+  const { lens, scale, face, press } = thumbLift("switch");
+  const fill = position.interpolate({ inputRange: [0, travel], outputRange: [0, 1] });
+  const x = position.interpolate({
+    inputRange: [-travel, 0, travel, travel * 2], outputRange: [-travel / 22, 0, travel, travel + travel / 22],
+  });
+  let dragging = false;
+  function settle(checked: boolean) {
+    const end = checked ? travel : 0;
+    if (reduceMotion()) position.set(end);
+    else void position.spring(end, { stiffness: 1000, damping: 80 });
+  }
   effect(() => settle(props.value));
-  effect(() => () => { disposed = true; void position.stop(); void lift.stop(); });
+  effect(() => () => { void position.stop(); });
   return <View testID={props.id && props.id + "-track"} importantForAccessibility="no-hide-descendants"
     class="shrink-0 justify-center rounded-full" disabled={props.disabled}
     style={{ width: 40, height: 19, backgroundColor: colorScheme() === "dark" ? "rgba(235,235,245,.3)" : "rgba(59,59,66,.3)" }}

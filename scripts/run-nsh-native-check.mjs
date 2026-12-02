@@ -17,7 +17,7 @@ const dir = join(root, 'desktop', '.nsh');
 mkdirSync(dir, { recursive: true });
 const file = join(dir, `native-${scenario}-${process.pid}.test.tsx`);
 const steps = readFileSync(new URL(`test-nsh-${scenario}.mjs`, import.meta.url), 'utf8');
-const evidence = join(root, 'target', 'nsh-validation');
+const evidence = process.env.NSH_EVIDENCE_DIR || join(root, 'target', 'nsh-validation');
 mkdirSync(evidence, { recursive: true });
 const source = `import { open, test } from 'nsh/test';\n` +
   `test('native ${scenario}', async () => {\nconst app = await open('../App.tsx');\n` +
@@ -56,8 +56,7 @@ try {
     });
     writeFileSync(join(data, 'wallpapers_cache.json'), JSON.stringify(catalog));
   }
-  const args = ['test', file, '--target', target];
-  if (target === 'windows') args.push('--foreground');
+  const args = ['test', file, '--target', target, '--foreground'];
   const env = profile ? { ...process.env, BING_WALLPAPER_TEST_PROFILE: profile } : process.env;
   const result = spawnSync(process.env.NSH_BIN || 'nsh', args, { stdio: 'inherit', env, cwd: nativeTestDirectory(root, target) });
   if (result.error) throw result.error;

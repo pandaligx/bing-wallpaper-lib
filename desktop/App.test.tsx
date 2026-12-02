@@ -43,6 +43,30 @@ test("shows FPS beside the language picker by default and saves the switch", asy
   expect(show).toBe(false);
 });
 
+test("lifts the font slider lens during a drag and saves its native value on release", async () => {
+  let size = 12;
+  const settings = () => JSON.stringify({ ui_font_size: size, language: "english", theme_preference: "system",
+    wallpaper_target: { type: "all" }, auto_wallpaper_hour: 8, auto_wallpaper_minute: 0, periodic_interval_minutes: 60 });
+  const app = await open("./App.tsx", { platform: "windows", width: 1100, height: 740, reducedMotion: true,
+    modules: { "wallpaper-native": {
+      "Library.source": "", "Library.preferences": settings,
+      "Library.configure": (patch: string) => { size = JSON.parse(patch).ui_font_size; return settings(); },
+    } },
+  });
+  await app.press("nav-settings");
+  await app.waitFor("font-size");
+  await app.dragAndHold("role:adjustable[Font size]", { x: 48 });
+  await app.waitFor("font-size-lens");
+  const track = app.layout("font-size")!;
+  const thumb = app.layout("font-size-lens")!;
+  expect(thumb.x + thumb.width / 2 > track.x + track.width / 2).toBe(true);
+  expect(size).toBe(12);
+  await app.drop();
+  await app.waitFor("font-size-lens", {state: "gone"});
+  expect(size > 15 && size <= 20).toBe(true);
+  expect(Math.abs((thumb.x + thumb.width / 2) - (track.x + track.width * (size - 10) / 10))).toBeLessThan(1);
+});
+
 test("defaults photo transitions to system and keeps an explicit choice", async () => {
   let motion: string | undefined;
   const settings = () => JSON.stringify({

@@ -885,6 +885,7 @@ pub(crate) fn command(surface: &Rc<Surface>, _id: NodeId, command: &Command) {
         Command::Announce(text) => crate::access::announce(&crate::window::key_root(surface), text),
         Command::PerfMonitor(true) => surface.enable_fps(),
         Command::PerfMonitor(false) => surface.disable_fps(),
+        Command::PerfMonitorMode(mode) => surface.set_fps_mode(*mode),
         Command::Desktop(command) => crate::chrome::command(surface, command),
         Command::SetClipboard(text) => {
             if let Some(display) = gdk::Display::default() {

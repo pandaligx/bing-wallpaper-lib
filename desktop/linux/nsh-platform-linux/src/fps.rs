@@ -104,6 +104,15 @@ impl Drop for Fps {
 }
 
 impl Fps {
+    pub(crate) fn set_mode(&self, mode: nsh_core::FpsMode) {
+        self.collapsed.set(mode == nsh_core::FpsMode::Collapsed);
+        if let Some(hud) = self.hud.borrow().as_ref() {
+            resize(&hud.panel, self.collapsed.get());
+            hud.panel.set_visible(mode != nsh_core::FpsMode::Hidden);
+            hud.panel.queue_draw();
+        }
+    }
+
     pub(crate) fn new() -> Fps {
         MEASURING.set(true);
         Fps {
@@ -771,6 +780,11 @@ mod tests {
             assert!(panel.parent().is_some());
             assert!(panel.can_target());
             assert!(!panel.is_focusable());
+            surface.set_fps_mode(nsh_core::FpsMode::Hidden);
+            assert!(!panel.is_visible());
+            assert!(Rc::ptr_eq(&fps, &surface.fps_for_test()));
+            surface.set_fps_mode(nsh_core::FpsMode::Expanded);
+            assert!(panel.is_visible());
             // A click collapses it to a pill and expands it again.
             toggle(&fps, &panel);
             assert_eq!(
