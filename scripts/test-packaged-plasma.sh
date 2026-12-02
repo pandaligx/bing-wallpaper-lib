@@ -59,7 +59,7 @@ PY
 /usr/bin/python3 - "$image" "$profile/settings.json" "$evidence" <<'PY'
 import io, json, os, signal, subprocess, sys, time
 from pathlib import Path
-from PIL import Image, ImageChops, ImageStat
+from PIL import Image, ImageChops, ImageOps, ImageStat
 
 image, settings, evidence = map(Path, sys.argv[1:])
 def output(*args):
@@ -73,11 +73,20 @@ def sidebar_edges(shot):
     area = shot.convert("L").crop((36, 40, 168, 170))
     return ImageStat.Stat(ImageChops.difference(area.crop((0,0,131,130)), area.crop((1,0,132,130)))).rms[0]
 
-def words(area, psm="6"):
+def words(area):
     stream = io.BytesIO()
     area.resize((area.width*2, area.height*2)).save(stream, "PNG")
-    return subprocess.check_output(["tesseract","stdin","stdout","--psm",psm],
+    return subprocess.check_output(["tesseract","stdin","stdout","--psm","6"],
         input=stream.getvalue(), stderr=subprocess.DEVNULL, timeout=8).decode().lower()
+
+def button_label(shot, left, right, white_text):
+    # The packaged window uses the default font and the centered, two-button exit dialog.
+    x, y = shot.width//2, shot.height//2
+    ink = shot.crop((x+left,y+3,x+right,y+43)).convert("L")
+    if white_text:
+        ink = ImageOps.invert(ink)
+    glyphs = ink.point(lambda level: 0 if level < 128 else 255)
+    return words(ImageOps.expand(glyphs, border=5, fill=255))
 
 def wait_frame(window, name, accept):
     deadline = time.monotonic() + 18
@@ -119,17 +128,15 @@ for theme in ("light", "dark"):
             hud = words(home.crop((home.width-320,50,home.width-18,151)))
             assert not ("fps" in hud and any(word in hud for word in ("p95","heap","mem","core"))), hud
             subprocess.run(["wmctrl","-ic",window], check=True)
-            def dialog_area(shot):
-                # X11's window capture may be clipped by the edge of the screen.
-                return shot.crop((max(0,shot.width//2-240),40,min(shot.width,shot.width//2+240),shot.height))
             def dialog_visible(shot):
                 if sidebar_edges(shot) >= baseline*.35:
                     return False
                 # Backdrop blur starts before the dialog's opening animation finishes.
-                labels = words(dialog_area(shot), "11")
-                return "cancel" in labels and ("exit" in labels or "quit" in labels)
+                return ("cancel" in button_label(shot, -116, -20, theme=="dark")
+                        and "exit application" in button_label(shot, 14, 125, True))
             alert = wait_frame(window, theme+"-exit", dialog_visible)
-            dialog_area(alert).save(evidence / (theme + "-dialog.png"))
+            x, y = alert.width//2, alert.height//2
+            alert.crop((x-160,y-80,x+160,y+64)).save(evidence / (theme + "-dialog.png"))
             subprocess.run(["xdotool","key","Escape"], check=True)
             restored = sidebar_edges(wait_frame(window, theme+"-restored", lambda shot: sidebar_edges(shot)>baseline*.8 and gallery(shot)))
             print(f"PASS · {theme} KWin close and cancel, sidebar {baseline:.2f} -> {sidebar_edges(alert):.2f} -> {restored:.2f}")
