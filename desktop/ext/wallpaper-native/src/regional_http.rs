@@ -22,13 +22,16 @@ pub fn timestamp(path: &Path) -> Result<i64> {
     }
 }
 
-fn retry_at(value: Option<&str>, now: i64) -> i64 {
+fn retry_at(value: Option<&str>, now: i64, previous: i64) -> i64 {
     let seconds = value.and_then(|v| v.parse::<u32>().ok()).map(i64::from);
     let date = value.and_then(|v| DateTime::parse_from_rfc2822(v).ok());
     seconds
         .map(|s| now.saturating_add(s))
         .or_else(|| date.map(|d| d.timestamp()))
-        .unwrap_or(now + 1800)
+        .unwrap_or_else(|| {
+            // Repeated anonymous throttling gets the archive's four-hour cadence.
+            now + if previous > 0 && now.saturating_sub(previous) < 86_400 { 14_400 } else { 1800 }
+        })
         .max(now + 60)
 }
 
@@ -65,6 +68,7 @@ async fn get_api(
             .get(RETRY_AFTER)
             .and_then(|v| v.to_str().ok()),
         now,
+        until,
     );
     let file = fs::OpenOptions::new()
         .create(true)
@@ -78,10 +82,11 @@ async fn get_api(
     paths::write_atomic(path, next.to_string().as_bytes())?;
     if existing <= now {
         report(&format!(
-            "GitCode HTTP 429，保留本地归档，{} UTC 后可重试",
+            "GitCode HTTP 429，保留本地归档，{} 后可重试",
             DateTime::from_timestamp(next, 0)
                 .unwrap_or_default()
-                .format("%F %T")
+                .with_timezone(&chrono::Local)
+                .to_rfc3339_opts(chrono::SecondsFormat::Secs, false)
         ));
     }
     Err(Limited(next).into())
@@ -138,12 +143,14 @@ mod tests {
     #[test]
     fn honors_seconds_dates_and_missing_retry_after() {
         let now = 1_800_000_000;
-        assert_eq!(retry_at(Some("7200"), now), now + 7200);
+        assert_eq!(retry_at(Some("7200"), now, now-60), now + 7200);
         let header = DateTime::from_timestamp(now + 3600, 0)
             .unwrap()
             .to_rfc2822();
-        assert_eq!(retry_at(Some(&header), now), now + 3600);
-        assert_eq!(retry_at(Some("0"), now), now + 60);
-        assert_eq!(retry_at(None, now), now + 1800);
+        assert_eq!(retry_at(Some(&header), now, 0), now + 3600);
+        assert_eq!(retry_at(Some("0"), now, 0), now + 60);
+        assert_eq!(retry_at(None, now, 0), now + 1800);
+        assert_eq!(retry_at(None, now, now-60), now + 14_400);
+        assert_eq!(retry_at(None, now, now-86_401), now + 1800);
     }
 }

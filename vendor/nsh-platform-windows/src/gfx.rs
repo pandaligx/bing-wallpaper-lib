@@ -153,6 +153,7 @@ pub(crate) fn trim() {
 pub(crate) fn lost() {
     log::warn!("the graphics device was lost; recreating it");
     crate::text::invalidate_rendering_params();
+    crate::render::clear_geometry_cache();
     crate::decor::clear_caches();
     if let Some(old) = GFX.with_borrow_mut(Option::take) {
         // DXGI allows only one flip chain per HWND. Flush D3D11's deferred

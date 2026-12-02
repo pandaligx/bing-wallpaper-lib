@@ -17,6 +17,8 @@ function materials(dark: boolean) {
     progressRail: { backgroundColor: dark ? "rgba(255,255,255,.10)" : "rgba(0,0,0,.10)" },
     progressInk: { backgroundColor: dark ? "#0091ff" : "#0088ff" },
     button: { boxShadow: `inset 0 0 0 0.5px ${edge}` },
+    switchOff: { backgroundColor: dark ? "rgba(235,235,245,.3)" : "rgba(59,59,66,.3)" },
+    switchOn: { backgroundColor: dark ? "#30d158" : "#34c759" },
     dialogAction: { backgroundColor: dark ? "rgba(255,255,255,.15)" : "rgba(0,0,0,.10)" },
     dialogActionPressed: { backgroundColor: dark ? "rgba(255,255,255,.24)" : "rgba(0,0,0,.17)" },
     well: { boxShadow: `inset 0 0 0 0.5px ${edge}` },
@@ -70,7 +72,7 @@ export function GlassDialog(props: DialogProps & { accessibilityLabel: string })
     alert() ? { width: Math.min(300 * uiFontSize() / 12, windowSize().width - 32) } : undefined,
     props.style, { backgroundColor: "transparent", borderRadius: radius(), boxShadow: shadow() },
   ]}>
-    <GlassFace radius={radius()} finish="dialog" />
+    <GlassFace radius={radius()} finish="dialog" refraction={false} />
     {props.children}
   </Dialog>;
 }
@@ -87,9 +89,9 @@ export const captionShade = {
   backgroundImage: "linear-gradient(180deg, rgba(8,14,22,0), rgba(8,14,22,.74))",
 };
 
-// Kelvin Zhang's marked-backdrop optics and rimMap, ported from Glisse 1.0.1
+// Kelvin Zhang's marked-backdrop optics and rimMap, ported from Glisse 1.0.2
 // src/internal/{optics,refraction,lens}.ts. See glisse-LICENSE.txt.
-function lensProgram(surface: "backdrop" | "canvas" | "thumb" | "slider") {
+function lensProgram(surface: "backdrop" | "canvas" | "rim" | "thumb" | "slider") {
   const optics = surface === "slider" ? { depth: 0.3, bend: 2.6, zoom: 1.08, dispersion: -0.08 }
     : surface === "thumb" ? { depth: 0.35, bend: 0.6, zoom: 0.8, dispersion: 0.10 } : undefined;
   return `
@@ -111,7 +113,7 @@ fn shade(uv: vec2f) -> vec4f {
   let base = ${optics ? `vec2f(0.5) + (uv - vec2f(0.5)) / ${optics.zoom}` : "uv"} - offset;
   let dispersion = ${optics?.dispersion ?? "0.12"};
   let spread = offset * dispersion;
-  ${surface === "canvas" ? "let seen = uniforms.ground;" : `var seen = sample_backdrop(base);
+  ${surface === "rim" ? "let seen = vec4f(0.0);" : surface === "canvas" ? "let seen = uniforms.ground;" : `var seen = sample_backdrop(base);
   if (pull * abs(dispersion) * nsh.scale > 0.2) {
     let a = sample_backdrop(base + spread);
     let b = sample_backdrop(base + spread * 0.6667);
@@ -142,21 +144,29 @@ fn shade(uv: vec2f) -> vec4f {
   let distance = length((uv - uniforms.pointer) * nsh.size) / 180.0;
   let spot = select(mix(0.2, 0.07, distance / 0.55), 0.07 * max(0.0, (1.0-distance)/0.45), distance >= 0.55);
   let glint = spot * uniforms.pressure;
-  if (seen.a < 0.001) {
+  ${surface === "rim" ? `// No optical readback over an already frosted modal. Composite its Glisse
+  // rim, edge and tint over the native filtered scene.
+  let edgeAlpha = uniforms.edge.a * lined;
+  let shine = glint + lit * (1.0 - glint);
+  let wash = uniforms.tint.a * (1.0 - edgeAlpha);
+  let alpha = shine + (wash + edgeAlpha) * (1.0 - shine);
+  let rgb = vec3f(shine) + (uniforms.tint.rgb * wash + uniforms.edge.rgb * edgeAlpha) * (1.0 - shine);
+  return vec4f(rgb / max(alpha, 0.0001), cover * alpha);` : `if (seen.a < 0.001) {
     // An empty capture (such as an overlay's first frame) must reveal the
     // live scene until the compositor supplies its actual picture.
     return vec4f(uniforms.tint.rgb, cover * (glint + uniforms.tint.a * (1.0-glint)));
   }
-  return vec4f(mix(bordered, vec3f(1.0), glint + lit * (1.0 - glint)), cover);
+  return vec4f(mix(bordered, vec3f(1.0), glint + lit * (1.0 - glint)), cover);`}
 }`; }
 export const lensSource = lensProgram("backdrop");
 // Page toolbar capsules sit on the solid canvas, where all optical samples match.
 const toolbarLens = lensProgram("canvas");
+const rimLens = lensProgram("rim");
 const thumbLens = lensProgram("thumb");
 const sliderLens = lensProgram("slider");
 
 type Finish = "clear" | "regular" | "field" | "dialog" | "thumb" | "slider";
-export function GlassFace(props: { radius: number; finish?: Finish; pressed?: boolean; pointer?: [number, number]; id?: string; onCanvas?: boolean }) {
+export function GlassFace(props: { radius: number; finish?: Finish; pressed?: boolean; pointer?: [number, number]; id?: string; onCanvas?: boolean; refraction?: boolean }) {
   const night = () => colorScheme() === "dark";
   const isThumb = () => props.finish === "thumb" || props.finish === "slider";
   const fill = () => {
@@ -180,7 +190,7 @@ export function GlassFace(props: { radius: number; finish?: Finish; pressed?: bo
           backgroundColor: opaqueMaterials() ? (props.finish === "clear" ? "#333338" : night() ? "#28282b" : "#f7f7fa")
             : isThumb() ? "#ffffff59" : props.finish === "dialog" ? "transparent" : fill() }} />
       }>
-        <Shader source={props.onCanvas ? toolbarLens : props.finish === "slider" ? sliderLens : props.finish === "thumb" ? thumbLens : lensSource} class="absolute inset-0" style={{ borderRadius: props.radius }}
+        <Shader source={props.refraction === false ? rimLens : props.onCanvas ? toolbarLens : props.finish === "slider" ? sliderLens : props.finish === "thumb" ? thumbLens : lensSource} class="absolute inset-0" style={{ borderRadius: props.radius }}
           uniforms={{ radius: props.radius, saturation: saturation(), gain: props.finish === "field" && night() ? 1.1 : 1,
             shine: isThumb() ? 0.9 : props.finish === "field" ? (night() ? 0.27 : 0.5) : (night() ? 0.13 : 0.3),
             pressure: props.pressed ? 1 : 0, pointer: props.pointer ?? [0.5, 0.5],
@@ -199,7 +209,7 @@ export function PhotoLens(props: { pressed?: boolean; pointer?: [number, number]
 }
 
 // Glisse press.ts integrates four damped springs. NSH owns their frame clock.
-export function glassPress() {
+export function glassPress(allowStretch = true) {
   const held = signal(false);
   const pointer = signal<[number, number]>([0.5, 0.5]);
   const motion = createMotion({ initial: { scaleX: 1, scaleY: 1, translateX: 0, translateY: 0 } });
@@ -220,7 +230,7 @@ export function glassPress() {
     if (!held()) { origin = point; return; }
     if (lastLocal) pointer.set([lastLocal.x / width, lastLocal.y / height]);
     const aspect = width / height, base = 1 + (touch ? 15 : 6) / Math.max(width, height);
-    if (!origin || !point) { target(base, base, 0, 0, true); return; }
+    if (!allowStretch || !origin || !point) { target(base, base, 0, 0, true); return; }
     const dx = (point.x - origin.x) / aspect, dy = point.y - origin.y, length = Math.hypot(dx, dy);
     if (!length) { target(base, base, 0, 0, true); return; }
     const nx = dx / length, ny = dy / length;

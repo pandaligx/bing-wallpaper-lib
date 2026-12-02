@@ -1,4 +1,4 @@
-import { colorScheme, createAnimatedValue, effect, reduceMotion, signal, View } from "nsh";
+import { createAnimatedValue, effect, reduceMotion, signal, View } from "nsh";
 import { Text } from "./Text";
 import { Icon } from "./Icon";
 import { Input, Select, Slider, Switch, type InputProps } from "nsh/base";
@@ -149,7 +149,7 @@ function SwitchTrack(props: ToggleProps) {
   effect(() => () => { void position.stop(); });
   return <View testID={props.id && props.id + "-track"} importantForAccessibility="no-hide-descendants"
     class="shrink-0 justify-center rounded-full" disabled={props.disabled}
-    style={{ width: 40, height: 20, backgroundColor: colorScheme() === "dark" ? "rgba(235,235,245,.3)" : "rgba(59,59,66,.3)" }}
+    style={{ width: 40, height: 20, ...glass("switchOff") }}
     pan={props.disabled ? undefined : { x: position }} panActivation={{ activeOffsetX: 4, failOffsetY: 10 }}
     onPressDown={() => press(true)} onPressUp={() => { if (!dragging) press(false); }}
     onPress={() => props.change(!props.value)}
@@ -163,7 +163,7 @@ function SwitchTrack(props: ToggleProps) {
       if (next !== props.value) props.change(next);
     }}>
     <View class="absolute inset-0 rounded-full" style={{ pointerEvents: "none", opacity: fill,
-      backgroundColor: colorScheme() === "dark" ? "#30d158" : "#34c759" }} />
+      ...glass("switchOn") }} />
     <View testID={props.id && props.id + "-thumb"} class="absolute" style={{ pointerEvents: "none",
       width: 22, top: 2, bottom: 2, left: 2, borderRadius: 8,
       boxShadow: "inset 0 0 0 0.5px rgba(255,255,255,.70), 0 0 2px rgba(0,0,0,.22)",

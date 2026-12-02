@@ -82,7 +82,7 @@ const PlusIcon = () => (
 
 - `Glass`'s `tint` colours the glass and still shows what's behind it.
 - `Button`'s `tint` colours a glass button's label, or a filled button's fill.
-- `--lg-fill` is the accent colour of filled buttons and sliders; `--lg-on` is a switch's colour when on; `--lg-destructive` is the colour of destructive actions. Set them on any ancestor to theme a whole area.
+- `--lg-fill` is the accent colour of filled buttons and sliders; `--lg-on` is a switch's track when on and `--lg-off` its track when off; `--lg-destructive` is the colour of destructive actions. Set them on any ancestor to theme a whole area.
 
 **Incorrect:**
 

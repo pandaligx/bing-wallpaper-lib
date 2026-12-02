@@ -32,7 +32,7 @@ export function ActionHint(props: { label: string; id?: string }) {
 
 export function Action(props: ActionProps) {
   const hasText = () => !props.icon || !!props.row;
-  const lens = props.onGlass || (!props.row && !props.icon) ? glassPress() : undefined;
+  const lens = props.onGlass || (!props.row && !props.icon) ? glassPress(!props.dialogLayout) : undefined;
   const hover = props.onGlass ? signal(false) : undefined;
   const base =
     "flex-row items-center rounded-full transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40 ";

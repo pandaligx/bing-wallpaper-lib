@@ -1,5 +1,7 @@
 # Windows rendering in the portable launcher
 
+The 0.8.0 host backports the upstream backdrop filter repair, the DirectWrite layout and rounded geometry cache changes, and the Win32 pointer focus correction. Both window render paths expand DXGI present damage to include the visible output of backdrop readers. Repairs to older flip buffers stay local to that buffer. A filter that covers the window gets one whole-frame pass. The ordinary gallery still uses partial redraws. [Backdrop filters](https://github.com/longbridge/nsh/pull/3986) · [DirectWrite and rounded geometry](https://github.com/longbridge/nsh/pull/3892) · [Pointer focus](https://github.com/longbridge/nsh/pull/4006)
+
 When a glass button grows or shrinks under the pointer, its backdrop texture samples the screen rectangle that the scaled button covers. The shader reads that texture in normalized coordinates. The native test `scaled_lens_reads_the_screen_rectangle_it_covers` checks the sample size and the colors on either side of a fixed edge at three scales.
 
 The portable Windows host patches `nsh-engine` from crates.io 0.8.0 (crate checksum `1b836b8d08c986b5ca47093517d2e28268d94335acebe87b11f81fc830c73b94`). With the host's `window-adapter` feature, the shader device first tries the DX12 adapter with the same DXGI LUID as the D3D11 window. Other backends remain available when that adapter cannot open. The diagnostic report records the shader device, shared-texture fallback count and the recent main-window presentation rates sampled by the toolbar.

@@ -91,6 +91,7 @@ test("batches by month, favorite, history and inclusive calendar range and retri
         "Library.downloadHistory": "[]",
         "Library.beginDownload": null,
         "Library.finishDownload": null,
+        "Library.logError": null,
         "Library.saveDownloadHistory": null,
         "Library.download": (date: string) => {
           calls.push(date);

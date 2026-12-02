@@ -83,6 +83,7 @@ fn message(error: anyhow::Error) -> String {
 }
 
 async fn disk<T: Send + 'static>(
+    operation: &'static str,
     f: impl FnOnce() -> AppResult<T> + Send + 'static,
 ) -> Result<T, String> {
     runtime()
@@ -90,6 +91,7 @@ async fn disk<T: Send + 'static>(
         .spawn_blocking(f)
         .await
         .map_err(|e| e.to_string())?
+        .context(operation)
         .map_err(message)
 }
 
@@ -157,7 +159,7 @@ pub struct Library;
 impl Library {
     /// Record a UI operation failure in the local rotating log.
     pub async fn log_error(text: String) -> Result<(), String> {
-        disk(move || {
+        disk("记录诊断信息", move || {
             diagnostics::record(&text);
             Ok(())
         })
@@ -165,7 +167,7 @@ impl Library {
     }
     /// Text shown to the user before sharing a diagnostic report.
     pub async fn diagnostic_report() -> Result<String, String> {
-        disk(diagnostics::report).await
+        disk("读取诊断报告", diagnostics::report).await
     }
     /// Original high-resolution application icon, including in the standalone executable.
     pub fn brand_icon() -> String {
@@ -178,7 +180,7 @@ impl Library {
     }
     /// Detect a desktop provider that can set the wallpaper for this session.
     pub async fn can_apply_wallpaper() -> Result<bool, String> {
-        disk(|| Ok(platform::available())).await
+        disk("检查桌面壁纸支持", || Ok(platform::available())).await
     }
     /// Drop unused decoded images while keeping leases for visible views.
     pub fn trim_images() {
@@ -202,13 +204,13 @@ impl Library {
     pub async fn repair_tasks() -> Result<(), String> {
         #[cfg(windows)]
         if PORTABLE.load(std::sync::atomic::Ordering::Acquire) {
-            return disk(|| registration::repair_portable_tasks(false)).await;
+            return disk("修复自启和壁纸任务", || registration::repair_portable_tasks(false)).await;
         }
         Ok(())
     }
     /// Read persisted task history from the application data directory.
     pub async fn download_history() -> Result<String, String> {
-        disk(|| {
+        disk("读取下载历史", || {
             match std::fs::read_to_string(paths::app_data_dir()?.join("download-history.json")) {
                 Ok(text) => Ok(text),
                 Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok("[]".into()),
@@ -219,7 +221,7 @@ impl Library {
     }
     /// Save the queue states after a transition, independently of engine segment data.
     pub async fn save_download_history(rows: String) -> Result<(), String> {
-        disk(move || {
+        disk("保存下载历史", move || {
             anyhow::ensure!(rows.len() <= 32 * 1024 * 1024, "下载历史过大");
             paths::write_atomic(
                 &paths::app_data_dir()?.join("download-history.json"),
@@ -230,7 +232,7 @@ impl Library {
     }
     /// Check the fixed-time task while the window is open, including after wake.
     pub async fn tick_daily() -> Result<String, String> {
-        disk(|| {
+        disk("检查每日壁纸任务", || {
             schedule::run("--daily-wallpaper")?;
             Ok(crate::preferences::load()?
                 .last_auto_wallpaper_date
@@ -244,7 +246,7 @@ impl Library {
     }
     /// Report an installation failure to the restored application's window.
     pub async fn last_update_error() -> Result<String, String> {
-        disk(installer::last_error).await
+        disk("读取上次更新结果", installer::last_error).await
     }
     /// Prepare a verified installation and await the user's application exit.
     pub async fn install_update(version: String) -> Result<(), String> {
@@ -252,7 +254,7 @@ impl Library {
         if !PORTABLE.load(std::sync::atomic::Ordering::Acquire) {
             return Err("请从便携 exe 安装更新".into());
         }
-        disk(move || installer::begin(&version)).await
+        disk("安装软件更新", move || installer::begin(&version)).await
     }
     /// Return the embedded desktop application version.
     pub fn app_version() -> String {
@@ -272,19 +274,19 @@ impl Library {
     }
     /// Configure login startup for the installed portable application.
     pub async fn configure_startup(enabled: bool) -> Result<(), String> {
-        disk(move || integration::startup_enabled(enabled)).await
+        disk("设置登录启动", move || integration::startup_enabled(enabled)).await
     }
     /// Open a project location or the configured download directory.
     pub async fn open_location(kind: String) -> Result<(), String> {
-        disk(move || integration::open_location(&kind)).await
+        disk("打开项目位置", move || integration::open_location(&kind)).await
     }
     /// Show the desktop folder chooser and return an absolute path.
     pub async fn choose_folder() -> Result<String, String> {
-        disk(integration::choose_folder).await
+        disk("选择下载目录", integration::choose_folder).await
     }
     /// Return the effective wallpaper download directory.
     pub async fn download_folder() -> Result<String, String> {
-        disk(|| {
+        disk("读取下载目录", || {
             Ok(crate::preferences::load()?
                 .effective_download_dir()?
                 .to_string_lossy()
@@ -294,7 +296,7 @@ impl Library {
     }
     /// Apply the selected daily wallpaper source immediately.
     pub async fn change_now() -> Result<(), String> {
-        disk(|| schedule::run("--change-now")).await
+        disk("更换桌面壁纸", || schedule::run("--change-now")).await
     }
     /// Translate the requested labels with the legacy six-language catalogue.
     pub fn labels(language: String, locale: String, keys: String) -> Result<String, String> {
@@ -447,31 +449,31 @@ impl Library {
 
     /// Whether native accessibility or appearance settings request solid surfaces.
     pub async fn opaque_materials() -> Result<bool, String> {
-        disk(|| Ok(platform::opaque_materials())).await
+        disk("读取系统透明度设置", || Ok(platform::opaque_materials())).await
     }
 
     /// Return the effective preferences, including values used by the legacy Windows app.
     pub async fn preferences() -> Result<String, String> {
-        disk(preferences::get).await
+        disk("读取设置", preferences::get).await
     }
 
     /// Atomically merge changes, backing up the original settings on the first write.
     pub async fn configure(patch: String) -> Result<String, String> {
-        disk(move || preferences::update(&patch)).await
+        disk("保存设置", move || preferences::update(&patch)).await
     }
 
     /// Install or remove one user-level daily or repeating task and save its preferences.
     pub async fn configure_schedule(patch: String) -> Result<String, String> {
-        disk(move || registration::configure(&patch)).await
+        disk("保存自动壁纸计划", move || registration::configure(&patch)).await
     }
 
     /// List completed images in the user's existing download folder.
     pub async fn local_files() -> Result<String, String> {
-        disk(local::files).await
+        disk("扫描本地图库", local::files).await
     }
     /// Read the selected local file's dimensions and size on demand.
     pub async fn local_details(name: String) -> Result<String, String> {
-        disk(move || local::details(&name)).await
+        disk("读取图片信息", move || local::details(&name)).await
     }
 
     /// Read a cached thumbnail or a preview bounded to 1080p.
@@ -482,31 +484,31 @@ impl Library {
         } else {
             Some(THUMBNAILS.acquire().await.map_err(|e| e.to_string())?)
         };
-        disk(move || local::image(&name, preview)).await
+        disk("加载本地图片", move || local::image(&name, preview)).await
     }
 
     /// Apply a completed local image without contacting a remote server.
     pub async fn apply_local(name: String) -> Result<(), String> {
-        disk(move || local::apply(&name, None)).await
+        disk("设置本地壁纸", move || local::apply(&name, None)).await
     }
 
     /// Apply an existing image to a one-time display selection.
     pub async fn apply_local_to_monitor(name: String, monitor: String) -> Result<(), String> {
-        disk(move || local::apply(&name, Some(monitor))).await
+        disk("设置显示器壁纸", move || local::apply(&name, Some(monitor))).await
     }
 
     /// Read signed release notes after a supervised update launches its new window.
     pub async fn installed_notes() -> Result<String, String> {
-        disk(release::installed_notes).await
+        disk("读取更新日志", release::installed_notes).await
     }
 
     /// Delete a confirmed selection and report the result for each name.
     pub async fn delete_local(names: String) -> Result<String, String> {
-        disk(move || local::delete(&names)).await
+        disk("删除本地图片", move || local::delete(&names)).await
     }
 
     /// Remove only generated thumbnails.
     pub async fn clear_thumbnail_cache() -> Result<(), String> {
-        disk(integration::clear_cache).await
+        disk("清理缩略图缓存", integration::clear_cache).await
     }
 }

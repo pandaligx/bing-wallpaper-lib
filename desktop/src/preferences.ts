@@ -57,8 +57,8 @@ export function reportError(error: unknown, retry?: () => void) {
   retryNotice.set(retry ?? null);
   isError.set(true);
   const reason = error instanceof Error ? error.message : String(error);
-  void Library.logError(reason).catch(() => {});
   status.set(reason.replace(/^(?:Error:\s*)+/, "").trim() || t("Failed"));
+  void Promise.resolve(Library.logError(reason)).catch(() => {});
 }
 export const applied = signal(false);
 export const canApply = signal(false);
@@ -243,6 +243,8 @@ export function syncLanguage() {
 let themeApplied = false;
 function accept(raw: string) {
   const value: Preferences = JSON.parse(raw);
+  value.theme_preference ??= "system";
+  value.language ??= "system";
   uiFontSize.set(Math.min(20, Math.max(10, value.ui_font_size ?? 12)));
   if (!themeApplied) {
     const light = "#0071d4",

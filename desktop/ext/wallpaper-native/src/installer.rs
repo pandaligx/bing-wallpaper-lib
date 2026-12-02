@@ -172,11 +172,15 @@ pub fn last_error() -> Result<String> {
     let file = crate::paths::config_dir()?.join("last-update-error");
     match fs::read_to_string(&file) {
         Ok(text) => {
-            fs::remove_file(file)?;
+            match fs::remove_file(&file) {
+                Ok(()) => {}
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(String::new()),
+                Err(e) => return Err(e).with_context(|| format!("清理更新错误记录 {}", file.display())),
+            }
             Ok(text)
         }
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(String::new()),
-        Err(e) => Err(e.into()),
+        Err(e) => Err(e).with_context(|| format!("读取更新错误记录 {}", file.display())),
     }
 }
 pub fn supervise(version: &str) -> Result<()> {

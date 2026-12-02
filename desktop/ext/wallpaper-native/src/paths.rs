@@ -8,7 +8,7 @@ fn directory(base: Option<PathBuf>) -> Result<PathBuf> {
     let path = base
         .context("无法定位用户数据目录")?
         .join("BingWallpaperLib");
-    std::fs::create_dir_all(&path)?;
+    std::fs::create_dir_all(&path).with_context(|| format!("创建应用目录 {}", path.display()))?;
     Ok(path)
 }
 
@@ -56,9 +56,10 @@ pub fn config_dir() -> Result<PathBuf> {
 
 pub fn write_atomic(path: &std::path::Path, data: &[u8]) -> Result<()> {
     use std::io::Write;
-    let mut temp = tempfile::NamedTempFile::new_in(path.parent().context("缺少父目录")?)?;
+    let mut temp = tempfile::NamedTempFile::new_in(path.parent().context("缺少父目录")?)
+        .with_context(|| format!("创建临时文件以写入 {}", path.display()))?;
     temp.write_all(data)?;
     temp.as_file().sync_all()?;
-    temp.persist(path)?;
+    temp.persist(path).with_context(|| format!("保存文件 {}", path.display()))?;
     Ok(())
 }
