@@ -20,8 +20,7 @@ assert(parts, "Expected a production desktop version");
 const candidateVersion = `${parts[1]}.${parts[2]}.${Number(parts[3]) + 1}`;
 const source = join(run, "source"),
   downloadName = `BingWallpaperLib-v${candidateVersion}-windows-x64.exe`;
-const executable = join(run, "BingWallpaperLib.exe"),
-  candidate = join(run, "new.exe"),
+const candidate = join(run, "new.exe"),
   original = join(run, "old.exe");
 const profile = join(run, "profile", "BingWallpaperLib");
 const notes = { en: "Verified English release notes", zh: "已验证的中文更新日志" };
@@ -118,7 +117,7 @@ await writeFile(
   ),
 );
 await build(candidate);
-async function stopIsolatedWindow() {
+async function stopIsolatedWindow(executable) {
   // The path is an environment value; look up only this rehearsal's process.
   await command(
     "powershell.exe",
@@ -126,12 +125,12 @@ async function stopIsolatedWindow() {
       "-NoProfile",
       "-NonInteractive",
       "-Command",
-      "Get-Process -Name BingWallpaperLib -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $env:BING_REHEARSAL_EXE } | Stop-Process -Force; exit 0",
+      "Get-Process -Name BingWallpaperLib -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $env:BING_REHEARSAL_EXE } | ForEach-Object { $_.Kill(); if (-not $_.WaitForExit(10000)) { throw 'The rehearsal window did not exit' } }; exit 0",
     ],
     { env: { ...env, BING_REHEARSAL_EXE: executable } },
   );
 }
-async function verifyVisibleNotes(text) {
+async function verifyVisibleNotes(executable, text) {
   const script = [
     "Add-Type -AssemblyName UIAutomationClient",
     "$limit = [DateTime]::UtcNow.AddSeconds(20)",
@@ -151,6 +150,9 @@ async function verifyVisibleNotes(text) {
   });
 }
 async function exercise(file, success, provider = "GitHub") {
+  const install = join(run, success ? provider : "rollback");
+  await mkdir(install);
+  const executable = join(install, "BingWallpaperLib.exe");
   const staging = join(profile, "updates", provider, candidateVersion);
   await mkdir(staging, { recursive: true });
   await writeFile(join(profile, "update-region"), provider === "GitCode" ? "cn" : "international");
@@ -196,11 +198,11 @@ async function exercise(file, success, provider = "GitHub") {
     assert.ok(staged, output);
     assert.equal(code === 0, success, output);
     assert.deepEqual(await digest(executable), await digest(success ? candidate : original));
-    if (success) await verifyVisibleNotes(provider === "GitCode" ? notes.zh : notes.en);
+    if (success) await verifyVisibleNotes(executable, provider === "GitCode" ? notes.zh : notes.en);
   } finally {
     clearTimeout(timer);
     lines.close();
-    await stopIsolatedWindow();
+    await stopIsolatedWindow(executable);
   }
 }
 await exercise(candidate, true);
