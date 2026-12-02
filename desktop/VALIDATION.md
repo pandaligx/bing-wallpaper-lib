@@ -1,5 +1,13 @@
 # NSH 桌面版验收记录
 
+## 2026-12-02 至 12-03 · 0.3.1 正式文件
+
+Windows x64 单文件版本为 0.3.1.42，52,435,144 字节，SHA-256 为 `c6ae86d5c2c8e02adf978ef7bdcdbbba1fa6e8ce34edf6d07845361e83623206`。Authenticode 签名和时间戳验证通过，签名证书与 0.3.0 相同。对照下方待签名文件，PE 程序内容逐字节一致。将签名文件单独复制到空文件夹并阻止该副本联网后，Windows 11 上的实际窗口可浏览本机缓存的 12 月 1 日和 2 日壁纸。Windows 10 1809 干净系统仍待验。
+
+在隔离升级演练中，GitCode 升级后的窗口显示中文发行说明，GitHub 升级后的窗口显示英文发行说明。新程序启动失败后，安装器恢复了原 exe。0.3.1 内置的 Ed25519 公钥也验证了两站公开的 0.3.0 更新清单。
+
+Linux x86_64 AppImage 为 40,393,208 字节，SHA-256 为 `de9593ebfeef8f51ef3539d3d7095384cd768f396e52d73dce6b1aeed1f33cb4`。使用同一个 AppImage 在 GNOME Shell 和 KDE Plasma 会话中设置桌面壁纸，两端均通过设置前后的桌面截图验证。Linux 另通过明暗主题的预览与退出弹窗检查，以及 AppImage 签名更新和启动失败回滚演练。第二轮将两套外观测试的总时限从 180 秒调整为 360 秒，保留每项交互断言。Windows、Linux 和两套桌面会话四项均通过。[GitHub Actions 验收记录](https://github.com/pandaligx/bing-wallpaper-lib/actions/runs/46915619533)
+
 ## 2026-12-02 · 0.3.1 待签名包
 
 Windows 正式构建沿用已验收的 Build 41 应用逻辑。NSH 清单、Rust 宿主、原生扩展和依赖锁已同步为 0.3.1，Windows 文件版本为 0.3.1.42。未签名文件 `BingWallpaperLib-v0.3.1-windows-x64.exe` 为 51,962,880 字节，SHA-256 为 `223d80bae3a054ff851b7a848c8579567bc7676b8daebe6f187c6a15f6eb2285`。已核对静态 CRT 导入表及内嵌的发行更新公钥。正式分发清单使用签名后文件的摘要。
