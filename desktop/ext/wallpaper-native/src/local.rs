@@ -23,7 +23,7 @@ fn file(root: &Path, name: &str) -> Result<PathBuf> {
     );
     let path = root.join(name_path);
     ensure!(
-        std::fs::symlink_metadata(&path)?.file_type().is_file()
+        std::fs::symlink_metadata(&path).with_context(|| format!("读取本地图片 {}", path.display()))?.file_type().is_file()
             && !local_thumbnails::is_downloading(&path),
         "文件不可用或仍在下载"
     );
@@ -33,7 +33,7 @@ fn file(root: &Path, name: &str) -> Result<PathBuf> {
 pub fn files() -> Result<String> {
     let root = crate::preferences::load()?.effective_download_dir()?;
     let mut names = Vec::new();
-    for entry in std::fs::read_dir(&root)? {
+    for entry in std::fs::read_dir(&root).with_context(|| format!("读取本地图库 {}", root.display()))? {
         let entry = entry?;
         let Ok(name) = entry.file_name().into_string() else {
             continue;

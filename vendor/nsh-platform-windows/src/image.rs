@@ -599,6 +599,31 @@ fn images() -> &'static Images<Picture> {
 /// Called with a load's picture (and the lease that keeps it) or error.
 type Done = Box<dyn FnOnce(Result<(Picture, Lease), String>)>;
 
+/// Discard the decoded size variants of a retired gallery URL. The encoded
+/// HTTP response stays available when the user revisits this photograph.
+pub fn release_image(uri: &str) {
+    let Some(location) = nsh_core::image::loader::resolve(uri, None) else {
+        return;
+    };
+    let source = location.key();
+    let Some(Natural::Pixels(w, h)) = images().natural(&source) else {
+        return;
+    };
+    let longest = w.max(h);
+    let mut key = Key {
+        source,
+        longest: 0,
+        frames: Frames::All,
+    };
+    loop {
+        images().memory().remove(&key);
+        if key.longest >= longest || key.longest >= MAX_DIMENSION {
+            break;
+        }
+        key.longest = nsh_core::image::bucket(longest, key.longest + 1);
+    }
+}
+
 /// Called with a download's bytes so far and its size (0: unknown).
 type Progress = Box<dyn Fn(u64, u64)>;
 

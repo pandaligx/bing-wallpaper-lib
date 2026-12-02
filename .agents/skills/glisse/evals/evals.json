@@ -1,0 +1,110 @@
+{
+  "skill_name": "glisse",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Using glisse, build a now-playing card that sits over the album artwork image: the song title and artist on glass at the bottom of the artwork, with previous, play/pause and next buttons.",
+      "expected_output": "A React component with the artwork marked data-glisse-backdrop, a Glass surface shaped with border-radius, and Glisse Buttons with icons and aria-labels.",
+      "files": [],
+      "expectations": [
+        "Marks the artwork image with data-glisse-backdrop",
+        "Shapes the Glass with border-radius (style or className), not clip-path or an overflow:hidden wrapper",
+        "Uses Glisse Button components for the controls, not raw buttons styled to look like glass",
+        "Icon-only buttons use the icon prop and have an aria-label",
+        "Does not wrap Glisse Buttons in an extra Glass",
+        "Does not set background, backdrop-filter, border or box-shadow on the glass"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Create a settings panel with glisse: a Wi-Fi switch, a volume slider, a choice of Day/Week/Month view, and a text-size stepper from 12 to 24. Keep the values in React state.",
+      "expected_output": "Controlled Switch, Slider, SegmentedControl and Stepper using onCheckedChange/onValueChange, each named for screen readers.",
+      "files": [],
+      "expectations": [
+        "Switch uses checked + onCheckedChange, not onChange",
+        "Slider, SegmentedControl and Stepper use value + onValueChange, not onChange",
+        "Handlers take the value directly (e.g. onValueChange={setVolume}), not an event's target.value",
+        "The Day/Week/Month choice uses SegmentedControl with an items array, not looped Buttons",
+        "Stepper sets min={12} and max={24}",
+        "Every control without visible text has an aria-label, or the Switch is wrapped in a label element"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Add a confirmation before deleting a note, using glisse. The Delete button should show it's working while the delete request runs.",
+      "expected_output": "A destructive Button that opens a Dialog with title, description and actions; the confirming button uses loading.",
+      "files": [],
+      "expectations": [
+        "Uses Dialog with the title, description and actions props rather than custom markup inside it",
+        "Marks the delete buttons with destructive rather than custom red styling",
+        "Uses Button's loading prop while the request runs, not a hand-placed Spinner",
+        "Controls the dialog with open + onOpenChange",
+        "Does not give the Dialog a z-index or wrap it in a portal"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Build a Next.js App Router layout with glisse: a mail app with a collapsible sidebar listing Inbox, Sent and Archive (each a link to its route), and the page content beside it.",
+      "expected_output": "SidebarProvider > Sidebar + SidebarInset, rows as SidebarMenuButton rendered as next/link, nested in the documented order.",
+      "files": [],
+      "expectations": [
+        "Wraps everything in SidebarProvider with SidebarInset for the page content",
+        "Nests Sidebar > SidebarContent > SidebarGroup > SidebarGroupContent > SidebarMenu > SidebarMenuItem > SidebarMenuButton",
+        "Renders each row as a router link with render={<Link href=… />}, not onClick + router.push",
+        "Includes a SidebarTrigger",
+        "Marks the selected row through the Sidebar's value (matched to each SidebarMenuButton's value) or isActive",
+        "Puts \"use client\" in files that hold React state, and does not add a Glisse provider or Tailwind plugin"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Make a bottom tab bar with glisse for Home, Search and Profile, each with an icon, linked to its page with Next.js Link.",
+      "expected_output": "TabBar with items that have href, and link={Link}.",
+      "files": [],
+      "expectations": [
+        "Uses TabBar with an items array of { value, label, icon, href }",
+        "Passes Next.js Link as the link prop",
+        "Does not navigate with onValueChange + router.push",
+        "Icons are SVG elements drawn with currentColor, without width/height or colour classes"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "With glisse, build a 'New project' modal: a name field, a template select (Blank, Blog, Store), a Cancel and a Create button. Make every control in it compact, as in macOS panels.",
+      "expected_output": "Modal with Header/Title/Close, Body and Footer, size=\"sm\" on the Modal, Input and Select with onValueChange and aria-labels.",
+      "files": [],
+      "expectations": [
+        "Uses Modal parts (Modal.Header, Modal.Title, Modal.Body, Modal.Footer) or the title/footer props",
+        "Sets size=\"sm\" once on the Modal rather than on each control",
+        "Cancel is Modal.Close with a label, or a Button that calls onOpenChange(false)",
+        "Create is variant=\"filled\"",
+        "Select uses an items array of { value, label }",
+        "Input and Select use onValueChange, not onChange"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Theme our glisse UI: the accent should be pink (#ff2d55) everywhere, switches should be pink when on, and the app should follow our own dark-mode toggle instead of the system.",
+      "expected_output": "--lg-fill and --lg-on set on :root or an ancestor, and data-theme set from the app's toggle.",
+      "files": [],
+      "expectations": [
+        "Sets --lg-fill and --lg-on custom properties on :root or a shared ancestor",
+        "Does not override the components' background colours with classes or !important",
+        "Sets data-theme=\"dark\" / data-theme=\"light\" on an ancestor (e.g. <html>) from the toggle",
+        "Does not use dark: classes or prefers-color-scheme media queries to recolour Glisse components"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "Show an upload's progress with glisse. The upload reports a percentage from 0 to 100. Before the upload starts we don't know the size yet.",
+      "expected_output": "Progress with max={100} (or value divided by 100), and no value while unknown.",
+      "files": [],
+      "expectations": [
+        "Uses Progress, not a hand-made bar",
+        "Passes max={100} with the percentage, or divides the percentage by 100",
+        "Leaves value undefined for the indeterminate state before the size is known",
+        "Gives the Progress an aria-label"
+      ]
+    }
+  ]
+}

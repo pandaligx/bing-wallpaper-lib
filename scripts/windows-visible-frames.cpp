@@ -4,6 +4,7 @@
 #include <dxgi1_2.h>
 #include <wrl/client.h>
 #include <array>
+#include <algorithm>
 #include <cstdlib>
 #include <chrono>
 #include <cstdint>
@@ -18,8 +19,12 @@ static void check(HRESULT hr, const char* operation) {
     if (FAILED(hr)) throw std::runtime_error(operation);
 }
 
-static int measure(HWND window, int seconds) {
+static int measure(HWND window, int seconds, bool resizing, bool timedChanges) {
     SetProcessDPIAware();
+    // Missing a desktop-duplication wake coalesces pictures irreversibly.
+    // Only the observer thread receives the boost; the application runs normally.
+    if (!SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_ABOVE_NORMAL))
+        throw std::runtime_error("Could not schedule the desktop observer");
     RECT client{};
     if (!GetClientRect(window, &client)) throw std::runtime_error("Missing client area");
     POINT point{client.right * 55 / 100, client.bottom / 3};
@@ -47,64 +52,108 @@ static int measure(HWND window, int seconds) {
     ComPtr<IDXGIOutputDuplication> frames;
     check(output.As(&output1), "IDXGIOutput1");
     check(output1->DuplicateOutput(device.Get(), &frames), "DuplicateOutput");
-    constexpr UINT width = 96, height = 240, stride = width * 4;
+    const UINT width = resizing ? desc.DesktopCoordinates.right - desc.DesktopCoordinates.left : 96;
+    const UINT height = resizing ? 5 : 240, stride = width * 4;
     POINT last{point.x + LONG(width) - 1, point.y + LONG(height) - 1};
     auto visible = [&] {
         return GetAncestor(WindowFromPoint(point), GA_ROOT) == window &&
                GetAncestor(WindowFromPoint(last), GA_ROOT) == window;
     };
-    if (!visible() || !PtInRect(&desc.DesktopCoordinates, last))
+    if (!resizing && (!visible() || !PtInRect(&desc.DesktopCoordinates, last)))
         throw std::runtime_error("The test gallery must be visible on one monitor");
     const UINT x = point.x - desc.DesktopCoordinates.left, y = point.y - desc.DesktopCoordinates.top;
     D3D11_BOX region{x, y, 0, x + width, y + height, 1};
     D3D11_TEXTURE2D_DESC texture{};
     texture.Width = width;
-    texture.Height = height;
+    // Keep the black-edge strips and a fixed interior patch in the same GPU
+    // copy ring. Resizing the window must not move the interior probe.
+    constexpr UINT detailWidth = 96, detailHeight = 24;
+    texture.Height = height + (resizing ? detailHeight : 0);
     texture.MipLevels = texture.ArraySize = texture.SampleDesc.Count = 1;
     texture.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
     texture.Usage = D3D11_USAGE_STAGING;
     texture.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
     // Reading the texture just submitted makes this probe wait for the current
-    // GPU frame. Read three desktop frames behind, and keep their QPC timestamps.
-    struct Capture { ComPtr<ID3D11Texture2D> pixels; long long timestamp; };
-    std::array<Capture, 4> copies{};
+    // GPU frame. Read seven desktop frames behind, and keep their QPC timestamps.
+    struct Capture { ComPtr<ID3D11Texture2D> pixels; long long timestamp; UINT sampleWidth; };
+    std::array<Capture, 8> copies{};
     for (auto& frame : copies)
         check(device->CreateTexture2D(&texture, nullptr, &frame.pixels), "CreateTexture2D");
     size_t queued = 0, consumed = 0;
     std::vector<unsigned char> previous(stride * height);
+    std::array<unsigned char, detailWidth * detailHeight * 4> lastDetail{};
     std::vector<int> distinct(seconds), skipped(seconds);
     std::vector<long long> timestamps;
     LARGE_INTEGER frequency{};
     QueryPerformanceFrequency(&frequency);
     LARGE_INTEGER startQpc{};
     QueryPerformanceCounter(&startQpc);
+    if (timedChanges) printf("qpc %lld\n", frequency.QuadPart);
     puts("ready");
     fflush(stdout);
     auto start = Clock::now();
     bool havePrevious = false;
+    unsigned long long wholeBlack = 0, edgeBlack = 0, samples = 0;
     auto readOldest = [&] {
         const auto& frame = copies[consumed++ % copies.size()];
         D3D11_MAPPED_SUBRESOURCE mapped{};
         check(context->Map(frame.pixels.Get(), 0, D3D11_MAP_READ, 0, &mapped), "Map");
         bool changed = false;
+        unsigned darkTotal = 0, darkLeft = 0, darkRight = 0;
+        bool rim = false;
         for (UINT row = 0; row < height; ++row) {
             auto* src = static_cast<unsigned char*>(mapped.pData) + row * mapped.RowPitch;
+            if (resizing) {
+                unsigned darkRow = 0;
+                for (UINT col = 0; col < frame.sampleWidth; ++col) {
+                    const auto* pixel = src + col * 4;
+                    if (pixel[0] > 8 || pixel[1] > 8 || pixel[2] > 8) continue;
+                    ++darkRow;
+                    darkLeft += col < 4;
+                    darkRight += col >= frame.sampleWidth - 4;
+                }
+                darkTotal += darkRow;
+                rim |= (row == 0 || row == height - 1) && darkRow >= .98 * frame.sampleWidth;
+                continue;
+            }
             auto* dst = previous.data() + row * stride;
             changed |= memcmp(src, dst, stride) != 0;
             memcpy(dst, src, stride);
         }
+        if (resizing) {
+            for (UINT row = 0; row < detailHeight; ++row) {
+                const auto* src = static_cast<const unsigned char*>(mapped.pData) + (height + row) * mapped.RowPitch;
+                auto* dst = lastDetail.data() + row * detailWidth * 4;
+                changed |= memcmp(src, dst, detailWidth * 4) != 0;
+                memcpy(dst, src, detailWidth * 4);
+            }
+        }
         context->Unmap(frame.pixels.Get(), 0);
+        if (resizing) {
+            ++samples;
+            wholeBlack += darkTotal >= .98 * frame.sampleWidth * height;
+            edgeBlack += rim || darkLeft >= .97 * 4 * height || darkRight >= .97 * 4 * height;
+        }
         const auto elapsed = frame.timestamp - startQpc.QuadPart;
         const auto second = elapsed / frequency.QuadPart;
         if (elapsed >= 0 && second < seconds && havePrevious && changed) {
             ++distinct[second];
-            if (second > 0 && second < seconds - 1) timestamps.push_back(frame.timestamp);
+            if (timedChanges || (second > 0 && second < seconds - 1)) timestamps.push_back(frame.timestamp);
         }
         havePrevious = true;
     };
     for (;;) {
         if (Clock::now() - start >= std::chrono::seconds(seconds)) break;
-        if (!visible()) throw std::runtime_error("The sampled region was covered");
+        if (resizing ? GetForegroundWindow() != window : !visible()) {
+            HWND covering = resizing ? GetForegroundWindow() : GetAncestor(WindowFromPoint(point), GA_ROOT);
+            if (covering == window) covering = GetAncestor(WindowFromPoint(last), GA_ROOT);
+            DWORD coveringPid = 0;
+            GetWindowThreadProcessId(covering, &coveringPid);
+            char name[128]{};
+            GetClassNameA(covering, name, sizeof(name));
+            fprintf(stderr, "Capture occluded by PID %lu (window class %s).\n", coveringPid, name);
+            throw std::runtime_error("The sampled window was covered");
+        }
         DXGI_OUTDUPL_FRAME_INFO info{};
         ComPtr<IDXGIResource> resource;
         HRESULT hr = frames->AcquireNextFrame(50, &info, &resource);
@@ -115,7 +164,33 @@ static int measure(HWND window, int seconds) {
             check(resource.As(&desktop), "Desktop texture");
             auto& frame = copies[queued++ % copies.size()];
             frame.timestamp = info.LastPresentTime.QuadPart;
-            context->CopySubresourceRegion(frame.pixels.Get(), 0, 0, 0, 0, desktop.Get(), 0, &region);
+            if (resizing) {
+                RECT client{};
+                GetClientRect(window, &client);
+                MapWindowPoints(window, nullptr, reinterpret_cast<POINT*>(&client), 2);
+                RECT visibleClient{};
+                if (!IntersectRect(&visibleClient, &client, &desc.DesktopCoordinates))
+                    throw std::runtime_error("Client is off screen");
+                // Include thin unpainted strips near the edge, inside the actual client.
+                const LONG left = visibleClient.left + 6 - desc.DesktopCoordinates.left;
+                const LONG top = visibleClient.top + 6 - desc.DesktopCoordinates.top;
+                const LONG span = visibleClient.right - visibleClient.left - 13;
+                const LONG depth = visibleClient.bottom - visibleClient.top - 13;
+                if (span < 24 || depth < 24) throw std::runtime_error("Client too small");
+                frame.sampleWidth = static_cast<UINT>(span);
+                const UINT patchX = left + 240, patchY = top + 164;
+                if (span < 240 + static_cast<LONG>(detailWidth) || depth < 164 + static_cast<LONG>(detailHeight))
+                    throw std::runtime_error("Client too small for the fixed gallery probe");
+                D3D11_BOX detail{patchX, patchY, 0, patchX + detailWidth, patchY + detailHeight, 1};
+                context->CopySubresourceRegion(frame.pixels.Get(), 0, 0, height, 0, desktop.Get(), 0, &detail);
+                for (UINT row = 0; row < height; ++row) {
+                    UINT cy = static_cast<UINT>(top + depth * row / (height - 1));
+                    D3D11_BOX line{static_cast<UINT>(left), cy, 0, static_cast<UINT>(left + span), cy+1, 1};
+                    context->CopySubresourceRegion(frame.pixels.Get(), 0, 0, row, 0, desktop.Get(), 0, &line);
+                }
+            } else {
+                context->CopySubresourceRegion(frame.pixels.Get(), 0, 0, 0, 0, desktop.Get(), 0, &region);
+            }
             const auto elapsed = frame.timestamp - startQpc.QuadPart;
             const auto second = elapsed / frequency.QuadPart;
             if (elapsed >= 0 && second < seconds && info.AccumulatedFrames > 1)
@@ -125,6 +200,19 @@ static int measure(HWND window, int seconds) {
         check(frames->ReleaseFrame(), "ReleaseFrame");
     }
     while (consumed < queued) readOldest();
+    if (resizing) {
+        int combined = 0;
+        for (int count : skipped) combined += count;
+        printf("{\"frames\":%llu,\"wholeBlack\":%llu,\"edgeBlack\":%llu,\"observerSkipped\":%d,\"interiorChanges\":[",
+               samples, wholeBlack, edgeBlack, combined);
+        for (int i = 0; i < seconds; ++i) printf("%s%d", i ? "," : "", distinct[i]);
+        puts("]}");
+        return samples > 30 ? 0 : 1;
+    }
+    if (timedChanges) {
+        for (const auto tick : timestamps) printf("%lld\n", tick);
+        return havePrevious ? 0 : 1;
+    }
     for (auto count : distinct) printf("%d\n", count);
     for (auto count : skipped) printf("%d\n", count);
     for (size_t i = 1; i < timestamps.size(); ++i)
@@ -133,11 +221,13 @@ static int measure(HWND window, int seconds) {
 }
 
 int main(int argc, char** argv) {
-    if (argc != 3) return 2;
+    const bool resizing = argc == 4 && strcmp(argv[3], "--resize") == 0;
+    const bool timedChanges = argc == 4 && strcmp(argv[3], "--timestamps") == 0;
+    if (argc != 3 && !resizing && !timedChanges) return 2;
     const int seconds = std::atoi(argv[2]);
     if (seconds < 5 || seconds > 180) return 2;
     try {
-        return measure(reinterpret_cast<HWND>(static_cast<uintptr_t>(_strtoui64(argv[1], nullptr, 10))), seconds);
+        return measure(reinterpret_cast<HWND>(static_cast<uintptr_t>(_strtoui64(argv[1], nullptr, 10))), seconds, resizing, timedChanges);
     } catch (const std::exception& error) {
         fprintf(stderr, "%s\n", error.what());
         return 1;

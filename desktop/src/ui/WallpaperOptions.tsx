@@ -1,13 +1,44 @@
-import { View } from "nsh";
+import { createAnimatedValue, effect, reduceMotion, signal, View } from "nsh";
 import { Text } from "./Text";
 import { Icon } from "./Icon";
-import { Select, Switch } from "nsh/base";
+import { Input, Select, Slider, Switch, type InputProps } from "nsh/base";
+import { uiFontSize } from "../preferences";
+import { GlassFace, glass, menuItemClass, opaqueMaterials, popupClass } from "./Glass";
+import { ActionHint } from "./Action";
+import type { IconName } from "./Icon";
 
 export function FieldLabel(props: { label: string }) {
   return <Text class="min-w-0 flex-1 text-xs text-foreground">{props.label}</Text>;
 }
 
+export function GlassInput(props: Pick<InputProps, "value" | "onChange" | "accessibilityLabel" | "testID"> & { grow?: boolean }) {
+  return (
+    <View class={props.grow ? "h-7 min-w-20 flex-1" : "h-7"} style={props.grow ? undefined : { width: 84 }}>
+      <GlassFace finish="field" radius={14} />
+      <Input testID={props.testID} accessibilityLabel={props.accessibilityLabel} value={props.value} onChange={props.onChange}
+        class="h-full w-full rounded-full bg-transparent px-2 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+        style={{ fontSize: uiFontSize() }} />
+    </View>
+  );
+}
+
 export type Choice = { title: string; value: string; disabled?: boolean };
+export function ToolbarChoice(props: {
+  id: string; label: string; icon: IconName; items: Choice[]; value: string; choose: (v: string) => void;
+}) {
+  return (
+    <Select testID={"toolbar-" + props.id} accessibilityLabel={props.label}
+      class="rounded-full focus-visible:ring-2 focus-visible:ring-ring"
+      tooltip={<ActionHint id={"hint-" + props.id} label={props.label} />}
+      items={props.items} value={props.value} onChange={({ value }) => { if (value) props.choose(value); }}
+      popupClass={popupClass + " p-1"} popupStyle={{ ...glass("popup"), minWidth: 152 }}
+      itemClass={menuItemClass} trigger={
+        <View class="h-7 w-7 items-center justify-center rounded-full hover:bg-accent">
+          <Icon name={props.icon} size={14} />
+        </View>
+      } renderItem={(item) => <Text class="text-xs text-foreground">{item.title}</Text>} />
+  );
+}
 export function ChoiceField(props: {
   id?: string;
   label: string;
@@ -29,10 +60,12 @@ export function ChoiceField(props: {
         onChange={({ value }) => {
           if (value !== null) props.choose(value);
         }}
-        popupClass="rounded border border-border bg-card p-1"
-        itemClass="rounded px-2 py-1 hover:bg-accent"
+        popupClass={popupClass + " p-1"}
+        popupStyle={glass("popup")}
+        itemClass={menuItemClass}
         trigger={
-          <View class="min-h-7 min-w-0 flex-row items-center gap-2 rounded-md border border-input bg-background px-2 hover:bg-accent">
+          <View class="min-h-7 min-w-0 flex-row items-center gap-2 rounded-full px-2 hover:bg-accent">
+            <GlassFace finish="field" radius={14} />
             <Text class="min-w-0 shrink text-xs text-foreground line-clamp-1">
               {props.items.find((i) => i.value === props.value)?.title ?? props.value}
             </Text>
@@ -44,25 +77,116 @@ export function ChoiceField(props: {
     </View>
   );
 }
-export function Toggle(props: {
+interface ToggleProps {
   id?: string;
   label: string;
   value: boolean;
   disabled?: boolean;
   change: (v: boolean) => void;
-}) {
+}
+
+function thumbLift(kind: "slider" | "switch") {
+  const lift = createAnimatedValue(0);
+  const lens = signal(false);
+  const scale = lift.interpolate({ inputRange: [0, 1], outputRange: [1, kind === "slider" ? 1 / 0.6 : 0.9 / 0.65] });
+  const face = lift.interpolate({ inputRange: [0, 1], outputRange: [1, kind === "slider" ? 0.05 : 0.15] });
+  let disposed = false;
+  let held = false;
+  function press(down: boolean) {
+    if (down === held) return;
+    held = down;
+    if (down) lens.set(true);
+    if (reduceMotion()) {
+      lift.set(down ? 1 : 0);
+      lens.set(down);
+    } else {
+      void lift.spring(down ? 1 : 0, { stiffness: 2000, damping: 80 }).then(({ finished }) => {
+        if (finished && !down && !disposed) lens.set(false);
+      });
+    }
+  }
+  effect(() => () => { disposed = true; void lift.stop(); });
+  return { lens, scale, face, press };
+}
+
+export function FontSizeSlider(props: { label: string; save: (size: number) => void }) {
+  const { lens, scale, face, press } = thumbLift("slider");
+  return <View class="h-8 justify-center" style={{ width: 120 }}
+    onTouchStartCapture={() => press(true)} onTouchEndCapture={() => press(false)}
+    onTouchCancelCapture={() => press(false)}>
+    <Slider testID="font-size" min={10} max={20} step={1} value={uiFontSize()}
+      accessibilityLabel={props.label} class="w-full"
+      trackClass="h-8 justify-center" indicatorClass="h-1.5 rounded-full bg-muted" rangeClass="rounded-full bg-primary"
+      thumbClass={"h-6 w-9 rounded-full focus-visible:ring-2 focus-visible:ring-ring " + (lens() ? "bg-transparent" : "bg-white")}
+      thumbStyle={lens() ? undefined : glass("thumb")}
+      renderThumb={() => <If when={lens()}>
+        <View testID="font-size-lens" class="absolute inset-0 rounded-full" importantForAccessibility="no-hide-descendants"
+          style={{ ...glass("thumb"), pointerEvents: "none", transform: [{ scale }] }}>
+          <If when={!opaqueMaterials()}><GlassFace finish="slider" radius={12} /></If>
+          <View class="absolute inset-0 rounded-full bg-white" style={{ opacity: opaqueMaterials() ? 1 : face }} />
+        </View>
+      </If>}
+      onChange={({ value }) => { if (typeof value === "number") uiFontSize.set(value); }}
+      onChangeEnd={({ value }) => { press(false); if (typeof value === "number") props.save(value); }} />
+  </View>;
+}
+
+function SwitchTrack(props: ToggleProps) {
+  const travel = 14;
+  const position = createAnimatedValue(props.value ? travel : 0);
+  const { lens, scale, face, press } = thumbLift("switch");
+  const fill = position.interpolate({ inputRange: [0, travel], outputRange: [0, 1] });
+  const x = position.interpolate({
+    inputRange: [-travel, 0, travel, travel * 2], outputRange: [-travel / 22, 0, travel, travel + travel / 22],
+  });
+  let dragging = false;
+  function settle(checked: boolean) {
+    const end = checked ? travel : 0;
+    if (reduceMotion()) position.set(end);
+    else void position.spring(end, { stiffness: 1000, damping: 80 });
+  }
+  effect(() => settle(props.value));
+  effect(() => () => { void position.stop(); });
+  return <View testID={props.id && props.id + "-track"} importantForAccessibility="no-hide-descendants"
+    class="shrink-0 justify-center rounded-full" disabled={props.disabled}
+    style={{ width: 40, height: 20, ...glass("switchOff") }}
+    pan={props.disabled ? undefined : { x: position }} panActivation={{ activeOffsetX: 4, failOffsetY: 10 }}
+    onPressDown={() => press(true)} onPressUp={() => { if (!dragging) press(false); }}
+    onPress={() => props.change(!props.value)}
+    onPanStart={() => { dragging = true; press(true); }}
+    onPanEnd={(e) => {
+      dragging = false;
+      press(false);
+      const next = !e.cancelled && Math.abs(e.translation.y) <= 24 && !props.disabled
+        ? (e.value?.x ?? (props.value ? travel : 0) + e.translation.x) > travel / 2 : props.value;
+      settle(props.value);
+      if (next !== props.value) props.change(next);
+    }}>
+    <View class="absolute inset-0 rounded-full" style={{ pointerEvents: "none", opacity: fill,
+      ...glass("switchOn") }} />
+    <View testID={props.id && props.id + "-thumb"} class="absolute" style={{ pointerEvents: "none",
+      width: 22, top: 2, bottom: 2, left: 2, borderRadius: 8,
+      boxShadow: "inset 0 0 0 0.5px rgba(255,255,255,.70), 0 0 2px rgba(0,0,0,.22)",
+      transform: [{ translateX: x }, { scale }] }}>
+      <If when={lens() && !opaqueMaterials()}><GlassFace finish="thumb" radius={8} /></If>
+      <View class="absolute inset-0 rounded-full bg-white" style={{ opacity: opaqueMaterials() ? 1 : face }} />
+    </View>
+  </View>;
+}
+
+export function Toggle(props: ToggleProps) {
   return (
-    <View class="min-h-8 flex-row items-center gap-2">
-      <FieldLabel label={props.label} />
-      <Switch
+    <Switch
         testID={props.id}
         checked={props.value}
         disabled={props.disabled}
         accessibilityLabel={props.label}
         onChange={({ checked }) => props.change(checked)}
-        trackClass="h-5 w-9 justify-center rounded-full border border-input bg-muted-foreground checked:border-primary checked:bg-primary"
-        thumbClass="ml-0.5 h-4 w-4 rounded-full bg-white shadow-sm checked:translate-x-4"
-      />
-    </View>
+        trackClass="hidden"
+        class="min-h-8 flex-row items-center gap-2 rounded-lg focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-45"
+    >
+      <FieldLabel label={props.label} />
+      <SwitchTrack {...props} />
+    </Switch>
   );
 }

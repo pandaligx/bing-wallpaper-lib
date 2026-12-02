@@ -11,7 +11,9 @@ struct FrameLog;
 
 impl log::Log for FrameLog {
     fn enabled(&self, meta: &log::Metadata<'_>) -> bool {
-        meta.target() == nsh_engine::perf::LOG_TARGET && meta.level() == log::Level::Info
+        (matches!(meta.target(), nsh_engine::perf::LOG_TARGET | "nsh::graphics")
+            && meta.level() <= log::Level::Info)
+            || (meta.target().starts_with("nsh_platform_windows") && meta.level() <= log::Level::Warn)
     }
     fn log(&self, record: &log::Record<'_>) {
         if self.enabled(record.metadata()) {
@@ -57,6 +59,9 @@ fn main() -> ExitCode {
         log::set_max_level(log::LevelFilter::Info);
     }
     wallpaper_native::mark_portable();
+    wallpaper_native::set_image_releaser(nsh_platform_windows::release_image);
+    wallpaper_native::set_frame_rate_reader(nsh_platform_windows::window_frame_rate);
+    wallpaper_native::set_graphics_report(nsh_platform_windows::window_graphics_report);
     set_ui_sets(vec![nsh_base::registry(), wallpaper_native::registry()]);
     // SAFETY: Cargo embeds our own bundle built by the explicitly version-matched NSH CLI.
     let mut bundle =

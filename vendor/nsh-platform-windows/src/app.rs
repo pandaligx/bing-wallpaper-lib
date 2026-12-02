@@ -295,9 +295,6 @@ pub struct AppView {
     surface: Rc<Surface>,
     hwnd: HWND,
     options: RefCell<AppOptions>,
-    /// The view is [`run_app`]'s: the standalone app's, not one embedded in
-    /// another app.
-    standalone: Cell<bool>,
     #[cfg(feature = "dev")]
     pub(crate) dev: RefCell<Option<crate::dev::DevSession>>,
 }
@@ -353,7 +350,6 @@ impl AppView {
             surface,
             hwnd,
             options: RefCell::new(options),
-            standalone: Cell::new(false),
             #[cfg(feature = "dev")]
             dev: RefCell::new(None),
         });
@@ -388,6 +384,14 @@ impl AppView {
         if !crate::window_state::top_level(hwnd) {
             return;
         }
+        // The content size the window has before the attributes apply (the
+        // size it was made at, else what the user left it at): a frame the
+        // attributes change (a hidden title bar, no frame, the system's
+        // again) keeps the outer size and moves the caption's strip into or
+        // out of the client area, which this size undoes. A minimized
+        // window has no client area to keep.
+        let usable = |s: &Size<nsh_core::Points>| s.width.0 >= 1.0 && s.height.0 >= 1.0;
+        let made = content_size(hwnd).filter(usable);
         crate::shell::apply(&self.surface, hwnd, &launch.attributes);
         let mode = match kept {
             Some(placement) => {
@@ -395,25 +399,25 @@ impl AppView {
                 placement.mode
             }
             None => {
-                let content = launch
-                    .default_size
-                    .filter(|s| s.width.0 >= 1.0 && s.height.0 >= 1.0);
+                let content = launch.default_size.filter(usable).or(made);
                 match (launch.default_position, launch.display) {
                     (Some(WindowPosition::At(at)), display) => {
-                        let content = content.or_else(|| content_size(hwnd));
                         if let Some(content) = content {
                             crate::window_state::open_at(hwnd, content, Some(at), None, display);
                         }
                     }
                     // The main window has no parent: centered on its display.
                     (Some(_), display) | (None, display @ Some(_)) => {
-                        if let Some(content) = content.or_else(|| content_size(hwnd)) {
+                        if let Some(content) = content {
                             crate::window_state::open_at(hwnd, content, None, None, display);
                         }
                     }
                     (None, None) => {
                         if let Some(content) = content {
-                            crate::window_state::size_content(hwnd, content);
+                            if content_size(hwnd) != Some(content) {
+                                crate::window_state::size_content(hwnd, content);
+                            }
+                            crate::window_state::open_in_work_area(hwnd, content);
                         }
                     }
                 }
@@ -505,7 +509,7 @@ impl AppView {
         &self,
         options: &AppOptions,
     ) -> Option<Arc<dyn nsh_core::desktop::LoginItemBackend>> {
-        (options.login_item && self.standalone.get()).then(|| {
+        (options.login_item && self.surface.standalone.get()).then(|| {
             Arc::new(crate::login_item::LoginItem::new(&options.app_id))
                 as Arc<dyn nsh_core::desktop::LoginItemBackend>
         })
@@ -588,6 +592,8 @@ fn initial_environment() -> Environment {
         // WebView2, in builds with it.
         web_views: cfg!(feature = "webview"),
         webview_requests: cfg!(feature = "webview"),
+        web_input: cfg!(feature = "webview"),
+        web_evaluate: cfg!(feature = "webview"),
         // wgpu, in builds with it, until it finds no GPU.
         shaders: nsh_engine::shader::LINKED,
         ..Environment::default()
@@ -607,6 +613,10 @@ fn initial_environment() -> Environment {
 /// would run inside `ExitProcess`, after the graphics DLLs and their driver
 /// threads are gone, and the process would end with a stray exit code.
 pub fn run_app(source: AppSource, mut options: AppOptions) -> std::process::ExitCode {
+    if unregistering(std::env::args_os().skip(1)) {
+        crate::notifications::unregister(&options.app_id);
+        return std::process::ExitCode::SUCCESS;
+    }
     wait_for_replaced_process();
     options.notifications = true;
     /// The app, moved to the UI thread.
@@ -642,6 +652,14 @@ pub fn run_app(source: AppSource, mut options: AppOptions) -> std::process::Exit
         .recv()
         .is_ok_and(|code| code == std::process::ExitCode::SUCCESS);
     std::process::exit(if succeeded { 0 } else { 1 })
+}
+
+/// Whether the app was started with
+/// [`UNREGISTER_ARG`](nsh_core::notifications::windows_registry::UNREGISTER_ARG),
+/// which an installer passes from its uninstall step: the app then removes
+/// its notification registration and exits without opening a window.
+fn unregistering(mut args: impl Iterator<Item = std::ffi::OsString>) -> bool {
+    args.any(|arg| arg == nsh_core::notifications::windows_registry::UNREGISTER_ARG)
 }
 
 thread_local! {
@@ -764,7 +782,7 @@ fn run_on_this_thread(source: AppSource, options: AppOptions) -> std::process::E
             return std::process::ExitCode::FAILURE;
         }
     };
-    view.standalone.set(true);
+    view.surface.standalone.set(true);
     crate::linking::launch(view.surface());
     match source {
         AppSource::Rust(root) => view.load(App::Rust(root)),
@@ -944,7 +962,7 @@ mod tests {
         assert!(embedded.login_item(&options).is_none());
         // `run_app`'s own view, when its runner turns it on.
         let standalone = AppView::new(None, options.clone()).unwrap();
-        standalone.standalone.set(true);
+        standalone.surface.standalone.set(true);
         assert!(standalone.login_item(&options).is_some());
         assert!(standalone.login_item(&AppOptions::default()).is_none());
         STANDALONE.set(false);
@@ -992,6 +1010,35 @@ mod tests {
         );
         crate::shell::apply(surface, hwnd, &backdrop(Backdrop::None));
         assert!(!surface.transparent());
+        // SAFETY: the test's own window.
+        let _ = unsafe { DestroyWindow(hwnd) };
+    }
+
+    /// A window made at a content size keeps it when the app's options
+    /// hide its title bar (a development host's `--window-size`, the
+    /// gallery's `titleBar.style: "hidden"`): the caption's strip is not
+    /// added to the content.
+    #[test]
+    fn hiding_the_title_bar_keeps_the_content_size() {
+        // Larger than the system's smallest window, which would grow it.
+        let view = AppView::make(
+            None,
+            AppOptions {
+                size: (480, 320),
+                skip_taskbar: true,
+                ..Default::default()
+            },
+            true,
+        )
+        .unwrap();
+        let hwnd = view.hwnd();
+        let made = content_size(hwnd).expect("a client area");
+        let mut title_bar = nsh_core::desktop::TitleBarOptions::default();
+        title_bar.style = nsh_core::desktop::TitleBarStyle::Hidden;
+        let mut launch = MainWindowOptions::default();
+        launch.attributes.title_bar = Some(title_bar);
+        view.place_main_window(&launch, None);
+        assert_eq!(content_size(hwnd), Some(made));
         // SAFETY: the test's own window.
         let _ = unsafe { DestroyWindow(hwnd) };
     }
@@ -1073,5 +1120,22 @@ mod tests {
         assert!(crate::window::shell(view.hwnd()).unwrap().attrs().taskbar);
         // SAFETY: the test's own window.
         let _ = unsafe { DestroyWindow(view.hwnd()) };
+    }
+
+    #[test]
+    fn the_unregister_argument_is_recognised_anywhere() {
+        let args = |list: &[&str]| {
+            list.iter()
+                .map(std::ffi::OsString::from)
+                .collect::<Vec<_>>()
+        };
+        assert!(unregistering(args(&["--nsh-unregister"]).into_iter()));
+        assert!(unregistering(
+            args(&["--x", "--nsh-unregister"]).into_iter()
+        ));
+        assert!(!unregistering(args(&[]).into_iter()));
+        assert!(!unregistering(
+            args(&["-ToastActivated", "--nsh-unregister=1"]).into_iter()
+        ));
     }
 }

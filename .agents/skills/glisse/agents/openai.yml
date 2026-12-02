@@ -1,0 +1,3 @@
+interface:
+  display_name: "Glisse"
+  short_description: "Builds React UI with Glisse, Apple's Liquid Glass for the web: choosing, composing and theming its components."

@@ -1,5 +1,141 @@
 import { expect, open, test } from "nsh/test";
 
+test("shows FPS beside the language picker by default and saves the switch", async () => {
+  let show: boolean | undefined;
+  const settings = () => JSON.stringify({
+    language: "system", theme_preference: "system", show_fps: show,
+    wallpaper_target: { type: "all" }, auto_wallpaper_hour: 8, auto_wallpaper_minute: 0, periodic_interval_minutes: 60,
+  });
+  const app = await open("./App.tsx", {
+    platform: "windows", width: 860, height: 640,
+    modules: { "wallpaper-native": {
+      "Library.preferences": settings, "Library.source": "",
+      "Library.configure": (patch: string) => { show = JSON.parse(patch).show_fps; return settings(); },
+    } },
+  });
+  await app.waitFor("toolbar-fps");
+  const buttons = ["nav-back", "nav-forward", "navigation", "toolbar-theme", "toolbar-language"].map(id => app.layout(id)!);
+  const spacing = buttons[1].x - (buttons[0].x + buttons[0].width);
+  for (let i = 1; i < buttons.length; i++) {
+    const gap = buttons[i].x - (buttons[i - 1].x + buttons[i - 1].width);
+    expect(Math.abs(gap - spacing)).toBeLessThan(1);
+    expect(Math.abs(buttons[i].y - buttons[0].y)).toBeLessThan(1);
+  }
+  const language = app.layout("toolbar-language")!;
+  expect(app.layout("toolbar-fps")!.x >= language.x + language.width - 1).toBe(true);
+  await app.press("nav-settings");
+  const assertCentered = () => {
+    const track = app.layout("show-fps-track")!, thumb = app.layout("show-fps-thumb")!;
+    expect(Math.abs((thumb.y - track.y) - (track.y + track.height - thumb.y - thumb.height))).toBeLessThan(0.51);
+    expect(thumb.height).toBe(16);
+  };
+  assertCentered();
+  await app.press("show-fps");
+  await app.waitFor("toolbar-fps", { state: "gone" });
+  expect(show).toBe(false);
+  assertCentered();
+  await app.press("nav-home");
+  await app.press("nav-settings");
+  await app.press("show-fps");
+  await app.waitFor("toolbar-fps");
+  expect(show).toBe(true);
+  await app.drag("show-fps-track", { x: -14 });
+  await app.waitFor("toolbar-fps", { state: "gone" });
+  expect(app.accessibility("show-fps")?.checked).toBe("false");
+  await app.drag("show-fps-track", { x: 14 });
+  await app.waitFor("toolbar-fps");
+  expect(app.accessibility("show-fps")?.checked).toBe("true");
+  await app.press("show-fps-track");
+  await app.waitFor("toolbar-fps", { state: "gone" });
+  expect(show).toBe(false);
+});
+
+test("lifts the font slider lens during a drag and saves its native value on release", async () => {
+  let size = 12;
+  const settings = () => JSON.stringify({ ui_font_size: size, language: "english", theme_preference: "system",
+    wallpaper_target: { type: "all" }, auto_wallpaper_hour: 8, auto_wallpaper_minute: 0, periodic_interval_minutes: 60 });
+  const app = await open("./App.tsx", { platform: "windows", width: 1100, height: 740, reducedMotion: true,
+    modules: { "wallpaper-native": {
+      "Library.source": "", "Library.preferences": settings,
+      "Library.configure": (patch: string) => { size = JSON.parse(patch).ui_font_size; return settings(); },
+    } },
+  });
+  await app.press("nav-settings");
+  await app.waitFor("font-size");
+  await app.dragAndHold("role:adjustable[Font size]", { x: 48 });
+  await app.waitFor("font-size-lens");
+  const track = app.layout("font-size")!;
+  const thumb = app.layout("font-size-lens")!;
+  const nativeThumb = app.layout("role:adjustable[Font size]")!;
+  expect(Math.abs(thumb.x - nativeThumb.x)).toBeLessThan(1);
+  expect(Math.abs(thumb.width - nativeThumb.width)).toBeLessThan(1);
+  expect(size).toBe(12);
+  await app.drop();
+  await app.waitFor("font-size-lens", {state: "gone"});
+  expect(size > 15 && size <= 20).toBe(true);
+  // NSH reports the layout origin before it translates the native thumb by half its width.
+  expect(Math.abs(nativeThumb.x - (track.x + track.width * (size - 10) / 10))).toBeLessThan(1);
+});
+
+test("defaults photo transitions to system and keeps an explicit choice", async () => {
+  let motion: string | undefined;
+  const settings = () => JSON.stringify({
+    language: "system", theme_preference: "system", photo_motion: motion,
+    wallpaper_target: { type: "all" }, auto_wallpaper_hour: 8, auto_wallpaper_minute: 0, periodic_interval_minutes: 60,
+  });
+  const app = await open("./App.tsx", {
+    platform: "windows", locale: "en-US", reducedMotion: true, width: 1160, height: 780,
+    modules: { "wallpaper-native": {
+      "Library.preferences": settings, "Library.source": "",
+      "Library.configure": (patch: string) => { motion = JSON.parse(patch).photo_motion; return settings(); },
+    } },
+  });
+  await app.press("nav-settings");
+  await app.waitFor("photo-motion");
+  const systemLabels = () => app.texts().filter(text => text === "Follow system").length;
+  const atDefault = systemLabels();
+  await app.press("photo-motion");
+  await app.press("Disabled");
+  await app.waitUntil(() => motion === "off" && systemLabels() === atDefault - 1);
+  await app.press("nav-home");
+  await app.press("nav-settings");
+  await app.waitFor("Disabled");
+  await app.press("photo-motion");
+  await app.press("Follow system");
+  await app.waitUntil(() => motion === "system" && systemLabels() === atDefault);
+});
+
+test("honors reduced transparency in both themes and keeps the gallery and calendar usable", async () => {
+  const app = await open("./App.tsx", {
+    platform: "windows", width: 1000, height: 680,
+    modules: { "wallpaper-native": {
+      "Library.opaqueMaterials": true, "Library.source": "",
+      "Library.preferences": JSON.stringify({ language: "en", theme_preference: "system",
+        wallpaper_target: { type: "all" }, auto_wallpaper_hour: 8, auto_wallpaper_minute: 0, periodic_interval_minutes: 60 }),
+      "Library.catalog": JSON.stringify([{ date: "2026-03-01", headline: "Beach", description: "", thumbnail: "", preview: "" }]),
+    } },
+  });
+  await app.waitFor("latest-photo");
+  for (const [scheme, color] of [["light", "#f5f5f7ff"], ["dark", "#222225ff"]] as const) {
+    await app.setColorScheme(scheme);
+    await app.waitUntil(() => app.viewStyle("window-surface")?.backgroundColor === color);
+    for (const section of ["navigation-rail", "window-toolbar"]) {
+      const fill = app.viewStyle(section)?.backgroundColor;
+      expect(!fill || fill === "#00000000").toBe(true);
+    }
+    await app.press("latest-photo");
+    await app.waitFor("close-preview");
+    await app.keyboard.press("escape");
+    await app.waitFor("close-preview", { state: "gone" });
+    await app.press("nav-downloads");
+    await app.press("range-picker");
+    await app.waitFor("close-range");
+    await app.keyboard.press("escape");
+    await app.waitFor("close-range", { state: "gone" });
+    await app.press("nav-home");
+  }
+});
+
 test("restores the system language from both pickers and follows subsequent system changes", async () => {
   let language = "system";
   const settings = () => JSON.stringify({
@@ -16,7 +152,7 @@ test("restores the system language from both pickers and follows subsequent syst
   const home = (name: string) => app.waitUntil(() => app.accessibility("nav-home")?.name === name);
   await home("主页");
   await app.press("toolbar-language");
-  await app.chooseMenuItem("English");
+  await app.press("English");
   await home("Home");
   await app.press("nav-settings");
   await app.press("language");
@@ -29,7 +165,7 @@ test("restores the system language from both pickers and follows subsequent syst
   await app.setLocaleSettings({ languages: ["fr-FR"] });
   expect(app.accessibility("nav-home")?.name).toBe("Home");
   await app.press("toolbar-language");
-  await app.chooseMenuItem("Follow system");
+  await app.press("Follow system");
   await home("Accueil");
   expect(language).toBe("system");
   await app.setLocaleSettings({ languages: ["zh-CN"] });
@@ -70,6 +206,29 @@ test("opens a dated preview, archive month, favorites, downloads, local gallery 
   await app.waitFor("latest-photo", { timeout: 30000 });
 });
 
+test("restores the Linux preview when a second dialog closes", async () => {
+  const app = await open("./App.tsx", {
+    platform: "linux", width: 900, height: 660,
+    modules: { "wallpaper-native": { "Library.trayAvailable": false, "Library.opaqueMaterials": false, "Library.source": "" } },
+  });
+  await app.waitFor("latest-photo");
+  await app.window("main").pressClose();
+  await app.waitFor("cancel-exit");
+  await app.press("cancel-exit");
+  await app.waitFor("exit-prompt", { state: "gone" });
+  await app.press("latest-photo");
+  await app.waitFor("close-preview");
+  await app.window("main").pressClose();
+  await app.waitFor("cancel-exit");
+  await app.press("cancel-exit");
+  await app.waitFor("exit-prompt", { state: "gone" });
+  await app.waitFor("close-preview");
+  await app.press("close-preview");
+  await app.waitFor("close-preview", { state: "gone" });
+  await app.press("nav-downloads");
+  await app.waitFor("batch-all");
+});
+
 test("centers the exit confirmation and restores the window on cancel", async () => {
   const app = await open("./App.tsx", {
     platform: "windows",
@@ -85,9 +244,30 @@ test("centers the exit confirmation and restores the window on cancel", async ()
   const box = app.layout("exit-prompt")!;
   expect(Math.abs(box.x + box.width / 2 - 450)).toBeLessThan(3);
   expect(Math.abs(box.y + box.height / 2 - 330)).toBeLessThan(3);
+  const cancel = app.layout("cancel-exit")!, quit = app.layout("confirm-exit")!;
+  expect(Math.abs(cancel.width - quit.width)).toBeLessThan(1);
+  expect(cancel.y).toBe(quit.y);
   await app.press("cancel-exit");
   await app.waitFor("cancel-exit", { state: "gone" });
   await app.waitFor("latest-photo");
+});
+
+test("stacks the three resident window actions and cancels without quitting", async () => {
+  const app = await open("./App.tsx", {
+    platform: "windows", width: 640, height: 360,
+    modules: { "wallpaper-native": { "Library.trayAvailable": true, "Library.source": "",
+      "Library.preferences": JSON.stringify({ background_resident_enabled: false, language: "russian", ui_font_size: 20 }) } },
+  });
+  await app.waitFor("latest-photo");
+  await app.window("main").pressClose();
+  await app.waitFor("minimize-to-tray");
+  const buttons = ["cancel-exit", "minimize-to-tray", "confirm-exit"].map(id => app.layout(id)!);
+  for (let i = 1; i < buttons.length; i++) {
+    expect(buttons[i].y >= buttons[i - 1].y + buttons[i - 1].height).toBe(true);
+    expect(Math.abs(buttons[i].width - buttons[0].width)).toBeLessThan(1);
+  }
+  await app.press("cancel-exit");
+  await app.waitFor("exit-prompt", { state: "gone" });
 });
 
 test("copies the displayed diagnostic log and opens only the requested destination", async () => {
@@ -167,6 +347,7 @@ test("keeps settings, downloads and preview controls reachable at high desktop s
     await app.press("latest-photo");
     await app.waitFor("close-preview");
     await app.press("close-preview");
+    await app.waitFor("close-preview", { state: "gone" });
     await app.press("nav-downloads");
     await app.waitFor("range-picker");
     await app.press("batch-all");

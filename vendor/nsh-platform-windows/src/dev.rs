@@ -211,32 +211,38 @@ pub(crate) fn start(view: &Rc<AppView>, url: String) {
             }
         }));
 
-    let host = HostInfo {
-        device: device_name(std::env::var("COMPUTERNAME").ok().as_deref()),
-        platform: HostPlatform::Windows,
-        bytecode_version: BYTECODE_VERSION.to_owned(),
-        ui_sets: crate::app::ui_sets()
-            .iter()
-            .flat_map(nsh_core::element::Registry::sets)
-            .filter_map(|set| set.specifier().map(str::to_owned))
-            .collect(),
-        tests: true,
-    };
-    // A test session (`nsh test --target windows`): the surface keeps the
-    // model the agent's steps see, from the first bundle on (posted
-    // messages keep their order, so it comes before the bundle).
+    let mut host = HostInfo::new(HostPlatform::Windows);
+    host.device = device_name(std::env::var("COMPUTERNAME").ok().as_deref());
+    host.bytecode_version = BYTECODE_VERSION.to_owned();
+    host.ui_sets = crate::app::ui_sets()
+        .iter()
+        .flat_map(nsh_core::element::Registry::sets)
+        .filter_map(|set| set.specifier().map(str::to_owned))
+        .collect();
+    host.tests = true;
+    host.attach = true;
+    // A test session (`nsh test --target windows`), or a development
+    // session `nsh test --attach` may drive: the surface keeps the model the
+    // agent's steps see, from the first bundle on (posted messages keep
+    // their order, so it comes before the bundle). Only a test changes how
+    // the app runs (`Surface::testing`).
     let key_of_surface = surface.key();
     // The surface's UI thread, taken here: the dev client's and the
     // agent's threads post back to it.
     let thread = surface.ui_thread();
-    let tester = nsh_testing::agent::Tester::new(move |model| {
+    let keep_model = move |model, testing| {
         thread.invoke(move || {
             if let Some(surface) = crate::surface::Surface::by_key(key_of_surface) {
-                surface.set_test_model(Some(model));
+                surface.set_test_model(Some(model), testing);
             }
         });
         Box::new(crate::agent::WindowsNative::new(key_of_surface, thread))
-    });
+            as Box<dyn nsh_testing::agent::Native>
+    };
+    let tester = nsh_testing::agent::Tester::with_attach(
+        move |model| keep_model(model, true),
+        move |model| keep_model(model, false),
+    );
     let tests = tester.clone();
     let started = DevClient::start(url, host, move |event| {
         // Taken off the UI thread: a step waits for what it does there.
@@ -343,6 +349,7 @@ fn handle(ui: &Rc<RefCell<DevUi>>, event: DevEvent) {
         DevEvent::Disconnected => show_status(ui, Status::Reconnecting),
         // The client's thread hands them to the test agent.
         DevEvent::Testing
+        | DevEvent::Attachable
         | DevEvent::Step { .. }
         | DevEvent::TestSetup { .. }
         | DevEvent::Fetch { .. } => {}
@@ -385,6 +392,7 @@ fn handle(ui: &Rc<RefCell<DevUi>>, event: DevEvent) {
             source_map,
             capabilities,
             app_id,
+            url_schemes,
             limits,
             window,
             application,
@@ -419,6 +427,7 @@ fn handle(ui: &Rc<RefCell<DevUi>>, event: DevEvent) {
                 .with_main_window(window.as_deref())
                 .with_application(application.as_deref());
             bundle = match bundle
+                .with_url_schemes(url_schemes)
                 .with_app_id(app_id.as_deref())
                 .with_capabilities_json(capabilities.as_deref())
             {
@@ -484,6 +493,8 @@ fn handle(ui: &Rc<RefCell<DevUi>>, event: DevEvent) {
                 hide_error(ui);
             }
         }
+        // Events added later for other hosts (`DevEvent` is non-exhaustive).
+        _ => {}
     }
 }
 

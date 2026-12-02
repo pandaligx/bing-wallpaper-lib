@@ -90,6 +90,7 @@ impl ScrollHost for Host<'_> {
     fn moved(&self, offset: Point<Points>) {
         self.view.moved();
         pin_sticky(self.surface, self.view);
+        crate::text_input::focused_scrolled(self.surface);
         let scrolled =
             self.surface
                 .anim
@@ -432,7 +433,14 @@ pub(crate) fn draw_indicator(cx: &mut DrawCx<'_>, view: &NshView, state: &ViewSt
     if let Some((center, progress)) =
         s.spinner(size.width, state.events.contains(EventKind::Refresh))
     {
-        draw_spinner(cx, center.x.0, center.y.0, progress, s.live.spin);
+        draw_spinner(
+            cx,
+            center.x.0,
+            center.y.0,
+            progress,
+            s.spinner_opacity(),
+            s.live.spin,
+        );
     }
     if !s.indicator || s.live.alpha <= 0.0 {
         return;
@@ -498,7 +506,14 @@ pub(crate) fn fill_rounded(
 }
 
 /// The activity spinner's spokes ([`shared::spokes`]) at `(x, y)`.
-fn draw_spinner(cx: &mut DrawCx<'_>, x: f32, y: f32, progress: Percentage, spin: Radians) {
+fn draw_spinner(
+    cx: &mut DrawCx<'_>,
+    x: f32,
+    y: f32,
+    progress: Percentage,
+    opacity: f32,
+    spin: Radians,
+) {
     let base = if cx.dark { 255.0 } else { 64.0 };
     let world = cx.transform;
     for (angle, fade) in shared::spokes(progress, spin) {
@@ -515,7 +530,7 @@ fn draw_spinner(cx: &mut DrawCx<'_>, x: f32, y: f32, progress: Percentage, spin:
             2.5,
             5.5,
             1.25,
-            Color::rgba(gray, gray, gray, (fade * 255.0) as u8),
+            Color::rgba(gray, gray, gray, (fade * opacity * 255.0) as u8),
         );
     }
     cx.set_transform(world);
@@ -524,12 +539,14 @@ fn draw_spinner(cx: &mut DrawCx<'_>, x: f32, y: f32, progress: Percentage, spin:
 /// A wheel or touchpad scroll starts on `view` (a touchpad gesture: it
 /// ends with [`wheel_settle`]).
 pub(crate) fn wheel_begin(surface: &Rc<Surface>, view: &NshView) {
+    view.state_mut().notch_direction = 0;
     shared::wheel_begin(&Host::new(surface, view));
 }
 
 /// Scrolls `view` by `(dx, dy)` points (positive toward the end). Without
 /// [`wheel_begin`] it is a mouse wheel, which settles when idle.
 pub(crate) fn wheel(surface: &Rc<Surface>, view: &NshView, dx: f32, dy: f32) {
+    view.state_mut().notch_direction = 0;
     shared::wheel(&Host::new(surface, view), point(Points(dx), Points(dy)));
 }
 
@@ -549,9 +566,20 @@ pub(crate) fn wheel_notch(
     // The wallpaper app sets smoothWheel only for views opting into its wheel preference.
     // Other views and all other animations continue to use the system motion setting.
     if shared::smooth_wheel(&host) {
+        let along = if host.scroll(|s, _| s.horizontal).unwrap_or(false) && d.x.0 != 0.0 { d.x.0 } else { d.y.0 };
+        if along != 0.0 {
+            let direction = if along < 0.0 { -1 } else { 1 };
+            let previous = std::mem::replace(&mut view.state_mut().notch_direction, direction);
+            if previous == -direction {
+                // A reversed notch starts from the visible position. Continuing
+                // to retarget the old destination first consumes its queued travel.
+                shared::wheel_settle(&host);
+            }
+        }
         shared::wheel_smooth(&host, d);
         return None;
     }
+    view.state_mut().notch_direction = 0;
     Some((d.x.0, d.y.0))
 }
 
@@ -621,10 +649,10 @@ pub(crate) fn reveal(surface: &Rc<Surface>, target: &NshView) {
 
 /// Keyboard scrolling (arrows by a line, Page Up / Page Down and Space /
 /// Shift+Space by a page, Home / End to the edges) of the innermost
-/// scroll view under `(x, y)` (root coordinates; the middle of the window
-/// when the pointer is outside it) that can move that way. Fields keep
-/// their keys, also those they do not use: Down in a one-line field is no
-/// scroll. True when handled.
+/// scroll view under `(x, y)` (in the window the key came to, as the
+/// pointer's input; its middle when the pointer is outside it) that can
+/// move that way. Fields keep their keys, also those they do not use: Down
+/// in a one-line field is no scroll. True when handled.
 pub(crate) fn key(surface: &Rc<Surface>, event: &KeyEvent, x: f32, y: f32) -> bool {
     let Some((horizontal, m)) = key_move(event) else {
         return false;
@@ -632,14 +660,20 @@ pub(crate) fn key(surface: &Rc<Surface>, event: &KeyEvent, x: f32, y: f32) -> bo
     if crate::text_input::focused(surface).is_some() {
         return false;
     }
-    let root = &surface.root;
-    let (w, h) = surface.size();
+    // The root of the window the key came to, as for the pointer's input:
+    // in a window of the app's own (`<Window>`, the main one included) a
+    // pick from the surface's root stops at the window's node.
+    let root = surface.input_root();
+    let (w, h) = {
+        let size = root.state().frame.size;
+        (size.width.0, size.height.0)
+    };
     let (x, y) = if x >= 0.0 && y >= 0.0 && x < w && y < h {
         (x, y)
     } else {
         (w / 2.0, h / 2.0)
     };
-    let Some(view) = pick(root, x, y).and_then(|v| key_scroll_view(&v, horizontal, m.sign()))
+    let Some(view) = pick(&root, x, y).and_then(|v| key_scroll_view(&v, horizontal, m.sign()))
     else {
         return false;
     };
@@ -741,6 +775,29 @@ mod tests {
             s.horizontal = horizontal;
         }
         view
+    }
+
+    #[test]
+    fn reverse_notch_moves_from_the_displayed_offset() {
+        let surface = Surface::new(Default::default());
+        let view = scroll_view(320.0, 240.0, (320.0, 3000.0), false);
+        view.insert_before(&surface.root, None);
+        {
+            let mut state = view.state_mut();
+            let scroll = state.scroll.as_mut().unwrap();
+            scroll.behavior.enabled = true;
+            scroll.behavior.smooth_wheel = true;
+            scroll.y = Points(500.0);
+        }
+        let line = point(Points(16.0), Points(16.0));
+        for _ in 0..6 {
+            assert!(wheel_notch(&surface, &view, 0.0, 48.0, line).is_none());
+        }
+        let visible = view.state().scroll.as_ref().unwrap().y;
+        assert!(wheel_notch(&surface, &view, 0.0, -48.0, line).is_none());
+        let host = Host::new(&surface, &view);
+        shared::frame(&host, host.now() + 12.0);
+        assert!(view.state().scroll.as_ref().unwrap().y < visible);
     }
 
     #[test]

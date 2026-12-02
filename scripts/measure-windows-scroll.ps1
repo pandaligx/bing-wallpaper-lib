@@ -1,40 +1,55 @@
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$Exe, [Parameter(Mandatory)][string]$OutputDir,
       [ValidateSet('notches','precision')][string]$InputMode = 'notches',
-      [ValidateRange(5,180)][int]$Seconds = 12, [ValidateRange(1,180)][int]$ReverseEverySeconds = 2, [ValidateRange(0,120)][int]$WarmupSeconds = 4,
-      [ValidateRange(1,60)][int]$NotchesPerSecond = 24,
-      [ValidateRange(30,1000)][int]$PrecisionEventsPerSecond = 150, [switch]$NoFrameMonitor, [switch]$PresentOnly, [string]$PresentMon, [switch]$TrackByName)
+      [ValidateRange(5,180)][int]$Seconds = 12, [ValidateRange(0.1,180)][double]$ReverseEverySeconds = 2, [ValidateRange(0,120)][int]$WarmupSeconds = 4,
+      [ValidateRange(1,60)][int]$NotchesPerSecond = 24, [switch]$RepeatedReversals,
+      [ValidateRange(30,1000)][int]$PrecisionEventsPerSecond = 150, [switch]$NoFrameMonitor, [switch]$PresentOnly, [string]$PresentMon, [switch]$TrackByName, [switch]$Maximized, [switch]$CaptureGallery)
 $ErrorActionPreference = 'Stop'
 function Measure-DisplayedFrames([string]$Csv, [int]$Duration) {
-    if (!(Test-Path -LiteralPath $Csv)) { return }
+    if (!(Test-Path -LiteralPath $Csv)) { throw "PresentMon did not write $Csv" }
     $trace = @(Import-Csv -LiteralPath $Csv)
-    if (!$trace.Count) { return }
+    if (!$trace.Count) { throw "PresentMon wrote an empty trace to $Csv" }
+    $clockColumn = 'TimeInSeconds'
+    $toMs = 1000.0
+    if ($trace[0].PSObject.Properties['TimeInMs']) {
+        $clockColumn = 'TimeInMs'
+        $toMs = 1.0
+    } elseif (!$trace[0].PSObject.Properties[$clockColumn]) {
+        throw 'PresentMon trace has no recognized timestamp'
+    }
     $samples = @($trace | Where-Object {
-        $_.MsUntilDisplayed -and $_.MsUntilDisplayed -ne 'NA' -and $_.MsBetweenDisplayChange -ne 'NA'
+        $_.Dropped -ne '1' -and $_.MsUntilDisplayed -and $_.MsUntilDisplayed -ne 'NA' -and $_.MsBetweenDisplayChange -ne 'NA'
     } | ForEach-Object {
-        $shown = [double]$_.TimeInMs + [double]$_.MsUntilDisplayed
+        $shown = [double]$_.$clockColumn * $toMs + [double]$_.MsUntilDisplayed
         if ($shown -ge 1000 -and $shown -lt 1000*($Duration-1) -and [double]$_.MsBetweenDisplayChange -gt 0) {
-            [pscustomobject]@{ Second = [int][Math]::Floor($shown/1000)-1; Ms = [double]$_.MsBetweenDisplayChange }
+            [pscustomobject]@{
+                Second = [int][Math]::Floor($shown/1000)-1; Ms = [double]$_.MsBetweenDisplayChange
+                GpuMs = if ($_.MsGPUActive -and $_.MsGPUActive -ne 'NA') { [double]$_.MsGPUActive }
+                SubmitIntervalMs = if ($_.MsBetweenPresents -and $_.MsBetweenPresents -ne 'NA') { [double]$_.MsBetweenPresents }
+            }
         }
     })
-    if (!$samples.Count) { return }
+    if (!$samples.Count) { throw "No displayed frames in the requested PresentMon interval" }
     $times = @($samples.Ms | Sort-Object)
     $median = $times[[int][Math]::Ceiling($times.Count/2)-1]
     $seconds = [int[]]::new($Duration-2)
     $missed = 0
+    $lateFrames = @($samples | Where-Object { $_.Ms -gt 1.5 * $median })
     foreach ($sample in $samples) {
         $seconds[$sample.Second]++
         # On a fixed-refresh display, 2x (or 3x) the median spans extra vblanks.
         $missed += [Math]::Max(0, [int][Math]::Round($sample.Ms/$median)-1)
     }
-    $coversWindow = [double]$trace[0].TimeInMs -le 1000 -and [double]$trace[-1].TimeInMs -ge 1000*($Duration-1)
+    $coversWindow = [double]$trace[0].$clockColumn * $toMs -le 1000 -and [double]$trace[-1].$clockColumn * $toMs -ge 1000*($Duration-1)
     [pscustomobject]@{
         traceCoversWindow = $coversWindow
         frames = $samples.Count; seconds = $Duration-2; averageFps = if ($coversWindow) { $samples.Count/($Duration-2) }
         perSecond = $seconds; medianMs = $median
         p95Ms = $times[[int][Math]::Ceiling($times.Count*0.95)-1]
         p99Ms = $times[[int][Math]::Ceiling($times.Count*0.99)-1]
-        maxMs = $times[-1]; missedRefreshes = $missed
+        maxMs = $times[-1]; missedRefreshes = $missed; longIntervals = $lateFrames.Count
+        longIntervalsWithGpuOverBudget = @($lateFrames | Where-Object { $_.GpuMs -gt $median }).Count
+        longIntervalsWithLateSubmit = @($lateFrames | Where-Object { $_.SubmitIntervalMs -gt 1.5 * $median }).Count
     }
 }
 
@@ -66,7 +81,11 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 public static class WallpaperScrollInput {
     [StructLayout(LayoutKind.Sequential)] struct Point { public int x,y; }
+    [StructLayout(LayoutKind.Sequential)] struct Rect { public int left,top,right,bottom; }
+    [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr window, out Rect rect);
     [DllImport("user32.dll")] static extern bool ClientToScreen(IntPtr h, ref Point pt);
+    [DllImport("user32.dll")] static extern bool GetCursorPos(out Point pt);
+    [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
     [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
     [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
     static extern IntPtr CreateWaitableTimerEx(IntPtr security, string name, uint flags, uint access);
@@ -75,24 +94,66 @@ public static class WallpaperScrollInput {
     [DllImport("kernel32.dll")] static extern uint WaitForSingleObject(IntPtr handle, uint timeout);
     [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr handle);
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr window);
+    [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr window, int command);
+    [DllImport("user32.dll")] public static extern bool IsZoomed(IntPtr window);
     [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] static extern bool BringWindowToTop(IntPtr window);
-    public static bool Focus(IntPtr window) {
-        BringWindowToTop(window);
-        SetForegroundWindow(window);
-        return GetForegroundWindow() == window;
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
+    [DllImport("user32.dll")] static extern bool AttachThreadInput(uint from, uint to, bool attach);
+    [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
+    public static int[] ClientArea(IntPtr window) {
+        if (GetForegroundWindow() != window) throw new Exception("The benchmark window lost focus");
+        Point origin = new Point(); Rect bounds;
+        if (!ClientToScreen(window, ref origin) || !GetClientRect(window, out bounds)) throw new Exception("Window missing");
+        return new int[] {origin.x, origin.y, bounds.right, bounds.bottom};
     }
-    public static void Run(IntPtr hwnd, bool precision, int rate, int seconds, int reverseEverySeconds) {
-        Point pt = new Point {x=680,y=420};
-        if (!ClientToScreen(hwnd,ref pt)) throw new Exception("Window missing");
+    static Point WheelPoint(IntPtr window) {
+        Rect bounds;
+        if (!GetClientRect(window,out bounds)) throw new Exception("Window missing");
+        // Keep the pointer and any action tooltip away from the sampled image strip at 55%.
+        Point at = new Point {x=bounds.right*82/100, y=bounds.bottom*53/100};
+        if (!ClientToScreen(window,ref at)) throw new Exception("Window missing");
+        return at;
+    }
+    public static int[] PlaceWheel(IntPtr window) {
+        Point original, at = WheelPoint(window);
+        if (!GetCursorPos(out original) || !SetCursorPos(at.x,at.y))
+            throw new Exception("Cannot position the wheel inside the gallery");
+        return new int[] {original.x,original.y};
+    }
+    public static bool Focus(IntPtr window) {
+        IntPtr foreground = GetForegroundWindow();
+        if (foreground == window) return true;
+        uint process;
+        uint owner = GetWindowThreadProcessId(foreground, out process);
+        uint caller = GetCurrentThreadId();
+        bool joined = owner != 0 && owner != caller && AttachThreadInput(caller, owner, true);
+        try {
+            BringWindowToTop(window);
+            SetForegroundWindow(window);
+            return GetForegroundWindow() == window;
+        } finally {
+            if (joined) AttachThreadInput(caller, owner, false);
+        }
+    }
+    public static void Run(IntPtr hwnd, bool precision, int rate, int seconds, double reverseEverySeconds, bool reverseStress=false, bool leadIn=false) {
+        Point pt = WheelPoint(hwnd);
         var location = new IntPtr((pt.y << 16) | (pt.x & 65535));
         // A default Windows Sleep(1) can bunch 150 nominal events into just 64 bursts/s.
         IntPtr timer = CreateWaitableTimerEx(IntPtr.Zero, null, 2, 0x00100002);
         if (timer == IntPtr.Zero) throw new System.ComponentModel.Win32Exception();
         try {
             var clock = Stopwatch.StartNew();
+            int eventsPerDirection = Math.Max(1, (int)Math.Round(reverseEverySeconds * rate));
+            int[] strokes = {9,9,18,18,6,6,15,15};
+            int leg = 0, sent = 0;
             for (int i=0;i<seconds*rate;i++) {
-                int delta = (i / (reverseEverySeconds*rate) % 2 == 0 ? -1 : 1) * (precision ? 12 : 120);
+                int delta = (i / eventsPerDirection % 2 == 0 ? -1 : 1) * (precision ? 12 : 120);
+                if (leadIn) delta = -480;
+                else if (reverseStress) {
+                    delta = leg % 2 == 0 ? 480 : -480;
+                    if (++sent == strokes[leg]) { sent = 0; leg = (leg+1) % strokes.Length; }
+                }
                 if (!PostMessage(hwnd,0x020a,new IntPtr(delta << 16),location)) throw new Exception("Wheel delivery failed");
                 long remaining = (long)((i+1)*10000000.0/rate) - clock.Elapsed.Ticks;
                 if (remaining > 0) {
@@ -105,6 +166,17 @@ public static class WallpaperScrollInput {
     }
 }
 '@
+function Save-Gallery([string]$Name) {
+    if (!$CaptureGallery) { return }
+    Add-Type -AssemblyName System.Drawing
+    $x,$y,$width,$height=[WallpaperScrollInput]::ClientArea($window.MainWindowHandle)
+    $bitmap=[Drawing.Bitmap]::new($width,$height)
+    try {
+        $graphics=[Drawing.Graphics]::FromImage($bitmap)
+        try { $graphics.CopyFromScreen($x,$y,0,0,$bitmap.Size) } finally { $graphics.Dispose() }
+        $bitmap.Save((Join-Path $out "$Name.png"),[Drawing.Imaging.ImageFormat]::Png)
+    } finally { $bitmap.Dispose() }
+}
 $log = Join-Path $out 'frames.log'
 $launch = @{ FilePath = $binary; WindowStyle = 'Normal'; RedirectStandardError = $log; PassThru = $true }
 if (!$NoFrameMonitor) { $launch.ArgumentList = '--fps' }
@@ -117,12 +189,24 @@ try {
         if ($window.HasExited) { throw 'Test window exited. Close existing wallpaper windows before measuring.' }
     } until (($window.MainWindowHandle -ne 0 -and ($NoFrameMonitor -or (Get-Content $log -ErrorAction SilentlyContinue | Select-String '^fps '))) -or [DateTime]::UtcNow -ge $limit)
     if ($window.MainWindowHandle -eq 0) { throw 'Native window was unavailable' }
+    if ($Maximized) {
+        [void][WallpaperScrollInput]::ShowWindow($window.MainWindowHandle, 3)
+        if (![WallpaperScrollInput]::IsZoomed($window.MainWindowHandle)) { throw 'Benchmark window did not maximize' }
+    }
     Start-Sleep -Seconds $WarmupSeconds
+    $window.Refresh()
     if (![WallpaperScrollInput]::Focus($window.MainWindowHandle)) {
         $shell = New-Object -ComObject WScript.Shell
         [void]$shell.AppActivate($window.Id)
         Start-Sleep -Milliseconds 250
         if (![WallpaperScrollInput]::Focus($window.MainWindowHandle)) { throw 'Cannot foreground the benchmark window' }
+    }
+    $savedPointer=[WallpaperScrollInput]::PlaceWheel($window.MainWindowHandle)
+    if ($RepeatedReversals) {
+        Save-Gallery 'before-lead-in'
+        [WallpaperScrollInput]::Run($window.MainWindowHandle, $false, 15, 2, 4, $false, $true)
+        Start-Sleep -Seconds 1
+        Save-Gallery 'before-sampling'
     }
     if (!$PresentOnly) {
         $samplerInfo = [Diagnostics.ProcessStartInfo]::new($sampler, ("$($window.MainWindowHandle.ToInt64()) $Seconds"))
@@ -133,12 +217,13 @@ try {
         if ($observer.StandardOutput.ReadLine() -ne 'ready') { throw 'Cannot observe the benchmark window' }
     }
     $initial = @(Get-Content $log).Count
-    $inputRate = if ($InputMode -eq 'precision') { $PrecisionEventsPerSecond } else { $NotchesPerSecond }
+    $inputRate = if ($RepeatedReversals) { 15 } elseif ($InputMode -eq 'precision') { $PrecisionEventsPerSecond } else { $NotchesPerSecond }
     if ($PresentMon) {
         $targetArgs = if ($TrackByName) { @("--process_name", [IO.Path]::GetFileName($binary)) } else { @("--process_id", $window.Id) }
-        $capture = Start-Process -FilePath (Resolve-Path $PresentMon) -ArgumentList ($targetArgs + @("--timed", ($Seconds + 1), "--terminate_after_timed", "--output_file", ('"'+(Join-Path $out "presents.csv")+'"'))) -WindowStyle Hidden -RedirectStandardError (Join-Path $out "presentmon.log") -RedirectStandardOutput (Join-Path $out "presentmon.stdout") -PassThru
+        $targetArgs += @("--session_name", "WallpaperScroll-$($window.Id)")
+        $capture = Start-Process -FilePath (Resolve-Path $PresentMon) -ArgumentList ($targetArgs + @("--v1_metrics", "--timed", ($Seconds + 1), "--terminate_after_timed", "--output_file", ('"'+(Join-Path $out "presents.csv")+'"'))) -WindowStyle Hidden -RedirectStandardError (Join-Path $out "presentmon.log") -RedirectStandardOutput (Join-Path $out "presentmon.stdout") -PassThru
     }
-    [WallpaperScrollInput]::Run($window.MainWindowHandle, $InputMode -eq 'precision', $inputRate, $Seconds, $ReverseEverySeconds)
+    [WallpaperScrollInput]::Run($window.MainWindowHandle, $InputMode -eq 'precision', $inputRate, $Seconds, $ReverseEverySeconds, [bool]$RepeatedReversals, $false)
     if (!$PresentOnly) {
         $samples = @($observer.StandardOutput.ReadToEnd().Trim() -split '\s+')
         $visible = @($samples | Select-Object -First $Seconds | ForEach-Object { [int]$_ })
@@ -147,6 +232,7 @@ try {
         $observer.WaitForExit()
     }
     if ($capture) { $capture.WaitForExit(20000) | Out-Null; if ($capture.ExitCode -ne 0) { throw "PresentMon capture failed" } }
+    Save-Gallery 'after-sampling'
     if (!$PresentOnly -and ($observer.ExitCode -ne 0 -or $visible.Count -ne $Seconds)) { throw 'Incomplete visible-frame measurement' }
     $frames = @(Get-Content $log | Select-Object -Skip ($initial + 1) | Where-Object { $_ -match '^fps ' })
     if (!$NoFrameMonitor -and $frames.Count -lt [Math]::Min(8,$Seconds-2)) { throw "Too few native frame samples. See $log" }
@@ -159,6 +245,8 @@ try {
     if ($intervals.Count) {
         foreach ($p in 50,95,99) { $result | Add-Member NoteProperty ("visibleFrameTimeP"+$p+"Ms") $intervals[[int][Math]::Ceiling($p*$intervals.Count/100)-1] }
         $result | Add-Member NoteProperty visibleFrameIntervals $intervals.Count
+        $result | Add-Member NoteProperty longestVisibleIntervalMs $intervals[-1]
+        $result | Add-Member NoteProperty longVisibleIntervals @($intervals | Where-Object { $_ -gt 1.5 * $result.visibleFrameTimeP50Ms }).Count
     }
     if (!$PresentOnly) {
         $result | Add-Member NoteProperty visibleFps $visible
@@ -166,9 +254,20 @@ try {
     }
     $result | Add-Member NoteProperty seconds $Seconds
     $result | Add-Member NoteProperty reverseEverySeconds $ReverseEverySeconds
+    $result | Add-Member NoteProperty maximized ([bool]$Maximized)
     $result | Add-Member NoteProperty inputEventsPerSecond $inputRate
+    $result | Add-Member NoteProperty repeatedReversals ([bool]$RepeatedReversals)
     if (!$PresentOnly) {
-        $middle = @($visible[1..($Seconds-2)] | Sort-Object)
+        # The observer starts before the wheel generator. Store all raw seconds
+        # above, and compare complete steady-state seconds for every executable.
+        [int[]]$steady = $visible[1..($Seconds-2)]
+        $minimum = ($steady | Measure-Object -Minimum).Minimum
+        $lowestSecond = 1 + [array]::IndexOf($steady, [int]$minimum)
+        $result | Add-Member NoteProperty minimumVisibleFps ([int]$minimum)
+        $result | Add-Member NoteProperty minimumVisibleSecond $lowestSecond
+        $result | Add-Member NoteProperty observerSkippedAtMinimum $lost[$lowestSecond]
+        $result | Add-Member NoteProperty averageVisibleFps (($steady | Measure-Object -Average).Average)
+        $middle = @($steady | Sort-Object)
         $low = [int][Math]::Floor(($middle.Count-1)/2)
         $high = [int][Math]::Floor($middle.Count/2)
         $result | Add-Member NoteProperty medianVisibleFps (($middle[$low]+$middle[$high])/2)
@@ -178,9 +277,11 @@ try {
     }
     $result | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $out 'scroll.json') -Encoding utf8
     if($PresentOnly){ $result.displayed | Select-Object frames,averageFps,p99Ms,maxMs,missedRefreshes }
-    else { $result | Select-Object displayHz,medianFps,medianVisibleFps,visibleFps }
+    else { $result | Select-Object displayHz,medianVisibleFps,minimumVisibleFps,averageVisibleFps,observerSkippedAtMinimum }
 } finally {
+    if ($savedPointer) { [void][WallpaperScrollInput]::SetCursorPos($savedPointer[0],$savedPointer[1]) }
     if ($observer) { if (!$observer.HasExited) { $observer.Kill(); $observer.WaitForExit() }; $observer.Dispose() }
     if (!$window.HasExited) { $window.Kill(); $window.WaitForExit() }
     $window.Dispose()
+    if ($capture) { $capture.WaitForExit(); $capture.Dispose() }
 }

@@ -1,5 +1,31 @@
 import { expect, open, test } from "nsh/test";
 
+test("interrupts an opening preview and restores its gallery entry", async () => {
+  const items = ["2026-04-02", "2026-04-01"].map(date => ({date, headline:date, description:"", thumbnail:"", preview:""}));
+  const app = await open("./App.tsx", {platform:"windows", width:1100, height:740, reducedMotion:false,
+    modules: {"wallpaper-native": {"Library.source":"", "Library.catalog":JSON.stringify(items)}}});
+  await app.waitFor("photo-2026-04-02");
+  await app.press("photo-2026-04-02");
+  await app.waitFor("preview-picture-motion");
+  await app.keyboard.press("escape");
+  await app.waitFor("close-preview", {state:"gone"});
+  await app.keyboard.press("enter");
+  await app.waitFor("close-preview");
+  await app.keyboard.press("right");
+  await app.waitUntil(() => app.texts().some(text => text.startsWith("2026-04-01 ·")));
+  for (const [width, height] of [[920, 800], [1110, 800], [920, 800], [1900, 520]]) {
+    await app.setViewport(width, height);
+    const frame = app.layout("preview-image")!;
+    const limit = Math.min(width - 32, (height - 108) * 16 / 9, 1400);
+    expect(Math.abs(frame.width - limit)).toBeLessThan(2);
+    expect(Math.abs(frame.height - limit * 9 / 16)).toBeLessThan(2);
+    expect(Math.abs(frame.x + frame.width / 2 - width / 2)).toBeLessThan(2);
+  }
+  await app.press("preview-backdrop", {position:{x:3,y:3}});
+  await app.waitFor("close-preview", {state:"gone"});
+  await app.waitFor("latest-photo");
+});
+
 test("starts on the newest date and wraps within its two calendar weeks", async () => {
   // Cross a month and leave a gap. March 18 is exactly fourteen days before the latest photo.
   const dates = ["2026-04-01", "2026-03-31", "2026-03-22", "2026-03-19", "2026-03-18"];
@@ -101,6 +127,18 @@ test("shows localized toolbar hints for both menu buttons", async () => {
   }
 });
 
+test("keeps the partially scrolled first row when resizing across a column breakpoint", async () => {
+  const app = await open("./App.tsx", { platform: "windows", width: 1020, height: 700 });
+  await app.waitFor("latest-photo");
+  await app.scroll("wallpaper-grid", 36);
+  await app.waitFor("gallery-top");
+  for (const width of [1240, 1020]) {
+    await app.setViewport(width, 700);
+    await app.waitFor("latest-photo");
+    expect(!!app.layout("gallery-top")).toBe(true);
+  }
+});
+
 test("centers a single column of settings while preserving the folder draft on resize", async () => {
   const app = await open("./App.tsx", { width: 1160, height: 780 });
   await app.waitFor("latest-photo");
@@ -186,6 +224,7 @@ test("acts directly on individual photos in the gallery, favorites and local fol
   await app.waitUntil(() => applied.length === 1);
   expect(applied).toEqual([file]);
   await app.press("delete-local-" + file);
+  await app.waitFor("role:alertdialog[Delete selected (1)?]");
   await app.press("cancel-delete");
   await app.waitFor("delete-local-" + file);
 });

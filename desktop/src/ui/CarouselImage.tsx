@@ -1,97 +1,107 @@
-import { createMotion, effect, Image, reduceMotion, signal, View } from "nsh";
+import { createMotion, effect, Image, signal, View } from "nsh";
+import { photoMotion } from "../preferences";
+import type { Photo } from "../library";
+import { Text } from "./Text";
+import { captionShade } from "./Glass";
 
-const dissolveMs = 240;
-
-// Keep the outgoing image mounted until the replacement has decoded. Only the
-// opacity of the upper image changes during a dissolve, including on cache hits.
-export function CarouselImage(props: { src: string; side?: boolean }) {
+export function CarouselImage(props: { photo: Photo; side?: boolean; shown?: (photo: Photo) => void }) {
+  const layers = [signal<Photo | null>(null), signal<Photo | null>(null)];
   const sources = [signal(""), signal("")];
+  const active = signal(-1);
   const blend = createMotion({ initial: { opacity: 0 } });
-  let front = -1;
-  let loading = -1;
-  let wanted = "";
-  const urls = ["", ""];
-  let blending = false;
-  let mounted = true;
+  const reveal = createMotion({ initial: { opacity: 0 } });
+  let wanted: Photo;
+  let front = -1, loading = -1;
+  let busy = false, mounted = true;
+  const decoded = ["", ""];
+  const uri = (photo: Photo) => props.side ? photo.thumbnail : photo.preview || photo.thumbnail;
 
   function advance() {
-    if (!mounted || blending || loading >= 0 || !wanted || urls[front] === wanted) return;
+    if (!mounted || busy || loading >= 0 || !wanted) return;
+    if (front >= 0 && layers[front]()?.date === wanted.date && uri(layers[front]()!) === uri(wanted)) return;
     const next = front === 0 ? 1 : 0;
     loading = next;
-    if (urls[next] === wanted) {
-      ready(next);
-    } else {
-      urls[next] = wanted;
-      sources[next].set(wanted);
-    }
+    layers[next].set(wanted);
+    const url = uri(wanted);
+    if (!url) { sources[next].set(""); decoded[next] = ""; ready(next); }
+    else if (decoded[next] === url) ready(next);
+    else sources[next].set(url);
   }
 
   function ready(slot: number) {
-    if (slot !== loading) return;
+    if (!mounted || loading !== slot) return;
     loading = -1;
-    if (urls[slot] !== wanted) {
+    const photo = layers[slot]()!;
+    if (photo.date !== wanted.date || uri(photo) !== uri(wanted)) {
       advance();
       return;
     }
     const previous = front;
     front = slot;
-    if (previous < 0) {
+    active.set(slot);
+    props.shown?.(photo);
+    const mode = photoMotion();
+    if (previous < 0 || !uri(photo) || mode === "off") {
       blend.opacity.set(slot);
+      if (!uri(photo) || mode === "off") reveal.opacity.set(1);
+      else if (previous < 0) void reveal.play({ keyframes: { opacity: [0, 1] }, duration: mode === "reduced" ? 100 : 320, easing: "easeOut", ignoreReduceMotion: true });
       return;
     }
-    blending = true;
-    // A short luminance dissolve also works with Windows' spatial animations
-    // disabled. Scrolling, layout and the rest of the window never move with it.
-    void blend
-      .play({
-        keyframes: { opacity: [previous, slot] },
-        duration: reduceMotion() ? 120 : dissolveMs,
-        easing: "easeInOut",
-        ignoreReduceMotion: true,
-      })
-      .then(() => {
-        blending = false;
-        advance();
-      });
+    busy = true;
+    void blend.play({
+      keyframes: { opacity: [previous, slot] },
+      duration: mode === "reduced" ? 120 : 520, easing: "easeInOut", ignoreReduceMotion: true,
+    }).then(({ finished }) => {
+      if (!mounted || !finished) return;
+      blend.opacity.set(slot);
+      busy = false;
+      advance();
+    });
+  }
+
+  function failed(slot: number) {
+    if (slot !== loading) return;
+    const photo = layers[slot]()!;
+    decoded[slot] = "";
+    if (photo.date === wanted.date && !props.side && photo.thumbnail && sources[slot]() !== photo.thumbnail) {
+      sources[slot].set(photo.thumbnail);
+      return;
+    }
+    sources[slot].set("");
+    // A failed replacement must leave the previous picture visible.
+    if (front < 0 || photo.date !== wanted.date) ready(slot);
+    else loading = -1;
   }
 
   effect(() => {
-    wanted = props.src;
+    wanted = props.photo;
     advance();
   });
   effect(() => () => {
     mounted = false;
     blend.stop();
+    reveal.stop();
   });
 
   function layer(slot: number) {
     return (
-      <Image
-        src={sources[slot]() || undefined}
-        blurRadius={props.side ? 5 : 0}
-        onLoad={() => ready(slot)}
-        onError={() => ready(slot)}
-        class="absolute inset-0"
-        style={{
-          width: "100%",
-          height: "100%",
-          objectFit: "cover",
-          opacity: slot === 0 ? 1 : blend.opacity,
-        }}
-      />
+      <View class="absolute inset-0" style={{ opacity: slot === 0 ? 1 : blend.opacity }}>
+        <Image src={sources[slot]() || undefined} blurRadius={props.side ? 5 : 0}
+          onLoad={() => { decoded[slot] = sources[slot](); ready(slot); }}
+          onError={() => failed(slot)} class="absolute inset-0"
+          style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        <If when={props.side ? null : layers[slot]()}>
+          {(photo) => <View class="absolute bottom-0 inset-x-0 items-center px-3 pt-4 pb-2" style={captionShade}>
+            <If when={!!photo().headline && photo().headline !== photo().date}>
+              <Text class="text-sm text-white text-center line-clamp-1">{photo().headline}</Text>
+            </If>
+            <Text testID={active() === slot ? "hero-date" : undefined} class="text-xs text-white text-center">{photo().date}</Text>
+          </View>}
+        </If>
+      </View>
     );
   }
-  return (
-    <View
-      style={{
-        width: "100%",
-        height: "100%",
-        opacity: props.side ? 0.75 : 1,
-        pointerEvents: "none",
-      }}
-    >
-      {layer(0)}
-      {layer(1)}
-    </View>
-  );
+  return <View style={{ width: "100%", height: "100%", opacity: reveal.opacity, pointerEvents: "none" }}>
+    <View class="absolute inset-0" style={{ opacity: props.side ? 0.75 : 1 }}>{layer(0)}{layer(1)}</View>
+  </View>;
 }

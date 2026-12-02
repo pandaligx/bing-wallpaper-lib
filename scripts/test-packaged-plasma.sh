@@ -53,3 +53,94 @@ changed = sum(max(pixel) > 20 for pixel in diff.getdata()) / 16000
 assert changed > 0.20, f"Desktop pixels changed only {changed:.1%}"
 print(f"PASS · packaged AppImage changed {changed:.1%} of the Plasma desktop")
 PY
+
+# KWin sends the same close request as the title-bar button. Check the dialog
+# and the restored sidebar in the installed runner, with a real tray host.
+/usr/bin/python3 - "$image" "$profile/settings.json" "$evidence" <<'PY'
+import io, json, os, signal, subprocess, sys, time
+from pathlib import Path
+from PIL import Image, ImageChops, ImageOps, ImageStat
+
+image, settings, evidence = map(Path, sys.argv[1:])
+def output(*args):
+    return subprocess.check_output(args, text=True).strip()
+
+def frame(window):
+    data = subprocess.check_output(["import", "-silent", "-window", window, "png:-"], timeout=8)
+    return Image.open(io.BytesIO(data)).convert("RGB")
+
+def sidebar_edges(shot):
+    area = shot.convert("L").crop((36, 40, 168, 170))
+    return ImageStat.Stat(ImageChops.difference(area.crop((0,0,131,130)), area.crop((1,0,132,130)))).rms[0]
+
+def words(area):
+    stream = io.BytesIO()
+    area.resize((area.width*2, area.height*2)).save(stream, "PNG")
+    return subprocess.check_output(["tesseract","stdin","stdout","--psm","6"],
+        input=stream.getvalue(), stderr=subprocess.DEVNULL, timeout=8).decode().lower()
+
+def button_label(shot, left, right, white_text):
+    # The packaged window uses the default font and the centered, two-button exit dialog.
+    x, y = shot.width//2, shot.height//2
+    ink = shot.crop((x+left,y+3,x+right,y+43)).convert("L")
+    if white_text:
+        ink = ImageOps.invert(ink)
+    glyphs = ink.point(lambda level: 0 if level < 128 else 255)
+    return words(ImageOps.expand(glyphs, border=5, fill=255))
+
+def wait_frame(window, name, accept):
+    deadline = time.monotonic() + 18
+    last = None
+    while time.monotonic() < deadline:
+        last = frame(window)
+        if accept(last):
+            last.save(evidence / (name + ".png"))
+            return last
+        time.sleep(0.25)
+    last.save(evidence / (name + "-timeout.png"))
+    raise AssertionError(f"{name}: sidebar edge RMS {sidebar_edges(last):.2f}")
+
+for theme in ("light", "dark"):
+    config = json.loads(settings.read_text())
+    config.update(language="english", theme_preference=theme, background_resident_enabled=False, auto_update_enabled=False)
+    settings.write_text(json.dumps(config))
+    with (evidence / (theme + "-runner.log")).open("w") as log:
+        app = subprocess.Popen([str(image)], stdout=log, stderr=log, start_new_session=True)
+        try:
+            deadline = time.monotonic() + 45
+            window = None
+            while app.poll() is None and time.monotonic() < deadline:
+                for line in output("wmctrl", "-lp").splitlines():
+                    fields = line.split(None, 4)
+                    if len(fields) == 5 and fields[2].isdigit() and int(fields[2]) and os.getpgid(int(fields[2])) == app.pid:
+                        window = fields[0]
+                        break
+                if window: break
+                time.sleep(0.25)
+            assert window, "AppImage did not map a window on Plasma"
+            subprocess.run(["wmctrl","-ia",window], check=True)
+            def gallery(shot):
+                labels = words(shot.crop((25,30,195,200)))
+                return "home" in labels and ("favorites" in labels or "archive" in labels)
+            home = wait_frame(window, theme+"-library", gallery)
+            baseline = sidebar_edges(home)
+            assert baseline > 6, baseline
+            hud = words(home.crop((home.width-320,50,home.width-18,151)))
+            assert not ("fps" in hud and any(word in hud for word in ("p95","heap","mem","core"))), hud
+            subprocess.run(["wmctrl","-ic",window], check=True)
+            def dialog_visible(shot):
+                if sidebar_edges(shot) >= baseline*.35:
+                    return False
+                # Backdrop blur starts before the dialog's opening animation finishes.
+                return ("cancel" in button_label(shot, -116, -20, theme=="dark")
+                        and "exit application" in button_label(shot, 14, 125, True))
+            alert = wait_frame(window, theme+"-exit", dialog_visible)
+            x, y = alert.width//2, alert.height//2
+            alert.crop((x-160,y-80,x+160,y+64)).save(evidence / (theme + "-dialog.png"))
+            subprocess.run(["xdotool","key","Escape"], check=True)
+            restored = sidebar_edges(wait_frame(window, theme+"-restored", lambda shot: sidebar_edges(shot)>baseline*.8 and gallery(shot)))
+            print(f"PASS · {theme} KWin close and cancel, sidebar {baseline:.2f} -> {sidebar_edges(alert):.2f} -> {restored:.2f}")
+        finally:
+            if app.poll() is None: os.killpg(app.pid, signal.SIGTERM)
+            app.wait(timeout=15)
+PY

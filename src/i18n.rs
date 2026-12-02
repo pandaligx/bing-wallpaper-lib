@@ -7,11 +7,17 @@ use serde::{Deserialize, Serialize};
 pub enum LanguagePreference {
     #[default]
     System,
+    #[serde(alias = "en", alias = "en-US", alias = "en-GB")]
     English,
+    #[serde(alias = "zh", alias = "zh-CN", alias = "zh-Hans")]
     SimplifiedChinese,
+    #[serde(alias = "ja", alias = "ja-JP")]
     Japanese,
+    #[serde(alias = "ko", alias = "ko-KR")]
     Korean,
+    #[serde(alias = "ru", alias = "ru-RU")]
     Russian,
+    #[serde(alias = "fr", alias = "fr-FR")]
     French,
 }
 

@@ -91,7 +91,7 @@ pub(crate) fn allowed(source: Source, url: &Url) -> bool {
 async fn read(client: &Client, source: Source, path: &str) -> Result<Vec<u8>> {
     let url = Url::parse(path)?;
     ensure!(allowed(source, &url), "更新地址与已选地区不匹配");
-    let mut response = client.get(url).send().await?.error_for_status()?;
+    let mut response = crate::regional_http::get(client, url).await?;
     let mut body = Vec::new();
     while let Some(chunk) = response.chunk().await? {
         ensure!(body.len() + chunk.len() <= LIMIT, "发布信息过大");
@@ -131,6 +131,16 @@ fn platform_package() -> Result<(&'static str, &'static str, &'static str)> {
 }
 
 pub async fn check(source: Source, download: bool) -> Result<String> {
+    match check_release(source, download).await {
+        Err(e) if e.is::<crate::regional_http::Limited>() => {
+            let limited = e.downcast::<crate::regional_http::Limited>()?;
+            Ok(serde_json::json!({"state":"deferred", "retryAt":limited.0, "provider":source.name()}).to_string())
+        }
+        result => result,
+    }
+}
+
+async fn check_release(source: Source, download: bool) -> Result<String> {
     let client = Client::builder()
         .timeout(Duration::from_secs(25))
         .user_agent("BingWallpaperLib/0.3")
@@ -251,7 +261,7 @@ pub fn installed_notes() -> Result<String> {
         .join("signed-release.json");
     let key = option_env!("BING_WALLPAPER_UPDATE_PUBLIC_KEY").context("缺少更新公钥")?;
     let manifest = verified(
-        &std::fs::read(path)?,
+        &std::fs::read(&path).with_context(|| format!("读取已安装版本的更新清单 {}", path.display()))?,
         &URL_SAFE_NO_PAD.decode(key)?,
         &current,
     )?;
@@ -279,7 +289,9 @@ pub(crate) fn copy_verified(
     let key = option_env!("BING_WALLPAPER_UPDATE_PUBLIC_KEY")
         .filter(|k| !k.is_empty())
         .context("缺少更新公钥")?;
-    let envelope = std::fs::read(root.join("signed-release.json"))?;
+    let manifest_path = root.join("signed-release.json");
+    let envelope = std::fs::read(&manifest_path)
+        .with_context(|| format!("读取已下载的更新清单 {}", manifest_path.display()))?;
     ensure!(envelope.len() <= LIMIT, "清单过大");
     let manifest = verified(&envelope, &URL_SAFE_NO_PAD.decode(key)?, &expected)?;
     let (os, arch, suffix) = platform_package()?;

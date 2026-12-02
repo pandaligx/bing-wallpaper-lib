@@ -1,12 +1,15 @@
+import { TransferProgress } from "./TransferProgress";
 import { computed, List, signal, View, windowSize } from "nsh";
 import { Text } from "./Text";
-import { Button, Dialog, Progress } from "nsh/base";
+import { GlassDialog, GlassFace, dialogClass, glass } from "./Glass";
+import { Button } from "nsh/base";
 import type { ViewRef } from "nsh";
 import { enqueue, jobs, removeJobs, pauseJobs, month, stopJob, photos, saved, transfers } from "../library";
 import type { Job, Photo } from "../library";
 import { smoothWheel, t } from "../preferences";
-import { Action } from "./Action";
+import { Action, AlertActions } from "./Action";
 import { RangeCalendar, type DateRange } from "./RangeCalendar";
+import { GlassSegments } from "./GlassSegments";
 
 const range = signal<DateRange>([null, null]);
 function Task(props: { job: Job }) {
@@ -17,7 +20,7 @@ function Task(props: { job: Job }) {
       ? transfers().find((tr) => tr.date === job().photo.date && tr.state === "active")
       : undefined;
   return (
-    <View class="min-h-10 gap-1 border-b border-border px-2 py-1">
+    <View class="min-h-10 gap-1 rounded-lg border-b border-border bg-card px-2 py-1" style={glass("cell")}>
       <View class="flex-row items-center gap-2">
         <View class="min-w-0 flex-1 gap-1">
           <Text class="text-xs text-foreground line-clamp-1">{job().photo.headline || job().photo.date}</Text>
@@ -76,14 +79,7 @@ function Task(props: { job: Job }) {
       <If when={transfer()}>
         {(tr) => (
           <View class="flex-row items-center gap-2">
-            <Progress
-              class="flex-1"
-              value={(100 * tr().received) / (tr().total || 1)}
-              indeterminate={!tr().total}
-              accessibilityLabel={t("Download progress")}
-              trackClass="h-2 rounded bg-muted"
-              indicatorClass="h-2 rounded bg-primary"
-            />
+            <TransferProgress class="flex-1" label={t("Download progress")} received={tr().received} total={tr().total} />
             <Text class="text-xs">
               {(tr().received / 1048576).toFixed(1)} / {tr().total ? (tr().total! / 1048576).toFixed(1) : "?"}{" "}
               MiB · {Math.round(tr().speed / 1024)} KiB/s
@@ -158,7 +154,7 @@ export function DownloadCenter() {
   const short = () => windowSize().height < 520;
   const controls = () => (
     <View class="gap-2">
-      <View class="shrink-0 gap-2 rounded-xl border border-border bg-card p-2">
+      <View class="shrink-0 gap-2 rounded-xl p-2">
         <Text class="text-xs font-semibold text-foreground">{t("Download scope")}</Text>
         <View class="flex-row flex-wrap gap-2">
           <Action
@@ -166,7 +162,7 @@ export function DownloadCenter() {
             id="batch-all"
             label={t("All history")}
             disabled={!max()}
-            primary={scope() === "all"}
+            selected={scope() === "all"}
             row
             press={() => scope.set("all")}
           />
@@ -175,7 +171,7 @@ export function DownloadCenter() {
             id="batch-month"
             label={t("Current month") + " · " + currentMonth()}
             disabled={!max()}
-            primary={scope() === "month"}
+            selected={scope() === "month"}
             row
             press={() => scope.set("month")}
           />
@@ -185,7 +181,7 @@ export function DownloadCenter() {
             label={t("Favorites") + " · " + saved().length}
             disabled={!saved().length}
             row
-            primary={scope() === "favorites"}
+            selected={scope() === "favorites"}
             press={() => scope.set("favorites")}
           />
         </View>
@@ -206,8 +202,9 @@ export function DownloadCenter() {
               disabled={!max()}
               accessibilityLabel={t("Select a date range")}
               onPress={() => calendarOpen.set(true)}
-              class="rounded-lg border border-border bg-card p-2 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+              class="min-h-7 justify-center rounded-full px-3 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
             >
+              <GlassFace finish="field" radius={14} />
               <Text class="text-xs text-foreground">
                 {span()[0] ? span()[0] + " — " + span()[1] : t("Select a date range")}
               </Text>
@@ -249,18 +246,9 @@ export function DownloadCenter() {
           press={() => removing.set(clearable())}
         />
       </View>
-      <View class="flex-row flex-wrap gap-1">
-        <Each of={groups}>
-          {(item) => (
-            <Action
-              id={"filter-" + item()}
-              label={t(item()) + " · " + counts()[item()]}
-              primary={group() === item()}
-              press={() => group.set(item())}
-            />
-          )}
-        </Each>
-      </View>
+      <GlassSegments options={groups} value={group()} label={t("Tasks")}
+        title={(item) => t(item) + " · " + counts()[item]}
+        itemId={(item) => "filter-" + item} select={(item) => group.set(item)} />
       <If when={!filtered().length}>
         <Text class="p-3 text-xs text-muted-foreground">{t("Empty")}</Text>
       </If>
@@ -295,9 +283,13 @@ export function DownloadCenter() {
         />
       </If>
       <If when={removing().length > 0}>
-        <Dialog
+        <GlassDialog
           open
-          class="m-auto rounded-xl bg-card p-4"
+          role="alertdialog"
+          accessibilityLabel={t("Remove task") + " · " + removing().length}
+          accessibilityDescription={t("Keep downloaded files")}
+          class={dialogClass + " p-4"}
+          backdropStyle={glass("scrim")}
           onOpenChange={({ open }) => {
             if (!open) removing.set([]);
           }}
@@ -307,20 +299,16 @@ export function DownloadCenter() {
               {t("Remove task")} · {removing().length}
             </Text>
             <Text class="text-xs text-muted-foreground">{t("Keep downloaded files")}</Text>
-            <View class="flex-row gap-2">
-              <Action label={t("Cancel")} press={() => removing.set([])} />
-              <Action
-                id="confirm-remove-tasks"
-                primary
-                label={t("Delete")}
-                press={() => {
+            <AlertActions actions={[
+              { label: t("Cancel"), press: () => removing.set([]) },
+              { id: "confirm-remove-tasks", primary: true, destructive: true, label: t("Delete"),
+                press: () => {
                   removeJobs(removing());
                   removing.set([]);
-                }}
-              />
-            </View>
+                } },
+            ]} />
           </View>
-        </Dialog>
+        </GlassDialog>
       </If>
     </View>
   );

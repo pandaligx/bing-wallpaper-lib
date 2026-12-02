@@ -1,15 +1,15 @@
 [package]
 name = "bing-wallpaper-desktop"
-version = "0.3.0"
+version = "0.3.1"
 edition = "2024"
 publish = false
 
 [workspace]
 
 [dependencies]
-nsh-platform-windows = { version = "=0.7.2", default-features = false, features = ["js", "net", "svg"] }
-nsh-base = { version = "=0.7.2", default-features = false }
-nsh-engine = { version = "=0.7.2", default-features = false }
+nsh-platform-windows = { version = "=0.8.0", default-features = false, features = ["js", "net", "svg", "window-adapter"] }
+nsh-base = { version = "=0.8.0", default-features = false }
+nsh-engine = { version = "=0.8.0", default-features = false }
 wallpaper-native = { path = "../ext/wallpaper-native" }
 log = "0.4"
 windows = { version = "0.58", features = ["Win32_Security", "Win32_System_Threading", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
@@ -17,6 +17,7 @@ windows = { version = "0.58", features = ["Win32_Security", "Win32_System_Thread
 [patch.crates-io]
 # See vendor/nsh-platform-windows/WALLPAPER.md for the Windows scroll and presentation integration.
 nsh-platform-windows = { path = "../../vendor/nsh-platform-windows" }
+nsh-engine = { path = "../../vendor/nsh-engine" }
 
 [build-dependencies]
 embed-resource = "3"
@@ -25,4 +26,4 @@ serde_json = "1"
 [profile.release]
 strip = true
 codegen-units = 1
-lto = "thin"
+lto = "fat"

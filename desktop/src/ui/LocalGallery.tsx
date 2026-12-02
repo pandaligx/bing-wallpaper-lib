@@ -1,15 +1,15 @@
-import { effect, Image, keymap, List, signal, View, windowSize } from "nsh";
+import { effect, Image, keymap, List, signal, View } from "nsh";
 import { Text } from "./Text";
+import { GlassDialog, GlassToolbar, dialogClass, glass } from "./Glass";
 import type { ViewRef } from "nsh";
-import { Button, Dialog } from "nsh/base";
+import { Button } from "nsh/base";
 import { Library } from "wallpaper-native";
 import { canApply, run, notify, reportError, smoothWheel, t } from "../preferences";
 import { WallpaperAction } from "./WallpaperAction";
 import { PhotoViewer } from "./PhotoViewer";
 import { localFiles as files, scanLocalFiles } from "../library";
 import { columns } from "./Gallery";
-import { Action } from "./Action";
-import { releaseUnusedImages } from "./Thumbnail";
+import { Action, AlertActions } from "./Action";
 
 function LocalImage(props: {
   name: string;
@@ -58,7 +58,7 @@ function LocalImage(props: {
     return () => {
       visible = false;
       clearTimeout(timer);
-      if (preview) setTimeout(releaseUnusedImages, 0);
+      if (preview) setTimeout(() => Library.trimImages(), 0);
     };
   });
   return (
@@ -130,7 +130,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
   const revision = signal(0);
   effect(() => {
     if (!preview() || confirm().length) return;
-    return keymap.bind({ left: () => step(-1), right: () => step(1), escape: closePreview });
+    return keymap.bind({ left: () => step(-1), right: () => step(1) });
   });
   const cache = new Map<string, string>();
   const pending = new Map<string, Promise<string>>();
@@ -213,7 +213,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
   };
   return (
     <View class="flex-1 gap-2">
-      <View class="flex-row flex-wrap gap-2">
+      <GlassToolbar label={t("Local photos")}>
         <Action icon="refresh-cw" id="scan-local" label={t("Refresh")} press={() => run(scan)} />
         <Action
           icon="folder-open"
@@ -239,7 +239,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
           disabled={!selection().length}
           press={() => confirm.set([...selection()])}
         />
-      </View>
+      </GlassToolbar>
       <If when={!files().length}>
         <Text class="text-xs text-muted-foreground">{t("No downloaded wallpapers yet")}</Text>
       </If>
@@ -256,7 +256,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
         {(name) => {
           let button: ViewRef | undefined;
           return (
-            <View class="w-full min-w-0 gap-1 overflow-hidden rounded-lg border border-border bg-card">
+            <View class="w-full min-w-0 gap-1 overflow-hidden rounded-xl border border-border bg-card" style={glass("cell")}>
               <Button
                 ref={(node) => {
                   button = node;
@@ -281,7 +281,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
                 <Action
                   icon="square-check"
                   id={"select-" + name()}
-                  primary={selection().includes(name())}
+                  selected={selection().includes(name())}
                   label={t("Select")}
                   press={() => toggle(name())}
                 />
@@ -304,7 +304,11 @@ export function LocalGallery(props: { sidebarWidth: number }) {
             aspect={previewAspect()}
             closeId="close-local"
             close={closePreview}
-            photo={() => <LocalImage name={name()} preview loadImage={loadImage} />}
+            anchor={previewOpener}
+            photo={() => <View class="absolute inset-0">
+              <Image src={cache.get(revision() + ":" + name())} class="absolute inset-0" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+              <LocalImage name={name()} preview loadImage={loadImage} />
+            </View>}
             details={() => <FileDetails name={name()} revision={revision()} overlay />}
             actions={() => (
               <View class="flex-row items-center">
@@ -318,9 +322,12 @@ export function LocalGallery(props: { sidebarWidth: number }) {
         )}
       </If>
       <If when={confirm().length > 0}>
-        <Dialog
+        <GlassDialog
           open
-          class="m-auto rounded-lg bg-card"
+          role="alertdialog"
+          accessibilityLabel={t("Delete selected") + " (" + confirm().length + ")?"}
+          class={dialogClass}
+          backdropStyle={glass("scrim")}
           onOpenChange={({ open }) => {
             if (!open) confirm.set([]);
           }}
@@ -329,12 +336,12 @@ export function LocalGallery(props: { sidebarWidth: number }) {
             <Text class="text-sm font-semibold text-foreground">
               {t("Delete selected")} ({confirm().length})?
             </Text>
-            <View class="flex-row gap-2">
-              <Action id="cancel-delete" label={t("Cancel")} press={() => confirm.set([])} />
-              <Action id="confirm-delete" primary label={t("Delete")} press={() => run(remove)} />
-            </View>
+            <AlertActions actions={[
+              { id: "cancel-delete", label: t("Cancel"), press: () => confirm.set([]) },
+              { id: "confirm-delete", primary: true, destructive: true, label: t("Delete"), press: () => run(remove) },
+            ]} />
           </View>
-        </Dialog>
+        </GlassDialog>
       </If>
     </View>
   );

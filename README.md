@@ -11,17 +11,21 @@ Browse the Bing daily wallpaper archive on Windows and Linux. Find a photo by mo
 
 ## Download
 
-[![Free download for Windows x64](docs/badges/download-windows-en.svg)](https://github.com/pandaligx/bing-wallpaper-lib/releases/download/v0.3.0/BingWallpaperLib-v0.3.0-windows-x64.exe)
-[![Free download for Linux x86_64](docs/badges/download-linux-en.svg)](https://github.com/pandaligx/bing-wallpaper-lib/releases/download/v0.3.0/BingWallpaperLib-v0.3.0-linux-x86_64.AppImage)
+[![Free download for Windows x64](docs/badges/download-windows-en.svg)](https://github.com/pandaligx/bing-wallpaper-lib/releases/download/v0.3.1/BingWallpaperLib-v0.3.1-windows-x64.exe)
+[![Free download for Linux x86_64](docs/badges/download-linux-en.svg)](https://github.com/pandaligx/bing-wallpaper-lib/releases/download/v0.3.1/BingWallpaperLib-v0.3.1-linux-x86_64.AppImage)
 
 | System | Getting started |
 | --- | --- |
 | Windows x64 | Open the portable executable. The target is Windows 10 1809 or later. Tested on Windows 11. |
 | Linux x86_64 | Allow the AppImage to run as a program in its file properties, then open it. Requires GTK 4.14+ and WebKitGTK 6.0. Supports GNOME and KDE Plasma. |
 
-Other download locations include [GitHub Releases](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.0), [GitCode Releases](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/v0.3.0) and the [Gitee transition release page](https://gitee.com/pandaligx/bing-wallpaper-lib/releases). For older Windows installations, use [version 0.2.37](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.2.37).
+Version 0.3.1 is distributed through GitHub and GitCode. [Release notes](docs/releases/0.3.1.md#english) · [GitHub Releases](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.1) · [GitCode Releases](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/v0.3.1)
 
-![English gallery showing snow over Bryce Canyon, with the wallpaper archive arranged by year and month](docs/screenshots/0.3.0/home-en.webp)
+## The home gallery
+
+**Light mode.** The latest Bing photo takes the center of the home page. Use the arrows to explore the past two weeks or pick a month in the sidebar. The screenshots show the Windows 0.3.1 app.
+
+[![Light home gallery in English, with the December 2 cover above the photo grid](docs/screenshots/0.3.1/home-en-light.webp)](docs/screenshots/0.3.1/home-en-light.webp)
 
 ## Browse and download
 
@@ -29,7 +33,9 @@ Other download locations include [GitHub Releases](https://github.com/pandaligx/
 - Choose a month, all history, favorites or a date range in the download center, then select **Start download**. Save the original UHD image or choose 4K, 2K or 1K. Pause, retry or clear tasks. Matching photos already on disk are reused.
 - Open your download folder in the local gallery to preview photos, set wallpaper or select multiple files for deletion. The confirmation shows how many files you selected.
 
-![Bryce Canyon in the photo viewer, with its date, credits and wallpaper controls along the bottom](docs/screenshots/0.3.0/preview-en.webp)
+**Dark mode.** The sidebar, title bar and gallery share a dark background. Dates and photo captions stay visible as you browse.
+
+[![Dark home gallery in English, showing the same cover and dated thumbnails](docs/screenshots/0.3.1/home-en-dark.webp)](docs/screenshots/0.3.1/home-en-dark.webp)
 
 ## Automatic wallpaper and preferences
 
@@ -37,11 +43,15 @@ Set a daily time or change wallpaper every 1–1439 minutes after login. The rep
 
 Appearance and language follow the system by default. Choose light or dark mode, adjust the font size, and change the download folder, login startup or tray behavior in Settings. The interface supports Chinese, English, Japanese, Korean, Russian and French.
 
+The palette and language buttons in the title bar work while the gallery stays open. This recording switches from light to dark and from Chinese to English, then back.
+
+![The running app switching theme and interface language from the title bar](docs/screenshots/0.3.1/theme-language.webp)
+
 ## Upgrading from 0.2.37
 
-Save `BingWallpaperLib-v0.3.0-windows-x64.exe` alongside your old executable, quit the classic app from the system tray and open the new file. You can reopen the classic app at any time. The new version reads your favorites, archive and download path from `%LOCALAPPDATA%\BingWallpaperLib`. Your first settings edit saves the original file as `settings.pre-nsh.json`. Unfinished downloads with an `.aria2` file stay on disk.
+Save `BingWallpaperLib-v0.3.1-windows-x64.exe` alongside your old executable, quit the classic app from the system tray and open the new file. You can reopen the classic app at any time. The new version reads your favorites, archive and download path from `%LOCALAPPDATA%\BingWallpaperLib`. Your first settings edit saves the original file as `settings.pre-nsh.json`. Unfinished downloads with an `.aria2` file stay on disk.
 
-Version 0.3.0 introduces the Rust + NSH interface and uses gosh-dl to run downloads inside the app. There is no aria2c installation or background process. Subsequent updates come from GitCode in mainland China and GitHub elsewhere. Choose the update region and interface language independently. This is the final Gitee release. [Read the full 0.3.0 release notes](docs/releases/0.3.0.md#english)
+Version 0.3.0 introduced the Rust + NSH interface and the built-in gosh-dl download engine. Updates come from GitCode in mainland China and GitHub elsewhere. The update region and interface language can be chosen independently. Gitee hosts the final 0.3.0 transition release. [Classic Windows version 0.2.37](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.2.37) · [Migration notes](docs/releases/0.3.0.md#english)
 
 ## Development and credits
 

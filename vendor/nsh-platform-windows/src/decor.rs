@@ -31,6 +31,12 @@ pub(crate) fn begin_frame() -> cache::FrameGuard {
     cache::FrameGuard::begin()
 }
 
+/// Drops cached decoration bitmaps and pooled offscreen device contexts.
+pub(crate) fn clear_caches() {
+    cache::clear();
+    layer::clear();
+}
+
 use std::{cell::RefCell, hash::Hasher};
 
 use nsh_core::{BorderStyle, Borders, Bounds, Color, Outline, Points};
@@ -178,7 +184,7 @@ pub(crate) fn draw_layered(cx: &mut DrawCx<'_>, view: &NshView, world: Mat4) {
                 area.size.height.0 + 2.0 * o,
             );
             if let Some((x, y, bw, bh)) = bounds
-                && let Some((back, bx, by)) = layer::backdrop(cx, x, y, bw, bh)
+                && let Some((back, bx, by)) = layer::backdrop(cx, x, y, bw, bh, None)
             {
                 let placed = layer::transformed(cx.dc, &back, &Matrix3x2::translation(bx, by))?;
                 image = layer::blend(cx.dc, &placed, &image, mode)?;
@@ -225,6 +231,9 @@ pub(crate) fn draw_backdrop(cx: &mut DrawCx<'_>, state: &ViewState) {
     if w <= 0.0 || h <= 0.0 {
         return;
     }
+    if cx.records && !cx.filter_readers.contains(&state.id) {
+        cx.filter_readers.push(state.id);
+    }
     let world = cx.transform;
     let lin = layer::linear(&world);
     // What lies around the bounds blurs into them.
@@ -232,7 +241,8 @@ pub(crate) fn draw_backdrop(cx: &mut DrawCx<'_>, state: &ViewState) {
     let Some((x, y, bw, bh)) = world.bounds(0.0, 0.0, w, h) else {
         return;
     };
-    let Some((back, bx, by)) = layer::backdrop(cx, x - o, y - o, bw + 2.0 * o, bh + 2.0 * o) else {
+    let scratch = cx.live_backdrops.then_some(&state.backdrop_copy);
+    let Some((back, bx, by)) = layer::backdrop(cx, x - o, y - o, bw + 2.0 * o, bh + 2.0 * o, scratch) else {
         return;
     };
     let image = match layer::apply_filters(cx.dc, back, &e.backdrop_filters, &lin, true) {

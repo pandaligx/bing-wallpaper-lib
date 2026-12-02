@@ -7,7 +7,7 @@ on:
         type: boolean
         default: false
   push:
-    branches: [rewrite/nsh-desktop, codex/release-0.3.0]
+    branches: [rewrite/nsh-desktop, codex/release-0.3.0, codex/liquid-glass]
     paths:
       - "desktop/**"
       - "!desktop/*.md"
@@ -66,7 +66,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP"
-          gh release download v0.7.2 --repo longbridge/nsh --pattern "$NSH_ARCHIVE" --pattern "$NSH_ARCHIVE.sha256"
+          gh release download v0.8.0 --repo longbridge/nsh --pattern "$NSH_ARCHIVE" --pattern "$NSH_ARCHIVE.sha256"
           if command -v sha256sum >/dev/null; then sha256sum -c "$NSH_ARCHIVE.sha256"; else shasum -a 256 -c "$NSH_ARCHIVE.sha256"; fi
           if [[ "$NSH_ARCHIVE" == *.zip ]]; then unzip -qo "$NSH_ARCHIVE"; else tar -xf "$NSH_ARCHIVE"; fi
           echo "$RUNNER_TEMP/nsh/bin" >> "$GITHUB_PATH"
@@ -190,6 +190,7 @@ jobs:
           path: target/nsh-validation/*.png
           if-no-files-found: ignore
       - name: Verify Plasma wallpaper on a running desktop
+        id: plasma
         if: runner.os == 'Linux'
         run: |
           sudo apt-get install -y --no-install-recommends plasma-desktop plasma-workspace kwin-x11 kactivitymanagerd
@@ -198,11 +199,11 @@ jobs:
         if: runner.os == 'Linux'
         run: xvfb-run -a dbus-run-session -- node scripts/rehearse-linux-update.mjs
       - uses: actions/upload-artifact@v4
-        if: success() && runner.os == 'Linux'
+        if: always() && runner.os == 'Linux' && steps.plasma.outcome != 'skipped'
         with:
           name: native-window-kde
-          path: target/nsh-validation/*.png
-          if-no-files-found: error
+          path: target/nsh-validation/kde/*.png
+          if-no-files-found: warn
 
   installed-desktops:
     needs: package

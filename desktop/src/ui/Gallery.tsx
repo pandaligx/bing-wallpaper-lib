@@ -1,3 +1,4 @@
+import { TransferProgress } from "./TransferProgress";
 import { computed, createMotion, effect, Image, keymap, List, signal, View, windowSize } from "nsh";
 import { currentWindow } from "nsh/desktop";
 import { Text } from "./Text";
@@ -6,7 +7,7 @@ import { Icon } from "./Icon";
 import { CarouselImage } from "./CarouselImage";
 import { WallpaperAction } from "./WallpaperAction";
 import { PhotoViewer } from "./PhotoViewer";
-import { Button, Progress, Toolbar } from "nsh/base";
+import { Button } from "nsh/base";
 import {
   active,
   download,
@@ -21,33 +22,37 @@ import {
 } from "../library";
 import type { Photo } from "../library";
 import { canApply, smoothWheel, t } from "../preferences";
-import { Action, GlassAction, glassMaterial } from "./Action";
-import { releaseUnusedImages, Thumbnail } from "./Thumbnail";
+import { Action, GlassAction } from "./Action";
+import { captionShade, GlassToolbar, glass, glassPress, PhotoLens } from "./Glass";
+import { releasePreview, Thumbnail } from "./Thumbnail";
 
 const positions = new Map<string, number>();
 const slideDurationMs = 4000;
 let previewOpener: ViewRef | undefined;
-function openPreview(photo: Photo, opener?: ViewRef) {
+let previewAnchor: ViewRef | undefined;
+function openPreview(photo: Photo, opener?: ViewRef, anchor = opener) {
   previewOpener = opener;
+  previewAnchor = anchor;
   selected.set(photo);
 }
 function closePreview() {
   selected.set(null);
   const opener = previewOpener;
   previewOpener = undefined;
+  previewAnchor = undefined;
   if (opener) setTimeout(() => opener.focus(), 0);
 }
 export function columns(sidebarWidth: number) {
   return Math.max(1, Math.floor((windowSize().width - sidebarWidth - 40) / 230));
 }
 const section = () => (page() === "month" ? month() : page());
-function CardActions(props: { photo: Photo; featured?: boolean }) {
+function CardActions(props: { photo: Photo; featured?: boolean; anchor?: () => ViewRef | undefined }) {
   let previewButton: ViewRef | undefined;
   const busy = () => active().includes(props.photo.date);
   const progress = () => transfers().find((tr) => tr.date === props.photo.date && tr.state === "active");
   return (
     <View class="gap-1">
-      <Toolbar class="gap-1" accessibilityLabel={props.photo.headline || props.photo.date}>
+      <GlassToolbar plain={!props.featured} label={props.photo.headline || props.photo.date}>
         <If when={props.featured}>
           <Action
             icon="eye"
@@ -55,7 +60,7 @@ function CardActions(props: { photo: Photo; featured?: boolean }) {
             buttonRef={(node) => {
               previewButton = node;
             }}
-            press={() => openPreview(props.photo, previewButton)}
+            press={() => openPreview(props.photo, previewButton, props.anchor?.())}
           />
         </If>
         <WallpaperAction
@@ -77,16 +82,10 @@ function CardActions(props: { photo: Photo; featured?: boolean }) {
           label={t(saved().includes(props.photo.date) ? "Cancel favorite" : "Favorite")}
           press={() => favorite(props.photo)}
         />
-      </Toolbar>
+      </GlassToolbar>
       <If when={progress()}>
         {(tr) => (
-          <Progress
-            value={(100 * tr().received) / (tr().total || 1)}
-            indeterminate={!tr().total}
-            accessibilityLabel={t("Download progress")}
-            trackClass="h-2 rounded bg-muted"
-            indicatorClass="h-2 rounded bg-primary"
-          />
+          <TransferProgress label={t("Download progress")} received={tr().received} total={tr().total} />
         )}
       </If>
     </View>
@@ -103,6 +102,7 @@ function Featured(props: { available: number; viewportHeight: number; visible: b
     return recent.filter((photo) => photo.date >= cutoff);
   });
   const index = signal(0);
+  const presented = signal<Photo | null>(null);
   const countdown = createMotion({ initial: { scaleX: 0, opacity: 1 } });
   const at = (delta = 0) => slides()[(index() + delta + slides().length) % slides().length];
   const step = (delta: number) => index.set((index() + delta + slides().length) % slides().length);
@@ -138,24 +138,35 @@ function Featured(props: { available: number; viewportHeight: number; visible: b
   });
   function side(delta: number) {
     const hovered = signal(false);
+    const lens = glassPress();
+    let arrowX = 0, arrowY = 0;
+    lens.size(32, 32);
     return (
       <Button
         testID={delta < 0 ? "hero-prev" : "hero-next"}
         accessibilityLabel={t(delta < 0 ? "Previous" : "Next")}
         onMouseEnter={() => hovered.set(true)}
         onMouseLeave={() => hovered.set(false)}
+        onLayout={({bounds}) => {
+          arrowX = (bounds.size.width - 32) / 2;
+          arrowY = (bounds.size.height - 32) / 2;
+        }}
+        onMouseMove={(e) => lens.move(e.pagePosition, { x: e.position.x - arrowX, y: e.position.y - arrowY })}
+        onPressDown={lens.down}
+        onPressUp={lens.up}
         onPress={() => step(delta)}
-        class="flex-1 overflow-hidden rounded-lg bg-muted active:opacity-80 focus-visible:ring-2 focus-visible:ring-ring"
+        class="flex-1 overflow-hidden rounded-lg bg-muted focus-visible:ring-2 focus-visible:ring-ring"
         style={{ height: Math.round(height() * 0.76) }}
       >
-        <CarouselImage side src={at(delta).thumbnail} />
+        <CarouselImage side photo={at(delta)} />
         <View class="absolute inset-0 items-center justify-center" style={{ pointerEvents: "none" }}>
           <View
-            class="size-8 overflow-hidden items-center justify-center rounded-full border border-white/50"
-            style={glassMaterial}
+            class="size-8 items-center justify-center rounded-full"
+            style={lens.style}
           >
+            <PhotoLens pressed={lens.held()} pointer={lens.pointer()} />
             <View testID={delta < 0 ? "hero-prev-wash" : "hero-next-wash"}
-              class={"absolute inset-0 rounded-full transition-colors duration-150 " + (hovered() ? "bg-black/20" : "bg-transparent")} />
+              class={"absolute inset-0 rounded-full transition-colors duration-150 " + (hovered() ? "bg-black/5" : "bg-transparent")} />
             <Icon name={delta < 0 ? "chevron-left" : "chevron-right"} ink="white" size={18} />
           </View>
         </View>
@@ -171,20 +182,12 @@ function Featured(props: { available: number; viewportHeight: number; visible: b
           ref={(node) => {
             opener = node;
           }}
-          accessibilityLabel={t("Preview") + " · " + at().date}
-          onPress={() => openPreview(at(), opener)}
+          accessibilityLabel={t("Preview") + " · " + (presented() ?? at()).date}
+          onPress={() => openPreview(presented() ?? at(), opener)}
           class="overflow-hidden rounded-xl bg-muted focus-visible:ring-2 focus-visible:ring-ring"
           style={{ width: `${centerShare() * 100}%`, height: "100%" }}
         >
-          <CarouselImage src={at().preview} />
-          <View class="absolute bottom-0 inset-x-0 items-center px-3 pt-4 pb-2" style={captionShade}>
-            <If when={!!at().headline && at().headline !== at().date}>
-              <Text class="text-sm text-white text-center line-clamp-1">{at().headline}</Text>
-            </If>
-            <Text testID="hero-date" class="text-xs text-white text-center">
-              {at().date}
-            </Text>
-          </View>
+          <CarouselImage photo={at()} shown={(photo) => presented.set(photo)} />
           <If when={slides().length > 1}>
             <View testID="hero-countdown" class="absolute bottom-0 inset-x-0 overflow-hidden bg-white/25"
               style={{ height: 2, pointerEvents: "none" }}>
@@ -195,16 +198,12 @@ function Featured(props: { available: number; viewportHeight: number; visible: b
         <If when={slides().length > 1}>{side(1)}</If>
       </View>
       <View class="flex-row items-center justify-center">
-        <CardActions featured photo={at()} />
+        <CardActions featured photo={presented() ?? at()} anchor={() => opener} />
       </View>
     </View>
   );
 }
-const captionShade = {
-  pointerEvents: "none" as const,
-  backgroundImage: "linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,0.65))",
-};
-export function Gallery(props: { sidebarWidth: number }) {
+export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
   const scrolled = signal(false), heroVisible = signal(true), viewportHeight = signal(0);
   let offsetY = 0, heroHeight = 0;
   function updateScroll(y: number) {
@@ -213,16 +212,22 @@ export function Gallery(props: { sidebarWidth: number }) {
     heroVisible.set(!heroHeight || y < heroHeight);
   }
   let grid: ListRef | undefined;
-  let previous = "";
+  let previousSection: string | undefined;
+  let previousColumns = 0;
   let version = 0;
   effect(() => {
     const key = section(),
       count = columns(props.sidebarWidth);
-    if (!count || !grid || previous === key + count) return;
-    previous = key + count;
-    scrolled.set((positions.get(key) ?? 0) > 0);
+    if (!grid || (previousSection === key && previousColumns === count)) return;
+    const sameSection = previousSection === key;
+    previousSection = key;
+    previousColumns = count;
     const index = positions.get(key) ?? 0;
     const turn = ++version;
+    // The native list retains its pixel offset across layout. An index of
+    // zero also covers a partially scrolled hero or first row.
+    if (sameSection && !index) return;
+    scrolled.set(index > 0);
     setTimeout(() => {
       if (turn !== version || section() !== key || !grid) return;
       if (index) grid.scrollToIndex({ index, animated: false });
@@ -246,7 +251,7 @@ export function Gallery(props: { sidebarWidth: number }) {
         class="flex-1"
         header={
           <If when={page() === "home" && photos().length > 0}>
-            <Featured available={windowSize().width - props.sidebarWidth - 24} viewportHeight={viewportHeight()} visible={heroVisible()}
+            <Featured available={windowSize().width - props.sidebarWidth - 24} viewportHeight={viewportHeight()} visible={heroVisible() && !props.covered}
               measured={(height) => { heroHeight = height; updateScroll(offsetY); }} />
           </If>
         }
@@ -273,7 +278,8 @@ export function Gallery(props: { sidebarWidth: number }) {
             missing = signal(false);
           return (
             <View
-              class="overflow-hidden rounded-lg bg-card"
+              class="overflow-hidden rounded-xl border border-border bg-card"
+              style={glass("cell")}
               onMouseEnter={() => hovered.set(true)}
               onMouseLeave={() => hovered.set(false)}
             >
@@ -320,8 +326,9 @@ export function Gallery(props: { sidebarWidth: number }) {
   );
 }
 export function Preview(props: { photo: Photo }) {
-  effect(() => () => {
-    setTimeout(releaseUnusedImages, 0);
+  effect(() => {
+    const url = props.photo.preview;
+    return () => { setTimeout(() => releasePreview(url), 0); };
   });
   const item = () => props.photo;
   const list = () => entries();
@@ -330,7 +337,7 @@ export function Preview(props: { photo: Photo }) {
     const next = list()[index() + delta];
     if (next) selected.set(next);
   }
-  keymap.bind({ left: () => step(-1), right: () => step(1), escape: closePreview });
+  keymap.bind({ left: () => step(-1), right: () => step(1) });
   const transfer = () => transfers().find((tr) => tr.date === item().date && tr.state === "active");
   return (
     <PhotoViewer
@@ -338,8 +345,14 @@ export function Preview(props: { photo: Photo }) {
       title={item().headline || item().date}
       closeId="close-preview"
       close={closePreview}
+      anchor={previewAnchor}
       photo={() => (
-        <Image src={item().preview} style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+        <View class="absolute inset-0">
+          <If when={item().thumbnail && item().thumbnail !== item().preview}>
+            <Image src={item().thumbnail} class="absolute inset-0" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+          </If>
+          <Image src={item().preview} class="absolute inset-0" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+        </View>
       )}
       details={() => (
         <View>
@@ -348,13 +361,7 @@ export function Preview(props: { photo: Photo }) {
           </Text>
           <If when={transfer()}>
             {(tr) => (
-              <Progress
-                value={(100 * tr().received) / (tr().total || 1)}
-                indeterminate={!tr().total}
-                accessibilityLabel={t("Download progress")}
-                trackClass="h-2 rounded bg-muted"
-                indicatorClass="h-2 rounded bg-primary"
-              />
+              <TransferProgress label={t("Download progress")} received={tr().received} total={tr().total} />
             )}
           </If>
         </View>

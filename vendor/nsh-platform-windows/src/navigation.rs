@@ -1189,8 +1189,11 @@ impl Nav {
         set_shift(&view, (0.0, 0.0));
         set_fade(&view, 1.0);
         let mut restored = false;
+        // A field hidden meanwhile (`display: none` around it) is not given
+        // the focus back, as a custom view that is no stop is not.
         if let Some(field) = restore
             && field.attached()
+            && crate::keyboard::seen(&field)
             && crate::text_input::focused(surface).is_none()
             && is_ancestor(&self.focus_scope(surface), &field)
         {
@@ -1650,6 +1653,37 @@ pub(crate) fn focus_scope(surface: &Surface) -> NshView {
     surface.nav.borrow().focus_scope(surface)
 }
 
+/// Window `window` of the app's own opened: the modals presented for it
+/// earlier in the batch (a dialog open from the first render is inserted
+/// before the window that holds it) were hosted by the surface's root,
+/// where its input never reaches them; they move into the window's root.
+pub(crate) fn window_opened(surface: &Rc<Surface>, window: NodeId) {
+    let Some(root) = crate::app_window::root_view(surface, window) else {
+        return;
+    };
+    let mut nav = surface.nav.borrow_mut();
+    let waiting: Vec<NodeId> = nav
+        .order
+        .iter()
+        .copied()
+        .filter(|id| {
+            nav.modals
+                .get(id)
+                .is_some_and(|m| m.config.window == window && m.host.is_none() && m.view.is_some())
+        })
+        .collect();
+    for id in waiting {
+        let Some(m) = nav.modals.get_mut(&id) else {
+            continue;
+        };
+        if let Some(view) = &m.view {
+            view.insert_before(&root, None);
+        }
+        m.host = Some(root.clone());
+        nav.size_modal(surface, id);
+    }
+}
+
 /// Modal `view` is shown in a window of its own (`Window.open`) instead:
 /// it leaves the surface's modals at once, without events, and the field
 /// it took the keyboard from gets it back.
@@ -1667,6 +1701,7 @@ pub(crate) fn release(surface: &Rc<Surface>, view: &NshView) {
     set_fade(view, 1.0);
     if let Some(field) = restore
         && field.attached()
+        && crate::keyboard::seen(&field)
         && crate::text_input::focused(surface).is_none()
     {
         crate::text_input::focus(&field);

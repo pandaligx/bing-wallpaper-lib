@@ -1,4 +1,4 @@
-import { computed, effect, locale, localeSettings, setColorScheme, setTheme, signal } from "nsh";
+import { computed, effect, locale, localeSettings, reduceMotion, setColorScheme, setTheme, signal } from "nsh";
 import { setLocale } from "nsh/i18n";
 import { Library } from "wallpaper-native";
 
@@ -6,6 +6,8 @@ export interface Preferences {
   language: string;
   ui_font_size?: number;
   smooth_wheel?: boolean;
+  show_fps?: boolean;
+  photo_motion?: "full" | "system" | "off";
   auto_update_enabled?: boolean;
   theme_preference: "system" | "light" | "dark";
   download_dir: string | null;
@@ -27,6 +29,10 @@ export interface Preferences {
 
 export const preferences = signal<Preferences | null>(null);
 export const smoothWheel = () => preferences()?.smooth_wheel ?? true;
+export function photoMotion() {
+  const preference = preferences()?.photo_motion ?? "system";
+  return preference === "system" ? (reduceMotion() ? "reduced" : "full") : preference;
+}
 export const uiFontSize = signal(12);
 export const status = signal("");
 export const isError = signal(false);
@@ -51,8 +57,8 @@ export function reportError(error: unknown, retry?: () => void) {
   retryNotice.set(retry ?? null);
   isError.set(true);
   const reason = error instanceof Error ? error.message : String(error);
-  void Library.logError(reason).catch(() => {});
   status.set(reason.replace(/^(?:Error:\s*)+/, "").trim() || t("Failed"));
+  void Promise.resolve(Library.logError(reason)).catch(() => {});
 }
 export const applied = signal(false);
 export const canApply = signal(false);
@@ -64,6 +70,9 @@ const keys =
 keys.push("Speed", "Remaining");
 export const monthNames = "January February March April May June July August September October November December".split(" ");
 const extras: Record<string, string[]> = {
+  "Photo transitions": ["图片动效", "写真のアニメーション", "사진 전환 효과", "Анимация фотографий", "Transitions des photos"],
+  "Enabled": ["开启", "オン", "켜짐", "Включено", "Activées"],
+  "Disabled": ["关闭", "オフ", "꺼짐", "Выключено", "Désactivées"],
   Sun: ["日", "日", "일", "Вс", "dim."],
   Mon: ["一", "月", "월", "Пн", "lun."],
   Tue: ["二", "火", "화", "Вт", "mar."],
@@ -73,6 +82,7 @@ const extras: Record<string, string[]> = {
   Sat: ["六", "土", "토", "Сб", "sam."],
   "Previous page": ["上一页", "前のページ", "이전 페이지", "Предыдущая страница", "Page précédente"],
   "Next page": ["下一页", "次のページ", "다음 페이지", "Следующая страница", "Page suivante"],
+  "Show FPS": ["显示 FPS", "FPS を表示", "FPS 표시", "Показывать FPS", "Afficher les FPS"],
   "Smooth mouse wheel": [
     "平滑滚轮",
     "ホイールを滑らかに",
@@ -180,6 +190,7 @@ const extras: Record<string, string[]> = {
   Cancelled: ["已取消", "キャンセル済み", "취소됨", "Отменено", "Annulé"],
   Pause: ["暂停", "一時停止", "일시 정지", "Пауза", "Pause"],
   Retry: ["重试", "再試行", "재시도", "Повторить", "Réessayer"],
+  "Retry after": ["可重试时间", "再試行可能時刻", "다시 시도 가능 시간", "Повторите после", "Réessayer après"],
   Save: ["保存", "保存", "저장", "Сохранить", "Enregistrer"],
   Cancel: ["取消", "キャンセル", "취소", "Отмена", "Annuler"],
   Region: ["更新地区", "更新地域", "업데이트 지역", "Регион обновлений", "Région des mises à jour"],
@@ -232,40 +243,50 @@ export function syncLanguage() {
 let themeApplied = false;
 function accept(raw: string) {
   const value: Preferences = JSON.parse(raw);
+  value.theme_preference ??= "system";
+  value.language ??= "system";
   uiFontSize.set(Math.min(20, Math.max(10, value.ui_font_size ?? 12)));
   if (!themeApplied) {
-    const light = "#0067c5",
-      dark = "#2686e1";
+    const light = "#0071d4",
+      dark = "#0877cf";
     setTheme({
       cssVars: {
         light: {
-          background: "#f6f7f9",
-          foreground: "#17191c",
-          card: "#ffffff",
-          sidebar: "#f0f2f5",
-          muted: "#e7ebf0",
-          accent: "#e3e9ef",
-          border: "#d3d9e0",
-          input: "#a3adb9",
-          popover: "#ffffff",
-          "sidebar-accent": "#dce2eb",
+          background: "#f2f2f7",
+          foreground: "#171719",
+          card: "rgba(255,255,255,0.60)",
+          sidebar: "#e3e2e1",
+          muted: "#dedee2",
+          "muted-foreground": "#4c4c53",
+          accent: "rgba(0,0,0,.05)",
+          border: "rgba(0,0,0,.08)",
+          input: "rgba(60,60,67,.30)",
+          popover: "#fafafc",
+          "popover-foreground": "#171719",
+          "sidebar-accent": "rgba(0,0,0,.10)",
+          destructive: "#b23844",
+          "danger-fill": "#ae3440",
           primary: light,
           ring: light,
           "primary-foreground": "#ffffff",
         },
         dark: {
-          background: "#151619",
-          foreground: "#f2f3f5",
-          card: "#222429",
-          sidebar: "#1b1d21",
-          muted: "#30353b",
-          accent: "#353b43",
-          border: "#41464d",
-          input: "#737e89",
-          popover: "#222429",
-          "sidebar-accent": "#363b44",
+          background: "#1c1c1f",
+          foreground: "#fafafa",
+          card: "rgba(40,40,40,.62)",
+          sidebar: "#131313",
+          muted: "#424246",
+          "muted-foreground": "#c6c6cb",
+          accent: "rgba(255,255,255,.10)",
+          border: "rgba(255,255,255,.13)",
+          input: "rgba(235,235,245,.30)",
+          popover: "#1c1c1f",
+          "popover-foreground": "#fafafa",
+          "sidebar-accent": "rgba(255,255,255,.145)",
+          destructive: "#ffadb4",
+          "danger-fill": "#ad3441",
           primary: dark,
-          ring: dark,
+          ring: "#84d4f4",
           "primary-foreground": "#ffffff",
         },
       },

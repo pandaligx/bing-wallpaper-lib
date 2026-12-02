@@ -1,0 +1,3 @@
+# Same dependencies and version as the locked GTK crate. Use the patched
+# image callback priority in both the AppImage and the native test host.
+paths = ["linux/nsh-platform-linux"]

@@ -1,0 +1,62 @@
+import { createMotion, effect, reduceMotion, signal, View } from "nsh";
+import type { Bounds, ViewRef } from "nsh";
+import { Radio, RadioGroup } from "nsh/base";
+import { GlassFace } from "./Glass";
+import { Text } from "./Text";
+
+export function GlassSegments<T extends string>(props: {
+  label: string; options: readonly T[]; value: T; title: (option: T) => string; select: (option: T) => void;
+  itemId: (option: T) => string;
+}) {
+  const layout = new Map<T, Bounds>();
+  const selection = signal<Bounds | null>(null);
+  const motion = createMotion({ initial: { translateX: 0, translateY: 0 } });
+  let current: T | undefined;
+
+  function place(value: T) {
+    const next = layout.get(value);
+    if (!next) return;
+    const { x, y } = next.origin;
+    const animate = current !== undefined && current !== value && !reduceMotion();
+    current = value;
+    selection.set(next);
+    if (animate) {
+      void motion.translateX.spring(x, { stiffness: 480, damping: 34 });
+      void motion.translateY.spring(y, { stiffness: 480, damping: 34 });
+    } else {
+      motion.translateX.set(x);
+      motion.translateY.set(y);
+    }
+  }
+  effect(() => place(props.value));
+
+  return <RadioGroup accessibilityLabel={props.label}
+    class="self-start min-w-0 flex-row flex-wrap items-center rounded-2xl p-1">
+    <GlassFace finish="field" radius={16} />
+    <If when={selection()}>
+      {(box) => <View importantForAccessibility="no-hide-descendants" class="absolute left-0 top-0" style={{
+        pointerEvents: "none", width: box().size.width, height: box().size.height,
+        transform: [{ translateX: motion.translateX }, { translateY: motion.translateY }],
+      }}><GlassFace radius={14} /></View>}
+    </If>
+    <Each of={props.options}>
+      {(option) => {
+        let radio: ViewRef | undefined;
+        return <Radio ref={(view) => { radio = view; }}
+          testID={props.itemId(option())} accessibilityLabel={props.title(option())}
+          checked={props.value === option()} onChange={() => {
+            props.select(option());
+            // An unchecked radio becomes the group's tab stop after selection.
+            radio?.focus();
+          }}
+          onLayout={({ bounds }) => {
+            layout.set(option(), bounds);
+            if (props.value === option()) place(option());
+          }}
+          class="min-h-7 min-w-0 items-center justify-center rounded-full px-2 hover:bg-accent/40 active:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring">
+          <Text class="text-xs text-foreground">{props.title(option())}</Text>
+        </Radio>;
+      }}
+    </Each>
+  </RadioGroup>;
+}

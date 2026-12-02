@@ -126,6 +126,14 @@ pub(crate) trait Hosted {
         let _ = (x, y, event);
         false
     }
+
+    /// True when this hosted item paints strictly within its hosted rectangle
+    /// and does not manage a child HWND that needs placement clears (`placed`
+    /// while out of sight): off-screen culling, partial-damage skipping, and
+    /// [`crate::render::drawn_area`] can treat it like ordinary view content.
+    fn clips_to_bounds(&self) -> bool {
+        false
+    }
 }
 
 /// An item a view hosts at `rect` (view coordinates).
@@ -165,6 +173,8 @@ pub(crate) struct ViewState {
     pub(crate) concealed: bool,
     /// Scroll state (scroll views).
     pub(crate) scroll: Option<ScrollState>,
+    /// Direction of the last smooth mouse notch on this scroll view.
+    pub(crate) notch_direction: i8,
     /// Text content (text views).
     pub(crate) text: Option<crate::text::DrawnText>,
     /// Image content (image views).
@@ -174,6 +184,8 @@ pub(crate) struct ViewState {
     /// What a shader draws under the content and children
     /// ([`crate::shader`]).
     pub(crate) shader: Option<crate::shader::ShaderState>,
+    /// Scratch texture for this view's live backdrop filter. Pixels are overwritten each draw.
+    pub(crate) backdrop_copy: RefCell<Option<Box<crate::decor::layer::BackdropCopy>>>,
     /// Text field (input views).
     pub(crate) input: Option<Rc<crate::text_input::InputState>>,
     /// Hosted items, drawn above the children.
@@ -209,10 +221,12 @@ impl ViewState {
                 s.can_zoom = true;
                 s
             }),
+            notch_direction: 0,
             text: None,
             image: None,
             canvas: None,
             shader: None,
+            backdrop_copy: RefCell::default(),
             input: None,
             natives: Vec::new(),
             overflow: None,
@@ -225,6 +239,12 @@ impl ViewState {
     pub(crate) fn opacity(&self) -> f32 {
         let live = self.live.as_ref().map_or(1.0, |l| l.opacity());
         self.anim.opacity.unwrap_or(self.style.opacity) * self.fade * live
+    }
+
+    /// True when any hosted item on this view may paint outside its hosted
+    /// rectangle or requires placement updates even when clipped/off-screen.
+    pub(crate) fn has_unclipped_natives(&self) -> bool {
+        self.natives.iter().any(|n| !n.item.clips_to_bounds())
     }
 
     /// Its borders, with an animated color.
@@ -763,6 +783,33 @@ impl NshView {
             let Some(parent) = parent else {
                 drop(s);
                 return self.attached_root(&view).then_some(m);
+            };
+            let local = parent.state().child_matrix(&s);
+            drop(s);
+            m = Mat4::mul(&m, &local);
+            view = parent;
+        }
+    }
+
+    /// The transform from this view's coordinates to its owning window's
+    /// client DIPs, including the root view's own transform (matching
+    /// [`crate::render::draw_view`]), or `None` when not attached.
+    pub(crate) fn to_window(&self) -> Option<Mat4> {
+        let mut m = Mat4::new();
+        let mut view = self.clone();
+        loop {
+            let parent = view.parent_view();
+            let s = view.state();
+            let Some(parent) = parent else {
+                let root_t = s.transform();
+                drop(s);
+                if !self.attached_root(&view) {
+                    return None;
+                }
+                return Some(match root_t {
+                    Some(t) => Mat4::mul(&m, &t),
+                    None => m,
+                });
             };
             let local = parent.state().child_matrix(&s);
             drop(s);

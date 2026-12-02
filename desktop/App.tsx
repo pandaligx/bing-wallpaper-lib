@@ -1,6 +1,7 @@
-import { computed, effect, Image, mount, Scroll, signal, View, windowSize } from "nsh";
+import { TransferProgress } from "./src/ui/TransferProgress";
+import { computed, effect, Image, mount, perfStats, Scroll, setFpsEnabled, setFpsMode, signal, View, windowSize } from "nsh";
 import { Text } from "./src/ui/Text";
-import { Dialog, MenuButton, Progress } from "nsh/base";
+import { Toolbar } from "nsh/base";
 import { Application, currentWindow, displays, Tray, Window } from "nsh/desktop";
 import { Library } from "wallpaper-native";
 import {
@@ -47,12 +48,39 @@ import {
 } from "./src/preferences";
 import { observeMonitors } from "./src/ui/WallpaperAction";
 import { Icon } from "./src/ui/Icon";
-import { blurWindowContent } from "./src/ui/PhotoViewer";
-import { Action, ActionHint } from "./src/ui/Action";
+import { Action, AlertActions } from "./src/ui/Action";
+import { GlassDialog, dialogClass, glass, opaqueMaterials, windowBlurRadius } from "./src/ui/Glass";
+import { ToolbarChoice } from "./src/ui/WallpaperOptions";
 import { Gallery, Preview } from "./src/ui/Gallery";
 import { LocalGallery } from "./src/ui/LocalGallery";
 import { DownloadCenter } from "./src/ui/DownloadCenter";
 import { languages, Region, Settings } from "./src/ui/Settings";
+
+function FrameCounter() {
+  const nativeReading = signal<number | null>(null);
+  const useProfiler = signal(false);
+  effect(() => {
+    if (Library.windowFrameRate(true) !== -1) {
+      const timer = setInterval(() => nativeReading.set(Library.windowFrameRate(false)), 1000);
+      return () => clearInterval(timer);
+    }
+    useProfiler.set(true);
+    setFpsMode("hidden");
+    setFpsEnabled(true);
+    return () => setFpsEnabled(false);
+  });
+  const reading = computed(() => {
+    const fps = useProfiler() ? perfStats()?.fps : nativeReading();
+    return fps != null && fps >= 0 ? String(Math.round(fps)) : "";
+  });
+  return <View testID="toolbar-fps" class="h-7 w-10 shrink-0 items-center justify-center"
+    desktop={{ windowDrag: true }}>
+    <If when={reading() !== ""}>
+      <Text testID="toolbar-fps-value" accessibilityLabel={reading() + " FPS"}
+        class="text-xs text-muted-foreground">{reading()}</Text>
+    </If>
+  </View>;
+}
 
 const destinations = [
   { key: "home", icon: "house", label: "Home" },
@@ -72,13 +100,7 @@ function UpdateProgress(props: { bytes?: number }) {
     speed() && total() ? Math.ceil(Math.max(0, total() - received()) / speed()) + " s" : "…";
   return (
     <View class="gap-1">
-      <Progress
-        value={total() ? (100 * received()) / total() : 0}
-        indeterminate={!row() || !total()}
-        accessibilityLabel={t("Download progress")}
-        trackClass="h-2 rounded bg-muted"
-        indicatorClass="h-2 rounded bg-primary"
-      />
+      <TransferProgress label={t("Download progress")} received={received()} total={row() ? total() : undefined} />
       <Text class="text-xs text-muted-foreground">
         {(received() / 1048576).toFixed(1)} / {(total() / 1048576).toFixed(1)} MiB
         {" · "}
@@ -102,6 +124,19 @@ function App() {
   const installed = signal<{ version: string; cn: boolean; text: string } | null>(null);
   syncLanguage();
   observeMonitors();
+  effect(() => {
+    let revision = 0;
+    async function readAppearance() {
+      const request = ++revision;
+      try {
+        const value = await Library.opaqueMaterials();
+        if (request === revision) opaqueMaterials.set(value);
+      } catch (error) { reportError(error); }
+    }
+    readAppearance();
+    const stop = win.on("focusChange", ({ focused }) => { if (focused) readAppearance(); });
+    return () => { ++revision; stop(); };
+  });
 
   const inGallery = () => page() === "home" || page() === "month" || page() === "favorites";
   const temporaryTray = signal(false);
@@ -303,8 +338,6 @@ function App() {
       local: localFiles().length,
       downloads: jobs().length,
     })[id];
-  const menuClass =
-    "h-7 w-7 items-center justify-center rounded-lg hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring";
   const title = () =>
     page() === "month"
       ? month()
@@ -315,14 +348,15 @@ function App() {
         );
   return (
     <View
-      class="flex-1 bg-background text-xs text-foreground"
-      style={{ filter: blurWindowContent() ? "blur(18px)" : undefined }}
+      testID="window-surface"
+      class="flex-1 text-xs text-foreground"
+      style={{ ...glass("canvas"), filter: windowBlurRadius() ? `blur(${windowBlurRadius()}px)` : undefined }}
     >
       <View class="flex-1 flex-row">
         <If when={sidebarWidth() > 0}>
           <View
             testID="navigation-rail"
-            class="shrink-0 border-r border-sidebar-border bg-sidebar"
+            class="shrink-0"
             style={{ width: sidebarWidth(), paddingTop: win.titleBar().left > 0 ? win.titleBar().height : 0 }}
           >
             <View
@@ -346,11 +380,10 @@ function App() {
                 {(entry) => (
                   <Action
                     count={expandedRail() ? badgeCount(entry().key) : undefined}
-                    rail
                     row={expandedRail()}
                     icon={entry().icon}
                     id={"nav-" + entry().key}
-                    primary={page() === entry().key}
+                    selected={page() === entry().key}
                     label={t(entry().label)}
                     shortLabel={entry().key === "local" ? t("Local photos") : undefined}
                     press={() => go(entry().key)}
@@ -387,7 +420,7 @@ function App() {
                                 id={"month-" + ym()}
                                 label={ym()}
                                 shortLabel={t(monthNames[Number(ym().slice(5)) - 1])}
-                                primary={page() === "month" && month() === ym()}
+                                selected={page() === "month" && month() === ym()}
                                 press={() => {
                                   go("month", ym());
                                 }}
@@ -406,11 +439,10 @@ function App() {
             </If>
             <View class={"border-t border-sidebar-border " + (windowSize().height < 260 ? "px-2" : "p-2")}>
               <Action
-                rail
                 row={expandedRail()}
                 icon="settings-2"
                 id="nav-settings"
-                primary={page() === "settings"}
+                selected={page() === "settings"}
                 label={t("Settings")}
                 press={() => go("settings")}
               />
@@ -420,66 +452,52 @@ function App() {
         <View class="flex-1 min-w-0">
           <View
             testID="window-toolbar"
-            class="shrink-0 flex-row items-center gap-1 bg-background"
+            class="shrink-0 flex-row items-center gap-1"
             style={{
               height: Math.max(32, win.titleBar().height),
               paddingRight: win.titleBar().right,
               paddingLeft: Math.max(12, win.titleBar().left - sidebarWidth() + 8),
             }}
           >
-            <Action
-              icon="chevron-left"
-              id="nav-back"
-              small
-              label={t("Back")}
-              disabled={cursor() === 0}
-              press={() => travel(-1)}
-            />
-            <Action
-              icon="chevron-right"
-              id="nav-forward"
-              small
-              label={t("Forward")}
-              disabled={cursor() >= latest()}
-              press={() => travel(1)}
-            />
-            <Action
-              icon="panel-left"
-              id="navigation"
-              small
-              label={t("Show/hide sidebar")}
-              press={() => (narrow() ? drawer.set(!drawer()) : sidebarCollapsed.set(!sidebarCollapsed()))}
-            />
-            <MenuButton
-              testID="toolbar-theme"
-              tooltip={<ActionHint id="hint-theme" label={t("Theme")} />}
-              class={menuClass}
-              accessibilityLabel={t("Theme")}
-              items={(["system", "light", "dark"] as const).map((id) => ({
-                id,
-                label: t(id === "system" ? "Follow system" : id === "light" ? "Light" : "Dark"),
-                checked: preferences()?.theme_preference === id,
-              }))}
-              onSelect={({ id }) =>
-                run(() => configure({ theme_preference: id as "system" | "light" | "dark" }))
-              }
-            >
-              <Icon name="palette" size={14} />
-            </MenuButton>
-            <MenuButton
-              testID="toolbar-language"
-              tooltip={<ActionHint id="hint-language" label={t("Language")} />}
-              class={menuClass}
-              accessibilityLabel={t("Language")}
-              items={languages.map(([id, label]) => ({
-                id,
-                label: t(label),
-                checked: preferences()?.language === id,
-              }))}
-              onSelect={({ id }) => run(() => configure({ language: id }))}
-            >
-              <Icon name="languages" size={14} />
-            </MenuButton>
+            <Toolbar accessibilityLabel={t("Navigation")} class="shrink-0 flex-row items-center gap-1">
+              <Action
+                icon="chevron-left"
+                id="nav-back"
+                small
+                label={t("Back")}
+                disabled={cursor() === 0}
+                press={() => travel(-1)}
+              />
+              <Action
+                icon="chevron-right"
+                id="nav-forward"
+                small
+                label={t("Forward")}
+                disabled={cursor() >= latest()}
+                press={() => travel(1)}
+              />
+              <Action
+                icon="panel-left"
+                id="navigation"
+                small
+                label={t("Show/hide sidebar")}
+                press={() => (narrow() ? drawer.set(!drawer()) : sidebarCollapsed.set(!sidebarCollapsed()))}
+              />
+              <ToolbarChoice id="theme" icon="palette" label={t("Theme")}
+                value={preferences()?.theme_preference ?? "system"}
+                items={(["system", "light", "dark"] as const).map((id) => ({
+                  value: id, title: t(id === "system" ? "Follow system" : id === "light" ? "Light" : "Dark"),
+                }))}
+                choose={(id) =>
+                  run(() => configure({ theme_preference: id as "system" | "light" | "dark" }))
+                }
+              />
+              <ToolbarChoice id="language" icon="languages" label={t("Language")}
+                items={languages.map(([value, label]) => ({ value, title: t(label) }))}
+                value={preferences()?.language ?? "system"}
+                choose={(id) => run(() => configure({ language: id }))} />
+            </Toolbar>
+            <If when={preferences() && preferences()?.show_fps !== false}><FrameCounter /></If>
             <View class="flex-1 h-full" desktop={{ windowDrag: true }} />
             <If when={update()}>
               {(item) => (
@@ -501,9 +519,7 @@ function App() {
           </View>
           <View class="flex-1 gap-2 p-3">
             <If when={page() !== "home" && page() !== "settings"}>
-              <Text testID="page-title" class="text-base font-semibold text-foreground">
-                {title()}
-              </Text>
+              <Text testID="page-title" class="self-start py-1 text-base font-semibold text-foreground">{title()}</Text>
             </If>
             <If when={!ready()}>
               <Text class="text-xs">{t("Loading wallpaper list...")}</Text>
@@ -512,7 +528,7 @@ function App() {
               <Region />
             </If>
             <If when={inGallery()}>
-              <Gallery sidebarWidth={sidebarWidth()} />
+              <Gallery sidebarWidth={sidebarWidth()} covered={confirmingExit() || !!installed() || (showUpdate() && !!update())} />
             </If>
             <If when={page() === "local"}>
               <LocalGallery sidebarWidth={sidebarWidth()} />
@@ -525,7 +541,8 @@ function App() {
             </If>
             <If when={!!status()}>
               <View
-                class="flex-row items-center gap-2 border-t border-border py-1"
+                class="flex-row items-center gap-2 rounded-xl border border-border bg-card px-2 py-1"
+                style={glass("floating")}
                 accessibilityLiveRegion={isError() ? "assertive" : "polite"}
               >
                 <Icon
@@ -561,9 +578,11 @@ function App() {
       <If when={selected()}>{(photo) => <Preview photo={photo()} />}</If>
       <If when={showUpdate() ? update() : null}>
         {(item) => (
-          <Dialog
+          <GlassDialog
             open
-            class="m-auto rounded-lg bg-card"
+            class={dialogClass}
+            backdropStyle={glass("scrim")}
+            accessibilityLabel={t("Update available") + " · " + item().version}
             onOpenChange={({ open }) => {
               if (!open) showUpdate.set(false);
             }}
@@ -597,16 +616,17 @@ function App() {
                 />
               </View>
             </View>
-          </Dialog>
+          </GlassDialog>
         )}
       </If>
       <If when={installed()}>
         {(item) => (
-          <Dialog
+          <GlassDialog
             open
-            class="m-auto rounded-xl bg-card"
+            class={dialogClass}
+            accessibilityLabel={(item().cn ? "更新内容" : "What’s new") + " · " + item().version}
             style={{ width: Math.min(490, windowSize().width - 32), alignSelf: "center" }}
-            backdropStyle={{ backgroundColor: "rgba(32,36,42,0.24)" }}
+            backdropStyle={glass("scrim")}
             onOpenChange={({ open }) => {
               if (!open) installed.set(null);
             }}
@@ -624,57 +644,47 @@ function App() {
                 <Action primary label={item().cn ? "完成" : "Done"} press={() => installed.set(null)} />
               </View>
             </View>
-          </Dialog>
+          </GlassDialog>
         )}
       </If>
       <If when={confirmingExit()}>
-        <Dialog
+        <GlassDialog
           open
-          class="m-auto rounded-xl bg-card"
+          class={dialogClass}
           role="alertdialog"
           accessibilityLabel={t("Exit application")}
           onOpen={() => cancelExit?.focus()}
-          style={{ width: Math.min(360, windowSize().width - 32), alignSelf: "center" }}
-          backdropStyle={{ backgroundColor: "rgba(32,36,42,0.24)", backdropFilter: "blur(8px)" }}
+          backdropStyle={glass("scrim")}
           onOpenChange={({ open }) => {
             if (!open) confirmingExit.set(false);
           }}
         >
-          <View testID="exit-prompt" class="gap-3 p-4">
-            <View class="flex-row items-center gap-3">
-              <Image src={brand} style={{ width: 36, height: 36 }} />
-              <View class="min-w-0 flex-1 gap-1">
-                <Text class="text-sm font-semibold text-foreground">{t("Quit wallpaper library?")}</Text>
-                <If when={active().length > 0}>
-                  <Text class="text-xs text-muted-foreground">
-                    {t("Active")} · {active().length}
-                  </Text>
-                </If>
+          <Scroll smoothWheel={smoothWheel()} style={{ maxHeight: Math.max(48, windowSize().height - 32) }}>
+            <View testID="exit-prompt" class="gap-4 p-4">
+              <View class="flex-row items-center gap-3">
+                <Image src={brand} style={{ width: 36, height: 36 }} />
+                <View class="min-w-0 flex-1 gap-1">
+                  <Text class="text-sm font-semibold text-foreground">{t("Quit wallpaper library?")}</Text>
+                  <If when={active().length > 0}>
+                    <Text class="text-xs text-muted-foreground">{t("Active")} · {active().length}</Text>
+                  </If>
+                </View>
               </View>
-            </View>
-            <View class="flex-row flex-wrap justify-end gap-2 border-t border-border pt-2">
-              <Action
-                id="cancel-exit"
-                buttonRef={(node) => {
-                  cancelExit = node;
-                }}
-                label={t("Cancel")}
-                press={() => confirmingExit.set(false)}
-              />
-              <If when={Library.trayAvailable()}>
-                <Action
-                  label={t("Minimize to tray")}
-                  press={() => {
+              <AlertActions actions={[
+                { id: "cancel-exit", buttonRef: node => { cancelExit = node; },
+                  label: t("Cancel"), press: () => confirmingExit.set(false) },
+                ...(Library.trayAvailable() ? [{
+                  id: "minimize-to-tray", label: t("Minimize to tray"), press: () => {
                     confirmingExit.set(false);
                     temporaryTray.set(true);
                     hide();
-                  }}
-                />
-              </If>
-              <Action primary label={t("Exit application")} press={() => Application.quit()} />
+                  },
+                }] : []),
+                { id: "confirm-exit", primary: true, label: t("Exit application"), press: () => Application.quit() },
+              ]} />
             </View>
-          </View>
-        </Dialog>
+          </Scroll>
+        </GlassDialog>
       </If>
     </View>
   );

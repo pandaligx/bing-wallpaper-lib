@@ -1,7 +1,6 @@
 import { appInfo, Clipboard, Scroll, signal, View, windowSize } from "nsh";
 import type { JSX } from "nsh";
 import { Text } from "./Text";
-import { Dialog, Input, Slider, Toolbar } from "nsh/base";
 import { Library } from "wallpaper-native";
 import { checking, checkUpdate, load, refresh, setSource, source, sourcePreference } from "../library";
 import {
@@ -18,7 +17,8 @@ import {
 import type { Preferences } from "../preferences";
 import { Icon, type IconName } from "./Icon";
 import { Action } from "./Action";
-import { ChoiceField, FieldLabel, Toggle } from "./WallpaperOptions";
+import { GlassDialog, GlassToolbar, dialogClass, glass } from "./Glass";
+import { ChoiceField, FieldLabel, FontSizeSlider, GlassInput, Toggle } from "./WallpaperOptions";
 
 export function Region() {
   return (
@@ -30,19 +30,19 @@ export function Region() {
       <View class="flex-row flex-wrap gap-2">
         <Action
           label={t("Follow system")}
-          primary={sourcePreference() === "auto"}
+          selected={sourcePreference() === "auto"}
           press={() => setSource("auto")}
         />
         <Action
           id="region-cn"
           label="GitCode · CN"
-          primary={sourcePreference() === "cn"}
+          selected={sourcePreference() === "cn"}
           press={() => setSource("cn")}
         />
         <Action
           id="region-other"
           label="GitHub"
-          primary={sourcePreference() === "international"}
+          selected={sourcePreference() === "international"}
           press={() => setSource("international")}
         />
       </View>
@@ -72,7 +72,7 @@ function SettingsGroup(props: { id: string; label: string; icon: IconName; child
       testID={props.id}
       role="group"
       accessibilityLabel={props.label}
-      class="min-w-0 rounded-xl border border-border bg-card"
+      class="min-w-0 rounded-xl"
     >
       <View class="min-h-9 flex-row items-center gap-2 border-b border-border px-3 py-1">
         <Icon name={props.icon} ink="muted-foreground" />
@@ -82,7 +82,6 @@ function SettingsGroup(props: { id: string; label: string; icon: IconName; child
     </View>
   );
 }
-const inputClass = "h-7 min-w-20 rounded border border-input bg-card px-2 text-xs text-foreground";
 
 export function Settings() {
   const s = () => preferences()!;
@@ -122,9 +121,7 @@ export function Settings() {
   };
   return (
     <View class="min-h-0 flex-1 self-center gap-2" style={{ width: "100%", maxWidth: 820 }}>
-      <Text testID="page-title" class="text-base font-semibold text-foreground">
-        {t("Settings")}
-      </Text>
+      <Text testID="page-title" class="self-start py-1 text-base font-semibold text-foreground">{t("Settings")}</Text>
       <Scroll smoothWheel={smoothWheel()} testID="settings-content" class="flex-1">
         <View testID="settings-groups" class="gap-3 pb-3">
           <SettingsGroup id="group-appearance" icon="palette" label={t("Appearance")}>
@@ -154,42 +151,27 @@ export function Settings() {
               value={smoothWheel()}
               change={(smooth_wheel) => save({ smooth_wheel })}
             />
+            <Toggle id="show-fps" label={t("Show FPS")} value={s().show_fps ?? true}
+              change={(show_fps) => save({ show_fps })} />
+            <ChoiceField id="photo-motion" label={t("Photo transitions")} value={s().photo_motion ?? "system"}
+              items={choices([["system", "Follow system"], ["full", "Enabled"], ["off", "Disabled"]])}
+              choose={(v) => save({ photo_motion: v as Preferences["photo_motion"] })} />
             <View class="flex-row items-center gap-2">
               <FieldLabel label={t("Font size")} />
-              <Slider
-                testID="font-size"
-                min={10}
-                max={20}
-                step={1}
-                value={uiFontSize()}
-                accessibilityLabel={t("Font size")}
-                style={{ width: 120 }}
-                trackClass="h-6 justify-center"
-                indicatorClass="h-1 rounded-full bg-muted-foreground"
-                rangeClass="rounded-full bg-primary"
-                thumbClass="size-3 rounded-full bg-primary"
-                onChange={({ value }) => {
-                  if (typeof value === "number") uiFontSize.set(value);
-                }}
-                onChangeEnd={({ value }) => {
-                  if (typeof value === "number") save({ ui_font_size: value });
-                }}
-              />
+              <FontSizeSlider label={t("Font size")} save={(size) => save({ ui_font_size: size })} />
               <Text class="text-xs text-muted-foreground">{uiFontSize()}</Text>
             </View>
           </SettingsGroup>
           <SettingsGroup id="group-storage" icon="hard-drive" label={t("Storage")}>
             <View class="min-h-8 flex-row items-center gap-2">
               <Text class="shrink text-xs text-foreground">{t("Wallpaper download folder")}</Text>
-              <Input
-                style={{ flex: 1, fontSize: uiFontSize() }}
+              <GlassInput grow
                 testID="folder-path"
                 accessibilityLabel={t("Wallpaper download folder")}
-                class={inputClass}
                 value={path()}
                 onChange={({ value }) => path.set(value)}
               />
-              <Toolbar accessibilityLabel={t("Wallpaper download folder")} class="gap-1">
+              <GlassToolbar label={t("Wallpaper download folder")}>
                 <Action
                   icon="folder-search"
                   label={t("Choose and save")}
@@ -229,7 +211,7 @@ export function Settings() {
                   label={t("Open folder")}
                   press={() => run(() => Library.openLocation("folder"))}
                 />
-              </Toolbar>
+              </GlassToolbar>
             </View>
             <ChoiceField
               id="resolution"
@@ -286,9 +268,7 @@ export function Settings() {
             />
             <View class="flex-row flex-wrap items-center gap-2">
               <FieldLabel label={t("Execution time")} />
-              <Input
-                style={{ width: 84, fontSize: uiFontSize() }}
-                class={inputClass}
+              <GlassInput
                 value={time() ?? clock()}
                 accessibilityLabel={t("Execution time")}
                 onChange={({ value }) => time.set(value)}
@@ -353,9 +333,7 @@ export function Settings() {
             />
             <View class="flex-row flex-wrap items-center gap-2">
               <FieldLabel label={t("Repeat interval") + " (min)"} />
-              <Input
-                style={{ width: 84, fontSize: uiFontSize() }}
-                class={inputClass}
+              <GlassInput
                 accessibilityLabel={t("Repeat interval")}
                 value={interval() ?? String(s().periodic_interval_minutes)}
                 onChange={({ value }) => interval.set(value)}
@@ -396,7 +374,7 @@ export function Settings() {
             />
             <View class="min-h-8 flex-row items-center gap-2">
               <FieldLabel label={t("Archive")} />
-              <Toolbar class="gap-1" accessibilityLabel={t("Archive")}>
+              <GlassToolbar label={t("Archive")}>
                 <Action
                   icon="refresh-cw"
                   label={t("Refresh wallpaper list")}
@@ -414,7 +392,7 @@ export function Settings() {
                     })
                   }
                 />
-              </Toolbar>
+              </GlassToolbar>
             </View>
             <Toggle
               id="automatic-updates"
@@ -424,7 +402,7 @@ export function Settings() {
             />
             <View class="min-h-8 flex-row items-center gap-2">
               <FieldLabel label={t("Updates")} />
-              <Toolbar class="gap-1" accessibilityLabel={t("Updates")}>
+              <GlassToolbar label={t("Updates")}>
                 <Action
                   icon="arrow-down-to-line"
                   id="check-update"
@@ -438,7 +416,7 @@ export function Settings() {
                   disabled={!source()}
                   press={() => run(() => Library.openLocation("releases"))}
                 />
-              </Toolbar>
+              </GlassToolbar>
             </View>
           </SettingsGroup>
           <SettingsGroup id="group-about" label={t("About")} icon="info">
@@ -455,11 +433,12 @@ export function Settings() {
                 press={() => run(async () => diagnostic.set(await Library.diagnosticReport()))}
               />
               <If when={diagnostic() !== null}>
-                <Dialog
+                <GlassDialog
                   open
-                  class="m-auto rounded-xl bg-card"
+                  accessibilityLabel={t("Diagnostics")}
+                  class={dialogClass}
                   style={{ width: Math.min(530, windowSize().width - 32), alignSelf: "center" }}
-                  backdropStyle={{ backdropFilter: "blur(8px)", backgroundColor: "rgba(65,70,80,0.18)" }}
+                  backdropStyle={glass("scrim")}
                   onOpenChange={({ open }) => {
                     if (!open) diagnostic.set(null);
                   }}
@@ -476,7 +455,7 @@ export function Settings() {
                     </View>
                     <Scroll
                       class="rounded-lg bg-muted p-2"
-                      style={{ height: Math.min(210, windowSize().height / 3) }}
+                      style={{ ...glass("well"), height: Math.min(210, windowSize().height / 3) }}
                     >
                       <Text class="text-xs text-foreground">{diagnostic()}</Text>
                     </Scroll>
@@ -505,7 +484,7 @@ export function Settings() {
                       />
                     </View>
                   </View>
-                </Dialog>
+                </GlassDialog>
               </If>
               <Action
                 icon="external-link"

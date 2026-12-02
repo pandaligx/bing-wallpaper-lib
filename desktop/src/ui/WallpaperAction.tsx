@@ -3,6 +3,7 @@ import { displays } from "nsh/desktop";
 import { HoverCard } from "nsh/base";
 import { Library } from "wallpaper-native";
 import { Action } from "./Action";
+import { glass, popupClass } from "./Glass";
 import { t } from "../preferences";
 
 interface Display {
@@ -50,7 +51,8 @@ export function WallpaperAction(props: {
         closeDelay={240}
         onOpenChange={(e) => open.set(!props.disabled && e.open)}
         trigger={trigger()}
-        popupClass="rounded-lg border border-border bg-popover p-1 shadow-lg"
+        popupClass={popupClass + " p-1"}
+        popupStyle={glass("popup")}
       >
         <View role="group" accessibilityLabel={t("Multi-monitor wallpaper")}>
           <Action

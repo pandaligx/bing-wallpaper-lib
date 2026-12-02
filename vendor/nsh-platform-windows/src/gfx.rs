@@ -21,7 +21,7 @@ use std::{
     cell::{Cell, RefCell},
     sync::{
         Arc,
-        atomic::{AtomicBool, Ordering},
+        atomic::{AtomicBool, AtomicUsize, Ordering},
     },
 };
 
@@ -43,7 +43,8 @@ use windows::{
                 D3D11_CREATE_DEVICE_BGRA_SUPPORT,
                 D3D11_CREATE_DEVICE_PREVENT_INTERNAL_THREADING_OPTIMIZATIONS,
                 D3D11_CREATE_DEVICE_VIDEO_SUPPORT, D3D11_SDK_VERSION, D3D11CreateDevice,
-                ID3D11Device,
+                ID3D11Device, ID3D11DeviceContext, ID3D11RenderTargetView, ID3D11Texture2D,
+                D3D11_VIEWPORT,
             },
             DirectWrite::{DWRITE_FACTORY_TYPE_SHARED, DWriteCreateFactory, IDWriteFactory2},
             Dxgi::{
@@ -51,11 +52,13 @@ use windows::{
                     DXGI_ALPHA_MODE_IGNORE, DXGI_FORMAT_B8G8R8A8_UNORM, DXGI_FORMAT_UNKNOWN,
                     DXGI_SAMPLE_DESC,
                 },
-                CreateDXGIFactory2, DXGI_CREATE_FACTORY_FLAGS, DXGI_PRESENT,
-                DXGI_PRESENT_PARAMETERS, DXGI_SCALING_NONE, DXGI_SWAP_CHAIN_DESC1,
+                CreateDXGIFactory2, DXGI_ADAPTER_FLAG_SOFTWARE, DXGI_CREATE_FACTORY_FLAGS, DXGI_PRESENT,
+                DXGI_ERROR_NOT_CURRENTLY_AVAILABLE, IDXGIAdapter1,
+                DXGI_PRESENT_PARAMETERS, DXGI_SCALING_NONE, DXGI_SCALING_STRETCH, DXGI_SWAP_CHAIN_DESC1,
                 DXGI_SWAP_CHAIN_FLAG, DXGI_SWAP_CHAIN_FLAG_FRAME_LATENCY_WAITABLE_OBJECT,
                 DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL, DXGI_USAGE_RENDER_TARGET_OUTPUT, IDXGIDevice,
-                IDXGIDevice1, IDXGIFactory2, IDXGISurface, IDXGISwapChain1, IDXGISwapChain2,
+                IDXGIDevice1, IDXGIDevice3, IDXGIFactory2, IDXGISurface, IDXGISwapChain1,
+                IDXGISwapChain2,
             },
         },
         System::Threading::{
@@ -69,6 +72,10 @@ use windows::{
 
 /// The devices of the main thread.
 pub(crate) struct Gfx {
+    /// Basic Render Driver and explicit WARP both rasterize on the CPU.
+    pub(crate) software: bool,
+    #[cfg(feature = "window-adapter")]
+    pub(crate) adapter_luid: (i32, u32),
     /// The Direct3D device (swap chains, video frames).
     pub(crate) d3d: ID3D11Device,
     /// The Direct2D factory (geometries, stroke styles).
@@ -82,16 +89,64 @@ pub(crate) struct Gfx {
 thread_local! {
     static GFX: RefCell<Option<std::rc::Rc<Gfx>>> = const { RefCell::new(None) };
     static GENERATION: Cell<u64> = const { Cell::new(1) };
+    /// True once [`trim`] ran while no window on this thread is paintable;
+    /// cleared on the next graphics use so repeated visibility notifications
+    /// while hidden do not re-flush the device.
+    static TRIMMED: Cell<bool> = const { Cell::new(false) };
+    static PREFER_WARP: Cell<bool> = const { Cell::new(false) };
+    static RETRY_AFTER: Cell<Option<std::time::Instant>> = const { Cell::new(None) };
+}
+
+pub(crate) const RETRY_MS: u32 = 400;
+
+fn forced_warp() -> bool {
+    std::env::var_os("NSH_WINDOWS_FORCE_WARP").is_some_and(|v| v == "1")
 }
 
 /// The thread's devices, made on first use.
 pub(crate) fn get() -> Result<std::rc::Rc<Gfx>> {
+    TRIMMED.with(|t| t.set(false));
     if let Some(g) = GFX.with(|g| g.borrow().clone()) {
         return Ok(g);
     }
-    let g = std::rc::Rc::new(Gfx::new()?);
+    let now = std::time::Instant::now();
+    if RETRY_AFTER.get().is_some_and(|deadline| now < deadline) {
+        return Err(DXGI_ERROR_NOT_CURRENTLY_AVAILABLE.into());
+    }
+    let g = Gfx::new().inspect_err(|_| {
+        RETRY_AFTER.set(Some(now + std::time::Duration::from_millis(RETRY_MS.into())));
+    })?;
+    RETRY_AFTER.set(None);
+    log::info!(target: "nsh::graphics", "renderer={} generation={}",
+        if g.software { "software" } else { "hardware" }, generation());
+    let g = std::rc::Rc::new(g);
     GFX.with(|cell| *cell.borrow_mut() = Some(g.clone()));
     Ok(g)
+}
+
+/// Releases transient Direct2D/Direct3D caches and trims driver-managed GPU
+/// memory when no window on this thread is visible and unminimized.
+pub(crate) fn trim() {
+    if TRIMMED.with(|t| t.replace(true)) {
+        return;
+    }
+    crate::decor::clear_caches();
+    let gfx = GFX.with(|g| g.borrow().clone());
+    let Some(gfx) = gfx else { return };
+    // SAFETY: COM calls on the live single-threaded graphics devices; flushing
+    // the immediate context drops deferred references to released swap chains
+    // before Direct2D/DXGI trim their internal pools.
+    unsafe {
+        gfx.dc.SetTarget(None);
+        if let Ok(ctx) = gfx.d3d.GetImmediateContext() {
+            ctx.ClearState();
+            ctx.Flush();
+        }
+        gfx.device.ClearResources(0);
+        if let Ok(dxgi3) = gfx.d3d.cast::<IDXGIDevice3>() {
+            dxgi3.Trim();
+        }
+    }
 }
 
 /// The device was lost: drops it (the next [`get`] makes a new one) and
@@ -99,8 +154,53 @@ pub(crate) fn get() -> Result<std::rc::Rc<Gfx>> {
 pub(crate) fn lost() {
     log::warn!("the graphics device was lost; recreating it");
     crate::text::invalidate_rendering_params();
-    GFX.with(|g| g.borrow_mut().take());
+    crate::render::clear_geometry_cache();
+    crate::decor::clear_caches();
+    if let Some(old) = GFX.with_borrow_mut(Option::take) {
+        // DXGI allows only one flip chain per HWND. Flush D3D11's deferred
+        // resource destruction before binding a replacement on another device.
+        unsafe {
+            old.dc.SetTarget(None);
+            if let Ok(context) = old.d3d.GetImmediateContext() {
+                context.ClearState();
+                context.Flush();
+            }
+        }
+    }
     GENERATION.with(|g| g.set(g.get() + 1));
+    TRIMMED.with(|t| t.set(false));
+}
+
+pub(crate) fn device_removed() -> bool {
+    GFX.with_borrow(|g| g.as_ref().is_some_and(|g| {
+        // SAFETY: the retained COM device stays alive even after removal.
+        unsafe { g.d3d.GetDeviceRemovedReason() }.is_err()
+    }))
+}
+
+pub(crate) fn recover_on_software() {
+    PREFER_WARP.set(true);
+    // Another failure on WARP can mean DWM is still restarting. Leave
+    // the UI thread available for close, input and the retry timer.
+    if GFX.with_borrow(|g| g.as_ref().is_some_and(|g| g.software)) {
+        RETRY_AFTER.set(Some(std::time::Instant::now() + std::time::Duration::from_millis(RETRY_MS.into())));
+    }
+}
+
+/// Display topology changed while drawing with WARP. Only switch back
+/// after a complete hardware D3D/D2D stack is available.
+pub(crate) fn restored_hardware() -> Option<Gfx> {
+    if forced_warp() || !GFX.with_borrow(|g| g.as_ref().is_some_and(|g| g.software)) {
+        return None;
+    }
+    Gfx::from_driver(D3D_DRIVER_TYPE_HARDWARE).ok().filter(|g| !g.software)
+}
+
+pub(crate) fn use_restored_hardware(gfx: Gfx) {
+    PREFER_WARP.set(false);
+    RETRY_AFTER.set(None);
+    GFX.with_borrow_mut(|slot| *slot = Some(std::rc::Rc::new(gfx)));
+    log::info!(target: "nsh::graphics", "renderer=hardware generation={}", generation());
 }
 
 /// Bumped whenever the device is replaced: device resources made in an
@@ -109,12 +209,24 @@ pub(crate) fn generation() -> u64 {
     GENERATION.with(Cell::get)
 }
 
+#[cfg(test)]
+pub(crate) fn is_trimmed() -> bool {
+    TRIMMED.with(Cell::get)
+}
+
 impl Gfx {
     fn new() -> Result<Gfx> {
-        let d3d = create_d3d(D3D_DRIVER_TYPE_HARDWARE).or_else(|err| {
-            log::warn!("no hardware Direct3D device ({err}); drawing with WARP");
-            create_d3d(D3D_DRIVER_TYPE_WARP)
-        })?;
+        if forced_warp() || PREFER_WARP.get() {
+            return Self::from_driver(D3D_DRIVER_TYPE_WARP);
+        }
+        Self::from_driver(D3D_DRIVER_TYPE_HARDWARE).or_else(|err| {
+            log::warn!("hardware rendering unavailable ({err}); drawing with WARP");
+            Self::from_driver(D3D_DRIVER_TYPE_WARP)
+        })
+    }
+
+    fn from_driver(driver: D3D_DRIVER_TYPE) -> Result<Gfx> {
+        let d3d = create_d3d(driver)?;
         let options = D2D1_FACTORY_OPTIONS {
             debugLevel: D2D1_DEBUG_LEVEL_NONE,
         };
@@ -122,6 +234,11 @@ impl Gfx {
         let factory: ID2D1Factory1 =
             unsafe { D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, Some(&options))? };
         let dxgi: IDXGIDevice = d3d.cast()?;
+        // The default adapter may itself be Microsoft's software rasterizer.
+        let adapter: IDXGIAdapter1 = unsafe { dxgi.GetAdapter()? }.cast()?;
+        let desc = unsafe { adapter.GetDesc1()? };
+        let software = driver == D3D_DRIVER_TYPE_WARP
+            || desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE.0 as u32 != 0;
         // The device queues three frames in all by default, whatever the
         // swap chains allow each: with several windows a present would wait
         // for the vertical blank of another window's frames. Every swap
@@ -137,6 +254,9 @@ impl Gfx {
         // SAFETY: as above.
         let dc = unsafe { device.CreateDeviceContext(D2D1_DEVICE_CONTEXT_OPTIONS_NONE)? };
         Ok(Gfx {
+            software,
+            #[cfg(feature = "window-adapter")]
+            adapter_luid: (desc.AdapterLuid.HighPart, desc.AdapterLuid.LowPart),
             d3d,
             factory,
             device,
@@ -155,8 +275,10 @@ fn create_d3d(driver: D3D_DRIVER_TYPE) -> Result<ID3D11Device> {
     // thread, frames (docs/dev/windows.md "Devices"). The flag changes no
     // thread safety: calls stay valid from any thread, the driver just does
     // its work on the calling one.
-    let base = D3D11_CREATE_DEVICE_BGRA_SUPPORT
-        | D3D11_CREATE_DEVICE_PREVENT_INTERNAL_THREADING_OPTIMIZATIONS;
+    let mut base = D3D11_CREATE_DEVICE_BGRA_SUPPORT;
+    if driver != D3D_DRIVER_TYPE_WARP {
+        base |= D3D11_CREATE_DEVICE_PREVENT_INTERNAL_THREADING_OPTIMIZATIONS;
+    }
     let flags = base | D3D11_CREATE_DEVICE_VIDEO_SUPPORT;
     // SAFETY: out pointer to a local; default feature levels.
     let video = unsafe {
@@ -260,7 +382,7 @@ pub(crate) fn composed(hwnd: HWND) -> bool {
 
 /// Handles a latency signal for unchanged content. A fresh or out-of-date
 /// back buffer has to be drawn before the preserved flip buffers can repeat.
-pub(crate) fn repeat_visible(swap: &std::cell::RefCell<Option<SwapChain>>, hwnd: HWND) -> bool {
+pub(crate) fn repeat_visible(surface: &std::rc::Rc<crate::surface::Surface>, swap: &RefCell<Option<SwapChain>>, hwnd: HWND) -> bool {
     if !composed(hwnd) {
         return true;
     }
@@ -268,13 +390,22 @@ pub(crate) fn repeat_visible(swap: &std::cell::RefCell<Option<SwapChain>>, hwnd:
     let Some(chain) = slot.as_mut() else {
         return false;
     };
-    if chain.stale() || chain.history.copies_needed != 0 {
+    if chain.stale() {
+        return false;
+    }
+    if chain.shown && !chain.repeat_idle {
+        return true;
+    }
+    if !chain.buffers_match() {
         return false;
     }
     if chain.ready() {
-        if chain.present(Some(Vec::new()), true).is_err() {
+        if let Err(error) = chain.present(Some(Vec::new()), true) {
+            log::warn!("idle present failed: {error}");
             *slot = None;
-            return false;
+            drop(slot);
+            crate::render::recover_device(surface, hwnd);
+            return true;
         }
         chain.await_next_present();
     }
@@ -288,10 +419,21 @@ pub(crate) const SWAP_CHAIN_FLAGS: DXGI_SWAP_CHAIN_FLAG =
 
 /// A window's swap chain and the bitmap of its back buffer.
 pub(crate) struct SwapChain {
+    repeat_idle: bool,
     swap: IDXGISwapChain1,
     target: Option<ID2D1Bitmap1>,
+    /// D3D render target exposed to graphics overlays after Direct2D's pass.
+    overlay_target: Option<(ID3D11DeviceContext, ID3D11RenderTargetView)>,
     /// Size in pixels.
     pub(crate) size: (u32, u32),
+    /// Actual DXGI back-buffer extent, also used by third-party overlays.
+    capacity: (u32, u32),
+    continuous_hwnd: Option<IDXGISwapChain2>,
+    /// Clean application pixels. An overlay may change the flip buffer inside
+    /// Present. Its previous FPS digits must never become part of the next frame.
+    scene: Option<ID2D1Bitmap1>,
+    scene_current: bool,
+    notify_resize: bool,
     /// The generation of the device it was made on.
     generation: u64,
     history: FlipHistory,
@@ -306,8 +448,7 @@ pub(crate) struct SwapChain {
 /// means that the entire buffer must be reconstructed (new device, resize, or full repaint).
 struct FlipHistory {
     buffers: u32,
-    last: Option<Vec<RECT>>,
-    older: Option<Vec<RECT>>,
+    previous: [Option<Vec<RECT>>; 3],
     copies_needed: u32,
 }
 
@@ -315,15 +456,14 @@ impl FlipHistory {
     fn new(buffers: u32) -> Self {
         Self {
             buffers,
-            last: None,
-            older: None,
+            previous: Default::default(),
             copies_needed: buffers,
         }
     }
 
     fn record(&mut self, changed: Option<Vec<RECT>>, same_scene: bool) {
-        self.older = self.last.take();
-        self.last = changed;
+        self.previous.rotate_right(1);
+        self.previous[0] = changed;
         self.copies_needed = if same_scene {
             self.copies_needed.saturating_sub(1)
         } else {
@@ -332,18 +472,18 @@ impl FlipHistory {
     }
 
     fn to_draw(&self, changed: Option<&[RECT]>) -> Option<Vec<RECT>> {
-        let last = self.last.as_deref()?;
-        let older = if self.buffers == 3 {
-            self.older.as_deref()?
-        } else {
-            &[]
-        };
-        Some(changed?.iter().chain(last).chain(older).copied().collect())
+        let mut damage = changed?.to_vec();
+        for previous in &self.previous[..(self.buffers - 1) as usize] {
+            damage.extend_from_slice(previous.as_deref()?);
+        }
+        Some(damage)
     }
 }
 
 /// What a callback of the thread pool shares with the window's thread.
 struct Wake {
+    generation: u64,
+    timeouts: AtomicUsize,
     /// A frame latency token is held: the next present has room in the
     /// queue and does not wait for the vertical blank.
     holding: AtomicBool,
@@ -365,11 +505,17 @@ struct Latency {
 }
 
 /// The thread pool's callback once a swap chain has room for a frame.
-unsafe extern "system" fn latency_signaled(context: *mut std::ffi::c_void, _timeout: bool) {
+unsafe extern "system" fn latency_signaled(context: *mut std::ffi::c_void, timeout: bool) {
     // SAFETY: `context` is an `Arc<Wake>` leaked by `Latency::defer`, taken
     // back here exactly once (the wait fires once).
     let wake = unsafe { Arc::from_raw(context as *const Wake) };
-    wake.holding.store(true, Ordering::Release);
+    let (message, count) = if timeout {
+        (crate::window::WM_NSH_GPU_TIMEOUT, wake.timeouts.fetch_add(1, Ordering::Relaxed) + 1)
+    } else {
+        wake.timeouts.store(0, Ordering::Relaxed);
+        wake.holding.store(true, Ordering::Release);
+        (crate::window::WM_NSH_PAINT, 0)
+    };
     wake.armed.store(false, Ordering::Release);
     // SAFETY: posting to a window of another thread is allowed; a destroyed
     // window just fails. A posted message comes before `WM_PAINT`, which waits
@@ -378,9 +524,9 @@ unsafe extern "system" fn latency_signaled(context: *mut std::ffi::c_void, _time
     let _ = unsafe {
         PostMessageW(
             Some(HWND(wake.hwnd as *mut _)),
-            crate::window::WM_NSH_PAINT,
-            WPARAM(0),
-            LPARAM(0),
+            message,
+            WPARAM(wake.generation as usize),
+            LPARAM(count as isize),
         )
     };
 }
@@ -394,9 +540,14 @@ impl Latency {
             swap.SetMaximumFrameLatency(max_latency)?;
             swap.GetFrameLatencyWaitableObject()
         };
+        if handle.is_invalid() {
+            return Err(windows::Win32::Foundation::E_HANDLE.into());
+        }
         Ok(Latency {
             handle,
             wake: Arc::new(Wake {
+                generation: generation(),
+                timeouts: AtomicUsize::new(0),
                 holding: AtomicBool::new(false),
                 armed: AtomicBool::new(false),
                 hwnd: hwnd.0 as isize,
@@ -417,6 +568,7 @@ impl Latency {
         }
         // SAFETY: a poll of a live semaphore.
         if unsafe { WaitForSingleObject(self.handle, 0) } == WAIT_OBJECT_0 {
+            self.wake.timeouts.store(0, Ordering::Relaxed);
             self.wake.holding.store(true, Ordering::Release);
             return true;
         }
@@ -435,6 +587,7 @@ impl Latency {
         let ms = timeout.as_millis().min(u32::MAX as u128) as u32;
         // SAFETY: a wait on a live semaphore.
         if unsafe { WaitForSingleObject(self.handle, ms) } == WAIT_OBJECT_0 {
+            self.wake.timeouts.store(0, Ordering::Relaxed);
             self.wake.holding.store(true, Ordering::Release);
             return true;
         }
@@ -483,7 +636,7 @@ impl Latency {
                 self.handle,
                 Some(latency_signaled),
                 Some(context as *const _),
-                u32::MAX,
+                1000,
                 WT_EXECUTEONLYONCE | WT_EXECUTEINWAITTHREAD,
             )
         };
@@ -493,8 +646,7 @@ impl Latency {
             // SAFETY: not registered: the leaked clone is ours again.
             drop(unsafe { Arc::from_raw(context) });
             self.wake.armed.store(false, Ordering::Release);
-            // Fall back to drawing: the queue is then bounded by the device.
-            self.wake.holding.store(true, Ordering::Release);
+            crate::window::retry_graphics(HWND(self.wake.hwnd as *mut _));
         }
     }
 }
@@ -508,6 +660,59 @@ impl Drop for Latency {
 }
 
 impl SwapChain {
+    fn hardware_buffers(hwnd: HWND) -> u32 {
+        if crate::fps::is_main(hwnd.0 as isize)
+            && crate::window_state::refresh_rate_of(hwnd).is_some_and(|hz| hz.round() >= 144.0)
+        {
+            4
+        } else {
+            3
+        }
+    }
+
+    /// Retire the drag-sized presentation space on release. Overlay clients
+    /// initialize the new chain with the new native dimensions on its first
+    /// frame. The graphics device and the UI's resource caches stay live.
+    pub(crate) fn prepare_window(slot: &mut Option<Self>, gfx: &Gfx, hwnd: HWND, size: (u32, u32)) {
+        let Some(chain) = slot.as_ref() else { return };
+        if chain.stale() {
+            *slot = None;
+            return;
+        }
+        if chain.continuous_hwnd.is_none() || !chain.repeat_idle {
+            return;
+        }
+        let Some(shell) = crate::window::shell(hwnd) else { return };
+        // Keep the waitable queue limit fixed for this chain's lifetime.
+        // Cycling it on every grip gesture accumulated wheel-to-pixel latency
+        // even when the window returned to its original size at full cadence.
+        if shell.sizing.get() {
+            return;
+        }
+        let monitor_changed = shell.display_timing_changed.replace(false)
+            && chain.history.buffers != Self::hardware_buffers(hwnd);
+        if !monitor_changed && (chain.size == chain.capacity || size == chain.capacity || chain.scene.is_none()) {
+            return;
+        }
+        // Flip HWNDs allow one chain at a time. Release the previous chain,
+        // including its wait registration, before flushing deferred destruction.
+        unsafe {
+            if let Ok(context) = gfx.d3d.GetImmediateContext() {
+                gfx.dc.SetTarget(None);
+                context.OMSetRenderTargets(None, None);
+                *slot = None;
+                context.Flush();
+            }
+        }
+    }
+
+    fn monitor_capacity(hwnd: HWND, size: (u32, u32)) -> (u32, u32) {
+        crate::window_state::work_area_of(hwnd).map_or(size, |work| {
+            (size.0.max((work.right - work.left).max(1) as u32),
+             size.1.max((work.bottom - work.top).max(1) as u32))
+        })
+    }
+
     /// A swap chain for `hwnd` of `size` pixels; for a transparent window,
     /// a premultiplied one shown by its `composition` instead.
     pub(crate) fn new(
@@ -521,12 +726,12 @@ impl SwapChain {
             let size = (size.0.max(1), size.1.max(1));
             let swap = crate::compose::composition_swap_chain(gfx, size, SWAP_CHAIN_FLAGS)?;
             composition.set_base(&swap)?;
-            return SwapChain::made(swap, hwnd, size, true, 2);
+            return SwapChain::made(swap, hwnd, size, true, 2, !gfx.software);
         }
         // SAFETY: plain factory creation.
         let factory: IDXGIFactory2 = unsafe { CreateDXGIFactory2(DXGI_CREATE_FACTORY_FLAGS(0))? };
         // Continuous browsing can overlap CPU and GPU work across one slow refresh.
-        let buffer_count = if continuous { 3 } else { 2 };
+        let buffer_count = if continuous && !gfx.software { Self::hardware_buffers(hwnd) } else { 2 };
         let desc = DXGI_SWAP_CHAIN_DESC1 {
             Width: size.0.max(1),
             Height: size.1.max(1),
@@ -538,20 +743,28 @@ impl SwapChain {
             },
             BufferUsage: DXGI_USAGE_RENDER_TARGET_OUTPUT,
             BufferCount: buffer_count,
-            // While a resize is drawn DWM already shows the window at its new
-            // size: the last frame stays as it was, where stretching it would
-            // move everything in the window by part of a pixel, every frame.
-            // Past it DWM shows the redirection surface, which `WM_SIZE` fills
-            // with the window's background.
-            Scaling: DXGI_SCALING_NONE,
+            // Keep the last presented picture covering the continuous window until
+            // its replacement is ready. Embedded hosts keep their pixel mapping.
+            Scaling: if continuous {
+                DXGI_SCALING_STRETCH
+            } else {
+                DXGI_SCALING_NONE
+            },
             // Back buffers keep their pixels: frames draw only what changed.
             SwapEffect: DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL,
             AlphaMode: DXGI_ALPHA_MODE_IGNORE,
             Flags: SWAP_CHAIN_FLAGS.0 as u32,
         };
         // SAFETY: `hwnd` is a live window of this thread; `desc` is valid.
+        let size = (size.0.max(1), size.1.max(1));
+        // Overlays lay out in the physical back buffer. During ordinary browsing
+        // it must match the client, even on a much wider monitor.
         let swap = unsafe { factory.CreateSwapChainForHwnd(&gfx.d3d, hwnd, &desc, None, None)? };
-        SwapChain::made(swap, hwnd, size, false, buffer_count)
+        let mut chain = SwapChain::made(swap, hwnd, size, false, buffer_count, !gfx.software)?;
+        if continuous {
+            chain.continuous_hwnd = Some(chain.swap.cast()?);
+        }
+        Ok(chain)
     }
 
     fn made(
@@ -560,14 +773,25 @@ impl SwapChain {
         size: (u32, u32),
         premultiplied: bool,
         buffer_count: u32,
+        repeat_idle: bool,
     ) -> Result<SwapChain> {
-        // Reserve one back buffer for drawing. The continuous opaque window can
-        // queue one extra vblank; other windows retain their original latency.
-        let latency = Latency::new(&swap, hwnd, buffer_count - 1)?;
+        // Keep a fixed queue budget for the life of this chain. Changing it
+        // around every isolated wheel notch can delay each successive input
+        // by another refresh. A buffered hardware main window can overlap
+        // preparation with the previous GPU frame.
+        let queue = if crate::fps::is_main(hwnd.0 as isize) { buffer_count - 1 } else { 1 };
+        let latency = Latency::new(&swap, hwnd, queue)?;
         Ok(SwapChain {
+            repeat_idle,
             swap,
             target: None,
+            overlay_target: None,
             size: (size.0.max(1), size.1.max(1)),
+            capacity: (size.0.max(1), size.1.max(1)),
+            continuous_hwnd: None,
+            scene: None,
+            scene_current: false,
+            notify_resize: false,
             generation: generation(),
             history: FlipHistory::new(buffer_count),
             shown: false,
@@ -575,6 +799,7 @@ impl SwapChain {
             latency,
         })
     }
+
 
     /// A transparent window's (composed, premultiplied alpha).
     #[cfg(test)]
@@ -587,33 +812,95 @@ impl SwapChain {
         self.shown
     }
 
+    pub(crate) fn buffers_match(&self) -> bool {
+        self.shown && (self.scene_current || self.history.copies_needed == 0)
+    }
+
+    pub(crate) fn layout_to_present(&self, hwnd: HWND, mut size: (u32, u32), scale: f32) -> Option<(u32, u32)> {
+        if self.shown && let Some(shell) = crate::window::shell(hwnd)
+            && shell.pending_layout.get().is_some() {
+            let applied = shell.applied_layout.get()?;
+            size = ((applied.width.0 * scale).round().max(1.0) as u32,
+                    (applied.height.0 * scale).round().max(1.0) as u32);
+        }
+        Some(size)
+    }
+
+    /// Underlying swap-chain COM pointer identity, for tests verifying that a
+    /// pre-painted swap chain is preserved across first show.
+    #[cfg(test)]
+    pub(crate) fn raw_ptr(&self) -> usize {
+        self.swap.as_raw() as usize
+    }
+
     /// True when it was made on a device that is gone.
     pub(crate) fn stale(&self) -> bool {
         self.generation != generation()
     }
 
     /// Resizes the buffers to `size` pixels.
-    pub(crate) fn resize(&mut self, gfx: &Gfx, size: (u32, u32)) -> Result<()> {
+    pub(crate) fn resize(&mut self, gfx: &Gfx, hwnd: HWND, size: (u32, u32)) -> Result<()> {
         let size = (size.0.max(1), size.1.max(1));
-        if size == self.size {
+        let dragging = self.continuous_hwnd.is_some() && !gfx.software
+            && crate::window::shell(hwnd).is_some_and(|s| s.sizing.get());
+        if size == self.size && (dragging || size == self.capacity) {
+            return Ok(());
+        }
+        if dragging && size != self.capacity {
+            self.size = size;
+            self.scene_current = false;
+            self.history = FlipHistory::new(self.history.buffers);
+            return Ok(());
+        }
+        let finished_drag = self.size != self.capacity && self.scene.is_some();
+        self.scene = None;
+        self.scene_current = false;
+        self.size = size;
+        self.history = FlipHistory::new(self.history.buffers);
+        if size == self.capacity {
             return Ok(());
         }
         self.target = None;
+        if let Some((context, _)) = self.overlay_target.take() {
+            // SAFETY: release any context reference before replacing buffer zero.
+            unsafe { context.OMSetRenderTargets(None, None) };
+        }
         // SAFETY: the back buffer is not referenced anymore (the target
         // bitmap is dropped and unset).
         unsafe {
             gfx.dc.SetTarget(None);
-            self.swap
-                .ResizeBuffers(0, size.0, size.1, DXGI_FORMAT_UNKNOWN, SWAP_CHAIN_FLAGS)?;
+            self.swap.ResizeBuffers(0, size.0, size.1, DXGI_FORMAT_UNKNOWN, SWAP_CHAIN_FLAGS)?;
         }
-        self.size = size;
-        self.history = FlipHistory::new(self.history.buffers);
+        self.capacity = size;
+        self.notify_resize = finished_drag;
         self.shown = false;
         Ok(())
     }
 
     /// The bitmap of the back buffer, for the device context to draw into.
     pub(crate) fn target(&mut self, gfx: &Gfx, scale: f32) -> Result<ID2D1Bitmap1> {
+        if self.continuous_hwnd.is_some() && self.repeat_idle {
+            if let Some(image) = &self.scene {
+                // SAFETY: this window owns the bitmap on the render thread.
+                let allocated = unsafe { image.GetPixelSize() };
+                if self.size.0 <= allocated.width && self.size.1 <= allocated.height {
+                    return Ok(image.clone());
+                }
+            }
+            let hwnd = HWND(self.latency.wake.hwnd as *mut _);
+            let allocation = if self.size == self.capacity { self.size } else { Self::monitor_capacity(hwnd, self.size) };
+            let image = crate::render::resize_bitmap(&gfx.dc, allocation, scale)
+                .or_else(|err| if allocation != self.size {
+                    crate::render::resize_bitmap(&gfx.dc, self.size, scale)
+                } else { Err(err) })?;
+            self.scene = Some(image.clone());
+            self.scene_current = false;
+            return Ok(image);
+        }
+        self.back_buffer(gfx, scale)
+    }
+
+    fn back_buffer(&mut self, gfx: &Gfx, scale: f32) -> Result<ID2D1Bitmap1> {
         if let Some(t) = &self.target {
             return Ok(t.clone());
         }
@@ -636,12 +923,18 @@ impl SwapChain {
     /// Drops the target (a new scale: the bitmap carries its DPI).
     pub(crate) fn drop_target(&mut self) {
         self.target = None;
+        self.scene = None;
+        self.scene_current = false;
     }
 
     /// What a frame that changes `changed` (pixels; `None`: everything)
     /// draws: all damage since this particular back buffer was last shown. `None`: the whole buffer.
     pub(crate) fn to_draw(&self, changed: Option<&[RECT]>) -> Option<Vec<RECT>> {
-        self.history.to_draw(changed)
+        if self.scene.is_some() {
+            if self.scene_current { changed.map(<[RECT]>::to_vec) } else { None }
+        } else {
+            self.history.to_draw(changed)
+        }
     }
 
     /// Whether a frame can be presented without waiting for the vertical
@@ -672,11 +965,61 @@ impl SwapChain {
         self.ready()
     }
 
+    fn copy_scene_to_back_buffer(&mut self) -> Result<()> {
+        if let Some(image) = self.scene.clone() {
+            let gfx = get()?;
+            let (mut dpi, mut dpi_y) = (0.0, 0.0);
+            // SAFETY: draw_into finished its draw pass before this copy.
+            unsafe { image.GetDpi(&mut dpi, &mut dpi_y) };
+            let scale = dpi / 96.0;
+            let back = self.back_buffer(&gfx, scale)?;
+            if self.size == self.capacity {
+                // GPU copy before every flip, including idle. Only application
+                // damage was redrawn into the clean scene.
+                let area = windows::Win32::Graphics::Direct2D::Common::D2D_RECT_U {
+                    left: 0, top: 0, right: self.size.0, bottom: self.size.1,
+                };
+                unsafe { back.CopyFromBitmap(None, &image, Some(&area))? };
+            } else {
+                crate::render::fit_resize_frame(&gfx.dc, &image, self.size, &back, scale)?;
+            }
+        }
+        Ok(())
+    }
+
     /// Queues the frame drawn for the next vertical blank; `changed`:
     /// the rectangles that differ from the last frame (`None`: all).
     pub(crate) fn present(&mut self, changed: Option<Vec<RECT>>, same_scene: bool) -> Result<()> {
+        self.copy_scene_to_back_buffer()?;
+        if self.continuous_hwnd.is_some() && self.repeat_idle {
+            // Follow the ordinary D3D11 window contract at Present. External
+            // overlays see the HWND's actual render target and viewport even
+            // on an idle flip, after a private Direct2D pass or a buffer resize.
+            if self.overlay_target.is_none() {
+                let gfx = get()?;
+                // SAFETY: buffer zero lives until the next ResizeBuffers.
+                unsafe {
+                    let buffer: ID3D11Texture2D = self.swap.GetBuffer(0)?;
+                    let mut view = None;
+                    gfx.d3d.CreateRenderTargetView(&buffer, None, Some(&mut view))?;
+                    self.overlay_target = Some((gfx.d3d.GetImmediateContext()?, view.unwrap()));
+                }
+            }
+            let (width, height) = self.capacity;
+            let viewport = D3D11_VIEWPORT {
+                Width: width as f32, Height: height as f32, MaxDepth: 1.0, ..Default::default()
+            };
+            let (context, view) = self.overlay_target.as_ref().unwrap();
+            // SAFETY: the context is used on its device thread after EndDraw.
+            unsafe {
+                context.OMSetRenderTargets(Some(&[Some(view.clone())]), None);
+                context.RSSetViewports(Some(&[viewport]));
+            }
+        }
         let result = match &changed {
-            Some(rects) if !rects.is_empty() => {
+            // An external HUD can draw outside NSH's damage. Submit every
+            // continuous HWND frame through the same entry point, including idle.
+            Some(rects) if self.continuous_hwnd.is_none() && !rects.is_empty() => {
                 let mut rects = rects.clone();
                 let params = DXGI_PRESENT_PARAMETERS {
                     DirtyRectsCount: rects.len() as u32,
@@ -695,6 +1038,25 @@ impl SwapChain {
         self.latency.wake.holding.store(false, Ordering::Release);
         self.shown = result.is_ok();
         if self.shown {
+            self.scene_current = self.scene.is_some();
+            if std::mem::take(&mut self.notify_resize) {
+                // WM_SIZE was delivered during the drag, when the public
+                // buffer still had its old dimensions. Notify window clients
+                // once the matching native-resolution frame is visible.
+                use windows::Win32::UI::WindowsAndMessaging::{GetClientRect, IsZoomed, SIZE_MAXIMIZED, SIZE_RESTORED, WM_SIZE};
+                let hwnd = HWND(self.latency.wake.hwnd as *mut _);
+                let mut client = RECT::default();
+                // SAFETY: this is the HWND that owns the presented swap chain.
+                unsafe {
+                    if GetClientRect(hwnd, &mut client).is_ok()
+                        && (client.right as u32, client.bottom as u32) == self.capacity {
+                        let kind = if IsZoomed(hwnd).as_bool() { SIZE_MAXIMIZED } else { SIZE_RESTORED };
+                        let size = ((client.bottom as usize & 0xffff) << 16) | (client.right as usize & 0xffff);
+                        let _ = PostMessageW(Some(hwnd), WM_SIZE, WPARAM(kind as usize), LPARAM(size as isize));
+                    }
+                }
+            }
+            crate::fps::presented(self.latency.wake.hwnd);
             self.history.record(changed, same_scene);
         } else {
             self.history = FlipHistory::new(self.history.buffers);
@@ -708,8 +1070,180 @@ mod flip_history_tests {
     use super::*;
 
     #[test]
+    fn idle_flip_replaces_external_overlay_pixels_with_the_clean_scene() {
+        use crate::app::{AppOptions, AppView};
+        use windows::Win32::{Graphics::Direct2D::Common::{D2D1_COLOR_F, D2D_RECT_U}, UI::WindowsAndMessaging::DestroyWindow};
+        let view = AppView::new(None, AppOptions { continuous_present: true, ..Default::default() }).unwrap();
+        let surface = view.surface();
+        crate::render::frame(surface, false);
+        let gfx = get().unwrap();
+        if !gfx.software {
+            let mut slot = surface.swap.borrow_mut();
+            let chain = slot.as_mut().unwrap();
+            let scene = chain.target(&gfx, 1.0).unwrap();
+            let back = chain.back_buffer(&gfx, 1.0).unwrap();
+            let clear = |bitmap: &ID2D1Bitmap1, red, blue| unsafe {
+                gfx.dc.SetTarget(bitmap);
+                gfx.dc.BeginDraw();
+                gfx.dc.Clear(Some(&D2D1_COLOR_F { r: red, g: 0.0, b: blue, a: 1.0 }));
+                gfx.dc.EndDraw(None, None).unwrap();
+                gfx.dc.SetTarget(None);
+            };
+            clear(&scene, 0.0, 1.0);
+            for _ in 0..chain.history.buffers {
+                clear(&back, 1.0, 0.0);
+                chain.copy_scene_to_back_buffer().unwrap();
+                let area = D2D_RECT_U { left: 1, top: 1, right: 2, bottom: 2 };
+                assert_eq!(&crate::render::read_back(&gfx.dc, &back, area).unwrap().data[..3], &[255, 0, 0]);
+                chain.present(Some(Vec::new()), true).unwrap();
+            }
+        }
+        let _ = unsafe { DestroyWindow(view.hwnd()) };
+    }
+
+    #[test]
+    fn resize_gestures_preserve_the_swap_chains_latency_limit() {
+        use crate::app::{AppOptions, AppView};
+        use windows::Win32::UI::WindowsAndMessaging::DestroyWindow;
+
+        let view = AppView::new(None, AppOptions { continuous_present: true, ..Default::default() }).unwrap();
+        let surface = view.surface();
+        crate::render::frame(surface, false);
+        {
+            let mut swap = surface.swap.borrow_mut();
+            let chain = swap.as_mut().unwrap();
+            let dxgi: IDXGISwapChain2 = chain.swap.cast().unwrap();
+            // SAFETY: the view holds this swap chain on its window thread.
+            let slots = || unsafe { dxgi.GetMaximumFrameLatency().unwrap() };
+            let buffers = if get().unwrap().software { 2 } else { SwapChain::hardware_buffers(view.hwnd()) };
+            assert_eq!(chain.history.buffers, buffers);
+            let normal = if crate::fps::is_main(view.hwnd().0 as isize) { buffers - 1 } else { 1 };
+            assert_eq!(slots(), normal);
+            let gfx = get().unwrap();
+            let shell = crate::window::shell(view.hwnd()).unwrap();
+            for sizing in [true, false].into_iter().cycle().take(20) {
+                shell.sizing.set(sizing);
+                SwapChain::prepare_window(&mut swap, &gfx, view.hwnd(), surface.pixel_size());
+                assert!(swap.is_some());
+                assert_eq!(slots(), normal);
+            }
+        }
+        let _ = unsafe { DestroyWindow(view.hwnd()) };
+    }
+
+    #[test]
+    fn expired_latency_wait_posts_health_check_without_granting_a_frame() {
+        use crate::app::{AppOptions, AppView};
+        use windows::Win32::UI::WindowsAndMessaging::{DestroyWindow, MSG, PM_REMOVE, PeekMessageW};
+        let view = AppView::new(None, AppOptions::default()).unwrap();
+        let wake = Arc::new(Wake {
+            generation: generation(),
+            hwnd: view.hwnd().0 as isize,
+            timeouts: AtomicUsize::new(0),
+            armed: AtomicBool::new(true),
+            holding: AtomicBool::new(false),
+        });
+        let message = crate::window::WM_NSH_GPU_TIMEOUT;
+        for count in 1..=3 {
+            let context = Arc::into_raw(wake.clone());
+            // SAFETY: the callback owns the extra strong reference, exactly as in defer().
+            unsafe { latency_signaled(context as *mut _, true) };
+            let mut received = MSG::default();
+            assert!(unsafe { PeekMessageW(&mut received, Some(view.hwnd()), message, message, PM_REMOVE) }.as_bool());
+            assert_eq!(received.wParam.0, generation() as usize);
+            assert_eq!(received.lParam.0, count);
+            assert!(!wake.holding.load(Ordering::Acquire));
+            assert!(!wake.armed.load(Ordering::Acquire));
+        }
+        let _ = unsafe { DestroyWindow(view.hwnd()) };
+    }
+
+    #[test]
+    fn running_window_recovers_to_warp_and_redraws_after_a_temporary_outage() {
+        use crate::app::{AppOptions, AppView};
+        use windows::Win32::UI::WindowsAndMessaging::DestroyWindow;
+        let view = AppView::new(None, AppOptions { continuous_present: true, ..Default::default() }).unwrap();
+        let surface = view.surface();
+        crate::render::frame(surface, false);
+        assert!(surface.swap.borrow().as_ref().unwrap().shown);
+        let old = generation();
+        crate::render::recover_device(surface, view.hwnd());
+        assert_ne!(generation(), old);
+        assert!(surface.swap.borrow().is_none());
+        RETRY_AFTER.set(Some(std::time::Instant::now() + std::time::Duration::from_secs(1)));
+        assert!(crate::render::frame(surface, false));
+        assert!(surface.swap.borrow().is_none());
+        RETRY_AFTER.set(None);
+        crate::render::frame(surface, false);
+        assert!(get().unwrap().software);
+        assert!(surface.shader_renderer().is_none());
+        assert!(!surface.environment.get().shaders);
+        let swap = surface.swap.borrow();
+        let chain = swap.as_ref().unwrap();
+        assert!(chain.shown && !chain.stale() && !chain.repeat_idle);
+        assert!(!chain.latency.wake.armed.load(Ordering::Acquire));
+        drop(swap);
+        let _ = unsafe { DestroyWindow(view.hwnd()) };
+    }
+
+    #[test]
+    fn live_resize_reuses_the_displayed_allocation_until_the_new_source_is_presented() {
+        use crate::app::{AppOptions, AppView};
+        use windows::Win32::UI::WindowsAndMessaging::DestroyWindow;
+        let view = AppView::new(None, AppOptions {
+            size: (330, 240), continuous_present: true, ..Default::default()
+        }).unwrap();
+        let surface = view.surface();
+        crate::render::frame(surface, false);
+        let gfx = get().unwrap();
+        {
+            let mut swap = surface.swap.borrow_mut();
+            let chain = swap.as_mut().unwrap();
+            let dxgi = chain.continuous_hwnd.clone().unwrap();
+            let descriptor = || unsafe { dxgi.GetDesc1().unwrap() };
+            assert_eq!((descriptor().Width, descriptor().Height), chain.size);
+            let original = chain.size;
+            let shell = crate::window::shell(view.hwnd()).unwrap();
+            shell.sizing.set(true);
+            // DXGI refuses ResizeBuffers while any client holds buffer zero.
+            // Keeping this reference tests the actual DXGI allocation.
+            let buffer: IDXGISurface = unsafe { chain.swap.GetBuffer(0).unwrap() };
+            let source = || {
+                let (mut width, mut height) = (0, 0);
+                unsafe { dxgi.GetSourceSize(&mut width, &mut height).unwrap() };
+                (width, height)
+            };
+            for size in [(440,300), (260,190), (420,290), (240,160), (400,280)] {
+                chain.resize(&gfx, view.hwnd(), size).unwrap();
+                let image = chain.target(&gfx, 1.0).unwrap();
+                let pixels = unsafe { image.GetPixelSize() };
+                assert!(pixels.width >= size.0 && pixels.height >= size.1);
+                assert!(chain.shows_a_frame());
+                assert_eq!(unsafe { chain.swap.GetBuffer::<IDXGISurface>(0).unwrap() }, buffer);
+                chain.present(None, false).unwrap();
+                assert_eq!(source(), original);
+                assert_eq!((descriptor().Width, descriptor().Height), original);
+            }
+            let proposed = nsh_core::Size::new(nsh_core::Points(500.0), nsh_core::Points(350.0));
+            shell.pending_layout.set(Some(proposed));
+            assert!(chain.layout_to_present(view.hwnd(), (500, 350), 1.0).is_none());
+            shell.applied_layout.set(Some(nsh_core::Size::new(nsh_core::Points(480.0), nsh_core::Points(340.0))));
+            assert_eq!(chain.layout_to_present(view.hwnd(), (500, 350), 1.0), Some((480, 340)));
+            shell.pending_layout.set(None);
+            drop(buffer);
+            shell.sizing.set(false);
+            let size = chain.size;
+            chain.resize(&gfx, view.hwnd(), size).unwrap();
+            assert_eq!((descriptor().Width, descriptor().Height), size);
+            assert_eq!(source(), size);
+            assert!(chain.scene.is_none());
+        }
+        let _ = unsafe { DestroyWindow(view.hwnd()) };
+    }
+
+    #[test]
     fn repairs_every_buffer_before_repeating_a_scene() {
-        for count in [2, 3] {
+        for count in [2, 3, 4] {
             let mut history = FlipHistory::new(count);
             for i in 0..count {
                 assert!(history.copies_needed > 0);
@@ -728,15 +1262,13 @@ mod flip_history_tests {
                 left: 3,
                 ..Default::default()
             };
+            let oldest = RECT { left: 4, ..Default::default() };
+            history.record(Some(vec![oldest]), false);
             history.record(Some(vec![a]), false);
             assert_eq!(history.copies_needed, count - 1);
             history.record(Some(vec![b]), false);
             let actual = history.to_draw(Some(&[c])).unwrap();
-            if count == 3 {
-                assert_eq!(actual, vec![c, b, a]);
-            } else {
-                assert_eq!(actual, vec![c, b]);
-            }
+            assert_eq!(actual, [c, b, a, oldest][..count as usize]);
             history.record(None, false);
             assert!(history.to_draw(Some(&[c])).is_none());
         }
