@@ -11,15 +11,15 @@ Browse the Bing daily wallpaper archive on Windows and Linux. Find a photo by mo
 
 ## Download
 
-[![Free download for Windows x64](docs/badges/download-windows-en.svg)](https://github.com/pandaligx/bing-wallpaper-lib/releases/download/v0.3.0/BingWallpaperLib-v0.3.0-windows-x64.exe)
-[![Free download for Linux x86_64](docs/badges/download-linux-en.svg)](https://github.com/pandaligx/bing-wallpaper-lib/releases/download/v0.3.0/BingWallpaperLib-v0.3.0-linux-x86_64.AppImage)
+[![Free download for Windows x64](docs/badges/download-windows-en.svg)](https://github.com/pandaligx/bing-wallpaper-lib/releases/download/v0.3.1/BingWallpaperLib-v0.3.1-windows-x64.exe)
+[![Free download for Linux x86_64](docs/badges/download-linux-en.svg)](https://github.com/pandaligx/bing-wallpaper-lib/releases/download/v0.3.1/BingWallpaperLib-v0.3.1-linux-x86_64.AppImage)
 
 | System | Getting started |
 | --- | --- |
 | Windows x64 | Open the portable executable. The target is Windows 10 1809 or later. Tested on Windows 11. |
 | Linux x86_64 | Allow the AppImage to run as a program in its file properties, then open it. Requires GTK 4.14+ and WebKitGTK 6.0. Supports GNOME and KDE Plasma. |
 
-The current download is version 0.3.0. [Changes in 0.3.1](docs/releases/0.3.1.md#english) · [GitHub Releases](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.0) · [GitCode Releases](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/v0.3.0)
+Version 0.3.1 is distributed through GitHub and GitCode. [Release notes](docs/releases/0.3.1.md#english) · [GitHub Releases](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.1) · [GitCode Releases](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/v0.3.1)
 
 ## The home gallery
 
@@ -49,7 +49,7 @@ The palette and language buttons in the title bar work while the gallery stays o
 
 ## Upgrading from 0.2.37
 
-Save `BingWallpaperLib-v0.3.0-windows-x64.exe` alongside your old executable, quit the classic app from the system tray and open the new file. You can reopen the classic app at any time. The new version reads your favorites, archive and download path from `%LOCALAPPDATA%\BingWallpaperLib`. Your first settings edit saves the original file as `settings.pre-nsh.json`. Unfinished downloads with an `.aria2` file stay on disk.
+Save `BingWallpaperLib-v0.3.1-windows-x64.exe` alongside your old executable, quit the classic app from the system tray and open the new file. You can reopen the classic app at any time. The new version reads your favorites, archive and download path from `%LOCALAPPDATA%\BingWallpaperLib`. Your first settings edit saves the original file as `settings.pre-nsh.json`. Unfinished downloads with an `.aria2` file stay on disk.
 
 Version 0.3.0 introduced the Rust + NSH interface and the built-in gosh-dl download engine. Updates come from GitCode in mainland China and GitHub elsewhere. The update region and interface language can be chosen independently. Gitee hosts the final 0.3.0 transition release. [Classic Windows version 0.2.37](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.2.37) · [Migration notes](docs/releases/0.3.0.md#english)
 
