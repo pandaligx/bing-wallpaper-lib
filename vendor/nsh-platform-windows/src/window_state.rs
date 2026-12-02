@@ -59,6 +59,16 @@ pub(crate) fn displays() -> Vec<Display> {
     with_screens(Screens::displays)
 }
 
+/// The current mode of the monitor containing the largest part of the HWND.
+pub(crate) fn refresh_rate_of(hwnd: HWND) -> Option<f32> {
+    // SAFETY: MonitorFromWindow only queries the HWND's monitor.
+    let monitor = unsafe { MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST) };
+    SCREENS.with(|cache| {
+        let mut cache = cache.try_borrow_mut().ok()?;
+        cache.get_or_insert_with(Screens::read).of(monitor)?.display.refresh_rate
+    })
+}
+
 /// A top-level window, not a child of the embedding app's.
 pub(crate) fn top_level(hwnd: HWND) -> bool {
     // SAFETY: a plain query of a window of this thread.
@@ -842,6 +852,41 @@ mod tests {
     use nsh_core::geometry::{point, px, size};
 
     use super::*;
+
+    #[test]
+    fn hardware_window_changes_its_queue_only_across_refresh_classes() {
+        use crate::{app::{AppOptions, AppView}, gfx};
+        let view = AppView::new(None, AppOptions { continuous_present: true, ..Default::default() }).unwrap();
+        let hwnd = view.hwnd();
+        let surface = view.surface();
+        let gfx = gfx::get().unwrap();
+        let shell = window::shell(hwnd).unwrap();
+        // Substitute the enumerated monitor modes, keeping the actual HWND,
+        // graphics device, swap chains, and display-change handling.
+        let set_mode = |rate| {
+            let mut screens = Screens::read();
+            for screen in &mut screens.0 {
+                screen.display.refresh_rate = rate;
+            }
+            SCREENS.with(|cache| cache.replace(Some(screens)));
+            shell.display_timing_changed.set(true);
+        };
+        set_mode(Some(60.0));
+        crate::render::frame(surface, false);
+        for (rate, crosses) in [(Some(119.88), false), (Some(143.98), true),
+                                (Some(170.0), false), (Some(60.0), true), (None, false)] {
+            set_mode(rate);
+            {
+                let mut swap = surface.swap.borrow_mut();
+                assert!(swap.is_some());
+                gfx::SwapChain::prepare_window(&mut swap, &gfx, hwnd, surface.pixel_size());
+                assert_eq!(swap.is_none(), crosses && !gfx.software);
+            }
+            crate::render::frame(surface, false);
+        }
+        SCREENS.with(|cache| cache.replace(None));
+        let _ = unsafe { DestroyWindow(hwnd) };
+    }
 
     #[test]
     fn centered_opening_fits_physical_work_area_at_desktop_dpis() {

@@ -523,6 +523,10 @@ pub(crate) struct Shell {
     pub(crate) moving_picture: Cell<bool>,
     /// During a live resize the last composed picture stays up until this layout arrives.
     pub(crate) pending_layout: Cell<Option<Size<Points>>>,
+    /// Most recent layout applied during this drag; a newer proposal may still be in flight.
+    pub(crate) applied_layout: Cell<Option<Size<Points>>>,
+    pub(crate) resize_deferred: Cell<bool>,
+    pub(crate) display_timing_changed: Cell<bool>,
     /// Alt+F4 was pressed, for the `WM_CLOSE` it makes.
     pub(crate) close_key: Cell<bool>,
     /// The `SC_CLOSE` the `WM_CLOSE` comes from.
@@ -555,6 +559,9 @@ impl Shell {
             sizing: Cell::new(false),
             moving_picture: Cell::new(false),
             pending_layout: Cell::new(None),
+            applied_layout: Cell::new(None),
+            resize_deferred: Cell::new(false),
+            display_timing_changed: Cell::new(false),
             close_key: Cell::new(false),
             close_command: Cell::new(None),
             close_caption: Cell::new(false),

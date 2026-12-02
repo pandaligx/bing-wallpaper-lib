@@ -780,6 +780,12 @@ fn resized(surface: &Rc<Surface>, window: &AppWindow) {
     resize_to(surface, window, client_pixels(window.hwnd));
 }
 
+pub(crate) fn sync_client_size(surface: &Rc<Surface>, id: NodeId) {
+    if let Some(window) = get(surface, id) {
+        resized(surface, &window);
+    }
+}
+
 fn client_pixels(hwnd: HWND) -> (u32, u32) {
     let mut rect = RECT::default();
     // SAFETY: plain call with a local out value.
@@ -842,6 +848,12 @@ pub(crate) fn prepare_resize(surface: &Rc<Surface>, id: NodeId, rect: RECT) {
         return;
     }
     let hwnd = window.hwnd;
+    // During a continuous drag WM_SIZE supplies the committed client bounds.
+    // Queuing WM_SIZING's outer rectangle as a second layout can starve those
+    // commits; DXGI keeps the preceding complete picture visible meanwhile.
+    if surface.live_geometry(hwnd) {
+        return;
+    }
     // SAFETY: querying the mode of a live window.
     if unsafe { IsZoomed(hwnd) }.as_bool() || crate::window::is_full_screen(hwnd) {
         return;

@@ -21,6 +21,10 @@ static void check(HRESULT hr, const char* operation) {
 
 static int measure(HWND window, int seconds, bool resizing, bool timedChanges) {
     SetProcessDPIAware();
+    // Missing a desktop-duplication wake coalesces pictures irreversibly.
+    // Only the observer thread receives the boost; the application runs normally.
+    if (!SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_ABOVE_NORMAL))
+        throw std::runtime_error("Could not schedule the desktop observer");
     RECT client{};
     if (!GetClientRect(window, &client)) throw std::runtime_error("Missing client area");
     POINT point{client.right * 55 / 100, client.bottom / 3};
@@ -61,19 +65,23 @@ static int measure(HWND window, int seconds, bool resizing, bool timedChanges) {
     D3D11_BOX region{x, y, 0, x + width, y + height, 1};
     D3D11_TEXTURE2D_DESC texture{};
     texture.Width = width;
-    texture.Height = height;
+    // Keep the black-edge strips and a fixed interior patch in the same GPU
+    // copy ring. Resizing the window must not move the interior probe.
+    constexpr UINT detailWidth = 96, detailHeight = 24;
+    texture.Height = height + (resizing ? detailHeight : 0);
     texture.MipLevels = texture.ArraySize = texture.SampleDesc.Count = 1;
     texture.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
     texture.Usage = D3D11_USAGE_STAGING;
     texture.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
     // Reading the texture just submitted makes this probe wait for the current
-    // GPU frame. Read three desktop frames behind, and keep their QPC timestamps.
+    // GPU frame. Read seven desktop frames behind, and keep their QPC timestamps.
     struct Capture { ComPtr<ID3D11Texture2D> pixels; long long timestamp; UINT sampleWidth; };
-    std::array<Capture, 4> copies{};
+    std::array<Capture, 8> copies{};
     for (auto& frame : copies)
         check(device->CreateTexture2D(&texture, nullptr, &frame.pixels), "CreateTexture2D");
     size_t queued = 0, consumed = 0;
     std::vector<unsigned char> previous(stride * height);
+    std::array<unsigned char, detailWidth * detailHeight * 4> lastDetail{};
     std::vector<int> distinct(seconds), skipped(seconds);
     std::vector<long long> timestamps;
     LARGE_INTEGER frequency{};
@@ -112,12 +120,19 @@ static int measure(HWND window, int seconds, bool resizing, bool timedChanges) {
             changed |= memcmp(src, dst, stride) != 0;
             memcpy(dst, src, stride);
         }
+        if (resizing) {
+            for (UINT row = 0; row < detailHeight; ++row) {
+                const auto* src = static_cast<const unsigned char*>(mapped.pData) + (height + row) * mapped.RowPitch;
+                auto* dst = lastDetail.data() + row * detailWidth * 4;
+                changed |= memcmp(src, dst, detailWidth * 4) != 0;
+                memcpy(dst, src, detailWidth * 4);
+            }
+        }
         context->Unmap(frame.pixels.Get(), 0);
         if (resizing) {
             ++samples;
             wholeBlack += darkTotal >= .98 * frame.sampleWidth * height;
             edgeBlack += rim || darkLeft >= .97 * 4 * height || darkRight >= .97 * 4 * height;
-            return;
         }
         const auto elapsed = frame.timestamp - startQpc.QuadPart;
         const auto second = elapsed / frequency.QuadPart;
@@ -129,8 +144,16 @@ static int measure(HWND window, int seconds, bool resizing, bool timedChanges) {
     };
     for (;;) {
         if (Clock::now() - start >= std::chrono::seconds(seconds)) break;
-        if (resizing ? GetForegroundWindow() != window : !visible())
+        if (resizing ? GetForegroundWindow() != window : !visible()) {
+            HWND covering = resizing ? GetForegroundWindow() : GetAncestor(WindowFromPoint(point), GA_ROOT);
+            if (covering == window) covering = GetAncestor(WindowFromPoint(last), GA_ROOT);
+            DWORD coveringPid = 0;
+            GetWindowThreadProcessId(covering, &coveringPid);
+            char name[128]{};
+            GetClassNameA(covering, name, sizeof(name));
+            fprintf(stderr, "Capture occluded by PID %lu (window class %s).\n", coveringPid, name);
             throw std::runtime_error("The sampled window was covered");
+        }
         DXGI_OUTDUPL_FRAME_INFO info{};
         ComPtr<IDXGIResource> resource;
         HRESULT hr = frames->AcquireNextFrame(50, &info, &resource);
@@ -155,6 +178,11 @@ static int measure(HWND window, int seconds, bool resizing, bool timedChanges) {
                 const LONG depth = visibleClient.bottom - visibleClient.top - 13;
                 if (span < 24 || depth < 24) throw std::runtime_error("Client too small");
                 frame.sampleWidth = static_cast<UINT>(span);
+                const UINT patchX = left + 240, patchY = top + 164;
+                if (span < 240 + static_cast<LONG>(detailWidth) || depth < 164 + static_cast<LONG>(detailHeight))
+                    throw std::runtime_error("Client too small for the fixed gallery probe");
+                D3D11_BOX detail{patchX, patchY, 0, patchX + detailWidth, patchY + detailHeight, 1};
+                context->CopySubresourceRegion(frame.pixels.Get(), 0, 0, height, 0, desktop.Get(), 0, &detail);
                 for (UINT row = 0; row < height; ++row) {
                     UINT cy = static_cast<UINT>(top + depth * row / (height - 1));
                     D3D11_BOX line{static_cast<UINT>(left), cy, 0, static_cast<UINT>(left + span), cy+1, 1};
@@ -175,8 +203,10 @@ static int measure(HWND window, int seconds, bool resizing, bool timedChanges) {
     if (resizing) {
         int combined = 0;
         for (int count : skipped) combined += count;
-        printf("{\"frames\":%llu,\"wholeBlack\":%llu,\"edgeBlack\":%llu,\"observerSkipped\":%d}\n",
+        printf("{\"frames\":%llu,\"wholeBlack\":%llu,\"edgeBlack\":%llu,\"observerSkipped\":%d,\"interiorChanges\":[",
                samples, wholeBlack, edgeBlack, combined);
+        for (int i = 0; i < seconds; ++i) printf("%s%d", i ? "," : "", distinct[i]);
+        puts("]}");
         return samples > 30 ? 0 : 1;
     }
     if (timedChanges) {

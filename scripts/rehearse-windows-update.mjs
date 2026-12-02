@@ -14,8 +14,12 @@ const root = resolve("."),
   artifacts = join(root, "target", "nsh-validation");
 await mkdir(artifacts, { recursive: true });
 const run = await mkdtemp(join(artifacts, "signed-upgrade-"));
+const { version: originalVersion } = JSON.parse(await readFile(join(root, "desktop/nsh.json"), "utf8"));
+const parts = /^(\d+)\.(\d+)\.(\d+)$/.exec(originalVersion);
+assert(parts, "Expected a production desktop version");
+const candidateVersion = `${parts[1]}.${parts[2]}.${Number(parts[3]) + 1}`;
 const source = join(run, "source"),
-  downloadName = "BingWallpaperLib-v0.3.1-windows-x64.exe";
+  downloadName = `BingWallpaperLib-v${candidateVersion}-windows-x64.exe`;
 const executable = join(run, "BingWallpaperLib.exe"),
   candidate = join(run, "new.exe"),
   original = join(run, "old.exe");
@@ -54,6 +58,7 @@ for (const path of [
   "src",
   "assets/data",
   "vendor/nsh-platform-windows",
+  "vendor/nsh-engine",
   "desktop/icon.png",
   "desktop/nsh.json",
   "desktop/windows/Cargo.toml",
@@ -71,6 +76,7 @@ for (const path of [
 await appendFile(join(source, "desktop/windows/Cargo.toml"),
   '\n[[bin]]\nname = "wallpaper-update-rehearsal"\npath = "src/main.rs"\n');
 await replace("desktop/windows/src/main.rs", "cn.lgxng.bingwallpaperlib", id);
+await replace("desktop/windows/src/legacy_profile.rs", "BingWallpaperLib_SingleInstance", id + ".legacy");
 await replace("src/startup.rs", 'const VALUE_NAME: &str = "BingWallpaperLib"', 'const VALUE_NAME: &str = "' + id + '"');
 await replace("src/task_scheduler.rs", "BingWallpaperLibPeriodicWallpaper", id + ".periodic");
 await replace("desktop/ext/wallpaper-native/src/registration.rs", "BingWallpaperLibDailyWallpaper", id + ".daily");
@@ -81,6 +87,8 @@ const target = join(root, "target", "nsh-cargo"),
 async function build(out) {
   await command("cargo", [
     "build",
+    "--bin",
+    "wallpaper-update-rehearsal",
     "--release",
     "--locked",
     "--config",
@@ -96,13 +104,17 @@ async function build(out) {
 }
 await build(original);
 for (const path of ["desktop/windows/Cargo.toml", "desktop/ext/wallpaper-native/Cargo.toml"])
-  await replace(path, 'version = "0.3.0"', 'version = "0.3.1"');
+  await replace(path, `version = "${originalVersion}"`, `version = "${candidateVersion}"`);
+await replace("desktop/nsh.json", `"version": "${originalVersion}"`, `"version": "${candidateVersion}"`);
 const lock = join(source, "desktop/windows/Cargo.lock");
 await writeFile(
   lock,
   (await readFile(lock, "utf8")).replace(
-    /(name = "(?:wallpaper-native|bing-wallpaper-desktop)"\r?\nversion = ")0\.3\.0/g,
-    (_match, prefix) => prefix + "0.3.1",
+    /(name = "(?:wallpaper-native|bing-wallpaper-desktop)"\r?\nversion = ")([^"]+)/g,
+    (_match, prefix, version) => {
+      assert.equal(version, originalVersion);
+      return prefix + candidateVersion;
+    },
   ),
 );
 await build(candidate);
@@ -139,7 +151,7 @@ async function verifyVisibleNotes(text) {
   });
 }
 async function exercise(file, success, provider = "GitHub") {
-  const staging = join(profile, "updates", provider, "0.3.1");
+  const staging = join(profile, "updates", provider, candidateVersion);
   await mkdir(staging, { recursive: true });
   await writeFile(join(profile, "update-region"), provider === "GitCode" ? "cn" : "international");
   await copyFile(original, executable);
@@ -147,7 +159,7 @@ async function exercise(file, success, provider = "GitHub") {
   const signature = signManifest(
     {
       format: 1,
-      version: "0.3.1",
+      version: candidateVersion,
       notes,
       artifacts: [
         {
@@ -162,7 +174,7 @@ async function exercise(file, success, provider = "GitHub") {
     privateKey,
   );
   await writeFile(join(staging, "signed-release.json"), JSON.stringify(signature));
-  const proc = spawn(executable, ["--install-wallpaper-update", "0.3.1"], {
+  const proc = spawn(executable, ["--install-wallpaper-update", candidateVersion], {
     env,
     stdio: ["pipe", "pipe", "inherit"],
     windowsHide: true,

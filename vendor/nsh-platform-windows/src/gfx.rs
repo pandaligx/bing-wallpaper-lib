@@ -43,7 +43,8 @@ use windows::{
                 D3D11_CREATE_DEVICE_BGRA_SUPPORT,
                 D3D11_CREATE_DEVICE_PREVENT_INTERNAL_THREADING_OPTIMIZATIONS,
                 D3D11_CREATE_DEVICE_VIDEO_SUPPORT, D3D11_SDK_VERSION, D3D11CreateDevice,
-                ID3D11Device,
+                ID3D11Device, ID3D11DeviceContext, ID3D11RenderTargetView, ID3D11Texture2D,
+                D3D11_VIEWPORT,
             },
             DirectWrite::{DWRITE_FACTORY_TYPE_SHARED, DWriteCreateFactory, IDWriteFactory2},
             Dxgi::{
@@ -395,7 +396,7 @@ pub(crate) fn repeat_visible(surface: &std::rc::Rc<crate::surface::Surface>, swa
     if chain.shown && !chain.repeat_idle {
         return true;
     }
-    if chain.history.copies_needed != 0 {
+    if !chain.buffers_match() {
         return false;
     }
     if chain.ready() {
@@ -421,12 +422,18 @@ pub(crate) struct SwapChain {
     repeat_idle: bool,
     swap: IDXGISwapChain1,
     target: Option<ID2D1Bitmap1>,
+    /// D3D render target exposed to graphics overlays after Direct2D's pass.
+    overlay_target: Option<(ID3D11DeviceContext, ID3D11RenderTargetView)>,
     /// Size in pixels.
     pub(crate) size: (u32, u32),
-    /// Physical allocation. An opaque continuous window presents a subrectangle of it.
+    /// Actual DXGI back-buffer extent, also used by third-party overlays.
     capacity: (u32, u32),
-    crop: Option<IDXGISwapChain2>,
-    source_dirty: bool,
+    continuous_hwnd: Option<IDXGISwapChain2>,
+    /// Clean application pixels. An overlay may change the flip buffer inside
+    /// Present. Its previous FPS digits must never become part of the next frame.
+    scene: Option<ID2D1Bitmap1>,
+    scene_current: bool,
+    notify_resize: bool,
     /// The generation of the device it was made on.
     generation: u64,
     history: FlipHistory,
@@ -441,8 +448,7 @@ pub(crate) struct SwapChain {
 /// means that the entire buffer must be reconstructed (new device, resize, or full repaint).
 struct FlipHistory {
     buffers: u32,
-    last: Option<Vec<RECT>>,
-    older: Option<Vec<RECT>>,
+    previous: [Option<Vec<RECT>>; 3],
     copies_needed: u32,
 }
 
@@ -450,15 +456,14 @@ impl FlipHistory {
     fn new(buffers: u32) -> Self {
         Self {
             buffers,
-            last: None,
-            older: None,
+            previous: Default::default(),
             copies_needed: buffers,
         }
     }
 
     fn record(&mut self, changed: Option<Vec<RECT>>, same_scene: bool) {
-        self.older = self.last.take();
-        self.last = changed;
+        self.previous.rotate_right(1);
+        self.previous[0] = changed;
         self.copies_needed = if same_scene {
             self.copies_needed.saturating_sub(1)
         } else {
@@ -467,13 +472,11 @@ impl FlipHistory {
     }
 
     fn to_draw(&self, changed: Option<&[RECT]>) -> Option<Vec<RECT>> {
-        let last = self.last.as_deref()?;
-        let older = if self.buffers == 3 {
-            self.older.as_deref()?
-        } else {
-            &[]
-        };
-        Some(changed?.iter().chain(last).chain(older).copied().collect())
+        let mut damage = changed?.to_vec();
+        for previous in &self.previous[..(self.buffers - 1) as usize] {
+            damage.extend_from_slice(previous.as_deref()?);
+        }
+        Some(damage)
     }
 }
 
@@ -657,6 +660,52 @@ impl Drop for Latency {
 }
 
 impl SwapChain {
+    fn hardware_buffers(hwnd: HWND) -> u32 {
+        if crate::fps::is_main(hwnd.0 as isize)
+            && crate::window_state::refresh_rate_of(hwnd).is_some_and(|hz| hz.round() >= 144.0)
+        {
+            4
+        } else {
+            3
+        }
+    }
+
+    /// Retire the drag-sized presentation space on release. Overlay clients
+    /// initialize the new chain with the new native dimensions on its first
+    /// frame. The graphics device and the UI's resource caches stay live.
+    pub(crate) fn prepare_window(slot: &mut Option<Self>, gfx: &Gfx, hwnd: HWND, size: (u32, u32)) {
+        let Some(chain) = slot.as_ref() else { return };
+        if chain.stale() {
+            *slot = None;
+            return;
+        }
+        if chain.continuous_hwnd.is_none() || !chain.repeat_idle {
+            return;
+        }
+        let Some(shell) = crate::window::shell(hwnd) else { return };
+        // Keep the waitable queue limit fixed for this chain's lifetime.
+        // Cycling it on every grip gesture accumulated wheel-to-pixel latency
+        // even when the window returned to its original size at full cadence.
+        if shell.sizing.get() {
+            return;
+        }
+        let monitor_changed = shell.display_timing_changed.replace(false)
+            && chain.history.buffers != Self::hardware_buffers(hwnd);
+        if !monitor_changed && (chain.size == chain.capacity || size == chain.capacity || chain.scene.is_none()) {
+            return;
+        }
+        // Flip HWNDs allow one chain at a time. Release the previous chain,
+        // including its wait registration, before flushing deferred destruction.
+        unsafe {
+            if let Ok(context) = gfx.d3d.GetImmediateContext() {
+                gfx.dc.SetTarget(None);
+                context.OMSetRenderTargets(None, None);
+                *slot = None;
+                context.Flush();
+            }
+        }
+    }
+
     fn monitor_capacity(hwnd: HWND, size: (u32, u32)) -> (u32, u32) {
         crate::window_state::work_area_of(hwnd).map_or(size, |work| {
             (size.0.max((work.right - work.left).max(1) as u32),
@@ -682,7 +731,7 @@ impl SwapChain {
         // SAFETY: plain factory creation.
         let factory: IDXGIFactory2 = unsafe { CreateDXGIFactory2(DXGI_CREATE_FACTORY_FLAGS(0))? };
         // Continuous browsing can overlap CPU and GPU work across one slow refresh.
-        let buffer_count = if continuous && !gfx.software { 3 } else { 2 };
+        let buffer_count = if continuous && !gfx.software { Self::hardware_buffers(hwnd) } else { 2 };
         let desc = DXGI_SWAP_CHAIN_DESC1 {
             Width: size.0.max(1),
             Height: size.1.max(1),
@@ -713,7 +762,7 @@ impl SwapChain {
         let swap = unsafe { factory.CreateSwapChainForHwnd(&gfx.d3d, hwnd, &desc, None, None)? };
         let mut chain = SwapChain::made(swap, hwnd, size, false, buffer_count, !gfx.software)?;
         if continuous {
-            chain.crop = Some(chain.swap.cast()?);
+            chain.continuous_hwnd = Some(chain.swap.cast()?);
         }
         Ok(chain)
     }
@@ -726,17 +775,23 @@ impl SwapChain {
         buffer_count: u32,
         repeat_idle: bool,
     ) -> Result<SwapChain> {
-        // Keep all flip buffers for incremental redraws, and sample the next
-        // input after DXGI has room for one frame on this window.
-        let latency = Latency::new(&swap, hwnd, 1)?;
+        // Keep a fixed queue budget for the life of this chain. Changing it
+        // around every isolated wheel notch can delay each successive input
+        // by another refresh. A buffered hardware main window can overlap
+        // preparation with the previous GPU frame.
+        let queue = if crate::fps::is_main(hwnd.0 as isize) { buffer_count - 1 } else { 1 };
+        let latency = Latency::new(&swap, hwnd, queue)?;
         Ok(SwapChain {
             repeat_idle,
             swap,
             target: None,
+            overlay_target: None,
             size: (size.0.max(1), size.1.max(1)),
             capacity: (size.0.max(1), size.1.max(1)),
-            crop: None,
-            source_dirty: false,
+            continuous_hwnd: None,
+            scene: None,
+            scene_current: false,
+            notify_resize: false,
             generation: generation(),
             history: FlipHistory::new(buffer_count),
             shown: false,
@@ -744,6 +799,7 @@ impl SwapChain {
             latency,
         })
     }
+
 
     /// A transparent window's (composed, premultiplied alpha).
     #[cfg(test)]
@@ -756,12 +812,18 @@ impl SwapChain {
         self.shown
     }
 
-    pub(crate) fn retain_during_resize(&self, hwnd: HWND, size: (u32, u32)) -> bool {
-        self.shown && crate::window::shell(hwnd).is_some_and(|shell| {
-            shell.pending_layout.get().is_some() || shell.sizing.get() && self.crop.is_some()
-                && (size.0 > self.capacity.0 || size.1 > self.capacity.1)
-                && self.capacity == Self::monitor_capacity(hwnd, self.capacity)
-        })
+    pub(crate) fn buffers_match(&self) -> bool {
+        self.shown && (self.scene_current || self.history.copies_needed == 0)
+    }
+
+    pub(crate) fn layout_to_present(&self, hwnd: HWND, mut size: (u32, u32), scale: f32) -> Option<(u32, u32)> {
+        if self.shown && let Some(shell) = crate::window::shell(hwnd)
+            && shell.pending_layout.get().is_some() {
+            let applied = shell.applied_layout.get()?;
+            size = ((applied.width.0 * scale).round().max(1.0) as u32,
+                    (applied.height.0 * scale).round().max(1.0) as u32);
+        }
+        Some(size)
     }
 
     /// Underlying swap-chain COM pointer identity, for tests verifying that a
@@ -779,45 +841,66 @@ impl SwapChain {
     /// Resizes the buffers to `size` pixels.
     pub(crate) fn resize(&mut self, gfx: &Gfx, hwnd: HWND, size: (u32, u32)) -> Result<()> {
         let size = (size.0.max(1), size.1.max(1));
-        let dragging = self.crop.is_some() && !gfx.software
+        let dragging = self.continuous_hwnd.is_some() && !gfx.software
             && crate::window::shell(hwnd).is_some_and(|s| s.sizing.get());
         if size == self.size && (dragging || size == self.capacity) {
             return Ok(());
         }
-        // Preserve the front buffer throughout a live resize. Only the region
-        // presented changes, after its newly laid out picture has been drawn.
-        if dragging && size.0 <= self.capacity.0 && size.1 <= self.capacity.1 {
+        if dragging && size != self.capacity {
             self.size = size;
-            self.source_dirty = true;
+            self.scene_current = false;
             self.history = FlipHistory::new(self.history.buffers);
             return Ok(());
         }
+        let finished_drag = self.size != self.capacity && self.scene.is_some();
+        self.scene = None;
+        self.scene_current = false;
+        self.size = size;
+        self.history = FlipHistory::new(self.history.buffers);
+        if size == self.capacity {
+            return Ok(());
+        }
         self.target = None;
+        if let Some((context, _)) = self.overlay_target.take() {
+            // SAFETY: release any context reference before replacing buffer zero.
+            unsafe { context.OMSetRenderTargets(None, None) };
+        }
         // SAFETY: the back buffer is not referenced anymore (the target
         // bitmap is dropped and unset).
         unsafe {
             gfx.dc.SetTarget(None);
-            let requested = if dragging {
-                Self::monitor_capacity(hwnd, size)
-            } else { size };
-            self.capacity = match self.swap.ResizeBuffers(0, requested.0, requested.1, DXGI_FORMAT_UNKNOWN, SWAP_CHAIN_FLAGS) {
-                Ok(()) => requested,
-                Err(_) if requested != size => {
-                    self.swap.ResizeBuffers(0, size.0, size.1, DXGI_FORMAT_UNKNOWN, SWAP_CHAIN_FLAGS)?;
-                    size
-                }
-                Err(error) => return Err(error),
-            };
+            self.swap.ResizeBuffers(0, size.0, size.1, DXGI_FORMAT_UNKNOWN, SWAP_CHAIN_FLAGS)?;
         }
-        self.size = size;
-        self.source_dirty = self.crop.is_some() && self.size != self.capacity;
-        self.history = FlipHistory::new(self.history.buffers);
+        self.capacity = size;
+        self.notify_resize = finished_drag;
         self.shown = false;
         Ok(())
     }
 
     /// The bitmap of the back buffer, for the device context to draw into.
     pub(crate) fn target(&mut self, gfx: &Gfx, scale: f32) -> Result<ID2D1Bitmap1> {
+        if self.continuous_hwnd.is_some() && self.repeat_idle {
+            if let Some(image) = &self.scene {
+                // SAFETY: this window owns the bitmap on the render thread.
+                let allocated = unsafe { image.GetPixelSize() };
+                if self.size.0 <= allocated.width && self.size.1 <= allocated.height {
+                    return Ok(image.clone());
+                }
+            }
+            let hwnd = HWND(self.latency.wake.hwnd as *mut _);
+            let allocation = if self.size == self.capacity { self.size } else { Self::monitor_capacity(hwnd, self.size) };
+            let image = crate::render::resize_bitmap(&gfx.dc, allocation, scale)
+                .or_else(|err| if allocation != self.size {
+                    crate::render::resize_bitmap(&gfx.dc, self.size, scale)
+                } else { Err(err) })?;
+            self.scene = Some(image.clone());
+            self.scene_current = false;
+            return Ok(image);
+        }
+        self.back_buffer(gfx, scale)
+    }
+
+    fn back_buffer(&mut self, gfx: &Gfx, scale: f32) -> Result<ID2D1Bitmap1> {
         if let Some(t) = &self.target {
             return Ok(t.clone());
         }
@@ -840,12 +923,18 @@ impl SwapChain {
     /// Drops the target (a new scale: the bitmap carries its DPI).
     pub(crate) fn drop_target(&mut self) {
         self.target = None;
+        self.scene = None;
+        self.scene_current = false;
     }
 
     /// What a frame that changes `changed` (pixels; `None`: everything)
     /// draws: all damage since this particular back buffer was last shown. `None`: the whole buffer.
     pub(crate) fn to_draw(&self, changed: Option<&[RECT]>) -> Option<Vec<RECT>> {
-        self.history.to_draw(changed)
+        if self.scene.is_some() {
+            if self.scene_current { changed.map(<[RECT]>::to_vec) } else { None }
+        } else {
+            self.history.to_draw(changed)
+        }
     }
 
     /// Whether a frame can be presented without waiting for the vertical
@@ -876,20 +965,61 @@ impl SwapChain {
         self.ready()
     }
 
+    fn copy_scene_to_back_buffer(&mut self) -> Result<()> {
+        if let Some(image) = self.scene.clone() {
+            let gfx = get()?;
+            let (mut dpi, mut dpi_y) = (0.0, 0.0);
+            // SAFETY: draw_into finished its draw pass before this copy.
+            unsafe { image.GetDpi(&mut dpi, &mut dpi_y) };
+            let scale = dpi / 96.0;
+            let back = self.back_buffer(&gfx, scale)?;
+            if self.size == self.capacity {
+                // GPU copy before every flip, including idle. Only application
+                // damage was redrawn into the clean scene.
+                let area = windows::Win32::Graphics::Direct2D::Common::D2D_RECT_U {
+                    left: 0, top: 0, right: self.size.0, bottom: self.size.1,
+                };
+                unsafe { back.CopyFromBitmap(None, &image, Some(&area))? };
+            } else {
+                crate::render::fit_resize_frame(&gfx.dc, &image, self.size, &back, scale)?;
+            }
+        }
+        Ok(())
+    }
+
     /// Queues the frame drawn for the next vertical blank; `changed`:
     /// the rectangles that differ from the last frame (`None`: all).
     pub(crate) fn present(&mut self, changed: Option<Vec<RECT>>, same_scene: bool) -> Result<()> {
-        let source_changed = self.source_dirty;
-        if source_changed && let Some(crop) = &self.crop {
-            // The new region is already fully painted. Present it together with
-            // the new bounds, with no stale dirty rectangles from the old frame.
-            unsafe { crop.SetSourceSize(self.size.0, self.size.1)? };
-            self.source_dirty = false;
+        self.copy_scene_to_back_buffer()?;
+        if self.continuous_hwnd.is_some() && self.repeat_idle {
+            // Follow the ordinary D3D11 window contract at Present. External
+            // overlays see the HWND's actual render target and viewport even
+            // on an idle flip, after a private Direct2D pass or a buffer resize.
+            if self.overlay_target.is_none() {
+                let gfx = get()?;
+                // SAFETY: buffer zero lives until the next ResizeBuffers.
+                unsafe {
+                    let buffer: ID3D11Texture2D = self.swap.GetBuffer(0)?;
+                    let mut view = None;
+                    gfx.d3d.CreateRenderTargetView(&buffer, None, Some(&mut view))?;
+                    self.overlay_target = Some((gfx.d3d.GetImmediateContext()?, view.unwrap()));
+                }
+            }
+            let (width, height) = self.capacity;
+            let viewport = D3D11_VIEWPORT {
+                Width: width as f32, Height: height as f32, MaxDepth: 1.0, ..Default::default()
+            };
+            let (context, view) = self.overlay_target.as_ref().unwrap();
+            // SAFETY: the context is used on its device thread after EndDraw.
+            unsafe {
+                context.OMSetRenderTargets(Some(&[Some(view.clone())]), None);
+                context.RSSetViewports(Some(&[viewport]));
+            }
         }
-        let changed = if source_changed { None } else { changed };
-        let same_scene = same_scene && !source_changed;
         let result = match &changed {
-            Some(rects) if !rects.is_empty() => {
+            // An external HUD can draw outside NSH's damage. Submit every
+            // continuous HWND frame through the same entry point, including idle.
+            Some(rects) if self.continuous_hwnd.is_none() && !rects.is_empty() => {
                 let mut rects = rects.clone();
                 let params = DXGI_PRESENT_PARAMETERS {
                     DirtyRectsCount: rects.len() as u32,
@@ -908,6 +1038,24 @@ impl SwapChain {
         self.latency.wake.holding.store(false, Ordering::Release);
         self.shown = result.is_ok();
         if self.shown {
+            self.scene_current = self.scene.is_some();
+            if std::mem::take(&mut self.notify_resize) {
+                // WM_SIZE was delivered during the drag, when the public
+                // buffer still had its old dimensions. Notify window clients
+                // once the matching native-resolution frame is visible.
+                use windows::Win32::UI::WindowsAndMessaging::{GetClientRect, IsZoomed, SIZE_MAXIMIZED, SIZE_RESTORED, WM_SIZE};
+                let hwnd = HWND(self.latency.wake.hwnd as *mut _);
+                let mut client = RECT::default();
+                // SAFETY: this is the HWND that owns the presented swap chain.
+                unsafe {
+                    if GetClientRect(hwnd, &mut client).is_ok()
+                        && (client.right as u32, client.bottom as u32) == self.capacity {
+                        let kind = if IsZoomed(hwnd).as_bool() { SIZE_MAXIMIZED } else { SIZE_RESTORED };
+                        let size = ((client.bottom as usize & 0xffff) << 16) | (client.right as usize & 0xffff);
+                        let _ = PostMessageW(Some(hwnd), WM_SIZE, WPARAM(kind as usize), LPARAM(size as isize));
+                    }
+                }
+            }
             crate::fps::presented(self.latency.wake.hwnd);
             self.history.record(changed, same_scene);
         } else {
@@ -920,6 +1068,68 @@ impl SwapChain {
 #[cfg(test)]
 mod flip_history_tests {
     use super::*;
+
+    #[test]
+    fn idle_flip_replaces_external_overlay_pixels_with_the_clean_scene() {
+        use crate::app::{AppOptions, AppView};
+        use windows::Win32::{Graphics::Direct2D::Common::{D2D1_COLOR_F, D2D_RECT_U}, UI::WindowsAndMessaging::DestroyWindow};
+        let view = AppView::new(None, AppOptions { continuous_present: true, ..Default::default() }).unwrap();
+        let surface = view.surface();
+        crate::render::frame(surface, false);
+        let gfx = get().unwrap();
+        if !gfx.software {
+            let mut slot = surface.swap.borrow_mut();
+            let chain = slot.as_mut().unwrap();
+            let scene = chain.target(&gfx, 1.0).unwrap();
+            let back = chain.back_buffer(&gfx, 1.0).unwrap();
+            let clear = |bitmap: &ID2D1Bitmap1, red, blue| unsafe {
+                gfx.dc.SetTarget(bitmap);
+                gfx.dc.BeginDraw();
+                gfx.dc.Clear(Some(&D2D1_COLOR_F { r: red, g: 0.0, b: blue, a: 1.0 }));
+                gfx.dc.EndDraw(None, None).unwrap();
+                gfx.dc.SetTarget(None);
+            };
+            clear(&scene, 0.0, 1.0);
+            for _ in 0..chain.history.buffers {
+                clear(&back, 1.0, 0.0);
+                chain.copy_scene_to_back_buffer().unwrap();
+                let area = D2D_RECT_U { left: 1, top: 1, right: 2, bottom: 2 };
+                assert_eq!(&crate::render::read_back(&gfx.dc, &back, area).unwrap().data[..3], &[255, 0, 0]);
+                chain.present(Some(Vec::new()), true).unwrap();
+            }
+        }
+        let _ = unsafe { DestroyWindow(view.hwnd()) };
+    }
+
+    #[test]
+    fn resize_gestures_preserve_the_swap_chains_latency_limit() {
+        use crate::app::{AppOptions, AppView};
+        use windows::Win32::UI::WindowsAndMessaging::DestroyWindow;
+
+        let view = AppView::new(None, AppOptions { continuous_present: true, ..Default::default() }).unwrap();
+        let surface = view.surface();
+        crate::render::frame(surface, false);
+        {
+            let mut swap = surface.swap.borrow_mut();
+            let chain = swap.as_mut().unwrap();
+            let dxgi: IDXGISwapChain2 = chain.swap.cast().unwrap();
+            // SAFETY: the view holds this swap chain on its window thread.
+            let slots = || unsafe { dxgi.GetMaximumFrameLatency().unwrap() };
+            let buffers = if get().unwrap().software { 2 } else { SwapChain::hardware_buffers(view.hwnd()) };
+            assert_eq!(chain.history.buffers, buffers);
+            let normal = if crate::fps::is_main(view.hwnd().0 as isize) { buffers - 1 } else { 1 };
+            assert_eq!(slots(), normal);
+            let gfx = get().unwrap();
+            let shell = crate::window::shell(view.hwnd()).unwrap();
+            for sizing in [true, false].into_iter().cycle().take(20) {
+                shell.sizing.set(sizing);
+                SwapChain::prepare_window(&mut swap, &gfx, view.hwnd(), surface.pixel_size());
+                assert!(swap.is_some());
+                assert_eq!(slots(), normal);
+            }
+        }
+        let _ = unsafe { DestroyWindow(view.hwnd()) };
+    }
 
     #[test]
     fn expired_latency_wait_posts_health_check_without_granting_a_frame() {
@@ -989,44 +1199,51 @@ mod flip_history_tests {
         {
             let mut swap = surface.swap.borrow_mut();
             let chain = swap.as_mut().unwrap();
-            let crop = chain.crop.clone().unwrap();
-            let descriptor = || unsafe { crop.GetDesc1().unwrap() };
+            let dxgi = chain.continuous_hwnd.clone().unwrap();
+            let descriptor = || unsafe { dxgi.GetDesc1().unwrap() };
             assert_eq!((descriptor().Width, descriptor().Height), chain.size);
+            let original = chain.size;
             let shell = crate::window::shell(view.hwnd()).unwrap();
             shell.sizing.set(true);
-            // Enlarge once to acquire drag headroom; later in-range changes keep it.
-            chain.resize(&gfx, view.hwnd(), (440, 300)).unwrap();
-            chain.present(None, false).unwrap();
             // DXGI refuses ResizeBuffers while any client holds buffer zero.
             // Keeping this reference tests the actual DXGI allocation.
             let buffer: IDXGISurface = unsafe { chain.swap.GetBuffer(0).unwrap() };
             let source = || {
                 let (mut width, mut height) = (0, 0);
-                unsafe { crop.GetSourceSize(&mut width, &mut height).unwrap() };
+                unsafe { dxgi.GetSourceSize(&mut width, &mut height).unwrap() };
                 (width, height)
             };
-            for size in [(260,190), (420,290), (240,160), (400,280)] {
-                let old = source();
+            for size in [(440,300), (260,190), (420,290), (240,160), (400,280)] {
                 chain.resize(&gfx, view.hwnd(), size).unwrap();
-                assert_eq!(source(), old);
+                let image = chain.target(&gfx, 1.0).unwrap();
+                let pixels = unsafe { image.GetPixelSize() };
+                assert!(pixels.width >= size.0 && pixels.height >= size.1);
                 assert!(chain.shows_a_frame());
                 assert_eq!(unsafe { chain.swap.GetBuffer::<IDXGISurface>(0).unwrap() }, buffer);
                 chain.present(None, false).unwrap();
-                assert_eq!(source(), size);
+                assert_eq!(source(), original);
+                assert_eq!((descriptor().Width, descriptor().Height), original);
             }
-            assert!(chain.retain_during_resize(view.hwnd(), (chain.capacity.0 + 1, chain.capacity.1)));
+            let proposed = nsh_core::Size::new(nsh_core::Points(500.0), nsh_core::Points(350.0));
+            shell.pending_layout.set(Some(proposed));
+            assert!(chain.layout_to_present(view.hwnd(), (500, 350), 1.0).is_none());
+            shell.applied_layout.set(Some(nsh_core::Size::new(nsh_core::Points(480.0), nsh_core::Points(340.0))));
+            assert_eq!(chain.layout_to_present(view.hwnd(), (500, 350), 1.0), Some((480, 340)));
+            shell.pending_layout.set(None);
             drop(buffer);
             shell.sizing.set(false);
             let size = chain.size;
             chain.resize(&gfx, view.hwnd(), size).unwrap();
             assert_eq!((descriptor().Width, descriptor().Height), size);
+            assert_eq!(source(), size);
+            assert!(chain.scene.is_none());
         }
         let _ = unsafe { DestroyWindow(view.hwnd()) };
     }
 
     #[test]
     fn repairs_every_buffer_before_repeating_a_scene() {
-        for count in [2, 3] {
+        for count in [2, 3, 4] {
             let mut history = FlipHistory::new(count);
             for i in 0..count {
                 assert!(history.copies_needed > 0);
@@ -1045,15 +1262,13 @@ mod flip_history_tests {
                 left: 3,
                 ..Default::default()
             };
+            let oldest = RECT { left: 4, ..Default::default() };
+            history.record(Some(vec![oldest]), false);
             history.record(Some(vec![a]), false);
             assert_eq!(history.copies_needed, count - 1);
             history.record(Some(vec![b]), false);
             let actual = history.to_draw(Some(&[c])).unwrap();
-            if count == 3 {
-                assert_eq!(actual, vec![c, b, a]);
-            } else {
-                assert_eq!(actual, vec![c, b]);
-            }
+            assert_eq!(actual, [c, b, a, oldest][..count as usize]);
             history.record(None, false);
             assert!(history.to_draw(Some(&[c])).is_none());
         }

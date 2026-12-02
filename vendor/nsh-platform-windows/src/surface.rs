@@ -638,6 +638,8 @@ impl Surface {
         self.resize_late.set(false);
         if let Some(shell) = crate::window::shell(self.hwnd()) {
             shell.pending_layout.set(None);
+            shell.applied_layout.set(None);
+            shell.resize_deferred.set(false);
         }
         self.frame_clients.borrow_mut().clear();
         crate::app_window::close_all(self);
@@ -1243,12 +1245,24 @@ impl Surface {
                 };
                 if let Some(hwnd) = hwnd
                     && let Some(shell) = crate::window::shell(hwnd)
-                    && shell.pending_layout.get() == Some(size)
+                    && let Some(requested) = shell.pending_layout.get()
                 {
-                    shell.pending_layout.set(None);
+                    shell.applied_layout.set(Some(size));
+                    if requested == size {
+                        shell.pending_layout.set(None);
+                    }
                     // A deferred paint left the surface dirty without consuming a
                     // DXGI slot. Wake that window even if no further input arrives.
                     crate::window::invalidate(hwnd);
+                    if requested == size && shell.resize_deferred.get() {
+                        // Let the completed layout paint before asking the
+                        // worker for the most recent real client rectangle.
+                        unsafe {
+                            let _ = windows::Win32::UI::WindowsAndMessaging::PostMessageW(
+                                Some(hwnd), crate::window::WM_NSH_RESIZE_LATEST,
+                                windows::Win32::Foundation::WPARAM(0), windows::Win32::Foundation::LPARAM(0));
+                        }
+                    }
                 }
             }
             // A module's main-thread function: this surface is current

@@ -8,7 +8,9 @@ From this directory:
 
 ```sh
 nsh check
-nsh test
+nsh test App.test.tsx
+nsh test Archive.headless.test.tsx
+nsh test Downloads.headless.test.tsx
 nsh run --target windows
 cargo test --locked --manifest-path ext/wallpaper-native/Cargo.toml
 cargo clippy --locked --manifest-path ext/wallpaper-native/Cargo.toml --all-targets -- -D warnings

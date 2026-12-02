@@ -13,6 +13,14 @@ test("interrupts an opening preview and restores its gallery entry", async () =>
   await app.waitFor("close-preview");
   await app.keyboard.press("right");
   await app.waitUntil(() => app.texts().some(text => text.startsWith("2026-04-01 ·")));
+  for (const [width, height] of [[920, 800], [1110, 800], [920, 800], [1900, 520]]) {
+    await app.setViewport(width, height);
+    const frame = app.layout("preview-image")!;
+    const limit = Math.min(width - 32, (height - 108) * 16 / 9, 1400);
+    expect(Math.abs(frame.width - limit)).toBeLessThan(2);
+    expect(Math.abs(frame.height - limit * 9 / 16)).toBeLessThan(2);
+    expect(Math.abs(frame.x + frame.width / 2 - width / 2)).toBeLessThan(2);
+  }
   await app.press("preview-backdrop", {position:{x:3,y:3}});
   await app.waitFor("close-preview", {state:"gone"});
   await app.waitFor("latest-photo");
@@ -116,6 +124,18 @@ test("shows localized toolbar hints for both menu buttons", async () => {
     await app.hover("toolbar-" + id);
     await app.waitFor("hint-" + id);
     expect(app.accessibility("hint-" + id)?.name).toBe(label);
+  }
+});
+
+test("keeps the partially scrolled first row when resizing across a column breakpoint", async () => {
+  const app = await open("./App.tsx", { platform: "windows", width: 1020, height: 700 });
+  await app.waitFor("latest-photo");
+  await app.scroll("wallpaper-grid", 36);
+  await app.waitFor("gallery-top");
+  for (const width of [1240, 1020]) {
+    await app.setViewport(width, 700);
+    await app.waitFor("latest-photo");
+    expect(!!app.layout("gallery-top")).toBe(true);
   }
 });
 

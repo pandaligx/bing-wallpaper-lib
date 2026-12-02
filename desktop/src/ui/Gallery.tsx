@@ -212,16 +212,22 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
     heroVisible.set(!heroHeight || y < heroHeight);
   }
   let grid: ListRef | undefined;
-  let previous = "";
+  let previousSection: string | undefined;
+  let previousColumns = 0;
   let version = 0;
   effect(() => {
     const key = section(),
       count = columns(props.sidebarWidth);
-    if (!count || !grid || previous === key + count) return;
-    previous = key + count;
-    scrolled.set((positions.get(key) ?? 0) > 0);
+    if (!grid || (previousSection === key && previousColumns === count)) return;
+    const sameSection = previousSection === key;
+    previousSection = key;
+    previousColumns = count;
     const index = positions.get(key) ?? 0;
     const turn = ++version;
+    // The native list retains its pixel offset across layout. An index of
+    // zero also covers a partially scrolled hero or first row.
+    if (sameSection && !index) return;
+    scrolled.set(index > 0);
     setTimeout(() => {
       if (turn !== version || section() !== key || !grid) return;
       if (index) grid.scrollToIndex({ index, animated: false });

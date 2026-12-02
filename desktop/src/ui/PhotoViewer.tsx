@@ -24,11 +24,8 @@ export function PhotoViewer(props: ViewerProps) {
   const zoomMotion = createMotion();
   let zoom = 1, offset = { x: 0, y: 0 };
   let drag: { x: number; y: number } | undefined;
-  const width = () =>
-    Math.max(
-      1,
-      Math.min(1400, windowSize().width - 32, (windowSize().height - 108) * (props.aspect ?? 16 / 9)),
-    );
+  const widthLimit = () => Math.max(1, Math.min(1400, (windowSize().height - 108) * (props.aspect ?? 16 / 9)));
+  const width = () => Math.max(1, Math.min(widthLimit(), windowSize().width - 32));
   const height = () => width() / (props.aspect ?? 16 / 9);
   const progress = createMotion({initial: {opacity: 0}}).opacity;
   const fallback = { x: 0, y: 0, scale: 0.88 };
@@ -126,7 +123,7 @@ export function PhotoViewer(props: ViewerProps) {
       open
       animation="none"
       class="m-auto"
-      style={{ width: width(), alignSelf: "center" }}
+      style={{ width: "100%", maxWidth: widthLimit() + 32, alignSelf: "center" }}
       accessibilityLabel={props.title}
       closeOnEscape={false}
       closeOnBackdropPress={false}
@@ -135,9 +132,9 @@ export function PhotoViewer(props: ViewerProps) {
       onOpen={() => void appear()}
       onCancel={() => void dismiss()}
     >
-      <View class="items-center">
+      <View class="items-center px-4">
         <View testID="preview-empty-space" class="absolute inset-0" onPress={() => void dismiss()} />
-        <View testID="preview-image" ref={(node) => { frame = node; }} style={{ width: width(), height: height() }}>
+        <View testID="preview-image" ref={(node) => { frame = node; }} style={{ width: "100%", aspectRatio: props.aspect ?? 16 / 9 }}>
           <View
             testID="preview-picture-motion"
             class="overflow-hidden rounded-xl"

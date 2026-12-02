@@ -155,7 +155,7 @@ def gesture(hwnd, kind, output, timing_only):
                 longest_motion_gap_ms=round(gaps[-1],2))
 
 
-def stress_resize(hwnd, observer_path, output, live, release_large, trajectory):
+def stress_resize(hwnd, observer_path, output, live, release_large, trajectory, presentmon):
     seconds = 24
     path = []
     if trajectory:
@@ -165,6 +165,8 @@ def stress_resize(hwnd, observer_path, output, live, release_large, trajectory):
         seconds = math.ceil(times[-1])
     x, y, r, b = bounds(hwnd)
     corner = (r - 3, b - 3)
+    capture = None
+    trace = output / "presents.csv"
     probe = subprocess.Popen([str(observer_path.resolve()), str(hwnd), str(seconds + 3), "--resize"],
                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     sizes = []
@@ -177,12 +179,19 @@ def stress_resize(hwnd, observer_path, output, live, release_large, trajectory):
         hit = u.SendMessageW(hwnd, 0x84, 0, ((corner[1] & 65535) << 16) | (corner[0] & 65535))
         if hit != 17:
             raise RuntimeError(f"Expected bottom-right sizing handle, got {hit}")
+        if presentmon:
+            pid = w.DWORD()
+            u.GetWindowThreadProcessId(hwnd, c.byref(pid))
+            capture = subprocess.Popen([str(presentmon.resolve()), "--process_id", str(pid.value), "--session_name", f"WallpaperResize-{pid.value}",
+                "--v1_metrics", "--timed", str(seconds + 1), "--terminate_after_timed", "--output_file", str(trace.resolve())],
+                creationflags=subprocess.CREATE_NO_WINDOW, stdout=subprocess.DEVNULL)
         u.mouse_event(2, 0, 0, 0, 0)
         down = True
         start = time.perf_counter()
         for index in range(seconds * 120):
             # Keep the same button press for eight large out-and-back excursions.
-            travel = max(-1, min(1, 1.12 * (1 - abs(4 * ((index / 360 + .25) % 1) - 2))))
+            amplitude = 1 if presentmon else 1.12
+            travel = max(-1, min(1, amplitude * (1 - abs(4 * ((index / 360 + .25) % 1) - 2))))
             # Finish at a new size so outline-only desktops also test the release.
             if index >= (seconds - 1) * 120:
                 travel = 1 if release_large else -1
@@ -204,6 +213,40 @@ def stress_resize(hwnd, observer_path, output, live, release_large, trajectory):
         if probe.returncode:
             raise RuntimeError(stderr or stdout)
         result = json.loads(stdout.strip())
+        if capture:
+            if capture.wait(10):
+                raise RuntimeError("PresentMon did not record the resizing process")
+            # Skip the lead-in and release. The interior marker was sampled at a
+            # fixed client coordinate, independent of the moving bottom/right edge.
+            bins = [0] * (seconds - 3)
+            submitted = [0] * len(bins)
+            discarded = [0] * len(bins)
+            first_present = None
+            last_present = None
+            with trace.open(encoding="utf-8-sig", newline="") as stream:
+                for row in csv.DictReader(stream):
+                    last_present = float(row["TimeInSeconds"])
+                    if first_present is None:
+                        first_present = last_present
+                    if 1 <= last_present < seconds-2:
+                        second = math.floor(last_present)-1
+                        submitted[second] += 1
+                        discarded[second] += row["Dropped"] == "1"
+                    if row["Dropped"] == "1":
+                        continue
+                    if row["msUntilDisplayed"] == "NA" or row["msBetweenDisplayChange"] == "NA":
+                        continue
+                    t = float(row["TimeInSeconds"]) + float(row["msUntilDisplayed"]) / 1000
+                    if 1 <= t < seconds - 2 and float(row["msBetweenDisplayChange"]) > 0:
+                        bins[math.floor(t) - 1] += 1
+            # These counts belong to the application swap chain. DWM can
+            # stretch its last latched picture while discarding newer presents.
+            # Composed desktop pixel changes are recorded independently above.
+            result["displayTraceCoversDrag"] = first_present is not None and first_present <= 1 and last_present >= seconds-2
+            result["displayedPerSecond"] = bins if result["displayTraceCoversDrag"] else None
+            result["submittedPerSecond"] = submitted
+            result["discardedPerSecond"] = discarded
+            result["geometryChanges"] = [sum(a != b for a,b in zip(sizes[s*120:(s+1)*120], sizes[s*120+1:(s+1)*120+1])) for s in range(1, seconds-2)]
         widths, heights = zip(*sizes)
         l, t, right, bottom = bounds(hwnd)
         result.update(minWidth=min(widths), maxWidth=max(widths), minHeight=min(heights), maxHeight=max(heights),
@@ -227,6 +270,89 @@ def stress_resize(hwnd, observer_path, output, live, release_large, trajectory):
         if probe.poll() is None:
             probe.terminate()
             probe.wait(5)
+        if capture and capture.poll() is None:
+            # A timed capture closes its ETW session on normal exit.
+            capture.wait(timeout=seconds+15)
+
+
+def measure_reflow(hwnd, output):
+    """Time the visible sidebar breakpoint; stretching one old frame cannot change it."""
+    import dxcam
+    import numpy as np
+    client = w.RECT()
+    def width():
+        if not u.GetClientRect(hwnd, c.byref(client)):
+            raise c.WinError()
+        return client.right
+    x, y, r, b = bounds(hwnd)
+    chrome = r - x - width()
+    high, low = 910, 690
+    if not u.SetWindowPos(hwnd, None, x, y, high + chrome, b-y, 0x14):
+        raise c.WinError()
+    time.sleep(1)
+    origin = w.POINT()
+    u.ClientToScreen(hwnd, c.byref(origin))
+    region = (origin.x+55, origin.y+55, origin.x+138, origin.y+190)
+    camera = dxcam.create(output_color="BGRA")
+    def edges(image):
+        # Edge correlation identifies the fixed navigation labels even when
+        # the rotating hero on the narrow layout shows a monochrome photo.
+        gray = image[..., :3].astype(np.float32).mean(axis=2)
+        return np.diff(gray, axis=0)
+    def reference(label):
+        image = np.asarray(ImageGrab.grab(region, all_screens=True).convert("RGB"))
+        from PIL import Image
+        Image.fromarray(image).save(output / (label + ".png"))
+        return edges(image)
+    template = reference("wide-sidebar")
+    def similarity(edge):
+        a=template[2:-2,2:-2]
+        norm=np.linalg.norm(a)
+        return max(float(np.sum(a*b) / max(1, norm*np.linalg.norm(b)))
+                   for dy in range(5) for dx in range(5)
+                   for b in [edge[dy:dy+a.shape[0], dx:dx+a.shape[1]]])
+    wide = similarity(template)
+    _, _, right, bottom = bounds(hwnd)
+    corner = (right-3, bottom-3)
+    u.SetCursorPos(*corner)
+    time.sleep(.1)
+    samples = []
+    try:
+        if u.SendMessageW(hwnd, 0x84, 0, (corner[1] << 16) | corner[0]) != 17:
+            raise RuntimeError("Missing resize grip")
+        u.mouse_event(2,0,0,0,0)
+        u.SetCursorPos(corner[0]+low-high, corner[1])
+        time.sleep(1)
+        narrow = similarity(reference("narrow-gallery"))
+        if wide - narrow < .3 or abs(width()-low) > 3:
+            raise RuntimeError(f"Cannot distinguish expanded sidebar from narrow gallery: {wide}, {narrow}, width {width()}")
+        start = time.perf_counter()
+        # Eight crossings, with the mouse held down throughout.
+        for i in range(8 * 144):
+            if u.GetForegroundWindow() != hwnd:
+                raise RuntimeError("Resize window lost focus")
+            leg, step = divmod(i, 144)
+            distance = step/143 if leg % 2 == 0 else 1-step/143
+            desired = low + round((high-low)*distance)
+            u.SetCursorPos(corner[0]+desired-high, corner[1])
+            image = camera.grab(region=region)
+            samples.append((time.perf_counter()-start, width(), similarity(edges(image)) if image is not None else None))
+            time.sleep(max(0, start+(i+1)/120-time.perf_counter()))
+    finally:
+        u.mouse_event(4,0,0,0,0)
+        camera.release()
+    midpoint = (wide+narrow)/2
+    crossings = []
+    for leg in range(8):
+        growing = leg % 2 == 0
+        group = samples[leg*144:(leg+1)*144]
+        boundary = next((t for t,wid,_ in group if (wid >= 800) == growing), None)
+        pixels = next((t for t,_,value in group if value is not None and (value >= midpoint) == growing), None)
+        crossings.append({"growing":growing, "lagMs":round(1000*(pixels-boundary),2) if pixels is not None and boundary is not None else None})
+    (output / "reflow.json").write_text(json.dumps({"wide":wide,"narrow":narrow,"crossings":crossings,"samples":samples}), encoding="utf8")
+    print(crossings, flush=True)
+    if any(sample["lagMs"] is None for sample in crossings):
+        raise RuntimeError("A layout did not reach the screen during its resize leg")
 
 
 def main():
@@ -236,6 +362,8 @@ def main():
     parser.add_argument("--live", action="store_true", help="Temporarily enable live window dragging for this run")
     parser.add_argument("--timing-only", action="store_true", help="Measure geometry without the desktop capture workload")
     parser.add_argument("--stress-observer", type=Path, help="DXGI pixel sampler for a sustained bottom-right resize")
+    parser.add_argument("--presentmon", type=Path, help="Measure displayed frames during the continuous resize")
+    parser.add_argument("--reflow", action="store_true", help="Measure when the visible gallery replaces the sidebar at 800 client pixels (100% DPI)")
     parser.add_argument("--preview", action="store_true", help="Open the hero preview before the resize stress test")
     parser.add_argument("--release-large", action="store_true", help="Finish the stress test at the largest size")
     parser.add_argument("--trajectory", type=Path, help="Replay measured client widths and heights from a CSV")
@@ -264,6 +392,9 @@ def main():
             raise RuntimeError("Could not open a separate instance of the designated executable")
         time.sleep(4)
         focus(hwnd)
+        if args.reflow:
+            measure_reflow(hwnd, args.output)
+            return
         if args.stress_observer:
             if args.preview:
                 l, t, r, b = bounds(hwnd)
@@ -271,7 +402,7 @@ def main():
                 u.mouse_event(2,0,0,0,0)
                 u.mouse_event(4,0,0,0,0)
                 time.sleep(1)
-            stress_resize(hwnd, args.stress_observer, args.output, original.value or changed, args.release_large, args.trajectory)
+            stress_resize(hwnd, args.stress_observer, args.output, original.value or changed, args.release_large, args.trajectory, args.presentmon)
             return
         result = {kind:gesture(hwnd,kind,args.output,args.timing_only) for kind in ("move","resize")}
         (args.output/"window-motion.json").write_text(json.dumps(result,indent=2), encoding="utf8")

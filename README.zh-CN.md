@@ -11,17 +11,21 @@
 
 ## 下载
 
-[![免费下载 Windows x64 便携版](docs/badges/download-windows-zh.svg)](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/download/v0.3.0/BingWallpaperLib-v0.3.0-windows-x64.exe)
-[![免费下载 Linux x86_64 AppImage](docs/badges/download-linux-zh.svg)](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/download/v0.3.0/BingWallpaperLib-v0.3.0-linux-x86_64.AppImage)
+[![免费下载 Windows x64 便携版](docs/badges/download-windows-zh.svg)](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/download/v0.3.1/BingWallpaperLib-v0.3.1-windows-x64.exe)
+[![免费下载 Linux x86_64 AppImage](docs/badges/download-linux-zh.svg)](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/download/v0.3.1/BingWallpaperLib-v0.3.1-linux-x86_64.AppImage)
 
 | 系统 | 如何运行 |
 | --- | --- |
 | Windows x64 | 下载单文件 exe 后直接打开。目标系统为 Windows 10 1809 及以上，已实测 Windows 11。 |
 | Linux x86_64 | 在文件属性中允许作为程序执行，双击 AppImage。系统需有 GTK 4.14+ 和 WebKitGTK 6.0。支持 GNOME 和 KDE Plasma。 |
 
-其他下载入口：[GitHub 发行页](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.0) · [GitCode 发行页](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/v0.3.0) · [Gitee 过渡发行页](https://gitee.com/pandaligx/bing-wallpaper-lib/releases)。旧系统可继续使用 [Windows 0.2.37](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.2.37)。
+0.3.1 通过 GitCode 和 GitHub 分发。[更新日志](docs/releases/0.3.1.md#简体中文) · [GitCode 发行页](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/v0.3.1) · [GitHub 发行页](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.1)
 
-![中文版首页，布拉格暮色下的桥梁居中展示，左侧可按年月浏览历史壁纸](docs/screenshots/0.3.0/home-zh.webp)
+## 首页图库
+
+**白天模式。** 最新的必应壁纸居中展示。点左右箭头翻看最近两周的照片，也可以从左侧选一个月份，直接回到那段时间。以下画面取自 Windows 0.3.1 正式构建。
+
+[![白天模式的中文首页，12 月 2 日首图下方按日期排列历史壁纸](docs/screenshots/0.3.1/home-zh-light.webp)](docs/screenshots/0.3.1/home-zh-light.webp)
 
 ## 浏览与下载
 
@@ -29,7 +33,9 @@
 - 在下载中心选择当月、全部历史、收藏或日期范围，再点「开始下载」。支持原图 UHD、4K、2K 和 1K，可以暂停、重试或清理任务。符合条件的已有图片会直接复用。
 - 本地图库读取你选择的文件夹。可以预览、设为壁纸或批量删除，删除前会显示所选数量。
 
-![苏格兰林间的红松鼠，预览图底部显示拍摄说明、日期和壁纸操作按钮](docs/screenshots/0.3.0/preview-zh.webp)
+**夜间模式。** 侧栏、标题栏和图库共用深色背景。照片的日期和标题依然清晰，适合晚上慢慢翻看。
+
+[![夜间模式的中文首页，同一张首图和历史壁纸切换到深色背景](docs/screenshots/0.3.1/home-zh-dark.webp)](docs/screenshots/0.3.1/home-zh-dark.webp)
 
 ## 自动壁纸与设置
 
@@ -37,11 +43,15 @@
 
 外观和界面语言默认跟随系统，另支持手动切换明暗模式和中、英、日、韩、俄、法六种语言。可在设置中调整字号、下载位置、自启和托盘。
 
+在标题栏点调色盘切换明暗，再点「文/A」切换语言。下面是从白天切到夜间、从中文切到英文，再切回来的实机画面。
+
+![在打开的图库中切换白天和夜间模式，再从中文切换到英文](docs/screenshots/0.3.1/theme-language.webp)
+
 ## 从 0.2.37 升级
 
-下载 `BingWallpaperLib-v0.3.0-windows-x64.exe` 到旧 exe 旁边，从托盘退出旧版，再打开新文件。可以随时重新打开经典版。新版沿用 `%LOCALAPPDATA%\BingWallpaperLib` 中的收藏、归档和下载路径。首次修改设置会生成 `settings.pre-nsh.json`。旧版带 `.aria2` 的未完成文件会保留。
+下载 `BingWallpaperLib-v0.3.1-windows-x64.exe` 到旧 exe 旁边，从托盘退出旧版，再打开新文件。可以随时重新打开经典版。新版沿用 `%LOCALAPPDATA%\BingWallpaperLib` 中的收藏、归档和下载路径。首次修改设置会生成 `settings.pre-nsh.json`。旧版带 `.aria2` 的未完成文件会保留。
 
-0.3.0 使用 Rust + NSH 重写界面，下载改用进程内的 gosh-dl，无需安装或运行 aria2c。后续更新由中国大陆的 GitCode 或其他地区的 GitHub 提供。地区和界面语言可分别选择。Gitee 仅提供本次过渡版本。[查看 0.3.0 完整更新日志](docs/releases/0.3.0.md#简体中文)
+自 0.3.0 起，界面使用 Rust + NSH，下载由内置的 gosh-dl 处理。中国大陆从 GitCode 更新，其他地区从 GitHub 更新。地区和界面语言可分别选择。Gitee 保留最后的 0.3.0 过渡版。[经典版 Windows 0.2.37](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.2.37) · [迁移说明](docs/releases/0.3.0.md#简体中文)
 
 ## 开发与来源
 

@@ -103,6 +103,7 @@ pub(crate) const WM_NSH_KEYDOWN: u32 = WM_APP + 12;
 /// A captured `WM_SYSKEYDOWN`, as [`WM_NSH_KEYDOWN`].
 pub(crate) const WM_NSH_SYSKEYDOWN: u32 = WM_APP + 13;
 pub(crate) const WM_NSH_GPU_TIMEOUT: u32 = WM_APP + 14;
+pub(crate) const WM_NSH_RESIZE_LATEST: u32 = WM_APP + 15;
 const GRAPHICS_RETRY_TIMER: usize = 0x4e534847;
 
 pub(crate) fn retry_graphics(hwnd: HWND) {
@@ -859,6 +860,15 @@ fn sync_size(surface: &Rc<Surface>, hwnd: HWND) {
         (rect.bottom - rect.top).max(0) as u32,
     );
     surface.resized(pixels, dpi(hwnd) as f32 / 96.0);
+}
+
+fn apply_deferred_size(surface: &Rc<Surface>, data: &WindowData, hwnd: HWND) {
+    if data.shell.resize_deferred.replace(false) {
+        match data.window {
+            Some(id) => crate::app_window::sync_client_size(surface, id),
+            None => sync_size(surface, hwnd),
+        }
+    }
 }
 
 /// Wakes the surface of window `hwnd` (any thread).
@@ -1839,7 +1849,25 @@ fn window_api(
     let shell = &data.shell;
     let main = data.window.is_none();
     const DRAG_SETTLED: usize = 0x4e53484d;
+    if matches!(msg, WM_DISPLAYCHANGE | WM_DPICHANGED | WM_EXITSIZEMOVE)
+        || (msg == WM_WINDOWPOSCHANGED && !shell.sizing.get())
+    {
+        shell.display_timing_changed.set(true);
+    }
     match msg {
+        WM_SIZE if wparam.0 == SIZE_RESTORED as usize && shell.sizing.get()
+            && shell.pending_layout.get().is_some() && surface.continuous_present.get() => {
+            // The worker is laying out the previous size. Windows already has
+            // the latest client rectangle; do not queue every intervening one.
+            shell.resize_deferred.set(true);
+            Some(Some(LRESULT(0)))
+        }
+        WM_NSH_RESIZE_LATEST => {
+            if shell.pending_layout.get().is_none() {
+                apply_deferred_size(surface, data, hwnd);
+            }
+            Some(Some(LRESULT(0)))
+        }
         WM_MOVING if shell.sizing.get() && surface.continuous_present.get() => {
             // The compositor can move the existing picture without painting it again.
             // Resume animations even when the user holds the caption still.
@@ -1937,11 +1965,16 @@ fn window_api(
         }
         WM_MOUSEACTIVATE if !shell.attrs().focusable => Some(Some(LRESULT(MA_NOACTIVATE as isize))),
         WM_ENTERSIZEMOVE => {
+            shell.resize_deferred.set(false);
+            shell.applied_layout.set(None);
             shell.sizing.set(true);
             None
         }
         WM_EXITSIZEMOVE => {
             shell.sizing.set(false);
+            shell.applied_layout.set(None);
+            shell.pending_layout.set(None);
+            apply_deferred_size(surface, data, hwnd);
             if shell.moving_picture.replace(false) {
                 let _ = unsafe { KillTimer(Some(hwnd), DRAG_SETTLED) };
             }

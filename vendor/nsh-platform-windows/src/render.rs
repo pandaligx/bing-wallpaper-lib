@@ -1614,6 +1614,34 @@ pub(crate) fn target_bitmap(
     )
 }
 
+pub(crate) fn resize_bitmap(dc: &ID2D1DeviceContext, size: (u32, u32), scale: f32) -> windows::core::Result<ID2D1Bitmap1> {
+    bitmap(dc, size, scale, D2D1_BITMAP_OPTIONS_TARGET, D2D1_PIXEL_FORMAT {
+        format: DXGI_FORMAT_B8G8R8A8_UNORM,
+        alphaMode: D2D1_ALPHA_MODE_IGNORE,
+    })
+}
+
+/// Map the completed layout to the whole flip buffer. DWM stretches that
+/// buffer to the client during a drag, retaining a common center for the
+/// app and graphics overlays even when only one edge is being dragged.
+pub(crate) fn fit_resize_frame(dc: &ID2D1DeviceContext, image: &ID2D1Bitmap1, size: (u32, u32), back: &ID2D1Bitmap1, scale: f32) -> windows::core::Result<()> {
+    let source = rect_f(0.0, 0.0, size.0 as f32 / scale, size.1 as f32 / scale);
+    // SAFETY: these are distinct bitmaps on this context's device. Both
+    // have the window DPI, and the preceding layout pass ended its draw.
+    unsafe {
+        let extent = back.GetSize();
+        let destination = rect_f(0.0, 0.0, extent.width, extent.height);
+        dc.SetTarget(back);
+        dc.SetDpi(96.0 * scale, 96.0 * scale);
+        dc.SetTransform(&Matrix3x2::identity());
+        dc.BeginDraw();
+        dc.DrawBitmap(image, Some(&destination), 1.0, D2D1_INTERPOLATION_MODE_LINEAR, Some(&source), None);
+        let result = dc.EndDraw(None, None);
+        dc.SetTarget(None);
+        result
+    }
+}
+
 fn bitmap(
     dc: &ID2D1DeviceContext,
     (width, height): (u32, u32),
@@ -1766,9 +1794,7 @@ pub(crate) fn frame(surface: &Rc<Surface>, same_scene: bool) -> bool {
     };
     surface.software_rendering(gfx.software);
     let mut swap = surface.swap.borrow_mut();
-    if swap.as_ref().is_some_and(|s| s.stale()) {
-        *swap = None;
-    }
+    gfx::SwapChain::prepare_window(&mut swap, &gfx, hwnd, size);
     if swap.is_none() {
         let base = surface.base.borrow().clone();
         match gfx::SwapChain::new(
@@ -1790,9 +1816,9 @@ pub(crate) fn frame(surface: &Rc<Surface>, same_scene: bool) -> bool {
     let Some(chain) = swap.as_mut() else {
         return false;
     };
-    if chain.retain_during_resize(hwnd, size) {
+    let Some(size) = chain.layout_to_present(hwnd, size, scale) else {
         return true;
-    }
+    };
     let resized = chain.size != (size.0.max(1), size.1.max(1));
     // Keep the last presented image attached until a full replacement can
     // be painted and submitted in this pass. Resizing first discards it.
@@ -1846,10 +1872,22 @@ pub(crate) fn frame(surface: &Rc<Surface>, same_scene: bool) -> bool {
     if offscreen && !surface.continuous_present.get() {
         return false;
     }
+    if offscreen && !resized && chain.buffers_match() {
+        if let Err(err) = chain.present(Some(Vec::new()), true) {
+            log::warn!("repeating an offscreen invalidation failed: {err}");
+            drop(swap);
+            recover_device(surface, hwnd);
+            return true;
+        }
+        if !gfx.software && gfx::composed(hwnd) {
+            chain.await_next_present();
+        }
+        return false;
+    }
     // Even offscreen-only damage must return the DXGI token to the continuous loop.
     let same_scene = (same_scene || offscreen) && !resized;
     let (changed, redraw) = frame_regions(surface, chain, changed, scale, size);
-    let areas = redraw.as_deref().map(|rects| dip_rects(rects, scale));
+    let areas = frame_areas(&target, redraw.as_deref(), scale, size);
     let fps = surface.fps();
     let started = fps.as_ref().map(|_| std::time::Instant::now());
     let drawn = draw_into(
@@ -1965,6 +2003,18 @@ fn drawn_share(redraw: Option<&[RECT]>, size: (u32, u32)) -> f32 {
         .map(|r| f64::from(r.right - r.left) * f64::from(r.bottom - r.top))
         .sum();
     (drawn / window).min(1.0) as f32
+}
+
+/// During a drag the allocation can cover a whole monitor. Only the source
+/// rectangle submitted to DXGI needs clearing and drawing for this layout.
+fn frame_areas(target: &ID2D1Bitmap1, redraw: Option<&[RECT]>, scale: f32, size: (u32, u32)) -> Option<Vec<D2D_RECT_F>> {
+    if let Some(rects) = redraw {
+        return Some(dip_rects(rects, scale));
+    }
+    // SAFETY: the target bitmap belongs to the current window thread.
+    let backing = unsafe { target.GetPixelSize() };
+    (size.0 < backing.width || size.1 < backing.height)
+        .then(|| vec![rect_f(0.0, 0.0, size.0 as f32 / scale, size.1 as f32 / scale)])
 }
 
 /// Clears `areas` (DIPs, on pixels) of the target to `background`, each
@@ -2213,9 +2263,7 @@ pub(crate) fn window_frame(
         return true;
     };
     surface.software_rendering(gfx.software);
-    if swap.as_ref().is_some_and(|s| s.stale()) {
-        *swap = None;
-    }
+    gfx::SwapChain::prepare_window(swap, &gfx, hwnd, size);
     if swap.is_none() {
         match gfx::SwapChain::new(&gfx, hwnd, size, base, surface.continuous_present.get()) {
             Ok(s) => *swap = Some(s),
@@ -2229,9 +2277,9 @@ pub(crate) fn window_frame(
     let Some(chain) = swap.as_mut() else {
         return false;
     };
-    if chain.retain_during_resize(hwnd, size) {
+    let Some(size) = chain.layout_to_present(hwnd, size, scale) else {
         return true;
-    }
+    };
     let resized = chain.size != (size.0.max(1), size.1.max(1));
     // Keep the last presented image attached until a full replacement can
     // be painted and submitted in this pass. Resizing first discards it.
@@ -2272,7 +2320,7 @@ pub(crate) fn window_frame(
         return false;
     }
     let (changed, redraw) = frame_regions(surface, chain, changed, scale, size);
-    let areas = redraw.as_deref().map(|rects| dip_rects(rects, scale));
+    let areas = frame_areas(&target, redraw.as_deref(), scale, size);
     let window = Some((root, size));
     let fps = surface.fps();
     let started = fps.as_ref().map(|_| std::time::Instant::now());
