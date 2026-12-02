@@ -901,6 +901,9 @@ pub(crate) fn command(surface: &Rc<Surface>, _id: NodeId, command: &Command) {
         Command::Announce(text) => crate::access::announce(surface, text),
         Command::PerfMonitor(true) => surface.enable_fps(),
         Command::PerfMonitor(false) => surface.disable_fps(),
+        // Windows records timings without a HUD. Its native menus use the OS
+        // palette; NSH already resolves token colors for the app's own views.
+        Command::PerfMonitorMode(nsh_core::FpsMode::Hidden) | Command::Tokens(_) => {}
         Command::Notification(command) => crate::notifications::command(surface, command),
         Command::Audio(command) => {
             let base = surface.asset_base.borrow().clone();

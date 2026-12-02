@@ -725,9 +725,9 @@ impl SwapChain {
         buffer_count: u32,
         repeat_idle: bool,
     ) -> Result<SwapChain> {
-        // Reserve one back buffer for drawing. The continuous opaque window can
-        // queue one extra vblank; other windows retain their original latency.
-        let latency = Latency::new(&swap, hwnd, buffer_count - 1)?;
+        // Keep all flip buffers for incremental redraws, and sample the next
+        // input after DXGI has room for one frame on this window.
+        let latency = Latency::new(&swap, hwnd, 1)?;
         Ok(SwapChain {
             repeat_idle,
             swap,
