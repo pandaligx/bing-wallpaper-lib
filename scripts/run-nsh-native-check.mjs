@@ -8,7 +8,10 @@ import { fileURLToPath } from 'node:url';
 import { nativeTestDirectory } from './nsh-test-host.mjs';
 
 const [scenario, target] = process.argv.slice(2);
-const scenarios = new Map([['appearance', 180000], ['desktop', 180000]]);
+// Both color schemes capture 22 frames before the final diagnostics and sidebar
+// checks. Software rendering under Xvfb can take 90 seconds per scheme.
+// Each interaction still has its own deadline.
+const scenarios = new Map([['appearance', 360000], ['desktop', 180000]]);
 if (!scenarios.has(scenario) || !['linux', 'windows'].includes(target)) {
   throw new Error('Usage: node scripts/run-nsh-native-check.mjs appearance|desktop linux|windows');
 }
