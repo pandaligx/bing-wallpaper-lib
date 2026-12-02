@@ -727,6 +727,16 @@ impl<'a> DrawCx<'a> {
     }
 }
 
+#[cfg(test)]
+pub(crate) fn draw_into_for_test(
+    surface: &Rc<Surface>,
+    gfx: &Gfx,
+    target: &ID2D1Bitmap1,
+    scale: f32,
+) -> windows::core::Result<()> {
+    draw_into(surface, gfx, target, scale, false, None, None, None).map(|_| ())
+}
+
 /// The rounded rectangle `rect` with corner radii clockwise from the top
 /// left (fitted to the box as CSS fits them, [`crate::geom::fit_radii`]), as
 /// a geometry.
@@ -798,8 +808,18 @@ pub(crate) fn rounded_geometry(
 /// Draws `view` and its subtree; `parent` is the world transform of the
 /// parent's coordinates and `origin` where the view goes in them.
 pub(crate) fn draw_view(cx: &mut DrawCx<'_>, view: &NshView, parent: Mat4, place: Mat4) {
+    draw_view_inner(cx, view, parent, place, false);
+}
+
+fn draw_view_inner(
+    cx: &mut DrawCx<'_>,
+    view: &NshView,
+    parent: Mat4,
+    place: Mat4,
+    flatten_self: bool,
+) {
     let state = view.state();
-    let opacity = state.opacity();
+    let opacity = if flatten_self { 1.0 } else { state.opacity() };
     if state.style.hidden || state.concealed || opacity <= 0.0 || draws_nothing(view, &state) {
         drop(state);
         if cx.records {
@@ -807,12 +827,16 @@ pub(crate) fn draw_view(cx: &mut DrawCx<'_>, view: &NshView, parent: Mat4, place
         }
         return;
     }
-    let local = match state.transform() {
-        Some(t) => Mat4::mul(&t, &place),
-        None => place,
+    let local = if flatten_self {
+        place
+    } else {
+        match state.transform() {
+            Some(t) => Mat4::mul(&t, &place),
+            None => place,
+        }
     };
     let world = Mat4::mul(&local, &parent);
-    if crate::decor::backface_away(&state, &world) {
+    if !flatten_self && crate::decor::backface_away(&state, &world) {
         drop(state);
         if cx.records {
             view.forget_painted();
@@ -851,7 +875,7 @@ pub(crate) fn draw_view(cx: &mut DrawCx<'_>, view: &NshView, parent: Mat4, place
     // is left out whole; otherwise only the children are drawn, each
     // culled the same way, so a long list in a box that does not clip
     // draws only its rows in sight.
-    if cx.window.is_some() && painted.is_none() && state.natives.is_empty() {
+    if cx.window.is_some() && painted.is_none() && !state.has_unclipped_natives() {
         if state.clips()
             || crate::shader::effect(&state)
             || view.with_children(<[NshView]>::is_empty)
@@ -872,7 +896,7 @@ pub(crate) fn draw_view(cx: &mut DrawCx<'_>, view: &NshView, parent: Mat4, place
     // it (it clips, or has no children) draws nothing there.
     if let Some(damage) = &cx.damage
         && !damage.iter().any(|d| intersects(&own, d))
-        && state.natives.is_empty()
+        && !state.has_unclipped_natives()
         && (state.clips() || view.with_children(<[NshView]>::is_empty))
     {
         return;
@@ -948,7 +972,7 @@ fn own_paint_needed(cx: &DrawCx<'_>, own: &D2D_RECT_F, state: &ViewState, layere
         return true;
     };
     damage.iter().any(|d| intersects(own, d))
-        || !state.natives.is_empty()
+        || state.has_unclipped_natives()
         || layered
         || state.shader.is_some()
 }
@@ -1059,8 +1083,15 @@ pub(crate) fn drawn_area(view: &NshView) -> Option<D2D_RECT_F> {
     if state.clips() {
         return Some(area);
     }
-    if !state.natives.is_empty() {
+    if state.has_unclipped_natives() {
         return None;
+    }
+    for native in &state.natives {
+        let r = native.rect;
+        area = crate::view::union(
+            &area,
+            &rect_f(r.origin.x.0, r.origin.y.0, r.size.width.0, r.size.height.0),
+        );
     }
     view.with_children(|children| {
         for child in children {
@@ -1273,12 +1304,13 @@ fn draw_projected(cx: &mut DrawCx<'_>, view: &NshView, world: Mat4, opacity: f32
         return;
     };
     // The subtree as if untransformed, at the bitmap's origin, drawn by
-    // another context: layers pushed on this one stay as they are.
+    // another context: layers pushed on this one stay as they are. Flattening
+    // is applied only to this render traversal so the live view tree's
+    // projected transform stays intact for `view.to_window()` / IME queries.
     let base = Mat4::new().translate(-area.origin.x.0, -area.origin.y.0);
-    let mut flat = view.clone();
     let composed = cx.composed.len();
     let drawn = crate::decor::layer::draw_into(cx, &image, scale, true, |inner| {
-        draw_flat(inner, &mut flat, base);
+        draw_view_inner(inner, view, base, Mat4::new(), true);
     });
     // Web views in it were placed in the bitmap's coordinates, not the
     // window's: they are not shown (a visual takes no perspective).
@@ -1306,31 +1338,6 @@ fn draw_projected(cx: &mut DrawCx<'_>, view: &NshView, world: Mat4, opacity: f32
         );
     }
     cx.set_transform(saved);
-}
-
-/// Draws `view` with its transform replaced by `base` (the inside of
-/// [`draw_projected`]), at full opacity.
-fn draw_flat(cx: &mut DrawCx<'_>, view: &mut NshView, base: Mat4) {
-    let (saved_style_transform, saved_opacity, saved_anim) = {
-        let mut s = view.state_mut();
-        let t = std::mem::take(&mut s.style.transform);
-        let o = std::mem::replace(&mut s.style.opacity, 1.0);
-        // Only the animated opacity and transform: animated colors and
-        // shadows still draw.
-        let a = s.anim;
-        s.anim.opacity = None;
-        s.anim.transform = Default::default();
-        (t, o, a)
-    };
-    let saved_live = view.state_mut().live.take();
-    let saved_fade = std::mem::replace(&mut view.state_mut().fade, 1.0);
-    draw_view(cx, view, base, Mat4::new());
-    let mut s = view.state_mut();
-    s.style.transform = saved_style_transform;
-    s.style.opacity = saved_opacity;
-    s.anim = saved_anim;
-    s.live = saved_live;
-    s.fade = saved_fade;
 }
 
 /// Draws with `f` into `target` (a target bitmap of `scale` pixels per
@@ -1631,17 +1638,7 @@ pub(crate) fn frame(surface: &Rc<Surface>, same_scene: bool) -> bool {
         let readers = crate::shader::backdrop_areas(surface);
         with_backdrops(merged(rects), &pixel_rects(&readers, scale, size))
     });
-    let areas: Option<Vec<D2D_RECT_F>> = redraw.as_ref().map(|rects| {
-        rects
-            .iter()
-            .map(|r| D2D_RECT_F {
-                left: r.left as f32 / scale,
-                top: r.top as f32 / scale,
-                right: r.right as f32 / scale,
-                bottom: r.bottom as f32 / scale,
-            })
-            .collect()
-    });
+    let areas = redraw.as_deref().map(|rects| dip_rects(rects, scale));
     let fps = surface.fps();
     let started = fps.as_ref().map(|_| std::time::Instant::now());
     let drawn = draw_into(
@@ -1676,7 +1673,11 @@ pub(crate) fn frame(surface: &Rc<Surface>, same_scene: bool) -> bool {
                 chain.await_next_present();
             }
             if let (Some(fps), Some(painted)) = (&fps, painted) {
-                fps.painted(painted, shown.elapsed());
+                fps.painted(
+                    painted,
+                    shown.elapsed(),
+                    drawn_share(redraw.as_deref(), size),
+                );
             }
             drop(swap);
             surface.items_placed(drawn.items, redraw.as_deref());
@@ -1698,6 +1699,35 @@ pub(crate) fn frame(surface: &Rc<Surface>, same_scene: bool) -> bool {
         }
     }
     false
+}
+
+/// The share of the window's `size` (pixels) a frame drew: 1 for a whole
+/// frame (`None`), else the area of its rectangles (merged; overlaps, if
+/// any, counted twice, at most the whole).
+/// Pixel rectangles in DIPs.
+fn dip_rects(rects: &[RECT], scale: f32) -> Vec<D2D_RECT_F> {
+    rects
+        .iter()
+        .map(|r| D2D_RECT_F {
+            left: r.left as f32 / scale,
+            top: r.top as f32 / scale,
+            right: r.right as f32 / scale,
+            bottom: r.bottom as f32 / scale,
+        })
+        .collect()
+}
+
+fn drawn_share(redraw: Option<&[RECT]>, size: (u32, u32)) -> f32 {
+    let Some(rects) = redraw else { return 1.0 };
+    let window = f64::from(size.0) * f64::from(size.1);
+    if window <= 0.0 {
+        return 0.0;
+    }
+    let drawn: f64 = rects
+        .iter()
+        .map(|r| f64::from(r.right - r.left) * f64::from(r.bottom - r.top))
+        .sum();
+    (drawn / window).min(1.0) as f32
 }
 
 /// Clears `areas` (DIPs, on pixels) of the target to `background`, each
@@ -1910,9 +1940,11 @@ pub(crate) struct WindowFrame<'a> {
     /// The hosted items and the composed items its last frame drew.
     pub(crate) placed: &'a RefCell<Vec<(Rc<dyn Hosted>, RECT)>>,
     pub(crate) composed: &'a RefCell<Vec<Rc<dyn Hosted>>>,
+    /// What changed since its last frame.
+    pub(crate) damage: &'a crate::surface::Damage,
 }
 
-/// Draws a window of the app's own whole, then presents it: its web
+/// Draws what changed in a window of the app's own, then presents it: its web
 /// views between the layers of its composition, its hosted items' own
 /// windows placed where their views were drawn.
 ///
@@ -1934,6 +1966,7 @@ pub(crate) fn window_frame(
         scale,
         placed,
         composed,
+        damage,
     } = frame;
     if size.0 == 0 || size.1 == 0 {
         return false;
@@ -1991,6 +2024,19 @@ pub(crate) fn window_frame(
             return true;
         }
     };
+    // What changed, in pixels (`None`: everything), as the main window's
+    // ([`frame`]): a window with web views or backdrops draws whole.
+    let backdrops = base.is_some_and(Composition::has_backdrops);
+    let changed = damage
+        .take()
+        .filter(|_| !resized && composition.is_none() && !backdrops)
+        .map(|rects| merged(pixel_rects(&rects, scale, size)));
+    if changed.as_ref().is_some_and(Vec::is_empty) && chain.shows_a_frame() {
+        return false;
+    }
+    let changed = changed.filter(|rects| !rects.is_empty());
+    let redraw = chain.to_draw(changed.as_deref()).map(merged);
+    let areas = redraw.as_deref().map(|rects| dip_rects(rects, scale));
     let window = Some((root, size));
     let fps = surface.fps();
     let started = fps.as_ref().map(|_| std::time::Instant::now());
@@ -2001,7 +2047,7 @@ pub(crate) fn window_frame(
         scale,
         false,
         composition,
-        None,
+        areas.as_deref(),
         window,
     );
     let painted = started.map(|time| time.elapsed());
@@ -2016,19 +2062,23 @@ pub(crate) fn window_frame(
                 return true;
             }
             let shown = fps.as_ref().map(|_| std::time::Instant::now());
-            if let Err(err) = chain.present(None, same_scene) {
+            if let Err(err) = chain.present(changed, same_scene) {
                 log::warn!("present failed: {err}");
                 *swap = None;
                 recover_device(surface, hwnd);
                 return true;
             }
-            if let (Some(fps), Some(painted), Some(shown)) = (fps, painted, shown) {
-                fps.painted(painted, shown.elapsed());
-            }
             if surface.continuous_present.get() && !gfx.software && gfx::composed(hwnd) {
                 chain.await_next_present();
             }
-            crate::surface::items_placed(placed, drawn.items, None);
+            if let (Some(fps), Some(painted), Some(shown)) = (&fps, painted, shown) {
+                fps.painted(
+                    painted,
+                    shown.elapsed(),
+                    drawn_share(redraw.as_deref(), size),
+                );
+            }
+            crate::surface::items_placed(placed, drawn.items, redraw.as_deref());
             crate::surface::composed_placed(composed, composition, drawn.composed, &drawn.layers);
             if let Some(base) = base {
                 base.backdrops_placed(&drawn.backdrops);
@@ -2039,7 +2089,11 @@ pub(crate) fn window_frame(
             recover_device(surface, hwnd);
             return true;
         }
-        Err(err) => log::error!("drawing a window failed: {err}"),
+        Err(err) => {
+            log::error!("drawing a window failed: {err}");
+            // The back buffer holds what is not known: drawn whole next.
+            damage.whole();
+        }
     }
     false
 }
@@ -2098,9 +2152,9 @@ pub(crate) fn draw_into(
     cx.offscreen = offscreen;
     cx.live_backdrops = !offscreen && !hwnd.is_invalid();
     cx.opaque_target = opaque_target;
-    // A window of the app's own draws its root alone; where its views were
-    // painted is not the main window's.
-    cx.records = !offscreen && window.is_none();
+    // Views record where the window's frame painted them (a window of the
+    // app's own draws its root alone, whose views are its own).
+    cx.records = !offscreen;
     // A see-through window (it clears to transparent) shows the system's
     // blur under its backdrop views.
     if !offscreen && background.a <= 0.0 && crate::backdrop::supported() {
@@ -4174,5 +4228,53 @@ mod tests {
             read_opaque(&gfx, &whole, size),
             read_opaque(&gfx, &partial, size)
         );
+    }
+
+    #[test]
+    fn offscreen_clipped_input_is_culled_without_drawing() {
+        use std::cell::Cell;
+
+        struct CountingHosted {
+            draws: Rc<Cell<u32>>,
+        }
+        impl Hosted for CountingHosted {
+            fn draw(&self, _cx: &mut DrawCx<'_>, _size: (f32, f32)) {
+                self.draws.set(self.draws.get() + 1);
+            }
+            fn clips_to_bounds(&self) -> bool {
+                true
+            }
+        }
+
+        let Ok(gfx) = gfx::get() else {
+            return;
+        };
+        let surface = Surface::new(Default::default());
+        surface.resized((200, 100), 1.0);
+        let offscreen = view(
+            Some(&surface.root),
+            2,
+            ViewKind::Input,
+            rect(0.0, 500.0, 160.0, 32.0),
+        );
+        let draws = Rc::new(Cell::new(0));
+        offscreen.state_mut().natives.push(crate::view::Native {
+            item: Rc::new(CountingHosted {
+                draws: draws.clone(),
+            }),
+            rect: rect(0.0, 0.0, 160.0, 32.0),
+        });
+        let target = target_bitmap(&gfx.dc, (200, 100), 1.0).unwrap();
+        draw_into(&surface, &gfx, &target, 1.0, false, None, None, None).unwrap();
+        assert_eq!(
+            draws.get(),
+            0,
+            "offscreen clipped hosted item must be culled"
+        );
+
+        // Moving it into the viewport draws it once.
+        offscreen.state_mut().frame.origin.y = Points(20.0);
+        draw_into(&surface, &gfx, &target, 1.0, false, None, None, None).unwrap();
+        assert_eq!(draws.get(), 1);
     }
 }

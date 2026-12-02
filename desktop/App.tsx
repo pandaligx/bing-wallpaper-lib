@@ -71,11 +71,14 @@ function FrameCounter() {
   });
   const reading = computed(() => {
     const fps = useProfiler() ? perfStats()?.fps : nativeReading();
-    return fps != null && fps >= 0 ? Math.round(fps) + " FPS" : "— FPS";
+    return fps != null && fps >= 0 ? String(Math.round(fps)) : "";
   });
-  return <View testID="toolbar-fps" class="w-14 shrink-0 items-center justify-center"
+  return <View testID="toolbar-fps" class="h-7 w-10 shrink-0 items-center justify-center"
     desktop={{ windowDrag: true }}>
-    <Text class="text-xs text-muted-foreground">{reading()}</Text>
+    <If when={reading() !== ""}>
+      <Text testID="toolbar-fps-value" accessibilityLabel={reading() + " FPS"}
+        class="text-xs text-muted-foreground">{reading()}</Text>
+    </If>
   </View>;
 }
 

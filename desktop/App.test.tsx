@@ -24,9 +24,16 @@ test("shows FPS beside the language picker by default and saves the switch", asy
   const language = app.layout("toolbar-language")!;
   expect(app.layout("toolbar-fps")!.x >= language.x + language.width - 1).toBe(true);
   await app.press("nav-settings");
+  const assertCentered = () => {
+    const track = app.layout("show-fps-track")!, thumb = app.layout("show-fps-thumb")!;
+    expect(Math.abs((thumb.y - track.y) - (track.y + track.height - thumb.y - thumb.height))).toBeLessThan(0.51);
+    expect(thumb.height).toBe(16);
+  };
+  assertCentered();
   await app.press("show-fps");
   await app.waitFor("toolbar-fps", { state: "gone" });
   expect(show).toBe(false);
+  assertCentered();
   await app.press("nav-home");
   await app.press("nav-settings");
   await app.press("show-fps");
@@ -59,12 +66,15 @@ test("lifts the font slider lens during a drag and saves its native value on rel
   await app.waitFor("font-size-lens");
   const track = app.layout("font-size")!;
   const thumb = app.layout("font-size-lens")!;
-  expect(thumb.x + thumb.width / 2 > track.x + track.width / 2).toBe(true);
+  const nativeThumb = app.layout("role:adjustable[Font size]")!;
+  expect(Math.abs(thumb.x - nativeThumb.x)).toBeLessThan(1);
+  expect(Math.abs(thumb.width - nativeThumb.width)).toBeLessThan(1);
   expect(size).toBe(12);
   await app.drop();
   await app.waitFor("font-size-lens", {state: "gone"});
   expect(size > 15 && size <= 20).toBe(true);
-  expect(Math.abs((thumb.x + thumb.width / 2) - (track.x + track.width * (size - 10) / 10))).toBeLessThan(1);
+  // NSH reports the layout origin before it translates the native thumb by half its width.
+  expect(Math.abs(nativeThumb.x - (track.x + track.width * (size - 10) / 10))).toBeLessThan(1);
 });
 
 test("defaults photo transitions to system and keeps an explicit choice", async () => {

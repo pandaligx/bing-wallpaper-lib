@@ -6,8 +6,8 @@ $root = Split-Path $PSScriptRoot -Parent
 Push-Location $root
 try {
     $versionOutput = & $NshPath --version
-    if ($LASTEXITCODE -ne 0 -or $versionOutput -notmatch '^nsh 0\.7\.2 \(0c29b5e') {
-        throw "Expected NSH 0.7.2 (0c29b5e), found $versionOutput"
+    if ($LASTEXITCODE -ne 0 -or $versionOutput -notmatch '^nsh 0\.8\.0 \(9a8afff') {
+        throw "Expected NSH 0.8.0 (9a8afff), found $versionOutput"
     }
     if (!$SkipCheck) {
         & $NshPath check desktop

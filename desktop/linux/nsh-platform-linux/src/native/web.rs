@@ -129,10 +129,14 @@ pub(super) struct Shared {
     defer_downloads: Cell<bool>,
     /// The web view's `allowOrigin`, from its latest props.
     allow_origin: RefCell<Option<nsh_core::access::WebOrigin>>,
+    /// The web view's `allowNavigation`, from its latest props.
+    allow_navigation: RefCell<Option<nsh_core::access::WebHosts>>,
     /// Downloads WebKit started for this page, by their id.
     downloads: RefCell<HashMap<String, Rc<DownloadState>>>,
     /// The id the next download is reported with.
     next_download: Cell<u64>,
+    /// The page's `evaluate` requests (set once the page is made).
+    evaluations: std::cell::OnceCell<Rc<super::web_evaluation::Evaluations>>,
 }
 
 impl Shared {
@@ -278,8 +282,10 @@ impl WebHost {
             failed: Cell::new(false),
             defer_downloads: Cell::new(p.defer_downloads),
             allow_origin: RefCell::new(p.allow_origin.clone()),
+            allow_navigation: RefCell::new(p.allow_navigation.clone()),
             downloads: RefCell::default(),
             next_download: Cell::new(0),
+            evaluations: std::cell::OnceCell::new(),
         });
         let content = UserContentManager::new();
         content.register_script_message_handler(HANDLER, None);
@@ -293,6 +299,18 @@ impl WebHost {
             .user_content_manager(&content)
             .build();
         let schemes = super::web_scheme::serve(&web, &p.url_schemes);
+        let _ = shared
+            .evaluations
+            .set(super::web_evaluation::Evaluations::new(&web, {
+                // The core waits for every reply: it goes through the engine's
+                // control, as download replies do.
+                let shared = Rc::downgrade(&shared);
+                Box::new(move |kind, payload| {
+                    if let Some(shared) = shared.upgrade() {
+                        shared.dispatch(kind, payload);
+                    }
+                })
+            }));
         let default_background = web.background_color();
         let download_started = {
             let shared = shared.clone();
@@ -323,6 +341,9 @@ impl WebHost {
                 let shared = shared.clone();
                 move |_, reason| {
                     log::warn!(target: "js", "web view: the page's process ended ({reason:?})");
+                    if let Some(evaluations) = shared.evaluations.get() {
+                        evaluations.process_terminated();
+                    }
                     // The app keeps running; the page comes back on its next reload.
                     shared.emit(EventKind::Error, || {
                         EventPayload::Map(vec![
@@ -382,11 +403,19 @@ impl WebHost {
         (self.web.clone(), self.shared.clone())
     }
 
+    /// The page's `evaluate` requests and whether it runs scripts (to call
+    /// outside the hosts' borrow).
+    pub(super) fn evaluations(&self) -> Option<(Rc<super::web_evaluation::Evaluations>, bool)> {
+        let scripts = self.props.as_ref().is_none_or(|p| p.javascript_enabled);
+        Some((self.shared.evaluations.get()?.clone(), scripts))
+    }
+
     pub(super) fn set(&mut self, view: &NshView, p: &WebProps) {
         let web = &self.web;
         self.shared.defer_downloads.set(p.defer_downloads);
         // Before the source loads: it applies to that navigation.
         *self.shared.allow_origin.borrow_mut() = p.allow_origin.clone();
+        *self.shared.allow_navigation.borrow_mut() = p.allow_navigation.clone();
         let old = self.props.take();
         let first = old.is_none();
         let old = old.unwrap_or_default();
@@ -475,6 +504,9 @@ fn load(web: &WebView, source: &WebSource) {
 
 impl Drop for WebHost {
     fn drop(&mut self) {
+        if let Some(evaluations) = self.shared.evaluations.get() {
+            evaluations.dispose();
+        }
         self.shared.live.set(false);
         // A removal animation may keep the view on screen a little longer:
         // it shows the page as it was, without loading or reporting.
@@ -554,6 +586,7 @@ fn decide_policy(web: &WebView, shared: &Rc<Shared>) -> glib::SignalHandlerId {
             if allows(
                 shared.access.as_deref(),
                 shared.allow_origin.borrow().as_ref(),
+                shared.allow_navigation.borrow().as_ref(),
                 &url,
             ) {
                 // WebKit's own handling: it loads (a new window opens
@@ -649,12 +682,16 @@ fn permission_request(web: &WebView, shared: &Rc<Shared>) -> glib::SignalHandler
 
 /// Whether the app may show `url` in a web view (`access`: its
 /// capabilities, `None` when unknown; `origin`: the web view's
-/// `allowOrigin`).
+/// `allowOrigin`; `hosts`: its `allowNavigation`, which only narrows).
 fn allows(
     access: Option<&Access>,
     origin: Option<&nsh_core::access::WebOrigin>,
+    hosts: Option<&nsh_core::access::WebHosts>,
     url: &str,
 ) -> bool {
+    if hosts.is_some_and(|h| !h.allows(url)) {
+        return false;
+    }
     let Some(access) = access else { return true };
     match url {
         "" => true,
@@ -669,6 +706,9 @@ fn load_changed(web: &WebView, shared: &Rc<Shared>) -> glib::SignalHandlerId {
     web.connect_load_changed(move |web, event| match event {
         LoadEvent::Started => {
             shared.failed.set(false);
+            if let Some(evaluations) = shared.evaluations.get() {
+                evaluations.navigated();
+            }
             shared.emit(EventKind::LoadStart, || navigation_state(web, true));
             shared.emit(EventKind::NavigationStateChange, || {
                 navigation_state(web, true)
@@ -1346,18 +1386,34 @@ mod tests {
             declared: caps(r#"{ "webview": { "hosts": ["example.com"] } }"#),
             granted: None,
         };
-        assert!(allows(None, None, "https://anything.test/"));
-        assert!(allows(Some(&access), None, "https://example.com/a"));
-        assert!(!allows(Some(&access), None, "https://other.test/"));
-        assert!(allows(Some(&access), None, "about:blank"));
-        assert!(allows(Some(&access), None, "about:srcdoc"));
-        assert!(allows(Some(&access), None, ""));
+        assert!(allows(None, None, None, "https://anything.test/"));
+        assert!(allows(Some(&access), None, None, "https://example.com/a"));
+        assert!(!allows(Some(&access), None, None, "https://other.test/"));
+        assert!(allows(Some(&access), None, None, "about:blank"));
+        assert!(allows(Some(&access), None, None, "about:srcdoc"));
+        assert!(allows(Some(&access), None, None, ""));
+        // `allowNavigation` only narrows, even with no capabilities known.
+        let hosts = nsh_core::access::WebHosts::parse(&["127.0.0.1"]).unwrap();
+        assert!(allows(None, None, Some(&hosts), "http://127.0.0.1:8001/"));
+        assert!(!allows(
+            None,
+            None,
+            Some(&hosts),
+            "http://127.0.0.1.evil.test/"
+        ));
+        assert!(!allows(
+            Some(&access),
+            None,
+            Some(&hosts),
+            "https://example.com/a"
+        ));
+        assert!(allows(Some(&access), None, Some(&hosts), "about:blank"));
         let none = Access {
             declared: caps("{}"),
             granted: None,
         };
-        assert!(!allows(Some(&none), None, "about:blank"));
-        assert!(!allows(Some(&none), None, "about:srcdoc"));
+        assert!(!allows(Some(&none), None, None, "about:blank"));
+        assert!(!allows(Some(&none), None, None, "about:srcdoc"));
     }
 
     #[test]

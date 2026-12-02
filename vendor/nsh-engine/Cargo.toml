@@ -13,7 +13,7 @@
 edition = "2024"
 rust-version = "1.97"
 name = "nsh-engine"
-version = "0.7.2"
+version = "0.8.0"
 build = false
 autolib = false
 autobins = false
@@ -41,21 +41,25 @@ js = [
 js-core = [
     "dep:nsh-js",
     "dep:nsh-package",
+    "dep:nsh-updater",
     "dep:oxc_sourcemap",
 ]
 net = ["dep:ureq"]
 shader = [
     "dep:wgpu",
+    "dep:nsh-gpu",
     "dep:pollster",
     "nsh-core/shader",
-    "dep:objc2",
     "dep:objc2-metal",
     "dep:objc2-core-foundation",
     "dep:block2",
     "dep:windows",
 ]
 updater = ["nsh-core/updater"]
-websocket = ["nsh-core/websocket"]
+websocket = [
+    "nsh-core/websocket",
+    "nsh-js?/websocket",
+]
 zlib = [
     "js-core",
     "nsh-js/zlib",
@@ -77,15 +81,19 @@ version = "0.5"
 version = "0.4"
 
 [dependencies.nsh-core]
-version = "0.7.2"
+version = "0.8.0"
+
+[dependencies.nsh-gpu]
+version = "0.8.0"
+optional = true
 
 [dependencies.nsh-js]
-version = "0.7.2"
+version = "0.8.0"
 optional = true
 default-features = false
 
 [dependencies.nsh-package]
-version = "0.7.2"
+version = "0.8.0"
 optional = true
 
 [dependencies.oxc_sourcemap]
@@ -136,7 +144,7 @@ default-features = false
 version = "0.5"
 
 [dev-dependencies.nsh-base]
-version = "0.7.2"
+version = "0.8.0"
 features = [
     "editor",
     "highlight",
@@ -147,19 +155,20 @@ features = [
 default-features = false
 
 [dev-dependencies.nsh-bundler]
-version = "0.7.2"
+version = "0.8.0"
 features = ["bundle"]
 default-features = false
 
 [dev-dependencies.nsh-core]
-version = "0.7.2"
+version = "0.8.0"
 features = ["shader"]
 
 [dev-dependencies.nsh-i18n]
-version = "0.7.2"
+version = "0.8.0"
 
 [dev-dependencies.nsh-js]
-version = "0.7.2"
+version = "0.8.0"
+features = ["websocket"]
 default-features = false
 
 [dev-dependencies.syn]
@@ -187,7 +196,8 @@ version = "2"
 default-features = false
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies.nsh-updater]
-version = "0.7.2"
+version = "0.8.0"
+optional = true
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies.tokio]
 version = "1"
@@ -200,7 +210,6 @@ optional = true
 
 [target.'cfg(target_vendor = "apple")'.dependencies.objc2]
 version = "0.6.5"
-optional = true
 
 [target.'cfg(target_vendor = "apple")'.dependencies.objc2-core-foundation]
 version = "0.3.2"
@@ -288,6 +297,7 @@ features = [
     "Win32_System_Power",
     "Win32_System_Registry",
     "Win32_System_RemoteDesktop",
+    "Win32_System_Shutdown",
     "Win32_System_SystemInformation",
     "Win32_System_SystemServices",
     "Win32_System_Threading",

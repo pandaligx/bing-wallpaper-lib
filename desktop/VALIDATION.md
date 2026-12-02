@@ -1,5 +1,11 @@
 # NSH 桌面版验收记录
 
+## 2026-12-02 · 0.3.0.26
+
+Windows 顶栏在浅色和深色下均为单排。回归测试逐个比较后退、前进、侧栏、主题和语言按钮的位置与间距，并验证 FPS 位于语言右侧。实际悬停两个菜单入口分别显示“主题”和“语言”。明暗对照见 `target/nsh-validation/build26/titlebar.png`，中文提示见 `target/nsh-validation/build26/hover/titlebar-hints.png`。应用、图库与下载三组交互测试共 27 项通过，Windows 原生外观测试通过。
+
+在 170 Hz 显示器上运行交付的 exe，预热 25 秒后反复上下滚动 48 秒。中间 46 秒内，独立采样的图库画面变化中位数为每秒 170 帧，PresentMon 记录了 7,821 帧，显示间隔 P99 为 5.94 毫秒，最长为 6.06 毫秒，错过刷新 0 次。原始数据见 `target/nsh-validation/reversals/build26/scroll.json`。本地未签名 exe 为 55,038,464 字节，SHA-256 `9add8ea77c80ceb104e3ffa663070029592d1b0afb1d6b1a1c7950d6349ae48f`。静态运行库导入检查通过。
+
 ## 2026-12-01 · 0.3.0.25
 
 Windows 实际窗口在浅色和深色下保留单排五个图标，语言右侧显示 FPS。设置开关两次反向拖动后，工具栏计数和读屏选中状态均跟随改变。明暗原生窗口场景及 26 项交互用例通过。顶部对照图位于 `target/nsh-validation/build25/titlebar.png`。

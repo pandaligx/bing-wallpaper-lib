@@ -6,11 +6,18 @@ publish = false
 
 [workspace]
 
+# The AppImage includes this standalone scheduled-task executable as well as
+# the GUI. Keep its optimized code and discard unused functions and symbols.
+[profile.release]
+strip = true
+lto = "thin"
+codegen-units = 1
+
 [dev-dependencies]
 uuid = { version = "1", features = ["v4"] }
 
 [dependencies]
-nsh-core = { version = "=0.7.2", default-features = false }
+nsh-core = { version = "=0.8.0", default-features = false }
 anyhow = "1"
 base64 = "0.23"
 ring = "0.17"

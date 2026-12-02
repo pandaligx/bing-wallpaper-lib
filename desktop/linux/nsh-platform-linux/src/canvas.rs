@@ -22,7 +22,7 @@
 //! from there on paint (the ones before it still set the state).
 //!
 //! A drawing panned by an animated `translate` before anything it paints
-//! ([`pan_op`]: a map, a tree view) is rasterized past the view by
+//! ([`pan_zoom`]: a map, a tree view) is rasterized past the view by
 //! [`PAN_MARGIN`] ([`Panned`]): a frame in which only the pan moved shows
 //! the same textures moved, in whole pixels, so panning costs no replay;
 //! nearing the edge, the strips that come in are replayed on a worker
@@ -61,7 +61,7 @@ use nsh_core::{
     canvas::{
         CanvasFont, CanvasGradient, CanvasOp, CanvasTextAlign, CanvasTextBaseline, Composite,
         Damage, DamageScan, Drawing, FillRule, GradientShape, LineCap, LineJoin, Num, Paint,
-        PathOp, arc_sweep, first_animated, fit_radii, prefix_path_needed,
+        PathOp, arc_sweep, first_animated, fit_radii, prefix_path_needed, tiles::pan_zoom,
     },
     geometry::{Corners, Points, Radians, size},
 };
@@ -120,7 +120,7 @@ pub(crate) struct CanvasState {
     /// it on ([`prefix_path_needed`]).
     split: usize,
     split_path: bool,
-    /// The operation that pans the whole drawing ([`pan_op`]), when one
+    /// The operation that pans the whole drawing ([`pan_zoom`]), when one
     /// does: its raster then moves with the pan on the GPU ([`Panned`]).
     pan: Option<usize>,
     /// The panned drawing rasterized ([`draw_panned`]).
@@ -194,6 +194,7 @@ pub(crate) fn reveal() {
         shown
     });
     for view in shown {
+        log::debug!("canvas {:?}: in sight, drawn", view.state().id);
         if let Some(c) = view.state().canvas.as_ref() {
             c.hidden.set(false);
         }
@@ -347,7 +348,7 @@ pub(crate) fn set(surface: &Rc<Surface>, view: &NshView, drawing: Arc<Drawing>) 
         c.text.borrow_mut().trim();
         c.split = first_animated(&drawing.ops);
         c.split_path = prefix_path_needed(&drawing.ops, c.split);
-        c.pan = pan_op(&drawing.ops, c.split);
+        c.pan = pan_zoom(&drawing.ops, c.split).map(|p| p.index);
         c.drawing = Some(drawing);
         c.dirty.set(Damage::All);
     }
@@ -504,9 +505,7 @@ pub(crate) fn draw(snapshot: &gtk::Snapshot, view: &NshView, state: &ViewState, 
     );
     if let Some(pan) = canvas.pan {
         if !in_sight(view) {
-            if !canvas.hidden.replace(true) {
-                HIDDEN.with(|h| h.borrow_mut().push(view.downgrade()));
-            }
+            hide(view, canvas);
             return;
         }
         let started = crate::fps::measuring().then(nsh_core::time::Instant::now);
@@ -533,8 +532,11 @@ pub(crate) fn draw(snapshot: &gtk::Snapshot, view: &NshView, state: &ViewState, 
         .as_ref()
         .is_some_and(|r| r.scale == scale && r.surface.width() == pw && r.surface.height() == ph);
     if (!fits || canvas.dirty.get() != Damage::None) && !in_sight(view) {
-        if !canvas.hidden.replace(true) {
-            HIDDEN.with(|h| h.borrow_mut().push(view.downgrade()));
+        hide(view, canvas);
+        // What it showed until now stays: a canvas misjudged out of sight
+        // for a frame shows its last pixels, not nothing, until revealed.
+        if let Some(raster) = &*raster {
+            append_tiles(snapshot, raster);
         }
         return;
     }
@@ -566,11 +568,37 @@ pub(crate) fn draw(snapshot: &gtk::Snapshot, view: &NshView, state: &ViewState, 
         }
     }
     if let Some(raster) = &*raster {
-        let s = scale as f32;
-        for (texture, area) in raster.tiles.iter().zip(tiles((pw, ph))) {
-            let [x, y, w, h] = area.map(|v| v as f32 / s);
-            snapshot.append_texture(texture, &graphene::Rect::new(x, y, w, h));
-        }
+        append_tiles(snapshot, raster);
+    }
+}
+
+/// Appends `raster`'s tiles at the size it was drawn at.
+fn append_tiles(snapshot: &gtk::Snapshot, raster: &Raster) {
+    let s = raster.scale as f32;
+    let size = (raster.surface.width(), raster.surface.height());
+    for (texture, area) in raster.tiles.iter().zip(tiles(size)) {
+        let [x, y, w, h] = area.map(|v| v as f32 / s);
+        snapshot.append_texture(texture, &graphene::Rect::new(x, y, w, h));
+    }
+}
+
+/// Puts canvas `view`, out of sight with something to draw, in [`HIDDEN`]
+/// and asks its window for a frame: [`reveal`] runs only in a frame's
+/// layout, and an idle window starts none, so a canvas judged out of sight
+/// in the last frame of a change (a selection re-tinting an icon) would
+/// otherwise wait for whatever moves next.
+fn hide(view: &NshView, canvas: &CanvasState) {
+    if canvas.hidden.replace(true) {
+        return;
+    }
+    log::debug!(
+        "canvas {:?}: out of sight at {:?}, drawn when it shows",
+        view.state().id,
+        view.state().frame
+    );
+    HIDDEN.with(|h| h.borrow_mut().push(view.downgrade()));
+    if let Some(clock) = view.frame_clock() {
+        clock.request_phase(gdk::FrameClockPhase::LAYOUT);
     }
 }
 
@@ -766,57 +794,7 @@ struct Recentre {
 /// ARGB32 pixels with their stride.
 type Strip = ([i32; 4], Vec<u8>, usize);
 
-/// The operation of `ops` that pans everything the drawing paints, if one
-/// does: the first one reading a slot (`split`) is a `translate`, nothing
-/// before it paints, transforms or clips, and nothing after it reads its
-/// slots, sets the transform or paints outside the `save` it is in. When
-/// only its slots change, moving the raster shows what a replay at the new
-/// pan would; other slots (a zoom) draw it again.
-fn pan_op(ops: &[CanvasOp], split: usize) -> Option<usize> {
-    let CanvasOp::Translate(x, y) = ops.get(split)? else {
-        return None;
-    };
-    if !matches!(x, Num::Slot(_)) && !matches!(y, Num::Slot(_)) {
-        return None;
-    }
-    let mut depth = 0i32;
-    for op in &ops[..split] {
-        match op {
-            CanvasOp::Save => depth += 1,
-            CanvasOp::Restore => depth -= 1,
-            CanvasOp::Translate(..)
-            | CanvasOp::Scale(..)
-            | CanvasOp::Rotate(_)
-            | CanvasOp::Transform(_)
-            | CanvasOp::SetTransform(_)
-            | CanvasOp::Clip(..) => return None,
-            op if op.paints() => return None,
-            _ => {}
-        }
-    }
-    let rest = &ops[split + 1..];
-    let own = |k: u16| [x, y].iter().any(|v| matches!(v, Num::Slot(s) if *s == k));
-    if DamageScan::default().damage(rest, |_| 0.0, own) != Damage::None {
-        return None;
-    }
-    let pan_depth = depth;
-    let mut below = false;
-    for op in rest {
-        match op {
-            CanvasOp::Save => depth += 1,
-            CanvasOp::Restore => {
-                depth -= 1;
-                below |= depth < pan_depth;
-            }
-            CanvasOp::SetTransform(_) => return None,
-            op if below && op.paints() => return None,
-            _ => {}
-        }
-    }
-    Some(split)
-}
-
-/// Draws a panned canvas ([`pan_op`]): rasterizes it when it is new, and
+/// Draws a panned canvas ([`pan_zoom`]): rasterizes it when it is new, and
 /// when the pan nears the edge of what was rasterized moves the pixels
 /// that stay and replays only the strips that come in; otherwise only
 /// moves the textures.
@@ -1660,7 +1638,7 @@ impl Replay<'_> {
                 dest,
             } => self.image(
                 &image.uri,
-                image.density(),
+                || f64::from(image.density()),
                 source.map(|s| [s.origin.x.0, s.origin.y.0, s.size.width.0, s.size.height.0]),
                 dest,
             ),
@@ -2116,7 +2094,13 @@ impl Replay<'_> {
         });
     }
 
-    fn image(&mut self, uri: &str, density: f32, source: Option<[f32; 4]>, dest: &[Num; 4]) {
+    fn image(
+        &mut self,
+        uri: &str,
+        density: impl Fn() -> f64,
+        source: Option<[f32; 4]>,
+        dest: &[Num; 4],
+    ) {
         if self.state.singular {
             return;
         }
@@ -2138,9 +2122,10 @@ impl Replay<'_> {
         let [dx, dy, dw, dh] = dest.map(|v| self.n(v));
         // Missing sizes are the source's pixels over the file name's
         // density (`@3x`), as an `Image`'s: never the screen's.
-        let density = f64::from(density);
-        let dw = if dw.is_nan() { sw / density } else { dw };
-        let dh = if dh.is_nan() { sh / density } else { dh };
+        // Parsed only when a size is missing: a sprite sheet drawn with
+        // both sizes, thousands of times a frame, never needs it.
+        let dw = if dw.is_nan() { sw / density() } else { dw };
+        let dh = if dh.is_nan() { sh / density() } else { dh };
         if dw == 0.0 || dh == 0.0 {
             return;
         }
@@ -2941,7 +2926,7 @@ mod tests {
             ops.extend_from_slice(&dot);
             ops.extend_from_slice(post);
             let split = first_animated(&ops);
-            pan_op(&ops, split)
+            pan_zoom(&ops, split).map(|p| p.index)
         };
         assert_eq!(pan(&[], &[]), Some(0));
         assert_eq!(pan(&[Op::Save], &[Op::Restore]), Some(1));
@@ -3007,5 +2992,93 @@ mod tests {
             s.data().map(|d| d.to_vec()).unwrap()
         };
         assert!(pixels(target) == pixels(surface(at)));
+    }
+
+    /// A square filled with `color`, the size of a 40-point canvas.
+    fn square(color: u32) -> Arc<Drawing> {
+        Arc::new(Drawing {
+            ops: vec![
+                CanvasOp::FillStyle(Paint::Color(Color(color))),
+                CanvasOp::FillRect([
+                    Num::Const(0.0),
+                    Num::Const(0.0),
+                    Num::Const(40.0),
+                    Num::Const(40.0),
+                ]),
+            ],
+            ..Drawing::default()
+        })
+    }
+
+    #[test]
+    fn a_canvas_redrawn_out_of_sight_keeps_its_pixels_and_shows_the_new_ones_once_in_sight() {
+        use nsh_core::{MountItem, ROOT_ID, ViewKind};
+        crate::gtk_test::run(|| {
+            let surface = crate::gtk_test::surface();
+            surface.root.state_mut().frame = crate::gtk_test::frame(0.0, 0.0, 200.0, 200.0);
+            let id = 9007;
+            crate::gtk_test::apply(
+                &surface,
+                &[
+                    MountItem::Create {
+                        id,
+                        kind: ViewKind::Canvas,
+                    },
+                    MountItem::Insert {
+                        parent: ROOT_ID,
+                        child: id,
+                        before: None,
+                    },
+                    MountItem::Frame {
+                        id,
+                        frame: crate::gtk_test::frame(10.0, 10.0, 40.0, 40.0),
+                    },
+                ],
+            );
+            let view = crate::gtk_test::view(&surface, id);
+            let _window = crate::gtk_test::show(&surface);
+            assert!(crate::gtk_test::wait_until(
+                || view.is_mapped() && view.width() > 0
+            ));
+            crate::canvas::set(&surface, &view, square(0xff0000ff));
+            let painted = |view: &NshView| {
+                let snapshot = gtk::Snapshot::new();
+                draw(&snapshot, view, &view.state(), 1.0);
+                snapshot.to_node().is_some()
+            };
+            assert!(painted(&view));
+            assert!(
+                view.state()
+                    .canvas
+                    .as_ref()
+                    .unwrap()
+                    .raster
+                    .borrow()
+                    .is_some()
+            );
+            // Moved out of the window and re-tinted: not drawn, but what it
+            // showed stays (no blank frame while misjudged out of sight).
+            crate::gtk_test::apply(
+                &surface,
+                &[MountItem::Frame {
+                    id,
+                    frame: crate::gtk_test::frame(500.0, 10.0, 40.0, 40.0),
+                }],
+            );
+            assert!(crate::gtk_test::wait_until(|| !in_sight(&view)));
+            crate::canvas::set(&surface, &view, square(0x00ff00ff));
+            assert!(painted(&view), "the last pixels are kept");
+            let hidden = |view: &NshView| view.state().canvas.as_ref().unwrap().hidden.get();
+            assert!(hidden(&view));
+            // Back in sight: a later frame draws the new drawing.
+            crate::gtk_test::apply(
+                &surface,
+                &[MountItem::Frame {
+                    id,
+                    frame: crate::gtk_test::frame(10.0, 10.0, 40.0, 40.0),
+                }],
+            );
+            assert!(crate::gtk_test::wait_until(|| !hidden(&view)));
+        });
     }
 }

@@ -56,7 +56,8 @@ use windows::{
                 DXGI_PRESENT_PARAMETERS, DXGI_SCALING_NONE, DXGI_SCALING_STRETCH, DXGI_SWAP_CHAIN_DESC1,
                 DXGI_SWAP_CHAIN_FLAG, DXGI_SWAP_CHAIN_FLAG_FRAME_LATENCY_WAITABLE_OBJECT,
                 DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL, DXGI_USAGE_RENDER_TARGET_OUTPUT, IDXGIDevice,
-                IDXGIDevice1, IDXGIFactory2, IDXGISurface, IDXGISwapChain1, IDXGISwapChain2,
+                IDXGIDevice1, IDXGIDevice3, IDXGIFactory2, IDXGISurface, IDXGISwapChain1,
+                IDXGISwapChain2,
             },
         },
         System::Threading::{
@@ -87,6 +88,10 @@ pub(crate) struct Gfx {
 thread_local! {
     static GFX: RefCell<Option<std::rc::Rc<Gfx>>> = const { RefCell::new(None) };
     static GENERATION: Cell<u64> = const { Cell::new(1) };
+    /// True once [`trim`] ran while no window on this thread is paintable;
+    /// cleared on the next graphics use so repeated visibility notifications
+    /// while hidden do not re-flush the device.
+    static TRIMMED: Cell<bool> = const { Cell::new(false) };
     static PREFER_WARP: Cell<bool> = const { Cell::new(false) };
     static RETRY_AFTER: Cell<Option<std::time::Instant>> = const { Cell::new(None) };
 }
@@ -99,6 +104,7 @@ fn forced_warp() -> bool {
 
 /// The thread's devices, made on first use.
 pub(crate) fn get() -> Result<std::rc::Rc<Gfx>> {
+    TRIMMED.with(|t| t.set(false));
     if let Some(g) = GFX.with(|g| g.borrow().clone()) {
         return Ok(g);
     }
@@ -117,11 +123,37 @@ pub(crate) fn get() -> Result<std::rc::Rc<Gfx>> {
     Ok(g)
 }
 
+/// Releases transient Direct2D/Direct3D caches and trims driver-managed GPU
+/// memory when no window on this thread is visible and unminimized.
+pub(crate) fn trim() {
+    if TRIMMED.with(|t| t.replace(true)) {
+        return;
+    }
+    crate::decor::clear_caches();
+    let gfx = GFX.with(|g| g.borrow().clone());
+    let Some(gfx) = gfx else { return };
+    // SAFETY: COM calls on the live single-threaded graphics devices; flushing
+    // the immediate context drops deferred references to released swap chains
+    // before Direct2D/DXGI trim their internal pools.
+    unsafe {
+        gfx.dc.SetTarget(None);
+        if let Ok(ctx) = gfx.d3d.GetImmediateContext() {
+            ctx.ClearState();
+            ctx.Flush();
+        }
+        gfx.device.ClearResources(0);
+        if let Ok(dxgi3) = gfx.d3d.cast::<IDXGIDevice3>() {
+            dxgi3.Trim();
+        }
+    }
+}
+
 /// The device was lost: drops it (the next [`get`] makes a new one) and
 /// invalidates device resources made so far.
 pub(crate) fn lost() {
     log::warn!("the graphics device was lost; recreating it");
     crate::text::invalidate_rendering_params();
+    crate::decor::clear_caches();
     if let Some(old) = GFX.with_borrow_mut(Option::take) {
         // DXGI allows only one flip chain per HWND. Flush D3D11's deferred
         // resource destruction before binding a replacement on another device.
@@ -134,6 +166,7 @@ pub(crate) fn lost() {
         }
     }
     GENERATION.with(|g| g.set(g.get() + 1));
+    TRIMMED.with(|t| t.set(false));
 }
 
 pub(crate) fn device_removed() -> bool {
@@ -172,6 +205,11 @@ pub(crate) fn use_restored_hardware(gfx: Gfx) {
 /// older generation must be made again.
 pub(crate) fn generation() -> u64 {
     GENERATION.with(Cell::get)
+}
+
+#[cfg(test)]
+pub(crate) fn is_trimmed() -> bool {
+    TRIMMED.with(Cell::get)
 }
 
 impl Gfx {
@@ -723,6 +761,13 @@ impl SwapChain {
                 && (size.0 > self.capacity.0 || size.1 > self.capacity.1)
                 && self.capacity == Self::monitor_capacity(hwnd, self.capacity)
         })
+    }
+
+    /// Underlying swap-chain COM pointer identity, for tests verifying that a
+    /// pre-painted swap chain is preserved across first show.
+    #[cfg(test)]
+    pub(crate) fn raw_ptr(&self) -> usize {
+        self.swap.as_raw() as usize
     }
 
     /// True when it was made on a device that is gone.

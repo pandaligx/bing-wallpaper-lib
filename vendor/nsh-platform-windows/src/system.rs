@@ -80,7 +80,7 @@ use std::{
 };
 
 use nsh_core::{
-    Bounds, Color, Command, Dialog, DialogButtonStyle, EventKind, EventPayload, NodeId,
+    AlertDialogRequest, Bounds, Color, Command, DialogButtonStyle, EventKind, EventPayload, NodeId,
     PayloadValue, Points, ROOT_ID,
     geometry::px,
     platform::{Appearance, clipboard},
@@ -261,6 +261,8 @@ pub(crate) fn environment_applied(surface: &Surface) {
     crate::app_window::appearance_changed(surface);
     // Menus follow the scheme; the caption buttons are drawn again.
     crate::chrome::appearance_changed(surface);
+    // Web views follow the scheme (`prefers-color-scheme`).
+    crate::native::appearance_changed(surface);
 }
 
 /// `MountItem::Appearance`: the app forces light or dark (or follows the
@@ -377,6 +379,25 @@ pub(crate) fn lifecycle_changed(surface: &Surface) {
     let mut env: Environment = surface.environment.get();
     env.lifecycle = lifecycle(surface, env.lifecycle);
     surface.set_environment(env);
+    if let Some(surface) = Surface::by_key(surface.key()) {
+        surface.visibility_changed();
+    }
+}
+
+/// Whether any window of `surface` is currently shown on screen (visible, not
+/// minimized, not cloaked on another virtual desktop) and the session/display
+/// can be seen.
+pub(crate) fn is_shown(surface: &Surface) -> bool {
+    let hwnd = surface.hwnd();
+    if hwnd.is_invalid() {
+        return false;
+    }
+    let shown = window_shown(hwnd)
+        || crate::app_window::hwnds(surface)
+            .into_iter()
+            .any(window_shown);
+    let seen = surface.testing() || crate::presence::screen_seen();
+    shown && seen
 }
 
 /// The system woke from sleep: `surface` counts it (`wakeCount()`).
@@ -409,12 +430,18 @@ fn lifecycle(surface: &Surface, current: Lifecycle) -> Lifecycle {
     })
 }
 
-/// Whether `window` is on screen: visible, not minimized, and not cloaked
-/// by the shell (on another virtual desktop).
-fn window_shown(window: HWND) -> bool {
+/// Whether `window` is on screen: visible (including embedded child visibility),
+/// its top-level root neither minimized nor cloaked by the shell (on another
+/// virtual desktop).
+pub(crate) fn window_shown(window: HWND) -> bool {
     // SAFETY: plain calls on a window handle.
-    (unsafe { IsWindowVisible(window).as_bool() && !IsIconic(window).as_bool() })
-        && !crate::presence::cloaked(window)
+    unsafe {
+        if !IsWindowVisible(window).as_bool() {
+            return false;
+        }
+        let root = GetAncestor(window, GA_ROOT);
+        !IsIconic(root).as_bool() && !crate::presence::cloaked(root)
+    }
 }
 
 /// The app's state with its window `shown` (not minimized, hidden or on
@@ -803,20 +830,7 @@ pub(crate) fn command(surface: &Rc<Surface>, _id: NodeId, command: &Command) {
             );
         }
         Command::SetClipboardItem(item) => {
-            let units: Vec<u16> = item.text.encode_utf16().chain(Some(0)).collect();
-            let text: Vec<u8> = units.iter().flat_map(|u| u.to_le_bytes()).collect();
-            let unicode = u32::from(windows::Win32::System::Ole::CF_UNICODETEXT.0);
-            let mut formats = vec![(unicode, text)];
-            if let Some(html) = &item.html {
-                let mut html = clipboard::cf_html(html).into_bytes();
-                html.push(0);
-                formats.push((html_format(), html));
-            }
-            let formats: Vec<(u32, &[u8])> = formats
-                .iter()
-                .map(|(kind, bytes)| (*kind, bytes.as_slice()))
-                .collect();
-            let written = set_clipboard_formats(&formats);
+            let written = set_clipboard_item(&item.text, item.html.as_deref());
             if !written {
                 log::debug!("windows: cannot set the clipboard");
             }
@@ -904,7 +918,7 @@ pub(crate) fn command(surface: &Rc<Surface>, _id: NodeId, command: &Command) {
         // The app's address: this platform keeps none.
         | Command::SetAppUrl(_)
         | Command::PushAppUrl(_) => {}
-        other => log::debug!("windows: command {other:?} is not supported"),
+        other => nsh_core::platform::warn_unsupported("windows", &other),
     }
 }
 
@@ -2104,7 +2118,7 @@ impl Hosted for DialogItem {
 /// the bottom (an action sheet) over a dimmed backdrop. Answers the
 /// button's index; -1 when dismissed (a click outside or Escape, when
 /// cancelable); Escape presses the cancel button when there is one.
-pub(crate) fn show_dialog(surface: &Rc<Surface>, window: NodeId, dialog: &Dialog) {
+pub(crate) fn show_dialog(surface: &Rc<Surface>, window: NodeId, dialog: &AlertDialogRequest) {
     // `AlertDialog` always brings the app's actions (it rejects none): no
     // label of NSH's own.
     let buttons = &dialog.buttons[..];
@@ -2266,6 +2280,25 @@ pub(crate) fn key(surface: &Rc<Surface>, event: &KeyEvent) -> bool {
 // ---------------------------------------------------------------------------
 // The clipboard
 
+/// Puts `text` (Unicode text) and, when given, `html` (`HTML Format`) on
+/// the clipboard together.
+pub(crate) fn set_clipboard_item(text: &str, html: Option<&str>) -> bool {
+    let units: Vec<u16> = text.encode_utf16().chain(Some(0)).collect();
+    let text: Vec<u8> = units.iter().flat_map(|u| u.to_le_bytes()).collect();
+    let unicode = u32::from(windows::Win32::System::Ole::CF_UNICODETEXT.0);
+    let mut formats = vec![(unicode, text)];
+    if let Some(html) = html {
+        let mut html = clipboard::cf_html(html).into_bytes();
+        html.push(0);
+        formats.push((html_format(), html));
+    }
+    let formats: Vec<(u32, &[u8])> = formats
+        .iter()
+        .map(|(kind, bytes)| (*kind, bytes.as_slice()))
+        .collect();
+    set_clipboard_formats(&formats)
+}
+
 /// Puts `text` on the clipboard (Unicode text).
 pub(crate) fn set_clipboard_text(text: &str) -> bool {
     use windows::Win32::{
@@ -2384,6 +2417,11 @@ fn html_format() -> u32 {
     use windows::{Win32::System::DataExchange::RegisterClipboardFormatW, core::w};
     // SAFETY: a plain registration of a constant name.
     unsafe { RegisterClipboardFormatW(w!("HTML Format")) }
+}
+
+/// The clipboard's HTML fragment (`CF_HTML`), if it holds one.
+pub(crate) fn clipboard_html() -> Option<String> {
+    clipboard_bytes(html_format()).and_then(|bytes| clipboard::cf_html_fragment(&bytes))
 }
 
 /// Puts `bytes` on the clipboard as `format`, replacing what it holds.

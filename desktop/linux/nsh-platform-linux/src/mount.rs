@@ -22,6 +22,10 @@ pub(crate) struct Mounter {
     pub(crate) layout_animation: Option<LayoutAnimation>,
     /// The surface lays out right to left.
     pub(crate) rtl: bool,
+    /// The inputs whose value from JS this batch dropped as stale: a
+    /// selection JS set with it in the batch is stale too (its offsets are
+    /// for the text JS had, not for what the user typed since).
+    stale_values: Vec<NodeId>,
 }
 
 impl Mounter {
@@ -33,6 +37,7 @@ impl Mounter {
             root,
             layout_animation: None,
             rtl: false,
+            stale_values: Vec::new(),
         }
     }
 
@@ -57,6 +62,7 @@ impl Mounter {
     /// The batch is applied.
     pub(crate) fn end_batch(&mut self, surface: &Rc<Surface>) {
         self.layout_animation = None;
+        self.stale_values.clear();
         crate::navigation::end_batch(surface);
         crate::system::end_batch(surface);
         crate::selectable_view::end_batch(surface);
@@ -146,6 +152,7 @@ impl Mounter {
                     crate::input::removed(surface, &view);
                     crate::native::deleted(surface, &view);
                     crate::shader::deleted(surface, &view);
+                    crate::gpu::deleted(surface, &view);
                     // A removal animation detaches the view when it ends.
                     if !crate::transition::removing(surface, &view, self.layout_animation.as_ref())
                     {
@@ -196,7 +203,10 @@ impl Mounter {
                         crate::shader::resized(view);
                         crate::image::resized(surface, view);
                     }
-                    _ => crate::shader::resized(view),
+                    _ => {
+                        crate::shader::resized(view);
+                        crate::gpu::resized(surface, view);
+                    }
                 }
             }
             MountItem::ViewStyle { id, style } => {
@@ -311,6 +321,11 @@ impl Mounter {
                     crate::shader::set(surface, view, layer.clone());
                 }
             }
+            MountItem::GpuView { id, source } => {
+                if let Some(view) = self.get(*id) {
+                    crate::gpu::set(surface, view, source.clone());
+                }
+            }
             MountItem::ShaderInput { id } => {
                 if let Some(view) = self.get(*id) {
                     crate::shader::input_changed(view);
@@ -345,8 +360,11 @@ impl Mounter {
                 }
             }
             MountItem::InputValue { id, text, count } => {
-                if let Some(view) = self.get(*id) {
-                    crate::text_input::value(view, text, *count);
+                let stale = self
+                    .get(*id)
+                    .is_some_and(|view| crate::text_input::value(view, text, *count));
+                if stale {
+                    self.stale_values.push(*id);
                 }
             }
             MountItem::InputContent { id, content } => {
@@ -375,7 +393,9 @@ impl Mounter {
                 }
             }
             MountItem::ComponentProps { id, props } => {
-                if let Some(view) = self.get(*id) {
+                if let Some(view) = self.get(*id)
+                    && !crate::gpu::props(surface, view, props)
+                {
                     crate::native::component_props(surface, view, props);
                 }
             }
@@ -417,19 +437,30 @@ impl Mounter {
                 Some(view) => crate::key_focus::focus(view),
                 None => {}
             },
+            // A view that is not an input lets go of its own focus only: an
+            // input editing elsewhere keeps it. The root (`dismiss_keyboard`)
+            // ends any editing.
             Command::Blur => match view {
                 Some(view) if view.kind() == ViewKind::Input => crate::text_input::blur(view),
-                Some(view) if crate::key_focus::blur(view) => {}
-                _ => crate::text_input::blur_all(surface),
+                Some(view) if id != ROOT_ID => crate::key_focus::blur(view),
+                _ if id == ROOT_ID => crate::text_input::blur_all(surface),
+                _ => {}
             },
             Command::SetSelection { start, end } => {
-                if let Some(view) = view {
+                if let Some(view) = view
+                    && !self.stale_values.contains(&id)
+                {
                     crate::text_input::set_selection(view, *start, *end);
                 }
             }
             Command::ClearSelection => {
                 if let Some(view) = view {
                     crate::selectable_view::clear_in(surface, view);
+                }
+            }
+            Command::SelectAll => {
+                if let Some(view) = view {
+                    crate::selectable_view::select_in(surface, view);
                 }
             }
             Command::InsertText(text) => {
@@ -469,6 +500,8 @@ impl Mounter {
             | Command::GoForward
             | Command::StopLoading
             | Command::InjectJavaScript(_)
+            | Command::Evaluate { .. }
+            | Command::CancelEvaluate { .. }
             | Command::PostMessage(_)
             | Command::Load(_)
             | Command::WebViewRequest(_)

@@ -3,7 +3,10 @@ await app.setViewport(1100, 740);
 await app.waitFor("latest-photo", {timeout: 30000});
 await app.waitFor("toolbar-fps", {timeout: 30000});
 await app.waitFor("hero-date", {timeout: 30000});
-await app.waitUntil(() => app.texts().some(text => /\b\d+ FPS\b/.test(text)), {timeout: 15000});
+await app.waitUntil(() => {
+  const reading = app.accessibility("toolbar-fps-value")?.name?.match(/^(\d+) FPS$/);
+  return !!reading && app.texts().includes(reading[1]) && !app.texts().includes(reading[0]);
+}, {timeout: 15000});
 const settle = () => new Promise(resolve => setTimeout(resolve, 300));
 // Read the date the featured photo actually opens. Both caption layers exist
 // during a crossfade, and GTK may expose the text descendants as one label.

@@ -50,11 +50,11 @@
 
 在 Windows、GNOME、Plasma 的明暗模式下分别检查。滚轮默认使用 NSH 原生平滑滚动，设置中的“平滑滚轮”可切换为直接响应。Windows 可见窗口按显示器的 DXGI 同步节奏呈现，隐藏及最小化时停止连续提交。首页中心照片每四秒切换，照片完全滚出、窗口隐藏或开启预览时暂停，新图加载完毕后，照片、标题和日期交叠淡化 520 毫秒。图片动效默认跟随系统；系统启用减少动态效果时，首图交叠淡化 120 毫秒，预览直接打开和关闭，选择关闭时直接切换。侧图可点击切换。图库缩略图悬停时显示渐暗底上的白色标题，关闭预览的玻璃按钮悬停只略微变暗，预览标题与版权叠在照片底部。成功提示在四秒后消失，错误提示保留十二秒，诊断日志可回看。
 
-设置开关轨道为 40 × 19，静止时滑块为 22 × 16。整行可点击，拖动滑块可直接选定状态。按住时滑块放大约 38%，白色表面逐渐透出下方轨道。松手后滑块回落，开启减少透明度时保留实色。退出、更新、诊断、日历及批量删除确认共用原生玻璃弹窗。弹窗下方的内容模糊，文字和按钮保持清晰。
+设置开关轨道为 40 × 20，静止时白色滑块为 22 × 16，上下各留 2 像素，左右两个停靠位置距轨道端部也各为 2 像素。整行可点击，拖动滑块可直接选定状态。按住时滑块放大约 38%，白色表面逐渐透出下方轨道。松手后滑块回落，开启减少透明度时保留实色。退出、更新、诊断、日历及批量删除确认共用原生玻璃弹窗。弹窗下方的内容模糊，文字和按钮保持清晰。
 
 退出和删除确认的面板使用 26 像素圆角，两个操作等宽并排，三个操作或窄窗口内的操作纵向铺满。取消按钮透出面板底色，按下时加深。Linux 的原生弹层单独绘制，页面在普通弹窗后模糊 8 像素、在照片预览后模糊 18 像素。嵌套弹窗关闭后，背景随仍在显示的弹层恢复。[Glisse 确认弹窗](https://github.com/0kzh/glisse/blob/e48f8d1481db2c347a898e1480d358168e4f9db6/src/dialog.tsx)
 
-后退、前进、侧栏、主题和语言图标直接排在标题栏底色上，间距一致。FPS 紧跟语言图标，右侧空白可拖动窗口。设置的路径、时间、间隔和选项使用同一种浅磨砂输入材质。弹窗内的普通文字按钮按下时跟随指针形变，主操作保留实色强调；减少动态效果时保留即时按压反馈。
+后退、前进、侧栏、主题和语言共用一排 14 像素图标，直接绘在标题栏底色上。每个按钮的热区为 28 × 28，按钮间距为 4。悬停时只有当前按钮显出底色和提示。语言图标右侧只显示实时帧数，读屏时带上 FPS 单位。右侧空白可拖动窗口。设置的路径、时间、间隔和选项使用同一种浅磨砂输入材质。弹窗内的普通文字按钮按下时跟随指针形变，主操作保留实色强调；减少动态效果时保留即时按压反馈。
 
 下载中心的五个任务筛选项共用一个可换行的玻璃分段控件。按方向键或点击可切换，选中项的玻璃底随之移动，减少动态效果时直接就位。日期入口与设置输入框共用输入材质。开关和字号滑块在按住时透出轨道颜色，启用减少透明度后保留实色滑块。
 
@@ -62,6 +62,6 @@
 
 下载、预览与更新窗共用 6 像素进度条。文件大小已知时，填充段在 200 毫秒内过渡到接收比例；未知时，40% 宽的指示段按 1.4 秒周期移动。开启系统减少动态效果后，未知进度使用两秒的透明度渐变。确认删除的弹窗向读屏软件报出操作对象和数量。[Glisse 组件样式](https://github.com/0kzh/glisse/blob/e48f8d1481db2c347a898e1480d358168e4f9db6/src/styles.css)
 
-图标工具栏参考 NSH Gallery 的 Toolbar 示例，设置分组参考 Tasks 的工具区，窗口和菜单参考 Desktop 的原生示例。交互和密度使用与运行时一致的 0.7.2 版本核对。[Gallery 工具栏](https://github.com/longbridge/nsh/blob/v0.7.2/examples/gallery/demos/ToolbarDemo.tsx) · [Tasks](https://github.com/longbridge/nsh/tree/v0.7.2/examples/tasks) · [Desktop](https://github.com/longbridge/nsh/tree/v0.7.2/examples/desktop) · [NSH 设计指南](https://nsh.dev/docs/design-guides/)
+图标工具栏参考 NSH Gallery 的 Toolbar 示例，设置分组参考 Tasks 的工具区，窗口和菜单参考 Desktop 的原生示例。交互和密度使用与运行时一致的 0.8.0 版本核对。[Gallery 工具栏](https://github.com/longbridge/nsh/blob/v0.8.0/examples/gallery/demos/ToolbarDemo.tsx) · [Tasks](https://github.com/longbridge/nsh/tree/v0.8.0/examples/tasks) · [Desktop](https://github.com/longbridge/nsh/tree/v0.8.0/examples/desktop) · [NSH 设计指南](https://nsh.dev/docs/design-guides/)
 
 浮动控件的半透明材质参考 [Apple Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass)。参考 [shadcn/ui Sidebar](https://ui.shadcn.com/docs/components/base/sidebar) 设计可折叠图标栏，按 [Ant Design Upload](https://ant.design/components/upload/) 将暂停、取消和重试放在对应任务行。确认框按内容限定宽度，参照 [Material UI Dialog](https://mui.com/material-ui/react-dialog/)。

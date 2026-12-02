@@ -13,7 +13,7 @@
 edition = "2024"
 rust-version = "1.97"
 name = "nsh-platform-windows"
-version = "0.7.2"
+version = "0.8.0"
 build = false
 autolib = false
 autobins = false
@@ -92,7 +92,7 @@ window-adapter = ["shader"]
 svg = ["nsh-core/svg"]
 term = ["nsh-base/term"]
 updater = ["nsh-core/updater"]
-websocket = ["nsh-core/websocket"]
+websocket = ["nsh-engine/websocket"]
 webview = ["dep:webview2-com"]
 zlib = [
     "js",
@@ -123,24 +123,24 @@ features = [
 default-features = false
 
 [target."cfg(windows)".dependencies.nsh-base]
-version = "0.7.2"
+version = "0.8.0"
 default-features = false
 
 [target."cfg(windows)".dependencies.nsh-core]
-version = "0.7.2"
+version = "0.8.0"
 features = ["animation"]
 
 [target."cfg(windows)".dependencies.nsh-dev]
-version = "0.7.2"
+version = "0.8.0"
 features = ["client"]
 optional = true
 
 [target."cfg(windows)".dependencies.nsh-engine]
-version = "0.7.2"
+version = "0.8.0"
 default-features = false
 
 [target."cfg(windows)".dependencies.nsh-testing]
-version = "0.7.2"
+version = "0.8.0"
 features = ["agent"]
 optional = true
 default-features = false
@@ -151,8 +151,10 @@ version = "2.1"
 [target."cfg(windows)".dependencies.serde_json]
 version = "1"
 
-[target."cfg(windows)".dependencies.ttf-parser]
-version = "0.25"
+[target."cfg(windows)".dependencies.skrifa]
+version = "0.44"
+features = ["std"]
+default-features = false
 
 [target."cfg(windows)".dependencies.url]
 version = "2.5"
@@ -197,6 +199,7 @@ features = [
     "Win32_System_Power",
     "Win32_System_Registry",
     "Win32_System_RemoteDesktop",
+    "Win32_System_Shutdown",
     "Win32_System_SystemInformation",
     "Win32_System_SystemServices",
     "Win32_System_Threading",

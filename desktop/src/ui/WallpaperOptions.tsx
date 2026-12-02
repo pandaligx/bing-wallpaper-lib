@@ -119,22 +119,20 @@ export function FontSizeSlider(props: { label: string; save: (size: number) => v
       trackClass="h-8 justify-center" indicatorClass="h-1.5 rounded-full bg-muted" rangeClass="rounded-full bg-primary"
       thumbClass={"h-6 w-9 rounded-full focus-visible:ring-2 focus-visible:ring-ring " + (lens() ? "bg-transparent" : "bg-white")}
       thumbStyle={lens() ? undefined : glass("thumb")}
-      onChange={({ value }) => { if (typeof value === "number") uiFontSize.set(value); }}
-      onChangeEnd={({ value }) => { press(false); if (typeof value === "number") props.save(value); }} />
-    <If when={lens()}>
-      <View class="absolute inset-y-0 w-0 items-center justify-center" importantForAccessibility="no-hide-descendants"
-        style={{ start: `${(uiFontSize() - 10) * 10}%`, pointerEvents: "none" }}>
-        <View testID="font-size-lens" class="h-6 w-9 rounded-full" style={{ ...glass("thumb"), transform: [{ scale }] }}>
+      renderThumb={() => <If when={lens()}>
+        <View testID="font-size-lens" class="absolute inset-0 rounded-full" importantForAccessibility="no-hide-descendants"
+          style={{ ...glass("thumb"), pointerEvents: "none", transform: [{ scale }] }}>
           <If when={!opaqueMaterials()}><GlassFace finish="slider" radius={12} /></If>
           <View class="absolute inset-0 rounded-full bg-white" style={{ opacity: opaqueMaterials() ? 1 : face }} />
         </View>
-      </View>
-    </If>
+      </If>}
+      onChange={({ value }) => { if (typeof value === "number") uiFontSize.set(value); }}
+      onChangeEnd={({ value }) => { press(false); if (typeof value === "number") props.save(value); }} />
   </View>;
 }
 
 function SwitchTrack(props: ToggleProps) {
-  const travel = 15;
+  const travel = 14;
   const position = createAnimatedValue(props.value ? travel : 0);
   const { lens, scale, face, press } = thumbLift("switch");
   const fill = position.interpolate({ inputRange: [0, travel], outputRange: [0, 1] });
@@ -151,7 +149,7 @@ function SwitchTrack(props: ToggleProps) {
   effect(() => () => { void position.stop(); });
   return <View testID={props.id && props.id + "-track"} importantForAccessibility="no-hide-descendants"
     class="shrink-0 justify-center rounded-full" disabled={props.disabled}
-    style={{ width: 40, height: 19, backgroundColor: colorScheme() === "dark" ? "rgba(235,235,245,.3)" : "rgba(59,59,66,.3)" }}
+    style={{ width: 40, height: 20, backgroundColor: colorScheme() === "dark" ? "rgba(235,235,245,.3)" : "rgba(59,59,66,.3)" }}
     pan={props.disabled ? undefined : { x: position }} panActivation={{ activeOffsetX: 4, failOffsetY: 10 }}
     onPressDown={() => press(true)} onPressUp={() => { if (!dragging) press(false); }}
     onPress={() => props.change(!props.value)}
@@ -166,8 +164,10 @@ function SwitchTrack(props: ToggleProps) {
     }}>
     <View class="absolute inset-0 rounded-full" style={{ pointerEvents: "none", opacity: fill,
       backgroundColor: colorScheme() === "dark" ? "#30d158" : "#34c759" }} />
-    <View style={{ ...glass("thumb"), pointerEvents: "none", width: 22, height: 16, marginLeft: 1.5,
-      borderRadius: 8, transform: [{ translateX: x }, { scale }] }}>
+    <View testID={props.id && props.id + "-thumb"} class="absolute" style={{ pointerEvents: "none",
+      width: 22, top: 2, bottom: 2, left: 2, borderRadius: 8,
+      boxShadow: "inset 0 0 0 0.5px rgba(255,255,255,.70), 0 0 2px rgba(0,0,0,.22)",
+      transform: [{ translateX: x }, { scale }] }}>
       <If when={lens() && !opaqueMaterials()}><GlassFace finish="thumb" radius={8} /></If>
       <View class="absolute inset-0 rounded-full bg-white" style={{ opacity: opaqueMaterials() ? 1 : face }} />
     </View>

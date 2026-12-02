@@ -301,3 +301,111 @@ fn each_engine_s_functions_read_the_context_its_host_gave_it() {
     assert_eq!(shown(&b, "done"), "done B B B");
     assert_eq!(shown(&none, "done"), "done none none none");
 }
+
+/// What [`Held::load`] waits for: the test releases it.
+static RELEASE: LazyLock<tokio::sync::Notify> = LazyLock::new(tokio::sync::Notify::new);
+
+/// A function whose answer comes from elsewhere (a request made in Rust).
+#[module]
+pub(crate) struct Waits;
+
+#[module]
+impl Waits {
+    /// "loaded", once the test releases it.
+    pub(crate) async fn load() -> String {
+        RELEASE.notified().await;
+        "loaded".to_owned()
+    }
+}
+
+const WAITS: &str = r#"import { mount, signal, Text } from "nsh";
+import { nativeModule } from "nsh";
+
+const { Waits } = nativeModule<{ Waits: { load(): Promise<string> } }>("host/waits");
+
+const shown = signal("started");
+Waits.load().then((value) => shown.set(`done ${value}`));
+
+mount(() => <Text>{shown()}</Text>);
+"#;
+
+/// Runs what was sent to `engine` and is due now: whether it is idle.
+fn flush(engine: &Engine) -> bool {
+    let (tx, rx) = crossbeam_channel::bounded(1);
+    engine.control().flush(move |idle| {
+        let _ = tx.send(idle);
+    });
+    rx.recv_timeout(Duration::from_secs(10)).unwrap()
+}
+
+#[test]
+fn an_engine_waiting_on_an_async_call_into_rust_is_not_idle() {
+    let mut r = Registry::ui_set("host/waits");
+    r.module::<Waits>();
+    let (engine, rx) = start(WAITS, vec![r], EngineContext::default());
+    assert_eq!(shown(&rx, "started"), "started");
+    assert!(!flush(&engine), "idle while the call waits for its answer");
+    RELEASE.notify_one();
+    assert_eq!(shown(&rx, "done"), "done loaded");
+    assert!(flush(&engine), "idle once it answered");
+}
+
+/// State Rust owns, read by TSX through an accessor its graph tracks.
+#[module]
+pub(crate) struct Shared;
+
+#[module]
+impl Shared {
+    /// The note, `null` until one is set.
+    pub(crate) fn note(_cx: &mut ModuleCx) -> Signal<Option<String>> {
+        global::<Option<String>>()
+    }
+
+    /// The note's length.
+    pub(crate) fn length(_cx: &mut ModuleCx) -> Memo<u32> {
+        let note = global::<Option<String>>();
+        nsh_core::element::create_root(move || {
+            computed(move || note.with(|n| n.as_ref().map_or(0, |n| n.len() as u32)))
+        })
+        .1
+    }
+
+    /// Sets the note: the only way TSX writes it.
+    pub(crate) fn set(note: String, _cx: &mut ModuleCx) {
+        global::<Option<String>>().set(Some(note));
+    }
+}
+
+const SHARED: &str = r#"import { mount, signal, Text } from "nsh";
+import { nativeModule } from "nsh";
+
+interface SharedApi {
+  note(): Promise<() => string | null>;
+  length(): Promise<() => number>;
+  set(note: string): Promise<void>;
+}
+const { Shared } = nativeModule<{ Shared: SharedApi }>("host/shared");
+
+const note = await Shared.note();
+const length = await Shared.length();
+const step = signal(0);
+setTimeout(async () => {
+  step.set(1);
+  await Shared.set("hello");
+  setTimeout(async () => {
+    await Shared.set("hello again");
+  }, 20);
+}, 20);
+
+mount(() => <Text>{`note ${step()} ${note() ?? "none"} ${length()}`}</Text>);
+"#;
+
+#[test]
+fn tsx_reads_a_signal_rust_owns_and_hears_its_changes() {
+    let mut r = Registry::ui_set("host/shared");
+    r.module::<Shared>();
+    let (_engine, rx) = start(SHARED, vec![r], EngineContext::default());
+    assert_eq!(shown(&rx, "note 0"), "note 0 none 0");
+    assert_eq!(shown(&rx, "note 1 hello "), "note 1 hello 5");
+    assert_eq!(shown(&rx, "note 1 hello again"), "note 1 hello again 11");
+}

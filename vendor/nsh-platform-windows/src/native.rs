@@ -46,6 +46,12 @@
 mod video;
 #[cfg(feature = "webview")]
 mod web;
+#[cfg(feature = "webview")]
+mod web_evaluation;
+#[cfg(feature = "webview")]
+mod web_input;
+#[cfg(feature = "webview")]
+mod web_scheme;
 
 use std::{
     cell::{Cell, RefCell},
@@ -563,6 +569,30 @@ pub(crate) fn create(surface: &Rc<Surface>, view: &NshView) {
 pub(crate) fn deleted(surface: &Rc<Surface>, view: &NshView) {
     let host = surface.native.hosts.borrow_mut().remove(&view.id());
     drop(host);
+}
+
+/// The surface's color scheme changed (`crate::system::environment_applied`):
+/// every live web view updates its profile's preferred color scheme.
+pub(crate) fn appearance_changed(surface: &Surface) {
+    #[cfg(feature = "webview")]
+    {
+        let Ok(hosts) = surface.native.hosts.try_borrow() else {
+            return;
+        };
+        let webs: Vec<_> = hosts
+            .values()
+            .filter_map(|host| match host {
+                Host::Web(w) => Some(w.clone()),
+                _ => None,
+            })
+            .collect();
+        drop(hosts);
+        for web in webs {
+            web.apply_color_scheme();
+        }
+    }
+    #[cfg(not(feature = "webview"))]
+    let _ = surface;
 }
 
 /// The view's frame changed: its item fills it again.
