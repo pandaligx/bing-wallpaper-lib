@@ -1,13 +1,13 @@
-name: Verify packaged Windows daily settings
+name: Verify packaged settings on Windows 11
 on:
   push:
-    branches: [codex/settings-verify44]
+    branches: [codex/settings-win11-44]
 permissions:
   contents: read
   actions: read
 jobs:
   verify:
-    runs-on: windows-2022
+    runs-on: windows-11-arm
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
