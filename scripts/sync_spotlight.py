@@ -1,0 +1,181 @@
+"""Collect original Windows Spotlight images from Microsoft into the project's index."""
+
+import argparse
+from datetime import date, datetime, timezone
+from hashlib import sha256
+from io import BytesIO
+import json
+import os
+from pathlib import Path
+import re
+from tempfile import NamedTemporaryFile
+from time import sleep
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode, urlsplit
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+from PIL import Image
+
+
+FEED = "https://fd.api.iris.microsoft.com/v4/api/selection"
+ASSETS = {"res.public.onecdn.static.microsoft", "img-prod-cms-rt-microsoft-com.akamaized.net",
+          "cdn-dynmedia-1.microsoft.com"}
+MARKETS = (("CN", "zh-CN"), ("US", "en-US"))
+HISTORY_COLLECTIONS = ("153-dcjoz-uw", "z-save-windows-spotlight-images-as-wallpapers-windows-central")
+INDEX = Path(__file__).resolve().parents[1] / "assets/data/windows-spotlight.json"
+MAX_IMAGE = 32 * 1024 * 1024
+
+
+def check_url(url, hosts):
+    parts = urlsplit(url)
+    if (parts.scheme != "https" or parts.hostname not in hosts or parts.port not in (None, 443)
+            or parts.username is not None or parts.password is not None):
+        raise ValueError(f"Unexpected Spotlight origin: {parts.hostname}")
+    return url
+
+
+class TrustedRedirect(HTTPRedirectHandler):
+    def __init__(self, hosts):
+        self.hosts = hosts
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        check_url(newurl, self.hosts)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def fetch(url, hosts, limit):
+    req = Request(check_url(url, hosts), headers={"User-Agent": "BingWallpaperLib-Spotlight/1"})
+    for attempt in range(3):
+        try:
+            with build_opener(TrustedRedirect(hosts)).open(req, timeout=25) as response:
+                data = response.read(limit + 1)
+                if len(data) > limit:
+                    raise ValueError("Oversize Spotlight response")
+                return data
+        except (HTTPError, URLError, TimeoutError) as error:
+            if attempt == 2 or (isinstance(error, HTTPError)
+                                and error.code != 429 and error.code < 500):
+                raise
+            sleep(2 ** (attempt + 1))
+
+
+def read_image(url, portrait=False):
+    data = fetch(url, ASSETS, MAX_IMAGE)
+    with Image.open(BytesIO(data)) as image:
+        w, h = image.size
+        if (image.format != "JPEG" or w * h > 64_000_000
+                or min(w, h) < 1080 or max(w, h) < 1920 or (h > w) != portrait):
+            raise ValueError(f"Unexpected original image: {image.format} {w}x{h}")
+        image.load()
+    return sha256(data).hexdigest(), w, h
+
+
+def collect(today):
+    found = {}
+    for country, locale in MARKETS:
+        query = urlencode(dict(placement=88000820, bcnt=4, country=country, locale=locale, fmt="json"))
+        payload = json.loads(fetch(f"{FEED}?{query}", {"fd.api.iris.microsoft.com"}, 4_000_000))
+        usable = 0
+        for item in payload["batchrsp"]["items"]:
+            ad = json.loads(item["item"])["ad"]
+            if not ad.get("landscapeImage", {}).get("asset"):
+                continue
+            url = ad["landscapeImage"]["asset"]
+            key, w, h = read_image(url)
+            usable += 1
+            if key in found:
+                if country not in found[key]["markets"]:
+                    found[key]["markets"].append(country)
+                continue
+            row = dict(id="spotlight-" + key, date=today, title=ad.get("title") or "",
+                       description=ad.get("description") or "", copyright=ad.get("copyright") or "",
+                       url=url, width=w, height=h, markets=[country])
+            portrait = ad.get("portraitImage", {}).get("asset")
+            if portrait:
+                _, pw, ph = read_image(portrait, portrait=True)
+                row.update(portrait=portrait, portrait_width=pw, portrait_height=ph)
+            found[key] = row
+        if not usable:
+            raise ValueError(f"{country}: Spotlight feed has no original images")
+    return list(found.values())
+
+
+def validate(row):
+    if not re.fullmatch(r"spotlight-[0-9a-f]{64}", row["id"]):
+        raise ValueError("Invalid Spotlight identifier")
+    date.fromisoformat(row["date"])
+    if urlsplit(row["url"]).hostname == "archive.org":
+        check_url(row["url"], {"archive.org"})
+        path = urlsplit(row["url"]).path
+        if not any(path.startswith(f"/download/{item}/") for item in HISTORY_COLLECTIONS):
+            raise ValueError("Unknown historical wallpaper collection")
+        if row.get("date_kind") not in ("collection", "observed") or not row.get("capture"):
+            raise ValueError("Archived wallpaper lacks dated provenance")
+    else:
+        check_url(row["url"], ASSETS)
+    if row["width"] < 1920 or row["height"] < 1080 or row["width"] <= row["height"]:
+        raise ValueError("Invalid landscape dimensions")
+    if row.get("portrait"):
+        check_url(row["portrait"], ASSETS)
+        if row["portrait_width"] < 1080 or row["portrait_height"] <= row["portrait_width"]:
+            raise ValueError("Invalid portrait dimensions")
+
+
+def merge(path, incoming):
+    if not incoming:
+        raise ValueError("Empty Spotlight feed")
+    previous = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"version": 1, "images": []}
+    if previous["version"] != 1 or not isinstance(previous["images"], list):
+        raise ValueError("Unknown Spotlight index format")
+    existing = {}
+    for row in previous["images"]:
+        validate(row)
+        if row["id"] in existing:
+            raise ValueError("Duplicate ID in existing index")
+        existing[row["id"]] = row
+    added = 0
+    changed = False
+    for row in incoming:
+        validate(row)
+        if row["id"] not in existing:
+            existing[row["id"]] = row
+            added += 1
+            changed = True
+        else:
+            saved = existing[row["id"]]
+            if row.get("identity_evidence") and not saved.get("identity_evidence"):
+                saved["identity_evidence"] = row["identity_evidence"]
+                changed = True
+            if row.get("capture") and row["date"] < saved["date"]:
+                saved["date"] = row["date"]
+                saved["capture"] = row["capture"]
+                saved["date_kind"] = row.get("date_kind", "observed")
+                changed = True
+            markets = sorted(set(saved.get("markets", [])) | set(row.get("markets", [])))
+            if markets != saved.get("markets", []):
+                saved["markets"] = markets
+                changed = True
+    if changed:
+        rows = sorted(existing.values(), key=lambda r: (r["date"], r["id"]), reverse=True)
+        with NamedTemporaryFile("w", dir=path.parent, delete=False, encoding="utf-8", newline="\n") as out:
+            tmp = Path(out.name)
+            try:
+                json.dump(dict(version=1, images=rows), out, ensure_ascii=False, indent=2)
+                out.write("\n")
+            except BaseException:
+                out.close()
+                tmp.unlink(missing_ok=True)
+                raise
+        try:
+            os.replace(tmp, path)
+        finally:
+            tmp.unlink(missing_ok=True)
+    return added
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--index", type=Path, default=INDEX)
+    args = parser.parse_args()
+    records = collect(datetime.now(timezone.utc).date().isoformat())
+    print(f"Validated {len(records)} distinct originals, added {merge(args.index, records)}.")

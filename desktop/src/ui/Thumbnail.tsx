@@ -1,4 +1,4 @@
-import { effect, Image } from "nsh";
+import { effect, Image, signal } from "nsh";
 import { Library } from "wallpaper-native";
 
 // Preserve hot cards when scrolling back across the 120-image boundary.
@@ -21,9 +21,40 @@ function trimThumbnails() {
 export function releasePreview(url: string) {
   if (url && !recent.has(url) && !Library.releaseImage(url)) Library.trimImages();
 }
-export function Thumbnail(props: { src: string; failed?: () => void }) {
+// Skip queued decodes when their virtual rows have already left the screen.
+const pending = new Set<() => Promise<void>>();
+let loading = 0;
+function pump() {
+  for (const next of pending) {
+    if (loading >= 2) break;
+    pending.delete(next);
+    loading++;
+    void next().finally(() => { loading--; pump(); });
+  }
+}
+
+export function Thumbnail(props: { src: string; spotlightId?: string; failed?: () => void }) {
+  const src = signal("");
   effect(() => {
-    const url = props.src;
+    const id = props.spotlightId;
+    if (!id) { src.set(props.src); return; }
+    src.set("");
+    let mounted = true;
+    const load = async () => {
+      try {
+        const value = await Library.spotlightThumbnail(id);
+        if (mounted) src.set(value);
+      } catch {
+        if (mounted) props.failed?.();
+      }
+    };
+    pending.add(load);
+    pump();
+    return () => { mounted = false; pending.delete(load); };
+  });
+  effect(() => {
+    const url = src();
+    if (!url) return;
     visible.set(url, (visible.get(url) ?? 0) + 1);
     recent.delete(url);
     recent.add(url);
@@ -35,5 +66,5 @@ export function Thumbnail(props: { src: string; failed?: () => void }) {
       trimThumbnails();
     };
   });
-  return <Image src={props.src} onError={props.failed} style={{ width: "100%", aspectRatio: 16 / 9 }} />;
+  return <Image src={src() || undefined} onError={props.failed} style={{ width: "100%", aspectRatio: 16 / 9 }} />;
 }

@@ -72,6 +72,12 @@ const keys =
 keys.push("Speed", "Remaining");
 export const monthNames = "January February March April May June July August September October November December".split(" ");
 const extras: Record<string, string[]> = {
+  "Bing wallpapers": ["必应壁纸", "Bing 壁紙", "Bing 배경 화면", "Обои Bing", "Fonds Bing"],
+  "Windows Spotlight": ["Windows 聚焦", "Windows スポットライト", "Windows 추천", "Windows: интересное", "Windows à la une"],
+  "First seen": ["首次收录", "初回収録", "처음 수록", "Впервые добавлено", "Premier ajout"],
+  "Collection date": ["合集日期", "コレクションの日付", "모음 날짜", "Дата коллекции", "Date de la collection"],
+  "Archive date": ["归档日期", "アーカイブ日", "기록 날짜", "Дата архива", "Date d’archivage"],
+  "Archive source": ["查看历史来源", "収録元を開く", "기록 출처 열기", "Источник архива", "Source de l’archive"],
   "Set as lock screen": ["设为锁屏壁纸", "ロック画面に設定", "잠금 화면으로 설정", "На экран блокировки", "Définir comme écran de verrouillage"],
   "Lock screen updated": ["已设置锁屏壁纸", "ロック画面を更新しました", "잠금 화면을 변경했습니다", "Экран блокировки обновлён", "Écran de verrouillage mis à jour"],
   Hour: ["时", "時", "시", "Часы", "Heures"],

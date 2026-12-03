@@ -16,8 +16,15 @@ pub enum State {
 static ACTIVE: LazyLock<Mutex<HashMap<String, watch::Sender<State>>>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
 
+pub fn validate_key(key: &str) -> Result<()> {
+    if !crate::spotlight::valid_id(key) {
+        let _: chrono::NaiveDate = key.parse()?;
+    }
+    Ok(())
+}
+
 pub fn begin(date: &str) -> Result<()> {
-    let _: chrono::NaiveDate = date.parse()?;
+    validate_key(date)?;
     let mut jobs = ACTIVE.lock().unwrap();
     ensure!(!jobs.contains_key(date), "该日期已有下载任务");
     jobs.insert(date.to_owned(), watch::channel(State::Running).0);

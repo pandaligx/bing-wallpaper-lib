@@ -2,11 +2,11 @@
   "name": "BingWallpaperLib",
   "id": "cn.lgxng.bingwallpaperlib",
   "version": "0.3.2",
-  "build": 44,
+  "build": 45,
   "singleInstance": true,
   "window": { "title": "必应每日壁纸库" },
   "icon": "icon.png",
-  "capabilities": { "application": true, "clipboard": true, "network": { "hosts": ["bing.com", "*.bing.com"] }, "windows": { "kinds": ["normal", "dialog"] } },
+  "capabilities": { "application": true, "clipboard": true, "network": { "hosts": ["bing.com", "*.bing.com", "res.public.onecdn.static.microsoft", "img-prod-cms-rt-microsoft-com.akamaized.net", "cdn-dynmedia-1.microsoft.com", "archive.org", "*.archive.org"] }, "windows": { "kinds": ["normal", "dialog"] } },
   "dependencies": {
     "wallpaper-native": {
       "path": "ext/wallpaper-native"

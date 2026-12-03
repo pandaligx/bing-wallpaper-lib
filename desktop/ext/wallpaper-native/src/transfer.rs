@@ -16,6 +16,34 @@ use tokio::sync::OnceCell;
 
 static ENGINE: OnceCell<Arc<DownloadEngine>> = OnceCell::const_new();
 
+pub enum ImageSource {
+    Bing(WallpaperEntry),
+    Spotlight(crate::spotlight::Photo),
+}
+
+impl ImageSource {
+    pub fn lookup(key: &str) -> Result<Self> {
+        if crate::spotlight::valid_id(key) {
+            Ok(Self::Spotlight(crate::spotlight::entry(key)?))
+        } else {
+            Ok(Self::Bing(crate::catalog::entry(key)?))
+        }
+    }
+}
+
+fn bing_asset(url: &url::Url) -> bool {
+    url.scheme() == "https" && url.host_str().is_some_and(|h| h == "bing.com" || h.ends_with(".bing.com"))
+}
+
+fn check_original(path: &Path, id: &str) -> Result<()> {
+    use sha2::{Digest, Sha256};
+    let mut file = std::fs::File::open(path)?;
+    let mut digest = Sha256::new();
+    std::io::copy(&mut file, &mut digest)?;
+    ensure!(format!("spotlight-{:x}", digest.finalize()) == id, "聚焦原图 SHA-256 不匹配");
+    Ok(())
+}
+
 async fn engine() -> Result<&'static Arc<DownloadEngine>> {
     ENGINE
         .get_or_try_init(|| async {
@@ -123,7 +151,7 @@ pub async fn download_with_status(
     settings: AppSettings,
 ) -> Result<(PathBuf, bool)> {
     controlled_download(
-        entry,
+        ImageSource::Bing(entry),
         settings,
         tokio::sync::watch::channel(crate::queue::State::Running).0,
     )
@@ -131,7 +159,7 @@ pub async fn download_with_status(
 }
 
 pub async fn controlled_download(
-    entry: WallpaperEntry,
+    entry: ImageSource,
     settings: AppSettings,
     control: tokio::sync::watch::Sender<crate::queue::State>,
 ) -> Result<(PathBuf, bool)> {
@@ -141,30 +169,39 @@ pub async fn controlled_download(
     let root = settings.effective_download_dir()?;
     let staging = root.join(".bing-downloads");
     std::fs::create_dir_all(&staging)?;
-    let key = format!("{}-{:?}", entry.date, settings.download_resolution);
+    let resolution = settings.download_resolution;
+    let (id, key, url, expected_hash) = match &entry {
+        ImageSource::Bing(p) => (p.date.to_string(), format!("{}-{resolution:?}", p.date), p.download_url(resolution), None),
+        ImageSource::Spotlight(p) => (p.id.clone(), format!("{}-original", p.id), p.url.clone(), Some(p.id.clone())),
+    };
     let lock = OpenOptions::new()
         .read(true)
         .write(true)
         .create(true)
         .truncate(false)
-        .open(staging.join(format!("{}.lock", entry.date)))?;
+        .open(staging.join(format!("{id}.lock")))?;
     lock.try_lock_exclusive().context("该日期已有下载任务")?;
-    let resolution = settings.download_resolution;
-    let (entry, final_path, existing) = tokio::task::spawn_blocking(move || {
-        let (path, existing) = destination(&root, &entry, resolution)?;
-        Ok::<_, anyhow::Error>((entry, path, existing))
+    let (final_path, existing) = tokio::task::spawn_blocking(move || match entry {
+        ImageSource::Bing(p) => destination(&root, &p, resolution),
+        ImageSource::Spotlight(p) => {
+            let path = root.join(format!("{}_{}.jpg", p.date, p.id));
+            let existing = path.try_exists()?;
+            if existing {
+                ensure!(std::fs::symlink_metadata(&path)?.file_type().is_file(), "壁纸目标不是普通文件");
+                check_original(&path, &p.id)?;
+            }
+            Ok((path, existing))
+        }
     })
     .await??;
     if existing {
         queue::commit(&control)?;
         return Ok((final_path, true));
     }
-    let url = entry.download_url(settings.download_resolution);
     let remote = url::Url::parse(&url)?;
-    let host = remote.host_str().unwrap_or_default();
     ensure!(
-        remote.scheme() == "https" && (host == "bing.com" || host.ends_with(".bing.com")),
-        "无效的 Bing 图片地址"
+        if expected_hash.is_some() { crate::spotlight::allowed(&remote) } else { bing_asset(&remote) },
+        "无效的壁纸原图地址"
     );
     let temporary = format!("{key}.part");
     static BING: std::sync::LazyLock<Result<reqwest::Client, reqwest::Error>> =
@@ -173,15 +210,14 @@ pub async fn controlled_download(
                 .timeout(Duration::from_secs(25))
                 .redirect(reqwest::redirect::Policy::custom(|step| {
                     let url = step.url();
-                    if step.previous().len() < 8
-                        && url.scheme() == "https"
-                        && url
-                            .host_str()
-                            .is_some_and(|h| h == "bing.com" || h.ends_with(".bing.com"))
+                    if step.previous().len() < 8 && step.previous().first().is_some_and(|first| {
+                        (bing_asset(first) && bing_asset(url)) ||
+                            (crate::spotlight::allowed(first) && crate::spotlight::allowed(url))
+                    })
                     {
                         step.follow()
                     } else {
-                        step.error("Bing 图片重定向无效")
+                        step.error("原图重定向无效")
                     }
                 }))
                 .build()
@@ -201,6 +237,7 @@ pub async fn controlled_download(
             );
         }
         verify_download_ending(&temporary)?;
+        if let Some(id) = expected_hash { check_original(&temporary, &id)?; }
         validate_image(&temporary)?;
         queue::commit(&control)?;
         temporary
@@ -386,7 +423,7 @@ pub fn progress() -> Result<String> {
             .filter(|job| job.state.is_active())
         {
             rows.push(
-                serde_json::json!({"id":job.id.to_string(), "date":job.metadata.filename.as_deref().and_then(|s| s.get(..10)), "update":job.metadata.filename.as_deref() == Some("update.partial"), "name":job.metadata.name,
+                serde_json::json!({"id":job.id.to_string(), "date":job.metadata.filename.as_deref().and_then(transfer_key), "update":job.metadata.filename.as_deref() == Some("update.partial"), "name":job.metadata.name,
                 "received":job.progress.completed_size, "total":job.progress.total_size,
                 "speed":job.progress.download_speed,"state":job.state.to_aria2_status()}),
             );
@@ -396,8 +433,8 @@ pub fn progress() -> Result<String> {
 }
 
 pub async fn discard_paused(date: &str) -> Result<()> {
-    let parsed: chrono::NaiveDate = date.parse()?;
-    let prefix = format!("{parsed}-");
+    crate::queue::validate_key(date)?;
+    let prefix = format!("{date}-");
     let engine = engine().await?;
     for task in engine.list() {
         if matches!(
@@ -414,6 +451,11 @@ pub async fn discard_paused(date: &str) -> Result<()> {
         }
     }
     Ok(())
+}
+
+fn transfer_key(filename: &str) -> Option<&str> {
+    let (key, _) = filename.rsplit_once('-')?;
+    crate::queue::validate_key(key).ok().map(|()| key)
 }
 
 pub async fn pause(id: &str) -> Result<()> {

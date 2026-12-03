@@ -5,13 +5,22 @@ import { applied, isError, notify, reportError, t } from "./preferences";
 export { status } from "./preferences";
 
 export interface Photo {
+  id?: string;
+  credit?: string;
+  dateKind?: "collection" | "observed" | null;
+  capture?: string | null;
+  width?: number;
+  height?: number;
   date: string;
   headline: string | null;
   description: string;
   thumbnail: string;
   preview: string;
 }
-export const photos = signal<Photo[]>([]);
+export const photoKey = (photo: Photo) => photo.id ?? photo.date;
+export const collection = signal<"bing" | "spotlight">("bing");
+export const catalog = signal<Photo[]>([]);
+export const photos = computed(() => catalog().filter(p => collection() === (p.id ? "spotlight" : "bing")));
 interface LocalListing { folder: string; names: string[] }
 const listing = signal<LocalListing>({ folder: "", names: [] });
 export const localFolder = computed(() => listing().folder);
@@ -60,7 +69,7 @@ export const entries = computed(() => {
   if (page() === "month") return photos().filter((p) => p.date.startsWith(month()));
   if (page() === "favorites") {
     const dates = new Set(saved());
-    return photos().filter((p) => dates.has(p.date));
+    return catalog().filter((p) => dates.has(photoKey(p))).sort((a, b) => b.date.localeCompare(a.date));
   }
   return photos();
 });
@@ -166,7 +175,7 @@ async function loadCatalog() {
   const next: Photo[] = JSON.parse(await Library.catalog());
   if (lastCatalogRevision === undefined || revision > lastCatalogRevision) {
     lastCatalogRevision = revision;
-    photos.set(next);
+    catalog.set(next);
   }
 }
 export async function load() {
@@ -209,7 +218,7 @@ export function setSource(value: string) {
 }
 export function favorite(photo: Photo) {
   try {
-    saved.set(JSON.parse(Library.favorite(photo.date)));
+    saved.set(JSON.parse(Library.favorite(photoKey(photo))));
   } catch (error) {
     reportError(error);
   }
@@ -236,7 +245,7 @@ export function flushHistory(): Promise<void> {
   writing = (async () => {
     while (dirty) {
       dirty = false;
-      const rows = jobs().map(({ photo, ...job }) => ({ date: photo.date, ...job }));
+      const rows = jobs().map(({ photo, ...job }) => ({ date: photoKey(photo), ...job }));
       await Library.saveDownloadHistory(JSON.stringify(rows));
     }
   })()
@@ -253,8 +262,8 @@ function saveHistory() {
 }
 export async function restoreHistory() {
   const data: (Omit<Job, "photo"> & { date: string })[] = JSON.parse(await Library.downloadHistory());
-  const byDate = new Map(photos().map((p) => [p.date, p]));
-  const existing = new Set(jobs().map((j) => j.photo.date));
+  const byDate = new Map(catalog().map((p) => [photoKey(p), p]));
+  const existing = new Set(jobs().map((j) => photoKey(j.photo)));
   const restored: Job[] = [];
   for (const { date, ...j } of data) {
     const photo = byDate.get(date);
@@ -270,7 +279,7 @@ export async function restoreHistory() {
   jobs.update((current) => [...current, ...restored]);
 }
 function change(date: string, patch: Partial<Job>) {
-  jobs.update((list) => list.map((j) => (j.photo.date === date ? { ...j, ...patch } : j)));
+  jobs.update((list) => list.map((j) => (photoKey(j.photo) === date ? { ...j, ...patch } : j)));
   saveHistory();
 }
 async function worker() {
@@ -278,7 +287,7 @@ async function worker() {
   try {
     while (pending.length) {
       const job = pending.shift()!;
-      const date = job.photo.date;
+      const date = photoKey(job.photo);
       change(date, { state: "Active" });
       active.update((dates) => [...dates, date]);
       let reserved = false;
@@ -319,28 +328,28 @@ export function enqueue(items: Photo[], apply: Job["apply"] = false, monitor?: s
   const busy = new Set(
     jobs()
       .filter((j) => j.state === "Active" || j.state === "Waiting")
-      .map((j) => j.photo.date),
+      .map((j) => photoKey(j.photo)),
   );
   const add: Job[] = [];
   for (const photo of items)
-    if (!busy.has(photo.date) && !stopping.has(photo.date)) {
-      busy.add(photo.date);
+    if (!busy.has(photoKey(photo)) && !stopping.has(photoKey(photo))) {
+      busy.add(photoKey(photo));
       add.push({ photo, apply, monitor, state: "Waiting" });
     }
   if (!add.length) return;
   notify("");
-  const added = new Set(add.map((j) => j.photo.date));
-  jobs.update((list) => [...add, ...list.filter((j) => !added.has(j.photo.date))]);
+  const added = new Set(add.map((j) => photoKey(j.photo)));
+  jobs.update((list) => [...add, ...list.filter((j) => !added.has(photoKey(j.photo)))]);
   saveHistory();
   pending.push(...add);
   while (workers < 4 && pending.length) void worker();
 }
 const stopping = new Set<string>();
 export async function stopJob(job: Job, cancel: boolean) {
-  const date = job.photo.date;
+  const date = photoKey(job.photo);
   if (stopping.has(date)) return;
   stopping.add(date);
-  const index = pending.findIndex((queued) => queued.photo.date === date);
+  const index = pending.findIndex((queued) => photoKey(queued.photo) === date);
   if (index >= 0) {
     pending.splice(index, 1);
   }
@@ -355,27 +364,27 @@ export async function stopJob(job: Job, cancel: boolean) {
   }
 }
 export function pauseJobs(items: Job[]) {
-  const dates = new Set(items.map((job) => job.photo.date));
-  const waiting = new Set(pending.filter((job) => dates.has(job.photo.date)).map((job) => job.photo.date));
+  const dates = new Set(items.map((job) => photoKey(job.photo)));
+  const waiting = new Set(pending.filter((job) => dates.has(photoKey(job.photo))).map((job) => photoKey(job.photo)));
   if (waiting.size) {
-    const rest = pending.filter((job) => !waiting.has(job.photo.date));
+    const rest = pending.filter((job) => !waiting.has(photoKey(job.photo)));
     pending.splice(0, pending.length, ...rest);
     jobs.update((rows) =>
-      rows.map((job) => (waiting.has(job.photo.date) ? { ...job, state: "Pause" } : job)),
+      rows.map((job) => (waiting.has(photoKey(job.photo)) ? { ...job, state: "Pause" } : job)),
     );
     saveHistory();
   }
-  for (const job of items) if (active().includes(job.photo.date)) void stopJob(job, false);
+  for (const job of items) if (active().includes(photoKey(job.photo))) void stopJob(job, false);
 }
 export function removeJobs(dates: string[]) {
   const remove = new Set(dates);
   jobs.update((rows) =>
     rows.filter(
       (job) =>
-        !remove.has(job.photo.date) ||
+        !remove.has(photoKey(job.photo)) ||
         job.state === "Active" ||
         job.state === "Waiting" ||
-        stopping.has(job.photo.date),
+        stopping.has(photoKey(job.photo)),
     ),
   );
   saveHistory();

@@ -1,5 +1,32 @@
 import { expect, open, test } from "nsh/test";
 
+test("switches catalogues and previews two Spotlight originals collected on the same date", async () => {
+  const date = "2026-12-03";
+  const first = "spotlight-" + "a".repeat(64), second = "spotlight-" + "b".repeat(64);
+  const items = [
+    { date, headline: "Bing daily" },
+    { date, id: first, headline: "Iceland", credit: "Photographer A" },
+    { date, id: second, headline: "Spain", credit: "Photographer B" },
+  ].map(p => ({ ...p, description: "", thumbnail: "", preview: "" }));
+  const app = await open("./App.tsx", { platform: "windows", width: 1160, height: 800,
+    reducedMotion: true, modules: {"wallpaper-native": {"Library.source": "",
+      "Library.catalog": JSON.stringify(items), "Library.favorites": "[]"}} });
+  await app.waitFor("photo-" + date);
+  await app.press("collection-spotlight");
+  await app.waitFor("photo-" + first);
+  await app.waitFor("photo-" + second);
+  await app.waitFor("photo-" + date, { state: "gone" });
+  await app.press("photo-" + first);
+  await app.waitUntil(() => app.texts().includes("Photographer A"));
+  await app.keyboard.press("right");
+  await app.waitUntil(() => app.texts().includes("Photographer B"));
+  await app.keyboard.press("escape");
+  await app.waitFor("close-preview", { state: "gone" });
+  await app.press("collection-bing");
+  await app.waitFor("photo-" + date);
+  await app.waitFor("photo-" + second, { state: "gone" });
+});
+
 test("interrupts an opening preview and restores its gallery entry", async () => {
   const items = ["2026-04-02", "2026-04-01"].map(date => ({date, headline:date, description:"", thumbnail:"", preview:""}));
   const app = await open("./App.tsx", {platform:"windows", width:1100, height:740, reducedMotion:false,

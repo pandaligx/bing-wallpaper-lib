@@ -13,6 +13,10 @@ pub fn revision() -> u32 {
     REVISION.load(Ordering::Acquire)
 }
 
+pub fn changed() {
+    REVISION.fetch_add(1, Ordering::Release);
+}
+
 pub fn entry(date: &str) -> Result<WallpaperEntry> {
     let date: chrono::NaiveDate = date.parse()?;
     let entries = CATALOG.read().map_err(|_| anyhow!("壁纸库不可用"))?;
@@ -24,7 +28,7 @@ pub fn entry(date: &str) -> Result<WallpaperEntry> {
 
 pub fn list() -> Result<String> {
     let entries = CATALOG.read().map_err(|_| anyhow!("壁纸库不可用"))?;
-    let data: Vec<_> = entries
+    let mut data: Vec<_> = entries
         .iter()
         .map(|e| {
             serde_json::json!({
@@ -33,10 +37,12 @@ pub fn list() -> Result<String> {
             })
         })
         .collect();
+    drop(entries);
+    crate::spotlight::append(&mut data)?;
     Ok(serde_json::to_string(&data)?)
 }
 
-async fn text(client: &reqwest::Client, url: &str) -> Result<String> {
+pub(crate) async fn text(client: &reqwest::Client, url: &str) -> Result<String> {
     let mut response = crate::regional_http::get(client, reqwest::Url::parse(url)?).await?;
     let mut data = Vec::new();
     while let Some(chunk) = response.chunk().await? {
@@ -104,6 +110,11 @@ pub async fn refresh(source: Source) -> Result<String> {
     let mut updated = false;
     let mut fetched_archive = false;
     let mut errors = Vec::new();
+    if let Err(e) = crate::spotlight::refresh(&client, source).await
+        && !e.is::<crate::regional_http::Limited>()
+    {
+        errors.push(format!("{} 聚焦归档：{e}", source.name()));
+    }
     match remote {
         Some(Ok(json)) => {
             let data = archive::parse_zxyongyo_archive(&json);

@@ -2,6 +2,7 @@
 #[path = "../../../../src/archive.rs"]
 pub mod archive;
 mod catalog;
+mod spotlight;
 mod diagnostics;
 #[path = "../../../../src/i18n.rs"]
 pub mod i18n;
@@ -121,7 +122,7 @@ impl WallpaperDestination {
 }
 
 async fn download_image(date: String, destination: Option<WallpaperDestination>) -> Result<String, String> {
-    let entry = catalog::entry(&date).map_err(message)?;
+    let entry = transfer::ImageSource::lookup(&date).map_err(message)?;
     runtime()
         .map_err(message)?
         .spawn(async move {
@@ -329,6 +330,12 @@ impl Library {
             .map_err(message)
     }
 
+    /// Decode a verified Spotlight original into a small disk-cached gallery image.
+    pub async fn spotlight_thumbnail(id: String) -> Result<String, String> {
+        runtime().map_err(message)?.spawn(spotlight::thumbnail(id)).await
+            .map_err(|e| e.to_string())?.map_err(message)
+    }
+
     /// Changes when a refresh changes the rows or their metadata.
     pub fn catalog_revision() -> u32 {
         catalog::revision()
@@ -380,13 +387,19 @@ impl Library {
 
     /// List the user's saved dates, including dates stored by earlier releases.
     pub fn favorites() -> Result<String, String> {
-        serde_json::to_string(&favorites().map_err(message)?).map_err(|e| e.to_string())
+        let mut keys = spotlight::favorites().map_err(message)?;
+        keys.extend(favorites().map_err(message)?.into_iter().map(|date| date.to_string()));
+        serde_json::to_string(&keys).map_err(|e| e.to_string())
     }
 
     /// Toggle one date and return the persisted list.
     pub fn favorite(date: String) -> Result<String, String> {
         static LOCK: Mutex<()> = Mutex::new(());
         let _guard = LOCK.lock().map_err(|_| "收藏不可用".to_owned())?;
+        if spotlight::valid_id(&date) {
+            spotlight::toggle(date).map_err(message)?;
+            return Self::favorites();
+        }
         let entry = catalog::entry(&date).map_err(message)?;
         let mut dates = favorites().map_err(message)?;
         if !dates.insert(entry.date) {
@@ -395,7 +408,7 @@ impl Library {
         let text = serde_json::to_string(&dates).map_err(|e| e.to_string())?;
         paths::write_atomic(&paths::favorites_file().map_err(message)?, text.as_bytes())
             .map_err(message)?;
-        Ok(text)
+        Self::favorites()
     }
 
     /// Download and validate the selected resolution, optionally setting it as the desktop.
