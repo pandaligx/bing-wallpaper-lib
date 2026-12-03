@@ -1,0 +1,30 @@
+name: Verify packaged Windows daily settings
+on:
+  push:
+    branches: [codex/settings-verify44]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47046167919
+          name: tested-package-windows
+          path: target/input
+      - name: Verify the original package and apply the daily wallpaper
+        shell: pwsh
+        run: |
+          $exe=(Get-Item target/input/*.exe).FullName
+          if ((Get-FileHash $exe).Hash -ne '5988643535140ED53035077BA06A908DB83C90B81A20C24B87F87E6F66582FEF') {throw 'Package identity changed'}
+          ./scripts/test-windows-daily-completion.ps1 -Exe $exe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: settings-acceptance
+          path: target/daily-acceptance/result.json

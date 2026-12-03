@@ -39,12 +39,16 @@ function Await([scriptblock]$condition, [string]$label, [int]$timeout=40) {
     throw "Timeout: $label"
 }
 function Find-Element($id) {
-    if ($process.HasExited -or !$process.MainWindowHandle) {return}
-    $window = [Windows.Automation.AutomationElement]::FromHandle($process.MainWindowHandle)
+    $process.Refresh()
+    if ($process.HasExited) {throw "Application exited while looking for $id ($($process.ExitCode))"}
+    $windowHandle = $process.MainWindowHandle
+    if ($windowHandle -eq [IntPtr]::Zero) {return}
+    $window = [Windows.Automation.AutomationElement]::FromHandle($windowHandle)
     $match = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$id)
     $window.FindFirst([Windows.Automation.TreeScope]::Descendants,$match)
 }
 function Activate($id, [switch]$Toggle) {
+    Write-Host "Activate $id"
     Await { Find-Element $id } $id
     $node = Find-Element $id
     if ($Toggle) { $node.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Toggle() }
@@ -122,6 +126,9 @@ try {
     $report.independentLockScreen = $true
     $report | ConvertTo-Json
 } finally {
+    if (Test-Path (Join-Path $profileDir 'diagnostics.log')) {
+        Get-Content (Join-Path $profileDir 'diagnostics.log') -Tail 12
+    }
     $out = New-Item -ItemType Directory -Path target/daily-acceptance -Force
     $report | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $out.FullName 'result.json') -Encoding utf8NoBOM
     if ($process) { if (!$process.HasExited) {$process.Kill(); $process.WaitForExit()}; $process.Dispose() }
