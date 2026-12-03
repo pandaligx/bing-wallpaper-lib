@@ -16,14 +16,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for attempt in {1..55}; do
-            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/47103439318/artifacts" --jq '.artifacts[].name' | grep -Fxq tested-package-linux; then exit 0; fi
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/47104010052/artifacts" --jq '.artifacts[].name' | grep -Fxq tested-package-linux; then exit 0; fi
             sleep 45
           done
           exit 1
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 47103439318
+          run-id: 47104010052
           name: tested-package-linux
           path: tested
       - name: Verify exact package
