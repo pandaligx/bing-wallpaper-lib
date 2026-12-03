@@ -1,0 +1,50 @@
+name: Sync Windows Spotlight originals
+
+on:
+  schedule:
+    # Same four-hour interval as Bing, staggered to avoid simultaneous commits.
+    - cron: "43 2-23/4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-spotlight-archive
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    if: github.ref_name == github.event.repository.default_branch
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Install the image decoder
+        run: python -m pip install --only-binary=:all: Pillow==13.0.0
+      - name: Verify archive handling
+        run: python -m unittest discover -s scripts -p test_sync_spotlight.py
+      - name: Verify originals and update the index
+        run: python scripts/sync_spotlight.py
+      - name: Commit new images
+        env:
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          git add -- assets/data/windows-spotlight.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'chore: archive new Windows Spotlight originals'
+          for attempt in 1 2 3; do
+            git pull --rebase origin "$BRANCH"
+            if git push origin "HEAD:$BRANCH"; then exit 0; fi
+            sleep "$((attempt * 3))"
+          done
+          exit 1
