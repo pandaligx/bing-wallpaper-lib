@@ -5,6 +5,9 @@ on:
 permissions:
   actions: read
   contents: read
+concurrency:
+  group: catalog-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   offline:
     runs-on: ubuntu-24.04

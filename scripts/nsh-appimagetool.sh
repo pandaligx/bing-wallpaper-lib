@@ -32,4 +32,6 @@ esac
 # wallpaper and settings actions must still resolve libraries from the host.
 exec "$app/ld-linux-x86-64.so.2" --library-path "$app/runtime" "$program" "$@"
 RUN
+# The AppImage extractor can create its staging directories with mode 0700.
+find "$appdir" -type d -exec chmod a+rx {} +
 exec "$BING_APPIMAGETOOL" "$@"
