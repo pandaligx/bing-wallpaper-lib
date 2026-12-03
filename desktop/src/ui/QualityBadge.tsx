@@ -17,13 +17,14 @@ function originalSize(photo: Photo): Promise<Pixels | null> {
   if ((retryAt.get(key) ?? 0) > Date.now()) return Promise.resolve(null);
   const loading = pending.get(key);
   if (loading) return loading;
-  const result = Library.bingOriginalSize(photo.date).then(raw => {
+  const result = (async () => {
+    const raw = await Library.bingOriginalSize(photo.date);
     const size: Pixels = JSON.parse(raw);
     if (!(size[0] > 0 && size[1] > 0)) throw Error("Invalid dimensions");
     cache.set(key, size);
     retryAt.delete(key);
     return size;
-  }).catch(() => {
+  })().catch(() => {
     retryAt.set(key, Date.now() + 60_000);
     return null;
   }).finally(() => pending.delete(key));
