@@ -39,6 +39,43 @@ test("switches catalogues and previews two Spotlight originals collected on the 
   await app.waitFor("photo-" + second, { state: "gone" });
 });
 
+test("filters Spotlight originals by both native dimensions and preserves the full catalogues", async () => {
+  const specs = [[1920,1080], [3840,2160], [5120,2880], [7680,4320], [5120,1440], [0,0]];
+  const items = specs.map(([width,height], n) => ({
+    id: "spotlight-" + String(n + 1).repeat(64), date: (2026 - n) + "-10-10", width, height,
+    headline: "Photo " + n, description: "", preview: "", thumbnail: "",
+  }));
+  const bing = {date:"2026-11-10", headline:"Bing", description:"", preview:"", thumbnail:""};
+  const app = await open("./App.tsx", {platform:"windows",width:950,height:750,reducedMotion:true,
+    modules:{"wallpaper-native":{"Library.source":"", "Library.catalog":JSON.stringify([bing,...items]),
+      "Library.favorites":JSON.stringify([items[0].id])}}});
+  await app.waitFor("photo-" + bing.date);
+  await app.waitFor("spotlight-uhd", {state:"gone"});
+  await app.press("collection-spotlight");
+  await app.waitFor("hero-favorite-" + items[0].id);
+  await app.press("spotlight-uhd");
+  await app.waitFor("hero-favorite-" + items[1].id);
+  for (const [n,item] of items.entries()) {
+    if (n >= 1 && n <= 3) await app.waitFor("year-" + item.date.slice(0,4));
+    else await app.waitFor("year-" + item.date.slice(0,4), {state:"gone"});
+  }
+  await app.press("photo-" + items[1].id);
+  await app.waitFor("gallery-source-bar", {state:"gone"});
+  await app.keyboard.press("right");
+  await app.waitUntil(() => app.texts().some(s => s.includes("5120 × 2880")));
+  await app.keyboard.press("escape");
+  await app.waitFor("close-preview",{state:"gone"});
+  await app.press("nav-favorites");
+  await app.waitFor("photo-" + items[0].id);
+  await app.press("nav-home");
+  await app.press("collection-bing");
+  await app.waitFor("photo-" + bing.date);
+  await app.press("collection-spotlight");
+  await app.press("spotlight-uhd");
+  await app.waitFor("year-2026");
+  await app.waitFor("hero-favorite-" + items[0].id);
+});
+
 test("interrupts an opening preview and restores its gallery entry", async () => {
   const items = ["2026-04-02", "2026-04-01"].map(date => ({
     date, headline: date, description: "Archive detail " + date, thumbnail: "", preview: "",

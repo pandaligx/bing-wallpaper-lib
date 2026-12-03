@@ -21,6 +21,10 @@ export const photoKey = (photo: Photo) => photo.id ?? photo.date;
 export const collection = signal<"bing" | "spotlight">("bing");
 export const catalog = signal<Photo[]>([]);
 export const photos = computed(() => catalog().filter(p => collection() === (p.id ? "spotlight" : "bing")));
+export const spotlightUhdOnly = signal(false);
+export const galleryPhotos = computed(() => collection() === "spotlight" && spotlightUhdOnly()
+  ? photos().filter(p => (p.width ?? 0) >= 3840 && (p.height ?? 0) >= 2160)
+  : photos());
 interface LocalListing { folder: string; names: string[] }
 const listing = signal<LocalListing>({ folder: "", names: [] });
 export const localFolder = computed(() => listing().folder);
@@ -66,12 +70,12 @@ export const sourcePreference = signal("auto");
 export const page = signal<"home" | "month" | "favorites" | "local" | "downloads" | "settings">("home");
 export const month = signal("");
 export const entries = computed(() => {
-  if (page() === "month") return photos().filter((p) => p.date.startsWith(month()));
+  if (page() === "month") return galleryPhotos().filter((p) => p.date.startsWith(month()));
   if (page() === "favorites") {
     const dates = new Set(saved());
     return catalog().filter((p) => dates.has(photoKey(p))).sort((a, b) => b.date.localeCompare(a.date));
   }
-  return photos();
+  return galleryPhotos();
 });
 interface Update {
   state: "current" | "available" | "staged";

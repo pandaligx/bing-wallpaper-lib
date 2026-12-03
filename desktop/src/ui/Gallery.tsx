@@ -18,7 +18,8 @@ import {
   favorite,
   month,
   page,
-  photos,
+  galleryPhotos,
+  spotlightUhdOnly,
   saved,
   selected,
   transfers,
@@ -26,7 +27,7 @@ import {
 import type { Photo } from "../library";
 import { canApply, run, smoothWheel, t } from "../preferences";
 import { Library } from "wallpaper-native";
-import { Action, GlassAction } from "./Action";
+import { Action, ActionHint, GlassAction } from "./Action";
 import { captionShade, GlassToolbar, glass, glassPress, PhotoLens } from "./Glass";
 import { releasePreview, Thumbnail } from "./Thumbnail";
 
@@ -49,7 +50,8 @@ function closePreview() {
 export function columns(sidebarWidth: number) {
   return Math.max(1, Math.floor((windowSize().width - sidebarWidth - 40) / 230));
 }
-const section = () => collection() + "/" + (page() === "month" ? month() : page());
+const galleryKey = () => collection() === "spotlight" && spotlightUhdOnly() ? "spotlight-uhd" : collection();
+const section = () => galleryKey() + "/" + (page() === "month" ? month() : page());
 function CardActions(props: { photo: Photo; featured?: boolean; anchor?: () => ViewRef | undefined }) {
   let previewButton: ViewRef | undefined;
   const busy = () => active().includes(photoKey(props.photo));
@@ -100,7 +102,7 @@ function CardActions(props: { photo: Photo; featured?: boolean; anchor?: () => V
 function Featured(props: { available: number; viewportHeight: number; visible: boolean; measured: (height: number) => void }) {
   const win = currentWindow();
   const slides = computed(() => {
-    const recent = photos().slice(0, 14);
+    const recent = galleryPhotos().slice(0, 14);
     if (!recent.length) return recent;
     const firstDay = new Date(recent[0].date + "T00:00:00Z");
     firstDay.setUTCDate(firstDay.getUTCDate() - 13);
@@ -257,8 +259,8 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
         keyExtractor={photoKey}
         class="flex-1"
         header={
-          <If when={page() === "home" && photos().length > 0}>
-            <Each of={[collection()]} key={(kind) => kind}>
+          <If when={page() === "home" && galleryPhotos().length > 0}>
+            <Each of={[galleryKey()]} key={(kind) => kind}>
               {() => <Featured available={windowSize().width - props.sidebarWidth - 24} viewportHeight={viewportHeight()} visible={heroVisible() && !props.covered}
                 measured={(height) => { heroHeight = height; updateScroll(offsetY); }} />}
             </Each>
@@ -319,11 +321,26 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
         }}
       </List>
       <If when={page() === "home" && !selected()}>
-        <View testID="gallery-source-bar" class="absolute top-2 inset-x-2 flex-row justify-center"
+        <View testID="gallery-source-bar" class="absolute top-2 inset-x-2 flex-row flex-wrap items-center justify-center gap-1"
           style={{ pointerEvents: "box-none" }}>
           <GlassSegments floating options={["bing", "spotlight"] as const} value={collection()}
             label={t("Wallpaper library")} title={(kind) => t(kind === "bing" ? "Bing wallpapers" : "Windows Spotlight")}
             itemId={(kind) => "collection-" + kind} select={(kind) => collection.set(kind)} />
+          <If when={collection() === "spotlight"}>
+            <Button testID="spotlight-uhd" selected={spotlightUhdOnly()}
+              accessibilityLabel={t("4K and higher")} tooltip={<ActionHint label={t("4K and higher")} />}
+              onPress={() => spotlightUhdOnly.update(on => !on)}
+              class={"h-8 px-2 rounded-full items-center justify-center focus-visible:ring-2 focus-visible:ring-ring " +
+                (spotlightUhdOnly() ? "bg-primary" : "hover:bg-accent")}
+              style={spotlightUhdOnly() ? undefined : glass("floating")}>
+              <Text class={"text-xs " + (spotlightUhdOnly() ? "text-primary-foreground" : "text-foreground")}>4K+</Text>
+            </Button>
+          </If>
+        </View>
+      </If>
+      <If when={page() === "home" && collection() === "spotlight" && spotlightUhdOnly() && !entries().length}>
+        <View class="absolute inset-x-2 top-16 items-center" style={{pointerEvents:"none"}}>
+          <Text class="text-xs text-muted-foreground">{t("No 4K originals yet")}</Text>
         </View>
       </If>
       <If when={scrolled()}>

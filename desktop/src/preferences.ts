@@ -74,6 +74,8 @@ export const monthNames = "January February March April May June July August Sep
 const extras: Record<string, string[]> = {
   "Bing wallpapers": ["必应壁纸", "Bing 壁紙", "Bing 배경 화면", "Обои Bing", "Fonds Bing"],
   "Windows Spotlight": ["Windows 聚焦", "Windows スポットライト", "Windows 추천", "Windows: интересное", "Windows à la une"],
+  "4K and higher": ["4K 及以上", "4K 以上", "4K 이상", "4K и выше", "4K et plus"],
+  "No 4K originals yet": ["暂无 4K 原图", "4K の原画はまだありません", "아직 4K 원본이 없습니다", "Пока нет оригиналов в 4K", "Aucun original 4K pour le moment"],
   "First seen": ["首次收录", "初回収録", "처음 수록", "Впервые добавлено", "Premier ajout"],
   "Collection date": ["合集日期", "コレクションの日付", "모음 날짜", "Дата коллекции", "Date de la collection"],
   "Archive date": ["归档日期", "アーカイブ日", "기록 날짜", "Дата архива", "Date d’archivage"],

@@ -19,6 +19,7 @@ import {
   month,
   page,
   photos,
+  galleryPhotos,
   pollTransfers,
   refresh,
   restoreHistory,
@@ -168,7 +169,7 @@ function App() {
     ready = signal(false);
   const index = computed(() => {
     const byYear = new Map<string, string[]>();
-    for (const p of photos()) {
+    for (const p of galleryPhotos()) {
       const year = p.date.slice(0, 4),
         ym = p.date.slice(0, 7);
       let months = byYear.get(year);
@@ -350,7 +351,7 @@ function App() {
     windowSize().width - sidebarWidth() - win.titleBar().right < 232 + t("Restart to finish updating").length * uiFontSize() * 0.8;
   const badgeCount = (id: string) =>
     ({
-      home: photos().length,
+      home: galleryPhotos().length,
       favorites: saved().length,
       local: localFiles().length,
       downloads: jobs().length,
