@@ -5,6 +5,7 @@ import { Text } from "./Text";
 import type { ListRef, ViewRef } from "nsh";
 import { Icon } from "./Icon";
 import { CarouselImage } from "./CarouselImage";
+import { GlassSegments } from "./GlassSegments";
 import { LockScreenAction, WallpaperAction } from "./WallpaperAction";
 import { PhotoViewer } from "./PhotoViewer";
 import { Button } from "nsh/base";
@@ -317,6 +318,14 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
           );
         }}
       </List>
+      <If when={page() === "home" && !selected()}>
+        <View testID="gallery-source-bar" class="absolute top-2 inset-x-2 flex-row justify-center"
+          style={{ pointerEvents: "box-none" }}>
+          <GlassSegments floating options={["bing", "spotlight"] as const} value={collection()}
+            label={t("Wallpaper library")} title={(kind) => t(kind === "bing" ? "Bing wallpapers" : "Windows Spotlight")}
+            itemId={(kind) => "collection-" + kind} select={(kind) => collection.set(kind)} />
+        </View>
+      </If>
       <If when={scrolled()}>
         <View class="absolute bottom-3 right-4">
           <GlassAction

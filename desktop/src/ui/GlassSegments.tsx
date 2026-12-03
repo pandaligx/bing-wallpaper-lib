@@ -1,12 +1,12 @@
 import { createMotion, effect, reduceMotion, signal, View } from "nsh";
 import type { Bounds, ViewRef } from "nsh";
 import { Radio, RadioGroup } from "nsh/base";
-import { GlassFace } from "./Glass";
+import { glass, GlassFace } from "./Glass";
 import { Text } from "./Text";
 
 export function GlassSegments<T extends string>(props: {
   label: string; options: readonly T[]; value: T; title: (option: T) => string; select: (option: T) => void;
-  itemId: (option: T) => string;
+  itemId: (option: T) => string; floating?: boolean;
 }) {
   const layout = new Map<T, Bounds>();
   const selection = signal<Bounds | null>(null);
@@ -31,13 +31,14 @@ export function GlassSegments<T extends string>(props: {
   effect(() => place(props.value));
 
   return <RadioGroup accessibilityLabel={props.label}
-    class="self-start min-w-0 flex-row flex-wrap items-center rounded-2xl p-1">
-    <GlassFace finish="field" radius={16} />
+    class={"self-start min-w-0 max-w-full flex-row flex-wrap items-center p-1 " + (props.floating ? "rounded-full" : "rounded-2xl")}
+    style={props.floating ? glass("floating") : undefined}>
+    <If when={!props.floating}><GlassFace finish="field" radius={16} /></If>
     <If when={selection()}>
       {(box) => <View importantForAccessibility="no-hide-descendants" class="absolute left-0 top-0" style={{
         pointerEvents: "none", width: box().size.width, height: box().size.height,
         transform: [{ translateX: motion.translateX }, { translateY: motion.translateY }],
-      }}><GlassFace radius={14} /></View>}
+      }}>{props.floating ? <View class="absolute inset-0 rounded-full bg-background" style={glass("button")} /> : <GlassFace radius={14} />}</View>}
     </If>
     <Each of={props.options}>
       {(option) => {

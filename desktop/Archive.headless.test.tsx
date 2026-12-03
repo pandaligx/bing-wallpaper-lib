@@ -12,6 +12,15 @@ test("switches catalogues and previews two Spotlight originals collected on the 
     reducedMotion: true, modules: {"wallpaper-native": {"Library.source": "",
       "Library.catalog": JSON.stringify(items), "Library.favorites": "[]"}} });
   await app.waitFor("photo-" + date);
+  for (const [width, height] of [[1160, 800], [520, 480]]) {
+    await app.setViewport(width, height);
+    const a = app.layout("collection-bing")!, b = app.layout("collection-spotlight")!;
+    const grid = app.layout("wallpaper-grid")!;
+    expect(Math.abs((a.x + b.x + b.width) / 2 - (grid.x + grid.width / 2))).toBeLessThan(3);
+    expect(a.y).toBe(b.y);
+    expect(a.y).toBeGreaterThan(grid.y);
+    expect(a.x).toBeGreaterThan(grid.x);
+  }
   await app.press("collection-spotlight");
   await app.waitFor("photo-" + first);
   await app.waitFor("photo-" + second);
@@ -19,6 +28,7 @@ test("switches catalogues and previews two Spotlight originals collected on the 
   await app.waitFor("hero-favorite-" + first);
   await app.waitFor("hero-favorite-" + date, { state: "gone" });
   await app.press("photo-" + first);
+  await app.waitFor("gallery-source-bar", {state: "gone"});
   await app.waitUntil(() => app.texts().includes("Photographer A"));
   await app.keyboard.press("right");
   await app.waitUntil(() => app.texts().includes("Photographer B"));

@@ -8,7 +8,6 @@ import {
   active,
   checking,
   checkUpdate,
-  collection,
   downloadingUpdate,
   flushHistory,
   jobs,
@@ -53,7 +52,6 @@ import { Icon } from "./src/ui/Icon";
 import { Action, AlertActions } from "./src/ui/Action";
 import { GlassDialog, dialogClass, glass, opaqueMaterials, windowBlurRadius } from "./src/ui/Glass";
 import { ToolbarChoice } from "./src/ui/WallpaperOptions";
-import { GlassSegments } from "./src/ui/GlassSegments";
 import { Gallery, Preview } from "./src/ui/Gallery";
 import { LocalGallery } from "./src/ui/LocalGallery";
 import { DownloadCenter } from "./src/ui/DownloadCenter";
@@ -536,11 +534,6 @@ function App() {
             </If>
             <If when={ready() && !source() && page() !== "settings"}>
               <Region />
-            </If>
-            <If when={page() === "home"}>
-              <GlassSegments options={["bing", "spotlight"] as const} value={collection()}
-                label={t("Wallpaper library")} title={(kind) => t(kind === "bing" ? "Bing wallpapers" : "Windows Spotlight")}
-                itemId={(kind) => "collection-" + kind} select={(kind) => collection.set(kind)} />
             </If>
             <If when={inGallery()}>
               <Gallery sidebarWidth={sidebarWidth()} covered={confirmingExit() || !!installed() || (showUpdate() && !!update())} />
