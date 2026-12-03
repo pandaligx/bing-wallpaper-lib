@@ -12,8 +12,10 @@ from PIL import Image, ImageOps
 
 evidence = Path(sys.argv[1])
 window = subprocess.check_output(["xdotool", "search", "--onlyvisible", "--name", "必应每日壁纸库"], text=True).splitlines()[-1]
-index = json.loads(Path("assets/data/windows-spotlight.json").read_text())["images"]
-oldest = min(p["date"] for p in index)
+records = [row for name in ("windows-spotlight.json", "windows-spotlight-history.json")
+           for row in json.loads((Path("assets/data") / name).read_text())["images"]]
+count = len({row["id"] for row in records})
+oldest = min(row["date"] for row in records)
 
 
 def frame():
@@ -56,12 +58,16 @@ def click(point):
     subprocess.run(["xdotool", "mousemove", "--window", window, str(x), str(y), "click", "1"], check=True)
 
 
-tabs = find("01-home", (140, 25, frame().width - 8, 158), lambda w: "spotlight" in w)
+tab_box = (140, 25, frame().width - 8, 158)
+tabs = find("01-home", tab_box, lambda w: "spotlight" in w)
 click(tabs["spotlight"])
 year = oldest[:4]
-sidebar = find("02-spotlight", (0, 25, 212, 730), lambda w: year in w and str(len(index)) in w)
+sidebar = find("02-spotlight", (0, 25, 212, 730), lambda w: year in w and any(re.sub(r"[^0-9]", "", t) == str(count) for t in w))
+subprocess.run(["xdotool", "mousemove", "--window", window, "620", "505", "click", "--repeat", "14", "5"], check=True)
+scrolled = find("03-scrolled", tab_box, lambda w: "spotlight" in w)
+assert abs(scrolled["spotlight"][1] - tabs["spotlight"][1]) <= 2, "Source selector moved with the gallery"
 click(sidebar[year])
 months = find("03-expanded", (0, 180, 171, 730), lambda w: "february" in w)
 click(months["february"])
 find("04-month", (170, 22, 780, 750), lambda w: any(oldest in re.sub(r"[^0-9-]", "", s) for s in w))
-print(f"PASS: {len(index)} offline Spotlight originals, archive date {oldest}")
+print(f"PASS: {count} unique offline Spotlight originals, stationary selector, archive date {oldest}")
