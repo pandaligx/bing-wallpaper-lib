@@ -54,6 +54,8 @@ function Read-Settings { Get-Content -Raw -LiteralPath $settingsPath | ConvertFr
 Write-Settings $config
 $env:BING_WALLPAPER_CONFIRM_WINDOW='1'
 $report = [ordered]@{ sha256=(Get-FileHash -LiteralPath $appPath).Hash; version=(Get-Item $appPath).VersionInfo.FileVersion }
+$report.session = [Diagnostics.Process]::GetCurrentProcess().SessionId
+$report.explorerSessions = @(Get-Process explorer -ErrorAction SilentlyContinue | ForEach-Object SessionId)
 $process = $null
 function Await([scriptblock]$condition, [string]$label, [int]$timeout=40) {
     $until = [datetime]::UtcNow.AddSeconds($timeout)
@@ -116,13 +118,17 @@ try {
     $receipt = (Read-Settings).last_daily_wallpaper_completion
     if (!$receipt -or $process.ExitCode -ne 0) {throw 'Missing success receipt or abnormal exit'}
     $report.successfulExit = $process.ExitCode
-    $report.appliedWallpapers = @([DesktopWallpaperProbe]::Read())
+    # Explorer applies desktop changes asynchronously after the COM setter returns.
+    $until = [datetime]::UtcNow.AddSeconds(20)
+    do {
+        $report.appliedWallpapers = @([DesktopWallpaperProbe]::Read())
+        if ($image -in $report.appliedWallpapers) {break}
+        Start-Sleep -Milliseconds 350
+    } while ([datetime]::UtcNow -lt $until)
     $report.desktopRegistry = Get-ItemPropertyValue 'HKCU:\Control Panel\Desktop' -Name WallPaper
     $report.galleryFiles = @(Get-ChildItem -File -LiteralPath $files | ForEach-Object Name)
     $report.dailySource = (Read-Settings).auto_wallpaper_source
-    if ($image -notin $report.appliedWallpapers) {
-        throw "Windows desktop API did not return the requested image: $($report.appliedWallpapers -join ', ')"
-    }
+    $report.desktopVerified = ($image -in $report.appliedWallpapers)
     Run-Worker
     if ((Read-Settings).last_daily_wallpaper_completion -ne $receipt) {throw 'The worker repeated a completed day'}
     $process.Dispose()
@@ -142,6 +148,9 @@ try {
         throw 'Lock screen action also changed the desktop'
     }
     $report.independentLockScreen = $true
+    if (!$report.desktopVerified) {
+        throw "Windows desktop API did not return the requested image: $($report.appliedWallpapers -join ', ')"
+    }
     $report | ConvertTo-Json
 } finally {
     if (Test-Path (Join-Path $profileDir 'diagnostics.log')) {
