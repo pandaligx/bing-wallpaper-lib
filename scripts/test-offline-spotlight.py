@@ -56,10 +56,10 @@ def click(point):
     subprocess.run(["xdotool", "mousemove", "--window", window, str(x), str(y), "click", "1"], check=True)
 
 
-tabs = find("01-home", (140, 25, 520, 150), lambda w: "spotlight" in w)
+tabs = find("01-home", (140, 25, frame().width - 8, 158), lambda w: "spotlight" in w)
 click(tabs["spotlight"])
 year = oldest[:4]
-sidebar = find("02-spotlight", (0, 25, 171, 730), lambda w: year in w and str(len(index)) in w)
+sidebar = find("02-spotlight", (0, 25, 212, 730), lambda w: year in w and str(len(index)) in w)
 click(sidebar[year])
 months = find("03-expanded", (0, 180, 171, 730), lambda w: "february" in w)
 click(months["february"])
