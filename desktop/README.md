@@ -16,6 +16,8 @@ cargo clippy --locked --manifest-path ext/wallpaper-native/Cargo.toml --all-targ
 
 Use `nsh run --target linux` on Linux. Windows release builds use the repository's `scripts/build-nsh-windows.ps1` and embed the compiled bytecode in a portable executable. On Linux install GTK 4.14+, WebKitGTK 6.0 and appimagetool, then run `bash ../scripts/package-nsh-unix.sh linux`. The desktop workflow builds test artifacts without publishing releases.
 
+Linux packaging uses Ubuntu 24.04. The build collects the shared libraries of the packaged GTK application and its scheduled worker, the matching ELF loader, GTK schemas and library copyright notices. The launcher passes its library path directly to the loader so desktop utilities such as `gsettings` and `kwriteconfig` use their system libraries. Run `bash scripts/test-appimage-catalog.sh target/nsh-release/*.AppImage` from the repository root to open the package in an offline Ubuntu 22.04 container without system GTK 4. Existing Linux updaters match the published `-linux-x86_64.AppImage` suffix exactly.
+
 The GTK backend under `linux/nsh-platform-linux` comes from the pinned `nsh-platform-linux` 0.8.0 crate (SHA-256 `d658a379dfa454bc599a261cc84dd3ee6f3df9f4c8c1efc5c79c55cff1899d45`). Its `src/image.rs` dispatches decoded images and progress before GTK's next redraw so a busy carousel can display the incoming photograph. The project Cargo configuration selects it for native tests and packaging. The package script checks the release compiler's dependency records for this source.
 
 Windows reads the existing user archive, favourites and download settings from `%LOCALAPPDATA%/BingWallpaperLib`. The project archive provider is GitCode for mainland China and GitHub elsewhere. Images and recent records are supplied by Bing. Verify both mirrors anonymously before opening the update channel.
@@ -25,6 +27,8 @@ The project archive is refreshed every four hours after a successful cache write
 The migration baseline is the repository commit `e6ce419`. The root Cargo project builds the previous Windows implementation for side-by-side testing. Do not promote the prototype to the existing release channel before desktop, migration and update acceptance tests are complete.
 
 ## Data and native tasks
+
+The daily schedule uses local time. Its clock picker saves both hour and minute on confirmation. A successful system wallpaper change records a completion timestamp that the open window can observe when the scheduled worker finishes. The lock-screen action is separate from desktop scheduling. Windows uses the current user's lock-screen API. KDE Plasma uses the screen locker configuration when the KDE configuration utilities are available.
 
 Windows 0.2.37 用户首次切换 NSH 版时退出旧版（含托盘），手动打开维护者签名的新 exe。两个版本使用同一用户数据目录，升级时保留旧 exe、收藏和原图。Gitee 计划只承载这一次过渡发行；之后由 GitCode 和 GitHub 分发。正式切换仍需维护者授权。开发分支的 Windows 0.2.37 profile upgrade 工作流在一次性 Windows 用户目录连续启动两份程序，产物仅供验收。
 

@@ -4,6 +4,10 @@ root=$(mktemp -d)
 trap 'rm -rf -- "$root"' EXIT
 export XDG_CONFIG_HOME="$root/profile" XDG_CACHE_HOME="$root/profile" XDG_DATA_HOME="$root/profile"
 export BING_WALLPAPER_TEST_PROFILE="$root/profile" XDG_CURRENT_DESKTOP=KDE
+reader=$(command -v kreadconfig6 || command -v kreadconfig5)
+writer=$(command -v kwriteconfig6 || command -v kwriteconfig5)
+"$reader" --help >/dev/null
+"$writer" --help >/dev/null
 data="$root/profile/BingWallpaperLib"
 mkdir -p "$data/Wallpapers"
 cp scripts/fixtures/appearance/snow.jpg "$data/Wallpapers/Library snow.jpg"
@@ -17,7 +21,6 @@ await app.waitFor("lock-local-Library snow.jpg");
 await app.press("lock-local-Library snow.jpg");
 await app.waitFor("Lock screen updated");
 JS
-reader=$(command -v kreadconfig6 || command -v kreadconfig5)
 [[ $("$reader" --file kscreenlockerrc --group Greeter --key WallpaperPlugin) == org.kde.image ]]
 image=$("$reader" --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image)
 [[ $image == "file://$data/Wallpapers/Library%20snow.jpg" ]]

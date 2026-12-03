@@ -223,6 +223,7 @@ test("acts directly on individual photos in the gallery, favorites and local fol
   await app.press("lock-photo");
   await app.waitUntil(() => locks.length === 2);
   await app.press("close-preview");
+  await app.waitFor("close-preview", { state: "gone" });
   await app.press("card-favorite-" + date);
   await app.press("nav-favorites");
   await app.waitFor("card-favorite-" + date);
@@ -244,6 +245,7 @@ test("acts directly on individual photos in the gallery, favorites and local fol
   expect(applied).toEqual([file]);
   expect(transfers.length).toBe(2);
   await app.press("close-local");
+  await app.waitFor("close-local", { state: "gone" });
   await app.press("delete-local-" + file);
   await app.waitFor("role:alertdialog[Delete selected (1)?]");
   await app.press("cancel-delete");

@@ -145,7 +145,7 @@ fn kde_config_tools() -> Option<(&'static str, &'static str)> {
     let kde = std::env::var("XDG_CURRENT_DESKTOP").unwrap_or_default();
     if !kde.split(':').any(|part| part.eq_ignore_ascii_case("kde")) { return None; }
     [("kwriteconfig6", "kreadconfig6"), ("kwriteconfig5", "kreadconfig5")]
-        .into_iter().find(|(write, read)| run(write, &["--version"]).is_ok() && run(read, &["--version"]).is_ok())
+        .into_iter().find(|(write, read)| run(write, &["--help"]).is_ok() && run(read, &["--help"]).is_ok())
 }
 
 pub fn lock_screen_available() -> bool {
