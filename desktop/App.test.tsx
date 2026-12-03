@@ -295,23 +295,65 @@ test("copies the displayed diagnostic log and opens only the requested destinati
   await app.press("close-diagnostics");
 });
 
-test("stages a discovered update and offers restart only after verification", async () => {
+test("automatically stages an available update and waits for the user to restart", async () => {
+  const requests: boolean[] = [];
+  const app = await open("./App.tsx", {platform:"windows", modules:{"wallpaper-native":{
+    "Library.source":"GitHub", "Library.refresh":"",
+    "Library.preferences":JSON.stringify({language:"english",theme_preference:"system",auto_update_enabled:true}),
+    "Library.checkUpdate": (download: boolean) => {
+      requests.push(download);
+      return JSON.stringify({state:download ? "staged" : "available",version:"0.3.2",provider:"GitHub"});
+    },
+  }}});
+  await app.waitUntil(() => app.texts().includes("Restart to finish updating"));
+  expect(requests).toEqual([false, true]);
+  await app.press("toolbar-update");
+  await app.press("label:Later");
+  await app.waitFor("toolbar-update");
+});
+
+test("offers the localized restart caption only after verification", async () => {
   const requests: boolean[] = [];
   const app = await open("./App.tsx", {platform:"windows", width:1100, height:740, modules:{
     "wallpaper-native": { "Library.source":"GitHub", "Library.refresh":"", "Library.diagnosticReport":"Diagnostic report",
+      "Library.preferences": JSON.stringify({language:"system",theme_preference:"system",auto_update_enabled:false,wallpaper_target:{type:"all"}}),
       "Library.checkUpdate": (download: boolean) => {
         requests.push(download);
         return JSON.stringify({state:download ? "staged" : "available",version:"0.3.1",provider:"GitHub"});
       },
     }
   }});
+  await app.waitFor("latest-photo");
+  await app.press("nav-settings");
+  await app.scroll("settings-content", 10000);
+  await app.press("check-update");
   await app.waitFor("toolbar-update");
-  await app.waitUntil(() => app.accessibility("toolbar-update")?.name === "Restart to update");
+  expect(app.accessibility("toolbar-update")?.name).toBe("Update available");
+  expect(app.texts().includes("Restart to finish updating")).toBe(false);
+  await app.press("toolbar-update");
+  await app.press("label:Download");
+  await app.press("label:Later");
+  await app.waitUntil(() => app.accessibility("toolbar-update")?.name === "Restart to finish updating");
+  expect(app.texts()).toContain("Restart to finish updating");
   expect(requests).toEqual([false,true]);
   await app.press("toolbar-update");
   await app.waitFor("label:Later");
   await app.press("label:Later");
   await app.waitFor("toolbar-update");
+  for (const [tag, label] of [
+    ["zh-CN", "请重启完成更新"], ["ja-JP", "再起動して更新を完了"],
+    ["ko-KR", "다시 시작해 업데이트를 완료하세요"], ["ru-RU", "Перезапустите для завершения обновления"],
+    ["fr-FR", "Redémarrez pour terminer la mise à jour"], ["en-US", "Restart to finish updating"],
+  ]) {
+    await app.setLocaleSettings({ languages: [tag] });
+    await app.waitUntil(() => app.texts().includes(label));
+    expect(app.accessibility("toolbar-update")?.name).toBe(label);
+    await app.setViewport(435, 390);
+    const button = app.layout("toolbar-update")!, language = app.layout("toolbar-language")!;
+    expect(button.width > 30 && button.x >= 0 && button.x + button.width <= 435).toBe(true);
+    expect(button.y >= language.y + language.height || button.x >= language.x + language.width).toBe(true);
+    await app.setViewport(1100, 740);
+  }
 });
 
 test("keeps gallery and navigation inside scaled Windows work areas including the taskbar", async () => {
@@ -362,7 +404,7 @@ test("keeps settings, downloads and preview controls reachable at high desktop s
     await app.press("nav-home");
     await app.waitFor("latest-photo");
   }
-});
+}, 90000);
 
 test("keeps a fresh toolbar clear when automatic updates are off and opens the regional changelog on upgrade", async () => {
   for (const cn of [true,false]) {

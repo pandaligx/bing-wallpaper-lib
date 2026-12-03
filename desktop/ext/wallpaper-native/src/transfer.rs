@@ -81,7 +81,16 @@ fn destination(
         if Path::new(&marker).try_exists()? {
             continue;
         }
-        if !path.try_exists()? {
+        let metadata = match std::fs::symlink_metadata(path) {
+            Ok(metadata) => Some(metadata),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
+            Err(error) => return Err(error.into()),
+        };
+        if let Some(metadata) = metadata {
+            if !metadata.file_type().is_file() {
+                continue;
+            }
+        } else {
             if resolution == DownloadResolution::Original && !known_resolution {
                 continue;
             }
@@ -591,5 +600,28 @@ mod tests {
             destination(temp.path(), &entry, DownloadResolution::OneK).unwrap(),
             (original.with_extension("1k.jpg"), true)
         );
+    }
+
+    #[test]
+    fn download_reuse_requires_a_regular_file_at_the_destination() {
+        let temp = tempfile::tempdir().unwrap();
+        let entry = crate::archive::bundled_entries().pop().unwrap();
+        let target = temp.path().join(entry.file_name()).with_extension("uhd.jpg");
+        std::fs::create_dir(&target).unwrap();
+        assert!(destination(temp.path(), &entry, DownloadResolution::Original).is_err());
+        std::fs::remove_dir(&target).unwrap();
+        let image = temp.path().join("existing.jpg");
+        image::RgbImage::new(32, 18).save(&image).unwrap();
+        #[cfg(windows)]
+        let link = std::os::windows::fs::symlink_file(&image, &target);
+        #[cfg(unix)]
+        let link = std::os::unix::fs::symlink(&image, &target);
+        // Non-developer Windows accounts can lack the symbolic-link privilege.
+        if cfg!(windows) && link.as_ref().is_err_and(|e| e.raw_os_error() == Some(1314)) {
+            return;
+        }
+        link.unwrap();
+        assert!(destination(temp.path(), &entry, DownloadResolution::Original).is_err());
+        assert!(target.is_symlink() && image.is_file());
     }
 }

@@ -7,7 +7,7 @@ import { Library } from "wallpaper-native";
 import { canApply, run, notify, reportError, smoothWheel, t } from "../preferences";
 import { WallpaperAction } from "./WallpaperAction";
 import { PhotoViewer } from "./PhotoViewer";
-import { localFiles as files, scanLocalFiles } from "../library";
+import { deleteLocalFiles, localFiles as files, localFolder, scanLocalFiles } from "../library";
 import { columns } from "./Gallery";
 import { Action, AlertActions } from "./Action";
 
@@ -15,7 +15,8 @@ function LocalImage(props: {
   name: string;
   preview?: boolean;
   revision?: number;
-  loadImage: (name: string, preview: boolean, revision: number) => Promise<string>;
+  loadImage: (name: string, preview: boolean, revision: number, folder: string) => Promise<string | null | undefined>;
+  missing: () => void;
 }) {
   const src = signal(""),
     failed = signal(false),
@@ -25,21 +26,25 @@ function LocalImage(props: {
   effect(() => {
     const name = props.name,
       preview = !!props.preview,
-      revision = props.revision ?? 0;
+      revision = props.revision ?? 0,
+      folder = localFolder();
     let visible = true,
       timer: ReturnType<typeof setTimeout> | undefined;
     src.set("");
     decoded.set(false);
     failed.set(false);
+    if (!name || !folder) return;
+    const stillListed = () => visible && localFolder() === folder && files().includes(name);
     function load(attempt: number) {
       const retry = (error: unknown) => {
-        if (!visible) return;
+        if (!stillListed()) return;
         src.set("");
-        if (attempt < 2) timer = setTimeout(() => load(attempt + 1), 150 * (attempt + 1));
+        clearTimeout(timer);
+        if (attempt < 2) timer = setTimeout(() => { if (stillListed()) load(attempt + 1); }, 150 * (attempt + 1));
         else {
           failed.set(true);
           reportError(error, () => {
-            if (visible) {
+            if (stillListed()) {
               failed.set(false);
               load(0);
             }
@@ -48,9 +53,11 @@ function LocalImage(props: {
       };
       onImageError = () => retry(t("Preview unavailable") + " · " + name);
       void props
-        .loadImage(name, preview, revision)
+        .loadImage(name, preview, revision, folder)
         .then((data) => {
-          if (visible) src.set(data);
+          if (!visible) return;
+          if (data == null) props.missing();
+          else src.set(data);
         })
         .catch(retry);
     }
@@ -91,9 +98,11 @@ function FileDetails(props: { name: string; revision: number; overlay?: boolean 
     void props.revision;
     let visible = true;
     details.set("");
-    void Library.localDetails(props.name)
+    const name = props.name, folder = localFolder();
+    if (!name || !folder) return;
+    void Library.localDetails(name, folder)
       .then((raw) => {
-        if (!visible) return;
+        if (!visible || !raw) return;
         const info = JSON.parse(raw);
         details.set(info.width + " × " + info.height + " · " + (info.bytes / 1048576).toFixed(2) + " MiB");
       })
@@ -126,17 +135,18 @@ export function LocalGallery(props: { sidebarWidth: number }) {
   };
   const selection = signal<string[]>([]),
     preview = signal(""),
-    confirm = signal<string[]>([]);
+    confirm = signal<{folder: string; names: string[]} | null>(null);
   const revision = signal(0);
   effect(() => {
-    if (!preview() || confirm().length) return;
+    if (!preview() || confirm()) return;
     return keymap.bind({ left: () => step(-1), right: () => step(1) });
   });
   const cache = new Map<string, string>();
-  const pending = new Map<string, Promise<string>>();
-  function loadImage(name: string, preview: boolean, generation: number): Promise<string> {
-    if (preview) return Library.localImage(name, true);
-    const key = generation + ":" + name;
+  const pending = new Map<string, Promise<string | null | undefined>>();
+  const cacheKey = (folder: string, generation: number, name: string) => folder + "\0" + generation + ":" + name;
+  function loadImage(name: string, preview: boolean, generation: number, folder: string) {
+    if (preview) return Library.localImage(name, true, folder);
+    const key = cacheKey(folder, generation, name);
     const hit = cache.get(key);
     if (hit) {
       cache.delete(key);
@@ -145,25 +155,33 @@ export function LocalGallery(props: { sidebarWidth: number }) {
     }
     const shared = pending.get(key);
     if (shared) return shared;
-    const request = Library.localImage(name, false)
+    const request: Promise<string | null | undefined> = Library.localImage(name, false, folder)
       .then((data) => {
-        if (generation === revision()) {
+        if (data && pending.get(key) === request && generation === revision() && folder === localFolder()) {
           cache.set(key, data);
           if (cache.size > 120) cache.delete(cache.keys().next().value!);
         }
         return data;
       })
-      .finally(() => pending.delete(key));
+      .finally(() => { if (pending.get(key) === request) pending.delete(key); });
     pending.set(key, request);
     return request;
   }
   async function scan() {
     cache.clear();
     await scanLocalFiles();
-    const names = files();
     revision.update((v) => v + 1);
-    selection.update((s) => s.filter((name) => names.includes(name)));
   }
+  let missingScan: Promise<void> | undefined;
+  function missing() {
+    missingScan ??= scanLocalFiles().catch(reportError).finally(() => { missingScan = undefined; });
+  }
+  effect(() => {
+    const visible = new Set(files());
+    if (preview() && !visible.has(preview())) preview.set("");
+    const selected = selection();
+    if (selected.some(name => !visible.has(name))) selection.set(selected.filter(name => visible.has(name)));
+  });
   run(scanLocalFiles);
   const previewAspect = signal(16 / 9);
   effect(() => {
@@ -171,10 +189,11 @@ export function LocalGallery(props: { sidebarWidth: number }) {
     if (!name) return;
     let current = true;
     previewAspect.set(16 / 9);
-    void Library.localDetails(name)
+    void Library.localDetails(name, localFolder())
       .then((raw) => {
+        if (!raw || !current) return;
         const { width, height } = JSON.parse(raw);
-        if (current && width > 0 && height > 0) previewAspect.set(width / height);
+        if (width > 0 && height > 0) previewAspect.set(width / height);
       })
       .catch(() => {});
     return () => {
@@ -186,18 +205,21 @@ export function LocalGallery(props: { sidebarWidth: number }) {
   }
   function applyLocal(name: string, monitor?: string) {
     run(async () => {
-      if (monitor === undefined) await Library.applyLocal(name);
-      else await Library.applyLocalToMonitor(name, monitor);
+      if (monitor === undefined) await Library.applyLocal(name, localFolder());
+      else await Library.applyLocalToMonitor(name, monitor, localFolder());
       notify(t("Applied"));
     });
   }
   async function remove() {
-    const names = confirm();
-    confirm.set([]);
-    const result: { deleted: string[]; failed: { name: string; error: string }[] } = JSON.parse(
-      await Library.deleteLocal(JSON.stringify(names)),
-    );
-    if (result.deleted.includes(preview())) preview.set("");
+    const choice = confirm();
+    if (!choice) return;
+    confirm.set(null);
+    for (const name of choice.names) {
+      const key = cacheKey(choice.folder, revision(), name);
+      pending.delete(key);
+      cache.delete(key);
+    }
+    const result = await deleteLocalFiles(choice.folder, choice.names);
     const feedback = result.failed.length ? reportError : notify;
     feedback(
       t("Delete") +
@@ -205,7 +227,6 @@ export function LocalGallery(props: { sidebarWidth: number }) {
         result.deleted.length +
         (result.failed.length ? " · " + result.failed.map((f) => f.name + " " + f.error).join(", ") : ""),
     );
-    await scan();
   }
   const step = (delta: number) => {
     const name = files()[files().indexOf(preview()) + delta];
@@ -222,6 +243,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
         />
         <Action
           icon="list-checks"
+          id="select-all-local"
           label={t("Select all")}
           disabled={!files().length}
           press={() => selection.set([...files()])}
@@ -237,7 +259,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
           id="delete-selected"
           label={t("Delete selected") + " · " + selection().length}
           disabled={!selection().length}
-          press={() => confirm.set([...selection()])}
+          press={() => confirm.set({folder: localFolder(), names: [...selection()]})}
         />
       </GlassToolbar>
       <If when={!files().length}>
@@ -268,7 +290,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
                 accessibilityLabel={t("Preview") + " " + name()}
                 class="w-full min-w-0 focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <LocalImage name={name()} revision={revision()} loadImage={loadImage} />
+                <LocalImage name={name()} revision={revision()} loadImage={loadImage} missing={missing} />
                 <Text class="text-xs px-2 py-1 text-foreground line-clamp-1 text-center">{name()}</Text>
                 <FileDetails name={name()} revision={revision()} />
               </Button>
@@ -289,7 +311,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
                   icon="trash-2"
                   id={"delete-local-" + name()}
                   label={t("Delete")}
-                  press={() => confirm.set([name()])}
+                  press={() => confirm.set({folder: localFolder(), names: [name()]})}
                 />
               </View>
             </View>
@@ -306,8 +328,8 @@ export function LocalGallery(props: { sidebarWidth: number }) {
             close={closePreview}
             anchor={previewOpener}
             photo={() => <View class="absolute inset-0">
-              <Image src={cache.get(revision() + ":" + name())} class="absolute inset-0" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
-              <LocalImage name={name()} preview loadImage={loadImage} />
+              <Image src={cache.get(cacheKey(localFolder(), revision(), name()))} class="absolute inset-0" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+              <LocalImage name={name()} preview loadImage={loadImage} missing={missing} />
             </View>}
             details={() => <FileDetails name={name()} revision={revision()} overlay />}
             actions={() => (
@@ -315,29 +337,29 @@ export function LocalGallery(props: { sidebarWidth: number }) {
                 <Action icon="chevron-left" label={t("Previous")} press={() => step(-1)} />
                 <Action icon="chevron-right" label={t("Next")} press={() => step(1)} />
                 <WallpaperAction disabled={!canApply()} apply={(id) => applyLocal(name(), id)} />
-                <Action icon="trash-2" label={t("Delete")} press={() => confirm.set([name()])} />
+                <Action id="delete-local-preview" icon="trash-2" label={t("Delete")} press={() => confirm.set({folder: localFolder(), names: [name()]})} />
               </View>
             )}
           />
         )}
       </If>
-      <If when={confirm().length > 0}>
+      <If when={confirm()}>
         <GlassDialog
           open
           role="alertdialog"
-          accessibilityLabel={t("Delete selected") + " (" + confirm().length + ")?"}
+          accessibilityLabel={t("Delete selected") + " (" + (confirm()?.names.length ?? 0) + ")?"}
           class={dialogClass}
           backdropStyle={glass("scrim")}
           onOpenChange={({ open }) => {
-            if (!open) confirm.set([]);
+            if (!open) confirm.set(null);
           }}
         >
           <View class="gap-3 p-5">
             <Text class="text-sm font-semibold text-foreground">
-              {t("Delete selected")} ({confirm().length})?
+              {t("Delete selected")} ({confirm()?.names.length})?
             </Text>
             <AlertActions actions={[
-              { id: "cancel-delete", label: t("Cancel"), press: () => confirm.set([]) },
+              { id: "cancel-delete", label: t("Cancel"), press: () => confirm.set(null) },
               { id: "confirm-delete", primary: true, destructive: true, label: t("Delete"), press: () => run(remove) },
             ]} />
           </View>

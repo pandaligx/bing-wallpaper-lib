@@ -546,7 +546,7 @@ mod tests {
     }
 
     #[test]
-    fn download_url_keeps_default_4k_archive_url() {
+    fn explicit_4k_keeps_the_archive_url() {
         let url = "https://cn.bing.com/th?id=OHR.LavenderRows_ZH-CN0676810895_UHD.jpg&rf=LaDigue_UHD.jpg&pid=hp&w=3840&h=2160&rs=1&c=4";
         let entry = WallpaperEntry {
             date: NaiveDate::from_ymd_opt(2026, 7, 4).unwrap(),

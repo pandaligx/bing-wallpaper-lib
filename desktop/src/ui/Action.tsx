@@ -15,6 +15,7 @@ interface ActionProps {
   press: () => void;
   icon?: IconName;
   row?: boolean;
+  wrapLabel?: boolean;
   dialogLayout?: "row" | "column";
   primary?: boolean;
   destructive?: boolean;
@@ -57,7 +58,7 @@ export function Action(props: ActionProps) {
       class={
         base + (props.dialogLayout === "row" ? "flex-1 min-w-0 " : props.dialogLayout === "column" ? "self-stretch " : "") +
         (props.row
-          ? "h-7 min-w-0 gap-2 px-2 "
+          ? (props.wrapLabel ? "min-h-7 " : "h-7 ") + "min-w-0 gap-2 px-2 "
           : hasText()
             ? "min-h-7 justify-center px-2 "
             : "h-7 w-7 justify-center ") +
@@ -92,7 +93,7 @@ export function Action(props: ActionProps) {
         <Text
           class={
             (props.primary ? "text-primary-foreground" : "text-foreground") +
-            " min-w-0 shrink text-xs " + (props.dialogLayout ? "text-center" : "line-clamp-1")
+            " min-w-0 shrink text-xs " + (props.dialogLayout ? "text-center" : props.wrapLabel ? "" : "line-clamp-1")
           }
         >
           {props.shortLabel ?? props.label}

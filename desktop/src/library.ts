@@ -12,12 +12,43 @@ export interface Photo {
   preview: string;
 }
 export const photos = signal<Photo[]>([]);
-export const localFiles = signal<string[]>([]);
+interface LocalListing { folder: string; names: string[] }
+const listing = signal<LocalListing>({ folder: "", names: [] });
+export const localFolder = computed(() => listing().folder);
+const removing = signal<ReadonlySet<string>>(new Set());
+const fileKey = (folder: string, name: string) => folder + "\0" + name;
+export const localFiles = computed(() => {
+  const { folder, names } = listing();
+  const hidden = removing();
+  return hidden.size ? names.filter(name => !hidden.has(fileKey(folder, name))) : names;
+});
 let scanVersion = 0;
 export async function scanLocalFiles() {
   const version = ++scanVersion;
-  const list: string[] = JSON.parse(await Library.localFiles());
-  if (version === scanVersion) localFiles.set(list);
+  const result: LocalListing = JSON.parse(await Library.localFiles());
+  if (version === scanVersion) listing.set(result);
+}
+export async function deleteLocalFiles(folder: string, names: string[]) {
+  const keys = names.map(name => fileKey(folder, name));
+  removing.update(current => new Set([...current, ...keys]));
+  try {
+    const result: { deleted: string[]; failed: { name: string; error: string }[] } =
+      JSON.parse(await Library.deleteLocal(JSON.stringify(names), folder));
+    // An older scan may have seen the files before unlink. Publish only the
+    // successful deletions, then allow failed rows to reappear.
+    ++scanVersion;
+    const deleted = new Set(result.deleted);
+    listing.update(list => list.folder === folder
+      ? { folder, names: list.names.filter(name => !deleted.has(name)) } : list);
+    return result;
+  } finally {
+    removing.update(current => {
+      const rest = new Set(current);
+      for (const key of keys) rest.delete(key);
+      return rest;
+    });
+    void scanLocalFiles().catch(reportError);
+  }
 }
 export const saved = signal<string[]>([]);
 export const selected = signal<Photo | null>(null);

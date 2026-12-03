@@ -63,8 +63,8 @@ impl WallpaperTarget {
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum DownloadResolution {
-    Original,
     #[default]
+    Original,
     FourK,
     TwoK,
     OneK,
@@ -325,6 +325,17 @@ impl AppSettings {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn resolution_defaults_to_original_and_preserves_explicit_choices() {
+        assert_eq!(AppSettings::default().download_resolution, DownloadResolution::Original);
+        let missing: AppSettings = serde_json::from_str("{}").unwrap();
+        assert_eq!(missing.download_resolution, DownloadResolution::Original);
+        for resolution in DownloadResolution::ALL {
+            let value = serde_json::json!({ "download_resolution": resolution });
+            assert_eq!(serde_json::from_value::<AppSettings>(value).unwrap().download_resolution, resolution);
+        }
+    }
 
     #[test]
     fn old_settings_without_language_follow_the_system() {

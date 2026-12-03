@@ -1408,11 +1408,10 @@ impl WallpaperLibrary {
             .map(|n| n.to_string_lossy().to_string())
             .unwrap_or_default();
         self.downloaded_selected.remove(&path);
-        crate::local_thumbnails::remove(&path);
         self.cancel_downloaded_thumbnail_work();
-        match std::fs::remove_file(&path) {
+        match crate::local_thumbnails::remove_source(&path) {
             Ok(()) => self.set_status(format!("已删除 {name}"), cx),
-            Err(err) => self.set_status(format!("删除 {name} 失败: {err}"), cx),
+            Err(err) => self.set_status(format!("删除 {name} 失败: {err:#}"), cx),
         }
     }
 
@@ -1428,8 +1427,7 @@ impl WallpaperLibrary {
         let mut failed = 0usize;
         self.cancel_downloaded_thumbnail_work();
         for path in paths {
-            crate::local_thumbnails::remove(&path);
-            match std::fs::remove_file(&path) {
+            match crate::local_thumbnails::remove_source(&path) {
                 Ok(()) => deleted += 1,
                 Err(_) => failed += 1,
             }

@@ -472,29 +472,29 @@ impl Library {
         disk("扫描本地图库", local::files).await
     }
     /// Read the selected local file's dimensions and size on demand.
-    pub async fn local_details(name: String) -> Result<String, String> {
-        disk("读取图片信息", move || local::details(&name)).await
+    pub async fn local_details(name: String, folder: String) -> Result<Option<String>, String> {
+        disk("读取图片信息", move || local::details(&folder, &name)).await
     }
 
     /// Read a cached thumbnail or a preview bounded to 1080p.
-    pub async fn local_image(name: String, preview: bool) -> Result<String, String> {
+    pub async fn local_image(name: String, preview: bool, folder: String) -> Result<Option<String>, String> {
         static THUMBNAILS: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(2);
         let _permit = if preview {
             None
         } else {
             Some(THUMBNAILS.acquire().await.map_err(|e| e.to_string())?)
         };
-        disk("加载本地图片", move || local::image(&name, preview)).await
+        disk("加载本地图片", move || local::image(&folder, &name, preview)).await
     }
 
     /// Apply a completed local image without contacting a remote server.
-    pub async fn apply_local(name: String) -> Result<(), String> {
-        disk("设置本地壁纸", move || local::apply(&name, None)).await
+    pub async fn apply_local(name: String, folder: String) -> Result<(), String> {
+        disk("设置本地壁纸", move || local::apply(&folder, &name, None)).await
     }
 
     /// Apply an existing image to a one-time display selection.
-    pub async fn apply_local_to_monitor(name: String, monitor: String) -> Result<(), String> {
-        disk("设置显示器壁纸", move || local::apply(&name, Some(monitor))).await
+    pub async fn apply_local_to_monitor(name: String, monitor: String, folder: String) -> Result<(), String> {
+        disk("设置显示器壁纸", move || local::apply(&folder, &name, Some(monitor))).await
     }
 
     /// Read signed release notes after a supervised update launches its new window.
@@ -503,8 +503,8 @@ impl Library {
     }
 
     /// Delete a confirmed selection and report the result for each name.
-    pub async fn delete_local(names: String) -> Result<String, String> {
-        disk("删除本地图片", move || local::delete(&names)).await
+    pub async fn delete_local(names: String, folder: String) -> Result<String, String> {
+        disk("删除本地图片", move || local::delete(&folder, &names)).await
     }
 
     /// Remove only generated thumbnails.

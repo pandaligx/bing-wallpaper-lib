@@ -91,6 +91,13 @@ const destinations = [
 ] as const;
 const confirmingExit = signal(false);
 let requestWindowClose = () => confirmingExit.set(true);
+function UpdateAction(props: { open: () => void; wrapLabel?: boolean }) {
+  const staged = () => update()?.state === "staged";
+  return <Action small id="toolbar-update" icon={staged() ? "rotate-ccw" : "arrow-down-to-line"}
+    row={staged()} wrapLabel={props.wrapLabel}
+    label={t(staged() ? "Restart to finish updating" : downloadingUpdate() ? "Download progress" : "Update available")}
+    press={props.open} />;
+}
 function UpdateProgress(props: { bytes?: number }) {
   const row = computed(() => transfers().find((tr) => tr.update && tr.state === "active"));
   const total = () => row()?.total || props.bytes || 0;
@@ -331,6 +338,10 @@ function App() {
         )
       : 46;
   const brand = Library.brandIcon();
+  // Let a long translation occupy the full content width under the title bar
+  // when navigation, the FPS counter and the OS caption buttons share a narrow window.
+  const wrapUpdate = () => update()?.state === "staged" &&
+    windowSize().width - sidebarWidth() - win.titleBar().right < 232 + t("Restart to finish updating").length * uiFontSize() * 0.8;
   const badgeCount = (id: string) =>
     ({
       home: photos().length,
@@ -499,24 +510,15 @@ function App() {
             </Toolbar>
             <If when={preferences() && preferences()?.show_fps !== false}><FrameCounter /></If>
             <View class="flex-1 h-full" desktop={{ windowDrag: true }} />
-            <If when={update()}>
-              {(item) => (
-                <Action
-                  small
-                  id="toolbar-update"
-                  icon={item().state === "staged" ? "rotate-ccw" : "arrow-down-to-line"}
-                  label={t(
-                    item().state === "staged"
-                      ? "Restart to update"
-                      : downloadingUpdate()
-                        ? "Download progress"
-                        : "Update available",
-                  )}
-                  press={() => showUpdate.set(true)}
-                />
-              )}
+            <If when={!!update() && !wrapUpdate()}>
+              <UpdateAction open={() => showUpdate.set(true)} />
             </If>
           </View>
+          <If when={wrapUpdate()}>
+            <View class="shrink-0 flex-row justify-end px-2">
+              <UpdateAction wrapLabel open={() => showUpdate.set(true)} />
+            </View>
+          </If>
           <View class="flex-1 gap-2 p-3">
             <If when={page() !== "home" && page() !== "settings"}>
               <Text testID="page-title" class="self-start py-1 text-base font-semibold text-foreground">{title()}</Text>

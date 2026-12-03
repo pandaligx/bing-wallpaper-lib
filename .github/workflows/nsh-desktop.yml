@@ -158,9 +158,7 @@ jobs:
         run: |
           set -euo pipefail
           nsh check
-          nsh test App.test.tsx
-          nsh test Archive.headless.test.tsx
-          nsh test Downloads.headless.test.tsx
+          node ../scripts/test-nsh-ui.mjs
           cd ..
           node scripts/test-nsh-migration.mjs
       - name: Exercise the native window and apply a Bing wallpaper

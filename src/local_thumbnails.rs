@@ -175,12 +175,16 @@ fn ensure_in_dir(source: &Path, expected: &SourceFingerprint, dir: &Path) -> Res
     Ok(target)
 }
 
-/// 删除指定源文件当前版本对应的磁盘缩略图。应在删除源文件之前调用。
-pub fn remove(source: &Path) {
+/// Remove the original and its thumbnail as one operation with respect to cache readers.
+pub fn remove_source(source: &Path) -> Result<()> {
     let _write = CACHE_ACCESS.write().unwrap_or_else(|e| e.into_inner());
-    if let Ok(path) = fingerprint(source).and_then(|fingerprint| cache_path(&fingerprint)) {
+    let thumbnail = fingerprint(source).and_then(|fp| cache_path(&fp)).ok();
+    std::fs::remove_file(source)
+        .with_context(|| format!("无法删除图片 {}", source.display()))?;
+    if let Some(path) = thumbnail {
         let _ = std::fs::remove_file(path);
     }
+    Ok(())
 }
 
 pub fn clear() -> Result<()> {

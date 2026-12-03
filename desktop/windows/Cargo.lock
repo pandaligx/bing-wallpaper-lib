@@ -268,7 +268,7 @@ dependencies = [
 
 [[package]]
 name = "bing-wallpaper-desktop"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "embed-resource",
  "log",
@@ -4515,7 +4515,7 @@ dependencies = [
 
 [[package]]
 name = "wallpaper-native"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "anyhow",
  "ashpd",

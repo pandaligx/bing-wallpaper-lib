@@ -191,7 +191,7 @@ test("acts directly on individual photos in the gallery, favorites and local fol
           transfers.push([date, apply]);
           return JSON.stringify({ path: date + ".jpg", reused: false });
         },
-        "Library.localFiles": JSON.stringify([file, longName]),
+        "Library.localFiles": JSON.stringify({ folder: "fixture", names: [file, longName] }),
         "Library.localImage": () => "",
         "Library.localDetails": () => JSON.stringify({ width: 1920, height: 1080, bytes: 1048576 }),
         "Library.applyLocal": (name: string) => {
@@ -266,6 +266,54 @@ test("keeps a ten-thousand-item archive virtualized through scrolling and resizi
   expect(app.texts().filter((t) => t.startsWith("Fixture ")).length).toBeGreaterThan(0);
 });
 
+test("deleting a fresh download retires its thumbnail retry and allows downloading it again", async () => {
+  const date = "2026-10-12", name = date + "_从铁轨到潮汐.uhd.jpg";
+  const folder = "fixture/photos";
+  const photo = { date, headline: "Mumbles", description: "", thumbnail: "", preview: "" };
+  const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j5WQAAAAASUVORK5CYII=";
+  let present = false, downloads = 0, lateReads = 0, attempts = 0;
+  const errors: string[] = [];
+  const app = await open("./App.tsx", { width: 1100, height: 740, clock: {}, modules: {
+    "wallpaper-native": {
+      "Library.catalog": JSON.stringify([photo]), "Library.source": "",
+      "Library.downloadHistory": "[]", "Library.saveDownloadHistory": null,
+      "Library.beginDownload": null, "Library.finishDownload": null,
+      "Library.download": () => { downloads++; present = true; return JSON.stringify({path: name, reused: false}); },
+      "Library.localFiles": () => JSON.stringify({folder, names: present ? [name] : []}),
+      "Library.localDetails": () => present ? JSON.stringify({width:32,height:18,bytes:512}) : null,
+      "Library.localImage": () => {
+        if (!present) { lateReads++; return null; }
+        attempts++;
+        if (downloads === 1) throw Error("temporary thumbnail read");
+        return png;
+      },
+      "Library.deleteLocal": (raw: string, selectedFolder: string) => {
+        expect(JSON.parse(raw)).toEqual([name]); expect(selectedFolder).toBe(folder);
+        present = false;
+        return JSON.stringify({deleted:[name],failed:[]});
+      },
+      "Library.logError": (error: string) => { errors.push(error); },
+    },
+  }});
+  await app.waitFor("card-download-" + date);
+  await app.press("card-download-" + date);
+  await app.press("nav-local");
+  await app.waitFor("delete-local-" + name);
+  expect(attempts).toBeGreaterThan(0);
+  await app.press("delete-local-" + name);
+  await app.press("confirm-delete");
+  await app.waitFor("delete-local-" + name, {state:"gone"});
+  await app.clock!.runFor(1500);
+  expect(lateReads).toBe(0);
+  expect(errors).toEqual([]);
+  await app.press("nav-home");
+  await app.press("card-download-" + date);
+  await app.press("nav-local");
+  await app.waitFor("local-image-" + name);
+  expect(downloads).toBe(2);
+  expect(errors).toEqual([]);
+});
+
 test("recovers a thumbnail on the same page and applies a one-time monitor selection", async () => {
   const files = Array.from({ length: 29 }, (_, i) => "Photo-" + i + ".png");
   const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j5WQAAAAASUVORK5CYII=";
@@ -273,7 +321,7 @@ test("recovers a thumbnail on the same page and applies a one-time monitor selec
   const targets: string[] = [];
   const app = await open("./App.tsx", { platform:"windows", width: 1060, height:720, modules:{
     "wallpaper-native": { "Library.source":"", "Library.canApplyWallpaper":true,
-      "Library.localFiles":JSON.stringify(files),
+      "Library.localFiles":JSON.stringify({ folder: "fixture", names: files }),
       "Library.localDetails": () => JSON.stringify({width:800,height:1000,bytes:1500}),
       "Library.localImage": (name: string) => {
         if (name === files[0] && ++attempts === 1) throw Error("transient read");

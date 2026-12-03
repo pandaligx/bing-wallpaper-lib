@@ -94,6 +94,7 @@ const extras: Record<string, string[]> = {
   "Show/hide sidebar": ["显示/隐藏侧边栏", "サイドバーの表示/非表示", "사이드바 표시/숨기기", "Показать/скрыть боковую панель", "Afficher/masquer la barre latérale"],
   "Automatic updates": ["自动下载更新", "更新を自動ダウンロード", "업데이트 자동 다운로드", "Автозагрузка обновлений", "Télécharger les mises à jour"],
   "Restart to update": ["重启以更新", "再起動して更新", "다시 시작하여 업데이트", "Перезапустить для обновления", "Redémarrer pour mettre à jour"],
+  "Restart to finish updating": ["请重启完成更新", "再起動して更新を完了", "다시 시작해 업데이트를 완료하세요", "Перезапустите для завершения обновления", "Redémarrez pour terminer la mise à jour"],
   "File location": ["文件位置", "ファイルの場所", "파일 위치", "Расположение файла", "Emplacement du fichier"],
   "Download scope": ["下载范围", "ダウンロード範囲", "다운로드 범위", "Диапазон загрузки", "Sélection à télécharger"],
   "Tasks": ["任务", "タスク", "작업", "Задачи", "Tâches"],
@@ -243,7 +244,7 @@ export function syncLanguage() {
 let themeApplied = false;
 function accept(raw: string) {
   const value: Preferences = JSON.parse(raw);
-  value.theme_preference ??= "system";
+  if (value.theme_preference !== "light" && value.theme_preference !== "dark") value.theme_preference = "system";
   value.language ??= "system";
   uiFontSize.set(Math.min(20, Math.max(10, value.ui_font_size ?? 12)));
   if (!themeApplied) {
@@ -293,15 +294,22 @@ function accept(raw: string) {
     });
     themeApplied = true;
   }
-  setColorScheme(value.theme_preference);
+  if (preferences()?.theme_preference !== value.theme_preference) setColorScheme(value.theme_preference);
   preferences.set(value);
 }
-export async function loadPreferences() {
-  accept(await Library.preferences());
+// Apply disk operations in input order, including a change made during startup.
+let pendingPreference = Promise.resolve();
+function readOrEdit(action: () => Promise<string>) {
+  const result = pendingPreference.then(action).then(accept);
+  pendingPreference = result.catch(() => {});
+  return result;
 }
-export async function configure(patch: Partial<Preferences>, schedule = false) {
+export function loadPreferences() {
+  return readOrEdit(() => Library.preferences());
+}
+export function configure(patch: Partial<Preferences>, schedule = false) {
   const raw = JSON.stringify(patch);
-  accept(await (schedule ? Library.configureSchedule(raw) : Library.configure(raw)));
+  return readOrEdit(() => schedule ? Library.configureSchedule(raw) : Library.configure(raw));
 }
 export function run(action: () => Promise<unknown>) {
   void action().catch((error) => reportError(error));

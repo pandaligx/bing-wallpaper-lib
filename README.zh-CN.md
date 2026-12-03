@@ -11,15 +11,15 @@
 
 ## 下载
 
-[![免费下载 Windows x64 便携版](docs/badges/download-windows-zh.svg)](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/download/v0.3.1/BingWallpaperLib-v0.3.1-windows-x64.exe)
-[![免费下载 Linux x86_64 AppImage](docs/badges/download-linux-zh.svg)](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/download/v0.3.1/BingWallpaperLib-v0.3.1-linux-x86_64.AppImage)
+[![免费下载 Windows x64 便携版](docs/badges/download-windows-zh.svg)](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/download/v0.3.2/BingWallpaperLib-v0.3.2-windows-x64.exe)
+[![免费下载 Linux x86_64 AppImage](docs/badges/download-linux-zh.svg)](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/download/v0.3.2/BingWallpaperLib-v0.3.2-linux-x86_64.AppImage)
 
 | 系统 | 如何运行 |
 | --- | --- |
 | Windows x64 | 下载单文件 exe 后直接打开。目标系统为 Windows 10 1809 及以上，已实测 Windows 11。 |
 | Linux x86_64 | 在文件属性中允许作为程序执行，双击 AppImage。系统需有 GTK 4.14+ 和 WebKitGTK 6.0。支持 GNOME 和 KDE Plasma。 |
 
-0.3.1 通过 GitCode 和 GitHub 分发。[更新日志](docs/releases/0.3.1.md#简体中文) · [GitCode 发行页](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/v0.3.1) · [GitHub 发行页](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.1)
+0.3.2 通过 GitCode 和 GitHub 分发。[更新日志](docs/releases/0.3.2.md#简体中文) · [GitCode 发行页](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/v0.3.2) · [GitHub 发行页](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.2)
 
 ## 首页图库
 
@@ -30,7 +30,7 @@
 ## 浏览与下载
 
 - 首页从最新日期开始，可按年、月跳转。离线时能浏览归档，联网后每 30 分钟刷新。打开 1080p 预览后用方向键切图，按 Esc 返回。
-- 在下载中心选择当月、全部历史、收藏或日期范围，再点「开始下载」。支持原图 UHD、4K、2K 和 1K，可以暂停、重试或清理任务。符合条件的已有图片会直接复用。
+- 在下载中心选择当月、全部历史、收藏或日期范围，再点「开始下载」。默认下载 UHD 原图，也可选择 4K、2K 或 1K，可以暂停、重试或清理任务。符合条件的已有图片会直接复用。
 - 本地图库读取你选择的文件夹。可以预览、设为壁纸或批量删除，删除前会显示所选数量。
 
 **夜间模式。** 侧栏、标题栏和图库共用深色背景。照片的日期和标题依然清晰，适合晚上慢慢翻看。
@@ -49,7 +49,7 @@
 
 ## 从 0.2.37 升级
 
-下载 `BingWallpaperLib-v0.3.1-windows-x64.exe` 到旧 exe 旁边，从托盘退出旧版，再打开新文件。可以随时重新打开经典版。新版沿用 `%LOCALAPPDATA%\BingWallpaperLib` 中的收藏、归档和下载路径。首次修改设置会生成 `settings.pre-nsh.json`。旧版带 `.aria2` 的未完成文件会保留。
+下载 `BingWallpaperLib-v0.3.2-windows-x64.exe` 到旧 exe 旁边，从托盘退出旧版，再打开新文件。可以随时重新打开经典版。新版沿用 `%LOCALAPPDATA%\BingWallpaperLib` 中的收藏、归档和下载路径。首次修改设置会生成 `settings.pre-nsh.json`。旧版带 `.aria2` 的未完成文件会保留。
 
 自 0.3.0 起，界面使用 Rust + NSH，下载由内置的 gosh-dl 处理。中国大陆从 GitCode 更新，其他地区从 GitHub 更新。地区和界面语言可分别选择。Gitee 保留最后的 0.3.0 过渡版。[经典版 Windows 0.2.37](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.2.37) · [迁移说明](docs/releases/0.3.0.md#简体中文)
 
