@@ -330,6 +330,12 @@ impl Library {
             .map_err(message)
     }
 
+    /// Pixel dimensions of the original served by Bing, independent of its preview.
+    pub async fn bing_original_size(date: String) -> Result<String, String> {
+        runtime().map_err(message)?.spawn(transfer::bing_original_size(date)).await
+            .map_err(|e| e.to_string())?.map_err(message)
+    }
+
     /// Decode a verified Spotlight original into a small disk-cached gallery image.
     pub async fn spotlight_thumbnail(id: String) -> Result<String, String> {
         runtime().map_err(message)?.spawn(spotlight::thumbnail(id)).await

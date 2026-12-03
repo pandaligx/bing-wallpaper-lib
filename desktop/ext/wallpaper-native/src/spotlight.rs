@@ -205,7 +205,9 @@ pub fn source_page(id: &str) -> Result<String> {
                     "/OsaPL/SpotlightWallpapers/blob/",
                     "/leijiancd/spotlight/blob/",
                     "/tugudush/windows-spotlight/blob/",
-                    "/ttom921/WindowsSpotlight/blob/"
+                    "/ttom921/WindowsSpotlight/blob/",
+                    "/ORelio/Spotlight-Downloader/blob/40943d253fef905662c975e3454c2356e08f1b3f/SpotlightDownloader/Tests/v4.json",
+                    "/yell0wsuit/pyspotlightarchiver/blob/c07a75c4052a5e849661dbe67149eafaefa00ab2/src/pyspotlightarchiver/tests/v4_api.json",
                 ]
                 .iter()
                 .any(|prefix| url.path().starts_with(prefix)),

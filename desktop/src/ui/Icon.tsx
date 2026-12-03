@@ -2,6 +2,12 @@ import { Image, token } from "nsh";
 
 // Lucide 0.468.0 geometry. The accompanying icons-LICENSE.txt contains the license.
 const shapes = {
+  // Tabler Icons v3.48.0, MIT (tabler-LICENSE.txt). 1K adapts the 2K badge.
+  "quality-1k": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m7 10 2-1v6m5-6v6m3-6-2 3 2 3m-2-3h-1"/>',
+  "quality-2k": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M14 9v6m3-6-2 3 2 3m-2-3h-1M7 9h2a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1H8a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1h2"/>',
+  "quality-4k": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9v2a1 1 0 0 0 1 1h1m1-3v6m4-6v6m3-6-2 3 2 3m-2-3h-1"/>',
+  "quality-8k": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M14 9v6m3-6-2 3 2 3m-2-3h-1M8.5 12H8a1 1 0 0 1-1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1H8a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-1a1 1 0 0 0-1-1"/>',
+  "quality-uhd": '<path d="M10 16V8m0 4h4m0-4v8m3-8v8h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2h-2M3 8v6a2 2 0 1 0 4 0V8"/>',
   lock: '<rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />',
   languages:
     '<path d="m5 8 6 6" /> <path d="m4 14 6-6 2-3" /> <path d="M2 5h12" /> <path d="M7 2h1" /> <path d="m22 22-5-10-5 10" /> <path d="M14 18h6" />',

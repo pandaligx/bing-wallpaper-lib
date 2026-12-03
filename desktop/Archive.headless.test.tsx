@@ -39,6 +39,38 @@ test("switches catalogues and previews two Spotlight originals collected on the 
   await app.waitFor("photo-" + second, { state: "gone" });
 });
 
+test("reveals original resolution only on the hovered Bing or Spotlight image", async () => {
+  const bing = {date:"2026-12-03",headline:"Bing",description:"",thumbnail:"",preview:""};
+  const sizes = [[1920,1080,"1K"],[2560,1440,"2K"],[3840,2160,"4K UHD"],[7680,4320,"8K UHD"]] as const;
+  const spot = sizes.map(([width,height],i) => ({...bing,id:"spotlight-" + String(i + 1).repeat(64),width,height}));
+  const app = await open("./App.tsx",{platform:"windows",width:1160,height:800,reducedMotion:true,
+    modules:{"wallpaper-native":{"Library.source":"","Library.catalog":JSON.stringify([bing,...spot]),
+      "Library.bingOriginalSize":"[2560,1440]"}}});
+  const assertHover = async (key: string, label: string) => {
+    await app.waitFor("quality-" + key,{state:"gone"});
+    await app.hover("photo-" + key);
+    await app.waitFor("quality-" + key);
+    expect(app.accessibility("quality-" + key)?.name).toBe(label);
+    await app.hover("nav-home");
+    await app.waitFor("quality-" + key,{state:"gone"});
+  };
+  await app.waitFor("photo-" + bing.date);
+  await assertHover(bing.date, "2K · 2560 × 1440");
+  await app.press("collection-spotlight");
+  await app.waitFor("spotlight-uhd",{state:"gone"});
+  for (const [i,p] of spot.entries()) {
+    await assertHover(p.id, sizes[i][2] + " · " + p.width + " × " + p.height);
+  }
+  await app.hover("latest-photo");
+  await app.waitFor("hero-quality");
+  await app.hover("nav-home");
+  await app.waitFor("hero-quality",{state:"gone"});
+  await app.press("photo-" + spot[0].id);
+  await app.waitFor("close-preview");
+  await app.keyboard.press("escape");
+  await app.waitFor("close-preview",{state:"gone"});
+});
+
 test("interrupts an opening preview and restores its gallery entry", async () => {
   const items = ["2026-04-02", "2026-04-01"].map(date => ({
     date, headline: date, description: "Archive detail " + date, thumbnail: "", preview: "",

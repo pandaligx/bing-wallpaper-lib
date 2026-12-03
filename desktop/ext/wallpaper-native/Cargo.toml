@@ -27,6 +27,7 @@ chrono = { version = "0.4", features = ["serde"] }
 dirs = "5"
 gosh-dl = { git = "https://github.com/goshitsarch-eng/gosh-dl", rev = "9f6ff470a854be7ff49dadc609207eb53da4bdbc", default-features = false, features = ["http", "storage"] }
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+imagesize = { version = "0.15", default-features = false, features = ["jpeg"] }
 reqwest = { version = "0.13", default-features = false, features = ["rustls"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

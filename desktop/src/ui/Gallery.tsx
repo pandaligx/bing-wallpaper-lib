@@ -5,6 +5,7 @@ import { Text } from "./Text";
 import type { ListRef, ViewRef } from "nsh";
 import { Icon } from "./Icon";
 import { CarouselImage } from "./CarouselImage";
+import { QualityBadge } from "./QualityBadge";
 import { GlassSegments } from "./GlassSegments";
 import { LockScreenAction, WallpaperAction } from "./WallpaperAction";
 import { PhotoViewer } from "./PhotoViewer";
@@ -108,6 +109,7 @@ function Featured(props: { available: number; viewportHeight: number; visible: b
     return recent.filter((photo) => photo.date >= cutoff);
   });
   const index = signal(0);
+  const overHero = signal(false);
   const presented = signal<Photo | null>(null);
   const countdown = createMotion({ initial: { scaleX: 0, opacity: 1 } });
   const at = (delta = 0) => slides()[(index() + delta + slides().length) % slides().length];
@@ -145,6 +147,7 @@ function Featured(props: { available: number; viewportHeight: number; visible: b
   });
   function side(delta: number) {
     const hovered = signal(false);
+    const shown = signal<Photo | null>(null);
     const lens = glassPress();
     let arrowX = 0, arrowY = 0;
     lens.size(32, 32);
@@ -165,7 +168,8 @@ function Featured(props: { available: number; viewportHeight: number; visible: b
         class="flex-1 overflow-hidden rounded-lg bg-muted focus-visible:ring-2 focus-visible:ring-ring"
         style={{ height: Math.round(height() * 0.76) }}
       >
-        <CarouselImage side photo={at(delta)} />
+        <CarouselImage side photo={at(delta)} shown={p => shown.set(p)} />
+        <If when={hovered() ? shown() : null}>{(p) => <QualityBadge photo={p()} id={"side-quality-" + delta} />}</If>
         <View class="absolute inset-0 items-center justify-center" style={{ pointerEvents: "none" }}>
           <View
             class="size-8 items-center justify-center rounded-full"
@@ -186,6 +190,7 @@ function Featured(props: { available: number; viewportHeight: number; visible: b
         <If when={slides().length > 1}>{side(-1)}</If>
         <Button
           testID="latest-photo"
+          onMouseEnter={() => overHero.set(true)} onMouseLeave={() => overHero.set(false)}
           ref={(node) => {
             opener = node;
           }}
@@ -195,6 +200,7 @@ function Featured(props: { available: number; viewportHeight: number; visible: b
           style={{ width: `${centerShare() * 100}%`, height: "100%" }}
         >
           <CarouselImage photo={at()} shown={(photo) => presented.set(photo)} />
+          <If when={overHero() ? presented() : null}>{(p) => <QualityBadge photo={p()} id="hero-quality" />}</If>
           <If when={slides().length > 1}>
             <View testID="hero-countdown" class="absolute bottom-0 inset-x-0 overflow-hidden bg-white/25"
               style={{ height: 2, pointerEvents: "none" }}>
@@ -283,7 +289,7 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
       >
         {(photo) => {
           let opener: ViewRef | undefined;
-          const hovered = signal(false),
+          const hovered = signal(false), overImage = signal(false),
             missing = signal(false);
           return (
             <View
@@ -297,11 +303,13 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
                   opener = node;
                 }}
                 testID={"photo-" + photoKey(photo())}
+                onMouseEnter={() => overImage.set(true)} onMouseLeave={() => overImage.set(false)}
                 onPress={() => openPreview(photo(), opener)}
                 accessibilityLabel={t("Preview") + " · " + photo().date + " · " + (photo().headline ?? "")}
                 class="focus-visible:ring-2 focus-visible:ring-ring active:opacity-90"
               >
                 <Thumbnail src={photo().thumbnail} spotlightId={photo().id} failed={() => missing.set(true)} />
+                <If when={overImage()}><QualityBadge photo={photo()} id={"quality-" + photoKey(photo())} /></If>
                 <If when={hovered() || missing() || !photo().thumbnail}>
                   <View class="absolute bottom-0 inset-x-0 items-center px-2 pt-4 pb-1" style={captionShade}>
                     <Text class="text-xs text-white text-center line-clamp-1">
@@ -361,6 +369,7 @@ export function Preview(props: { photo: Photo }) {
       identity={photoKey(item())}
       title={item().headline || item().date}
       closeId="close-preview"
+      badge={() => <QualityBadge photo={item()} id="preview-quality" besideClose />}
       close={closePreview}
       anchor={previewAnchor}
       photo={() => (

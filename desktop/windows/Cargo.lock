@@ -4525,6 +4525,7 @@ dependencies = [
  "fs2",
  "gosh-dl",
  "image",
+ "imagesize",
  "log",
  "nsh-core",
  "rand 0.8.8",

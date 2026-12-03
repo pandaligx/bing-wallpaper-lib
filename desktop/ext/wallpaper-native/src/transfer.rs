@@ -35,6 +35,51 @@ fn bing_asset(url: &url::Url) -> bool {
     url.scheme() == "https" && url.host_str().is_some_and(|h| h == "bing.com" || h.ends_with(".bing.com"))
 }
 
+fn image_client() -> Result<&'static reqwest::Client> {
+    static CLIENT: std::sync::LazyLock<Result<reqwest::Client, reqwest::Error>> =
+        std::sync::LazyLock::new(|| {
+            reqwest::Client::builder()
+                .timeout(Duration::from_secs(25))
+                .redirect(reqwest::redirect::Policy::custom(|step| {
+                    let url = step.url();
+                    if step.previous().len() < 8 && step.previous().first().is_some_and(|first| {
+                        (bing_asset(first) && bing_asset(url)) ||
+                            (crate::spotlight::allowed(first) && crate::spotlight::allowed(url))
+                    })
+                    {
+                        step.follow()
+                    } else {
+                        step.error("原图重定向无效")
+                    }
+                }))
+                .build()
+        });
+    CLIENT.as_ref().map_err(|e| anyhow!(e.to_string()))
+}
+
+/// Read only the original JPEG header. Bing previews and URL size hints can differ from the original.
+pub async fn bing_original_size(date: String) -> Result<String> {
+    const PREFIX: usize = 128 * 1024;
+    static SLOTS: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(2);
+    let _slot = SLOTS.acquire().await?;
+    let entry = crate::catalog::entry(&date)?;
+    let url = url::Url::parse(&entry.download_url(DownloadResolution::Original))?;
+    ensure!(bing_asset(&url), "无效的必应原图地址");
+    let mut response = image_client()?.get(url)
+        .header(reqwest::header::RANGE, format!("bytes=0-{}", PREFIX - 1))
+        .timeout(Duration::from_secs(7)).send().await?.error_for_status()?;
+    let mut bytes = Vec::new();
+    while let Some(chunk) = response.chunk().await? {
+        bytes.extend_from_slice(&chunk[..chunk.len().min(PREFIX - bytes.len())]);
+        if let Ok(size) = imagesize::blob_size(&bytes) {
+            ensure!(size.width > 0 && size.height > 0, "无效的原图尺寸");
+            return Ok(format!("[{},{}]", size.width, size.height));
+        }
+        if bytes.len() == PREFIX { break; }
+    }
+    anyhow::bail!("未读取到必应原图尺寸")
+}
+
 fn check_original(path: &Path, id: &str) -> Result<()> {
     use sha2::{Digest, Sha256};
     let mut file = std::fs::File::open(path)?;
@@ -204,25 +249,7 @@ pub async fn controlled_download(
         "无效的壁纸原图地址"
     );
     let temporary = format!("{key}.part");
-    static BING: std::sync::LazyLock<Result<reqwest::Client, reqwest::Error>> =
-        std::sync::LazyLock::new(|| {
-            reqwest::Client::builder()
-                .timeout(Duration::from_secs(25))
-                .redirect(reqwest::redirect::Policy::custom(|step| {
-                    let url = step.url();
-                    if step.previous().len() < 8 && step.previous().first().is_some_and(|first| {
-                        (bing_asset(first) && bing_asset(url)) ||
-                            (crate::spotlight::allowed(first) && crate::spotlight::allowed(url))
-                    })
-                    {
-                        step.follow()
-                    } else {
-                        step.error("原图重定向无效")
-                    }
-                }))
-                .build()
-        });
-    let client = BING.as_ref().map_err(|e| anyhow!(e.to_string()))?;
+    let client = image_client()?;
     let origin = tokio::select! {
         result = probe(client, &url, None) => result?,
         _ = receiver.changed() => { queue::check(*receiver.borrow())?; anyhow::bail!("任务已结束"); }
