@@ -144,6 +144,9 @@ jobs:
               sleep 1
             done
             cat "$log"; exit 1'
+      - name: Start the packaged gallery offline without system GTK 4 on Ubuntu 22.04
+        if: runner.os == 'Linux'
+        run: bash scripts/test-appimage-catalog.sh target/nsh-release/*.AppImage
       - name: Open the standalone Windows exe with outbound access blocked
         if: runner.os == 'Windows'
         shell: pwsh

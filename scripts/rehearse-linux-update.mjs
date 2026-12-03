@@ -99,6 +99,7 @@ try {
     "ico",
     "assets/data",
     "scripts/nsh-appimagetool.sh",
+    "scripts/bundle-appimage-runtime.sh",
     "scripts/package-nsh-unix.sh",
   ]);
   execFileSync("tar", ["-xf", tar, "-C", run]);
