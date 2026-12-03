@@ -9,6 +9,7 @@ from unittest.mock import patch
 from PIL import Image
 
 import sync_spotlight as sync
+import sync_spotlight_github as history
 from import_spotlight_history import eligible
 
 
@@ -25,6 +26,19 @@ def jpeg(width, height):
 
 
 class SpotlightTests(unittest.TestCase):
+    def test_github_original_is_verified_before_indexing(self):
+        for width, height in [(1920, 1080), (1080, 1920), (100, 125)]:
+            data = jpeg(width, height)
+            blob = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+            result = history.inspect(data, blob)
+            if width == 1920:
+                self.assertEqual(result["id"], "spotlight-" + hashlib.sha256(data).hexdigest())
+                self.assertEqual((result["width"], result["height"]), (width, height))
+            else:
+                self.assertIsNone(result)
+            with self.assertRaises(ValueError):
+                history.inspect(data, "a" * 40)
+
     def test_mixed_wallpaper_folder_requires_independent_dated_evidence(self):
         archive = dict(url="https://archive.org/download/z-save-windows-spotlight-images-as-wallpapers-windows-central/a.jpg",
                        capture="https://archive.org/details/z-save-windows-spotlight-images-as-wallpapers-windows-central")

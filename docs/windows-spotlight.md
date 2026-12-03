@@ -15,9 +15,15 @@ GitHub Actions 每四小时请求微软 Windows 聚焦 v4 接口的中国区和�
 | 微软聚焦接口的公开网页存档 | 核实微软域名、聚焦投放位、横竖原图和实际尺寸。旧接口提供摘要时，还须与原文件相符 | 保存该响应的日期 |
 | 2016 年 Windows Spotlight 合集 | 从公开原始文件列表读取横图。下载时核对字节数、档案馆 SHA-1 并完整解码，独立计算 SHA-256 | 合集标注的日期，逐张首发日期未知。[合集原页](https://archive.org/details/153-dcjoz-uw) |
 | 公开分享的 Windows 壁纸合集 | 只收入与独立 Windows 聚焦快照的 Git 对象及所下载文件 SHA-256 相符的照片。普通桌面壁纸、尺寸相同但字节不同的图片均排除 | 取能够核实的较早观察日期。[分享来源](https://archive.org/details/z-save-windows-spotlight-images-as-wallpapers-windows-central) · [逐日采集记录](https://github.com/liuyal/SpotLightSaver) |
+| SpotLightSaver | 读取按年月日归档的横图，只收录完整解码且至少有 1920×1080 像素的原文件 | 原采集目录标注的日期，覆盖 2020 至 2023 年。[来源](https://github.com/liuyal/SpotLightSaver) |
+| SpotlightWallpapers 与 leijiancd/spotlight | 检查聚焦目录中保留的原始文件，排除竖图和低分辨率图片 | Git 中首次能证明同一路径下存在相同字节的提交日期，覆盖 2016 至 2018 年。[SpotlightWallpapers](https://github.com/OsaPL/SpotlightWallpapers) · [leijiancd/spotlight](https://github.com/leijiancd/spotlight) |
 
 历史照片保留来源文件的尺寸。1920×1080 原文件按 1080p 展示。部分旧微软链接如今会返回 100×125 的占位 JPEG，这些文件会被排除。年月导航仅显示实际收录的月份。
 
 ## 维护
+
+三个 GitHub 历史库每天 01:17 UTC 检查一次。归档更新时，采集器核对固定提交中的 Git 对象、下载字节、JPEG 解码结果和尺寸，生成独立的 `assets/data/windows-spotlight-history.json`。原图链接固定到完整提交哈希。图库按横图 SHA-256 合并新旧索引，重复图片保留最早可核实的日期。旧客户端仍能读取原有的微软索引。[历史同步记录](https://github.com/pandaligx/bing-wallpaper-lib/actions/workflows/sync-spotlight-history.yml)
+
+本地重建历史索引使用 `python scripts/sync_spotlight_github.py --checkouts <临时目录>`，需要 Git、Python 和 Pillow。首次会下载候选原图；上游修订号均相同时保持索引字节不变。
 
 日常任务运行 `scripts/sync_spotlight.py`。历史整理使用临时索引，先运行 `scripts/import_spotlight_history.py --collection … --index …`，再用 `scripts/date_spotlight_history.py` 对照固定提交的文件清单、字节长度和 Git 对象。导入微软历史接口使用 `--replay`。通过 `--promote <临时索引> --index assets/data/windows-spotlight.json` 合并有来源证据的记录。导入、去重和失败恢复测试使用 `python -m unittest discover -s scripts -p test_sync_spotlight.py`。

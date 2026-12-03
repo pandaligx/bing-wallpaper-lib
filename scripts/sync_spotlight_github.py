@@ -1,0 +1,144 @@
+"""Index original Windows Spotlight files at immutable commits in three public archives."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date
+import hashlib
+from io import BytesIO
+import json
+from pathlib import Path
+import re
+import subprocess
+
+from PIL import Image
+import sync_spotlight as sync
+
+
+SOURCES = {
+    "liuyal/SpotLightSaver": r"(\d{4}/\d{2}/\d{2})/[0-9a-f]{64}\.png",
+    "OsaPL/SpotlightWallpapers": r"Spotlight/Landscape/[0-9a-f]{64}\.jpg",
+    "leijiancd/spotlight": r"Assets/[0-9a-f]{64}\.jpg",
+}
+DEFAULT_INDEX = sync.INDEX.with_name("windows-spotlight-history.json")
+
+
+def git(repo, *args):
+    return subprocess.check_output(["git", "-c", "safe.directory=" + repo.resolve().as_posix(),
+                                    "-C", str(repo), *args], encoding="utf-8")
+
+
+def candidates(repo, name, revision):
+    files = {}
+    # Only regular files present at this revision. Keep the first commit that
+    # actually contains these bytes at this path, including replacements.
+    for line in git(repo, "ls-tree", "-r", revision).splitlines():
+        meta, path = line.split("\t", 1)
+        mode, kind, blob = meta.split()
+        if mode == "100644" and kind == "blob" and re.fullmatch(SOURCES[name], path):
+            files[(blob, path)] = None
+    log = git(repo, "log", "--reverse", "--format=@%H %cs", "--raw", "--no-abbrev",
+              "--no-renames", "--diff-filter=AM", revision)
+    for line in log.splitlines():
+        if line.startswith("@"):
+            commit, stamp = line[1:].split()
+        elif line.startswith(":") and "\t" in line:
+            meta, path = line.split("\t", 1)
+            blob = meta.split()[3]
+            key = blob, path
+            if key in files and files[key] is None:
+                day = stamp
+                if name == "liuyal/SpotLightSaver":
+                    day = date.fromisoformat(path[:10].replace("/", "-")).isoformat()
+                if day > stamp:
+                    raise ValueError(f"Observation postdates its commit: {name}/{path}")
+                files[key] = (name, commit, path, day, blob)
+    if not files or None in files.values():
+        raise ValueError(f"Missing dated Git evidence in {name}")
+    return list(files.values())
+
+
+def inspect(data, blob):
+    actual = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+    if actual != blob:
+        raise ValueError(f"Git blob mismatch: {blob}")
+    with Image.open(BytesIO(data)) as image:
+        width, height = image.size
+        if (image.format != "JPEG" or width < 1920 or height < 1080
+                or width <= height or width * height > 64_000_000):
+            return None
+        image.load()
+        exif = image.getexif()
+        title = exif.get(270)
+        credit = exif.get(33432) or exif.get(315)
+    return dict(id="spotlight-" + hashlib.sha256(data).hexdigest(), width=width, height=height,
+                title=title.strip()[:200] if isinstance(title, str) else "",
+                copyright=credit.strip()[:300] if isinstance(credit, str) else "", description="")
+
+
+def sync_archives(checkouts, index):
+    checkouts.mkdir(exist_ok=True, parents=True)
+    previous = json.loads(index.read_bytes()) if index.exists() else {"version": 1, "images": []}
+    if previous["version"] != 1:
+        raise ValueError("Unsupported historical index")
+    rows = {r["id"]: r for r in previous["images"]}
+    revisions = {}
+    work = []
+    for name in SOURCES:
+        remote = "https://github.com/" + name + ".git"
+        repo = checkouts / name.split("/")[1]
+        if repo.exists():
+            git(repo, "fetch", "--quiet", "--no-tags", remote, "HEAD")
+            revision = git(repo, "rev-parse", "FETCH_HEAD").strip()
+        else:
+            subprocess.run(["git", "clone", "--quiet", "--bare", "--single-branch", "--no-tags",
+                            "--filter=blob:none", remote, str(repo)], check=True)
+            revision = git(repo, "rev-parse", "HEAD").strip()
+        revisions[name] = revision
+        if previous.get("revisions", {}).get(name) != revision:
+            work.extend(candidates(repo, name, revision))
+    if previous.get("revisions") == revisions:
+        print(f"All three source revisions unchanged. Retained {len(rows)} originals.")
+        return
+
+    receipts = checkouts / "verified-blobs"
+    receipts.mkdir(exist_ok=True)
+    def verify(item):
+        name, commit, path, day, blob = item
+        url = f"https://raw.githubusercontent.com/{name}/{commit}/{path}"
+        receipt = receipts / blob
+        if receipt.exists():
+            meta = json.loads(receipt.read_bytes())
+        else:
+            data = sync.fetch(url, {"raw.githubusercontent.com"}, sync.MAX_IMAGE)
+            meta = inspect(data, blob)
+            receipt.write_text(json.dumps(meta), encoding="utf-8")
+        if meta is not None:
+            return dict(meta, url=url, date=day, date_kind="observed", git_blob=blob,
+                        capture=f"https://github.com/{name}/blob/{commit}/{path}")
+        return None
+
+    # An identical Git blob needs one read. Keep its oldest proven observation.
+    by_blob = {}
+    for item in sorted(work, key=lambda x: (x[3], x[0], x[2])):
+        by_blob.setdefault(item[4], item)
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        for number, row in enumerate(pool.map(verify, by_blob.values()), 1):
+            if row and (row["id"] not in rows or row["date"] < rows[row["id"]]["date"]):
+                rows[row["id"]] = row
+            if number % 100 == 0:
+                print(f"Checked {number}/{len(by_blob)} distinct files", flush=True)
+    if not rows:
+        raise ValueError("No verified historical images")
+    ordered = sorted(rows.values(), key=lambda r: (r["date"], r["id"]), reverse=True)
+    tmp = index.with_suffix(".tmp")
+    tmp.write_text(json.dumps(dict(version=1, revisions=revisions, images=ordered),
+                              indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    tmp.replace(index)
+    print(f"Published {len(ordered)} verified originals to {index}.", flush=True)
+
+
+if __name__ == "__main__":
+    args = argparse.ArgumentParser(description=__doc__)
+    args.add_argument("--checkouts", type=Path, required=True)
+    args.add_argument("--index", type=Path, default=DEFAULT_INDEX)
+    options = args.parse_args()
+    sync_archives(options.checkouts, options.index)
