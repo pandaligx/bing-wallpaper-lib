@@ -2,6 +2,86 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-ff4417da2afb5a31cc30702622d11c86529545c56c9762ee32ff93bdde7b32dc",
+      "date": "2026-12-03",
+      "title": "从朴素小屋到摩天大楼",
+      "description": "吉隆坡坐落在茂密雨林环绕的山谷中，其密集的城市景观在上个世纪左右才拔地而起。19 世纪末的老照片显示，这里曾是一个不起眼的小镇，以茅草屋顶的亚答屋 (attap) 为主，夹杂着几座莫卧儿 (Mughal) 和摩尔 (Moorish) 风格的英式殖民时期建筑。但自 1957 年马来西亚独立以来，这座首都因照片中这些熠熠生辉的高耸建筑闻名于世：数百座摩天大楼鳞次栉比，其中包括石油双塔 (Petronas Towers) 和默迪卡 118 (Merdeka 118) 等超高层建筑。",
+      "copyright": "© Edwin Tan / E+ / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/000157c8-c2ff-ef7c-49f5-dfb67c0c6933_desktop-b026_ds_klcityscape_gettyimages-1488256580_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/404b8216-196a-ab10-2f96-7991c4f9eb71_desktop-b026_ds_klcityscape_gettyimages-1488256580_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-fa87a7c23bae5ff1d949f1349ff267f317d1b156aeadb5ee1e40d4f25563bf37",
+      "date": "2026-12-03",
+      "title": "A trailside wetland",
+      "description": "Though small and shallow, the several lakes that dot this patch of Canterbury land share an outsized cultural cachet. Named the Māori Lakes after New Zealand's indigenous peoples, this grouping of South Island sloughs doesn't get any deeper than 3 feet, making for a wetland-like environment frequented by various waterfowl. The Ngāi Tahu—the principal Māori tribe on the South Island—refer to the lake region as Ōtūwharekai, holding it in high importance as an ancient food-gathering stop on routes between the island's east and west coasts.",
+      "copyright": "© Stewart Watson / 500px / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/afbd4e17-e4cd-8e04-4e43-37437aed0bc3_desktop-b026_ds_maorilakesnz_gettyimages-1412748234_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0d158786-5f73-1711-6f40-e49030ec1417_desktop-b026_ds_maorilakesnz_gettyimages-1412748234_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-ef8c3449109e4109c37f2376b68945658cd2d05b456cb3f175a1b15980ca1e0e",
+      "date": "2026-12-03",
+      "title": "鸭子与深湖",
+      "description": "这些列队巡游的鸭子是聚集在太浩湖的众多水禽的一部分，由于湖水深邃且蓄水量巨大，即使在冬季也不会完全结冰。在这片浩瀚的高山湖泊上，还能看到许多人群：有扬帆航行的，有游泳的，有钓鱼的，还有各种自然爱好者。在湖畔，徒步爱好者成群结队沿着步道跋涉，老饕享受着美食佳肴，赌客则在湖边赌场里碰运气。每年冬天，即便位于两个较为温暖的州（加利福尼亚州和内华达州）之间，这片高海拔地区也会化作粉雪天堂，吸引着滑雪者、单板滑雪者甚至雪圈玩家前往。",
+      "copyright": "© John Doornkamp / Design Pics",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0055ff71-684e-b37e-9369-b503fdb4f240_desktop-b019_ds_laketahoesunset_designpics-1822030_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c9c2fa39-5966-2e13-ce0d-d9c1ac3118b4_desktop-b019_ds_laketahoesunset_designpics-1822030_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-ebd98241e39fdf3d9b0e1d00cc5a980974678ad53a9c9e2247c4808539704730",
+      "date": "2026-12-03",
+      "title": "A pelican's post",
+      "description": "Just around the cape from the famous rock arch punctuating Baja California's southern end, this male brown pelican found a perch bearing its name. Pelican Rock is one of several sea stacks, large and small, that surround the promontory where tourists flock to see the Arch of Cabo San Lucas. Much like a hungry pelican, many of these visitors are also looking for fish: This spot is renowned throughout Mexico and worldwide not only for its iconic above-water scenery, but also as a snorkeling destination.",
+      "copyright": "© htrnr / iStock / Getty Images Plus",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f8364a5b-eb5d-2443-0709-af330278e97f_desktop-b020_ds_pelicancabosanlucas_gettyimages-627290628_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/f8199e8a-b96b-1319-b932-5f7e227ec564_desktop-b020_ds_pelicancabosanlucas_gettyimages-627290628_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-bbab45b278a256c57d7a6a538c3969f9ea5c3c2a11bf2e9f205945c92370aef5",
+      "date": "2026-12-03",
+      "title": "夜色中的山谷",
+      "description": "二十多处已命名的山谷（在英语中称为“valley”或“dale”），构成了英格兰北部这片名为约克郡谷地 (Yorkshire Dales) 的静谧地带，图中展示的即是山谷映照在罕见极光下的动人美景。其中一些山谷的名字因其他事物而为人熟知，比如因毛发蓬乱的大型梗犬而闻名的艾尔谷 (Airedale)，或者以淡味奶酪而著称的温斯利代尔山谷 (Wensleydale)。还有一些山谷的名字则较为直白，比如因银灰色桦木林而得名的银谷 (Silverdale)，或者以幽深地势而命名的深谷 (Deepdale)。图中这片略显诡谲的景观位于里布尔河谷 (Ribblesdale)，其名字源于里布尔河 (River Ribble) - 这条河从附近的里布尔黑德高架桥 (Ribblehead Viaduct) 的奔流而下，蜿蜒 120 公里，最终汇入爱尔兰海 (Irish Sea)。好奇“Ribble”一词的由来吗？虽然它的起源已无从考证，但一些语言学家推测它源于古英语中的“ripel”，意为“裂口”，或许是指这条河在其流经地貌上撕开的一道绵长裂谷。",
+      "copyright": "© Alexander W Helin / Moment / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f2eecb43-7e4e-fbde-2ce1-4c4a8aacb611_desktop-b025_ds_auroratreeuk_gettyimages-2207121356_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/efcb4252-f273-0459-942f-b9c72cc7d322_desktop-b025_ds_auroratreeuk_gettyimages-2207121356_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-b1ef0397fedd1451e493f47857f3149732f23fba55b023a610fc22eee1f88024",
       "date": "2026-12-03",
       "title": "A bubbly bevvy's birthplace",
@@ -30,6 +110,22 @@
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c7ded877-006b-a15e-a7b0-45ac9f88d8b8_desktop-b027_ds_ansepatatesseychelles_estockphoto_2500-270584-01_rm_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-98cf30a7d7b458a85ee2db1e08462d404acfad2c884f1a7df01b410f83512d10",
+      "date": "2026-12-03",
+      "title": "Sakura season",
+      "description": "In springtime each year, people across Japan observe hanami—the treasured tradition of getting outdoors to view nature's breathtaking annual display of cherry blossoms. Japanese cherry trees, known as sakura, reach full bloom in March in the country's south, starting here on the southerly island of Kyushu. Blooms progress northward throughout March and April, passing through Greater Tokyo and ending with the late-thawing northern island of Hokkaido.",
+      "copyright": "© twomeows / Moment / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ac9712dd-f743-50e2-e454-bf4835339835_desktop-b026_ds_blossomskyushu_gettyimages-1802184649_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/dca574eb-2143-654b-779e-16babfae0a61_desktop-b026_ds_blossomskyushu_gettyimages-1802184649_1080x1920.jpg",
       "portrait_width": 1080,
       "portrait_height": 1920
     },
@@ -110,6 +206,22 @@
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0283f73a-b393-9bcd-e5b2-774823a6f444_desktop-b022_ds_mutumriverpantanal_gettyimages-541372330_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-2572bd64e2b404939d5f424d902ea847cb15bd2603ce2c24c6c5c1f4c50c2acd",
+      "date": "2026-12-03",
+      "title": "汊道交错的“海湾”",
+      "description": "巴伊亚布兰卡 (Bahía Blanca) 又名“白色海湾”，既是这片多汊道水域的名称，也是依水而建的都会区的名称。严格来说，这片水域并非海湾，而是河口湾：位于河流（在该地区是指纳波斯塔格兰德河）与其入海口之间的过渡水道，咸水和淡水在这里交融，形成半咸水。这座建在河口湾上的城市（当地约 30 万居民将其简称为“巴伊亚”）是布宜诺斯艾利斯省海岸上的多个阿根廷港口之一（该省的名字容易让人误解，因为它并不包括阿根廷首都布宜诺斯艾利斯）。",
+      "copyright": "© Elen11 / iStock / Getty Images Plus",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5a7ffac8-3af6-806e-65fb-cbb664181c22_desktop-b019_ds_bahiablancaargentina_gettyimages-1054780748_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/5abd456d-8b44-c00d-ea38-83bb08887edf_desktop-b019_ds_bahiablancaargentina_gettyimages-1054780748_1080x1920.jpg",
       "portrait_width": 1080,
       "portrait_height": 1920
     },
