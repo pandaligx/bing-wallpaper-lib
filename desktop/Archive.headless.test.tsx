@@ -171,6 +171,7 @@ test("acts directly on individual photos in the gallery, favorites and local fol
   }));
   const transfers: [string, boolean][] = [];
   const applied: string[] = [];
+  const locks: string[] = [];
   const file = "local.jpg";
   const longName = "A much longer wallpaper title ".repeat(6) + ".jpg";
   const app = await open("./App.tsx", {
@@ -182,6 +183,12 @@ test("acts directly on individual photos in the gallery, favorites and local fol
         "Library.favorites": "[]",
         "Library.source": "",
         "Library.canApplyWallpaper": true,
+        "Library.canApplyLockScreen": true,
+        "Library.downloadToLockScreen": (date: string) => {
+          locks.push(date);
+          return JSON.stringify({ path: date + ".jpg", reused: true });
+        },
+        "Library.applyLocalLockScreen": (name: string, folder: string) => { locks.push(folder + "/" + name); },
         "Library.beginDownload": null,
         "Library.finishDownload": null,
         "Library.downloadHistory": "[]",
@@ -210,6 +217,12 @@ test("acts directly on individual photos in the gallery, favorites and local fol
     [date, false],
     [photos[0].date, true],
   ]);
+  await app.press("card-lock-" + date);
+  await app.waitFor("Lock screen updated");
+  await app.press("latest-photo");
+  await app.press("lock-photo");
+  await app.waitUntil(() => locks.length === 2);
+  await app.press("close-preview");
   await app.press("card-favorite-" + date);
   await app.press("nav-favorites");
   await app.waitFor("card-favorite-" + date);
@@ -223,6 +236,14 @@ test("acts directly on individual photos in the gallery, favorites and local fol
   await app.press("apply-local-" + file);
   await app.waitUntil(() => applied.length === 1);
   expect(applied).toEqual([file]);
+  await app.press("lock-local-" + file);
+  await app.press("label:Preview " + file);
+  await app.press("lock-local-preview");
+  await app.waitUntil(() => locks.length === 4);
+  expect(locks).toEqual([date, photos[0].date, "fixture/" + file, "fixture/" + file]);
+  expect(applied).toEqual([file]);
+  expect(transfers.length).toBe(2);
+  await app.press("close-local");
   await app.press("delete-local-" + file);
   await app.waitFor("role:alertdialog[Delete selected (1)?]");
   await app.press("cancel-delete");

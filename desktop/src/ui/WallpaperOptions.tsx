@@ -2,7 +2,7 @@ import { createAnimatedValue, effect, reduceMotion, signal, View } from "nsh";
 import { Text } from "./Text";
 import { Icon } from "./Icon";
 import { Input, Select, Slider, Switch, type InputProps } from "nsh/base";
-import { uiFontSize } from "../preferences";
+import { run, uiFontSize } from "../preferences";
 import { GlassFace, glass, menuItemClass, opaqueMaterials, popupClass } from "./Glass";
 import { ActionHint } from "./Action";
 import type { IconName } from "./Icon";
@@ -82,7 +82,7 @@ interface ToggleProps {
   label: string;
   value: boolean;
   disabled?: boolean;
-  change: (v: boolean) => void;
+  change: (v: boolean) => unknown;
 }
 
 function thumbLift(kind: "slider" | "switch") {
@@ -175,18 +175,28 @@ function SwitchTrack(props: ToggleProps) {
 }
 
 export function Toggle(props: ToggleProps) {
+  const pending = signal<boolean | null>(null);
+  const checked = () => pending() ?? props.value;
+  function change(next: boolean) {
+    if (props.disabled || pending() !== null || next === props.value) return;
+    pending.set(next);
+    run(async () => {
+      try { await props.change(next); }
+      finally { pending.set(null); }
+    });
+  }
   return (
     <Switch
         testID={props.id}
-        checked={props.value}
+        checked={checked()}
         disabled={props.disabled}
         accessibilityLabel={props.label}
-        onChange={({ checked }) => props.change(checked)}
+        onChange={({ checked }) => change(checked)}
         trackClass="hidden"
         class="min-h-8 flex-row items-center gap-2 rounded-lg focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-45"
     >
       <FieldLabel label={props.label} />
-      <SwitchTrack {...props} />
+      <SwitchTrack id={props.id} label={props.label} value={checked()} disabled={props.disabled} change={change} />
     </Switch>
   );
 }

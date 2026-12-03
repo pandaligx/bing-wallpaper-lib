@@ -218,7 +218,7 @@ export function favorite(photo: Photo) {
 export interface Job {
   photo: Photo;
   state: "Waiting" | "Active" | "Done" | "Skipped" | "Failed" | "Pause" | "Cancelled";
-  apply: boolean;
+  apply: boolean | "lockScreen";
   monitor?: string;
   error?: string;
   path?: string;
@@ -286,12 +286,14 @@ async function worker() {
         Library.beginDownload(date);
         reserved = true;
         const result = JSON.parse(
-          job.apply && job.monitor !== undefined
+          job.apply === "lockScreen" ? await Library.downloadToLockScreen(date)
+          : job.apply && job.monitor !== undefined
             ? await Library.downloadToMonitor(date, job.monitor)
             : await Library.download(date, job.apply),
         );
         change(date, { state: result.reused ? "Skipped" : "Done", path: result.path });
-        if (job.apply) {
+        if (job.apply === "lockScreen") notify(t("Lock screen updated"));
+        else if (job.apply) {
           applied.set(true);
           notify(t("Applied"));
         } else if (!pending.length && !isError()) notify(result.path);
@@ -312,8 +314,8 @@ async function worker() {
     if (workers === 0) void scanLocalFiles().catch(reportError);
   }
 }
-export function enqueue(items: Photo[], apply = false, monitor?: string) {
-  if (apply) applied.set(false);
+export function enqueue(items: Photo[], apply: Job["apply"] = false, monitor?: string) {
+  if (apply === true) applied.set(false);
   const busy = new Set(
     jobs()
       .filter((j) => j.state === "Active" || j.state === "Waiting")
@@ -378,6 +380,6 @@ export function removeJobs(dates: string[]) {
   );
   saveHistory();
 }
-export function download(photo: Photo, apply: boolean, monitor?: string) {
+export function download(photo: Photo, apply: Job["apply"], monitor?: string) {
   enqueue([photo], apply, monitor);
 }

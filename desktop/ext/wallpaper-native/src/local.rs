@@ -136,16 +136,13 @@ pub fn details(folder: &str, name: &str) -> Result<Option<String>> {
     })
 }
 
-pub fn apply(folder: &str, name: &str, monitor: Option<String>) -> Result<()> {
+pub fn apply(folder: &str, name: &str, destination: crate::WallpaperDestination) -> Result<()> {
     let settings = crate::preferences::load()?;
     let root = settings.effective_download_dir()?;
     ensure!(root == Path::new(folder), "下载目录已更改，请刷新图库");
     let path = file(&root, name)?;
     crate::transfer::validate_image(&path)?;
-    crate::platform::apply(
-        &path,
-        &crate::monitor_target(monitor, settings.wallpaper_target),
-    )
+    destination.apply(&path, settings.wallpaper_target)
 }
 
 pub fn delete(folder: &str, names: &str) -> Result<String> {

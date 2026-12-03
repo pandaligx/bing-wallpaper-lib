@@ -21,6 +21,7 @@ export interface Preferences {
   auto_wallpaper_minute: number;
   auto_wallpaper_exit_after_done: boolean;
   last_auto_wallpaper_date?: string | null;
+  last_daily_wallpaper_completion?: string | null;
   periodic_task_enabled: boolean;
   periodic_interval_minutes: number;
   periodic_daily_first_latest: boolean;
@@ -62,6 +63,7 @@ export function reportError(error: unknown, retry?: () => void) {
 }
 export const applied = signal(false);
 export const canApply = signal(false);
+export const canSetLockScreen = signal(false);
 const labels = signal<Record<string, string>>({});
 const keys =
   "Home|Settings|Wallpaper library|Downloaded wallpapers|Favorites|Download center|Archive|Navigation|Appearance|Language|Follow system|Light|Dark|System|Default|Original|Wallpaper download folder|Choose and save|Open folder|Global resolution|Multi-monitor wallpaper|Sync all displays|No display detected|Automatic wallpaper|Startup|Run in background / show tray icon|Change wallpaper daily|Exit after automatic wallpaper|Wallpaper source|Latest daily wallpaper|Random from all history|Random from favorites|Execution time|Change once now|Enable periodic task scheduler|Use latest Bing wallpaper for the first run each day|Later wallpaper source|Repeat interval|Periodic interval range hint|Maintenance|Clear wallpaper cache|Check for updates|View release notes|About|Version|Copyright|Project home|Download|Set as wallpaper|Preview|Favorite|Cancel favorite|Refresh|Loading wallpaper list...|No favorite wallpapers yet|No downloaded wallpapers yet|Delete selected|Delete|Select all|Clear selection|Refresh wallpaper list|Back to top|Download by date range|Download date range|All history|Current month|Select a date range|Download progress|Failed|Skipped|Update now|Already up to date|Update available|Later|Open main window|Exit|Exit application|Minimize to tray|Exit app prompt".split(
@@ -70,6 +72,10 @@ const keys =
 keys.push("Speed", "Remaining");
 export const monthNames = "January February March April May June July August September October November December".split(" ");
 const extras: Record<string, string[]> = {
+  "Set as lock screen": ["设为锁屏壁纸", "ロック画面に設定", "잠금 화면으로 설정", "На экран блокировки", "Définir comme écran de verrouillage"],
+  "Lock screen updated": ["已设置锁屏壁纸", "ロック画面を更新しました", "잠금 화면을 변경했습니다", "Экран блокировки обновлён", "Écran de verrouillage mis à jour"],
+  Hour: ["时", "時", "시", "Часы", "Heures"],
+  Minute: ["分", "分", "분", "Минуты", "Minutes"],
   "Photo transitions": ["图片动效", "写真のアニメーション", "사진 전환 효과", "Анимация фотографий", "Transitions des photos"],
   "Enabled": ["开启", "オン", "켜짐", "Включено", "Activées"],
   "Disabled": ["关闭", "オフ", "꺼짐", "Выключено", "Désactivées"],
@@ -311,16 +317,32 @@ export function configure(patch: Partial<Preferences>, schedule = false) {
   const raw = JSON.stringify(patch);
   return readOrEdit(() => schedule ? Library.configureSchedule(raw) : Library.configure(raw));
 }
-export function run(action: () => Promise<unknown>) {
-  void action().catch((error) => reportError(error));
+export async function run(action: () => unknown) {
+  try { await action(); }
+  catch (error) { reportError(error); }
 }
 export async function startup(enabled: boolean) {
-  const sys = (v: boolean) => Library.configureStartup(v);
-  await sys(enabled);
-  try {
-    await configure({ startup_enabled: enabled });
-  } catch (error) {
-    await sys(!enabled);
-    throw error;
-  }
+  await readOrEdit(async () => {
+    const previous = preferences()!;
+    if (enabled && previous.periodic_task_enabled) throw Error(t("Enable periodic task scheduler"));
+    await Library.configureStartup(enabled);
+    try {
+      return await Library.configure(JSON.stringify({ startup_enabled: enabled }));
+    } catch (error) {
+      await Library.configureStartup(previous.startup_enabled);
+      throw error;
+    }
+  });
+}
+export function setPeriodicEnabled(enabled: boolean) {
+  return readOrEdit(async () => {
+    const disableStartup = enabled && preferences()?.startup_enabled;
+    if (disableStartup) await Library.configureStartup(false);
+    try {
+      return await Library.configureSchedule(JSON.stringify({ periodic_task_enabled: enabled }));
+    } catch (error) {
+      if (disableStartup) await Library.configureStartup(true);
+      throw error;
+    }
+  });
 }

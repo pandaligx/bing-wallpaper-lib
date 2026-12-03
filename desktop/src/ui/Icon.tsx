@@ -2,6 +2,7 @@ import { Image, token } from "nsh";
 
 // Lucide 0.468.0 geometry. The accompanying icons-LICENSE.txt contains the license.
 const shapes = {
+  lock: '<rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />',
   languages:
     '<path d="m5 8 6 6" /> <path d="m4 14 6-6 2-3" /> <path d="M2 5h12" /> <path d="M7 2h1" /> <path d="m22 22-5-10-5 10" /> <path d="M14 18h6" />',
   house:

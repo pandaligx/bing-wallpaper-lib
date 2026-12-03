@@ -32,6 +32,7 @@ import {
   uiFontSize,
   applied,
   canApply,
+  canSetLockScreen,
   configure,
   loadPreferences,
   monthNames,
@@ -203,6 +204,7 @@ function App() {
   Application.on("reopen", show);
   run(scanLocalFiles);
   run(async () => canApply.set(await Library.canApplyWallpaper()));
+  run(async () => canSetLockScreen.set(await Library.canApplyLockScreen()));
   Application.on("quit", flushHistory);
   effect(() => {
     const settings = preferences();
@@ -295,33 +297,37 @@ function App() {
     };
   });
   let dailyBusy = false;
-  let lastDaily: string | null | undefined;
-  let configuredMarker: string | undefined;
+  let lastDaily: string | undefined;
+  const dailySchedule = computed(() => {
+    const s = preferences();
+    return s?.auto_wallpaper_enabled ? s.auto_wallpaper_hour + ":" + s.auto_wallpaper_minute : "";
+  });
   effect(() => {
-    const settings = preferences();
-    if (!settings?.auto_wallpaper_enabled) return;
-    const configured = settings.last_auto_wallpaper_date || "";
-    if (configuredMarker !== configured) {
-      lastDaily = configured;
-      configuredMarker = configured;
-    }
+    if (!dailySchedule()) return;
+    lastDaily ??= preferences()?.last_daily_wallpaper_completion ?? "";
+    let watching = true;
+    let timer: ReturnType<typeof setTimeout>;
     const tick = async () => {
-      if (dailyBusy) return;
-      dailyBusy = true;
       try {
-        const marker = await Library.tickDaily();
-        if (marker && marker !== lastDaily && settings === preferences()) {
-          lastDaily = marker;
-          notify(t("Applied"));
-          if (preferences()?.auto_wallpaper_exit_after_done) Application.quit();
+        if (!dailyBusy) {
+          dailyBusy = true;
+          try {
+            const marker = await Library.tickDaily();
+            if (marker && marker !== lastDaily && preferences()?.auto_wallpaper_enabled) {
+              lastDaily = marker;
+              notify(t("Applied"));
+              if (preferences()?.auto_wallpaper_exit_after_done) Application.quit();
+            }
+          } finally {
+            dailyBusy = false;
+          }
         }
       } finally {
-        dailyBusy = false;
+        if (watching) timer = setTimeout(() => run(tick), 60000 - Date.now() % 60000);
       }
     };
     run(tick);
-    const timer = setInterval(() => run(tick), 60_000);
-    return () => clearInterval(timer);
+    return () => { watching = false; clearTimeout(timer); };
   });
   effect(() => {
     if (!ready() || !source()) return;

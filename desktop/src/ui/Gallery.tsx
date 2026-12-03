@@ -5,7 +5,7 @@ import { Text } from "./Text";
 import type { ListRef, ViewRef } from "nsh";
 import { Icon } from "./Icon";
 import { CarouselImage } from "./CarouselImage";
-import { WallpaperAction } from "./WallpaperAction";
+import { LockScreenAction, WallpaperAction } from "./WallpaperAction";
 import { PhotoViewer } from "./PhotoViewer";
 import { Button } from "nsh/base";
 import {
@@ -68,6 +68,8 @@ function CardActions(props: { photo: Photo; featured?: boolean; anchor?: () => V
           disabled={busy() || !canApply()}
           apply={(id) => download(props.photo, true, id)}
         />
+        <LockScreenAction id={(props.featured ? "hero-" : "card-") + "lock-" + props.photo.date}
+          disabled={busy()} press={() => download(props.photo, "lockScreen")} />
         <Action
           icon="download"
           id={(props.featured ? "hero-" : "card-") + "download-" + props.photo.date}
@@ -401,6 +403,8 @@ export function Preview(props: { photo: Photo }) {
             disabled={!canApply() || active().includes(item().date)}
             apply={(id) => download(item(), true, id)}
           />
+          <LockScreenAction id="lock-photo" disabled={active().includes(item().date)}
+            press={() => download(item(), "lockScreen")} />
         </View>
       )}
     />

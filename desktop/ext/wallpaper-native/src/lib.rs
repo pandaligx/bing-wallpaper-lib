@@ -106,17 +106,27 @@ fn monitor_target(
     }
 }
 
-async fn download_image(
-    date: String,
-    apply: bool,
-    monitor: Option<String>,
-) -> Result<String, String> {
+enum WallpaperDestination {
+    Desktop(Option<String>),
+    LockScreen,
+}
+
+impl WallpaperDestination {
+    fn apply(self, path: &std::path::Path, fallback: settings::WallpaperTarget) -> AppResult<()> {
+        match self {
+            Self::Desktop(monitor) => platform::apply(path, &monitor_target(monitor, fallback)),
+            Self::LockScreen => platform::apply_lock_screen(path),
+        }
+    }
+}
+
+async fn download_image(date: String, destination: Option<WallpaperDestination>) -> Result<String, String> {
     let entry = catalog::entry(&date).map_err(message)?;
     runtime()
         .map_err(message)?
         .spawn(async move {
             let settings = crate::preferences::load()?;
-            let target = monitor_target(monitor, settings.wallpaper_target.clone());
+            let target = settings.wallpaper_target.clone();
             let result =
                 transfer::controlled_download(entry, settings, queue::control(&date)).await;
             if result
@@ -126,9 +136,9 @@ async fn download_image(
                 transfer::discard_paused(&date).await?;
             }
             let (path, reused) = result?;
-            if apply {
+            if let Some(destination) = destination {
                 let file = path.clone();
-                tokio::task::spawn_blocking(move || platform::apply(&file, &target)).await??;
+                tokio::task::spawn_blocking(move || destination.apply(&file, target)).await??;
             }
             Ok::<_, anyhow::Error>(serde_json::json!({"path":path,"reused":reused}).to_string())
         })
@@ -232,13 +242,7 @@ impl Library {
     }
     /// Check the fixed-time task while the window is open, including after wake.
     pub async fn tick_daily() -> Result<String, String> {
-        disk("检查每日壁纸任务", || {
-            schedule::run("--daily-wallpaper")?;
-            Ok(crate::preferences::load()?
-                .last_auto_wallpaper_date
-                .map_or_else(String::new, |date| date.to_string()))
-        })
-        .await
+        disk("检查每日壁纸任务", schedule::tick_daily).await
     }
     /// Confirm that the upgraded UI can read and display its offline library.
     pub fn window_ready() {
@@ -396,12 +400,22 @@ impl Library {
 
     /// Download and validate the selected resolution, optionally setting it as the desktop.
     pub async fn download(date: String, apply: bool) -> Result<String, String> {
-        download_image(date, apply, None).await
+        download_image(date, apply.then_some(WallpaperDestination::Desktop(None))).await
     }
 
     /// Apply a download to one screen (empty ID means all screens) for this operation.
     pub async fn download_to_monitor(date: String, monitor: String) -> Result<String, String> {
-        download_image(date, true, Some(monitor)).await
+        download_image(date, Some(WallpaperDestination::Desktop(Some(monitor)))).await
+    }
+
+    /// Download or reuse the selected image and apply it only to the lock screen.
+    pub async fn download_to_lock_screen(date: String) -> Result<String, String> {
+        download_image(date, Some(WallpaperDestination::LockScreen)).await
+    }
+
+    /// Whether the current desktop has a separate lock-screen image provider.
+    pub async fn can_apply_lock_screen() -> Result<bool, String> {
+        disk("检查锁屏壁纸支持", || Ok(platform::lock_screen_available())).await
     }
 
     /// Reserve a date before the asynchronous download starts, including its metadata probe.
@@ -489,12 +503,17 @@ impl Library {
 
     /// Apply a completed local image without contacting a remote server.
     pub async fn apply_local(name: String, folder: String) -> Result<(), String> {
-        disk("设置本地壁纸", move || local::apply(&folder, &name, None)).await
+        disk("设置本地壁纸", move || local::apply(&folder, &name, WallpaperDestination::Desktop(None))).await
     }
 
     /// Apply an existing image to a one-time display selection.
     pub async fn apply_local_to_monitor(name: String, monitor: String, folder: String) -> Result<(), String> {
-        disk("设置显示器壁纸", move || local::apply(&folder, &name, Some(monitor))).await
+        disk("设置显示器壁纸", move || local::apply(&folder, &name, WallpaperDestination::Desktop(Some(monitor)))).await
+    }
+
+    /// Apply a validated original from the current local gallery to the lock screen.
+    pub async fn apply_local_lock_screen(name: String, folder: String) -> Result<(), String> {
+        disk("设置本地锁屏壁纸", move || local::apply(&folder, &name, WallpaperDestination::LockScreen)).await
     }
 
     /// Read signed release notes after a supervised update launches its new window.

@@ -84,6 +84,20 @@ pub fn configure(raw: &str) -> Result<String> {
         "时间超出范围"
     );
     let mut changes = changes.clone();
+    if periodic && next.periodic_task_enabled && previous.startup_enabled {
+        changes.insert("startup_enabled".into(), Value::Bool(false));
+    }
+    let trigger_changed = if daily {
+        next.auto_wallpaper_enabled != previous.auto_wallpaper_enabled
+            || next.auto_wallpaper_hour != previous.auto_wallpaper_hour
+            || next.auto_wallpaper_minute != previous.auto_wallpaper_minute
+    } else {
+        next.periodic_task_enabled != previous.periodic_task_enabled
+            || next.periodic_interval_minutes != previous.periodic_interval_minutes
+    };
+    if !trigger_changed {
+        return preferences::edit(&dir, &changes);
+    }
     let task_lock = crate::schedule::task_lock(&dir)?;
     task_lock.lock_exclusive()?;
     if daily && (next.auto_wallpaper_enabled || !changes.contains_key("auto_wallpaper_enabled")) {

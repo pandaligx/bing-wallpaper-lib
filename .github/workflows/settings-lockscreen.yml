@@ -1,0 +1,96 @@
+name: Settings and lock screen acceptance
+on:
+  push:
+    branches: [codex/settings-lockscreen-44]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2022
+            target: windows
+            archive: nsh-windows-x86_64.zip
+          - runner: ubuntu-24.04
+            target: linux
+            archive: nsh-linux-x86_64.tar.gz
+    runs-on: ${{ matrix.runner }}
+    environment: desktop-ci
+    timeout-minutes: 100
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NSH_ARCHIVE: ${{ matrix.archive }}
+      CARGO_NET_GIT_FETCH_WITH_CLI: "true"
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target/nsh-cargo
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      APPIMAGE_EXTRACT_AND_RUN: "1"
+      BING_WALLPAPER_UPDATE_PUBLIC_KEY: ${{ vars.BING_WALLPAPER_UPDATE_PUBLIC_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check production build inputs
+        if: inputs.distribution
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(node -p 'require("./desktop/nsh.json").version')
+          [[ "$GITHUB_REF" == "refs/tags/v$version" && -n "$BING_WALLPAPER_UPDATE_PUBLIC_KEY" ]]
+      - name: Install pinned CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          gh release download v0.8.0 --repo longbridge/nsh --pattern "$NSH_ARCHIVE" --pattern "$NSH_ARCHIVE.sha256"
+          if command -v sha256sum >/dev/null; then sha256sum -c "$NSH_ARCHIVE.sha256"; else shasum -a 256 -c "$NSH_ARCHIVE.sha256"; fi
+          if [[ "$NSH_ARCHIVE" == *.zip ]]; then unzip -qo "$NSH_ARCHIVE"; else tar -xf "$NSH_ARCHIVE"; fi
+          echo "$RUNNER_TEMP/nsh/bin" >> "$GITHUB_PATH"
+      - name: Prepare Linux native build
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get -o Dir::Etc::sourcelist=sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -o Acquire::Retries=3 update -qq
+          sudo apt-get install -y libgtk-4-dev libwebkitgtk-6.0-dev libssl-dev libxdo-dev libfuse2t64 xvfb dbus-x11 x11-utils python3-gi gir1.2-pango-1.0
+          # Extract the build input privately so the installed-package test exercises its font.
+          mkdir -p "$RUNNER_TEMP/wallpaper-font"
+          (cd "$RUNNER_TEMP/wallpaper-font" && apt-get download fonts-noto-cjk && dpkg-deb -x ./*.deb .)
+          echo "BING_NOTO_CJK_ROOT=$RUNNER_TEMP/wallpaper-font" >> "$GITHUB_ENV"
+          gh release download continuous --repo AppImage/appimagetool --pattern appimagetool-x86_64.AppImage --dir "$RUNNER_TEMP"
+          chmod +x "$RUNNER_TEMP/appimagetool-x86_64.AppImage"
+          echo "NSH_APPIMAGETOOL=$RUNNER_TEMP/appimagetool-x86_64.AppImage" >> "$GITHUB_ENV"
+      - name: Package portable Windows executable
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/build-nsh-windows.ps1 -SkipCheck
+      - name: Package native application with the headless wallpaper task
+        if: runner.os != 'Windows'
+        shell: bash
+        run: bash scripts/package-nsh-unix.sh ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tested-package-${{ matrix.target }}
+          path: target/nsh-release/*
+          if-no-files-found: error
+      - name: Check native Windows settings and lock screen
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/test-windows-daily-completion.ps1 -Exe (Get-Item target/nsh-release/*.exe).FullName
+      - uses: actions/upload-artifact@v4
+        if: always() && runner.os == 'Windows'
+        with:
+          name: daily-acceptance
+          path: target/daily-acceptance/result.json
+          if-no-files-found: ignore
+      - name: Check KDE lock screen
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y libkf5config-bin
+          xvfb-run -a dbus-run-session -- bash scripts/test-linux-lock-screen.sh

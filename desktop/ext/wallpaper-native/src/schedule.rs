@@ -34,13 +34,29 @@ pub fn run(argument: &str) -> Result<()> {
     let lock = task_lock(&root)?;
     match lock.try_lock_exclusive() {
         Ok(()) => (),
-        Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => return Ok(()),
+        Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
+            ensure!(argument != "--change-now", "已有壁纸任务正在执行");
+            return Ok(());
+        }
         Err(e) => return Err(e.into()),
     }
+    run_locked(&root, daily, argument == "--change-now")
+}
+
+pub fn tick_daily() -> Result<String> {
+    let root = paths::config_dir()?;
+    let lock = task_lock(&root)?;
+    // An OS-triggered job may already be applying the image. Observe its commit
+    // under the same lock so the open window sees completion immediately.
+    lock.lock_exclusive()?;
+    run_locked(&root, true, false)?;
+    Ok(preferences::load()?.last_daily_wallpaper_completion.unwrap_or_default())
+}
+
+fn run_locked(root: &std::path::Path, daily: bool, manual: bool) -> Result<()> {
     let now = Local::now();
     let today = now.date_naive();
-    let settings: AppSettings = serde_json::from_str(&preferences::get()?)?;
-    let manual = argument == "--change-now";
+    let settings: AppSettings = preferences::load()?;
     if daily && !manual {
         if !settings.auto_wallpaper_enabled || settings.last_auto_wallpaper_date == Some(today) {
             return Ok(());
@@ -104,14 +120,14 @@ pub fn run(argument: &str) -> Result<()> {
         return Ok(());
     }
     let change = if daily {
-        json!({"last_auto_wallpaper_date":today})
+        json!({"last_auto_wallpaper_date":today, "last_daily_wallpaper_completion": chrono::Utc::now().to_rfc3339()})
     } else if choice.used_daily_latest {
         json!({"last_periodic_latest_date":today})
     } else {
         json!({})
     };
     if let Some(patch) = change.as_object().filter(|v| !v.is_empty()) {
-        preferences::edit(&root, patch)?;
+        preferences::edit(root, patch)?;
     }
     if !daily {
         paths::write_atomic(
