@@ -16,6 +16,8 @@ test("switches catalogues and previews two Spotlight originals collected on the 
   await app.waitFor("photo-" + first);
   await app.waitFor("photo-" + second);
   await app.waitFor("photo-" + date, { state: "gone" });
+  await app.waitFor("hero-favorite-" + first);
+  await app.waitFor("hero-favorite-" + date, { state: "gone" });
   await app.press("photo-" + first);
   await app.waitUntil(() => app.texts().includes("Photographer A"));
   await app.keyboard.press("right");
@@ -28,7 +30,9 @@ test("switches catalogues and previews two Spotlight originals collected on the 
 });
 
 test("interrupts an opening preview and restores its gallery entry", async () => {
-  const items = ["2026-04-02", "2026-04-01"].map(date => ({date, headline:date, description:"", thumbnail:"", preview:""}));
+  const items = ["2026-04-02", "2026-04-01"].map(date => ({
+    date, headline: date, description: "Archive detail " + date, thumbnail: "", preview: "",
+  }));
   const app = await open("./App.tsx", {platform:"windows", width:1100, height:740, reducedMotion:false,
     modules: {"wallpaper-native": {"Library.source":"", "Library.catalog":JSON.stringify(items)}}});
   await app.waitFor("photo-2026-04-02");
@@ -39,7 +43,7 @@ test("interrupts an opening preview and restores its gallery entry", async () =>
   await app.keyboard.press("enter");
   await app.waitFor("close-preview");
   await app.keyboard.press("right");
-  await app.waitUntil(() => app.texts().some(text => text.startsWith("2026-04-01 ·")));
+  await app.waitUntil(() => app.texts().includes("2026-04-01 · Archive detail 2026-04-01"));
   for (const [width, height] of [[920, 800], [1110, 800], [920, 800], [1900, 520]]) {
     await app.setViewport(width, height);
     const frame = app.layout("preview-image")!;

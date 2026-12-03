@@ -107,7 +107,6 @@ function Featured(props: { available: number; viewportHeight: number; visible: b
     return recent.filter((photo) => photo.date >= cutoff);
   });
   const index = signal(0);
-  effect(() => { collection(); index.set(0); });
   const presented = signal<Photo | null>(null);
   const countdown = createMotion({ initial: { scaleX: 0, opacity: 1 } });
   const at = (delta = 0) => slides()[(index() + delta + slides().length) % slides().length];
@@ -258,8 +257,10 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
         class="flex-1"
         header={
           <If when={page() === "home" && photos().length > 0}>
-            <Featured available={windowSize().width - props.sidebarWidth - 24} viewportHeight={viewportHeight()} visible={heroVisible() && !props.covered}
-              measured={(height) => { heroHeight = height; updateScroll(offsetY); }} />
+            <Each of={[collection()]} key={(kind) => kind}>
+              {() => <Featured available={windowSize().width - props.sidebarWidth - 24} viewportHeight={viewportHeight()} visible={heroVisible() && !props.covered}
+                measured={(height) => { heroHeight = height; updateScroll(offsetY); }} />}
+            </Each>
           </If>
         }
         numColumns={columns(props.sidebarWidth)}
