@@ -130,6 +130,22 @@
       "portrait_height": 1920
     },
     {
+      "id": "spotlight-bbb21a178a878b49bb318c221350a658bd14c7f6840e77bd54a4e4fbaa7c2a97",
+      "date": "2026-12-03",
+      "title": "重建的堡垒",
+      "description": "在近期得到修复之前，博博利采城堡 (Bobolice Castle) 曾是一座被洗劫一空的废墟。它是如今被称为“鹰巢之路”(Trail of the Eagle's Nests) 的防御网络中的 25 座城堡之一。据信，其中大多数城堡建于 14 世纪卡齐米日大帝 (Casimir the Great) 统治时期，当时，这位君主继承了战火纷飞的波兰王国，并将其发展为繁荣强国。鹰巢之路的城堡大多建在高耸的岬角和山坡上，用以巩固波兰多山的西部边境，抵御波西米亚等敌对国家的侵袭。博博利采城堡也始终恪尽职守，直到 1657 年遭瑞典人洗劫，仅余断壁残垣，到 2004 年才开始重建。",
+      "copyright": "© Manfred Bortoli / Sime / eStock",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/098fe95f-daf4-461c-c3ce-66cead7edf06_desktop-b024_ds_bobolicecastlepoland_estockphoto_2001-469668-01_rm_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/4f79f5ae-a9c6-f813-f5ec-91cce8ebcdd2_desktop-b024_ds_bobolicecastlepoland_estockphoto_2001-469668-01_rm_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-bbab45b278a256c57d7a6a538c3969f9ea5c3c2a11bf2e9f205945c92370aef5",
       "date": "2026-12-03",
       "title": "夜色中的山谷",
@@ -206,6 +222,54 @@
         "CN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/9a794982-efa3-ba14-10ae-8bd92a6555e7_desktop-b023_ds_clownfishphilippines_shutterstock_offset_2023788884_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-a6cccb06faf9967e3f54682a7f3f5b72b7f78ef8ac006c02d27a79cf62c7d0ac",
+      "date": "2026-12-03",
+      "title": "渴了吗？",
+      "description": "不妨将这张汹涌的阿尔卑斯山急流照片保存下来，每天提醒你补充水分。我们眼前的河流名为 Gelgia，从马尔莫雷拉湖奔涌而下，该湖是位于瑞士格劳宾登州高海拔地区的水库。瑞士素有“欧洲水塔”之称，拥有巨大的淡水储量，占欧洲大陆饮用水供应量的 6%。除此之外，欧洲最重要的两条城市河流 - 莱茵河和罗讷河 - 均发源于瑞士，其源头都是像 Gelgia 河这样的不起眼的山间溪流。",
+      "copyright": "© Abstract Aerial Art / Digital Vision / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/fcb2c947-6dab-8ab1-c50d-a13d30350618_desktop-b019_ds_laidamarmorera_gettyimages-1166021145_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/2b6a9cc4-7d83-c17b-9c89-10e568c743d0_desktop-b019_ds_laidamarmorera_gettyimages-1166021145_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-a0dac4045b55adf1211998df73ce3d49004070816a95631050d42bd1c5c1cdf5",
+      "date": "2026-12-03",
+      "title": "A gorge-spanning sanctuary",
+      "description": "As breathtaking as any of Europe's grand basilicas, this canyon-crossing landmark lies an ocean away from the 'Old World.' Rising 330 feet above the Guáitara River in the wilds of southwestern Colombia, the Sanctuary of Las Lajas is built against a rock face that serves as the interior's back wall and bears a mural of Mary, which long predates the sanctuary and is claimed by some to be miraculous in origin. While no one knows who painted the mural or exactly how long it's been there, the site has drawn pious South American pilgrims since the 18th century, and was home to a series of small shrines and chapels before the current basilica was finished in 1949.",
+      "copyright": "© hector campoy cifuentes / iStock / Getty Images Plus",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/986c0dc5-40cb-7c5e-b3ad-9d69dd915334_desktop-b021_ds_laslajassanctuary_gettyimages-1963021782_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/d6bb9267-5546-ab5a-0107-f1ae56998d91_desktop-b021_ds_laslajassanctuary_gettyimages-1963021782_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-a0a578a51327742d9c3329064cc295e9169e0d9e5bb4e9abeb2e1aac17d0d04c",
+      "date": "2026-12-03",
+      "title": "Don't call them ponies",
+      "description": "On the shaggy and smallish side, Icelandic horses are descendants of ponies brought by Vikings from their colonies in the British Isles. Despite their diminutive size, they're indeed classified as horses—the only breed found here in Iceland. In a herd of these hoofers, you'll see coats that vary in color as much as the earthy landscapes of their home island. In fact, the Icelandic language has more than 100 names for the horses' manifold hues and patterns.",
+      "copyright": "© twildlife / iStock / Getty Images Plus",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f5efeb86-6015-362b-b3f0-ad48b59b58c4_desktop-b017_ds_horsesiceland_gettyimages-675063615_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/e0fd404b-0702-80cd-ee27-f967e75676d6_desktop-b017_ds_horsesiceland_gettyimages-675063615_1080x1920.jpg",
       "portrait_width": 1080,
       "portrait_height": 1920
     },
@@ -415,6 +479,38 @@
         "CN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b9f19e44-9169-1268-3414-6a186a8b6655_desktop-b027_ds_elkjaspernp_gettyimages-1433171622_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-55100ec807105772cd7b171031ae4627bf57cb8ec1258b797930c9e88af50d72",
+      "date": "2026-12-03",
+      "title": "A beacon reborn",
+      "description": "On this North Carolina island best known for a 16th-century colony that mysteriously vanished, a lost lighthouse lives on in replica. The Roanoke Marshes Lighthouse is a reconstruction of a screw-pile light that stood from 1877 to 1955 in the middle of Croatan Sound, several miles from here on Roanoke Island's opposite side. After its decommissioning, a failed attempt at moving the light sent it sinking to the bottom of the sound. Completed by history-conscious locals in 2004, the reconstructed light now houses a free museum and features a Fresnel lens similar to the original beacon's.",
+      "copyright": "© jared lloyd / Moment / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c7091e40-80a7-a955-df51-93131a73321a_desktop-b021_ds_roanokemarsheslight_gettyimages-2200984776_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b9b02238-1d0a-75b0-34ef-b0d922bf2c86_desktop-b021_ds_roanokemarsheslight_gettyimages-2200984776_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-53ffd04a97af033a78bd59898f332ee082c914f9eac0aa8b00842e03cefd3227",
+      "date": "2026-12-03",
+      "title": "不一般的旅行照",
+      "description": "2026 年 4 月 6 日，NASA 宇航员克里斯蒂娜·科赫 (Christina Koch) 搭乘猎户座飞船 (Orion) 拍下这张照片，一经发布便迅速走红。阿尔忒弥斯 2 号 (Artemis II) 任务是 50 多年来人类首次突破近地轨道的载人飞行，科赫与三名机组成员沿预定轨迹飞抵月球背面，借助月球引力“弹弓”将飞船“抛”回地球，几乎无需额外推力。这手操作已然十分精妙，机组人员还刷新了人类离地球最远飞行距离纪录，达到 40.7 万公里。这比 1970 年阿波罗 13 号 (Apollo 13) 在那次漫长的意外绕行中创造的纪录还多出约 6,400 公里，而那次任务也为阿尔忒弥斯计划的绕月航线设计奠定了基础（或许称为“太空基础”更为贴切？）。",
+      "copyright": "© NASA",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b2bb223b-03bb-7e79-7d5c-9202370fd043_desktop-b027_ds_earthsetartemisii_nasa_art002e009288_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/310db756-c025-3fb8-bd81-c44c45ae0c3d_desktop-b027_ds_earthsetartemisii_nasa_art002e009288_1080x1920.jpg",
       "portrait_width": 1080,
       "portrait_height": 1920
     },
