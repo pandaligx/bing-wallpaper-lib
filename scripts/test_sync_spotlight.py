@@ -9,6 +9,7 @@ from unittest.mock import patch
 from PIL import Image
 
 import sync_spotlight as sync
+from import_spotlight_history import eligible
 
 
 def row(key, day):
@@ -24,6 +25,24 @@ def jpeg(width, height):
 
 
 class SpotlightTests(unittest.TestCase):
+    def test_mixed_wallpaper_folder_requires_independent_dated_evidence(self):
+        archive = dict(url="https://archive.org/download/z-save-windows-spotlight-images-as-wallpapers-windows-central/a.jpg",
+                       capture="https://archive.org/details/z-save-windows-spotlight-images-as-wallpapers-windows-central")
+        self.assertFalse(eligible(archive))
+        self.assertFalse(eligible(dict(archive, identity_evidence="https://example.com/file.jpg")))
+        self.assertTrue(eligible(dict(archive, identity_evidence="https://github.com/liuyal/SpotLightSaver/blob/" +
+                                     "a" * 40 + "/2021/04/01/photo.png")))
+
+    def test_earlier_proof_survives_the_next_live_refresh(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "index.json"
+            live = row("a", "2026-12-03")
+            historical = dict(live, date="2021-04-01", date_kind="observed", capture="https://web.archive.org/web/")
+            sync.merge(path, [live])
+            sync.merge(path, [historical])
+            sync.merge(path, [live])
+            self.assertEqual(json.loads(path.read_bytes())["images"][0]["date"], "2021-04-01")
+
     def test_first_seen_and_multiple_images_per_day(self):
         with TemporaryDirectory() as tmp:
             index = Path(tmp) / "index.json"

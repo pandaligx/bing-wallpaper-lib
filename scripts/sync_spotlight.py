@@ -18,8 +18,10 @@ from PIL import Image
 
 
 FEED = "https://fd.api.iris.microsoft.com/v4/api/selection"
-ASSETS = {"res.public.onecdn.static.microsoft", "img-prod-cms-rt-microsoft-com.akamaized.net"}
+ASSETS = {"res.public.onecdn.static.microsoft", "img-prod-cms-rt-microsoft-com.akamaized.net",
+          "cdn-dynmedia-1.microsoft.com"}
 MARKETS = (("CN", "zh-CN"), ("US", "en-US"))
+HISTORY_COLLECTIONS = ("153-dcjoz-uw", "z-save-windows-spotlight-images-as-wallpapers-windows-central")
 INDEX = Path(__file__).resolve().parents[1] / "assets/data/windows-spotlight.json"
 MAX_IMAGE = 32 * 1024 * 1024
 
@@ -102,7 +104,15 @@ def validate(row):
     if not re.fullmatch(r"spotlight-[0-9a-f]{64}", row["id"]):
         raise ValueError("Invalid Spotlight identifier")
     date.fromisoformat(row["date"])
-    check_url(row["url"], ASSETS)
+    if urlsplit(row["url"]).hostname == "archive.org":
+        check_url(row["url"], {"archive.org"})
+        path = urlsplit(row["url"]).path
+        if not any(path.startswith(f"/download/{item}/") for item in HISTORY_COLLECTIONS):
+            raise ValueError("Unknown historical wallpaper collection")
+        if row.get("date_kind") not in ("collection", "observed") or not row.get("capture"):
+            raise ValueError("Archived wallpaper lacks dated provenance")
+    else:
+        check_url(row["url"], ASSETS)
     if row["width"] < 1920 or row["height"] < 1080 or row["width"] <= row["height"]:
         raise ValueError("Invalid landscape dimensions")
     if row.get("portrait"):
@@ -133,6 +143,14 @@ def merge(path, incoming):
             changed = True
         else:
             saved = existing[row["id"]]
+            if row.get("identity_evidence") and not saved.get("identity_evidence"):
+                saved["identity_evidence"] = row["identity_evidence"]
+                changed = True
+            if row.get("capture") and row["date"] < saved["date"]:
+                saved["date"] = row["date"]
+                saved["capture"] = row["capture"]
+                saved["date_kind"] = row.get("date_kind", "observed")
+                changed = True
             markets = sorted(set(saved.get("markets", [])) | set(row.get("markets", [])))
             if markets != saved.get("markets", []):
                 saved["markets"] = markets
