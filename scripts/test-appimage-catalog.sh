@@ -10,6 +10,10 @@ if ldconfig -p | grep -F 'libgtk-4.so.1' >/dev/null; then exit 1; fi
 session=$(mktemp -d)
 export XDG_CONFIG_HOME="$session/config" XDG_DATA_HOME="$session/data" XDG_CACHE_HOME="$session/cache"
 export APPIMAGE_EXTRACT_AND_RUN=1 BING_WALLPAPER_CONFIRM_WINDOW=1
+if [[ $# -gt 1 ]]; then
+  mkdir -p "$XDG_CONFIG_HOME/BingWallpaperLib"
+  printf '%s\n' '{"language":"english","theme_preference":"light","auto_update_enabled":false}' > "$XDG_CONFIG_HOME/BingWallpaperLib/settings.json"
+fi
 "$image" > "$session/window.log" 2>&1 &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true; rm -rf -- "$session"' EXIT
@@ -18,6 +22,9 @@ for i in {1..75}; do
     sleep 3
     kill -0 "$pid"
     echo "PASS: Ubuntu 22.04, no host GTK 4, no network, mapped application window"
+    if [[ $# -gt 1 ]]; then
+      /usr/bin/python3 scripts/test-offline-spotlight.py "$2"
+    fi
     exit 0
   fi
   kill -0 "$pid" 2>/dev/null || break

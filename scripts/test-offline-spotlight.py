@@ -1,0 +1,67 @@
+"""Read the actual offline window, select Spotlight, and check its archived dates."""
+import csv
+import io
+import json
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from PIL import Image, ImageOps
+
+evidence = Path(sys.argv[1])
+window = subprocess.check_output(["xdotool", "search", "--onlyvisible", "--name", "必应每日壁纸库"], text=True).splitlines()[-1]
+index = json.loads(Path("assets/data/windows-spotlight.json").read_text())["images"]
+oldest = min(p["date"] for p in index)
+
+
+def frame():
+    raw = subprocess.check_output(["import", "-silent", "-window", window, "png:-"], timeout=8)
+    return Image.open(io.BytesIO(raw)).convert("RGB")
+
+
+def read_words(image, box):
+    area = ImageOps.grayscale(image.crop(box))
+    scaled = area.resize((area.width * 3, area.height * 3))
+    stream = io.BytesIO()
+    scaled.save(stream, "PNG")
+    data = subprocess.check_output(["tesseract", "stdin", "stdout", "--psm", "11", "tsv"],
+                                   input=stream.getvalue(), stderr=subprocess.DEVNULL, timeout=8)
+    words = {}
+    for item in csv.DictReader(io.StringIO(data.decode()), delimiter="\t"):
+        word = item["text"].lower().strip("()[]|., ")
+        if word:
+            words[word] = (box[0] + (int(item["left"]) + int(item["width"])/2)/3,
+                           box[1] + (int(item["top"]) + int(item["height"])/2)/3)
+    return words
+
+
+def find(name, box, predicate):
+    deadline = time.monotonic() + 24
+    while time.monotonic() < deadline:
+        shot = frame()
+        words = read_words(shot, box)
+        if predicate(words):
+            shot.save(evidence / (name + ".png"))
+            print(name, sorted(words), flush=True)
+            return words
+        time.sleep(.4)
+    shot.save(evidence / (name + "-failed.png"))
+    raise AssertionError((name, sorted(words)))
+
+
+def click(point):
+    x, y = map(round, point)
+    subprocess.run(["xdotool", "mousemove", "--window", window, str(x), str(y), "click", "1"], check=True)
+
+
+tabs = find("01-home", (140, 25, 520, 150), lambda w: "spotlight" in w)
+click(tabs["spotlight"])
+year = oldest[:4]
+sidebar = find("02-spotlight", (0, 25, 171, 730), lambda w: year in w and str(len(index)) in w)
+click(sidebar[year])
+months = find("03-expanded", (0, 180, 171, 730), lambda w: "february" in w)
+click(months["february"])
+find("04-month", (170, 22, 780, 750), lambda w: any(oldest in re.sub(r"[^0-9-]", "", s) for s in w))
+print(f"PASS: {len(index)} offline Spotlight originals, archive date {oldest}")
