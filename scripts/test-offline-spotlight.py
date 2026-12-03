@@ -8,7 +8,7 @@ import sys
 import time
 from pathlib import Path
 
-from PIL import Image, ImageOps
+from PIL import Image, ImageChops, ImageOps
 
 evidence = Path(sys.argv[1])
 window = subprocess.check_output(["xdotool", "search", "--onlyvisible", "--name", "必应每日壁纸库"], text=True).splitlines()[-1]
@@ -63,6 +63,28 @@ tabs = find("01-home", tab_box, lambda w: "spotlight" in w)
 click(tabs["spotlight"])
 year = oldest[:4]
 sidebar = find("02-spotlight", (0, 25, 212, 730), lambda w: year in w and any(re.sub(r"[^0-9]", "", t) == str(count) for t in w))
+# In this fixed 1160-DIP window the first card begins at (222, 466).
+# Sample only its top-right corner; the pointer and caption are outside it.
+corner = (441, 470, 521, 506)
+def move_to(x, y):
+    subprocess.run(["xdotool", "mousemove", "--window", window, str(x), str(y)], check=True)
+    time.sleep(.5)
+
+move_to(155, 160)
+plain = frame().crop(corner)
+move_to(360, 540)
+hovered = frame()
+hovered.save(evidence / "02a-hover.png")
+def changed(region):
+    diff = ImageChops.difference(plain, region)
+    return sum(max(pixel) > 16 for pixel in diff.getdata())
+
+assert changed(hovered.crop(corner)) >= 140, "Hover did not paint a resolution badge in the card corner"
+move_to(155, 160)
+cleared = frame()
+cleared.save(evidence / "02b-leave.png")
+assert changed(cleared.crop(corner)) <= 12, "The card badge remained visible after mouse leave"
+print("PASS: native Spotlight hover paints the resolution badge and mouse leave removes it", flush=True)
 subprocess.run(["xdotool", "mousemove", "--window", window, "620", "505", "click", "--repeat", "14", "5"], check=True)
 scrolled = find("03-scrolled", tab_box, lambda w: "spotlight" in w)
 assert abs(scrolled["spotlight"][1] - tabs["spotlight"][1]) <= 2, "Source selector moved with the gallery"

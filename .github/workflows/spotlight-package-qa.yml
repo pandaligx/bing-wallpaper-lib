@@ -1,29 +1,29 @@
 name: Offline Spotlight gallery in the packaged AppImage
 on:
   push:
-    branches: [codex/spotlight-package-qa47]
+    branches: [codex/spotlight-package-qa49]
 permissions:
   contents: read
   actions: read
 jobs:
   offline:
     runs-on: ubuntu-22.04
-    timeout-minutes: 35
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
       - name: Wait for the package built from the tested desktop revision
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for attempt in {1..24}; do
-            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/47096676788/artifacts" --jq '.artifacts[].name' | grep -Fxq tested-package-linux; then exit 0; fi
+          for attempt in {1..55}; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/47103439318/artifacts" --jq '.artifacts[].name' | grep -Fxq tested-package-linux; then exit 0; fi
             sleep 45
           done
           exit 1
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 47096676788
+          run-id: 47103439318
           name: tested-package-linux
           path: tested
       - name: Verify exact package
