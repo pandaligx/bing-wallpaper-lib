@@ -126,6 +126,7 @@ test("rotates a partially visible hero and restarts the countdown after manual n
   });
   await app.waitFor("hero-countdown");
   const caption = () => app.accessibility("hero-date")?.name;
+  const selectorY = app.layout("collection-bing")!.y;
   await app.scroll("wallpaper-grid", 32);
   await app.waitFor("gallery-top");
   await app.hover("latest-photo");
@@ -140,6 +141,7 @@ test("rotates a partially visible hero and restarts the countdown after manual n
   await app.clock!.runFor(2050);
   expect(caption()).toBe(catalog[3].date);
   await app.scroll("wallpaper-grid", 800);
+  expect(app.layout("collection-bing")!.y).toBe(selectorY);
   await app.clock!.runFor(5050);
   await app.press("gallery-top");
   await app.waitFor("hero-date");

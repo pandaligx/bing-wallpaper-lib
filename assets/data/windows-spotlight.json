@@ -34,6 +34,22 @@
       "portrait_height": 1920
     },
     {
+      "id": "spotlight-fa50d15d31a3b6bcefe8c81296f1368c60c892fada9bb0fcffec889ce64d9d9c",
+      "date": "2026-12-03",
+      "title": "An Arctic archipelago",
+      "description": "At any time of the year, the Lofoten archipelago is a fantastic panorama of craggy peaks, steep cliffs, scattered islands, and gem-like water. The scene gets even more unearthly when autumn and the first snows arrive. Cod fishing is still a key industry here in the Lofoten area of northwestern Norway, but tourism is a growing trade, even after the summer crowds have departed. A series of bridges (one of which is seen in our image) connect the area's small, isolated fishing villages, and they also help visitors explore this extraordinary landscape no matter the season.",
+      "copyright": "© den-belitsky / iStock / Getty Images Plus",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/329994c0-538c-6d6e-d476-a45bf6925dc2_desktop-b023_ds_lofotenmountainbridge_gettyimages-1783928015_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/64f0a3cf-2538-b82d-72d8-5303f09a5e22_desktop-b023_ds_lofotenmountainbridge_gettyimages-1783928015_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-ef8c3449109e4109c37f2376b68945658cd2d05b456cb3f175a1b15980ca1e0e",
       "date": "2026-12-03",
       "title": "鸭子与深湖",
@@ -66,6 +82,22 @@
       "portrait_height": 1920
     },
     {
+      "id": "spotlight-c4e2cb568ecc402379e078e9403275840e1b4c9b03a0b43b146d7623dc72b8bb",
+      "date": "2026-12-03",
+      "title": "奇妙的金刚鹦鹉",
+      "description": "图中这只五彩金刚鹦鹉拍摄于伯利兹，其分布范围从墨西哥南部延伸到玻利维亚。虽然由于栖息地破坏或被捕捉用于宠物交易，这种鸟从一些地方消失了，但在其大部分分布区域内，它们仍然较为常见。此外，它们很容易辨认：与普通鹦鹉不同的是，金刚鹦鹉的面部有白色或浅色斑块，如果算上其标志性尾羽，体长可达近 1 米。甚至在佛罗里达州等一些更靠北的地方，也能发现它们的身影 - 一些逃逸的外来宠物物种已经在这些地区形成了野生种群，五彩金刚鹦鹉就是其中之一。",
+      "copyright": "© Kevin Schafer / The Image Bank / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0aa0476f-a7ef-9c8c-1cf8-427804648a7f_desktop-b018_ds_scarletmacaw_gettyimages-490367-001_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0c1adee0-a14c-620d-041a-fe908e856477_desktop-b018_ds_scarletmacaw_gettyimages-490367-001_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-bbab45b278a256c57d7a6a538c3969f9ea5c3c2a11bf2e9f205945c92370aef5",
       "date": "2026-12-03",
       "title": "夜色中的山谷",
@@ -94,6 +126,22 @@
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b8383bd6-df47-428d-9273-476806acdcd6_desktop-b022_ds_valbonavenetoitaly_estockphoto_2001-478256-01_rm_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-ad7ee58b013aa73b13581b4650e066343a6e5979cb07eefe257abf10e47afd59",
+      "date": "2026-12-03",
+      "title": "这里的海拔到底有多低？",
+      "description": "死亡谷国家公园 (Death Valley National Park) 是美国本土最大的国家公园，位于加利福尼亚州和内华达州交界处。它以最炎热、最干燥和海拔最低的国家公园而闻名，同时，园中的恶水盆地 (Badwater Basin) 也是北美洲的最低点，低于海平面 86 米。在这片罕有降雨的地区，雨水落下时会积聚在 520 平方公里的盐滩上的某些区域。雨水会溶解地面上的部分盐分，然后迅速干涸。实际上，该地区被认为是美国蒸发潜力最大的区域。雨水在这里根本无法留存，在其消逝过程中，盐晶会重新沉积于地表。",
+      "copyright": "© Andre Erlich / iStock / Getty Images Plus",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/dbc59efd-e167-b51e-b742-de4274ac0cf9_desktop-b023_ds_badwaterbasin_gettyimages-696670398_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/4bc69171-8db5-d1fa-5d9d-688f1545db49_desktop-b023_ds_badwaterbasin_gettyimages-696670398_1080x1920.jpg",
       "portrait_width": 1080,
       "portrait_height": 1920
     },
@@ -171,6 +219,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0e9d9b35-9dba-dfe0-b66d-ca6f99e84904_desktop-b027_ds_australianpelican_gettyimages-91127944_1080x1920.jpg",
@@ -194,6 +243,70 @@
       "portrait_height": 1920
     },
     {
+      "id": "spotlight-72a487eec2a3c48d0ee279421216ac6a846e0ea407314f6a97a590c3cb5f96e6",
+      "date": "2026-12-03",
+      "title": "令人惊叹的山丘",
+      "description": "在这片遥远的红岩天堂中，醒目的沉积岩条纹描绘出一幅幅远古时代的画卷。亚利桑那州的红崖国家保护区占地 113,000 公顷，涵盖众多受保护的荒野地区，包括此处所见的狼丘。从空中俯瞰，这里美不胜收，但最令人称奇的景观深藏于保护区的峡谷和沟壑之中：在布满条纹的石林中沿着一条崎岖小径走到尽头，会发现一处名为“波浪谷”的螺旋状砂岩地貌。不过，出行前记得做好充分准备 - 这条路线几乎没有明显路径，需要携带充足的水和补给品，此外还需要一份徒步许可证（每日仅限量发放，需通过抽签获得）。",
+      "copyright": "© JTBaskinphoto / Moment / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6db9a20d-5a16-e869-4902-2e28b25ff80c_desktop-b021_ds_coyotebuttesarizona_gettyimages-507916864_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/61f02aa5-9e2f-ce57-f7c2-6ce5299b59f6_desktop-b021_ds_coyotebuttesarizona_gettyimages-507916864_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-6adff786887dba0cbf5b6e122bd844bf6bc7f2a89928672711c7fab2536c8cd1",
+      "date": "2026-12-03",
+      "title": "A tide-washed temple",
+      "description": "Tanah Lot is one of the seven sea temples of Bali, all built within sight of each other to form a visual 'chain' said to protect the island from evil. Fringed by wave-carved cliffs and caverns, it's only accessible when the tide dips low, but its tricky location hasn't kept it from becoming one of the most visited tourist sites in all of Indonesia. Only members of the Balinese Hindu community are allowed to ascend to the temple itself, but visitors can admire it from below as they wander among the tide pools.",
+      "copyright": "© fokkebok / iStock / Getty Images Plus",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/82697c6a-81dd-7a52-2c93-eba9b2cae2ec_desktop-b017_ds_tanahlotbali_gettyimages-543943108_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c01d74c1-0731-f45a-8bcb-e4d5b7f09864_desktop-b017_ds_tanahlotbali_gettyimages-543943108_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-533bec9d603a1db0d31b51d761ef07fa5d2624f3a3ec73de7b80a6f8244fd7e0",
+      "date": "2026-12-03",
+      "title": "A petal-topped temple",
+      "description": "Elegant building design is a hallmark of the Bahá'í Faith, and this might be the grandest example. The Lotus Temple, located in the Indian capital of New Delhi, shares characteristics with other Bahá'í Houses of Worship, like its nine-sided floor plan and austere interior free of pictures or other likenesses—not to mention its racking up of design awards since its 1986 opening. Its architect Fariborz Sahba modeled the structure after the lotus blossom, a national symbol of India sacred to both Hindus and Buddhists, and the 'petals' are clad in Greek marble quarried from the same source as the Parthenon. The Bahá'í interfaith tradition welcomes all people inside, and up to 5 million admirers and worshippers visit each year.",
+      "copyright": "© extradeda / Shutterstock",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5145b22c-33b7-678a-b2bb-8e2273c399d1_desktop-b022_ds_lotustempleindia_shutterstock_2519740549_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/5dd50bf3-3285-6cac-e51b-60c16796308a_desktop-b022_ds_lotustempleindia_shutterstock_2519740549_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-523bdfedb8953d6f5ca5b55485a93e8a1bf81a5617b43e5960aa6d22d9fbe939",
+      "date": "2026-12-03",
+      "title": "Of roads and rhododendrons",
+      "description": "Amid the steeply rolling greenery of the Great Craggy Mountains, Catawba rhododendrons add a sprinkle of pink to mirror the blushing sunset. With roadside views like this, it's easy to see why the Blue Ridge Parkway is one of the nation's best regarded scenic drives. It's also one of the most widely accessible parts of the National Park System, given its fee-free entry and nearness to large East Coast cities. This combination of charm and convenience has made the parkway the most visited unit of the system by far, beating out flagships like Yellowstone and Yosemite by more than threefold.",
+      "copyright": "© Sean Pavone / iStock / Getty Images Plus",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/77bc1704-f329-751f-8abd-7ffcf6896c4d_desktop-b019_ds_greatcraggymountainsnc_gettyimages-1403500817_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/598b4635-f3f9-bedb-3359-90d7208156f1_desktop-b019_ds_greatcraggymountainsnc_gettyimages-1403500817_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-29d983c20e77e3b750cebc5b890753e3dbaea316455f923e838a536627e448c4",
       "date": "2026-12-03",
       "title": "One wild wetland",
@@ -206,6 +319,22 @@
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0283f73a-b393-9bcd-e5b2-774823a6f444_desktop-b022_ds_mutumriverpantanal_gettyimages-541372330_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-25fc8302773a74346dcb478aa4c2543bb5f0f4fce18af7345c2d34194a5cd0a9",
+      "date": "2026-12-03",
+      "title": "盐之奇观",
+      "description": "当人们凝视博纳维尔盐滩那块广阔而美丽的空白画布时，不同的人会看到不同的事物。对于厨师来说，为这里 90% 的表面都是普通的食用盐，这意味着世界上最重要的调味料供应充足，让他们感到安心。对于电影制作人来说，这里既可以拍摄独具犹特他州特色的定场镜头，也可以拍摄超现实科幻场景。而对于那些喜欢挑战极限的轮上勇士们，这片广袤无垠的土地则是展示惊人特技的最佳场地：陆地速度记录曾在此地被多次刷新。",
+      "copyright": "© DonLand / iStock / Getty Images Plus",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b15d5730-a5ee-ff7e-f2bc-aa966783efe9_desktop-b019_ds_bonnevilleflatsutah_gettyimages-179324025_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/3ad3cb6e-464a-511a-21ca-1bf0e69b5bb6_desktop-b019_ds_bonnevilleflatsutah_gettyimages-179324025_1080x1920.jpg",
       "portrait_width": 1080,
       "portrait_height": 1920
     },
@@ -226,6 +355,22 @@
       "portrait_height": 1920
     },
     {
+      "id": "spotlight-245b21f0866ee7a8284a94433cbde31e013006d5fe1eb7d335b5b4ecb4210285",
+      "date": "2026-12-03",
+      "title": "哇啊！我是说，“谁”在那儿？",
+      "description": "想象一下树中的猫头鹰 - 是不是和你脑海中浮现的画面不太一样？在象征着智慧的广阔的猫头鹰世界里，这只探头探脑的小家伙有点特立独行。与它们夜间活动的表亲不同，穴小鸮常常在大白天活动，大部分时间都在地面上度过，比起森林树冠上的高枝，更喜欢舒适的隐蔽洞穴。虽然这种猫头鹰自己不会挖洞，但它们可是循环利用的高手，乐于在草原犬鼠和獾的废弃洞穴、空心的树桩和倒木以及其他临时栖所中筑巢。",
+      "copyright": "© Rainard Pearson P / 500px / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5baf91a6-a385-548c-10fa-5b597bb4f6b7_desktop-b021_ds_burrowingowlga_gettyimages-2112141429_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/3371e65d-d678-8cec-a818-bea41b05c6c0_desktop-b021_ds_burrowingowlga_gettyimages-2112141429_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-24336134e400ac6acdab1bdea07d305fd753087c1b4ea756d13727beb073c04a",
       "date": "2026-12-03",
       "title": "泾渭分明的蜿蜒山路",
@@ -238,6 +383,102 @@
         "CN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/a8b04324-24a3-221a-84dd-7ff1f77a5177_desktop-b020_ds_colagnelitaly_estockphoto_2001-478489-01_rm_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-1af4495a29d01353e7b7dbf1cf8391bbad581a07eb389353671f7e8656b8d252",
+      "date": "2026-12-03",
+      "title": "一捧繁花，一身锋芒",
+      "description": "无论是伐木啮齿动物（海狸）的真实尾巴，还是加拿大经典甜点海狸尾，通常都与海狸鼠尾仙人掌的沙漠生长地相距甚远。虽然海狸确实生活在西南部地区，但它们往往栖息在河流和湿地附近，而海狸鼠尾仙人掌则偏爱沙砾或碎石等干燥的基质。谈及甘美之物，这种多肉植物也有不少馈赠：鲜艳的洋红色花朵既吸引着传粉昆虫，也让赏花人流连忘返；而且作为刺梨仙人掌家族的一员，它甚至能结出可食用的果实。不过要小心那些“尾巴”，虽然它们通常不长尖刺，但表面覆盖着微小的刚毛簇（称为芒刺），扎进皮肤里同样会让人疼痛不已。",
+      "copyright": "© MarieKazPhoto / iStock / Getty Images Plus",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/195b595c-231b-309f-7ca6-7617f1929f84_desktop-b027_ds_beavertailcactus_gettyimages-1163612295_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/d873a5c5-ec14-459d-b974-e9a6aace1119_desktop-b027_ds_beavertailcactus_gettyimages-1163612295_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-1a18699a098c84ed013107ba58ef67794bfe10215c7b7891c0058721e8e327d3",
+      "date": "2026-12-03",
+      "title": "A cerulean cavern",
+      "description": "Hidden just outside Juneau, Alaska, the Mendenhall Glacier feels almost unreal, inside and out. Step into one of its rare blue caves, and the world turns quiet and luminous, with light filtering through centuries-old compacted ice. The glacier stretches about 13 miles from the Juneau Icefield, slowly flowing toward the valley below and reshaping itself year by year. While reaching the caves has become increasingly rare and unpredictable, the glacier remains closely studied, offering scientists a visible record of environmental change.",
+      "copyright": "© Designpics / Adobe Stock",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/23a313dd-d2fd-73fe-5f13-f4e7d1efaf04_desktop-b026_ds_mendenhallcave_adobestock_555473504_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/40c44ac2-9f25-76bc-62f5-15d74f5495db_desktop-b026_ds_mendenhallcave_adobestock_555473504_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-189b9720bbab17e98c9445c6e6140a97d80a94db2b288f68e52a84676e5964db",
+      "date": "2026-12-03",
+      "title": "Glorious Galicia",
+      "description": "Misty and mild in contrast to the semi-arid interior, this section of Spain has a similar climate to Britain, New Zealand, or the Pacific Northwest. Though that means sunbathing isn't often on the bingo card in Galicia, the beach offers beautiful views of the jagged granite coastline and open Atlantic beyond. Indeed, watching the seas is something of an industry here: Galicia's coast boasts 44 lighthouses across its many inlets and islets.",
+      "copyright": "© Arctic-Images / Stone / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/196a2eab-83e4-e468-1136-4778065c787d_desktop-b017_ds_valdovinogalicia_gettyimages-681907075_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/44191262-c755-2375-6480-2fca70e8865a_desktop-b017_ds_valdovinogalicia_gettyimages-681907075_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-13bb08a548ee4e82f304534344faca0c1e854a7b95641852a04fbccf8625bbae",
+      "date": "2026-12-03",
+      "title": "It's a tsingy thing",
+      "description": "The karst formations known by the Malagasy term 'tsingy' are found in multiple locations in Madagascar. But nowhere except here, near the island's northern tip, will you find them in these Mars-like colors. The Tsingy Rouge, or Red Tsingy, is formed from compressed, clay-rich earth that's been slowly eroded to form strange, shroudlike figures. Remarkable as it is, relatively few tourists visit the Tsingy Rouge—seeing it in person takes a four-wheel-drive vehicle and a penchant for hiking in dry, dusty heat.",
+      "copyright": "© Ed Freeman / Stone / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/87774fa5-f82a-262d-c58f-2e6f30794f61_desktop-b017_ds_tsingyfieldmadagascar_gettyimages-1485880268_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/73d753e7-21a0-73dd-52ef-619efa9d1ec7_desktop-b017_ds_tsingyfieldmadagascar_gettyimages-1485880268_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-080783a656b1b3c83aed52e24dd78900a362079f17159746d68d2c9ddc9d4724",
+      "date": "2026-12-03",
+      "title": "尖刺上的鸟类观察",
+      "description": "如果你曾经花时间观鸟，或许会惊叹于某些鸟类轻巧地落在带刺植物上时，竟能毫不费力地稳稳站住，而不会被扎得生疼。这种防戳刺着陆技巧常见于栖息在沙漠地区的雀形目鸟类，比如图中这只黄头金雀，它是美国西南部和墨西哥北部的原生物种。这些适应干旱环境的鸟类十分轻盈，大多数仙人掌的刺都无法穿透它们坚韧的脚趾，因为这些脚趾上覆盖着坚硬的鳞片，而且神经末梢很少。除此之外，这些鸟还拥有高度进化的空间感知能力，可以准确判断何处能让它们的“着陆装置”安全抓握。",
+      "copyright": "© Hal Beral / The Image Bank / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f2cc8d71-83b6-b122-4c4b-3fbe838b9c45_desktop-b020_ds_verdincactus_gettyimages-521445872_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/088f7ea6-80b1-f16a-f3b5-ef639fa19049_desktop-b020_ds_verdincactus_gettyimages-521445872_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-017c0ea563d3267cc75f503f8649ea4eb9be0ba1c7681e3710e4f4a7f75eb086",
+      "date": "2026-12-03",
+      "title": "Small town, big summits",
+      "description": "This pastoral Bavarian village isn't just surrounded by some of Germany's highest peaks, it's hosted the highest echelons of governance from around the globe. The town of Krün has twice welcomed heads of state from the Group of Seven—Germany, France, Italy, Japan, Canada, the United States, and the United Kingdom—for their annual G7 summit. Not far from the humble hamlet, another summit casts its shadow: Zugspitze rises as the tallest mountain in the Bavarian Alps and all of Germany.",
+      "copyright": "© Robert Seitz / imageBROKER / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/eb2b3501-1fb4-e3bb-aaa5-30e31b9abc6e_desktop-b027_ds_krunbavaria_gettyimages-1097816712_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/8717df69-3f61-8bb9-39ab-1631793930b1_desktop-b027_ds_krunbavaria_gettyimages-1097816712_1080x1920.jpg",
       "portrait_width": 1080,
       "portrait_height": 1920
     },

@@ -8,16 +8,48 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{LazyLock, RwLock};
 
 const SEED: &str = include_str!("../../../../assets/data/windows-spotlight.json");
-static INDEX: LazyLock<RwLock<BTreeMap<String, Photo>>> = LazyLock::new(|| {
-    let mut rows = parse(SEED).expect("validated bundled Spotlight index");
-    if let Ok(cache) = paths::cache_file()
-        && let Ok(bytes) = std::fs::read_to_string(cache.with_file_name("windows-spotlight.json"))
-        && let Ok(saved) = parse(&bytes)
-    {
-        rows.extend(saved);
+const HISTORY: &str = include_str!("../../../../assets/data/windows-spotlight-history.json");
+const LIVE_NAME: &str = "windows-spotlight.json";
+const HISTORY_NAME: &str = "windows-spotlight-history.json";
+static INDEX: LazyLock<RwLock<BTreeMap<String, Photo>>> =
+    LazyLock::new(|| RwLock::new(local_index()));
+
+fn cached_rows(filename: &str) -> BTreeMap<String, Photo> {
+    paths::cache_file()
+        .ok()
+        .and_then(|p| std::fs::read_to_string(p.with_file_name(filename)).ok())
+        .and_then(|text| parse(&text).ok())
+        .unwrap_or_default()
+}
+
+fn local_index() -> BTreeMap<String, Photo> {
+    let mut live = parse(SEED).expect("validated bundled Spotlight index");
+    live.extend(cached_rows(LIVE_NAME));
+    let mut history = parse(HISTORY).expect("validated bundled Spotlight history");
+    history.extend(cached_rows(HISTORY_NAME));
+    for (id, earlier) in history {
+        match live.entry(id) {
+            std::collections::btree_map::Entry::Vacant(slot) => {
+                slot.insert(earlier);
+            }
+            std::collections::btree_map::Entry::Occupied(mut slot) => {
+                let primary = slot.get_mut();
+                if earlier.date < primary.date {
+                    primary.date = earlier.date;
+                    primary.date_kind = earlier.date_kind;
+                    primary.capture = earlier.capture;
+                }
+                if primary.title.is_empty() {
+                    primary.title = earlier.title;
+                }
+                if primary.copyright.is_empty() {
+                    primary.copyright = earlier.copyright;
+                }
+            }
+        }
     }
-    RwLock::new(rows)
-});
+    live
+}
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Photo {
@@ -67,7 +99,44 @@ pub fn allowed(url: &url::Url) -> bool {
                     | "img-prod-cms-rt-microsoft-com.akamaized.net"
                     | "cdn-dynmedia-1.microsoft.com"
             )
-        ) || allowed_archive_file(url))
+        ) || allowed_archive_file(url)
+            || allowed_github_file(url))
+}
+
+fn hex_id(value: &str, len: usize) -> bool {
+    value.len() == len
+        && value
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
+fn allowed_github_file(url: &url::Url) -> bool {
+    if url.host_str() != Some("raw.githubusercontent.com")
+        || url.query().is_some()
+        || url.fragment().is_some()
+    {
+        return false;
+    }
+    let parts: Vec<_> = url.path().trim_start_matches('/').split('/').collect();
+    match parts.as_slice() {
+        ["liuyal", "SpotLightSaver", rev, y, m, d, file] => {
+            hex_id(rev, 40)
+                && NaiveDate::parse_from_str(&format!("{y}-{m}-{d}"), "%Y-%m-%d").is_ok()
+                && file.strip_suffix(".png").is_some_and(|id| hex_id(id, 64))
+        }
+        [
+            "OsaPL",
+            "SpotlightWallpapers",
+            rev,
+            "Spotlight",
+            "Landscape",
+            file,
+        ]
+        | ["leijiancd", "spotlight", rev, "Assets", file] => {
+            hex_id(rev, 40) && file.strip_suffix(".jpg").is_some_and(|id| hex_id(id, 64))
+        }
+        _ => false,
+    }
 }
 
 fn allowed_archive_file(url: &url::Url) -> bool {
@@ -134,6 +203,7 @@ pub fn source_page(id: &str) -> Result<String> {
                 Some("github.com") => [
                     "/liuyal/SpotLightSaver/blob/",
                     "/OsaPL/SpotlightWallpapers/blob/",
+                    "/leijiancd/spotlight/blob/",
                     "/tugudush/windows-spotlight/blob/",
                     "/ttom921/WindowsSpotlight/blob/"
                 ]
@@ -239,33 +309,51 @@ pub fn append(rows: &mut Vec<serde_json::Value>) -> Result<()> {
 }
 
 pub async fn refresh(client: &reqwest::Client, source: Source) -> Result<()> {
-    let cache = paths::cache_file()?.with_file_name("windows-spotlight.json");
-    let stamp = cache.with_file_name(format!("spotlight-{}-fetched-at", source.name()));
+    let live = refresh_file(client, source, LIVE_NAME, "spotlight").await;
+    let history = refresh_file(client, source, HISTORY_NAME, "spotlight-history").await;
+    if matches!(&live, Ok(true)) || matches!(&history, Ok(true)) {
+        let rows = local_index();
+        *INDEX.write().map_err(|_| anyhow!("聚焦图库不可用"))? = rows;
+        catalog::changed();
+    }
+    live.and(history).map(|_| ())
+}
+
+async fn refresh_file(
+    client: &reqwest::Client,
+    source: Source,
+    filename: &str,
+    key: &str,
+) -> Result<bool> {
+    if crate::region::selected()? != Some(source) {
+        return Ok(false);
+    }
+    let cache = paths::cache_file()?.with_file_name(filename);
+    let stamp = cache.with_file_name(format!("{key}-{}-fetched-at", source.name()));
     let now = chrono::Utc::now().timestamp();
     let last = crate::regional_http::timestamp(&stamp)?;
     if cache.is_file() && (0..4 * 3600).contains(&(now - last)) {
-        return Ok(());
+        return Ok(false);
     }
     let url = source
         .archive()
-        .replace("zxyongyo-bing-wallpaper.json", "windows-spotlight.json");
+        .replace("zxyongyo-bing-wallpaper.json", filename);
     let incoming = parse(&catalog::text(client, &url).await?)?;
     if crate::region::selected()? != Some(source) {
-        return Ok(());
+        return Ok(false);
     }
-    let mut index = INDEX.write().map_err(|_| anyhow!("聚焦图库不可用"))?;
-    let mut merged = index.clone();
-    merged.extend(incoming);
-    if *index != merged || !cache.is_file() {
+    let mut merged = cached_rows(filename);
+    let changed = incoming.iter().any(|(id, p)| merged.get(id) != Some(p));
+    if changed {
+        merged.extend(incoming);
         let data = Index {
             version: 1,
             images: merged.values().cloned().collect(),
         };
         paths::write_atomic(&cache, &serde_json::to_vec(&data)?)?;
-        *index = merged;
-        catalog::changed();
     }
-    paths::write_atomic(&stamp, now.to_string().as_bytes())
+    paths::write_atomic(&stamp, now.to_string().as_bytes())?;
+    Ok(changed)
 }
 
 pub fn favorites() -> Result<BTreeSet<String>> {
@@ -305,7 +393,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "downloads a Microsoft original and a publicly archived original"]
+    #[ignore = "downloads originals from Microsoft, Internet Archive and a pinned GitHub file"]
     fn downloads_and_reuses_a_verified_original() {
         let dir = tempfile::tempdir().unwrap();
         let items = parse(SEED).unwrap();
@@ -314,11 +402,21 @@ mod tests {
             ..Default::default()
         };
         crate::runtime().unwrap().block_on(async {
-            for archived in [false, true] {
-                let entry = items
+            let history = parse(HISTORY).unwrap();
+            for entry in [
+                items
                     .values()
-                    .find(|p| p.url.starts_with("https://archive.org/") == archived)
-                    .unwrap();
+                    .find(|p| p.url.contains("microsoft"))
+                    .unwrap(),
+                items
+                    .values()
+                    .find(|p| p.url.starts_with("https://archive.org/"))
+                    .unwrap(),
+                history
+                    .values()
+                    .find(|p| p.url.contains("/liuyal/") && !items.contains_key(&p.id))
+                    .unwrap(),
+            ] {
                 let id = &entry.id;
                 let get = || {
                     crate::transfer::controlled_download(
@@ -339,5 +437,30 @@ mod tests {
                 assert_eq!(thumbnail(id.clone()).await.unwrap(), thumb);
             }
         });
+    }
+
+    #[test]
+    fn history_uses_immutable_originals_with_dated_evidence() {
+        let history = parse(HISTORY).unwrap();
+        assert!(history.len() >= 1425);
+        for photo in history.values() {
+            let url = url::Url::parse(&photo.url).unwrap();
+            assert!(allowed_github_file(&url));
+            let mut parts = url.path().trim_start_matches('/').splitn(3, '/');
+            let (owner, repo, original) = (
+                parts.next().unwrap(),
+                parts.next().unwrap(),
+                parts.next().unwrap(),
+            );
+            let proof = format!("https://github.com/{owner}/{repo}/blob/{original}");
+            assert_eq!(photo.capture.as_deref(), Some(proof.as_str()));
+            assert_eq!(photo.date_kind.as_deref(), Some("observed"));
+        }
+        let example = history.values().next().unwrap();
+        let url = url::Url::parse(&example.url).unwrap();
+        let commit = url.path_segments().unwrap().nth(2).unwrap();
+        assert!(!allowed(
+            &url::Url::parse(&example.url.replace(commit, "main")).unwrap()
+        ));
     }
 }
