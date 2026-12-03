@@ -1,77 +1,30 @@
-name: Packaged Linux gallery and KDE lock screen
+name: Verify exact KDE build on Ubuntu 22.04
 on:
   push:
     branches: [codex/kde-package44]
 permissions:
-  contents: read
   actions: read
+  contents: read
 jobs:
-  build:
-    runs-on: ubuntu-24.04
-    environment: desktop-ci
-    timeout-minutes: 90
-    env:
-      GH_TOKEN: ${{ github.token }}
-      CARGO_TARGET_DIR: ${{ github.workspace }}/target/nsh-cargo
-      CARGO_INCREMENTAL: "0"
-      CARGO_PROFILE_DEV_DEBUG: "0"
-      CARGO_PROFILE_TEST_DEBUG: "0"
-      CARGO_NET_GIT_FETCH_WITH_CLI: "true"
-      APPIMAGE_EXTRACT_AND_RUN: "1"
-      BING_WALLPAPER_UPDATE_PUBLIC_KEY: ${{ vars.BING_WALLPAPER_UPDATE_PUBLIC_KEY }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install the pinned NSH CLI and native build dependencies
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP"
-          gh release download v0.8.0 -R longbridge/nsh -p 'nsh-linux-x86_64.tar.gz*'
-          sha256sum -c nsh-linux-x86_64.tar.gz.sha256
-          tar -xf nsh-linux-x86_64.tar.gz
-          echo "$RUNNER_TEMP/nsh/bin" >> "$GITHUB_PATH"
-          gh release download continuous -R AppImage/appimagetool -p appimagetool-x86_64.AppImage
-          chmod +x appimagetool-x86_64.AppImage
-          echo "NSH_APPIMAGETOOL=$RUNNER_TEMP/appimagetool-x86_64.AppImage" >> "$GITHUB_ENV"
-          sudo apt-get -o Dir::Etc::sourcelist=sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- update -qq
-          sudo apt-get install -y libgtk-4-dev libwebkitgtk-6.0-dev libssl-dev libxdo-dev xvfb dbus-x11 x11-utils fonts-noto-cjk libkf5config-bin
-      - name: Build the native AppImage
-        run: bash scripts/package-nsh-unix.sh linux
-      - uses: actions/upload-artifact@v4
-        with:
-          name: final-linux
-          path: target/nsh-release/*.AppImage
-      - name: Exercise native KDE configuration through the gallery controls
-        run: xvfb-run -a dbus-run-session -- bash scripts/test-linux-lock-screen.sh
-  jammy:
-    needs: build
+  offline:
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
+          github-token: ${{ github.token }}
+          run-id: 47050612651
           name: final-linux
           path: tested
-      - name: Open an offline window without system GTK 4 in an isolated network namespace
+      - name: Open the tested gallery offline without system GTK 4
         run: |
           set -euo pipefail
+          echo '210988e49cc94c12414d178273b43b3729231ce2ca93bb515869f2756f3b8137  tested/BingWallpaperLib-v0.3.2-linux-x86_64.AppImage' | sha256sum -c -
+          sudo apt-get update -qq -o Dir::Etc::sourcelist=sources.list -o Dir::Etc::sourceparts=-
+          sudo apt-get install -y --no-install-recommends x11-utils xvfb xauth dbus-x11
           chmod +x tested/*.AppImage
           if dpkg-query -W -f='${db:Status-Status}' libgtk-4-1 2>/dev/null | grep -Fxq installed; then
             sudo apt-get remove -y libgtk-4-1
           fi
-          if ldconfig -p | grep -F 'libgtk-4.so.1' >/dev/null; then exit 1; fi
-          exe=$(realpath tested/*.AppImage)
-          sudo unshare --net -- sudo -u "$(id -un)" env APPIMAGE_EXTRACT_AND_RUN=1 BING_WALLPAPER_CONFIRM_WINDOW=1 \
-            xvfb-run -a dbus-run-session -- bash -s -- "$exe" <<'TEST'
-          set -eu
-          [[ "$(ip -o link show | cut -d: -f2 | xargs)" == lo ]]
-          "$1" > /tmp/bing-offline.log 2>&1 &
-          pid=$!
-          trap 'kill "$pid" 2>/dev/null || true' EXIT
-          for i in {1..60}; do
-            if grep -Fq BING-WALLPAPER-WINDOW-READY /tmp/bing-offline.log && xwininfo -root -tree | grep -F '必应每日壁纸库' >/dev/null; then
-              sleep 3; kill -0 "$pid"; echo 'PASS original AppImage on Ubuntu 22.04, offline without host GTK4'; exit 0
-            fi
-            kill -0 "$pid" || break; sleep 1
-          done
-          cat /tmp/bing-offline.log; exit 1
-          TEST
+          sudo unshare --net -- sudo -u "$(id -un)" xvfb-run -a dbus-run-session -- bash scripts/test-appimage-catalog.sh tested/*.AppImage

@@ -1,27 +1,20 @@
 #!/usr/bin/env bash
-# Start the exact package offline in Ubuntu 22.04 with no system GTK 4.
+# Run inside the offline Ubuntu 22.04 X11 session created by the desktop workflow.
 set -euo pipefail
 image=$(realpath "$1")
-root=$(mktemp -d)
-trap 'rm -rf -- "$root"' EXIT
-cat > "$root/Dockerfile" <<'DOCKER'
-FROM ubuntu:22.04
-RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends xvfb xauth x11-utils dbus-x11 && rm -rf /var/lib/apt/lists/*
-RUN useradd --create-home tester
-USER tester
-DOCKER
-tag="bing-appimage-jammy:${GITHUB_RUN_ID:-local}"
-docker build -q -t "$tag" "$root" >/dev/null
-docker run --rm --network none -i -v "$image:/tmp/Wallpaper.AppImage:ro" \
-  -e APPIMAGE_EXTRACT_AND_RUN=1 -e BING_WALLPAPER_CONFIRM_WINDOW=1 \
-  "$tag" xvfb-run -a dbus-run-session -- bash -se <<'TEST'
-set -eu
-if ldconfig -p | grep -F 'libgtk-4.so.1'; then exit 1; fi
-/tmp/Wallpaper.AppImage > /tmp/window.log 2>&1 &
+source /etc/os-release
+[[ "$ID" == ubuntu && "$VERSION_ID" == 22.04 && $(id -u) != 0 ]]
+command -v xwininfo >/dev/null
+[[ "$(ip -o link show | cut -d: -f2 | xargs)" == lo ]]
+if ldconfig -p | grep -F 'libgtk-4.so.1' >/dev/null; then exit 1; fi
+session=$(mktemp -d)
+export XDG_CONFIG_HOME="$session/config" XDG_DATA_HOME="$session/data" XDG_CACHE_HOME="$session/cache"
+export APPIMAGE_EXTRACT_AND_RUN=1 BING_WALLPAPER_CONFIRM_WINDOW=1
+"$image" > "$session/window.log" 2>&1 &
 pid=$!
-trap 'kill "$pid" 2>/dev/null || true' EXIT
+trap 'kill "$pid" 2>/dev/null || true; rm -rf -- "$session"' EXIT
 for i in {1..75}; do
-  if grep -Fq 'BING-WALLPAPER-WINDOW-READY' /tmp/window.log && xwininfo -root -tree | grep -F '必应每日壁纸库' >/dev/null; then
+  if grep -Fq 'BING-WALLPAPER-WINDOW-READY' "$session/window.log" && xwininfo -root -tree | grep -F '必应每日壁纸库' >/dev/null; then
     sleep 3
     kill -0 "$pid"
     echo "PASS: Ubuntu 22.04, no host GTK 4, no network, mapped application window"
@@ -30,6 +23,5 @@ for i in {1..75}; do
   kill -0 "$pid" 2>/dev/null || break
   sleep 1
 done
-cat /tmp/window.log >&2
+cat "$session/window.log" >&2
 exit 1
-TEST

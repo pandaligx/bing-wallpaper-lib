@@ -11,6 +11,28 @@ if ((Test-Path -LiteralPath $profileDir) -or (Get-ScheduledTask -TaskName $task 
     throw 'A clean Windows user profile is required.'
 }
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes,System.Drawing
+Add-Type @'
+using System;
+using System.Runtime.InteropServices;
+[ComImport, Guid("B92B56A9-8B55-4E14-9A89-0199BBB6F93B"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+public interface ITestDesktopWallpaper {
+    void SetWallpaper([MarshalAs(UnmanagedType.LPWStr)] string monitor, [MarshalAs(UnmanagedType.LPWStr)] string wallpaper);
+    [return: MarshalAs(UnmanagedType.LPWStr)] string GetWallpaper([MarshalAs(UnmanagedType.LPWStr)] string monitor);
+    [return: MarshalAs(UnmanagedType.LPWStr)] string GetMonitorDevicePathAt(uint index);
+    uint GetMonitorDevicePathCount();
+}
+public static class DesktopWallpaperProbe {
+    public static string[] Read() {
+        var cls = Type.GetTypeFromCLSID(new Guid("C2CF3110-460E-4FC1-B9D0-8A1C0C9CC4BD"));
+        var service = (ITestDesktopWallpaper)Activator.CreateInstance(cls);
+        try {
+            var images = new string[service.GetMonitorDevicePathCount()];
+            for (uint i = 0; i < images.Length; ++i) images[i] = service.GetWallpaper(service.GetMonitorDevicePathAt(i));
+            return images;
+        } finally { Marshal.FinalReleaseComObject(service); }
+    }
+}
+'@
 $settingsPath = Join-Path $profileDir 'settings.json'
 $files = (New-Item -ItemType Directory -Path (Join-Path $profileDir 'Wallpapers') -Force).FullName
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'fixtures/appearance/snow.jpg') -Destination (Join-Path $files 'Separate-lock.jpg')
@@ -32,6 +54,8 @@ function Read-Settings { Get-Content -Raw -LiteralPath $settingsPath | ConvertFr
 Write-Settings $config
 $env:BING_WALLPAPER_CONFIRM_WINDOW='1'
 $report = [ordered]@{ sha256=(Get-FileHash -LiteralPath $appPath).Hash; version=(Get-Item $appPath).VersionInfo.FileVersion }
+$report.session = [Diagnostics.Process]::GetCurrentProcess().SessionId
+$report.explorerSessions = @(Get-Process explorer -ErrorAction SilentlyContinue | ForEach-Object SessionId)
 $process = $null
 function Await([scriptblock]$condition, [string]$label, [int]$timeout=40) {
     $until = [datetime]::UtcNow.AddSeconds($timeout)
@@ -39,12 +63,16 @@ function Await([scriptblock]$condition, [string]$label, [int]$timeout=40) {
     throw "Timeout: $label"
 }
 function Find-Element($id) {
-    if ($process.HasExited -or !$process.MainWindowHandle) {return}
-    $window = [Windows.Automation.AutomationElement]::FromHandle($process.MainWindowHandle)
+    $process.Refresh()
+    if ($process.HasExited) {throw "Application exited while looking for $id ($($process.ExitCode))"}
+    $windowHandle = $process.MainWindowHandle
+    if ($windowHandle -eq [IntPtr]::Zero) {return}
+    $window = [Windows.Automation.AutomationElement]::FromHandle($windowHandle)
     $match = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$id)
     $window.FindFirst([Windows.Automation.TreeScope]::Descendants,$match)
 }
 function Activate($id, [switch]$Toggle) {
+    Write-Host "Activate $id"
     Await { Find-Element $id } $id
     $node = Find-Element $id
     if ($Toggle) { $node.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Toggle() }
@@ -90,17 +118,17 @@ try {
     $receipt = (Read-Settings).last_daily_wallpaper_completion
     if (!$receipt -or $process.ExitCode -ne 0) {throw 'Missing success receipt or abnormal exit'}
     $report.successfulExit = $process.ExitCode
-    $wallpaper = Get-ItemPropertyValue 'HKCU:\Control Panel\Desktop' -Name WallPaper
-    if ($wallpaper -ne $image) {
-        $applied = [Drawing.Bitmap]::new($wallpaper)
-        try {
-            $color = $applied.GetPixel([int]($applied.Width / 2), [int]($applied.Height / 2))
-            if ([Math]::Abs($color.R - 43) + [Math]::Abs($color.G - 113) + [Math]::Abs($color.B - 187) -gt 15) {
-                throw 'Windows did not apply the expected image'
-            }
-        } finally { $applied.Dispose() }
-    }
-    $report.appliedWallpaper = $wallpaper
+    # Explorer applies desktop changes asynchronously after the COM setter returns.
+    $until = [datetime]::UtcNow.AddSeconds(20)
+    do {
+        $report.appliedWallpapers = @([DesktopWallpaperProbe]::Read())
+        if ($image -in $report.appliedWallpapers) {break}
+        Start-Sleep -Milliseconds 350
+    } while ([datetime]::UtcNow -lt $until)
+    $report.desktopRegistry = Get-ItemPropertyValue 'HKCU:\Control Panel\Desktop' -Name WallPaper
+    $report.galleryFiles = @(Get-ChildItem -File -LiteralPath $files | ForEach-Object Name)
+    $report.dailySource = (Read-Settings).auto_wallpaper_source
+    $report.desktopVerified = ($image -in $report.appliedWallpapers)
     Run-Worker
     if ((Read-Settings).last_daily_wallpaper_completion -ne $receipt) {throw 'The worker repeated a completed day'}
     $process.Dispose()
@@ -113,15 +141,21 @@ try {
     $report.duplicateSkipped = $true
     Write-Host "PASS daily task, native application, automatic exit and relaunch"
     Activate 'nav-local'
-    $desktopBefore = Get-ItemPropertyValue 'HKCU:\Control Panel\Desktop' -Name WallPaper
+    $desktopBefore = @([DesktopWallpaperProbe]::Read())
     Activate 'lock-local-Separate-lock.jpg'
     Await { Find-Label 'Lock screen updated' } 'Windows accepted the lock screen image'
-    if ((Get-ItemPropertyValue 'HKCU:\Control Panel\Desktop' -Name WallPaper) -ne $desktopBefore) {
+    if (Compare-Object $desktopBefore @([DesktopWallpaperProbe]::Read())) {
         throw 'Lock screen action also changed the desktop'
     }
     $report.independentLockScreen = $true
+    if (!$report.desktopVerified) {
+        throw "Windows desktop API did not return the requested image: $($report.appliedWallpapers -join ', ')"
+    }
     $report | ConvertTo-Json
 } finally {
+    if (Test-Path (Join-Path $profileDir 'diagnostics.log')) {
+        Get-Content (Join-Path $profileDir 'diagnostics.log') -Tail 12
+    }
     $out = New-Item -ItemType Directory -Path target/daily-acceptance -Force
     $report | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $out.FullName 'result.json') -Encoding utf8NoBOM
     if ($process) { if (!$process.HasExited) {$process.Kill(); $process.WaitForExit()}; $process.Dispose() }

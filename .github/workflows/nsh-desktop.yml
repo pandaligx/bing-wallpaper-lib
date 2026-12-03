@@ -144,9 +144,6 @@ jobs:
               sleep 1
             done
             cat "$log"; exit 1'
-      - name: Start the packaged gallery offline without system GTK 4 on Ubuntu 22.04
-        if: runner.os == 'Linux'
-        run: bash scripts/test-appimage-catalog.sh target/nsh-release/*.AppImage
       - name: Open the standalone Windows exe with outbound access blocked
         if: runner.os == 'Windows'
         shell: pwsh
@@ -194,8 +191,9 @@ jobs:
         id: plasma
         if: runner.os == 'Linux'
         run: |
-          sudo apt-get install -y --no-install-recommends plasma-desktop plasma-workspace kwin-x11 kactivitymanagerd
+          sudo apt-get install -y --no-install-recommends plasma-desktop plasma-workspace kwin-x11 kactivitymanagerd libkf5config-bin
           xvfb-run -a dbus-run-session -- bash scripts/test-nsh-plasma.sh
+          xvfb-run -a dbus-run-session -- bash scripts/test-linux-lock-screen.sh
       - name: Rehearse a signed AppImage update and automatic rollback
         if: runner.os == 'Linux'
         run: xvfb-run -a dbus-run-session -- node scripts/rehearse-linux-update.mjs
@@ -205,6 +203,39 @@ jobs:
           name: native-window-kde
           path: target/nsh-validation/kde/*.png
           if-no-files-found: warn
+
+  offline-appimage:
+    needs: package
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: desktop-linux
+          path: tested
+      - name: Open the tested gallery offline without system GTK 4
+        run: |
+          sudo apt-get install -y --no-install-recommends x11-utils xvfb xauth dbus-x11
+          chmod +x tested/*.AppImage
+          if dpkg-query -W -f='${db:Status-Status}' libgtk-4-1 2>/dev/null | grep -Fxq installed; then
+            sudo apt-get remove -y libgtk-4-1
+          fi
+          sudo unshare --net -- sudo -u "$(id -un)" xvfb-run -a dbus-run-session -- bash scripts/test-appimage-catalog.sh tested/*.AppImage
+
+  daily-settings:
+    needs: package
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: desktop-windows
+          path: tested
+      - name: Confirm the scheduled change, automatic exit and independent lock screen
+        shell: pwsh
+        run: ./scripts/test-windows-daily-completion.ps1 -Exe (Get-Item tested/*.exe).FullName
 
   installed-desktops:
     needs: package
