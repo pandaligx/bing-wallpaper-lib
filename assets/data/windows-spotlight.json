@@ -2,6 +2,134 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-ebf678addf7fba9e52a1a1a2bc344dc6deb78d981020b35caebac031ac96111c",
+      "date": "2026-12-04",
+      "title": "觐见皇帝之地",
+      "description": "巍峨的德里红堡矗立在旧德里熙熙攘攘的街道之中，回荡着印度辉煌历史的余韵。这座城堡由莫卧儿皇帝沙·贾汗于 17 世纪中叶下令建造，因其红色砂岩城墙而得名，巧妙融合了波斯、帖木儿和印度建筑风格。从宏伟的拉合尔门，到私人接见厅 Diwan-i-Khas 中精雕细琢的装饰，这里的每一处壁龛都仿佛在诉说着一段尘封的历史。图片展示了公众接见厅 Diwan-i-Am 精雕细琢的柱子和天花板，该接见厅是民众向皇帝呈递诉求和请愿的集会场所。",
+      "copyright": "© Arnav Pratap Singh / iStock / Getty Images Plus",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5a3d489f-46a8-22bb-d69d-2620d2d032f0_desktop-b021_ds_redfortdelhi_gettyimages-1484320962_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/f2e35a29-80c3-e31b-e665-14eb7941f579_desktop-b021_ds_redfortdelhi_gettyimages-1484320962_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-b950832009003aef196f7e27ddaba21247871cdadac79d7466f6f32bfd14e2fa",
+      "date": "2026-12-04",
+      "title": "高耸的角",
+      "description": "在这片智利巴塔哥尼亚地区，像角峰（Cuernos del Paine，其中“Cuernos”意为“角”）这样的山峰经常笼罩在薄雾中。不过，当浮云散去，夕阳照射得恰到好处时，便会呈现这幕景象，让我们能够一睹这些山峰独特的地质特征。古老的冰川剥离了这片山脉的大部分山体，留下了其花岗岩骨骼。你可以看到角峰底部遍布宽阔的浅色条纹，裸露出其花岗岩质地。但冰川并没有剥离山峰顶部，留下了一片片深色的沉积岩区域。地质学家将这个特征称为“顶棚下垂体”，而我们称之为巍峨群山上的王冠。",
+      "copyright": "© Anton_Petrus / iStock / Getty Images Plus",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e157ba69-ff7c-797c-3ade-1d9428645db7_desktop-b019_ds_sunsetcuernosdelpaine_gettyimages-516134610_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/746b6c0f-0509-d62f-fac3-d095751db328_desktop-b019_ds_sunsetcuernosdelpaine_gettyimages-516134610_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-96e78978a45a3ddf7cbaf67351abf0813c75739c3143e9281d9cebf9e5599c24",
+      "date": "2026-12-04",
+      "title": "干旱和水坝",
+      "description": "蓄满水时，鲍威尔湖的湖岸线比美国大陆的西海岸还要长，其蜿蜒的形状勾勒出亚利桑那州和犹他州交界处近 3,200 公里的湖岸。不过，对于这个美国第二大水库来说，21 世纪颇为艰难，由于西南部特大干旱的影响，其蓄水量有时降至容量的四分之一以下（图中显露出来的“浴缸环”就是证明）。虽然鲍威尔湖是休闲娱乐的好去处，但这座湖以及造就它的格兰峡谷大坝一直是争论的焦点：许多环保组织表示应该排空鲍威尔湖，以恢复科罗拉多河的自然径流。",
+      "copyright": "© Michael Melford / Design Pics",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1897b631-2ca0-4a48-f606-a99f173985df_desktop-b019_ds_lakepowellutah_designpics-34531759_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/2ed737c2-57e4-1782-acbb-7802058344a9_desktop-b019_ds_lakepowellutah_designpics-34531759_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-7059f02815e4fe558532965f883b83c49fc6d47682b465ba9de3ea7a549435ae",
+      "date": "2026-12-04",
+      "title": "Milan by morning",
+      "description": "Milan is one of the European Union's biggest metropolises and one of the most visited cities in the world, but it's not without its quiet moments. Lying at the center of the city, even the Piazza del Duomo is starkly empty at this early-morning hour. Looming over the soon-to-be-tourist-filled void is the Piazza's namesake, the Duomo aka Milan Cathedral. A stunning and influential work of Gothic architecture that took 6 centuries to complete, the cathedral draws over 5 million visitors each year—40,000 of which can fit at once inside its expansive interior.",
+      "copyright": "© Jonathan Herbert I JH Images / Moment / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c1d854f8-6f72-88a6-3fa7-b5a1ac3b9153_desktop-b026_ds_duomostreetmilan_gettyimages-947601778_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/3623e691-a4e5-f5e8-ed0b-a68df82ef5a8_desktop-b026_ds_duomostreetmilan_gettyimages-947601778_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-5cca6dbff19bfef9d0b0d92193fe10979acdb7811402a1658a5466971d04a32d",
+      "date": "2026-12-04",
+      "title": "奇妙的鱼类友谊",
+      "description": "不知道这条鲸鲨是否意识到，它即将成为侧面这些鱼的专属“顺风车”。虽然这些鱼有着令人不安的绰号“鲨鱼吸盘”，但实际上它们完全不会对这条深海主宰者造成麻烦。事实上，鮣鱼与鲨鱼等大型鱼类之间的关系，是自然界共生关系的经典范例，属于偏利共生（一种动物从关系中获益，而另一种动物既不受益也不受损）或互利共生（两种动物都受益）中的一种。在鮣鱼与鲨鱼的共生关系中，鮣鱼通过其头部的吸盘吸附在大型动物身上，免费搭车以节省能量。研究还表明，这段“友谊”并非单方面的，因为这种吸附行为可能还有助于清除鲨鱼身上的寄生虫和死皮。",
+      "copyright": "© Jason Edwards / The Image Bank / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/76be06b2-8155-ee1e-a979-ad11a17b4ebe_desktop-b021_ds_whalesharkremora_gettyimages-452418213_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/708fc47c-3bde-279b-d57f-423df4991ed1_desktop-b021_ds_whalesharkremora_gettyimages-452418213_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-4d15d094f016f0b007f3598b40520773b475d4616db9293e316b530e23a595ce",
+      "date": "2026-12-04",
+      "title": "A fall among the ferns",
+      "description": "Not far from where the 'thousand waterfalls' of Tumpak Sewu spill down a massive cirque, this single-stream plunge cuts a striking swath through a fern-lined tropical ravine. Fluttering like fluffy fabric, the fall bears the descriptive name Kapas Biru—meaning 'blue cotton' in the local Javanese tongue—after the azure tint its mists often take on. The top of Kapas Biru is about 300 feet above the valley floor, fed by springs that originate even further up on the slopes of Mount Semeru, the tallest peak here on the island of Java.",
+      "copyright": "© Michael Breitung / Huber / eStock Photo",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f6ff92cc-c24d-6746-6257-c88269e5615b_desktop-b020_ds_kapasbiruwaterfall_estockphoto_2500-323662-01_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/e13784ca-156c-8d99-5733-be3f3ba12412_desktop-b020_ds_kapasbiruwaterfall_estockphoto_2500-323662-01_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-3ee068b74de8ac266e239db2b3b53fe6132182d47da3c2c1e19af5e50e4f7847",
+      "date": "2026-12-04",
+      "title": "Elevated peace",
+      "description": "Situated amid imposing Himalayan peaks, Gurudongmar Lake is one of the highest bodies of water in the world, with its surface about 17,000 feet above sea level. Part of the multiethnic Indian state of Sikkim—a rugged patch between Nepal and Bhutan that remained an independent kingdom until 1975—the lake is held sacred by both Buddhists and Sikhs. That this place is good for the spirit is hard to deny: Whether you're here under a clear summer sky and the shade of Khangchengyao's peak, or wandering amid mists that hug Gurudongmar's frozen shores, there's hardly a more solemn place on planet Earth.",
+      "copyright": "© Sumit Chakraborty Photography / Moment / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4b5050a6-44fd-1c10-941e-d63fdc465c13_desktop-b021_ds_gurudongmarlakesikkim_gettyimages-814162960_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/76d52e4e-43d0-338b-4c26-b5dc1ac92d06_desktop-b021_ds_gurudongmarlakesikkim_gettyimages-814162960_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-32468eff9a2e9df0baaf4b0e1c709d06c0d33003eacf01791654cc607e7fb127",
+      "date": "2026-12-04",
+      "title": "Phu Prao phosphorescence",
+      "description": "While the province of Ubon Ratchathani in northeast Thailand is renowned for its abundance of natural beauty, one of the more spectacular sights is a glowing tribute to human creativity. Visit Wat Sirindhorn Wararam Phu Prao (or Phu Prao Temple) during the day and you'll find a Buddhist temple combining traditional Thai and Lao architecture, as well as breathtaking views from its hilltop perch above the Mekong River. Stick around after sunset for the lightshow: Phosphorescent paint, after absorbing the day's sunshine, radiates blue and green glows in swirling designs. On the ground are spirals, vines, and floral motifs, and on the side of the temple itself is the central artwork—a large and lustrous Tree of Life.",
+      "copyright": "© nuwatphoto / iStock / Getty Images Plus",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6afdd296-3ef9-9f46-02de-8cde30e15d96_desktop-b026_ds_phupraotemple_gettyimages-1264062546_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/139c7e4b-3e17-26c3-fe8c-e820b402ed32_desktop-b026_ds_phupraotemple_gettyimages-1264062546_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-ff4417da2afb5a31cc30702622d11c86529545c56c9762ee32ff93bdde7b32dc",
       "date": "2026-12-03",
       "title": "从朴素小屋到摩天大楼",
