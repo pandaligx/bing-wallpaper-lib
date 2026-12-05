@@ -68,6 +68,8 @@ pub fn open_location(kind: &str) -> Result<()> {
         crate::diagnostics::path()?
     } else if kind == "issue" {
         crate::diagnostics::issue()?
+    } else if let Some(id) = kind.strip_prefix("spotlight-source:") {
+        PathBuf::from(crate::spotlight::source_page(id)?)
     } else {
         let repo = match region::selected()?.context("请选择更新地区")? {
             region::Source::GitHub => "https://github.com/pandaligx/bing-wallpaper-lib",
@@ -172,6 +174,7 @@ pub fn startup_enabled(enabled: bool) -> Result<()> {
 
 pub fn clear_cache() -> Result<()> {
     crate::local_thumbnails::clear()?;
+    crate::spotlight::clear_thumbnails()?;
     let file = paths::cache_file()?;
     if file.try_exists()? {
         std::fs::remove_file(file)?;

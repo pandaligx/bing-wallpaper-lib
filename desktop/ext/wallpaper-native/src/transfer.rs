@@ -16,6 +16,104 @@ use tokio::sync::OnceCell;
 
 static ENGINE: OnceCell<Arc<DownloadEngine>> = OnceCell::const_new();
 
+pub enum ImageSource {
+    Bing(WallpaperEntry),
+    Spotlight(crate::spotlight::Photo),
+}
+
+impl ImageSource {
+    pub fn lookup(key: &str) -> Result<Self> {
+        if crate::spotlight::valid_id(key) {
+            Ok(Self::Spotlight(crate::spotlight::entry(key)?))
+        } else {
+            Ok(Self::Bing(crate::catalog::entry(key)?))
+        }
+    }
+}
+
+fn bing_asset(url: &url::Url) -> bool {
+    url.scheme() == "https" && url.host_str().is_some_and(|h| h == "bing.com" || h.ends_with(".bing.com"))
+}
+
+fn image_client() -> Result<&'static reqwest::Client> {
+    static CLIENT: std::sync::LazyLock<Result<reqwest::Client, reqwest::Error>> =
+        std::sync::LazyLock::new(|| {
+            reqwest::Client::builder()
+                .timeout(Duration::from_secs(25))
+                .redirect(reqwest::redirect::Policy::custom(|step| {
+                    let url = step.url();
+                    if step.previous().len() < 8 && step.previous().first().is_some_and(|first| {
+                        (bing_asset(first) && bing_asset(url)) ||
+                            (crate::spotlight::allowed(first) && crate::spotlight::allowed(url))
+                    })
+                    {
+                        step.follow()
+                    } else {
+                        step.error("原图重定向无效")
+                    }
+                }))
+                .build()
+        });
+    CLIENT.as_ref().map_err(|e| anyhow!(e.to_string()))
+}
+
+/// Read only the original JPEG header. Bing previews and URL size hints can differ from the original.
+pub async fn bing_original_size(date: String) -> Result<String> {
+    const PREFIX: usize = 128 * 1024;
+    static SLOTS: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(2);
+    let _slot = SLOTS.acquire().await?;
+    let entry = crate::catalog::entry(&date)?;
+    let url = url::Url::parse(&entry.download_url(DownloadResolution::Original))?;
+    ensure!(bing_asset(&url), "无效的必应原图地址");
+    let mut response = image_client()?.get(url)
+        .header(reqwest::header::RANGE, format!("bytes=0-{}", PREFIX - 1))
+        .timeout(Duration::from_secs(7)).send().await?.error_for_status()?;
+    let mut bytes = Vec::new();
+    while let Some(chunk) = response.chunk().await? {
+        bytes.extend_from_slice(&chunk[..chunk.len().min(PREFIX - bytes.len())]);
+        if let Ok(size) = imagesize::blob_size(&bytes) {
+            ensure!(size.width > 0 && size.height > 0, "无效的原图尺寸");
+            return Ok(format!("[{},{}]", size.width, size.height));
+        }
+        if bytes.len() == PREFIX { break; }
+    }
+    anyhow::bail!("未读取到必应原图尺寸")
+}
+
+fn check_original(path: &Path, id: &str) -> Result<()> {
+    use sha2::{Digest, Sha256};
+    let mut file = std::fs::File::open(path)?;
+    let mut digest = Sha256::new();
+    std::io::copy(&mut file, &mut digest)?;
+    ensure!(format!("spotlight-{:x}", digest.finalize()) == id, "聚焦原图 SHA-256 不匹配");
+    Ok(())
+}
+
+// Spotlight supplies one verified original per id. Make a smaller JPEG only
+// when the requested dimensions are below that original's dimensions.
+fn spotlight_variant(width: u32, height: u32, resolution: DownloadResolution) -> Option<(u32, u32)> {
+    let short = match resolution {
+        DownloadResolution::Original => return None,
+        DownloadResolution::FourK => 2160,
+        DownloadResolution::TwoK => 1440,
+        DownloadResolution::OneK => 1080,
+    };
+    let shortest = width.min(height);
+    if shortest <= short { return None; }
+    let scaled = |n: u32| (u64::from(n) * u64::from(short) / u64::from(shortest)) as u32;
+    Some((scaled(width), scaled(height)))
+}
+
+fn save_variant(source: &Path, target: &Path, size: (u32, u32), control: &tokio::sync::watch::Sender<crate::queue::State>) -> Result<()> {
+    let scaled = image::ImageReader::open(source)?.with_guessed_format()?.decode()?
+        .resize_exact(size.0, size.1, image::imageops::FilterType::Lanczos3);
+    let mut output = tempfile::NamedTempFile::new_in(target.parent().context("找不到壁纸目录")?)?;
+    image::codecs::jpeg::JpegEncoder::new_with_quality(output.as_file_mut(), 94).encode_image(&scaled)?;
+    crate::queue::commit(control)?;
+    output.persist_noclobber(target).context("无法保存所选分辨率的聚焦壁纸")?;
+    Ok(())
+}
+
 async fn engine() -> Result<&'static Arc<DownloadEngine>> {
     ENGINE
         .get_or_try_init(|| async {
@@ -123,7 +221,7 @@ pub async fn download_with_status(
     settings: AppSettings,
 ) -> Result<(PathBuf, bool)> {
     controlled_download(
-        entry,
+        ImageSource::Bing(entry),
         settings,
         tokio::sync::watch::channel(crate::queue::State::Running).0,
     )
@@ -131,7 +229,7 @@ pub async fn download_with_status(
 }
 
 pub async fn controlled_download(
-    entry: WallpaperEntry,
+    entry: ImageSource,
     settings: AppSettings,
     control: tokio::sync::watch::Sender<crate::queue::State>,
 ) -> Result<(PathBuf, bool)> {
@@ -141,52 +239,62 @@ pub async fn controlled_download(
     let root = settings.effective_download_dir()?;
     let staging = root.join(".bing-downloads");
     std::fs::create_dir_all(&staging)?;
-    let key = format!("{}-{:?}", entry.date, settings.download_resolution);
+    let resolution = settings.download_resolution;
+    let (id, key, url, expected_hash) = match &entry {
+        ImageSource::Bing(p) => (p.date.to_string(), format!("{}-{resolution:?}", p.date), p.download_url(resolution), None),
+        ImageSource::Spotlight(p) => (p.id.clone(), format!("{}-original", p.id), p.url.clone(), Some(p.id.clone())),
+    };
     let lock = OpenOptions::new()
         .read(true)
         .write(true)
         .create(true)
         .truncate(false)
-        .open(staging.join(format!("{}.lock", entry.date)))?;
+        .open(staging.join(format!("{id}.lock")))?;
     lock.try_lock_exclusive().context("该日期已有下载任务")?;
-    let resolution = settings.download_resolution;
-    let (entry, final_path, existing) = tokio::task::spawn_blocking(move || {
-        let (path, existing) = destination(&root, &entry, resolution)?;
-        Ok::<_, anyhow::Error>((entry, path, existing))
+    let variant = match &entry {
+        ImageSource::Spotlight(p) => spotlight_variant(p.width, p.height, resolution),
+        ImageSource::Bing(_) => None,
+    };
+    let (final_path, existing, local_original) = tokio::task::spawn_blocking(move || match entry {
+        ImageSource::Bing(p) => destination(&root, &p, resolution).map(|(path, ready)| (path, ready, None)),
+        ImageSource::Spotlight(p) => {
+            let original = root.join(format!("{}_{}.jpg", p.date, p.id));
+            let path = variant.map_or_else(|| original.clone(), |(w, h)| original.with_extension(format!("{w}x{h}.jpg")));
+            let existing = path.try_exists()?;
+            if existing {
+                ensure!(std::fs::symlink_metadata(&path)?.file_type().is_file(), "壁纸目标不是普通文件");
+                if let Some(size) = variant {
+                    ensure!(validate_image(&path)? == size, "本地聚焦壁纸尺寸不符，已保留原文件");
+                } else {
+                    check_original(&path, &p.id)?;
+                }
+            } else if variant.is_some() && original.try_exists()? {
+                ensure!(std::fs::symlink_metadata(&original)?.file_type().is_file(), "壁纸目标不是普通文件");
+                check_original(&original, &p.id)?;
+                return Ok((path, false, Some(original)));
+            }
+            Ok((path, existing, None))
+        }
     })
     .await??;
     if existing {
         queue::commit(&control)?;
         return Ok((final_path, true));
     }
-    let url = entry.download_url(settings.download_resolution);
+    if let (Some(original), Some(size)) = (local_original, variant) {
+        return tokio::task::spawn_blocking(move || {
+            save_variant(&original, &final_path, size, &control)?;
+            drop(lock);
+            Ok((final_path, false))
+        }).await?;
+    }
     let remote = url::Url::parse(&url)?;
-    let host = remote.host_str().unwrap_or_default();
     ensure!(
-        remote.scheme() == "https" && (host == "bing.com" || host.ends_with(".bing.com")),
-        "无效的 Bing 图片地址"
+        if expected_hash.is_some() { crate::spotlight::allowed(&remote) } else { bing_asset(&remote) },
+        "无效的壁纸原图地址"
     );
     let temporary = format!("{key}.part");
-    static BING: std::sync::LazyLock<Result<reqwest::Client, reqwest::Error>> =
-        std::sync::LazyLock::new(|| {
-            reqwest::Client::builder()
-                .timeout(Duration::from_secs(25))
-                .redirect(reqwest::redirect::Policy::custom(|step| {
-                    let url = step.url();
-                    if step.previous().len() < 8
-                        && url.scheme() == "https"
-                        && url
-                            .host_str()
-                            .is_some_and(|h| h == "bing.com" || h.ends_with(".bing.com"))
-                    {
-                        step.follow()
-                    } else {
-                        step.error("Bing 图片重定向无效")
-                    }
-                }))
-                .build()
-        });
-    let client = BING.as_ref().map_err(|e| anyhow!(e.to_string()))?;
+    let client = image_client()?;
     let origin = tokio::select! {
         result = probe(client, &url, None) => result?,
         _ = receiver.changed() => { queue::check(*receiver.borrow())?; anyhow::bail!("任务已结束"); }
@@ -201,11 +309,14 @@ pub async fn controlled_download(
             );
         }
         verify_download_ending(&temporary)?;
+        if let Some(id) = expected_hash { check_original(&temporary, &id)?; }
         validate_image(&temporary)?;
-        queue::commit(&control)?;
-        temporary
-            .persist_noclobber(&final_path)
-            .context("无法保存下载的壁纸")?;
+        if let Some(size) = variant {
+            save_variant(&temporary, &final_path, size, &control)?;
+        } else {
+            queue::commit(&control)?;
+            temporary.persist_noclobber(&final_path).context("无法保存下载的壁纸")?;
+        }
         drop(lock);
         Ok((final_path, false))
     })
@@ -386,7 +497,7 @@ pub fn progress() -> Result<String> {
             .filter(|job| job.state.is_active())
         {
             rows.push(
-                serde_json::json!({"id":job.id.to_string(), "date":job.metadata.filename.as_deref().and_then(|s| s.get(..10)), "update":job.metadata.filename.as_deref() == Some("update.partial"), "name":job.metadata.name,
+                serde_json::json!({"id":job.id.to_string(), "date":job.metadata.filename.as_deref().and_then(transfer_key), "update":job.metadata.filename.as_deref() == Some("update.partial"), "name":job.metadata.name,
                 "received":job.progress.completed_size, "total":job.progress.total_size,
                 "speed":job.progress.download_speed,"state":job.state.to_aria2_status()}),
             );
@@ -396,8 +507,8 @@ pub fn progress() -> Result<String> {
 }
 
 pub async fn discard_paused(date: &str) -> Result<()> {
-    let parsed: chrono::NaiveDate = date.parse()?;
-    let prefix = format!("{parsed}-");
+    crate::queue::validate_key(date)?;
+    let prefix = format!("{date}-");
     let engine = engine().await?;
     for task in engine.list() {
         if matches!(
@@ -416,6 +527,11 @@ pub async fn discard_paused(date: &str) -> Result<()> {
     Ok(())
 }
 
+fn transfer_key(filename: &str) -> Option<&str> {
+    let (key, _) = filename.rsplit_once('-')?;
+    crate::queue::validate_key(key).ok().map(|()| key)
+}
+
 pub async fn pause(id: &str) -> Result<()> {
     let engine = engine().await?;
     let job = engine
@@ -430,6 +546,37 @@ pub async fn pause(id: &str) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn spotlight_sizes_reuse_originals_and_save_smaller_separate_files() {
+        use sha2::{Digest, Sha256};
+        use DownloadResolution::*;
+        assert_eq!(spotlight_variant(3840, 2160, Original), None);
+        assert_eq!(spotlight_variant(3840, 2160, FourK), None);
+        assert_eq!(spotlight_variant(1920, 1080, FourK), None);
+        assert_eq!(spotlight_variant(3840, 2160, TwoK), Some((2560, 1440)));
+        let dir = tempfile::tempdir().unwrap();
+        let seed = dir.path().join("fixture.jpg");
+        image::RgbImage::new(2048, 1152).save(&seed).unwrap();
+        let id = format!("spotlight-{:x}", Sha256::digest(std::fs::read(&seed).unwrap()));
+        let photo: crate::spotlight::Photo = serde_json::from_value(serde_json::json!({
+            "id":id, "date":"2024-07-30", "url":"", "width":2048, "height":1152,
+            "title":"", "description":"", "copyright":""
+        })).unwrap();
+        let original = dir.path().join(format!("{}_{}.jpg", photo.date, id));
+        std::fs::rename(seed, &original).unwrap();
+        crate::runtime().unwrap().block_on(async {
+            let get = |download_resolution| controlled_download(ImageSource::Spotlight(photo.clone()),
+                AppSettings { download_dir: Some(dir.path().to_owned()), download_resolution, ..Default::default() },
+                tokio::sync::watch::channel(crate::queue::State::Running).0);
+            let (small, reused) = get(OneK).await.unwrap();
+            assert!(!reused && small != original);
+            assert_eq!(validate_image(&small).unwrap(), (1920, 1080));
+            assert_eq!(get(OneK).await.unwrap(), (small, true));
+            assert_eq!(get(FourK).await.unwrap(), (original.clone(), true));
+            check_original(&original, &id).unwrap();
+        });
+    }
     #[test]
     fn pauses_resumes_and_cancels_a_running_http_transfer() {
         use crate::queue::State;

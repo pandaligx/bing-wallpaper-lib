@@ -25,7 +25,7 @@ export async function makeManifest(directory, version) {
   if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error("Expected a stable semantic version");
   const files = [
     ["windows", "x64", "10.0.17763", "windows-x64.exe"],
-    ["linux", "x86_64", "GTK 4.14 and WebKitGTK 6.0", "linux-x86_64.AppImage"],
+    ["linux", "x86_64", "Ubuntu 22.04 or a compatible x86_64 desktop", "linux-x86_64.AppImage"],
   ];
   const artifacts = [];
   for (const [os, arch, minimumSystem, suffix] of files) {

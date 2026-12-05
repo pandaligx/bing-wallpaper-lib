@@ -5,11 +5,14 @@ import { Text } from "./Text";
 import type { ListRef, ViewRef } from "nsh";
 import { Icon } from "./Icon";
 import { CarouselImage } from "./CarouselImage";
-import { WallpaperAction } from "./WallpaperAction";
+import { QualityBadge } from "./QualityBadge";
+import { LockScreenAction, WallpaperAction } from "./WallpaperAction";
 import { PhotoViewer } from "./PhotoViewer";
 import { Button } from "nsh/base";
 import {
   active,
+  collection,
+  photoKey,
   download,
   entries,
   favorite,
@@ -21,7 +24,8 @@ import {
   transfers,
 } from "../library";
 import type { Photo } from "../library";
-import { canApply, smoothWheel, t } from "../preferences";
+import { canApply, run, smoothWheel, t } from "../preferences";
+import { Library } from "wallpaper-native";
 import { Action, GlassAction } from "./Action";
 import { captionShade, GlassToolbar, glass, glassPress, PhotoLens } from "./Glass";
 import { releasePreview, Thumbnail } from "./Thumbnail";
@@ -45,11 +49,11 @@ function closePreview() {
 export function columns(sidebarWidth: number) {
   return Math.max(1, Math.floor((windowSize().width - sidebarWidth - 40) / 230));
 }
-const section = () => (page() === "month" ? month() : page());
+const section = () => collection() + "/" + (page() === "month" ? month() : page());
 function CardActions(props: { photo: Photo; featured?: boolean; anchor?: () => ViewRef | undefined }) {
   let previewButton: ViewRef | undefined;
-  const busy = () => active().includes(props.photo.date);
-  const progress = () => transfers().find((tr) => tr.date === props.photo.date && tr.state === "active");
+  const busy = () => active().includes(photoKey(props.photo));
+  const progress = () => transfers().find((tr) => tr.date === photoKey(props.photo) && tr.state === "active");
   return (
     <View class="gap-1">
       <GlassToolbar plain={!props.featured} label={props.photo.headline || props.photo.date}>
@@ -64,22 +68,24 @@ function CardActions(props: { photo: Photo; featured?: boolean; anchor?: () => V
           />
         </If>
         <WallpaperAction
-          id={(props.featured ? "hero-" : "card-") + "apply-" + props.photo.date}
+          id={(props.featured ? "hero-" : "card-") + "apply-" + photoKey(props.photo)}
           disabled={busy() || !canApply()}
           apply={(id) => download(props.photo, true, id)}
         />
+        <LockScreenAction id={(props.featured ? "hero-" : "card-") + "lock-" + photoKey(props.photo)}
+          disabled={busy()} press={() => download(props.photo, "lockScreen")} />
         <Action
           icon="download"
-          id={(props.featured ? "hero-" : "card-") + "download-" + props.photo.date}
+          id={(props.featured ? "hero-" : "card-") + "download-" + photoKey(props.photo)}
           label={t("Download")}
           disabled={busy()}
           press={() => download(props.photo, false)}
         />
         <Action
           icon="heart"
-          id={(props.featured ? "hero-" : "card-") + "favorite-" + props.photo.date}
-          filled={saved().includes(props.photo.date)}
-          label={t(saved().includes(props.photo.date) ? "Cancel favorite" : "Favorite")}
+          id={(props.featured ? "hero-" : "card-") + "favorite-" + photoKey(props.photo)}
+          filled={saved().includes(photoKey(props.photo))}
+          label={t(saved().includes(photoKey(props.photo)) ? "Cancel favorite" : "Favorite")}
           press={() => favorite(props.photo)}
         />
       </GlassToolbar>
@@ -94,7 +100,7 @@ function CardActions(props: { photo: Photo; featured?: boolean; anchor?: () => V
 function Featured(props: { available: number; viewportHeight: number; visible: boolean; measured: (height: number) => void }) {
   const win = currentWindow();
   const slides = computed(() => {
-    const recent = photos().slice(0, 14); // The native catalog has one entry per date, newest first.
+    const recent = photos().slice(0, 14);
     if (!recent.length) return recent;
     const firstDay = new Date(recent[0].date + "T00:00:00Z");
     firstDay.setUTCDate(firstDay.getUTCDate() - 13);
@@ -102,6 +108,7 @@ function Featured(props: { available: number; viewportHeight: number; visible: b
     return recent.filter((photo) => photo.date >= cutoff);
   });
   const index = signal(0);
+  const overHero = signal(false);
   const presented = signal<Photo | null>(null);
   const countdown = createMotion({ initial: { scaleX: 0, opacity: 1 } });
   const at = (delta = 0) => slides()[(index() + delta + slides().length) % slides().length];
@@ -114,7 +121,8 @@ function Featured(props: { available: number; viewportHeight: number; visible: b
     win.state()?.visible !== false);
   effect(() => {
     // Track the slide identity so manual navigation always starts a fresh four seconds.
-    const date = at()?.date;
+    const slide = at();
+    const date = slide && photoKey(slide);
     countdown.scaleX.set(0);
     if (!date || !playing()) return;
     // Only this two-pixel progress indicator moves, even with reduced system motion.
@@ -138,6 +146,7 @@ function Featured(props: { available: number; viewportHeight: number; visible: b
   });
   function side(delta: number) {
     const hovered = signal(false);
+    const shown = signal<Photo | null>(null);
     const lens = glassPress();
     let arrowX = 0, arrowY = 0;
     lens.size(32, 32);
@@ -158,7 +167,8 @@ function Featured(props: { available: number; viewportHeight: number; visible: b
         class="flex-1 overflow-hidden rounded-lg bg-muted focus-visible:ring-2 focus-visible:ring-ring"
         style={{ height: Math.round(height() * 0.76) }}
       >
-        <CarouselImage side photo={at(delta)} />
+        <CarouselImage side photo={at(delta)} shown={p => shown.set(p)} />
+        <If when={hovered() ? shown() : null}>{(p) => <QualityBadge photo={p()} id={"side-quality-" + delta} />}</If>
         <View class="absolute inset-0 items-center justify-center" style={{ pointerEvents: "none" }}>
           <View
             class="size-8 items-center justify-center rounded-full"
@@ -179,6 +189,7 @@ function Featured(props: { available: number; viewportHeight: number; visible: b
         <If when={slides().length > 1}>{side(-1)}</If>
         <Button
           testID="latest-photo"
+          onMouseEnter={() => overHero.set(true)} onMouseLeave={() => overHero.set(false)}
           ref={(node) => {
             opener = node;
           }}
@@ -188,6 +199,7 @@ function Featured(props: { available: number; viewportHeight: number; visible: b
           style={{ width: `${centerShare() * 100}%`, height: "100%" }}
         >
           <CarouselImage photo={at()} shown={(photo) => presented.set(photo)} />
+          <If when={overHero() ? presented() : null}>{(p) => <QualityBadge photo={p()} id="hero-quality" />}</If>
           <If when={slides().length > 1}>
             <View testID="hero-countdown" class="absolute bottom-0 inset-x-0 overflow-hidden bg-white/25"
               style={{ height: 2, pointerEvents: "none" }}>
@@ -247,12 +259,14 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
           grid = node;
         }}
         each={entries()}
-        keyExtractor={(p) => p.date}
+        keyExtractor={photoKey}
         class="flex-1"
         header={
           <If when={page() === "home" && photos().length > 0}>
-            <Featured available={windowSize().width - props.sidebarWidth - 24} viewportHeight={viewportHeight()} visible={heroVisible() && !props.covered}
-              measured={(height) => { heroHeight = height; updateScroll(offsetY); }} />
+            <Each of={[collection()]} key={(kind) => kind}>
+              {() => <Featured available={windowSize().width - props.sidebarWidth - 24} viewportHeight={viewportHeight()} visible={heroVisible() && !props.covered}
+                measured={(height) => { heroHeight = height; updateScroll(offsetY); }} />}
+            </Each>
           </If>
         }
         numColumns={columns(props.sidebarWidth)}
@@ -274,7 +288,7 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
       >
         {(photo) => {
           let opener: ViewRef | undefined;
-          const hovered = signal(false),
+          const hovered = signal(false), overImage = signal(false),
             missing = signal(false);
           return (
             <View
@@ -287,12 +301,14 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
                 ref={(node) => {
                   opener = node;
                 }}
-                testID={"photo-" + photo().date}
+                testID={"photo-" + photoKey(photo())}
+                onMouseEnter={() => overImage.set(true)} onMouseLeave={() => overImage.set(false)}
                 onPress={() => openPreview(photo(), opener)}
                 accessibilityLabel={t("Preview") + " · " + photo().date + " · " + (photo().headline ?? "")}
                 class="focus-visible:ring-2 focus-visible:ring-ring active:opacity-90"
               >
-                <Thumbnail src={photo().thumbnail} failed={() => missing.set(true)} />
+                <Thumbnail src={photo().thumbnail} spotlightId={photo().id} failed={() => missing.set(true)} />
+                <If when={overImage()}><QualityBadge photo={photo()} id={"quality-" + photoKey(photo())} /></If>
                 <If when={hovered() || missing() || !photo().thumbnail}>
                   <View class="absolute bottom-0 inset-x-0 items-center px-2 pt-4 pb-1" style={captionShade}>
                     <Text class="text-xs text-white text-center line-clamp-1">
@@ -332,18 +348,19 @@ export function Preview(props: { photo: Photo }) {
   });
   const item = () => props.photo;
   const list = () => entries();
-  const index = () => list().findIndex((p) => p.date === item().date);
+  const index = () => list().findIndex((p) => photoKey(p) === photoKey(item()));
   function step(delta: number) {
     const next = list()[index() + delta];
     if (next) selected.set(next);
   }
   keymap.bind({ left: () => step(-1), right: () => step(1) });
-  const transfer = () => transfers().find((tr) => tr.date === item().date && tr.state === "active");
+  const transfer = () => transfers().find((tr) => tr.date === photoKey(item()) && tr.state === "active");
   return (
     <PhotoViewer
-      identity={item().date}
+      identity={photoKey(item())}
       title={item().headline || item().date}
       closeId="close-preview"
+      badge={() => <QualityBadge photo={item()} id="preview-quality" besideClose />}
       close={closePreview}
       anchor={previewAnchor}
       photo={() => (
@@ -357,8 +374,12 @@ export function Preview(props: { photo: Photo }) {
       details={() => (
         <View>
           <Text class="text-xs text-white text-center line-clamp-2">
-            {item().date} · {item().description}
+            {item().id ? t(item().dateKind === "collection" ? "Collection date" : item().dateKind === "observed" ? "Archive date" : "First seen") + " " : ""}{item().date}{item().description ? " · " + item().description : ""}
           </Text>
+          <If when={item().width && item().height}>
+            <Text class="text-xs text-white text-center">{item().width} × {item().height}</Text>
+          </If>
+          <If when={item().credit}><Text class="text-xs text-white text-center">{item().credit}</Text></If>
           <If when={transfer()}>
             {(tr) => (
               <TransferProgress label={t("Download progress")} received={tr().received} total={tr().total} />
@@ -385,22 +406,28 @@ export function Preview(props: { photo: Photo }) {
           <Action
             icon="heart"
             id="toggle-favorite"
-            filled={saved().includes(item().date)}
-            label={t(saved().includes(item().date) ? "Cancel favorite" : "Favorite")}
+            filled={saved().includes(photoKey(item()))}
+            label={t(saved().includes(photoKey(item())) ? "Cancel favorite" : "Favorite")}
             press={() => favorite(item())}
           />
           <Action
             icon="download"
             id="download-photo"
             label={t("Download")}
-            disabled={active().includes(item().date)}
+            disabled={active().includes(photoKey(item()))}
             press={() => download(item(), false)}
           />
+          <If when={item().capture}>
+            <Action icon="external-link" id="photo-source" label={t("Archive source")}
+              press={() => void run(() => Library.openLocation("spotlight-source:" + photoKey(item())))} />
+          </If>
           <WallpaperAction
             id="apply-photo"
-            disabled={!canApply() || active().includes(item().date)}
+            disabled={!canApply() || active().includes(photoKey(item()))}
             apply={(id) => download(item(), true, id)}
           />
+          <LockScreenAction id="lock-photo" disabled={active().includes(photoKey(item()))}
+            press={() => download(item(), "lockScreen")} />
         </View>
       )}
     />

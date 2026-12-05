@@ -140,6 +140,58 @@ pub fn available() -> bool {
 #[path = "../../../../src/wallpaper_setter.rs"]
 pub mod windows;
 
+#[cfg(target_os = "linux")]
+fn kde_config_tools() -> Option<(&'static str, &'static str)> {
+    let kde = std::env::var("XDG_CURRENT_DESKTOP").unwrap_or_default();
+    if !kde.split(':').any(|part| part.eq_ignore_ascii_case("kde")) { return None; }
+    [("kwriteconfig6", "kreadconfig6"), ("kwriteconfig5", "kreadconfig5")]
+        .into_iter().find(|(write, read)| run(write, &["--help"]).is_ok() && run(read, &["--help"]).is_ok())
+}
+
+pub fn lock_screen_available() -> bool {
+    #[cfg(target_os = "linux")]
+    { kde_config_tools().is_some() }
+    #[cfg(not(target_os = "linux"))]
+    { cfg!(windows) }
+}
+
+#[cfg(windows)]
+pub fn apply_lock_screen(path: &Path) -> Result<()> {
+    use ::windows::{Storage::{IStorageFile, StorageFile}, System::UserProfile::LockScreen,
+        Win32::System::WinRT::{RO_INIT_MULTITHREADED, RoInitialize, RoUninitialize}, core::{HSTRING, Interface}};
+    // This runs on a blocking worker. Balance every successful initialization on this thread.
+    unsafe { RoInitialize(RO_INIT_MULTITHREADED) }.context("初始化 Windows 锁屏服务失败")?;
+    let result = (|| -> Result<()> {
+        let file = StorageFile::GetFileFromPathAsync(&HSTRING::from(path.as_os_str()))?.get()
+            .context("Windows 无法打开锁屏图片")?;
+        let storage_file: IStorageFile = file.cast()?;
+        LockScreen::SetImageFileAsync(&storage_file)?.get().context("Windows 未能设置当前用户的锁屏图片")
+    })();
+    unsafe { RoUninitialize() };
+    result
+}
+
+#[cfg(target_os = "linux")]
+pub fn apply_lock_screen(path: &Path) -> Result<()> {
+    let (write, read) = kde_config_tools().context("当前桌面不支持独立设置锁屏壁纸")?;
+    let uri = url::Url::from_file_path(path).map_err(|_| anyhow::anyhow!("无效的锁屏壁纸路径"))?;
+    let group = ["--file", "kscreenlockerrc", "--group", "Greeter"];
+    let image: Vec<_> = group.into_iter().chain(["--group", "Wallpaper", "--group", "org.kde.image", "--group", "General", "--key", "Image"]).collect();
+    let plugin: Vec<_> = group.into_iter().chain(["--key", "WallpaperPlugin"]).collect();
+    for (args, value) in [(&image, uri.as_str()), (&plugin, "org.kde.image")] {
+        let mut update = args.clone();
+        update.push(value);
+        run(write, &update)?;
+        anyhow::ensure!(run(read, args)? == value, "KDE 未保存锁屏壁纸设置");
+    }
+    Ok(())
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
+pub fn apply_lock_screen(_path: &Path) -> Result<()> {
+    anyhow::bail!("当前桌面不支持独立设置锁屏壁纸")
+}
+
 pub fn monitors() -> Result<String> {
     #[cfg(windows)]
     {

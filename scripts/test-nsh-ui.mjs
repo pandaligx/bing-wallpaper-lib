@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const desktop = fileURLToPath(new URL("../desktop/", import.meta.url));
-for (const suite of ["App.test.tsx", "Archive.headless.test.tsx", "Downloads.headless.test.tsx"]) {
+for (const suite of ["App.test.tsx", "Settings.headless.test.tsx", "Archive.headless.test.tsx", "Downloads.headless.test.tsx"]) {
   const profile = mkdtempSync(join(tmpdir(), "bing-ui-"));
   try {
     const result = spawnSync(process.env.NSH_BIN || "nsh", ["test", suite], {

@@ -215,6 +215,9 @@ pub struct AppSettings {
     /// 上次自动执行日期，用于避免同一天重复执行。
     #[serde(default)]
     pub last_auto_wallpaper_date: Option<NaiveDate>,
+    /// Receipt shared by the open window and the scheduler, written only after a successful daily change.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_daily_wallpaper_completion: Option<String>,
     /// 是否已注册“登录 + 周期重复”的 Windows 壁纸任务计划。
     #[serde(default)]
     pub periodic_task_enabled: bool,
@@ -266,6 +269,7 @@ impl Default for AppSettings {
             auto_wallpaper_minute: 0,
             auto_wallpaper_exit_after_done: false,
             last_auto_wallpaper_date: None,
+            last_daily_wallpaper_completion: None,
             periodic_task_enabled: false,
             periodic_interval_minutes: default_periodic_interval_minutes(),
             periodic_daily_first_latest: true,

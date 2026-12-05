@@ -4,6 +4,7 @@ set -euo pipefail
 [[ $# -eq 3 && "$1" == "--no-appstream" && -f "$2/AppRun" ]]
 appdir=$2
 install -Dm755 "$BING_WALLPAPER_TASK" "$appdir/usr/libexec/bing-wallpaper-task"
+bash "$(dirname "$0")/bundle-appimage-runtime.sh" "$appdir"
 # Even the English interface displays Chinese titles from the Bing archive.
 font_root=${BING_NOTO_CJK_ROOT:-/}
 resources="$appdir/usr/share/bing-wallpaper"
@@ -17,14 +18,20 @@ cat > "$resources/fonts.conf" <<'FONTCONFIG'
   <dir prefix="relative">fonts</dir>
 </fontconfig>
 FONTCONFIG
-cp "$appdir/AppRun" "$appdir/AppRun.nsh"
 cat > "$appdir/AppRun" <<'RUN'
 #!/bin/sh
 dir=$(dirname "$(readlink -f "$0")")
+app="$dir/usr/lib/cn.lgxng.bingwallpaperlib"
 case "${1:-}" in
-  --daily-wallpaper|--scheduled-wallpaper|--install-wallpaper-update) exec "$dir/usr/libexec/bing-wallpaper-task" "$@" ;;
+  --daily-wallpaper|--scheduled-wallpaper|--install-wallpaper-update) program="$dir/usr/libexec/bing-wallpaper-task" ;;
   *) export FONTCONFIG_FILE="$dir/usr/share/bing-wallpaper/fonts.conf"
-     exec "$dir/AppRun.nsh" "$@" ;;
+     export XDG_DATA_DIRS="$dir/usr/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+     program="$app/BingWallpaperLib" ;;
 esac
+# Scope the private libraries to this process. System tools launched by the
+# wallpaper and settings actions must still resolve libraries from the host.
+exec "$app/ld-linux-x86-64.so.2" --library-path "$app/runtime" "$program" "$@"
 RUN
+# The AppImage extractor can create its staging directories with mode 0700.
+find "$appdir" -type d -exec chmod a+rx {} +
 exec "$BING_APPIMAGETOOL" "$@"

@@ -7,6 +7,7 @@ import { Library } from "wallpaper-native";
 import {
   active,
   checking,
+  collection,
   checkUpdate,
   downloadingUpdate,
   flushHistory,
@@ -32,6 +33,7 @@ import {
   uiFontSize,
   applied,
   canApply,
+  canSetLockScreen,
   configure,
   loadPreferences,
   monthNames,
@@ -119,8 +121,8 @@ function UpdateProgress(props: { bytes?: number }) {
   );
 }
 
-type Route = { key: ReturnType<typeof page>; month: string };
-const history: Route[] = [{ key: "home", month: "" }];
+type Route = { key: ReturnType<typeof page>; month: string; collection: ReturnType<typeof collection> };
+const history: Route[] = [{ key: "home", month: "", collection: "bing" }];
 const cursor = signal(0),
   latest = signal(0);
 
@@ -163,6 +165,7 @@ function App() {
   };
   const drawer = signal(false),
     sidebarCollapsed = signal(false),
+    homeExpanded = signal(true),
     expanded = signal<string[]>([]),
     ready = signal(false);
   const index = computed(() => {
@@ -180,16 +183,17 @@ function App() {
     return [...byYear.entries()];
   });
   function visit(route: Route) {
+    collection.set(route.collection);
     month.set(route.month);
     page.set(route.key);
     drawer.set(false);
   }
-  function go(key: Route["key"], ym = month()) {
-    if (key === page() && (key !== "month" || ym === month())) {
+  function go(key: Route["key"], ym = month(), kind = collection()) {
+    if (key === page() && kind === collection() && (key !== "month" || ym === month())) {
       drawer.set(false);
       return;
     }
-    history.splice(cursor() + 1, history.length, { key, month: ym });
+    history.splice(cursor() + 1, history.length, { key, month: ym, collection: kind });
     cursor.set(history.length - 1);
     latest.set(cursor());
     visit(history[cursor()]);
@@ -203,6 +207,7 @@ function App() {
   Application.on("reopen", show);
   run(scanLocalFiles);
   run(async () => canApply.set(await Library.canApplyWallpaper()));
+  run(async () => canSetLockScreen.set(await Library.canApplyLockScreen()));
   Application.on("quit", flushHistory);
   effect(() => {
     const settings = preferences();
@@ -295,33 +300,37 @@ function App() {
     };
   });
   let dailyBusy = false;
-  let lastDaily: string | null | undefined;
-  let configuredMarker: string | undefined;
+  let lastDaily: string | undefined;
+  const dailySchedule = computed(() => {
+    const s = preferences();
+    return s?.auto_wallpaper_enabled ? s.auto_wallpaper_hour + ":" + s.auto_wallpaper_minute : "";
+  });
   effect(() => {
-    const settings = preferences();
-    if (!settings?.auto_wallpaper_enabled) return;
-    const configured = settings.last_auto_wallpaper_date || "";
-    if (configuredMarker !== configured) {
-      lastDaily = configured;
-      configuredMarker = configured;
-    }
+    if (!dailySchedule()) return;
+    lastDaily ??= preferences()?.last_daily_wallpaper_completion ?? "";
+    let watching = true;
+    let timer: ReturnType<typeof setTimeout>;
     const tick = async () => {
-      if (dailyBusy) return;
-      dailyBusy = true;
       try {
-        const marker = await Library.tickDaily();
-        if (marker && marker !== lastDaily && settings === preferences()) {
-          lastDaily = marker;
-          notify(t("Applied"));
-          if (preferences()?.auto_wallpaper_exit_after_done) Application.quit();
+        if (!dailyBusy) {
+          dailyBusy = true;
+          try {
+            const marker = await Library.tickDaily();
+            if (marker && marker !== lastDaily && preferences()?.auto_wallpaper_enabled) {
+              lastDaily = marker;
+              notify(t("Applied"));
+              if (preferences()?.auto_wallpaper_exit_after_done) Application.quit();
+            }
+          } finally {
+            dailyBusy = false;
+          }
         }
       } finally {
-        dailyBusy = false;
+        if (watching) timer = setTimeout(() => run(tick), 60000 - Date.now() % 60000);
       }
     };
     run(tick);
-    const timer = setInterval(() => run(tick), 60_000);
-    return () => clearInterval(timer);
+    return () => { watching = false; clearTimeout(timer); };
   });
   effect(() => {
     if (!ready() || !source()) return;
@@ -386,8 +395,31 @@ function App() {
                 </Text>
               </If>
             </View>
+            <Scroll smoothWheel={smoothWheel()} testID="sidebar" class="flex-1">
             <View class={windowSize().height < 260 ? "px-2" : "gap-1 px-2 py-1"}>
-              <Each of={destinations.slice(0, 4)}>
+              <Action row={expandedRail()} id="nav-home" icon="house" label={t("Home")}
+                count={expandedRail() ? badgeCount("home") : undefined}
+                disclosure={expandedRail() ? homeExpanded() : undefined}
+                selected={page() === "home" && !(expandedRail() && homeExpanded())}
+                press={() => {
+                  if (!expandedRail()) {
+                    go("home");
+                    if (narrow()) drawer.set(true); else sidebarCollapsed.set(false);
+                    homeExpanded.set(true);
+                  } else if (page() === "home") homeExpanded.set(!homeExpanded());
+                  else { go("home"); homeExpanded.set(true); }
+                }} />
+              <If when={expandedRail() && homeExpanded()}>
+                <View class="ml-4 border-l border-sidebar-border pl-1">
+                  <Each of={["bing", "spotlight"] as const}>{(kind) =>
+                    <Action row id={"collection-" + kind()} wrapLabel
+                      label={t(kind() === "bing" ? "Bing wallpapers" : "Spotlight wallpapers")}
+                      selected={page() === "home" && collection() === kind()}
+                      press={() => go("home", "", kind())} />
+                  }</Each>
+                </View>
+              </If>
+              <Each of={destinations.slice(1, 4)}>
                 {(entry) => (
                   <Action
                     count={expandedRail() ? badgeCount(entry().key) : undefined}
@@ -406,7 +438,7 @@ function App() {
               <Text class="border-t border-sidebar-border px-3 pt-2 pb-1 text-xs font-semibold text-muted-foreground">
                 {t("Archive")}
               </Text>
-              <Scroll smoothWheel={smoothWheel()} testID="sidebar" class="flex-1 px-2">
+              <View class="px-2">
                 <Each of={index()}>
                   {(group) => (
                     <View>
@@ -443,11 +475,9 @@ function App() {
                     </View>
                   )}
                 </Each>
-              </Scroll>
+              </View>
             </If>
-            <If when={!expandedRail()}>
-              <View class="flex-1" />
-            </If>
+            </Scroll>
             <View class={"border-t border-sidebar-border " + (windowSize().height < 260 ? "px-2" : "p-2")}>
               <Action
                 row={expandedRail()}

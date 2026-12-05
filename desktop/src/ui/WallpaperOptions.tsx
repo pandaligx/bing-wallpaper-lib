@@ -2,7 +2,7 @@ import { createAnimatedValue, effect, reduceMotion, signal, View } from "nsh";
 import { Text } from "./Text";
 import { Icon } from "./Icon";
 import { Input, Select, Slider, Switch, type InputProps } from "nsh/base";
-import { uiFontSize } from "../preferences";
+import { run, uiFontSize } from "../preferences";
 import { GlassFace, glass, menuItemClass, opaqueMaterials, popupClass } from "./Glass";
 import { ActionHint } from "./Action";
 import type { IconName } from "./Icon";
@@ -82,7 +82,7 @@ interface ToggleProps {
   label: string;
   value: boolean;
   disabled?: boolean;
-  change: (v: boolean) => void;
+  change: (v: boolean) => unknown;
 }
 
 function thumbLift(kind: "slider" | "switch") {
@@ -117,12 +117,12 @@ export function FontSizeSlider(props: { label: string; save: (size: number) => v
     <Slider testID="font-size" min={10} max={20} step={1} value={uiFontSize()}
       accessibilityLabel={props.label} class="w-full"
       trackClass="h-8 justify-center" indicatorClass="h-1.5 rounded-full bg-muted" rangeClass="rounded-full bg-primary"
-      thumbClass={"h-6 w-9 rounded-full focus-visible:ring-2 focus-visible:ring-ring " + (lens() ? "bg-transparent" : "bg-white")}
-      thumbStyle={lens() ? undefined : glass("thumb")}
+      thumbClass={"rounded-full focus-visible:ring-2 focus-visible:ring-ring " + (lens() ? "bg-transparent" : "bg-white")}
+      thumbStyle={{ width: 24, height: 16, ...(lens() ? {} : glass("thumb")) }}
       renderThumb={() => <If when={lens()}>
         <View testID="font-size-lens" class="absolute inset-0 rounded-full" importantForAccessibility="no-hide-descendants"
           style={{ ...glass("thumb"), pointerEvents: "none", transform: [{ scale }] }}>
-          <If when={!opaqueMaterials()}><GlassFace finish="slider" radius={12} /></If>
+          <If when={!opaqueMaterials()}><GlassFace finish="slider" radius={8} /></If>
           <View class="absolute inset-0 rounded-full bg-white" style={{ opacity: opaqueMaterials() ? 1 : face }} />
         </View>
       </If>}
@@ -132,7 +132,11 @@ export function FontSizeSlider(props: { label: string; save: (size: number) => v
 }
 
 function SwitchTrack(props: ToggleProps) {
-  const travel = 14;
+  // Glisse draws its switch in a 160 × 67 space. Scale the whole control
+  // together so the lift, travel and end insets keep the same proportions.
+  const unit = 16 / 67;
+  const travel = 57.9 * unit;
+  const thumbWidth = 146 * 0.65 * unit, thumbHeight = 92 * 0.65 * unit;
   const position = createAnimatedValue(props.value ? travel : 0);
   const { lens, scale, face, press } = thumbLift("switch");
   const fill = position.interpolate({ inputRange: [0, travel], outputRange: [0, 1] });
@@ -149,7 +153,7 @@ function SwitchTrack(props: ToggleProps) {
   effect(() => () => { void position.stop(); });
   return <View testID={props.id && props.id + "-track"} importantForAccessibility="no-hide-descendants"
     class="shrink-0 justify-center rounded-full" disabled={props.disabled}
-    style={{ width: 40, height: 20, ...glass("switchOff") }}
+    style={{ width: 160 * unit, height: 16, ...glass("switchOff") }}
     pan={props.disabled ? undefined : { x: position }} panActivation={{ activeOffsetX: 4, failOffsetY: 10 }}
     onPressDown={() => press(true)} onPressUp={() => { if (!dragging) press(false); }}
     onPress={() => props.change(!props.value)}
@@ -165,28 +169,39 @@ function SwitchTrack(props: ToggleProps) {
     <View class="absolute inset-0 rounded-full" style={{ pointerEvents: "none", opacity: fill,
       ...glass("switchOn") }} />
     <View testID={props.id && props.id + "-thumb"} class="absolute" style={{ pointerEvents: "none",
-      width: 22, top: 2, bottom: 2, left: 2, borderRadius: 8,
+      width: thumbWidth, height: thumbHeight, top: (16 - thumbHeight) / 2,
+      left: (-21.95 + 146 * (1 - 0.65) / 2) * unit, borderRadius: thumbHeight / 2,
       boxShadow: "inset 0 0 0 0.5px rgba(255,255,255,.70), 0 0 2px rgba(0,0,0,.22)",
       transform: [{ translateX: x }, { scale }] }}>
-      <If when={lens() && !opaqueMaterials()}><GlassFace finish="thumb" radius={8} /></If>
+      <If when={lens() && !opaqueMaterials()}><GlassFace finish="thumb" radius={thumbHeight / 2} /></If>
       <View class="absolute inset-0 rounded-full bg-white" style={{ opacity: opaqueMaterials() ? 1 : face }} />
     </View>
   </View>;
 }
 
 export function Toggle(props: ToggleProps) {
+  const pending = signal<boolean | null>(null);
+  const checked = () => pending() ?? props.value;
+  function change(next: boolean) {
+    if (props.disabled || pending() !== null || next === props.value) return;
+    pending.set(next);
+    run(async () => {
+      try { await props.change(next); }
+      finally { pending.set(null); }
+    });
+  }
   return (
     <Switch
         testID={props.id}
-        checked={props.value}
+        checked={checked()}
         disabled={props.disabled}
         accessibilityLabel={props.label}
-        onChange={({ checked }) => props.change(checked)}
+        onChange={({ checked }) => change(checked)}
         trackClass="hidden"
         class="min-h-8 flex-row items-center gap-2 rounded-lg focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-45"
     >
       <FieldLabel label={props.label} />
-      <SwitchTrack {...props} />
+      <SwitchTrack id={props.id} label={props.label} value={checked()} disabled={props.disabled} change={change} />
     </Switch>
   );
 }

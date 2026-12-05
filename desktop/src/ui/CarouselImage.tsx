@@ -1,6 +1,6 @@
 import { createMotion, effect, Image, signal, View } from "nsh";
 import { photoMotion } from "../preferences";
-import type { Photo } from "../library";
+import { photoKey, type Photo } from "../library";
 import { Text } from "./Text";
 import { captionShade } from "./Glass";
 
@@ -18,7 +18,7 @@ export function CarouselImage(props: { photo: Photo; side?: boolean; shown?: (ph
 
   function advance() {
     if (!mounted || busy || loading >= 0 || !wanted) return;
-    if (front >= 0 && layers[front]()?.date === wanted.date && uri(layers[front]()!) === uri(wanted)) return;
+    if (front >= 0 && layers[front]() && photoKey(layers[front]()!) === photoKey(wanted) && uri(layers[front]()!) === uri(wanted)) return;
     const next = front === 0 ? 1 : 0;
     loading = next;
     layers[next].set(wanted);
@@ -32,7 +32,7 @@ export function CarouselImage(props: { photo: Photo; side?: boolean; shown?: (ph
     if (!mounted || loading !== slot) return;
     loading = -1;
     const photo = layers[slot]()!;
-    if (photo.date !== wanted.date || uri(photo) !== uri(wanted)) {
+    if (photoKey(photo) !== photoKey(wanted) || uri(photo) !== uri(wanted)) {
       advance();
       return;
     }
@@ -63,13 +63,13 @@ export function CarouselImage(props: { photo: Photo; side?: boolean; shown?: (ph
     if (slot !== loading) return;
     const photo = layers[slot]()!;
     decoded[slot] = "";
-    if (photo.date === wanted.date && !props.side && photo.thumbnail && sources[slot]() !== photo.thumbnail) {
+    if (photoKey(photo) === photoKey(wanted) && !props.side && photo.thumbnail && sources[slot]() !== photo.thumbnail) {
       sources[slot].set(photo.thumbnail);
       return;
     }
     sources[slot].set("");
     // A failed replacement must leave the previous picture visible.
-    if (front < 0 || photo.date !== wanted.date) ready(slot);
+    if (front < 0 || photoKey(photo) !== photoKey(wanted)) ready(slot);
     else loading = -1;
   }
 

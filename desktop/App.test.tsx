@@ -27,7 +27,7 @@ test("shows FPS beside the language picker by default and saves the switch", asy
   const assertCentered = () => {
     const track = app.layout("show-fps-track")!, thumb = app.layout("show-fps-thumb")!;
     expect(Math.abs((thumb.y - track.y) - (track.y + track.height - thumb.y - thumb.height))).toBeLessThan(0.51);
-    expect(thumb.height).toBe(16);
+    expect(Math.abs(thumb.height - 92 * 0.65 * 16 / 67)).toBeLessThan(0.6);
   };
   assertCentered();
   await app.press("show-fps");
@@ -69,6 +69,8 @@ test("lifts the font slider lens during a drag and saves its native value on rel
   const nativeThumb = app.layout("role:adjustable[Font size]")!;
   expect(Math.abs(thumb.x - nativeThumb.x)).toBeLessThan(1);
   expect(Math.abs(thumb.width - nativeThumb.width)).toBeLessThan(1);
+  expect(nativeThumb.width).toBe(24);
+  expect(nativeThumb.height).toBe(16);
   expect(size).toBe(12);
   await app.drop();
   await app.waitFor("font-size-lens", {state: "gone"});

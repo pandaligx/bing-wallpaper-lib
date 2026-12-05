@@ -105,12 +105,17 @@ async function upload(site, name, bytes, body) {
   await checked(response, site.name + " " + name);
   await response.body?.cancel();
 }
-for (const site of releases)
+const linux = manifest.artifacts.find(asset => asset.os === "linux");
+const catalogImage = { ...linux, filename: "BingWallpaperLib-latest-x86_64.AppImage" };
+for (const site of releases) {
   for (const asset of manifest.artifacts) {
     const file = join(directory, asset.filename);
     await upload(site, asset.filename, (await stat(file)).size, () => createReadStream(file));
   }
-await verifyPublished(manifest);
+  await upload(site, catalogImage.filename, linux.bytes, () => createReadStream(join(directory, linux.filename)));
+}
+// The catalog selects "latest" when both names exist. Installed clients still validate their versioned name.
+await verifyPublished({ ...manifest, artifacts: [...manifest.artifacts, catalogImage] });
 const envelope = Buffer.from(JSON.stringify(signManifest(manifest, privateKey)) + "\n");
 for (const site of releases) {
   const previous = site.release.assets.find((a) => a.name === "signed-release.json");

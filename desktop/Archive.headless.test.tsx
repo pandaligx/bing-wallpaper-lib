@@ -1,7 +1,100 @@
 import { expect, open, test } from "nsh/test";
 
+test("switches catalogues and previews two Spotlight originals collected on the same date", async () => {
+  const date = "2026-12-03";
+  const first = "spotlight-" + "a".repeat(64), second = "spotlight-" + "b".repeat(64);
+  const items = [
+    { date, headline: "Bing daily" },
+    { date, id: first, headline: "Iceland", credit: "Photographer A" },
+    { date, id: second, headline: "Spain", credit: "Photographer B" },
+  ].map(p => ({ ...p, description: "", thumbnail: "", preview: "" }));
+  const app = await open("./App.tsx", { platform: "windows", width: 1160, height: 800,
+    reducedMotion: true, modules: {"wallpaper-native": {"Library.source": "",
+      "Library.catalog": JSON.stringify(items), "Library.favorites": "[]"}} });
+  await app.waitFor("photo-" + date);
+  const a = app.layout("collection-bing")!, b = app.layout("collection-spotlight")!;
+  expect(b.y >= a.y + a.height).toBe(true);
+  expect(a.y >= app.layout("nav-home")!.y + app.layout("nav-home")!.height).toBe(true);
+  expect(b.x + b.width <= app.layout("wallpaper-grid")!.x).toBe(true);
+  await app.press("nav-home");
+  await app.waitFor("collection-bing", {state:"gone"});
+  await app.press("nav-home");
+  await app.press("collection-spotlight");
+  await app.waitFor("photo-" + first);
+  await app.waitFor("photo-" + second);
+  await app.waitFor("photo-" + date, { state: "gone" });
+  await app.waitFor("hero-favorite-" + first);
+  await app.waitFor("hero-favorite-" + date, { state: "gone" });
+  await app.press("photo-" + first);
+  await app.waitUntil(() => app.texts().includes("Photographer A"));
+  await app.keyboard.press("right");
+  await app.waitUntil(() => app.texts().includes("Photographer B"));
+  await app.keyboard.press("escape");
+  await app.waitFor("close-preview", { state: "gone" });
+  await app.press("collection-bing");
+  await app.waitFor("photo-" + date);
+  await app.waitFor("photo-" + second, { state: "gone" });
+  await app.press("nav-back");
+  await app.waitFor("photo-" + first);
+  await app.press("nav-forward");
+  await app.waitFor("photo-" + date);
+  await app.setViewport(520, 480);
+  await app.press("nav-home");
+  await app.press("collection-spotlight");
+  await app.waitFor("photo-" + first);
+});
+
+test("reveals original resolution only on the hovered Bing or Spotlight image", async () => {
+  const bing = {date:"2026-12-03",headline:"Bing",description:"",thumbnail:"",preview:""};
+  const sizes = [[1920,1080,"1K"],[2560,1440,"2K"],[3840,2160,"UHD"],[7680,4320,"UHD"]] as const;
+  const spot = sizes.map(([width,height],i) => ({...bing,id:"spotlight-" + String(i + 1).repeat(64),width,height}));
+  const settings = {language:"english", theme_preference:"system", download_resolution:"original",
+    wallpaper_target:{type:"all"}, auto_wallpaper_hour:8, auto_wallpaper_minute:0, periodic_interval_minutes:60};
+  const app = await open("./App.tsx",{platform:"windows",locale:"en-US",width:1160,height:900,reducedMotion:true,
+    modules:{"wallpaper-native":{"Library.source":"","Library.catalog":JSON.stringify([bing,...spot]),
+      "Library.preferences":() => JSON.stringify(settings),
+      "Library.configure":(patch: string) => JSON.stringify(Object.assign(settings, JSON.parse(patch))),
+      "Library.bingOriginalSize":"[2560,1440]"}}});
+  const assertHover = async (key: string, label: string) => {
+    await app.waitFor("quality-" + key,{state:"gone"});
+    await app.hover("photo-" + key);
+    await app.waitFor("quality-" + key);
+    expect(app.accessibility("quality-" + key)?.name).toBe(label);
+    await app.hover("nav-home");
+    await app.waitFor("quality-" + key,{state:"gone"});
+  };
+  await app.waitFor("photo-" + bing.date);
+  await assertHover(bing.date, "2K · 2560 × 1440");
+  await app.press("collection-spotlight");
+  await app.waitFor("spotlight-uhd",{state:"gone"});
+  for (const [i,p] of spot.entries()) {
+    await assertHover(p.id, sizes[i][2] + " · " + p.width + " × " + p.height);
+  }
+  for (const [option, cap] of [["4K · 3840×2160","4K"],["2K · 2560×1440","2K"],["1K · 1920×1080","1K"],["Original UHD","UHD"]]) {
+    await app.press("nav-settings");
+    await app.press("resolution");
+    await app.press(option);
+    await app.press("collection-spotlight");
+    await assertHover(spot[2].id, cap + " · 3840 × 2160");
+    await assertHover(spot[0].id, "1K · 1920 × 1080");
+    await app.press("collection-bing");
+    await assertHover(bing.date, (cap === "1K" ? "1K" : "2K") + " · 2560 × 1440");
+    await app.press("collection-spotlight");
+  }
+  await app.hover("latest-photo");
+  await app.waitFor("hero-quality");
+  await app.hover("nav-home");
+  await app.waitFor("hero-quality",{state:"gone"});
+  await app.press("photo-" + spot[0].id);
+  await app.waitFor("close-preview");
+  await app.keyboard.press("escape");
+  await app.waitFor("close-preview",{state:"gone"});
+});
+
 test("interrupts an opening preview and restores its gallery entry", async () => {
-  const items = ["2026-04-02", "2026-04-01"].map(date => ({date, headline:date, description:"", thumbnail:"", preview:""}));
+  const items = ["2026-04-02", "2026-04-01"].map(date => ({
+    date, headline: date, description: "Archive detail " + date, thumbnail: "", preview: "",
+  }));
   const app = await open("./App.tsx", {platform:"windows", width:1100, height:740, reducedMotion:false,
     modules: {"wallpaper-native": {"Library.source":"", "Library.catalog":JSON.stringify(items)}}});
   await app.waitFor("photo-2026-04-02");
@@ -12,7 +105,7 @@ test("interrupts an opening preview and restores its gallery entry", async () =>
   await app.keyboard.press("enter");
   await app.waitFor("close-preview");
   await app.keyboard.press("right");
-  await app.waitUntil(() => app.texts().some(text => text.startsWith("2026-04-01 ·")));
+  await app.waitUntil(() => app.texts().includes("2026-04-01 · Archive detail 2026-04-01"));
   for (const [width, height] of [[920, 800], [1110, 800], [920, 800], [1900, 520]]) {
     await app.setViewport(width, height);
     const frame = app.layout("preview-image")!;
@@ -85,6 +178,7 @@ test("rotates a partially visible hero and restarts the countdown after manual n
   });
   await app.waitFor("hero-countdown");
   const caption = () => app.accessibility("hero-date")?.name;
+  const selectorY = app.layout("collection-bing")!.y;
   await app.scroll("wallpaper-grid", 32);
   await app.waitFor("gallery-top");
   await app.hover("latest-photo");
@@ -99,6 +193,7 @@ test("rotates a partially visible hero and restarts the countdown after manual n
   await app.clock!.runFor(2050);
   expect(caption()).toBe(catalog[3].date);
   await app.scroll("wallpaper-grid", 800);
+  expect(app.layout("collection-bing")!.y).toBe(selectorY);
   await app.clock!.runFor(5050);
   await app.press("gallery-top");
   await app.waitFor("hero-date");
@@ -171,6 +266,7 @@ test("acts directly on individual photos in the gallery, favorites and local fol
   }));
   const transfers: [string, boolean][] = [];
   const applied: string[] = [];
+  const locks: string[] = [];
   const file = "local.jpg";
   const longName = "A much longer wallpaper title ".repeat(6) + ".jpg";
   const app = await open("./App.tsx", {
@@ -182,6 +278,12 @@ test("acts directly on individual photos in the gallery, favorites and local fol
         "Library.favorites": "[]",
         "Library.source": "",
         "Library.canApplyWallpaper": true,
+        "Library.canApplyLockScreen": true,
+        "Library.downloadToLockScreen": (date: string) => {
+          locks.push(date);
+          return JSON.stringify({ path: date + ".jpg", reused: true });
+        },
+        "Library.applyLocalLockScreen": (name: string, folder: string) => { locks.push(folder + "/" + name); },
         "Library.beginDownload": null,
         "Library.finishDownload": null,
         "Library.downloadHistory": "[]",
@@ -210,6 +312,13 @@ test("acts directly on individual photos in the gallery, favorites and local fol
     [date, false],
     [photos[0].date, true],
   ]);
+  await app.press("card-lock-" + date);
+  await app.waitFor("Lock screen updated");
+  await app.press("latest-photo");
+  await app.press("lock-photo");
+  await app.waitUntil(() => locks.length === 2);
+  await app.press("close-preview");
+  await app.waitFor("close-preview", { state: "gone" });
   await app.press("card-favorite-" + date);
   await app.press("nav-favorites");
   await app.waitFor("card-favorite-" + date);
@@ -223,6 +332,15 @@ test("acts directly on individual photos in the gallery, favorites and local fol
   await app.press("apply-local-" + file);
   await app.waitUntil(() => applied.length === 1);
   expect(applied).toEqual([file]);
+  await app.press("lock-local-" + file);
+  await app.press("label:Preview " + file);
+  await app.press("lock-local-preview");
+  await app.waitUntil(() => locks.length === 4);
+  expect(locks).toEqual([date, photos[0].date, "fixture/" + file, "fixture/" + file]);
+  expect(applied).toEqual([file]);
+  expect(transfers.length).toBe(2);
+  await app.press("close-local");
+  await app.waitFor("close-local", { state: "gone" });
   await app.press("delete-local-" + file);
   await app.waitFor("role:alertdialog[Delete selected (1)?]");
   await app.press("cancel-delete");

@@ -4,7 +4,7 @@ import { Text } from "./Text";
 import { GlassDialog, GlassFace, dialogClass, glass } from "./Glass";
 import { Button } from "nsh/base";
 import type { ViewRef } from "nsh";
-import { enqueue, jobs, removeJobs, pauseJobs, month, stopJob, photos, saved, transfers } from "../library";
+import { catalog, photoKey, enqueue, jobs, removeJobs, pauseJobs, month, stopJob, photos, saved, transfers } from "../library";
 import type { Job, Photo } from "../library";
 import { smoothWheel, t } from "../preferences";
 import { Action, AlertActions } from "./Action";
@@ -17,7 +17,7 @@ function Task(props: { job: Job }) {
   const details = signal(false);
   const transfer = () =>
     job().state === "Active"
-      ? transfers().find((tr) => tr.date === job().photo.date && tr.state === "active")
+      ? transfers().find((tr) => tr.date === photoKey(job().photo) && tr.state === "active")
       : undefined;
   return (
     <View class="min-h-10 gap-1 rounded-lg border-b border-border bg-card px-2 py-1" style={glass("cell")}>
@@ -31,7 +31,7 @@ function Task(props: { job: Job }) {
         <View class="flex-row items-center gap-1">
           <If when={job().path}>
             <Action
-              id={"details-" + job().photo.date}
+              id={"details-" + photoKey(job().photo)}
               icon="info"
               label={t("File location")}
               press={() => details.set(!details())}
@@ -40,7 +40,7 @@ function Task(props: { job: Job }) {
           <If when={job().state === "Waiting" || job().state === "Active"}>
             <Action
               icon="pause"
-              id={"pause-" + job().photo.date}
+              id={"pause-" + photoKey(job().photo)}
               label={t("Pause")}
               press={() => void stopJob(job(), false)}
             />
@@ -48,7 +48,7 @@ function Task(props: { job: Job }) {
           <If when={job().state === "Waiting" || job().state === "Active" || job().state === "Pause"}>
             <Action
               icon="x"
-              id={"cancel-" + job().photo.date}
+              id={"cancel-" + photoKey(job().photo)}
               label={t("Cancel")}
               press={() => void stopJob(job(), true)}
             />
@@ -56,17 +56,17 @@ function Task(props: { job: Job }) {
           <If when={job().state === "Failed" || job().state === "Pause" || job().state === "Cancelled"}>
             <Action
               icon={job().state === "Pause" ? "play" : "rotate-ccw"}
-              id={"retry-" + job().photo.date}
+              id={"retry-" + photoKey(job().photo)}
               label={t(job().state === "Pause" ? "Resume" : "Retry")}
               press={() => enqueue([job().photo], job().apply, job().monitor)}
             />
           </If>
           <If when={!["Active", "Waiting"].includes(job().state)}>
             <Action
-              id={"remove-" + job().photo.date}
+              id={"remove-" + photoKey(job().photo)}
               icon="trash-2"
               label={t("Remove task")}
-              press={() => removeJobs([job().photo.date])}
+              press={() => removeJobs([photoKey(job().photo)])}
             />
           </If>
         </View>
@@ -113,7 +113,7 @@ export function DownloadCenter() {
         return photos().filter((p) => p.date.startsWith(currentMonth()));
       case "favorites": {
         const dates = new Set(saved());
-        return photos().filter((p) => dates.has(p.date));
+        return catalog().filter((p) => dates.has(photoKey(p)));
       }
       case "range":
         return valid() ? photos().filter((p) => p.date >= span()[0]! && p.date <= span()[1]!) : [];
@@ -122,13 +122,13 @@ export function DownloadCenter() {
     }
   });
   const selectedTasks = computed(() => {
-    const dates = new Set(selection().map((p) => p.date));
-    return jobs().filter((j) => dates.has(j.photo.date));
+    const dates = new Set(selection().map(photoKey));
+    return jobs().filter((j) => dates.has(photoKey(j.photo)));
   });
   const removable = computed(() =>
     selectedTasks()
       .filter((j) => j.state !== "Active" && j.state !== "Waiting")
-      .map((j) => j.photo.date),
+      .map((j) => photoKey(j.photo)),
   );
   const groups = ["All tasks", "Queued", "Pause", "Finished", "Failed"] as const;
   type Group = (typeof groups)[number];
@@ -149,7 +149,7 @@ export function DownloadCenter() {
   const clearable = computed(() =>
     filtered()
       .filter((j) => category(j.state) !== "Queued")
-      .map((j) => j.photo.date),
+      .map((j) => photoKey(j.photo)),
   );
   const short = () => windowSize().height < 520;
   const controls = () => (
@@ -262,7 +262,7 @@ export function DownloadCenter() {
         testID="task-list"
         header={<If when={short()}>{controls()}</If>}
         each={filtered()}
-        keyExtractor={(j) => j.photo.date}
+        keyExtractor={(j) => photoKey(j.photo)}
         estimatedItemSize={48}
         class="flex-1"
         contentStyle={{ gap: 0 }}

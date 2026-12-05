@@ -9,6 +9,7 @@ import {
   uiFontSize,
   run,
   startup,
+  setPeriodicEnabled,
   notify,
   reportError,
   smoothWheel,
@@ -19,6 +20,7 @@ import { Icon, type IconName } from "./Icon";
 import { Action } from "./Action";
 import { GlassDialog, GlassToolbar, dialogClass, glass } from "./Glass";
 import { ChoiceField, FieldLabel, FontSizeSlider, GlassInput, Toggle } from "./WallpaperOptions";
+import { TimePicker } from "./TimePicker";
 
 export function Region() {
   return (
@@ -87,7 +89,6 @@ export function Settings() {
   const s = () => preferences()!;
   const diagnostic = signal<string | null>(null);
   const path = signal(""),
-    time = signal<string | null>(null),
     interval = signal<string | null>(null);
   const displays = signal<{ id: string; label: string; width?: number; height?: number }[]>([]);
   function getDisplays() {
@@ -99,10 +100,6 @@ export function Settings() {
   }
   getDisplays();
   run(async () => path.set(await Library.downloadFolder()));
-  const clock = () =>
-    String(s().auto_wallpaper_hour).padStart(2, "0") +
-    ":" +
-    String(s().auto_wallpaper_minute).padStart(2, "0");
   const save = (patch: Partial<Preferences>, scheduled = false) => run(() => configure(patch, scheduled));
   const monitorOptions = () => {
     const options = [
@@ -174,6 +171,7 @@ export function Settings() {
               <GlassToolbar label={t("Wallpaper download folder")}>
                 <Action
                   icon="folder-search"
+                  id="choose-folder"
                   label={t("Choose and save")}
                   press={() =>
                     run(async () => {
@@ -187,6 +185,7 @@ export function Settings() {
                 />
                 <Action
                   icon="save"
+                  id="save-folder"
                   label={t("Save")}
                   press={() =>
                     run(async () => {
@@ -242,11 +241,13 @@ export function Settings() {
               <Action icon="refresh-cw" label={t("Refresh")} press={getDisplays} />
             </View>
             <Toggle
+              id="background-resident"
               label={t("Run in background / show tray icon")}
               value={s().background_resident_enabled}
               change={(v) => save({ background_resident_enabled: v })}
             />
             <Toggle
+              id="startup"
               label={t("Startup")}
               value={s().startup_enabled}
               disabled={s().periodic_task_enabled}
@@ -261,6 +262,7 @@ export function Settings() {
               change={(v) => save({ auto_wallpaper_enabled: v }, true)}
             />
             <ChoiceField
+              id="daily-source"
               label={t("Wallpaper source")}
               items={choices(sources)}
               value={s().auto_wallpaper_source}
@@ -268,22 +270,11 @@ export function Settings() {
             />
             <View class="flex-row flex-wrap items-center gap-2">
               <FieldLabel label={t("Execution time")} />
-              <GlassInput
-                value={time() ?? clock()}
-                accessibilityLabel={t("Execution time")}
-                onChange={({ value }) => time.set(value)}
-              />
-              <Action
-                icon="save"
-                label={t("Save")}
-                disabled={!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(time() ?? "")}
-                press={() => {
-                  const [hour, minute] = (time() ?? clock()).split(":").map(Number);
-                  save({ auto_wallpaper_hour: hour, auto_wallpaper_minute: minute }, true);
-                }}
-              />
+              <TimePicker hour={s().auto_wallpaper_hour} minute={s().auto_wallpaper_minute}
+                save={(hour, minute) => configure({ auto_wallpaper_hour: hour, auto_wallpaper_minute: minute }, true)} />
               <Action
                 icon="play"
+                id="change-now"
                 label={t("Change once now")}
                 press={() =>
                   run(async () => {
@@ -293,10 +284,8 @@ export function Settings() {
                 }
               />
             </View>
-            <If when={time() !== null && !/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(time()!)}>
-              <Text class="text-xs text-destructive">{t("Use HH:mm")}</Text>
-            </If>
             <Toggle
+              id="exit-after-daily"
               label={t("Exit after automatic wallpaper")}
               value={s().auto_wallpaper_exit_after_done}
               change={(v) => save({ auto_wallpaper_exit_after_done: v })}
@@ -307,25 +296,16 @@ export function Settings() {
               id="periodic-enabled"
               label={t("Enable periodic task scheduler")}
               value={s().periodic_task_enabled}
-              change={(v) =>
-                run(async () => {
-                  const disableStartup = v && s().startup_enabled;
-                  if (disableStartup) await startup(false);
-                  try {
-                    await configure({ periodic_task_enabled: v }, true);
-                  } catch (e) {
-                    if (disableStartup) await startup(true);
-                    throw e;
-                  }
-                })
-              }
+              change={setPeriodicEnabled}
             />
             <Toggle
+              id="periodic-first-latest"
               label={t("Use latest Bing wallpaper for the first run each day")}
               value={s().periodic_daily_first_latest}
               change={(v) => save({ periodic_daily_first_latest: v }, true)}
             />
             <ChoiceField
+              id="periodic-source"
               label={t("Later wallpaper source")}
               value={s().periodic_wallpaper_source}
               items={choices(sources.slice(1))}
@@ -334,17 +314,23 @@ export function Settings() {
             <View class="flex-row flex-wrap items-center gap-2">
               <FieldLabel label={t("Repeat interval") + " (min)"} />
               <GlassInput
+                testID="periodic-interval"
                 accessibilityLabel={t("Repeat interval")}
                 value={interval() ?? String(s().periodic_interval_minutes)}
                 onChange={({ value }) => interval.set(value)}
               />
               <Action
                 icon="save"
+                id="save-interval"
                 label={t("Save")}
                 disabled={
                   !/^\d{1,4}$/.test(interval() ?? "") || Number(interval()) < 1 || Number(interval()) > 1439
                 }
-                press={() => save({ periodic_interval_minutes: Number(interval()) }, true)}
+                press={() => run(async () => {
+                  const draft = interval();
+                  await configure({ periodic_interval_minutes: Number(draft) }, true);
+                  if (interval() === draft) interval.set(null);
+                })}
               />
             </View>
             <If

@@ -21,6 +21,7 @@ interface ActionProps {
   destructive?: boolean;
   filled?: boolean;
   selected?: boolean;
+  disclosure?: boolean;
   disabled?: boolean;
   buttonRef?: (button: ViewRef) => void;
 }
@@ -42,6 +43,7 @@ export function Action(props: ActionProps) {
       ref={props.buttonRef}
       testID={props.id}
       accessibilityLabel={props.label}
+      expanded={props.disclosure}
       selected={props.selected ?? props.filled}
       disabled={props.disabled}
       onPress={props.press}
@@ -104,6 +106,9 @@ export function Action(props: ActionProps) {
           <Text class="text-xs text-muted-foreground">{props.count}</Text>
         </View>
       ) : null}
+      <If when={props.disclosure !== undefined}>
+        <Icon name={props.disclosure ? "chevron-down" : "chevron-right"} size={12} ink="muted-foreground" />
+      </If>
     </Button>
   );
 }

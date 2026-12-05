@@ -4,7 +4,7 @@ import { HoverCard } from "nsh/base";
 import { Library } from "wallpaper-native";
 import { Action } from "./Action";
 import { glass, popupClass } from "./Glass";
-import { t } from "../preferences";
+import { canSetLockScreen, t } from "../preferences";
 
 interface Display {
   id: string;
@@ -13,6 +13,11 @@ interface Display {
   height?: number;
 }
 const screens = signal<Display[]>([]);
+export function LockScreenAction(props: { id: string; disabled?: boolean; press: () => void }) {
+  return <If when={canSetLockScreen()}>
+    <Action id={props.id} icon="lock" label={t("Set as lock screen")} disabled={props.disabled} press={props.press} />
+  </If>;
+}
 export function observeMonitors() {
   effect(() => {
     void displays();

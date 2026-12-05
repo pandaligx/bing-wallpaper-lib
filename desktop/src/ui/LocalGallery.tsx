@@ -5,7 +5,7 @@ import type { ViewRef } from "nsh";
 import { Button } from "nsh/base";
 import { Library } from "wallpaper-native";
 import { canApply, run, notify, reportError, smoothWheel, t } from "../preferences";
-import { WallpaperAction } from "./WallpaperAction";
+import { LockScreenAction, WallpaperAction } from "./WallpaperAction";
 import { PhotoViewer } from "./PhotoViewer";
 import { deleteLocalFiles, localFiles as files, localFolder, scanLocalFiles } from "../library";
 import { columns } from "./Gallery";
@@ -210,6 +210,17 @@ export function LocalGallery(props: { sidebarWidth: number }) {
       notify(t("Applied"));
     });
   }
+  const lockBusy = signal(false);
+  function applyLockScreen(name: string) {
+    if (lockBusy()) return;
+    lockBusy.set(true);
+    run(async () => {
+      try {
+        await Library.applyLocalLockScreen(name, localFolder());
+        notify(t("Lock screen updated"));
+      } finally { lockBusy.set(false); }
+    });
+  }
   async function remove() {
     const choice = confirm();
     if (!choice) return;
@@ -300,6 +311,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
                   disabled={!canApply()}
                   apply={(id) => applyLocal(name(), id)}
                 />
+                <LockScreenAction id={"lock-local-" + name()} disabled={lockBusy()} press={() => applyLockScreen(name())} />
                 <Action
                   icon="square-check"
                   id={"select-" + name()}
@@ -337,6 +349,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
                 <Action icon="chevron-left" label={t("Previous")} press={() => step(-1)} />
                 <Action icon="chevron-right" label={t("Next")} press={() => step(1)} />
                 <WallpaperAction disabled={!canApply()} apply={(id) => applyLocal(name(), id)} />
+                <LockScreenAction id="lock-local-preview" disabled={lockBusy()} press={() => applyLockScreen(name())} />
                 <Action id="delete-local-preview" icon="trash-2" label={t("Delete")} press={() => confirm.set({folder: localFolder(), names: [name()]})} />
               </View>
             )}

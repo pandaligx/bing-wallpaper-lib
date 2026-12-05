@@ -11,15 +11,15 @@
 
 ## 下载
 
-[![免费下载 Windows x64 便携版](docs/badges/download-windows-zh.svg)](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/download/v0.3.2/BingWallpaperLib-v0.3.2-windows-x64.exe)
-[![免费下载 Linux x86_64 AppImage](docs/badges/download-linux-zh.svg)](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/download/v0.3.2/BingWallpaperLib-v0.3.2-linux-x86_64.AppImage)
+[![免费下载 Windows x64 便携版](docs/badges/download-windows-zh.svg)](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/download/v0.3.3/BingWallpaperLib-v0.3.3-windows-x64.exe)
+[![免费下载 Linux x86_64 AppImage](docs/badges/download-linux-zh.svg)](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/download/v0.3.3/BingWallpaperLib-v0.3.3-linux-x86_64.AppImage)
 
 | 系统 | 如何运行 |
 | --- | --- |
 | Windows x64 | 下载单文件 exe 后直接打开。目标系统为 Windows 10 1809 及以上，已实测 Windows 11。 |
 | Linux x86_64 | 在文件属性中允许作为程序执行，双击 AppImage。系统需有 GTK 4.14+ 和 WebKitGTK 6.0。支持 GNOME 和 KDE Plasma。 |
 
-0.3.2 通过 GitCode 和 GitHub 分发。[更新日志](docs/releases/0.3.2.md#简体中文) · [GitCode 发行页](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/v0.3.2) · [GitHub 发行页](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.2)
+0.3.3 通过 GitCode 和 GitHub 分发。[更新日志](docs/releases/0.3.3.md#简体中文) · [GitCode 发行页](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/v0.3.3) · [GitHub 发行页](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.3)
 
 ## 首页图库
 
@@ -49,7 +49,7 @@
 
 ## 从 0.2.37 升级
 
-下载 `BingWallpaperLib-v0.3.2-windows-x64.exe` 到旧 exe 旁边，从托盘退出旧版，再打开新文件。可以随时重新打开经典版。新版沿用 `%LOCALAPPDATA%\BingWallpaperLib` 中的收藏、归档和下载路径。首次修改设置会生成 `settings.pre-nsh.json`。旧版带 `.aria2` 的未完成文件会保留。
+下载 `BingWallpaperLib-v0.3.3-windows-x64.exe` 到旧 exe 旁边，从托盘退出旧版，再打开新文件。可以随时重新打开经典版。新版沿用 `%LOCALAPPDATA%\BingWallpaperLib` 中的收藏、归档和下载路径。首次修改设置会生成 `settings.pre-nsh.json`。旧版带 `.aria2` 的未完成文件会保留。
 
 自 0.3.0 起，界面使用 Rust + NSH，下载由内置的 gosh-dl 处理。中国大陆从 GitCode 更新，其他地区从 GitHub 更新。地区和界面语言可分别选择。Gitee 保留最后的 0.3.0 过渡版。[经典版 Windows 0.2.37](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.2.37) · [迁移说明](docs/releases/0.3.0.md#简体中文)
 
