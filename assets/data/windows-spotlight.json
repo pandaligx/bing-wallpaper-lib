@@ -2,6 +2,22 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-fe19835649feb59b0c707f2dda141a2f774b71ae9303ebd0c2c694dad59c687a",
+      "date": "2026-12-05",
+      "title": "An Old Town aglow",
+      "description": "Streetlights brighten the byways and plazas of this pleasant peninsula-on-a-peninsula-on-a-peninsula. Rovinj, Croatia, is encircled by the mild Adriatic Sea on the west coast of Istria, a large peninsula jutting off the much larger Balkan Peninsula. Perusing the Old Town's many streets and alleys, you'll hear chitchat in Croatian, a bit of Italian, and maybe even a smidge of Istriot—a now-rare Romance language once widely spoken in this diverse region of Europe.",
+      "copyright": "© Vicki Jauron, Babylon and Beyond Photography / Moment / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/77c912a2-a46d-1a18-1371-d3b4c1e6084e_desktop-b017_ds_rovinjoldtowncroatia_gettyimages-1698558920_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/5d63d36d-f010-04f9-2061-067a5883ae63_desktop-b017_ds_rovinjoldtowncroatia_gettyimages-1698558920_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-ec7327f6ff0a4886f308c60dd7038bda2314ffef3283a0f0acc9a51ace072db7",
       "date": "2026-12-05",
       "title": "Burly bird",
@@ -30,6 +46,22 @@
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b26a3472-afd7-9a37-565d-f12e57ba5470_desktop-b021_ds_canalofthepiratesmexico_gettyimages-2159747544_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-cbc501157caadbe1c1723245b49b5e929c0b679a1efb977e532332dd216db4ab",
+      "date": "2026-12-05",
+      "title": "一座高耸的灯塔",
+      "description": "放大到这个比例，你可能看不出这张图片展示的是美国最高的灯塔。哈特拉斯角灯塔从基座到顶端高度超过 60 米，拥有独特的双色条纹漆面图案，曾矗立在距离外滩群岛沙滩海岸仅几步之遥的地方。但在 1999 年，由于沙地不稳定，人们不得不将它迁移到距离海岸 457 米的内陆。这座至今仍在运作的北卡罗莱纳州标志性建筑是有史以来被移动过的最高结构之一。",
+      "copyright": "© LauraTabor / iStock / Getty Images Plus",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/267ec167-8550-c70f-fcf8-8a72a82c91cf_desktop-b019_ds_hatteraslightcloseup_gettyimages-804774568_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/05f413db-4101-9fd8-dbdd-2ab1a6b218cb_desktop-b019_ds_hatteraslightcloseup_gettyimages-804774568_1080x1920.jpg",
       "portrait_width": 1080,
       "portrait_height": 1920
     },
@@ -146,6 +178,22 @@
       "portrait_height": 1920
     },
     {
+      "id": "spotlight-9eb6dd15b032d9f7d0c2c23b641ece26610b26b6037e3c015b4f6aa5f2830fed",
+      "date": "2026-12-05",
+      "title": "Staggering crags",
+      "description": "Sitting in the cold North Atlantic Ocean between Iceland and Norway, the Faroe Islands are certainly off the beaten path. Indeed, their surreal and colossal landscapes possess a transcendent, dreamlike quality. One of the best places to experience the Faroes' staggering sense of wonder is a spot just off the coast of Vágar, one of the archipelago's 18 islands. The islet of Tindhólmur is indeed spectacular, even by the Faroe's high standards: Its shape appears sculpted by a giant cleaver and it boasts not one, but five serrated peaks. The island is uninhabited and privately owned, so visitors need permission, a hired guide, and a sturdy boat to reach this otherworldly locale.",
+      "copyright": "© Roberto Moiola / Sysaworld / Moment / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/86bb9657-7673-aad9-0746-be6c1c7de3ff_desktop-b022_ds_tindholmurfaroeislands_gettyimages-1053572802_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/adb00438-5460-d0b7-ae28-efb5e2bd8721_desktop-b022_ds_tindholmurfaroeislands_gettyimages-1053572802_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-979ce44fe5cfcb36af13c200f0aa1b8b293d8680e1f6c9a2623f1ed0e562c44e",
       "date": "2026-12-05",
       "title": "A beachy bank",
@@ -235,7 +283,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/a4e332e5-3462-b075-9bba-e14034e8bb9c_desktop-b018_ds_dalatlandscape_gettyimages-2150523963_1080x1920.jpg",
       "portrait_width": 1080,
@@ -1701,6 +1750,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "FR"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/9ec1dee5-729d-9676-8a2b-4a35d70d5bb7_desktop-b025_ds_samuelbeckettbridge_shutterstock_625919843_1080x1920.jpg",
