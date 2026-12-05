@@ -1,5 +1,6 @@
 """Read the actual offline window, select Spotlight, and check its archived dates."""
 import csv
+import calendar
 import io
 import json
 import re
@@ -39,7 +40,7 @@ def read_words(image, box):
     return words
 
 
-def find(name, box, predicate):
+def find(name, box, predicate, scroll_at=None):
     deadline = time.monotonic() + 24
     while time.monotonic() < deadline:
         shot = frame()
@@ -48,6 +49,9 @@ def find(name, box, predicate):
             shot.save(evidence / (name + ".png"))
             print(name, sorted(words), flush=True)
             return words
+        if scroll_at:
+            subprocess.run(["xdotool", "mousemove", "--window", window, *map(str, scroll_at),
+                            "click", "--repeat", "3", "5"], check=True)
         time.sleep(.4)
     shot.save(evidence / (name + "-failed.png"))
     raise AssertionError((name, sorted(words)))
@@ -89,7 +93,8 @@ subprocess.run(["xdotool", "mousemove", "--window", window, "620", "505", "click
 scrolled = find("03-scrolled", tab_box, lambda w: "spotlight" in w)
 assert abs(scrolled["spotlight"][1] - tabs["spotlight"][1]) <= 2, "Source selector moved with the gallery"
 click(sidebar[year])
-months = find("03-expanded", (0, 180, 171, 730), lambda w: "february" in w)
-click(months["february"])
+month = calendar.month_name[int(oldest[5:7])].lower()
+months = find("03-expanded", (0, 45, 198, 730), lambda w: month in w, scroll_at=(110, 650))
+click(months[month])
 find("04-month", (170, 22, 780, 750), lambda w: any(oldest in re.sub(r"[^0-9-]", "", s) for s in w))
 print(f"PASS: {count} unique offline Spotlight originals, stationary selector, archive date {oldest}")
