@@ -1,0 +1,45 @@
+name: Catalog EGL diagnosis
+on:
+  push:
+    branches: [codex/linux-appimage-egl]
+    paths: ['.github/workflows/catalog-egl-diagnostic.yml', 'scripts/test-catalog-window.sh', 'scripts/setup-catalog-firejail.sh']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare the same X11 desktop and Firejail
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends icewm xvfb xauth xdotool x11-utils imagemagick dbus-x11 libfuse2 libgl1-mesa-dri libgl1-mesa-dev mesa-vulkan-drivers
+          bash scripts/setup-catalog-firejail.sh
+          curl -fsSLo old.AppImage --retry 3 https://github.com/pandaligx/bing-wallpaper-lib/releases/download/v0.3.3/BingWallpaperLib-latest-x86_64.AppImage
+          echo '99d1db4dbf143bc4cff1d2f7c710df76d8031993afbb3c69fd8bf20c304ba51e  old.AppImage' | sha256sum -c
+          chmod +x old.AppImage
+      - name: Compare GTK context providers on the released file
+        run: |
+          mkdir -p evidence
+          for mode in default gl-egl gl-glx cairo; do
+            case "$mode" in
+              default) envs=() ;;
+              cairo) envs=(GSK_RENDERER=cairo) ;;
+              *) envs=(GDK_DEBUG="$mode") ;;
+            esac
+            if env "${envs[@]}" xvfb-run -a -s '-screen 0 800x600x24' dbus-run-session -- bash scripts/test-catalog-window.sh old.AppImage "evidence/$mode"; then
+              echo "$mode: mapped" | tee -a evidence/results.txt
+            else
+              echo "$mode: failed" | tee -a evidence/results.txt
+            fi
+          done
+          grep -Fx 'default: failed' evidence/results.txt
+          grep -F BadAccess evidence/default/startup.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: catalog-egl-diagnosis
+          path: evidence
