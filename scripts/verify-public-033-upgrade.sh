@@ -6,6 +6,11 @@ export XDG_CURRENT_DESKTOP=GNOME APPIMAGE_EXTRACT_AND_RUN=1 LANG=C.UTF-8
 config="$XDG_CONFIG_HOME/BingWallpaperLib"
 stage="$XDG_DATA_HOME/BingWallpaperLib/updates/$SITE/0.3.3"
 mkdir -p "$config" "$stage"
+icewm >"$destination/icewm.log" 2>&1 &
+for i in {1..30}; do
+  if xprop -root _NET_SUPPORTING_WM_CHECK | grep -q 'window id'; then break; fi
+  sleep .2
+done
 case "$SITE" in
   GitCode) api=https://api.gitcode.com/api/v5/repos/gcw_qWIjmve7/bing-wallpaper-lib; region=cn ;;
   GitHub) api=https://api.github.com/repos/pandaligx/bing-wallpaper-lib; region=international ;;
@@ -33,5 +38,20 @@ chmod +x "$destination/installed.AppImage"
 printf '1' | timeout 240 "$destination/installed.AppImage" --install-wallpaper-update 0.3.3 >"$destination/installer.log"
 grep -Fx 'BING-WALLPAPER-STAGED' "$destination/installer.log"
 echo "$sha  $destination/installed.AppImage" | sha256sum -c
-xwininfo -root -tree | grep '必应每日壁纸库'
-echo "$SITE: production 0.3.2 authenticated and installed the catalog AppImage, and its new window opened"
+for i in {1..35}; do
+  window=$(xdotool search --onlyvisible --name '必应每日壁纸库|Bing (Daily )?Wallpaper Library' 2>/dev/null | head -n1 || true)
+  if [[ -n "$window" ]]; then
+    sleep 5
+    xwininfo -id "$window" >"$destination/window.txt"
+    grep -F 'Map State: IsViewable' "$destination/window.txt"
+    mkdir -p evidence
+    cp "$destination/window.txt" evidence/
+    import -window root evidence/desktop.png
+    echo "$SITE: production 0.3.2 authenticated and installed the catalog AppImage, and its new window opened"
+    exit 0
+  fi
+  sleep 1
+done
+xwininfo -root -tree
+ps -u "$USER" -o pid,comm | tail -70
+exit 1

@@ -1,42 +1,9 @@
-name: Publish AppImageHub-tested Linux revision
+name: Verify production Linux AppImage upgrades
 on: workflow_dispatch
 permissions:
   contents: read
-concurrency: publish-linux-v033-r1
 jobs:
-  promote:
-    if: github.repository == 'pandaligx/bing-wallpaper-lib' && startsWith(github.ref, 'refs/tags/v0.3.3-publish.')
-    environment: desktop-release
-    runs-on: ubuntu-24.04
-    timeout-minutes: 40
-    permissions:
-      contents: write
-      actions: read
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Verify the tested source and the catalog's selected file
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          gh api repos/pandaligx/bing-wallpaper-lib/actions/runs/47495793751 | jq -e '.conclusion=="success" and .head_sha=="313030792f0739ca1388e8e0eaf87b86436d66d5"' > /dev/null
-          gh api repos/AppImage/appimage.github.io/issues/comments/7434516800 --jq .body > "$RUNNER_TEMP/catalog.txt"
-          grep -Fq 'Test passed' "$RUNNER_TEMP/catalog.txt"
-          grep -Fq 'https://github.com/pandaligx/bing-wallpaper-lib/releases/download/v0.3.3/BingWallpaperLib-0.3.3-1-latest-x86_64.AppImage' "$RUNNER_TEMP/catalog.txt"
-      - name: Sign the approved Linux digest with the shipped update key
-        env:
-          SIGNING_KEY: ${{ secrets.BING_WALLPAPER_UPDATE_SIGNING_KEY }}
-        run: node scripts/linux-r1-release.mjs sign
-      - name: Update both public releases and publish the verified manifest last
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
-        run: node scripts/linux-r1-release.mjs publish
   upgrade:
-    needs: promote
     strategy:
       fail-fast: false
       matrix:
@@ -50,8 +17,12 @@ jobs:
       - name: Install desktop libraries used by production 0.3.2
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb xauth x11-utils dbus-x11 libgtk-4-1 libwebkitgtk-6.0-4 libxdo3 libgl1-mesa-dri mesa-vulkan-drivers
+          sudo apt-get install -y -qq xvfb xauth x11-utils icewm xdotool imagemagick dbus-x11 libgtk-4-1 libwebkitgtk-6.0-4 libxdo3 libgl1-mesa-dri mesa-vulkan-drivers
       - name: Verify the regional release feed and exercise the 0.3.2 installer
         env:
           SITE: ${{ matrix.site }}
-        run: dbus-run-session -- xvfb-run -a bash scripts/verify-public-033-upgrade.sh
+        run: xvfb-run -a dbus-run-session -- bash scripts/verify-public-033-upgrade.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: upgraded-window-${{ matrix.site }}
+          path: evidence
