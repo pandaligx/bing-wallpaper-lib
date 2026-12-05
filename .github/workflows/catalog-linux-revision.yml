@@ -1,0 +1,71 @@
+name: Verify Linux AppImage packaging revision
+on:
+  push:
+    branches: [codex/linux-appimage-egl]
+    paths: ['scripts/linux-AppRun', '.github/workflows/catalog-linux-revision.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  package:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Repackage the verified 0.3.3 files with the normal Linux launcher
+        run: |
+          set -euo pipefail
+          curl -fsSLo old.AppImage --retry 3 https://github.com/pandaligx/bing-wallpaper-lib/releases/download/v0.3.3/BingWallpaperLib-v0.3.3-linux-x86_64.AppImage
+          curl -fsSLo appimagetool --retry 3 https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          echo '99d1db4dbf143bc4cff1d2f7c710df76d8031993afbb3c69fd8bf20c304ba51e  old.AppImage' | sha256sum -c
+          echo 'e8c1169c4af66c3184d7ee110713d4be04befe671fa358e2c1591ee840553b03  appimagetool' | sha256sum -c
+          chmod +x old.AppImage appimagetool
+          mkdir -p original checked tested evidence
+          (cd original && ../old.AppImage --appimage-extract > /dev/null)
+          cp -a original/squashfs-root appdir
+          install -m755 scripts/linux-AppRun appdir/AppRun
+          file=tested/BingWallpaperLib-v0.3.3-r1-linux-x86_64.AppImage
+          # Preserve the original type-2 runtime as well as the signed-update client.
+          head -c "$(./old.AppImage --appimage-offset)" old.AppImage > runtime
+          ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 ./appimagetool --no-appstream --runtime-file runtime appdir "$file"
+          (cd checked && "../$file" --appimage-extract >/dev/null)
+          cmp scripts/linux-AppRun checked/squashfs-root/AppRun
+          diff -qr --no-dereference --exclude=AppRun original/squashfs-root checked/squashfs-root
+          cmp -n "$(wc -c <runtime)" runtime "$file"
+          sha256sum "$file" | tee evidence/package.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-linux
+          path: tested/*.AppImage
+      - name: Open the exact package under the catalog sandbox
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends icewm xvfb xauth xdotool imagemagick x11-utils dbus-x11 libfuse2 libgl1-mesa-dri libgl1-mesa-dev mesa-vulkan-drivers gdb
+          bash scripts/setup-catalog-firejail.sh
+          for mode in default gl-glx; do
+            envs=()
+            if [[ "$mode" != default ]]; then envs=(GDK_DEBUG="$mode"); fi
+            env "${envs[@]}" xvfb-run -a -s '-screen 0 800x600x24' dbus-run-session -- bash scripts/test-catalog-window.sh tested/*.AppImage "evidence/$mode"
+          done
+      - name: Inspect the current GL context of the original crashing process
+        run: |
+          app="$PWD/original/squashfs-root/usr/lib/cn.lgxng.bingwallpaperlib"
+          export XDG_DATA_DIRS="$PWD/original/squashfs-root/usr/share:/usr/local/share:/usr/share"
+          export FONTCONFIG_FILE="$PWD/original/squashfs-root/usr/share/bing-wallpaper/fonts.conf"
+          xvfb-run -a -s '-screen 0 800x600x24' dbus-run-session -- firejail --quiet --noprofile --net=none \
+            timeout 50 gdb -nx -q -batch -ex 'set disable-randomization off' -ex run \
+            -ex 'p/x (void *) glXGetCurrentContext()' -ex 'p/x (void *) eglGetCurrentContext()' \
+            --args "$app/ld-linux-x86-64.so.2" --library-path "$app/runtime" "$app/BingWallpaperLib" > evidence/old-context.txt 2>&1 || true
+          grep -E 'BadAccess|SIGABRT|^\$[12] =|ptrace:' evidence/old-context.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: catalog-packaged-window
+          path: evidence
+  installed-desktops:
+    needs: package
+    uses: ./.github/workflows/gnome-session-rehearsal.yml
+    with:
+      package_run: ${{ github.run_id }}

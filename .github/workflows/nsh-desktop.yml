@@ -214,6 +214,13 @@ jobs:
         with:
           name: desktop-linux
           path: tested
+      - name: Launch the AppImage under the directory bot's offline X11 sandbox
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends icewm xvfb xauth xdotool imagemagick x11-utils dbus-x11 libfuse2 libgl1-mesa-dri libgl1-mesa-dev mesa-vulkan-drivers
+          bash scripts/setup-catalog-firejail.sh
+          chmod +x tested/*.AppImage
+          xvfb-run -a -s '-screen 0 800x600x24' dbus-run-session -- bash scripts/test-catalog-window.sh tested/*.AppImage "$PWD/evidence/appimagehub"
       - name: Open the tested gallery offline without system GTK 4
         run: |
           sudo apt-get install -y --no-install-recommends x11-utils xvfb xauth dbus-x11 xdotool imagemagick python3-pil tesseract-ocr-eng tesseract-ocr

@@ -18,20 +18,7 @@ cat > "$resources/fonts.conf" <<'FONTCONFIG'
   <dir prefix="relative">fonts</dir>
 </fontconfig>
 FONTCONFIG
-cat > "$appdir/AppRun" <<'RUN'
-#!/bin/sh
-dir=$(dirname "$(readlink -f "$0")")
-app="$dir/usr/lib/cn.lgxng.bingwallpaperlib"
-case "${1:-}" in
-  --daily-wallpaper|--scheduled-wallpaper|--install-wallpaper-update) program="$dir/usr/libexec/bing-wallpaper-task" ;;
-  *) export FONTCONFIG_FILE="$dir/usr/share/bing-wallpaper/fonts.conf"
-     export XDG_DATA_DIRS="$dir/usr/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
-     program="$app/BingWallpaperLib" ;;
-esac
-# Scope the private libraries to this process. System tools launched by the
-# wallpaper and settings actions must still resolve libraries from the host.
-exec "$app/ld-linux-x86-64.so.2" --library-path "$app/runtime" "$program" "$@"
-RUN
+install -m755 "$(dirname "$0")/linux-AppRun" "$appdir/AppRun"
 # The AppImage extractor can create its staging directories with mode 0700.
 find "$appdir" -type d -exec chmod a+rx {} +
 exec "$BING_APPIMAGETOOL" "$@"
