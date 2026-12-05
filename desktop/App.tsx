@@ -395,7 +395,7 @@ function App() {
                 </Text>
               </If>
             </View>
-            <Scroll smoothWheel={smoothWheel()} testID="sidebar" class="flex-1">
+            <Scroll smoothWheel={smoothWheel()} testID={expandedRail() ? "sidebar" : "sidebar-icons"} class="flex-1">
             <View class={windowSize().height < 260 ? "px-2" : "gap-1 px-2 py-1"}>
               <Action row={expandedRail()} id="nav-home" icon="house" label={t("Home")}
                 count={expandedRail() ? badgeCount("home") : undefined}

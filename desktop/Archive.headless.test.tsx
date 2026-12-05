@@ -376,9 +376,9 @@ test("keeps a ten-thousand-item archive virtualized through scrolling and resizi
   await app.press("gallery-top");
   await app.waitFor("gallery-top", { state: "gone" });
   await app.press("navigation");
-  await app.waitFor("sidebar", { state: "gone" });
+  await app.waitFor("year-2026", { state: "gone" });
   await app.press("navigation");
-  await app.waitFor("sidebar");
+  await app.waitFor("year-2026");
   await app.setViewport(620, 640);
   expect(app.texts().filter((t) => t.startsWith("Fixture ")).length).toBeLessThan(250);
   expect(app.texts().filter((t) => t.startsWith("Fixture ")).length).toBeGreaterThan(0);
