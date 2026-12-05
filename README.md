@@ -19,6 +19,8 @@ Browse the Bing daily wallpaper archive on Windows and Linux. Find a photo by mo
 | Windows x64 | Open the portable executable. The target is Windows 10 1809 or later. Tested on Windows 11. |
 | Linux x86_64 | Allow the AppImage to run as a program in its file properties, then open it. The package includes its GTK runtime and supports GNOME and KDE Plasma. |
 
+The Linux download includes the X11 startup fix. Version 0.3.2 can update in the app. If you already installed the original 0.3.3, use the Linux button above to replace your AppImage.
+
 Version 0.3.3 is distributed through GitHub and GitCode. [Release notes](docs/releases/0.3.3.md#english) · [GitHub Releases](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.3) · [GitCode Releases](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/v0.3.3)
 
 ## The home gallery

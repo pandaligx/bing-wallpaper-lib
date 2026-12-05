@@ -19,6 +19,8 @@
 | Windows x64 | 下载单文件 exe 后直接打开。目标系统为 Windows 10 1809 及以上，已实测 Windows 11。 |
 | Linux x86_64 | 在文件属性中允许作为程序执行，然后双击 AppImage。包内自带 GTK 运行库，支持 GNOME 和 KDE Plasma。 |
 
+Linux 下载已包含 X11 启动修复。0.3.2 可在软件内更新。已安装 0.3.3 初版的用户，点上方 Linux 下载按钮替换原 AppImage 即可。
+
 0.3.3 通过 GitCode 和 GitHub 分发。[更新日志](docs/releases/0.3.3.md#简体中文) · [GitCode 发行页](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/v0.3.3) · [GitHub 发行页](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.3)
 
 ## 首页图库
