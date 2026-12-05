@@ -1,237 +1,57 @@
-name: Publish verified NSH release assets
-on:
-  workflow_dispatch:
-    inputs:
-      version:
-        description: Approved GitHub release version, without v
-        type: string
-        required: true
-      build_run:
-        description: Desktop acceptance run containing both release artifacts
-        type: string
-        required: true
-      recheck_windows:
-        description: Replay Windows UI and installed Linux desktops when only the Windows TSX step failed
-        type: boolean
-        default: false
-      notes_zh:
-        description: Chinese release notes shown after restart
-        type: string
-        required: true
-      notes_en:
-        description: English release notes shown after restart
-        type: string
-        required: true
-      signed_windows_sha256:
-        description: SHA-256 of the maintainer-signed Windows exe attached to the approved GitHub release
-        type: string
-        required: true
+name: Publish AppImageHub-tested Linux revision
+on: workflow_dispatch
 permissions:
   contents: read
-  actions: read
+concurrency: publish-linux-v033-r1
 jobs:
-  windows-signature:
-    runs-on: windows-2022
+  promote:
+    if: github.repository == 'pandaligx/bing-wallpaper-lib' && github.ref == 'refs/tags/v0.3.3-publish.1'
     environment: desktop-release
-    # GitHub only exposes draft release attachments to callers with push access.
-    permissions:
-      contents: write
-    outputs:
-      sha256: ${{ steps.verify.outputs.sha256 }}
-    steps:
-      - name: Check the GitCode publishing credential
-        shell: pwsh
-        env:
-          GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
-        run: |
-          $ErrorActionPreference = 'Stop'
-          if (!$env:GITCODE_TOKEN) { throw 'Missing GitCode publishing credential' }
-          $headers = @{Authorization = 'Bearer ' + $env:GITCODE_TOKEN}
-          $project = Invoke-RestMethod 'https://api.gitcode.com/api/v5/repos/gcw_qWIjmve7/bing-wallpaper-lib' -Headers $headers
-          if (!$project.id -or ($project.path -and $project.path -ne 'bing-wallpaper-lib')) { throw 'Unexpected GitCode project' }
-          if ($null -ne $project.permissions.push -and !$project.permissions.push) { throw 'GitCode denied write access to this repository' }
-          if ($project.permissions.push) { 'GitCode confirmed repository write access' } else { 'GitCode repository reachable; upload permission will be checked during publication' }
-      - name: Verify the maintainer's signed Windows executable
-        id: verify
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ inputs.version }}
-          EXPECTED: ${{ inputs.signed_windows_sha256 }}
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $releaseRef = [regex]::Escape("refs/tags/v$env:VERSION")
-          if ($env:VERSION -notmatch '^\d+\.\d+\.\d+$' -or $env:GITHUB_REF -cnotmatch "^$releaseRef(-publish\.[1-9][0-9]*)?$" -or $env:EXPECTED -notmatch '^[0-9a-fA-F]{64}$') { throw 'Invalid tag or signed file digest' }
-          $name = "BingWallpaperLib-v$env:VERSION-windows-x64.exe"
-          gh release download "v$env:VERSION" --repo $env:GITHUB_REPOSITORY --pattern $name --dir signed-windows
-          if ($LASTEXITCODE) { throw 'The signed Windows attachment is required' }
-          $file = Join-Path 'signed-windows' $name
-          if ((Get-FileHash -LiteralPath $file).Hash -ine $env:EXPECTED) { throw 'Signed Windows digest differs from the approved file' }
-          $signature = Get-AuthenticodeSignature -LiteralPath $file
-          if ($signature.Status -ne 'Valid' -or $signature.SignatureType -ne 'Authenticode') { throw "Windows signature: $($signature.Status)" }
-          "sha256=$((Get-FileHash -LiteralPath $file).Hash)" >> $env:GITHUB_OUTPUT
-      - uses: actions/upload-artifact@v4
-        with:
-          name: verified-signed-windows
-          path: signed-windows/*.exe
-          retention-days: 1
-  recheck:
-    if: inputs.recheck_windows
-    needs: windows-signature
-    uses: ./.github/workflows/recheck-desktop-artifacts.yml
-    with:
-      build_run: ${{ inputs.build_run }}
-  publish:
-    needs: [windows-signature, recheck]
-    if: ${{ always() && !cancelled() && needs.windows-signature.result == 'success' && (needs.recheck.result == 'success' || (!inputs.recheck_windows && needs.recheck.result == 'skipped')) }}
     runs-on: ubuntu-24.04
-    environment: desktop-release
+    timeout-minutes: 40
     permissions:
       contents: write
       actions: read
-    env:
-      VERSION: ${{ inputs.version }}
-      BUILD_RUN: ${{ inputs.build_run }}
-      GH_TOKEN: ${{ github.token }}
-      VERIFIED_RECHECK: ${{ needs.recheck.result == 'success' }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          fetch-depth: 0
-      - name: Verify tag, workflow and tested commit
+      - name: Verify the tested source and the catalog's selected file
         shell: bash
-        run: |
-          set -euo pipefail
-          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$BUILD_RUN" =~ ^[0-9]+$ ]]
-          release_ref="refs/tags/v$VERSION"
-          if [[ "$GITHUB_REF" != "$release_ref" ]]; then
-            [[ "$GITHUB_REF" == "$release_ref-publish."* && "${GITHUB_REF##*.}" =~ ^[1-9][0-9]*$ ]]
-          fi
-          release_sha=$(git rev-parse "$release_ref^{commit}")
-          git merge-base --is-ancestor "$release_sha" "$GITHUB_SHA"
-          echo "RELEASE_SHA=$release_sha" >> "$GITHUB_ENV"
-          # A post-tag repair can change the test driver or the publisher, while the app,
-          # package scripts and all workflow steps that produce the binaries stay identical.
-          support=(':(exclude).github/workflows/publish-nsh-release.yml' ':(exclude).github/workflows/recheck-desktop-artifacts.yml' ':(exclude).github/workflows/mirror-to-gitcode.yml' ':(exclude)scripts/publish-gitee-transition.mjs' ':(exclude)scripts/publish-desktop-assets.mjs' ':(exclude)desktop/README.md' ':(exclude)desktop/Archive.headless.test.tsx')
-          git diff --exit-code "$release_sha" "$GITHUB_SHA" -- . "${support[@]}" ':(exclude).github/workflows/nsh-desktop.yml' ':(exclude)scripts/run-nsh-native-check.mjs' ':(exclude)scripts/test-nsh-plasma.sh'
-          diff <(git show "$release_sha:.github/workflows/nsh-desktop.yml" | sed '/- name: Exercise the native window/,$d') <(sed '/- name: Exercise the native window/,$d' .github/workflows/nsh-desktop.yml)
-          # A signed draft may be staged while the packaged desktop checks are running.
-          for attempt in {1..100}; do
-            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN" > "$RUNNER_TEMP/desktop-run.json"
-            jq -e --arg repo "$GITHUB_REPOSITORY" '.head_repository.full_name==$repo and (.event=="push" or .event=="workflow_dispatch") and .path==".github/workflows/nsh-desktop.yml"' "$RUNNER_TEMP/desktop-run.json" >/dev/null
-            [[ $(jq -r .status "$RUNNER_TEMP/desktop-run.json") == completed ]] && break
-            sleep 45
-          done
-          jq -e --arg repo "$GITHUB_REPOSITORY" --arg recheck "$VERIFIED_RECHECK" '.head_repository.full_name==$repo and (.event=="push" or .event=="workflow_dispatch") and (.conclusion=="success" or ($recheck=="true" and .conclusion=="failure")) and .path==".github/workflows/nsh-desktop.yml"' "$RUNNER_TEMP/desktop-run.json"
-          tested=$(jq -r .head_sha "$RUNNER_TEMP/desktop-run.json")
-          git merge-base --is-ancestor "$tested" "$GITHUB_SHA"
-          # Reuse the tested bytes when only release transport or README artwork changed.
-          git diff --exit-code "$tested" "$GITHUB_SHA" -- . "${support[@]}" ':(exclude)README.md' ':(exclude)README.zh-CN.md' ':(exclude)docs/badges/*.svg'
-      - uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ github.token }}
-          run-id: ${{ inputs.build_run }}
-          pattern: desktop-*
-          merge-multiple: true
-          path: release-files
-      - name: Use the Windows executable verified after maintainer signing
-        uses: actions/download-artifact@v4
-        with:
-          name: verified-signed-windows
-          path: release-files
-      - name: Keep the classic Windows updater working on later GitHub releases
-        if: inputs.version != '0.3.0'
-        shell: bash
-        run: |
-          set -euo pipefail
-          name=bing-wallpaper-lib-v0.3.0-migration-x64.exe
-          sha=653f2e4192dd07c0d2340495f191e1016374f6d26a3f70abbe8983eb296b020f
-          tag="v$VERSION"
-          assets() { gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets; }
-          if ! assets | jq -e --arg n "$name" '.assets | any(.name==$n)' >/dev/null; then
-            dir=$(mktemp -d "$RUNNER_TEMP/classic-XXXXXX")
-            gh release download v0.3.0 --repo "$GITHUB_REPOSITORY" --pattern "$name" --dir "$dir"
-            echo "$sha  $dir/$name" | sha256sum --check --status
-            gh release upload "$tag" "$dir/$name#Classic updater · manual migration" --repo "$GITHUB_REPOSITORY"
-          fi
-          assets | jq -e --arg n "$name" --arg h "sha256:$sha" '.assets | any(.name==$n and .digest==$h)'
-      - name: Open the GitHub draft after both final attachments match
-        shell: bash
-        run: |
-          set -euo pipefail
-          tag="v$VERSION"
-          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets,isDraft > "$RUNNER_TEMP/release-assets.json"
-          if jq -e .isDraft "$RUNNER_TEMP/release-assets.json" >/dev/null; then
-            linux="BingWallpaperLib-$tag-linux-x86_64.AppImage"
-            linux_digest=sha256:$(sha256sum "release-files/$linux" | cut -d' ' -f1)
-            if ! jq -e --arg n "$linux" --arg d "$linux_digest" '.assets | any(.name==$n and .digest==$d)' "$RUNNER_TEMP/release-assets.json" >/dev/null; then
-              gh release upload "$tag" "release-files/$linux" --repo "$GITHUB_REPOSITORY" --clobber
-            fi
-            gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets > "$RUNNER_TEMP/release-assets.json"
-            for name in "BingWallpaperLib-$tag-windows-x64.exe" "$linux"; do
-              digest=sha256:$(sha256sum "release-files/$name" | cut -d' ' -f1)
-              jq -e --arg n "$name" --arg d "$digest" '[.assets[] | select(.name==$n and .digest==$d)] | length==1' "$RUNNER_TEMP/release-assets.json" >/dev/null
-            done
-            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest
-          fi
-      - name: Prepare bilingual release notes
         env:
-          NOTES_ZH: ${{ inputs.notes_zh }}
-          NOTES_EN: ${{ inputs.notes_en }}
-        run: jq -n --arg zh "$NOTES_ZH" --arg en "$NOTES_EN" '{zh:$zh, en:$en}' > release-files/release-notes.json
-      - name: Mirror the final Gitee transition release
-        id: gitee
-        if: inputs.version == '0.3.0'
-        continue-on-error: true
-        timeout-minutes: 15
-        env:
-          GITEE_USERNAME: ${{ secrets.GITEE_USERNAME }}
-          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
-        shell: bash
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          : "${GITEE_USERNAME:?Missing Gitee username}" "${GITEE_TOKEN:?Missing Gitee publishing token}"
-          askpass=$(mktemp "$RUNNER_TEMP/gitee-askpass-XXXXXX")
-          trap 'rm -f "$askpass"' EXIT
-          cat > "$askpass" <<'SH'
-          #!/bin/sh
-          case "$1" in *Username*) printf '%s\n' "$GITEE_USERNAME";; *Password*) printf '%s\n' "$GITEE_TOKEN";; *) exit 1;; esac
-          SH
-          chmod 700 "$askpass"
-          GIT_ASKPASS="$askpass" GIT_TERMINAL_PROMPT=0 git push https://gitee.com/pandaligx/bing-wallpaper-lib.git "$RELEASE_SHA:refs/heads/main" refs/tags/v0.3.0:refs/tags/v0.3.0
-          node scripts/publish-gitee-transition.mjs release-files
-      - name: Verify the GitCode tag before attaching files
-        timeout-minutes: 20
-        shell: bash
-        run: |
-          set -euo pipefail
-          gitcode=https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib.git
-          tag="refs/tags/v$VERSION"
-          for attempt in {1..30}; do
-            actual=$(git ls-remote "$gitcode" "$tag" "$tag^{}" | tail -1 | cut -f1)
-            [[ "$actual" != "$RELEASE_SHA" ]] || exit 0
-            [[ -z "$actual" ]] || { echo 'GitCode tag points to a different commit'; exit 1; }
-            sleep 30
-          done
-          echo '::error::GitCode is a pull mirror. Use Project settings > Repository mirroring > Pull > Sync now and verify the public tag.'
-          exit 1
-      - name: Upload distribution files and publish the signed manifest last
+          gh api repos/pandaligx/bing-wallpaper-lib/actions/runs/47495793751 | jq -e '.conclusion=="success" and .head_sha=="313030792f0739ca1388e8e0eaf87b86436d66d5"' > /dev/null
+          gh api repos/AppImage/appimage.github.io/issues/comments/7434516800 --jq .body > "$RUNNER_TEMP/catalog.txt"
+          grep -Fq 'Test passed' "$RUNNER_TEMP/catalog.txt"
+          grep -Fq 'https://github.com/pandaligx/bing-wallpaper-lib/releases/download/v0.3.3/BingWallpaperLib-0.3.3-1-latest-x86_64.AppImage' "$RUNNER_TEMP/catalog.txt"
+      - name: Sign the approved Linux digest with the shipped update key
         env:
-          VERIFIED_WINDOWS_SHA256: ${{ needs.windows-signature.outputs.sha256 }}
-          GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
           SIGNING_KEY: ${{ secrets.BING_WALLPAPER_UPDATE_SIGNING_KEY }}
-          PUBLIC_KEY: ${{ vars.BING_WALLPAPER_UPDATE_PUBLIC_KEY }}
-        shell: bash
+        run: node scripts/linux-r1-release.mjs sign
+      - name: Update both public releases and publish the verified manifest last
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
+        run: node scripts/linux-r1-release.mjs publish
+  upgrade:
+    needs: promote
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [GitHub, GitCode]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install desktop libraries used by production 0.3.2
         run: |
-          set -euo pipefail
-          : "${SIGNING_KEY:?Missing release signing key}"
-          umask 077
-          key=$(mktemp "$RUNNER_TEMP/release-signing-XXXXXX")
-          trap 'rm -f "$key"' EXIT
-          printf '%s\n' "$SIGNING_KEY" > "$key"
-          node -e 'const c=require("node:crypto"); if(c.createPublicKey(process.env.SIGNING_KEY).export({format:"jwk"}).x !== process.env.PUBLIC_KEY) process.exit(1)'
-          node scripts/publish-desktop-assets.mjs release-files "$VERSION" "$key"
-      - name: Confirm the Gitee transition completed
-        if: inputs.version == '0.3.0' && steps.gitee.outcome == 'failure'
-        run: exit 1
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xauth x11-utils dbus-x11 libgtk-4-1 libwebkitgtk-6.0-4 libxdo3 libgl1-mesa-dri mesa-vulkan-drivers
+      - name: Verify the regional release feed and exercise the 0.3.2 installer
+        env:
+          SITE: ${{ matrix.site }}
+        run: dbus-run-session -- xvfb-run -a bash scripts/verify-public-033-upgrade.sh
