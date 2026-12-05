@@ -1,0 +1,47 @@
+name: Offline Spotlight gallery in the packaged AppImage
+on:
+  push:
+    branches: [codex/qa-offline033]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  offline:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait for the package built from the tested desktop revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in {1..55}; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/47479819454/artifacts" --jq '.artifacts[].name' | grep -Fxq desktop-linux; then exit 0; fi
+            sleep 45
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47479819454
+          name: desktop-linux
+          path: tested
+      - name: Verify exact package
+        run: |
+          mkdir -p evidence
+          image=tested/BingWallpaperLib-v0.3.3-linux-x86_64.AppImage
+          sha256sum "$image" | tee evidence/tested-package.sha256
+          chmod +x "$image"
+      - name: Prepare a clean offline desktop session
+        run: |
+          sudo apt-get -o Dir::Etc::sourcelist=sources.list -o Dir::Etc::sourceparts=- update -qq
+          sudo apt-get install -y --no-install-recommends x11-utils xvfb xauth dbus-x11 xdotool imagemagick python3-pil tesseract-ocr-eng tesseract-ocr
+          if dpkg-query -W -f='${db:Status-Status}' libgtk-4-1 2>/dev/null | grep -Fxq installed; then sudo apt-get remove -y libgtk-4-1; fi
+      - name: Boot without system GTK or network and open the historical catalogue
+        run: |
+          sudo unshare --net -- sudo -u "$(id -un)" xvfb-run -a -s "-screen 0 1440x900x24" dbus-run-session -- bash scripts/test-appimage-catalog.sh tested/*.AppImage "$PWD/evidence"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: spotlight-offline-evidence
+          path: evidence
