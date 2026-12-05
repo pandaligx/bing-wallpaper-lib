@@ -73,7 +73,7 @@ function asset(release, name) {
   return found[0];
 }
 async function download(site, name, fresh = false) {
-  const url = site.public + name + (fresh ? '?r=' + Date.now() : '');
+  const url = site.public + name + (fresh && site === hub ? '?r=' + Date.now() : '');
   return Buffer.from(await (await checked(url)).arrayBuffer());
 }
 const input = await download(hub, testedName);

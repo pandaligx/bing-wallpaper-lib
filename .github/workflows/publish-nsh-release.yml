@@ -5,7 +5,7 @@ permissions:
 concurrency: publish-linux-v033-r1
 jobs:
   promote:
-    if: github.repository == 'pandaligx/bing-wallpaper-lib' && github.ref == 'refs/tags/v0.3.3-publish.1'
+    if: github.repository == 'pandaligx/bing-wallpaper-lib' && startsWith(github.ref, 'refs/tags/v0.3.3-publish.')
     environment: desktop-release
     runs-on: ubuntu-24.04
     timeout-minutes: 40
