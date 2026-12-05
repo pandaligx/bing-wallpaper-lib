@@ -2,6 +2,22 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-ec7327f6ff0a4886f308c60dd7038bda2314ffef3283a0f0acc9a51ace072db7",
+      "date": "2026-12-05",
+      "title": "Burly bird",
+      "description": "The snow and sea in this photo somewhat conceal the scale of this ample avian—one of the biggest birds of prey in the world. Though named for a noted German naturalist, Steller's sea eagle does most of its breeding in eastern Siberia, with adults migrating down the Asian seaboard as far as Taiwan. And where it's present, it's not hard to spot. A female Steller's sea eagle (they're larger than males) can weigh more than 20 pounds, and wingspans over 9 feet have been reported.",
+      "copyright": "© JOY PAN / E+ / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/dae811ac-17a6-42a8-94ed-44b877a9b8a2_desktop-b019_ds_stellersseaeagle_gettyimages-2169070192_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/858c301a-0ee8-08d6-c5cc-219c3722c442_desktop-b019_ds_stellersseaeagle_gettyimages-2169070192_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-d648698a0fafe886d4e27f603d6b928a6201d22df7740d832b04625a0f99bfa4",
       "date": "2026-12-05",
       "title": "A byway for brigands",
@@ -14,6 +30,22 @@
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b26a3472-afd7-9a37-565d-f12e57ba5470_desktop-b021_ds_canalofthepiratesmexico_gettyimages-2159747544_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-cb7201d6185e04a31d5d963a2e67a2ce54abc7452554e9bcd235d54bf39b1725",
+      "date": "2026-12-05",
+      "title": "这些蓝色冰山漂浮在何处",
+      "description": "这片偏远泻湖名为杰古沙龙冰河湖 (Jökulsárlón)，其波澜壮阔的传奇故事始于冰岛最大的冰川，终于浩瀚无垠的大海。该泻湖属于瓦特纳冰川 (Vatnajökull)，其冰盖覆盖冰岛 8% 的国土，包含数十条溢出冰川，融水汇入众多溪流、河流和湖泊。284 米深的杰古沙龙冰河湖是布雷扎梅尔克冰川 (Breiðamerkurjökull) 的终点，与瓦特纳冰川的其他部分一样，该溢出冰川长期处于消退状态。正因如此，这片水域在不断扩张：自 20 世纪 30 年代冰川退缩露出湖面以来，这片宁静的水域与湛蓝的冰山便逐渐填满了冰川与通往大西洋的一段短窄水道之间的空隙，长约 8 公里。",
+      "copyright": "© Maurizio Rellini / Sime / eStock",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a0a7df8e-72db-ae21-4b65-8b1afc6e666f_desktop-b025_ds_blueicebergjokulsarlon_estockphoto_2001-425373-01_rm_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/4050db0f-c352-b00a-13ce-ce6ebda80372_desktop-b025_ds_blueicebergjokulsarlon_estockphoto_2001-425373-01_rm_1080x1920.jpg",
       "portrait_width": 1080,
       "portrait_height": 1920
     },
@@ -158,6 +190,38 @@
         "CN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/a7c73c6f-9fb8-bece-9619-f49a33daa7b9_desktop-b019_ds_cerroarcoparaguay_gettyimages-1401976466_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-6cd13a8d3196cca298cd60679ad3315dc59d87719ed1e0fea09a918679fe8f9a",
+      "date": "2026-12-05",
+      "title": "绿意盎然的绝美北境？",
+      "description": "松树林立的精灵岛是加拿大上镜率最高的景点之一，岛屿俯瞰着镜面般的冰川湖水，上空笼罩着异常绚烂的极光。玛琳湖是贾斯珀国家公园及加拿大落基山脉地带最大的天然湖泊，在这里，每年春季至秋季，游船都会载着游客驶向湖中那座著名的岛屿，让大家有机会近距离拍摄这处绝美景观。或者，如果你被图中那艘红色独木舟所吸引，也可以在湖的北端租一艘出发。但如果此行的目标是精灵岛，那就请预留一整天的时间，并做好奋力划桨的准备：从船屋出发，单程划行距离约 14 公里。",
+      "copyright": "© Mumemories / iStock / Getty Images Plus",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1f9b35f3-d13f-1a40-1887-1e54be4d21ab_desktop-b021_ds_spiritislandaurora_gettyimages-1884430549_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/38a4d8ee-9ed3-759a-987a-41eed5042f38_desktop-b021_ds_spiritislandaurora_gettyimages-1884430549_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-6b21db667f04fc83317da2d6c2c994fdf1712014b1c0323cad29201645c1f53e",
+      "date": "2026-12-05",
+      "title": "Sun's out, buttresses out",
+      "description": "As Catedrais is one of the most beautiful and mysterious beaches in northern Spain. It's on the famous Camino de Santiago pilgrimage route and its official name is Aguas Santas (Holy Waters) beach. It's also known as As Catedrais because its arches, thought to have been carved by the action of salty water and wind over millions of years, look like the buttresses of a Catholic church. However, some geologists have argued that these arches and caves are not entirely natural but are the remains of an ancient Roman gold mine, and believe certain formations suggest they were created by humans rather than nature.",
+      "copyright": "© Marco Bottigelli / Moment / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ce0a0df9-90c7-4607-ea6c-005fbffe05c1_desktop-b021_ds_ascatedraisgalicia_gettyimages-1576504959_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/4d62c9bf-989f-87db-27d8-25fbb0c75e3d_desktop-b021_ds_ascatedraisgalicia_gettyimages-1576504959_1080x1920.jpg",
       "portrait_width": 1080,
       "portrait_height": 1920
     },
@@ -334,6 +398,22 @@
         "CN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/7692e23b-1b5f-d9e2-90c2-27c36f2d34d1_desktop-b024_ds_polignacfrance_estockphoto_2001-469347-01_rm_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-12bf09132aec25888cfe9fbd7c6a4c49ff39ab21907220bfab2d9218497019f9",
+      "date": "2026-12-05",
+      "title": "从灭绝边缘复苏",
+      "description": "数以百万计的大角羊曾经漫步于美国西部：美洲原住民留下的岩画描绘了绵延不绝的大角羊群，刘易斯与克拉克在太平洋开拓之路上也常常能见到它们的踪影。过度捕猎和栖息地丧失使美国大角羊的数量一度锐减至 15,000 只，但如今已回升至约 70,000 只。最早开展的大角羊拯救工作就发生在亚利桑那州（图中这只大角羊拍摄于巨人柱国家公园）。1936 年，当地童子军发起了亚利桑那州首次大角羊保护行动，当时该州仅存约 150 只大角羊，如今已恢复到 6,000 只。",
+      "copyright": "© Jason Savelsberg / 500px / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7f3a698b-cae4-0250-3513-088b79b36b1c_desktop-b021_ds_bighornsaguaronp_gettyimages-1307968914_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/e09260ae-0c9b-5ae5-4d4f-98da133b9716_desktop-b021_ds_bighornsaguaronp_gettyimages-1307968914_1080x1920.jpg",
       "portrait_width": 1080,
       "portrait_height": 1920
     },
@@ -1036,7 +1116,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "KR"
+        "KR",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c2aa8c41-36eb-9152-185e-b9135077858c_desktop-b018_ds_matterhornnorthface_pocstock-0000532314_1080x1920.jpg",
       "portrait_width": 1080,
@@ -1912,6 +1993,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/9c563846-f5b8-11b3-d539-bc4a8e64e3d9_desktop-b025_ds_sealsiceberg_superstock_6053-18249346_1080x1920.jpg",
