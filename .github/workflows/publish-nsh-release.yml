@@ -11,18 +11,18 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Install desktop libraries used by production 0.3.2
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb xauth x11-utils icewm xdotool imagemagick dbus-x11 libgtk-4-1 libwebkitgtk-6.0-4 libxdo3 libgl1-mesa-dri mesa-vulkan-drivers
+          sudo apt-get install -y -qq xvfb gsettings-desktop-schemas xauth x11-utils icewm xdotool imagemagick dbus-x11 libgtk-4-1 libwebkitgtk-6.0-4 libxdo3 libgl1-mesa-dri mesa-vulkan-drivers
       - name: Verify the regional release feed and exercise the 0.3.2 installer
         env:
           SITE: ${{ matrix.site }}
         run: xvfb-run -a dbus-run-session -- bash scripts/verify-public-033-upgrade.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: upgraded-window-${{ matrix.site }}
           path: evidence
