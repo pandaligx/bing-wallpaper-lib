@@ -2,6 +2,118 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-c9e220416e3f5e515968d65b7a804186c257dbf283052549083f4d81a2377928",
+      "date": "2026-12-05",
+      "title": "王朝居所",
+      "description": "我们眼前的这个静谧角落属于全球最受欢迎的旅游胜地之一：北京故宫。这座位于中国首都的昔日皇宫每年接待超过 1,600 万游客，是游客量最大的联合国教科文组织世界遗产地。故宫建于 15 世纪，曾是 24 位皇帝的居所，包括 1912 年退位的中国末代皇帝。这片巨大的宫殿建筑群是明朝和清朝皇帝的权力中心，宫城内有数百座建筑和近万间房舍，收藏着大量珍贵的艺术品和文物。",
+      "copyright": "© Haitong Yu / Moment / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b56cc1af-e2f2-34dd-a357-2fb9fc05feef_desktop-b026_ds_forbiddencitybeijing_gettyimages-610456038_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/ccbe0a19-37a6-61e7-5cc8-e0192a50537e_desktop-b026_ds_forbiddencitybeijing_gettyimages-610456038_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-b2e182bfa4a69a7352c205359d314230568f4b8a802ea2dbff08f4a3969ff548",
+      "date": "2026-12-05",
+      "title": "坚硬的岩石，倾斜的树",
+      "description": "在约书亚树国家公园 (Joshua Tree National Park) 狂风肆虐的荒凉美景中，一棵扭曲的杜松和一块泪珠状巨石构成了令人震撼的视觉奇观。杜松是无比坚韧的常绿树，能在干旱的气候中茁壮成长，通常能存活数百年。其浆果（实际上是种子球果，而非真正的浆果）是鸟类和哺乳动物的食物来源，多节的树干则诉说着严酷沙漠环境中的生存传奇。而比杜松更久远的故事，蕴藏在杜松约书亚树国家公园的地质构造中，其中包括历经数百万年风蚀水磨雕琢而成的二长花岗岩岩层。",
+      "copyright": "© Pete Saloutos / Connect Images / ImageSource / SuperStock",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1e3ad1bf-53d0-641b-4690-018b54e156b0_desktop-b023_ds_juniperjoshuatree_superstock_1439-67886892_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/ca480814-6baf-9b47-b3d9-495bdadfe045_desktop-b023_ds_juniperjoshuatree_superstock_1439-67886892_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-a9fc873a7069bc98de12e26a2687c25a7fe8e17705e41207fee6d883ebe8dfb2",
+      "date": "2026-12-05",
+      "title": "王朝的黎明",
+      "description": "在 1939 年更名为泰国之前，这个东南亚国家一直被外界称为暹罗王国 (Kingdom of Siam) - 从某种意义上说，素可泰 (Sukhothai) 就是这一切的开端。这座古城由高棉帝国 (Khmer Empire) 建立，13 世纪中叶被室利·膺它沙罗铁 (Si Inthrathit) 率领的泰族部落推翻政权。之后，素可泰迅速崛起，成为当时几个被称为“曼荼罗”(mandala) 的区域性泰王国之一，最终被更强大的邻国吞并。但室利·膺它沙罗铁的影响力通过其血脉延续了下来，被视为暹罗第一个王朝的开创者。如今，素可泰已被联合国教科文组织列为世界遗产，以保护其具有深远影响的建筑以及运河、池塘和水坝等市政工程。",
+      "copyright": "© Mike Behnken / Moment / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/074d8ec3-97da-9e0e-fb6f-941fe21f1bb0_desktop-b024_ds_sukhothaithailand_gettyimages-125407609_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/ec1158e6-f52a-b8a9-baf4-de5453337efd_desktop-b024_ds_sukhothaithailand_gettyimages-125407609_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-979ce44fe5cfcb36af13c200f0aa1b8b293d8680e1f6c9a2623f1ed0e562c44e",
+      "date": "2026-12-05",
+      "title": "A beachy bank",
+      "description": "Off the southern coast of Zanzibar, near the fishing village of Kizimkazi, lies a fleeting island of white sand surrounded by turquoise waters. This is Pungume Sandbank, a (sometimes) dry spot in the sea that's a popular stop for boat tours and snorkelers. At low tide, the bank emerges like a mirage, offering a perfect spot to relax, swim, or picnic in the middle of the Indian Ocean. The area is also known for dolphin sightings and coral reefs teeming with colorful marine life.",
+      "copyright": "© Eloi_Omella / E+ / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/398644d5-4de0-6ab3-758c-1d7c7b096d16_desktop-b021_ds_kizimkazizanzibar_gettyimages-2198492251_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c99e4d01-a8a2-42ea-d17f-5f7562a5f193_desktop-b021_ds_kizimkazizanzibar_gettyimages-2198492251_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-973661b56501a6a847889d696e8ecde3913341666cccba1027cd5157e96d7a43",
+      "date": "2026-12-05",
+      "title": "四面环海的天际线",
+      "description": "在加拿大不列颠哥伦比亚省 (British Columbia) 最大的城市温哥华，核心区域浓缩在一座狭小的半岛上，超过 6 万名加拿大都市人聚居在仅 3.9 平方公里的摩天大楼密集区，这还不到这片四面环海的狭长土地面积的一半。温哥华市中心占据了半岛的南部区域，北部则坐落着图中展示的斯坦利公园 (Stanley Park)，它堪称温哥华庞大绿地体系中的典范。公园的海堤边缘沿线点缀着海滩、凉亭和迷你铁路等景点，还有徒步小径引导游客深入探索未铺设道路的自然秘境。不过，可别在树林里迷路了：尽管身处都市之中，斯坦利公园的中心却是一片茂密的原始森林，其中一些花旗松和西部红杉树龄已逾百年，高度突破 60 米。",
+      "copyright": "© LeonU / E+ / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/71a8b19e-1e44-3eaf-4304-8c935c6a4405_desktop-b023_ds_vancouverskyline_gettyimages-963385076_3840x2160_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0c568eea-e0d5-fa0b-77e7-9a8fb334178e_desktop-b023_ds_vancouverskyline_gettyimages-963385076_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-7b59471c69a065e305e252821df962cdd1a5818b0b28025246f17c489aaeeebe",
+      "date": "2026-12-05",
+      "title": "Peering under the pier",
+      "description": "This tongue-like pedestrian pier is meant to offer an elevated perch for appreciating South Korea sunsets, but if peculiar architecture is your pleasure, a peek from below might also pique your interest. And if you fancy a long walk under a short pier, the mudflats of Cheonsu Bay stretch well past the walkway's end during low tide (just bring good rubber boots and mind the tide tables). Once you're back onshore, explore Namdang and other villages lining the coast and you'll find the bay's bounty on offer for dinner, including chunky cockles and juicy jumbo shrimp.",
+      "copyright": "© Jong-Won Heo / Moment / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2f73529a-2a6c-a992-35a8-af2d893a94b8_desktop-b020_ds_redpiersouthkorea_gettyimages-2187698757_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/8bc6fffa-7a21-3e8f-4d74-d065cd3b633e_desktop-b020_ds_redpiersouthkorea_gettyimages-2187698757_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-67ee96fbd7b7c0e173ac98481148862722a44451d62fb35156132b143e5fcc75",
+      "date": "2026-12-05",
+      "title": "Quite the night light",
+      "description": "Overlooking majestic columnar rock formations and seasonal daffodil fields, the chalk-white shape of Tsumekizaki Lighthouse is striking against a speckled night sky. This beacon built in 1937 warns ships off the rocky Izu Peninsula southwest of Tokyo, guiding them as they pass between the mainland and the Izu Islands. The Izus, a small archipelago home to about 26,000 people, are part of the broader Tokyo Islands group that stretches a thousand miles into the South Pacific.",
+      "copyright": "© d3_plus D.Naruse @ Japan / Moment / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/07c4368e-01e1-90f4-dd8d-78848b2697a6_desktop-b018_ds_tsumekizakilighthouse_gettyimages-1617942081_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/05e93aaf-9c9a-da35-f0ae-3092d3e98c3c_desktop-b018_ds_tsumekizakilighthouse_gettyimages-1617942081_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-ebf678addf7fba9e52a1a1a2bc344dc6deb78d981020b35caebac031ac96111c",
       "date": "2026-12-04",
       "title": "觐见皇帝之地",
@@ -123,7 +235,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/ae16e281-865d-8a21-d6d7-e35c00637444_desktop-b027_ds_mykonoswindmills_gettyimages-522689660_1080x1920.jpg",
       "portrait_width": 1080,
