@@ -36,7 +36,7 @@ jobs:
           PREVIOUS: ${{ github.event.before }}
         run: |
           set -euo pipefail
-          inputs=(desktop/App.tsx desktop/src desktop/ext desktop/.cargo desktop/linux desktop/icon.png desktop/nsh.json desktop/nsh.lock desktop/assets src assets ico .cargo scripts/nsh-appimagetool.sh scripts/package-nsh-unix.sh)
+          inputs=(desktop/App.tsx desktop/src desktop/ext desktop/.cargo desktop/linux desktop/icon.png desktop/nsh.json desktop/nsh.lock desktop/assets src assets ico .cargo scripts/nsh-appimagetool.sh scripts/linux-AppRun scripts/bundle-appimage-runtime.sh scripts/package-nsh-unix.sh)
           run="$PACKAGE_RUN"
           if [[ -z "$run" ]]; then
             if ! git diff --quiet "$PREVIOUS" HEAD -- "${inputs[@]}"; then

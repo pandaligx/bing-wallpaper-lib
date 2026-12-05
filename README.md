@@ -12,12 +12,12 @@ Browse the Bing daily wallpaper archive on Windows and Linux. Find a photo by mo
 ## Download
 
 [![Free download for Windows x64](docs/badges/download-windows-en.svg)](https://github.com/pandaligx/bing-wallpaper-lib/releases/download/v0.3.3/BingWallpaperLib-v0.3.3-windows-x64.exe)
-[![Free download for Linux x86_64](docs/badges/download-linux-en.svg)](https://github.com/pandaligx/bing-wallpaper-lib/releases/download/v0.3.3/BingWallpaperLib-v0.3.3-linux-x86_64.AppImage)
+[![Free download for Linux x86_64](docs/badges/download-linux-en.svg)](https://github.com/pandaligx/bing-wallpaper-lib/releases/download/v0.3.3/BingWallpaperLib-0.3.3-1-latest-x86_64.AppImage)
 
 | System | Getting started |
 | --- | --- |
 | Windows x64 | Open the portable executable. The target is Windows 10 1809 or later. Tested on Windows 11. |
-| Linux x86_64 | Allow the AppImage to run as a program in its file properties, then open it. Requires GTK 4.14+ and WebKitGTK 6.0. Supports GNOME and KDE Plasma. |
+| Linux x86_64 | Allow the AppImage to run as a program in its file properties, then open it. The package includes its GTK runtime and supports GNOME and KDE Plasma. |
 
 Version 0.3.3 is distributed through GitHub and GitCode. [Release notes](docs/releases/0.3.3.md#english) · [GitHub Releases](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.3) · [GitCode Releases](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/v0.3.3)
 
