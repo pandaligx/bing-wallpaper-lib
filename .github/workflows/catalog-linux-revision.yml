@@ -35,7 +35,13 @@ jobs:
           unsquashfs -no-progress -o "$offset" -d checked/squashfs-root "$file"
           cmp scripts/linux-AppRun checked/squashfs-root/AppRun
           diff -qr --no-dereference --exclude=AppRun original/squashfs-root checked/squashfs-root
-          cmp -n "$(wc -c <runtime)" runtime "$file"
+          # appimagetool embeds the checksum of the new filesystem into the ELF.
+          read -r hex_size hex_offset < <(objdump -h runtime | awk '$2 == ".digest_md5" {print $3, $6}')
+          md5_offset=$((16#$hex_offset))
+          end=$((md5_offset + 16))
+          test "$((16#$hex_size))" = 16
+          cmp -n "$md5_offset" runtime "$file"
+          cmp -i "$end:$end" -n "$((offset - end))" runtime "$file"
           sha256sum "$file" | tee evidence/package.sha256
       - uses: actions/upload-artifact@v4
         with:
