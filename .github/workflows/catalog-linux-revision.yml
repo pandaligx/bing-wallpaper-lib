@@ -23,14 +23,16 @@ jobs:
           echo 'e8c1169c4af66c3184d7ee110713d4be04befe671fa358e2c1591ee840553b03  appimagetool' | sha256sum -c
           chmod +x old.AppImage appimagetool
           mkdir -p original checked tested evidence
-          (cd original && ../old.AppImage --appimage-extract > /dev/null)
+          command -v unsquashfs || sudo apt-get install -y squashfs-tools
+          offset=$(./old.AppImage --appimage-offset)
+          unsquashfs -no-progress -o "$offset" -d original/squashfs-root old.AppImage
           cp -a original/squashfs-root appdir
           install -m755 scripts/linux-AppRun appdir/AppRun
           file=tested/BingWallpaperLib-v0.3.3-r1-linux-x86_64.AppImage
           # Preserve the original type-2 runtime as well as the signed-update client.
-          head -c "$(./old.AppImage --appimage-offset)" old.AppImage > runtime
+          head -c "$offset" old.AppImage > runtime
           ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 ./appimagetool --no-appstream --runtime-file runtime appdir "$file"
-          (cd checked && "../$file" --appimage-extract >/dev/null)
+          unsquashfs -no-progress -o "$offset" -d checked/squashfs-root "$file"
           cmp scripts/linux-AppRun checked/squashfs-root/AppRun
           diff -qr --no-dereference --exclude=AppRun original/squashfs-root checked/squashfs-root
           cmp -n "$(wc -c <runtime)" runtime "$file"
