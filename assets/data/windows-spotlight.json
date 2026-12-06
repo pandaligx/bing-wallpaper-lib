@@ -34,6 +34,22 @@
       "portrait_height": 1920
     },
     {
+      "id": "spotlight-cf8988cd2af052d16b896b39f5961f39eaa93f2317b45f79796405a9a0ce0099",
+      "date": "2026-12-06",
+      "title": "Believe the hypostyle",
+      "description": "It sounds like the name of some futuristic fashion fad, but the term 'hypostyle' really comes from ancient Greek. It refers to a large hall with a column-supported roof, in this case a ceiling covered in tiny tiles and intricate mosaics. The Hypostyle Room is the apter of two names given to this pavilion in Park Güell, Barcelona, designed by Antoni Gaudí in the early 1900s. Its other name, the Hundred Columns Chamber, is catchy but inaccurate: The always-unorthodox Gaudí removed columns from the regular pattern to create a more open feel, so there's just 86 of them.",
+      "copyright": "© LUNAMARINA / iStock / Getty Images Plus",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/25f09b21-17f0-dc5c-2e2f-4504a20856ae_desktop-b022_ds_hypostyleparkguell_gettyimages-536248491_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/22c18275-773f-8278-3e6c-d9fe5dd82f02_desktop-b022_ds_hypostyleparkguell_gettyimages-536248491_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-c5f7ef2589bc9876ddfb50ba4e16fc67edf6508ecff73e9022be6526a0a1d05d",
       "date": "2026-12-06",
       "title": "Oaxacan wonder",
@@ -130,6 +146,22 @@
       "portrait_height": 1920
     },
     {
+      "id": "spotlight-7a84ea7f899f4adfdd0169b90b0ed63027fdd43a02106d3a3c6e16a90e82ecef",
+      "date": "2026-12-06",
+      "title": "翡翠海岸上的岬角",
+      "description": "位于布列塔尼北海岸、靠近翡翠海岸西部边缘的 Fort-la-Latte 城堡建于 14 世纪，当时是为了抵御入侵者，如今却迎来了大量游客。英吉利海峡的这片区域之所以有着“翡翠”这样富有色彩的昵称，来源于一位法国商人，他希望借此复刻法国地中海沿岸的蓝色海岸（距离此地以南约 1,290 公里）的盛名。Fort-la-Latte 绝非这一带唯一的古迹：附近的弗雷埃勒角拥有两座风格迥异的灯塔，一座启用于 1950 年，另一座由路易十四下令建于 18 世纪。",
+      "copyright": "© Cornelia Dörr / Huber / eStock Photo",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e0918b78-284e-95af-1606-5c27bf252680_desktop-b020_ds_capfrehelbrittany_estockphoto_2500-317115-01_rm_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/88361640-acd0-7d7a-f795-1bd89db77245_desktop-b020_ds_capfrehelbrittany_estockphoto_2500-317115-01_rm_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-7971bf32841f4f51c4715f7191e5bb2215cccdec75c1bc30795baa4af0ac5593",
       "date": "2026-12-06",
       "title": "斯托克斯内斯的日落",
@@ -178,6 +210,22 @@
       "portrait_height": 1920
     },
     {
+      "id": "spotlight-6e0909dd2788e04b11b57ca373dce84321f19a69bcf80ec0fbfb33296d91030e",
+      "date": "2026-12-06",
+      "title": "海岸上的瑰宝",
+      "description": "伯马吉 (Bermagui) 是澳大利亚蓝宝石海岸 (Sapphire Coast) 上的一座小镇，以粗犷的崎岖美景和壮丽的海洋风光而闻名。这张长曝光照片定格了黎明时分的岩质海岸线：波涛拍打着古老的岩层，在淡彩色天空的映衬下显得格外壮观。这里的海岸线由火山活动和侵蚀作用塑而成，形成了深邃的裂谷和嶙峋的岩层，吸引着众多摄影师和自然爱好者前来探索。人们在悬崖间凿刻了一个海水灌注的岩池，名为蓝池 (Blue Pool)，它是伯马吉的象征，也是一处拥有极致风光的游泳胜地。",
+      "copyright": "© Chris Gordon / E+ / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2ae50ae7-296e-0006-c134-526b03b6c6c7_desktop-b022_ds_bermaguirocksnsw_gettyimages-2207231868_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/2d4cf219-4f20-7ed6-179e-ee36e133e618_desktop-b022_ds_bermaguirocksnsw_gettyimages-2207231868_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-6532c160280079ea7b506204af62dd7c43c6b24b1d55477eaa8d0134056c5061",
       "date": "2026-12-06",
       "title": "Feeding a future sun?",
@@ -203,6 +251,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/931951df-3f7e-db2f-a970-3a4cdd1f00b9_desktop-b027_ds_pontdengilmenorca_superstock_1815-15678997_1080x1920.jpg",
@@ -1816,7 +1865,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/4bc69171-8db5-d1fa-5d9d-688f1545db49_desktop-b023_ds_badwaterbasin_gettyimages-696670398_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3210,7 +3260,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "IT"
+        "IT",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/067e1826-b60b-e05e-2346-61d5cc5d27ae_desktop-b022_ds_kingfishergambia_gettyimages-1514838558_1080x1920.jpg",
       "portrait_width": 1080,
