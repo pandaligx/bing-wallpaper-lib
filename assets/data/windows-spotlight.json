@@ -34,6 +34,22 @@
       "portrait_height": 1920
     },
     {
+      "id": "spotlight-c5f7ef2589bc9876ddfb50ba4e16fc67edf6508ecff73e9022be6526a0a1d05d",
+      "date": "2026-12-06",
+      "title": "Oaxacan wonder",
+      "description": "It's hard to tell from this perspective, but this otherwise unassuming dead tree sits right on the edge of a steep precipice. This lake isn't really a lake but one of several pools that emerge here from a mountain spring, trickling down the cliffside to create a permanent, calcified 'waterfall' of mineral deposits. This natural landmark of Oaxaca, Mexico, is called Hierve el Agua, meaning 'the water boils,' but the water here isn't hot—the name just refers to the bubbly action of the cold springs.",
+      "copyright": "© Piero Zanetti / 500px / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/dcdfde80-a3ad-e2e5-3c7d-b5103e553815_desktop-b021_ds_treelakeoaxaca_gettyimages-1211423679_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/bbbc4a0c-2de9-df89-cb5e-10a3b1873d6f_desktop-b021_ds_treelakeoaxaca_gettyimages-1211423679_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-a741757d154f40a42357bc27a6fd789556068eb6b200629d2779e7414c93c809",
       "date": "2026-12-06",
       "title": "俯瞰“月球”",
@@ -62,6 +78,22 @@
         "CN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b20b25d4-2849-d5fb-65a4-bc172d7dff36_desktop-b025_ds_rihemberkslovenia_shutterstock_1166990035_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-8fdcb50b70f1db2ba4820b8457b0bc5bb93415a6ab82f46d4140eb1bcd2b72a9",
+      "date": "2026-12-06",
+      "title": "'Sea of mist'",
+      "description": "This dreamy view comes from the Aiyerweng Skywalk, a mountaintop lookout in Betong, Thailand, where early risers are rewarded with a glowing ocean of clouds. Known as the 'sea of mist,' this phenomenon occurs when cool morning air traps fog in the valleys below, creating a surreal landscape of floating peaks. Located in the far south of Thailand near the Malaysian border, Betong is a lesser-known gem with a rich cultural mix and lush highland scenery.",
+      "copyright": "© Kanok Sulaiman / Moment / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6b052c20-42ac-835b-bfab-84d2d61502e8_desktop-b021_ds_betongmistthailand_gettyimages-1425964601_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/11984978-a709-4d39-6693-d499ef39c639_desktop-b021_ds_betongmistthailand_gettyimages-1425964601_1080x1920.jpg",
       "portrait_width": 1080,
       "portrait_height": 1920
     },
@@ -158,6 +190,22 @@
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/ece173cb-60c1-583d-5440-ddee6355cd42_desktop-b021_ds_fishingboatvietnam_gettyimages-1500669620_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-0a9bb49d5668e240067a052d61e47de9e88d6aca8d7c778170b8ce2c274a3ede",
+      "date": "2026-12-06",
+      "title": "作家的仙境",
+      "description": "一棵饱经风霜的树，一道斑驳的干石墙，一片雾霭弥漫的无尽远方 - 这幅景象是否在你心中拨动了诗意的琴弦？若是如此，你绝非孤身一人 - 几个世纪以来，英格兰峰区 (Peak District) 始终是文人墨客的灵感源泉。许多学者经考证后，都将亚瑟王传奇中提到的地方与这座国家公园内的实际景点相关联，威廉·华兹华斯 (William Wordsworth) 等诗人及简·奥斯汀 (Jane Austen) 等作家，也在其作品中提及这片地区。近年来，诸如《傲慢与偏见》(Pride and Prejudice) 和《公主新娘》(The Princess Bride) 等文学作品改编的电影，更是在银幕上展现了峰区田园牧歌般的美丽风光。",
+      "copyright": "© john finney photography / Moment / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/467f9d48-d3a2-b4c2-32e8-48c05ba2ebfa_desktop-b025_ds_winhilluk_gettyimages-852089690_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b60d898a-3e74-9fe2-2155-ec2ec7eb37cf_desktop-b025_ds_winhilluk_gettyimages-852089690_1080x1920.jpg",
       "portrait_width": 1080,
       "portrait_height": 1920
     },
@@ -1951,7 +1999,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/5a374ae8-22d3-a449-be23-3a034dc2c598_desktop-b026_ds_cuernosautumn_gettyimages-2235074936_1080x1920.jpg",
       "portrait_width": 1080,
@@ -2359,6 +2408,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "NZ"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/15f9c272-72fe-3925-ee2e-6c8a577247b6_desktop-b020_ds_hawamahaljaipurindia_gettyimages-520908990_1080x1920.jpg",
@@ -3305,7 +3355,8 @@
       "portrait_width": 1080,
       "portrait_height": 1920,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ]
     },
     {
