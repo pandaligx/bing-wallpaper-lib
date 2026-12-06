@@ -2,6 +2,54 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-e8a6f33db135605e09a5cc196e8fa59de57dc4eb06845a608cc8473f6adda26e",
+      "date": "2026-12-06",
+      "title": "One jeep if by land…",
+      "description": "The choice between 4x4 vehicle and hot-air balloon is only one dilemma facing folks seeking adventure on the savanna. Here's another: Kenya or Tanzania? While much of the unique landscape that hosts the Great Migration—including Serengeti National Park—lies within Tanzania, the similarly safari-suited Maasai Mara reserve pictured here lies just across the Kenyan border. Giraffes, hyenas, bush elephants, and the African big cat trinity—lions, leopards, and cheetahs—make up just a portion of the plentiful wildlife you might spot here from land or air.",
+      "copyright": "© WLDavies / E+ / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/54e4c336-1bbc-49a7-a208-c950212c7d68_desktop-b024_ds_balloonskenya_gettyimages-598530576_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/56105ec4-3032-2421-073b-16fc5085aa51_desktop-b024_ds_balloonskenya_gettyimages-598530576_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-d67ca763ac66bba95a72b14c6215f8d182501eebedaa198cd05689e5978b73e8",
+      "date": "2026-12-06",
+      "title": "时髦的度假胜地",
+      "description": "20 世纪 60 年代定居在这个撒丁岛海湾的嬉皮士群体将此地命名为“Valle della Luna”（月亮谷），或许是为了致敬当时极为激烈的太空竞赛。（或者可能是受到了其他超脱现实的旅行的启发？）这个名称肯定不是在指湛蓝的海浪或绿色灌木丛 - 尽管周围尘埃色调的岩石具有一定的月球特征。无论如何，这个月球社群执着地居住在这个海湾的角角落落，一直到 21 世纪 20 年代都是如此 - 他们为这个地方起的非同寻常名字也保留了下来。",
+      "copyright": "© Peter Giovannini / imageBROKER / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/fb42f546-1cb9-4c07-638c-ea93aa041d06_desktop-b017_ds_valledellalunasardinia_gettyimages-999528326_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c7350e9a-c0ae-25cb-1240-af4379b2b148_desktop-b017_ds_valledellalunasardinia_gettyimages-999528326_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-335ee0be479a1462d14d75728be6b54d39fc263d42a005241ae902a9910f970e",
+      "date": "2026-12-06",
+      "title": "Turquoise tide",
+      "description": "Here in northwestern Australia's Kimberley region, turquoise waters meet ancient rock formations, some over 1.8 billion years old. The circular pools scattered across this craggy surface were formed by the relentless action of waves and weather over millennia. The Kimberley is known for its dramatic tides—some of the largest in the world at almost 40 feet—which shape the coastline daily. These waters also support a rich marine ecosystem, including dugongs, sea turtles, humpback whales, and fish by the school. On land, the Kimberley is a lot less crowded: It's home to only about 34,000 people in an expanse the size of California, with vast areas of wilderness accessible only by boat or small aircraft.",
+      "copyright": "© Abstract Aerial Art / Digital Vision / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a01a179e-1e48-95c7-1e68-f9b7dab89a22_desktop-b022_ds_kimberleycoastlinewa_gettyimages-2150573698_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/53d4c2f0-bf8f-9b24-a5e0-7c549a82f205_desktop-b022_ds_kimberleycoastlinewa_gettyimages-2150573698_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-fe19835649feb59b0c707f2dda141a2f774b71ae9303ebd0c2c694dad59c687a",
       "date": "2026-12-05",
       "title": "An Old Town aglow",
@@ -1069,6 +1117,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0d158786-5f73-1711-6f40-e49030ec1417_desktop-b026_ds_maorilakesnz_gettyimages-1412748234_1080x1920.jpg",
@@ -1198,7 +1247,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "AT"
+        "AT",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0441af40-d66b-d17f-a567-4444f44774c6_desktop-b017_ds_barbadosseaaerial_gettyimages-1166842396_1080x1920.jpg",
       "portrait_width": 1080,
@@ -1490,6 +1540,7 @@
       "height": 2160,
       "markets": [
         "CA",
+        "CN",
         "MX"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/81b1c97d-41fe-a8c1-c9e2-1d2a5e446426_desktop-b023_ds_crocusgermany_gettyimages-1522496685_1080x1920.jpg",
