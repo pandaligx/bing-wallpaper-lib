@@ -34,6 +34,22 @@
       "portrait_height": 1920
     },
     {
+      "id": "spotlight-a741757d154f40a42357bc27a6fd789556068eb6b200629d2779e7414c93c809",
+      "date": "2026-12-06",
+      "title": "俯瞰“月球”",
+      "description": "这片崎岖之地因酷似月球表面而得名“月景瞭望台”(Moonscape Overlook)，虽然肯定比月球容易抵达，但前往此处也仍非易事。尽管这里距离犹他州汉克斯维尔 (Hanksville) 镇仅几公里，但需要乘坐越野车颠簸前行，才能亲眼目睹这片超凡脱俗的环境。不过，既然你已造访这片“月球之地”，不妨在此多停留片刻：这片区域连同附近的工厂孤山 (Factory Butte) 均由美国土地管理局管辖，允许免费分散露营 - 但请务必注意，在这片脆弱的荒漠中，要做到“不留痕迹”。",
+      "copyright": "© carlo alberto conti / Moment / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4cd76a85-ca4d-d186-7de3-0a21c4c7c4a1_desktop-b026_ds_moonscapeoverlookutah_gettyimages-2186988454_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/bc2920ce-1419-7607-075f-b7fa83b60087_desktop-b026_ds_moonscapeoverlookutah_gettyimages-2186988454_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-335ee0be479a1462d14d75728be6b54d39fc263d42a005241ae902a9910f970e",
       "date": "2026-12-06",
       "title": "Turquoise tide",
@@ -46,6 +62,22 @@
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/53d4c2f0-bf8f-9b24-a5e0-7c549a82f205_desktop-b022_ds_kimberleycoastlinewa_gettyimages-2150573698_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-1f63bf7ef67251356e1f286605a0eccbc0540f37cbf26462a2f134d2b0a1ba4d",
+      "date": "2026-12-06",
+      "title": "Cast away",
+      "description": "It looks a bit like this boat is just doodling lines on the sea surface, but there's a little more depth to it than that. That squiggly scribble is actually the outline of a large cast net, an ancient tool used to snare whole schools of fish in shallow water. Below the surface, weights pull the walls of the net toward the sea bottom, trapping fish in a circular 'cage' before the net is closed and pulled up, ideally packed tight with the tasty swimmers. This boat is fishing for anchovies off the coast of Vietnam, but the method is used worldwide to target many types of bite-sized seafood.",
+      "copyright": "© HRAUN / E+ / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2e4e4796-1920-0c0a-33f5-a29bb71eb0fd_desktop-b021_ds_fishingboatvietnam_gettyimages-1500669620_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/ece173cb-60c1-583d-5440-ddee6355cd42_desktop-b021_ds_fishingboatvietnam_gettyimages-1500669620_1080x1920.jpg",
       "portrait_width": 1080,
       "portrait_height": 1920
     },
@@ -444,6 +476,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b74acc55-b95c-3ff0-2d5f-04574d742a53_desktop-b018_ds_costabravaspain_gettyimages-1406784399_1080x1920.jpg",
@@ -1507,6 +1540,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/8e0815ee-b83c-beeb-4cd7-5566bac2554c_desktop-b023_ds_palmcourtla_gettyimages-976103606_1080x1920.jpg",
@@ -1737,7 +1771,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "AU"
+        "AU",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/e0098bd7-5956-5cba-5733-f3ac86402250_desktop-b024_ds_beeeatersspain_shutterstock_offset_1877629123.jpg_1080x1920.jpg",
       "portrait_width": 1080,
@@ -2943,7 +2978,8 @@
       "height": 2160,
       "markets": [
         "CH",
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b60c214e-4ef2-264e-f050-aef4b13b2422_desktop-b018_ds_kaaawahawaii_gettyimages-1419103634_1080x1920.jpg",
       "portrait_width": 1080,
