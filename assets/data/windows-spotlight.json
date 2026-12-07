@@ -66,6 +66,38 @@
       "portrait_height": 1920
     },
     {
+      "id": "spotlight-150fc505f8757e595b411b51a51ac1f9b94edf60109fa3dbdb77c2e343de948a",
+      "date": "2026-12-07",
+      "title": "An elevated reservoir",
+      "description": "When it's well fed by the surrounding glaciers, Lago Bianco looks like most any other alpine lake, but in drier times, its divided past is revealed. Prior to the 20th century, this stretch of the Bernina Pass hosted a much smaller Lago Bianco alongside its sister lake, Lago della Scala. In 1910, engineers began damming the basin at both ends, soon merging the lakes into one large reservoir to power hydroelectric plants in the valleys below. That year proved formative for this elevated sector of Switzerland, also marking the completion of the Bernina Pass railway—the highest rail crossing in Europe.",
+      "copyright": "© Roberto Moiola / Sysaworld / Moment / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/31c31e02-29d1-5d2c-9a56-42a105eac516_desktop-b025_ds_lagobiancoswissalps_gettyimages-1346370959_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/f015c0a0-dc08-9215-cf71-cb175b1c8455_desktop-b025_ds_lagobiancoswissalps_gettyimages-1346370959_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-13ef1ecfce537e04cbafde091221daedc69bc85dfe68777a29da4ac934e61489",
+      "date": "2026-12-07",
+      "title": "Frozen fractures",
+      "description": "It's recommended that ice be at least 4 inches thick for an average-size person to walk on it. In places like northern Mongolia, where winter temps regularly dip deep below zero, ice thickness tends to skate right by that minimum requirement—but hairline cracks may still form even in sturdy ice, as shown in this close-up of Lake Khövsgöl's frozen surface. The lake is Mongolia's largest by volume, and due to its freshwater composition, it freezes much more readily than the nation's numerous saline lakes.",
+      "copyright": "© sng_j / Shutterstock",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8bc3999a-f55f-43d7-7114-956ee5893365_desktop-b026_ds_lakekhovsgol_shutterstock_2581034751_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c40defc9-02d0-5125-fcde-a51148592980_desktop-b026_ds_lakekhovsgol_shutterstock_2581034751_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-e8a6f33db135605e09a5cc196e8fa59de57dc4eb06845a608cc8473f6adda26e",
       "date": "2026-12-06",
       "title": "One jeep if by land…",
@@ -493,7 +525,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/ccbe0a19-37a6-61e7-5cc8-e0192a50537e_desktop-b026_ds_forbiddencitybeijing_gettyimages-610456038_1080x1920.jpg",
       "portrait_width": 1080,
@@ -2309,6 +2342,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "NZ"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/13b0512a-7b25-ddda-c65a-48052e4d38ab_desktop-b022_ds_glasshouserocksnsw_gettyimages-178585321_1080x1920.jpg",
@@ -2702,6 +2736,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/5dd50bf3-3285-6cac-e51b-60c16796308a_desktop-b022_ds_lotustempleindia_shutterstock_2519740549_1080x1920.jpg",
@@ -3015,6 +3050,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0283f73a-b393-9bcd-e5b2-774823a6f444_desktop-b022_ds_mutumriverpantanal_gettyimages-541372330_1080x1920.jpg",
