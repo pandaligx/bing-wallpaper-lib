@@ -66,6 +66,22 @@
       "portrait_height": 1920
     },
     {
+      "id": "spotlight-a0e86e12350cd07ebd5feec857f0f8ea4527d5f6fabb023bda0a16d51d1a688b",
+      "date": "2026-12-07",
+      "title": "轮子？谁还用得上？",
+      "description": "天空常年阴霾，山丘光秃秃没有树木，五彩斑斓的滨海小屋错落其间 - 这片岛屿地区明明远在斯堪的纳维亚半岛 (Scandinavia) 以南，却自带浓郁北欧格调。这里是德国赫尔戈兰群岛 (Heligoland)，约 1,300 名居民全都聚居在主岛上。拉远视角，整座岛屿仿佛被劈成两半：镜头下的这一侧是缓坡山丘，而岛屿西侧则是垂直坠入北海的陡峭绝壁。算上东部无人居住但用作机场的迪讷岛 (Düne)，赫尔戈兰总面积仅 4.1 平方公里，是徒步爱好者的天堂：除了少量应急车辆和骑单车巡逻的警察外，全岛禁止一切轮式交通，完全步行化。",
+      "copyright": "© Frans Sellies / Moment / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b3591159-b460-4f5a-60f4-672b22f5abe8_desktop-b027_ds_heligolandgermany_gettyimages-2211326256_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/36f761fb-2e76-886b-8417-375ab940e76e_desktop-b027_ds_heligolandgermany_gettyimages-2211326256_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-97699f8982ecf600320eb7a7e4a32208feed0684ca13a18e30b09bb9efe18bfd",
       "date": "2026-12-07",
       "title": "被遗弃的传教站",
@@ -94,6 +110,38 @@
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/329737a0-e3ca-bfbc-a163-03f27bf554b7_desktop-b026_ds_athabascariverab_gettyimages-984475936_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-317d34c900d8c27ee42ea90adb25b7b6e66148f4f210744edddfbdf205219b58",
+      "date": "2026-12-07",
+      "title": "Tree hugger in training",
+      "description": "Three-toed sloth cubs are born complete with claws and a scratchy fur coat, clinging to their mothers for about 5 months after their birth. While they nurse constantly for about the first month, they also get an early intro to adult sloths' vegetarian diet by licking leftover leaf fragments from their mother's mouth. Sounds a little gross, but this helps the cub learn which leaf varieties are safe to eat—a skill that'll serve it well for a long time to come, since wild sloths can live 30 years or more.",
+      "copyright": "© Kevin Schafer / The Image Bank / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3637dc88-c25b-8c47-0c8c-5d95196f76bb_desktop-b025_ds_slothmotherandcub_gettyimages-528127160_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/58550ae8-916a-173b-7a76-444c01cb0637_desktop-b025_ds_slothmotherandcub_gettyimages-528127160_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-27100078bfa2aab2c59ef2822bec1e8c28fb6d91f183c97f729f8374c0da059a",
+      "date": "2026-12-07",
+      "title": "Extra elevation",
+      "description": "As long as you bundle up really, really well, paragliding is an all-season sport. Winters don't get much harsher than up here in the Austrian Alps, but our photo subject proves anything is possible with a few extra layers. They're soaring above Achen Lake, a popular area for aerial sports thanks to its high launching points, gusty winds, and reliable thermals—rising columns of warmer air that paraglider pilots catch to generate lift.",
+      "copyright": "© Mario Eder / Moment / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6ed83fa2-9c54-021b-2d53-c3ea37c2266d_desktop-b019_ds_austrianalpsparaglider_gettyimages-587035641_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c7ea5c80-16e0-ee51-869b-aeaaff837b66_desktop-b019_ds_austrianalpsparaglider_gettyimages-587035641_1080x1920.jpg",
       "portrait_width": 1080,
       "portrait_height": 1920
     },
@@ -413,6 +461,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/53d4c2f0-bf8f-9b24-a5e0-7c549a82f205_desktop-b022_ds_kimberleycoastlinewa_gettyimages-2150573698_1080x1920.jpg",
@@ -1670,7 +1719,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "BR"
+        "BR",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/f16e5763-a31f-7a74-f153-8d769bb3794b_desktop-b024_ds_morteratschglaciercave_gettyimages-2216190152_1080x1920.jpg",
       "portrait_width": 1080,
@@ -2211,6 +2261,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "NL"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/7d3e7f55-00e0-b2a7-f4be-cfb89988ed5b_desktop-b027_ds_savoiefrance_estockphoto_2001-388353-01_rm_1080x1920.jpg",
@@ -2904,6 +2955,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "FR"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/bc35a3d2-5e2e-f899-9ff5-652f5766ba83_desktop-b017_ds_slidingsandshaleakala_gettyimages-139124486_1080x1920.jpg",
