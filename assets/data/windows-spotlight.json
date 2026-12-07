@@ -2,6 +2,70 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-fac54b46bd8b60d15ffaea3b9b59b4987af0902e4d8cae9ac824b90cdf51d0e2",
+      "date": "2026-12-07",
+      "title": "临时海滩",
+      "description": "看起来一些螃蟹船船长找到了完美的停泊点 - 目前是这样。Lahos 岛中央的一片沙滩会在涨潮时被淹没，但在那之前，这里是放松身心和晒太阳的理想场所。即使水位上升，乐趣也并未结束：这片海域同样非常适合游泳和浮潜。继续探索菲律宾，你会发现 Lahos 岛只是众多沧海遗珠之一，因为这个繁华的群岛拥有 7,500 多个大大小小的岛屿。",
+      "copyright": "© Freeartist / iStock / Getty Images Plus",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/47d0f99a-81b3-112b-a90f-8157b4d21c20_desktop-b017_ds_lahosislandphilippines_gettyimages-1209062879_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0c9e7c5a-38c7-0c1c-4156-ba7fef6efa53_desktop-b017_ds_lahosislandphilippines_gettyimages-1209062879_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-c3c24b428f092cd1bd27c2262b232a727efd0af27f7db48a866e4f54245c6214",
+      "date": "2026-12-07",
+      "title": "Purple polyps",
+      "description": "Acropora is a genus of hard coral including more than a hundred species, some known as elkhorn or staghorn corals for the antlerlike texture of their multitudinous polyps. Acropora species' tough exoskeletons and fast growth are critical to living reef structures across the globe, with Acropora found in the Pacific and Indian oceans as well as the Caribbean. While these carapaced Cnidarians come in a seemingly endless palette of colors, purple specimens like this are considered quite rare.",
+      "copyright": "© tunart / E+ / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4766e072-bddb-0856-1f3e-69ee4c22843a_desktop-b019_ds_acroporacoral_gettyimages-480585433_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/1655ad74-2a18-157f-53dc-de7f01f6dbe8_desktop-b019_ds_acroporacoral_gettyimages-480585433_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-97699f8982ecf600320eb7a7e4a32208feed0684ca13a18e30b09bb9efe18bfd",
+      "date": "2026-12-07",
+      "title": "被遗弃的传教站",
+      "description": "尽管圣米格尔-达斯米松伊斯 (São Miguel das Missões) 的建筑风格具有鲜明的欧洲特色，但透过这座废墟的外门可以看见的棕榈树，却悄然揭示了它坐落于狂野的新大陆之境。它是 17 世纪末耶稣会建立的几座传教站之一，位于巴西、阿根廷和巴拉圭三国交界处附近。这些传教站的使命是什么？是通过将原住民瓜拉尼人引入规划有序的天主教社区来“教化”他们 - 这种教化工作一直持续到 1767 年西班牙将耶稣会驱逐出美洲为止。传教站将天主教与当地原住民信仰相融合，塑造了该地区经久不衰的文化，联合国教科文组织已将包括圣米格尔在内的多处废墟列为世界遗产地。",
+      "copyright": "© robertharding / Shutterstock",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/79f0c065-031b-2df4-78c2-6164e9b14dd1_desktop-b022_ds_saomiguelruinsbrazil_shutterstock_offset_2456397767_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/1af96696-d584-95b0-94b2-d6cfaa0c2e5e_desktop-b022_ds_saomiguelruinsbrazil_shutterstock_offset_2456397767_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-7e3c3c1a60e6839fdd67cb3aac27eef5c1e356b447f95d8009e8cfc4cc457f04",
+      "date": "2026-12-07",
+      "title": "Athabasca flow",
+      "description": "One of the most important rivers in Alberta, the glacier-fed Athabasca rises in the Columbia Icefield here in Jasper National Park. It snakes amid the park's many peaks—including Mount Kerkeslin, looming large in our photo—before tumbling over Athabasca Falls just a stone's throw from this pebble-strewn spot. The river's cross-province course, flowing generally northeast, covers 765 miles before emptying into Lake Athabasca, the 8th-largest of Canada's estimated 2 million lakes.",
+      "copyright": "© Glowing Earth Photography / 500px / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c17be059-048c-8375-4859-c212f95f6f20_desktop-b026_ds_athabascariverab_gettyimages-984475936_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/329737a0-e3ca-bfbc-a163-03f27bf554b7_desktop-b026_ds_athabascariverab_gettyimages-984475936_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-e8a6f33db135605e09a5cc196e8fa59de57dc4eb06845a608cc8473f6adda26e",
       "date": "2026-12-06",
       "title": "One jeep if by land…",
@@ -187,7 +251,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/e1bccb08-b41f-f7a5-82e9-6e31ecf06a9d_desktop-b027_ds_elmorrosanjuan_gettyimages-995992070_1080x1920.jpg",
       "portrait_width": 1080,
