@@ -18,6 +18,22 @@
       "portrait_height": 1920
     },
     {
+      "id": "spotlight-d070944ab83f27c7ca756c854baa2120ace4c48cd08da4d539c5c4694d138d2f",
+      "date": "2026-12-07",
+      "title": "Rocky Portknockie",
+      "description": "Pareidolia is the term for noticing familiar faces and shapes in natural phenomena, and it comes up often in the naming of rock formations like this one off Portknockie, Scotland. This 50-foot chunk of quartzite poking above the North Sea waves is said to look like the very tip of a violin bow, lending it the name Bow Fiddle Rock. And what about 'Portknockie'? That naming history is a little less straightforward: The Gaelic word chnocaidh, meaning hill, became 'knockie' through anglicization.",
+      "copyright": "© abzee / E+ / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b1d7bd51-1f1e-6f1d-8d53-e34746b2070b_desktop-b024_ds_bowfiddlerockscotland_gettyimages-143922706_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/819f8fca-e25d-e4e3-5d26-c26fcfdec306_desktop-b024_ds_bowfiddlerockscotland_gettyimages-143922706_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-c3c24b428f092cd1bd27c2262b232a727efd0af27f7db48a866e4f54245c6214",
       "date": "2026-12-07",
       "title": "Purple polyps",
@@ -30,6 +46,22 @@
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/1655ad74-2a18-157f-53dc-de7f01f6dbe8_desktop-b019_ds_acroporacoral_gettyimages-480585433_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-c11932bd69c33f291019052639798f5cbbb16cc1ad15e44dd359f0748ed7be9e",
+      "date": "2026-12-07",
+      "title": "吹响号角的野兽",
+      "description": "每年秋天，科罗拉多州的落基山国家公园中都会响起一种熟悉的声音 - 雄性麋鹿独特的叫声，称为“Bugle”（号角声）。人类游客常常将这种声音描述为怪异且令人毛骨悚然，但如果你是雌性麋鹿，则会产生截然相反的梦幻感受。这种号角般的鸣叫是麋鹿求偶仪式的关键要素，每头雄性麋鹿的叫声各不相同，它们将高亢的哨声与低沉的喉音交织在一起，创造出属于自己的独特作品。求偶的鸣叫声很复杂，能够传达各种信息，但大意通常是：“嘿，女士们，看看我！”",
+      "copyright": "© Carlos Carreno / Moment / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/801306a5-7b43-85fd-45a4-bb1bc3a75a10_desktop-b018_ds_elkbuglingrmnp_gettyimages-2173003457_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c6d9bb34-9624-c06f-09a1-18915d716914_desktop-b018_ds_elkbuglingrmnp_gettyimages-2173003457_1080x1920.jpg",
       "portrait_width": 1080,
       "portrait_height": 1920
     },
@@ -62,6 +94,22 @@
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/329737a0-e3ca-bfbc-a163-03f27bf554b7_desktop-b026_ds_athabascariverab_gettyimages-984475936_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-151452826bdb3c01034b929c84f0bf059e452358d33bc8fc26a93a149917c8e9",
+      "date": "2026-12-07",
+      "title": "通往大海的“窗户”",
+      "description": "我们正透过 Portitxol 拱门凝望大海，这座引人注目的岩石构造位于西班牙历史悠久的渔业中心拉埃斯卡拉附近。它由风和海浪侵蚀而成，自古以来便为人类所欣赏。不远处的罗马遗迹表明，早在公元前 575 年，人们就已在地中海的这片水域捕捞和腌制鱼类了。如今，这座天然拱门成为摄影师和游客探索耀眼夺目的布拉瓦海岸时最喜爱的景点之一。",
+      "copyright": "© CRISTIAN IONUT ZAHARIA / Shutterstock",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/57ea301c-80ff-4e85-7bb9-92cf037ede3e_desktop-b021_ds_portitxolarchspain_shutterstock_614842184_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/3369ae37-cf63-d92c-d286-f902ff0ccc41_desktop-b021_ds_portitxolarchspain_shutterstock_614842184_1080x1920.jpg",
       "portrait_width": 1080,
       "portrait_height": 1920
     },
@@ -574,7 +622,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/ca480814-6baf-9b47-b3d9-495bdadfe045_desktop-b023_ds_juniperjoshuatree_superstock_1439-67886892_1080x1920.jpg",
       "portrait_width": 1080,
@@ -1539,6 +1588,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "NZ"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/ae33f34d-d16c-31ce-aad2-c18ec4d2e6d5_desktop-b019_ds_dalianlighthouse_gettyimages-1990141024_1080x1920.jpg",
@@ -2588,7 +2638,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "HK"
+        "HK",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/ffa9fafc-71f5-d577-6d29-df1bb1d213f7_desktop-b019_ds_yellowcrinoid_gettyimages-530595107_1080x1920.jpg",
       "portrait_width": 1080,
