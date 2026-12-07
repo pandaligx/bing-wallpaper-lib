@@ -82,6 +82,22 @@
       "portrait_height": 1920
     },
     {
+      "id": "spotlight-b61e313fe97c563d0bd469ea4c77daf63d89be2280bc7d104564c67855ab34fb",
+      "date": "2026-12-07",
+      "title": "逐高之争",
+      "description": "图片中的摩天大楼群位于上海陆家嘴商业区的核心，三座超高层建筑几乎毗邻而建，造就了全世界独一无二的景观。金茂大厦（图左，高 420 米）从 1999 年起曾连续数年保持中国大陆最高建筑的记录，直到 2007 年上海环球金融中心（图右，高 492 米）开业，占据了这一头衔。上海中心大厦（图中，高 632 米）于 2013 年封顶，成为世界上最高的摩天大楼之一。从 550 米高的观景台望去，游客可以俯瞰外滩（19 世纪欧洲列强建造的历史性金融区）及更远处的景观，在晴朗的日子里，视野可达近 64 公里。",
+      "copyright": "© Jackal Pan / Moment / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/62611e39-ddf6-b51d-d2fb-27f3517d3c05_desktop-b022_ds_shanghaiskyscrapers_gettyimages-845885524_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/44235413-01de-45b4-725f-c0ac4475f251_desktop-b022_ds_shanghaiskyscrapers_gettyimages-845885524_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-a0e86e12350cd07ebd5feec857f0f8ea4527d5f6fabb023bda0a16d51d1a688b",
       "date": "2026-12-07",
       "title": "轮子？谁还用得上？",
@@ -142,6 +158,22 @@
         "CN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/beedc7e0-9fe6-5cde-c948-8f6659a50aa8_desktop-b022_ds_crescentcityconnection_superstock_5514-17823061_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-4db3f509469abec92d5abe212b0d33460f9b82cb07b6e9d31867f14897e53cd4",
+      "date": "2026-12-07",
+      "title": "Seeing double",
+      "description": "This striking photo of starry skies over the sands of Western Australia is actually two photos. The image was composed via a technique called exposure blending: The lower, terrestrial half of the image was taken at twilight, capturing enough light to reveal the dunes' fine details. The upper half was taken well after dusk, once the Milky Way attained enough light intensity for a crisp, clear snap. Finally, the two images were combined digitally. Would traditionalists call this cheating? Maybe some, but keep in mind that similar composites have been achieved in darkrooms since the 1850s.",
+      "copyright": "© Nik Coli / Shutterstock",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3a9ef89d-9a60-99db-b442-e0345c20d6b6_desktop-b017_ds_dunescervantesaustralia_shutterstock_1072692071_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/034f210b-1d37-222a-daf1-b5705a43c05b_desktop-b017_ds_dunescervantesaustralia_shutterstock_1072692071_1080x1920.jpg",
       "portrait_width": 1080,
       "portrait_height": 1920
     },
@@ -1734,7 +1766,8 @@
       "height": 2160,
       "markets": [
         "CN",
-        "NZ"
+        "NZ",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/ae33f34d-d16c-31ce-aad2-c18ec4d2e6d5_desktop-b019_ds_dalianlighthouse_gettyimages-1990141024_1080x1920.jpg",
       "portrait_width": 1080,
@@ -2736,6 +2769,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "DE"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/66af03a0-8f12-c19d-18fe-08826218e512_desktop-b027_ds_gwanganbridgebusan_gettyimages-1490288524_1080x1920.jpg",
@@ -3578,6 +3612,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "US",
         "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/8c1a30d9-0fc4-ca88-dcee-d85080351af2_desktop-b026_ds_eldredrocklightak_gettyimages-1127471570_1080x1920.jpg",
