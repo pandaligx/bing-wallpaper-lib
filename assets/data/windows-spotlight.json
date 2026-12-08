@@ -2,6 +2,38 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-e17e239e5cbb1b63176ccfee24b8607d0763fc3ba22b6c71d80fcb9c23ae3773",
+      "date": "2026-12-08",
+      "title": "水上漂？",
+      "description": "我们正在欣赏一幅神奇的景象，但并非是那种奇妙的“水上漂”。图中的剪影看起来像是大步行走在高山湖泊的水面上，但实际上水深只有 3 到 5 厘米。当雨水降落在博纳维尔盐滩时，会形成一面镜子，在密密匝匝的盐层表面上绵延，面积可达 100 平方公里。大约 17,000 年前，这种神奇的景象是不可能出现的：那时，这个盆地被博纳维尔湖数百米深的湖水所覆盖，现在则位于犹他州西北部。",
+      "copyright": "© Cavan Images / Cavan / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5509c33c-75d3-5a5f-db62-0c9d1d4f3ee0_desktop-b018_ds_bonnevillesilhouette_gettyimages-960975508_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/5ff1fdfa-9afb-09a3-d03d-bd246b993676_desktop-b018_ds_bonnevillesilhouette_gettyimages-960975508_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-cc3f062c14ca9ac7c97bed24e25117c4e98e81874252c601be91c7717c449ef7",
+      "date": "2026-12-08",
+      "title": "田园诗般与世隔绝的美景",
+      "description": "你可能会认为，如此令人惊叹的美景会被游客挤得水泄不通，但拉拉里亚海滩有一道进入壁垒：爱琴海。这个引人瞩目的地方与世隔绝，意味着你需要租船或乘船才能抵达，因此与斯基亚索斯岛上的 60 多个海滩相比，前往拉拉里亚海滩可能颇为麻烦。即便如此，由于拥有著名的岩石拱门和宁静的碧蓝海水，拉拉里亚海滩依然是这个希腊小岛的必游景点之一。",
+      "copyright": "© SHansche / iStock / Getty Images Plus",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a801311d-f625-d539-8805-c6f0cf6cc5a5_desktop-b018_ds_lalariabeachgreece_gettyimages-1904348386_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/4d327374-4d89-ead0-fbfa-b1e4a9347d50_desktop-b018_ds_lalariabeachgreece_gettyimages-1904348386_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-bd409112d28c6f7d9ee873d66965fd930dcbc2b05ed273d28b0d2d0728f84603",
       "date": "2026-12-08",
       "title": "A fall in the forest",
@@ -14,6 +46,38 @@
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/e266be7d-9366-83d3-b350-dc78804bab84_desktop-b019_ds_saltocristalparaguay_gettyimages-1401992603_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-ae0d1dd396f6958fd4f440579f532c51cc86b334cabb43a03ee59511824e99f6",
+      "date": "2026-12-08",
+      "title": "A sustainable legacy",
+      "description": "This lush, quilted landscape of rice fields is a visual testament to the millennium-old subak irrigation system, which harmonizes farming with ecology and spiritual life. Since the 9th century, Bali's freshwater supply has been managed by local co-ops each centered around Hindu water temples. From lofty sources like Lake Batur—considered Bali's main freshwater source, located about 20 miles north of this farm in Ubud—water spills downhill through networks of weirs and waterways to soak the rice terraces from the highest to the lowest. Flow is directed on a schedule carefully planned by the co-ops, so rice fields may spend a given season either fertile, like the prosperous paddy to our right, or fallow, like the unsown area to our left.",
+      "copyright": "© Roberto Moiola / Sysaworld / Moment / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d257abf1-5f4b-cb47-230f-de473dd8b498_desktop-b022_ds_ricefieldsubud_gettyimages-2211768303_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/35710a70-3bbd-be88-9161-50b6126e379d_desktop-b022_ds_ricefieldsubud_gettyimages-2211768303_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-778b7b22823d39b167a9ea139feeebaae1fb1f54c6c83d304e3511758cb68e40",
+      "date": "2026-12-08",
+      "title": "A Highland haven",
+      "description": "The phrase 'Eigg, Muck, and Rùm' rings a bit like a Scottish delicacy, à la rumbledethumps, cullen skink, or neeps and tatties. Indeed, the trio are a feast for the eyes from this beach in the Highlands. They're the three Small Isles visible from Camusdarach Beach, an outpost of soft, white sand in Scotland's rural Lochaber region. Set several hours' drive from big cities like Glasgow and Edinburgh, the site nonetheless sees plenty of summer visitors seeking vast views and a dip in the crystal-clear waters. A portion of these pilgrims are drawn by film fandom: Scenes from the acclaimed movie 'Local Hero' were shot on location at Camusdarach.",
+      "copyright": "© Westend61 / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/83c49ec6-f372-6b96-28c4-2eb6c0fa2a4c_desktop-b024_ds_beachlochaberscotland_gettyimages-1190945841_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/2656018b-1988-7777-7ebc-ce7f45166745_desktop-b024_ds_beachlochaberscotland_gettyimages-1190945841_1080x1920.jpg",
       "portrait_width": 1080,
       "portrait_height": 1920
     },
