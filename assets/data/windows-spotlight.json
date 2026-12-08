@@ -2,6 +2,118 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-bd409112d28c6f7d9ee873d66965fd930dcbc2b05ed273d28b0d2d0728f84603",
+      "date": "2026-12-08",
+      "title": "A fall in the forest",
+      "description": "A few hours' country driving and a short-but-rugged hike will take you from Paraguay's capital, Asunción, to this jewel of the forest. The fall called Salto Cristal tumbles down a terraced stone face nearly 150 feet high, and during the rainy season, its thunderous flow makes approaching difficult. But throughout the sunny, dry period from May to September, the wispy waterfall flows into a calm pool that's perfect for a post-hike swim.",
+      "copyright": "© Jan-Schneckenhaus / iStock / Getty Images Plus",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/72f4f590-e6c2-883f-e63a-67ec9be79783_desktop-b019_ds_saltocristalparaguay_gettyimages-1401992603_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/e266be7d-9366-83d3-b350-dc78804bab84_desktop-b019_ds_saltocristalparaguay_gettyimages-1401992603_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-6ba93ccb62dc03bcd823b6115b778efd7983cd8ffadade409825ea9cc7e00c3e",
+      "date": "2026-12-08",
+      "title": "Redfish reflections",
+      "description": "Tucked below the Sawtooth Mountains' towering summits, Little Redfish Lake glows with alpine serenity. This high-altitude Idaho lake, fed by glacial runoff and surrounded by pine forests, is a haven for nature lovers and fishing enthusiasts seeking a tranquil, motorboat-free retreat. The 'Redfish' name alludes to the sockeye salmon that once gathered here by the thousands during spawning season, seeming to tint the water with their pinkish-red coloration. Starting in the mid-20th century, the salmon run was decimated by environmental factors such as dams built upriver from the lake. However, healthy populations of bass and trout still attract anglers in ample numbers.",
+      "copyright": "© knowlesgallery / iStock / Getty Images Plus",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6cc6fcc2-7ae6-1072-1049-bd5de2226ff7_desktop-b022_ds_littleredfishlakeidaho_gettyimages-1166517689_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0419e88a-ea03-5670-2fb7-2a8e1c6b7f37_desktop-b022_ds_littleredfishlakeidaho_gettyimages-1166517689_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-6b861e5fbcfd1370475973b66a05e6f2cf29b96a61d18c8ba1bc77f8b3e889b4",
+      "date": "2026-12-08",
+      "title": "Jazzed for juniper",
+      "description": "Juniper isn't just the key ingredient in a refreshing gin and tonic, but also the backbone of an important Wild West biome. Pinyon-juniper woodlands cover much of the mountain states' middle elevations between 4,500 and 7,500 feet, acting as a buffer between scrubby plains below and tall pines above. Often, pinyons and junipers are virtually the only plant life in these arid areas. Some specimens, like this Utah juniper in Capitol Reef National Park, attain impressive sizes (not to mention interesting shapes) despite the dry, low-nutrient soil.",
+      "copyright": "© Smit / Shutterstock",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/047036f3-2dc4-eb3c-8c1d-fb49d4018cd0_desktop-b017_ds_junipercapitolreef_gettyimages-1044760074_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/3cc195ce-12c2-2cbb-3eb7-f99dc0279596_desktop-b017_ds_junipercapitolreef_gettyimages-1044760074_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-2c0c149e750ac7f61b3c2a441059811f737157c399910ba10d5ccf25945f9cfc",
+      "date": "2026-12-08",
+      "title": "形似眼睛的小岛",
+      "description": "圣迭戈 (San Diego) 是美国与墨西哥之间的最大边境城市，素以视觉盛宴而闻名，拥有众多近在眼前却容易被忽视的自然胜地，图中这座形似眼睛的小岛便是其中之一。小岛所在的米申湾 (Mission Bay) 是全美最大的人造水上公园的核心景观，占地 17.1 平方公里，其中一半以上是水域。这里曾是一片湿地，后来被改造成一个浅水潮汐海湾，如今已成为水上运动爱好者的天堂：水上摩托艇、帆船、皮划艇，以及像停靠在图中休闲岛 (Leisure Island) 上的这种桨板纷纷汇聚于此。休闲岛是一小块陆地，当潮位特别低时，人们可以沿着小径抵达岛上。",
+      "copyright": "© Stefan Tomic / E+ / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c4b83c82-ff9c-a9a2-cd69-27ae83276af6_desktop-b023_ds_missionbaysandiego_gettyimages-2151396053_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/5feb7902-dd18-63ba-cdf9-808a9e21954b_desktop-b023_ds_missionbaysandiego_gettyimages-2151396053_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-23d486013d9aa5b4ea2181c1881c59f504b407c08116b5c65c717c90194c3245",
+      "date": "2026-12-08",
+      "title": "Soaking in the view",
+      "description": "The rock pools that spill over this slope resemble natural travertine formations—and indeed, they're fed by warm springs that have trickled down these valley walls for millennia. But the Grutas (Grottoes) de Tolantongo resort is largely human-made, developed in the 1970s by local farmers who resolved to transform this untraveled Hidalgo hollow into a tourism destination. In addition to dozens of relaxing pools with transfixing views, visitors can head to the valley floor for a cool dip in the Tolantongo River, a mineral-rich flow shrouded by the tree canopy below.",
+      "copyright": "© Tico Utiyama / Shutterstock",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/73050aff-f301-73ee-8dc3-7739fdbabe28_desktop-b022_ds_grutastolantongo_shutterstock_2551872027_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/537c006b-260f-18eb-1c2a-82f1f321a022_desktop-b022_ds_grutastolantongo_shutterstock_2551872027_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-163d6054ae902176d88d169c0b0220a5b430d63f4a728e4fe22c2e9b519243fe",
+      "date": "2026-12-08",
+      "title": "靴形版图上的堡垒",
+      "description": "Le Castella 建在一座古希腊防御工事的废墟之上，数个世纪以来一直是卡拉布里亚 (Calabria) 海岸的防御工事，抵御敌国海军和海盗的侵袭。如今，这片位于意大利“靴子”脚跟地带的海岸早已归于平静，炮火纷飞、弯刀碰撞的战乱岁月已然远去。这里水上水下皆美景如画：这片海域受到意大利最大海洋保护区的庇护，栖息着大量海洋生物，也是水肺潜水和玻璃底船游览的热门之地。",
+      "copyright": "© IMAGO / Zoonar / SuperStock",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/398f3d66-54a0-cab1-af7e-2cf9d381cd56_desktop-b027_ds_lecastellarizzuto_superstock_6188-56051066_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/03a7f471-12a7-401f-ba4f-68b7917aa808_desktop-b027_ds_lecastellarizzuto_superstock_6188-56051066_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-04cbfa45bb7135113ace7ac368113dd911453984bba9b18b495069362df7d4a3",
+      "date": "2026-12-08",
+      "title": "辫状水域上的桥梁",
+      "description": "Markarfljót 河蜿蜒流经冰岛南部高地，在火山平原上冲刷出一条辫状河道。这张鸟瞰图捕捉到了这条河的众多汊道，以及横跨在其上的桥梁，桥址靠近名为索斯莫克 (Þórsmörk) 的偏远山谷 - 此地以北欧神话中的雷神托尔 (Thor) 命名。Markarfljót 河由冰川融水供水，两侧是崎岖的地形，既是自然奇观，也是串联起冰岛壮丽地貌的至关重要的纽带。穿过这座桥的游客通常会前往塞里雅兰瀑布 (Seljalandsfoss)，该瀑布从一个洞穴口倾泻而下，那些敢于冒险进入洞内的人将欣赏到令人惊叹的壮丽美景。",
+      "copyright": "© HRAUN / E+ / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3c56362b-a3cd-0e55-fc00-fd474c4c201a_desktop-b022_ds_markarfljotriveraerial_gettyimages-1071052284_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/d62ae0a5-1a90-9627-adcb-4d49a93fcf2a_desktop-b022_ds_markarfljotriveraerial_gettyimages-1071052284_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-fac54b46bd8b60d15ffaea3b9b59b4987af0902e4d8cae9ac824b90cdf51d0e2",
       "date": "2026-12-07",
       "title": "临时海滩",
