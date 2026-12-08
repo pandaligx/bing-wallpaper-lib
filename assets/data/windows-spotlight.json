@@ -2,6 +2,22 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-f72a2eaf932ea62955f12201b00c47365221f9feddd34a13d9f6c582290bf05c",
+      "date": "2026-12-08",
+      "title": "布达佩斯的城堡",
+      "description": "尽管匈牙利布达佩斯的历史可追溯至中世纪甚至更早时期，但它如今的城市风貌大多形成于 20 世纪初。照片前景中带塔楼的屏障，是渔人堡的一部分。该城堡建成于 1902 年，用以取代 18 世纪初期在这片多瑙河河畔的山坡上首次修建的城墙。城堡后方耸立着马提亚斯教堂的尖顶，该教堂建于 14 世纪，并在 19 世纪进行了修复（不过，当地传说其原始建筑可追溯至 1015 年）。在同一片步行可达的建筑群内，还有另一座历经多次修缮和扩建的著名建筑：布达城堡。",
+      "copyright": "© By Raul_Wong / Moment Open / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d38bb944-1b82-91db-748c-ed36712932b1_desktop-b021_ds_matthiaschurchbudapest_gettyimages-154240149_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/aad02665-843b-4fd8-7b25-c9e60cea7344_desktop-b021_ds_matthiaschurchbudapest_gettyimages-154240149_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-e17e239e5cbb1b63176ccfee24b8607d0763fc3ba22b6c71d80fcb9c23ae3773",
       "date": "2026-12-08",
       "title": "水上漂？",
@@ -14,6 +30,22 @@
         "CN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/5ff1fdfa-9afb-09a3-d03d-bd246b993676_desktop-b018_ds_bonnevillesilhouette_gettyimages-960975508_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-dfa0ed817dd87e219e7db93a435381de8462a5e8c0f38e0758b9dc9853788b94",
+      "date": "2026-12-08",
+      "title": "Solstice sunbeams",
+      "description": "While West Coast Christmases are seldom white with snow, nature finds other ways to get in the holiday spirit here in the Golden State. A landmark of the Big Sur region south of Monterey, California, Keystone Arch puts on a seasonal light show each year. Peaking in late December near the winter solstice, the effect occurs when the setting sun lines up just right with Keystone's through-cut sea cave—as permitted by the persistent NorCal winter fog.",
+      "copyright": "© Betty Sederquist / SuperStock",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/76220b82-4ed5-6ede-1169-fcc6e4c59b57_desktop-b024_ds_keystonearchbigsur_superstock_7025-69943898_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/96dbc533-2ff4-ada7-e3d4-f6004cd8bbfb_desktop-b024_ds_keystonearchbigsur_superstock_7025-69943898_1080x1920.jpg",
       "portrait_width": 1080,
       "portrait_height": 1920
     },
@@ -98,6 +130,22 @@
       "portrait_height": 1920
     },
     {
+      "id": "spotlight-bd276ec43ebe947227e5c8385c53ece7339c114f711a7617a5fab946d4a05692",
+      "date": "2026-12-08",
+      "title": "宁静的公园",
+      "description": "虽然德绍-沃利茨园林王国位于德国，但其 18 世纪的设计借鉴了当时流行的英式风格：自然树木与建筑设计巧妙融合，顺应自然空间的布局，摒弃了法式或意式园林那种精雕细琢的对称美学。英式园林通常规模宏大，这个世界遗产地也不例外，占地 14,600 公顷。园内不仅有一座城堡，还有数十座建筑和桥梁供每年数百万游客探访。画面中展示的是铁艺制成的艾格尼丝桥，它将维纳斯神庙框于其中，这是公园内众多新古典主义建筑之一。",
+      "copyright": "© Andreas Vitting / Huber / eStock Photo",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1cb1cf82-3dfb-5e5b-32c5-99dbc36f3ac7_desktop-b019_ds_venustemplegermany_estockphoto_2500-324180-01_rm_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/50adc513-282b-1f4a-6186-f23d04a0aae1_desktop-b019_ds_venustemplegermany_estockphoto_2500-324180-01_rm_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-ae0d1dd396f6958fd4f440579f532c51cc86b334cabb43a03ee59511824e99f6",
       "date": "2026-12-08",
       "title": "A sustainable legacy",
@@ -110,6 +158,22 @@
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/35710a70-3bbd-be88-9161-50b6126e379d_desktop-b022_ds_ricefieldsubud_gettyimages-2211768303_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-9acc7203deb9533f4ee46822cbc7c4c94c0786d3bb8d06b8eba20cc3874d2357",
+      "date": "2026-12-08",
+      "title": "Pool of pink",
+      "description": "Though it does lie at the base of a volcano, that's not a pool of lava we're seeing. Flanked by vast, dry salt pans below the volcanic cone that shares its name, Laguna Carachi Pampa is a hypersaline lake on the Puna de Atacama, an expansive, arid plateau in central South America that's often compared to the surface of Mars. Unlike the Red Planet, this place is known to support life: The lake's red-hot coloration comes from microorganisms it hosts in its hypersaline waters. Larger life also finds ways to thrive here, such as flamingos that use it as a breeding ground—how's that for color coordination?",
+      "copyright": "© Addictive Creative / Shutterstock",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ec180ccc-6cb6-bc7b-6eda-a00f2e6cdf78_desktop-b022_ds_carachipampaargentina_shutterstock_offset_2636566861_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/250c3088-9340-3203-5a31-e9e0a0f2369f_desktop-b022_ds_carachipampaargentina_shutterstock_offset_2636566861_1080x1920.jpg",
       "portrait_width": 1080,
       "portrait_height": 1920
     },
@@ -219,6 +283,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/134077bf-b7fb-9565-240e-3551e3e343e0_desktop-b025_ds_kayakertracyarmak_superstock_4289-9478_rm_1080x1920.jpg",
@@ -270,6 +335,22 @@
         "CN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/03a7f471-12a7-401f-ba4f-68b7917aa808_desktop-b027_ds_lecastellarizzuto_superstock_6188-56051066_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-152a37a7b170dbdabaccb8bc087898dd014d42b28b0ec0928a6dd02fabde74cf",
+      "date": "2026-12-08",
+      "title": "Silent but lovely",
+      "description": "An epic Rocky Mountain setting and status as Alberta's biggest reservoir are only secondary claims to fame for Abraham Lake. Its main attraction? Well, look closely at the iced-over lake: See the bubbles embedded within? They're pockets of methane, a main ingredient in flatulence—in this case, it's gas passed by bacteria feeding from the lake bed. Each winter, a great bounty of these bottom burps are frozen in place by the bitter cold while making their way to the surface. Luckily, methane is odorless—contrary to popular belief—so even come the thaw, what's been dealt here won't be smelt.",
+      "copyright": "© Mumemories / Shutterstock",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/92995806-9099-766a-4281-952e5336f07d_desktop-b022_ds_abrahamlakealberta_shutterstock_2489228149_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/f1b20ce9-d97e-d5a2-fcd0-ecc1db579843_desktop-b022_ds_abrahamlakealberta_shutterstock_2489228149_1080x1920.jpg",
       "portrait_width": 1080,
       "portrait_height": 1920
     },
@@ -2397,7 +2478,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "BE"
+        "BE",
+        "CN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/33a5979c-aaeb-9396-6593-b89f748194be_desktop-b024_ds_lochmorlichscotland_gettyimages-1140200273_1080x1920.jpg",
       "portrait_width": 1080,
@@ -2946,7 +3028,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0a0a41d7-1d7e-22dc-8e23-9549f5800b8d_desktop-b027_ds_myvatniceland_gettyimages-1175510930_1080x1920.jpg",
       "portrait_width": 1080,
