@@ -18,6 +18,22 @@
       "portrait_height": 1920
     },
     {
+      "id": "spotlight-d3ce3fff5564bce3f1e538e86eee832d48b670fa4db01f0adabde71e149c60b1",
+      "date": "2026-12-08",
+      "title": "神圣的砂岩",
+      "description": "羚羊峡谷 (Antelope Canyon) 是占地约 710 万公顷的纳瓦霍族保留地 (Navajo Nation) 内最受欢迎的旅游景点之一，它既是自然奇观，也是当地文化的基石。经过数百万年的侵蚀，玫瑰红色的砂岩壁已被雕琢成宛若流动的空灵形态。羚羊峡谷在纳瓦霍族传统中被奉为圣地，游客只能在部落向导的带领下进入峡谷短途游览 - 这既是为了尊重峡谷的文化属性，也是为了保护游客免受突发洪水的侵袭，因为这片干旱区域容易受到季风降雨的影响，可能会在顷刻间形成洪水。",
+      "copyright": "© Martin Ruegner / Photodisc / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e6adafe3-ef4b-0f27-3d6b-02b0a9f25d7b_desktop-b023_ds_antelopecanyonwalls_gettyimages-2195103777_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/14c4fea4-597b-54c8-e70c-1b8db60026af_desktop-b023_ds_antelopecanyonwalls_gettyimages-2195103777_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-cc3f062c14ca9ac7c97bed24e25117c4e98e81874252c601be91c7717c449ef7",
       "date": "2026-12-08",
       "title": "田园诗般与世隔绝的美景",
@@ -66,6 +82,22 @@
       "portrait_height": 1920
     },
     {
+      "id": "spotlight-82f593957b4210a1e1fdadbdeb293dfe4b7fbc2b6214b278fbd8aa7808260592",
+      "date": "2026-12-08",
+      "title": "伊帕内玛的美丽风光",
+      "description": "伊帕内玛 (Ipanema) 这个名字源自图皮语 (Tupi)，意为“臭水”，但这并未妨碍它成为美丽的代名词。这片风景迷人的街区位于里约热内卢东南部，坐落在开阔的大西洋沿岸，正是它启发了那首风情万种的巴萨诺瓦歌曲《伊帕内玛女孩》(The Girl from Ipanema) - 这首歌是有史以来被录制次数最多的流行金曲之一。伊帕内玛并非当地唯一与歌名有关联的海滨：相邻的便是著名的科帕卡巴纳海滩 (Copacabana)，它与巴瑞·曼尼洛 (Barry Manilow) 经典歌曲中讲述的那家著名夜总会同名。",
+      "copyright": "© Donatas Dabravolskas / Shutterstock",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5e7a9c81-4bb8-02ce-ba8c-b8a28727165f_desktop-b024_ds_ipanemabeachrio_shutterstock_230870884_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/1bfc1f5e-883b-2791-5ad6-3eae4d048ac7_desktop-b024_ds_ipanemabeachrio_shutterstock_230870884_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-778b7b22823d39b167a9ea139feeebaae1fb1f54c6c83d304e3511758cb68e40",
       "date": "2026-12-08",
       "title": "A Highland haven",
@@ -110,6 +142,22 @@
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/3cc195ce-12c2-2cbb-3eb7-f99dc0279596_desktop-b017_ds_junipercapitolreef_gettyimages-1044760074_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-5e4bb231ada469b8f9b964efcd4108006f85c9ddf7b45cb165e687ca74e919e9",
+      "date": "2026-12-08",
+      "title": "隐秘的西北部瑰宝",
+      "description": "哈里斯海滩州立公园 (Harris Beach State Park) 坐落在俄勒冈州最南端，堪称这片海岸线独特魅力的缩影：广阔的细软沙滩和岩石密布的潮池绵延不绝，物种丰富的野生动植物在此地繁衍生息，壮观的海蚀柱矗立在海浪之中，还有高耸的西岸云杉扎根于悬崖之上。更令人惊喜的是，这座公园不像北部海岸那些游客众多的区域一般拥挤。这里有一种远离喧嚣的静谧氛围，但又并非难以抵达。公园配备现代化设施，露营者通常会提前很久预订房车、帐篷，甚至毡包的营位。",
+      "copyright": "© Rob Tilley / SuperStock",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/31c92a23-8269-3560-42f7-f93522cd0814_desktop-b024_ds_harrisbeachoregon_superstock_7105-70371894_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/385ae02a-1c3e-edf8-7f44-c03e5a5dd9b6_desktop-b024_ds_harrisbeachoregon_superstock_7105-70371894_1080x1920.jpg",
       "portrait_width": 1080,
       "portrait_height": 1920
     },
@@ -174,6 +222,22 @@
         "CN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/d62ae0a5-1a90-9627-adcb-4d49a93fcf2a_desktop-b022_ds_markarfljotriveraerial_gettyimages-1071052284_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-0390c4e458d0dae594f25a315f9c1ae8cc4f28d0f810abc772966d99fe1fbca7",
+      "date": "2026-12-08",
+      "title": "Stuff of dreams",
+      "description": "Covering a sizeable chunk of New Mexico and stretching into each of the Four Corners states, the San Juan Basin is host to both the stunning geology of the present and incredible glimpses into the past. Here we see a slice of the Ah-Shi-Sle-Pah Wilderness known as the Valley of Dreams for its somewhat hallucinatory-looking hoodoos, similar to the strange forms in nearby Bisti/De-Na-Zin. The vast high desert basin has much to offer paleontologists and archaeologists alike: Here in Ah-Shi-Sle-Pah, prehistoric fossils (including a noted species of ankylosaurus named for the spot) have been unearthed, and nearby Chaco Canyon is a well-preserved window into the Pueblo culture that thrived in this region as early as the year 900.",
+      "copyright": "© Robert Postma / Design Pics / SuperStock",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e60e2022-583e-1b5d-a59f-44e540fbbe40_desktop-b026_ds_valleyofdreamsnm_superstock_1889-60429295_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/66e0a26b-c593-eb65-7127-8de15682c27d_desktop-b026_ds_valleyofdreamsnm_superstock_1889-60429295_1080x1920.jpg",
       "portrait_width": 1080,
       "portrait_height": 1920
     },
@@ -798,6 +862,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/ece173cb-60c1-583d-5440-ddee6355cd42_desktop-b021_ds_fishingboatvietnam_gettyimages-1500669620_1080x1920.jpg",
@@ -1975,7 +2040,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "HK"
+        "HK",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/78c1168c-befb-f65a-e222-bc1c89bd1544_desktop-b023_ds_blackwingedstiltpair_gettyimages-1391676950_1080x1920.jpg",
       "portrait_width": 1080,
@@ -2782,7 +2848,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "GB"
+        "GB",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/9ea9f57b-e6f4-ca91-5891-d033dec979c4_desktop-b017_ds_isleofrumscotland_gettyimages-1193132257_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3476,7 +3543,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "NO"
+        "NO",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/87f0d2d4-a434-8de8-8b01-6c1c0a030772_desktop-b020_ds_neistpointlighthouse_gettyimages-1248561404_1080x1920.jpg",
       "portrait_width": 1080,
