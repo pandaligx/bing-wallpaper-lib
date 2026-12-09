@@ -2,6 +2,22 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-2ba0eb9139976484c33134eba7ec9dac4bb342a995e7c81efb15af633210a129",
+      "date": "2026-12-09",
+      "title": "Quack in black",
+      "description": "Caught mid-launch against a golden sky, the American black duck cuts a striking silhouette. Though still common along the Atlantic Flyway and rated a least-concern species, black ducks saw a roughly 50% decline in number between the 1950s and 1980s due to habitat loss, pollution, and competition with invasive mallards. Their preferred breeding grounds—coastal marshes and estuaries—have been drained or degraded over time. The Outer Banks of North Carolina, with their protected wetlands and quiet inlets, remain an ideal stronghold for this iconic waterfowl. Conservationists are working to restore and maintain these habitats and limit human disturbance, giving black duck populations a chance to take off.",
+      "copyright": "© jared lloyd / Moment / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d117a737-871a-2c8f-0591-ecc978383fcc_desktop-b020_ds_blackduckhatteras_gettyimages-2204925709_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/62f3de46-79c4-d700-5ddc-bedef4ac19d6_desktop-b020_ds_blackduckhatteras_gettyimages-2204925709_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-f72a2eaf932ea62955f12201b00c47365221f9feddd34a13d9f6c582290bf05c",
       "date": "2026-12-08",
       "title": "布达佩斯的城堡",
@@ -203,6 +219,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/a83da9cd-2dc4-514d-1dc8-1146cb3a080b_desktop-b023_ds_greenheadedtanager_superstock_1990-12335279_1080x1920.jpg",
@@ -2478,7 +2495,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/4f79f5ae-a9c6-f813-f5ec-91cce8ebcdd2_desktop-b024_ds_bobolicecastlepoland_estockphoto_2001-469668-01_rm_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3359,6 +3377,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b9b02238-1d0a-75b0-34ef-b0d922bf2c86_desktop-b021_ds_roanokemarsheslight_gettyimages-2200984776_1080x1920.jpg",
@@ -3674,7 +3693,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "FR"
+        "FR",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/7f3cfa70-cfe9-ea5e-2f2b-2a45a9358a4d_desktop-b019_ds_northerntamandua_gettyimages-1549317672_1080x1920.jpg",
       "portrait_width": 1080,
@@ -4156,7 +4176,10 @@
       "height": 2160,
       "title": "Let's hang",
       "description": "If you're moving slow today, that's just fine: You're outpacing our rainforest-dwelling photo subject, which spends 90% of its time scarcely moving a muscle. Sloths (this one's a three-toed sloth-count 'em) move very little to conserve the scant energy gained from their leaves-only diet. They live most of their lives hanging from their hooked claws in trees like this cecropia, whose leaves are a favorite sloth food. Sloths even sleep in a dangling position, and they often snooze away 20 hours of the day. Jealous?",
-      "copyright": "c Juan Carlos Vindas / Moment / Getty Images"
+      "copyright": "c Juan Carlos Vindas / Moment / Getty Images",
+      "markets": [
+        "US"
+      ]
     },
     {
       "id": "spotlight-3d1f5dd4a3575d8a9d6cfdd26da27e15c3d0aacc509028d1381558c02b9cd959",
