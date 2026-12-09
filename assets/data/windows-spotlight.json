@@ -2,6 +2,22 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-b283f8599f07f729867642092dc9c1a2e0fc5b38c2f12106b49fecd71ebc5ce4",
+      "date": "2026-12-09",
+      "title": "Mount of movie fame",
+      "description": "The fictional, fuming Mount Doom was portrayed by two different New Zealand peaks in the 'Lord of the Rings' movies, and here we see one of them: a sun-soaked Mount Ngauruhoe. With roughly 70 eruptions since recordkeeping began, Ngauruhoe is the most active of at least a dozen cones making up the stratovolcano complex called Tongariro. The last of its blasts happened back in 1977, making this the longest recorded period of dormancy in its 2,500-year existence—but its fellow Mount Doom stand-in, nearby Mount Ruapehu, has remained active well into the 21st century.",
+      "copyright": "© Sangchai Olanrittinunt / Shutterstock",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/331f11cc-3e38-25a2-ad0d-98fa2dc4c7fa_desktop-b026_ds_mountngauruhoe_shutterstock_194321270_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/77a75026-a8c9-8118-6a62-c6f3de1dec6c_desktop-b026_ds_mountngauruhoe_shutterstock_194321270_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-2ba0eb9139976484c33134eba7ec9dac4bb342a995e7c81efb15af633210a129",
       "date": "2026-12-09",
       "title": "Quack in black",
@@ -1185,7 +1201,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/4050db0f-c352-b00a-13ce-ce6ebda80372_desktop-b025_ds_blueicebergjokulsarlon_estockphoto_2001-425373-01_rm_1080x1920.jpg",
       "portrait_width": 1080,
@@ -2168,7 +2185,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "ES"
+        "ES",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/e9178a8a-b61b-4ffe-541c-e242680b6dae_desktop-b026_ds_gseutah_shutterstock_2721553257_1080x1920.jpg",
       "portrait_width": 1080,
@@ -2528,6 +2546,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "MX"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/68b30e55-abbc-56fe-e722-e951f47f40d6_desktop-b024_ds_angkorwatsunrise_gettyimages-163188137_1080x1920.jpg",
