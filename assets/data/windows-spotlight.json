@@ -18,6 +18,22 @@
       "portrait_height": 1920
     },
     {
+      "id": "spotlight-c075c46eef9df6312ea15d249853962b3050ad8e4d71cff0aa31e298e3fdaf74",
+      "date": "2026-12-09",
+      "title": "Afloat in Finland",
+      "description": "Popular on rivers, lakes, and seas all over the globe, kayaks originated with the seal-hunting Indigenous peoples of Greenland and northern Canada. While we're a good ways from the fjords and floes of the Arctic Ocean, this kayaker is exploring a region also noted for its hardy, cold-ready folk. Known as Sápmi, the northernmost region of Finland is home to the Sámi people, who historically fished the waters here at Lake Inari. Among the more than 3,000 islands on the lake, a few host ancient Sámi cultural sites, including a major burial ground and a stone islet thought to have been used for sacrifices.",
+      "copyright": "© Westend61 / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/621141a8-f6a8-5ba8-4484-e2658da4eb9b_desktop-b023_ds_lakeinarikayak_gettyimages-1316434228_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/453368e1-28d5-c05c-0d23-5d8a2e534851_desktop-b023_ds_lakeinarikayak_gettyimages-1316434228_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-b283f8599f07f729867642092dc9c1a2e0fc5b38c2f12106b49fecd71ebc5ce4",
       "date": "2026-12-09",
       "title": "Mount of movie fame",
@@ -380,7 +396,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/385ae02a-1c3e-edf8-7f44-c03e5a5dd9b6_desktop-b024_ds_harrisbeachoregon_superstock_7105-70371894_1080x1920.jpg",
       "portrait_width": 1080,
@@ -2042,6 +2059,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/52b29468-eb45-6fe3-5fdb-cc22b13bb5fc_desktop-b022_ds_wyliebayaustralia_shutterstock_offset_2330508429_1080x1920.jpg",
@@ -2499,7 +2517,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CA"
+        "CA",
+        "CN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/ffada2c9-3fb8-f328-f106-6ffadcfe139c_desktop-b018_ds_cappadociacavedwelling_gettyimages-515813405_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3466,7 +3485,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "TW"
+        "TW",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/857a8f04-4bd1-53d2-c768-661543c10b81_desktop-b027_ds_mukilteoferry_gettyimages-2054255225_1080x1920.jpg",
       "portrait_width": 1080,
