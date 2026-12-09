@@ -2,6 +2,22 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-c58efa984f5d233468375dacfd02d26b39a47a1e73a0355c4c366fedf347f276",
+      "date": "2026-12-09",
+      "title": "Highland hotspot",
+      "description": "Set about 16,000 feet above sea level, Sol de Mañana is one of the most extreme geothermal zones on the planet. Rife with bubbling mudpots, steaming fumaroles, and sulfur-stained sediment—all fueled by volcanic heat just beneath the surface—this unique environment reminds us that Earth's molten interior is always looking for ways to sneak out. The streaks of orange, white, and rust-red seen in this aerial shot are the results of mineral deposits and microbes that thrive in these infernal conditions. Despite its remote location on the Altiplano of southwestern Bolivia, Sol de Mañana draws plenty of scientists and curious travelers seeking a glimpse into our planet's hidden inner workings.",
+      "copyright": "© mihtiander / iStock / Getty Images Plus",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c87529c4-33e7-4771-55f6-9d9f5fc776e3_desktop-b020_ds_soldemananabolivia_gettyimages-1203693975_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/712896a2-530f-e320-2b92-b8ed39155860_desktop-b020_ds_soldemananabolivia_gettyimages-1203693975_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-b283f8599f07f729867642092dc9c1a2e0fc5b38c2f12106b49fecd71ebc5ce4",
       "date": "2026-12-09",
       "title": "Mount of movie fame",
@@ -14,6 +30,22 @@
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/77a75026-a8c9-8118-6a62-c6f3de1dec6c_desktop-b026_ds_mountngauruhoe_shutterstock_194321270_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-ad32e7bda2d123d22261220172257839b44b88cd6e6789aa6f4d8986c7d49d3c",
+      "date": "2026-12-09",
+      "title": "Savanna sprinter",
+      "description": "A medium-sized antelope, the springbok is native to the dry savannas of southern Africa, where it once migrated in large numbers. Today, springboks mainly live on wildlife preserves and protected areas, like this one seen at the Madikwe Game Reserve in South Africa. Both males and females of this savannah sprinter species feature distinctive harp-shaped horns: Our photo subject is a lady springbok, as evidenced by its shorter, slenderer headwear compared to the hulking horns seen on males.",
+      "copyright": "© Roger De La Harpe / SuperStock",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1ab8494a-f7a3-1fe3-101e-30649bc3d37d_desktop-b027_ds_springboksouthafrica_superstock_4441-9474_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c7a49f8f-152c-bb72-8805-95cbf05ea542_desktop-b027_ds_springboksouthafrica_superstock_4441-9474_1080x1920.jpg",
       "portrait_width": 1080,
       "portrait_height": 1920
     },
@@ -1380,7 +1412,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/38a4d8ee-9ed3-759a-987a-41eed5042f38_desktop-b021_ds_spiritislandaurora_gettyimages-1884430549_1080x1920.jpg",
       "portrait_width": 1080,
@@ -2998,7 +3031,8 @@
       "height": 2160,
       "markets": [
         "CN",
-        "KR"
+        "KR",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/94890dec-9f4d-83e4-9d85-fcea74444179_desktop-b025_ds_valparaisochile_estockphoto_2001-465084-01_rm_1080x1920.jpg",
       "portrait_width": 1080,
