@@ -91,9 +91,26 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/433e8a59-d8db-7a8f-57ab-6a5cf0457954_desktop-b025_ds_ceahlauromania_gettyimages-1176281673_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-1229fcee193e6886802aca7966278904636be001a8a8ba98d483f4fbd9a7e454",
+      "date": "2026-12-09",
+      "title": "Land ho!",
+      "description": "This overview of Australia's Buccaneer Archipelago is one of countless finely detailed images available in the Microsoft Planetary Computer. This vast, cloud-powered database lets scientists see a whole timeline of crisp satellite captures and environmental data for any location in the world. By analyzing this data, scientists can explore better ways to manage resources and combat climate change. Here in northwest Australia, for example, a scientist might use data on coastal changes to help monitor the region's mangrove forests—essential for protecting coastlines from storm surges.",
+      "copyright": "© Copernicus Sentinel Data 2025",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4add567c-120c-9192-4a93-b4b5b85a0b3a_desktop-b018_ds_mpcderbyaustralia_derby_australia_01_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/df73b1f2-e6fe-edbd-a026-c1e8b013634e_desktop-b018_ds_mpcderbyaustralia_derby_australia_01_1080x1920.jpg",
       "portrait_width": 1080,
       "portrait_height": 1920
     },
@@ -348,6 +365,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0419e88a-ea03-5670-2fb7-2a8e1c6b7f37_desktop-b022_ds_littleredfishlakeidaho_gettyimages-1166517689_1080x1920.jpg",
@@ -446,6 +464,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/537c006b-260f-18eb-1c2a-82f1f321a022_desktop-b022_ds_grutastolantongo_shutterstock_2551872027_1080x1920.jpg",
