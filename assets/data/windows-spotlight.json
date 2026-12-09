@@ -66,6 +66,22 @@
       "portrait_height": 1920
     },
     {
+      "id": "spotlight-15d685a814f5da2bcb59a99d365338db177aeabd78551e8df5201f53f173857b",
+      "date": "2026-12-09",
+      "title": "Lofty legends",
+      "description": "The Carpathian Mountains cover about a quarter of Romania's land area, cutting a huge horseshoe through the country's center. Though our panoramic perch isn't the range's highest summit (that'd be the 8,350-foot Moldoveanu Peak), this massif known as Ceahlău might be the stuff of more legends, from tales of gods and devils to hyped-up histories of Roman conquest. Maybe the most famous involves a rock called Panagia—said to have been a beautiful peasant girl who climbed Ceahlău to court the sun itself, eventually turning to stone while waiting for her lover to emerge from the clouds.",
+      "copyright": "© johny007pan / iStock / Getty Images Plus",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/35b0f19e-0df4-f48b-d3b9-2b8301a5f32b_desktop-b025_ds_ceahlauromania_gettyimages-1176281673_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/433e8a59-d8db-7a8f-57ab-6a5cf0457954_desktop-b025_ds_ceahlauromania_gettyimages-1176281673_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-f72a2eaf932ea62955f12201b00c47365221f9feddd34a13d9f6c582290bf05c",
       "date": "2026-12-08",
       "title": "布达佩斯的城堡",
@@ -2466,7 +2482,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "BR"
+        "BR",
+        "CN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/3ad7e31a-4008-df8f-c313-72ee05077ee7_desktop-b020_ds_mesquitedunesdeathvalley_gettyimages-538297311_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3346,7 +3363,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CA"
+        "CA",
+        "CN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/8b3b6b7d-8c93-77af-946c-adcb8e52a60f_desktop-b021_ds_lakeatitlanvolcano_shutterstock_748445515_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3363,7 +3381,8 @@
       "height": 2160,
       "markets": [
         "CN",
-        "ES"
+        "ES",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/8e832224-5de9-da92-fc87-f1b403431ac3_desktop-b021_ds_whalesharkremora_gettyimages-452418213_1080x1920.jpg",
       "portrait_width": 1080,
