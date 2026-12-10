@@ -18,6 +18,38 @@
       "portrait_height": 1920
     },
     {
+      "id": "spotlight-db8fc7129f31017af47eda25fedd01af1f1dfe11ffe022ad8632ef092afed8c6",
+      "date": "2026-12-10",
+      "title": "Watercolor wilderness",
+      "description": "This overview of sprawling tidal flats in Derby, Australia, is one of countless finely detailed images available in the Microsoft Planetary Computer. This vast, cloud-powered database lets scientists see a whole timeline of crisp satellite captures and environmental data for any location in the world. By analyzing this data, scientists can explore better ways to manage resources and combat climate change. Here in northwestern Australia, for example, a scientist might observe changes in the coastline over time to track effects of the region's 40-foot tides—the highest on the continent.",
+      "copyright": "© Copernicus Sentinel Data 2025",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/52baa240-e339-9156-a024-2c0221661d9c_desktop-b019_ds_mpcderbyaustralia2_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/70c256e6-b621-8b17-7323-e0635f8b6a2d_desktop-b019_ds_mpcderbyaustralia2_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-d56f125bec1baaa81013b87f368985b669dc5c778e979a5dbf416b10ab1b85ff",
+      "date": "2026-12-10",
+      "title": "苏必利尔湖区胜地",
+      "description": "在阿波斯特尔群岛（Apostle Islands 音译，字面意思为“使徒岛”）的 22 座岛屿中，恶魔岛独树一帜，不仅因为它顽劣的名称与所在群岛的虔诚称号形成鲜明对比。岛上的洞穴四周环绕着苏必利尔湖，当湖浪拍打洞穴时，会发出低吟声和轰鸣声，或许就是该岛名称的由来：据说，当地的奥吉布瓦人曾警告称这些石灰岩洞穴中有恶灵出没。如果这没有吓退你，你可以租一艘皮划艇尽情探索这座小岛的里里外外。或者，如果你在冬季前来游览，并且冰层足够坚固，也可以在雪地中徒步，或者穿上雪鞋，近距离观赏此地形成的巨型冰锥。",
+      "copyright": "© Ali Majdfar / Moment / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/92fa13ce-f8f0-dbf7-9cd2-b0122bc46886_desktop-b020_ds_apostleislandswisconsin_gettyimages-1161872974_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/83066bc2-3d3d-b2d9-fb8e-e290048a45c7_desktop-b020_ds_apostleislandswisconsin_gettyimages-1161872974_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-cecdb0100e5c12fa54538644dbfb8b4c05f545547ea0addb3b854a9fdb8c7d7b",
       "date": "2026-12-10",
       "title": "阿尔卑斯山高海拔地区",
@@ -46,6 +78,22 @@
         "CN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/a6f57af4-2e3e-946f-2b21-2bb924e2c976_desktop-b026_ds_angkorwattowers_shutterstock_1930607444_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-8bce62e8aae04040d93d89ce791810553a7d8843e7a55214512a421d40d365c5",
+      "date": "2026-12-10",
+      "title": "A poetic port",
+      "description": "At the end of a rocky spur jutting into the Gulf of La Spezia stands San Pietro church. It's been situated at this scenic spot since at least 1198, and is just one of the many cultural gems of Porto Venere, a northern Italian village of extraordinary beauty. With views like this, we can easily see how Porto Venere inspired poets and artists throughout history—including Lord Byron, who is said to have swum across the gulf to visit fellow poet Percy Bysshe Shelley. For that reason, among others, the Gulf of La Spezia is also known as The Gulf of Poets.",
+      "copyright": "© Francesco Russo / Sime / eStock Photo",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0c8251fd-88fa-3a08-d322-7339c14e28d3_desktop-b020_ds_sanpietroportovenere_estockphoto_2001-478246-01_rm_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/ca59f974-c968-7435-8afe-46c1eb819a79_desktop-b020_ds_sanpietroportovenere_estockphoto_2001-478246-01_rm_1080x1920.jpg",
       "portrait_width": 1080,
       "portrait_height": 1920
     },
@@ -611,7 +659,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/03a7f471-12a7-401f-ba4f-68b7917aa808_desktop-b027_ds_lecastellarizzuto_superstock_6188-56051066_1080x1920.jpg",
       "portrait_width": 1080,
@@ -867,7 +916,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/dee9b6ef-095e-6901-8913-c7bf076ce38f_desktop-b026_ds_lombardyskier_gettyimages-2239103279_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3501,6 +3551,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "NL",
         "US"
       ],
