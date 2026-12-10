@@ -2,6 +2,38 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-5c6febd73c1d0cb8791c44c5751835076ced6453cf18112693f38a5c195fb35f",
+      "date": "2026-12-10",
+      "title": "Wet and wild",
+      "description": "The southwesternmost stretch of the Indian subcontinent has been known as the Malabar Coast for more than a millennium. Crossing four modern Indian states (including this one, Kerala), the beachy strip between the Western Ghats mountain range and the frothy Indian Ocean is one of the wettest parts of the country, and the first to receive monsoon rains each year. The extreme seasonal weather powers the Western Ghats' rich rainforests, home to 30% of all plant and animal species found in India—including more than 300 threatened ones. Another regional rarity: a special coffee variety known as Monsooned Malabar. These coffee trees are exposed to heavy rain and winds for months, resulting in a swollen, pale bean with almost no acidity.",
+      "copyright": "© Anantha Krishnan / 500px / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9c0d65da-7cbd-8311-e491-5b6c627272b2_desktop-b021_ds_keralaindiacoast_gettyimages-1425265015_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/73cbb36b-149e-c6eb-cb85-3b8ea17e22f1_desktop-b021_ds_keralaindiacoast_gettyimages-1425265015_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-202c81bc176ba5a9122a1f5cf45d7f8b17c49bd870f13dc6da66804bb867d6de",
+      "date": "2026-12-10",
+      "title": "Briny flats, spiny isle",
+      "description": "Isla Incahuasi is one of many 'islands' on the high Andean salt 'sea' called Salar de Uyuni. This unusual landscape in Bolivia is a 4,086-square-mile salt flat, the world's largest, and is covered by a thick salt crust over a brine pool heavy with lithium. Isla Incahuasi is actually the top of an extinct volcano reaching up from the middle of the salt flat and is spiked all over with tall pasacana tree cacti. Far back in its history, Isla Incahuasi was surrounded by water: Roughly 40,000 years ago the area was one gigantic lake, and this ancient volcano was submerged beneath it. That explains the coral-like fossil deposits found scattered on the isle.",
+      "copyright": "© Piero Damiani / Moment / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6c3cea76-d2d9-c61a-1d71-92ff5e70c2a1_desktop-b021_ds_incahuasibolivia_gettyimages-2204249656_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/341a7d17-7448-fb35-9a54-7e6a01472413_desktop-b021_ds_incahuasibolivia_gettyimages-2204249656_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-c58efa984f5d233468375dacfd02d26b39a47a1e73a0355c4c366fedf347f276",
       "date": "2026-12-09",
       "title": "Highland hotspot",
@@ -753,6 +785,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/58550ae8-916a-173b-7a76-444c01cb0637_desktop-b025_ds_slothmotherandcub_gettyimages-528127160_1080x1920.jpg",
@@ -1221,6 +1254,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/5d63d36d-f010-04f9-2061-067a5883ae63_desktop-b017_ds_rovinjoldtowncroatia_gettyimages-1698558920_1080x1920.jpg",
@@ -3384,6 +3418,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "HK",
         "US"
       ],
