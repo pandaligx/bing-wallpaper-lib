@@ -2,6 +2,38 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-cecdb0100e5c12fa54538644dbfb8b4c05f545547ea0addb3b854a9fdb8c7d7b",
+      "date": "2026-12-10",
+      "title": "阿尔卑斯山高海拔地区",
+      "description": "游览阿尔卑斯山脉，往往需要驾车穿过蜿蜒狭窄的山路，挤进空间狭小的缆车，或者绑上冰爪艰难地攀爬湿滑的山坡。因此，在瑞士的这片高海拔地区，飞翔意味着自由 - 正如图中这位滑翔伞飞行员朋友亲身体验的那样。在这张图片中，我们所见的，不过是他们眼中壮阔全景的一隅 - 那视野所及，远不止群山而已。在皑皑白雪之下，壮观的阿莱奇冰川 (Aletsch Glacier) 蜿蜒穿行于陡峭的伯尔尼兹阿尔卑斯山脉 (Bernese Alps) 之间，形成了阿尔卑斯各国中规模最大的冰体。",
+      "copyright": "© Andrea Cavallini / Moment Open / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5c09fc40-abeb-6692-cf8d-71b545499e6b_desktop-b024_ds_paragliderinterlaken_gettyimages-131171863_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/d1722994-fa26-d364-9fbe-42160c8dcf48_desktop-b024_ds_paragliderinterlaken_gettyimages-131171863_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-b7f09056cb43ed9bfe6b21d524ef9cf70d0070a4fd8f0bbffe8b64b64a338b47",
+      "date": "2026-12-10",
+      "title": "仿照高山而建",
+      "description": "吴哥窟 (Angkor Wat) 始建于 12 世纪初，最初是专用于供奉印度教神灵毗湿奴 (Vishnu) 的寺庙。但到了 13 世纪初，它被重新定义为佛教圣地。其符号、艺术品和其他细节都体现了两种宗教信仰的印记。吴哥窟及附近的暹粒 (Siem Reap) 是柬埔寨最受欢迎的旅游胜地。该寺庙的五座塔楼呈五点梅花形排列，象征着神话中的须弥山 (Mount Meru)。这座巨山在印度教与佛教典籍中均有记载，被描述为宇宙的中心。",
+      "copyright": "© Ruslan Poluektov / Shutterstock",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/714f4201-ce66-25c6-3a5c-1ec53c02be0e_desktop-b026_ds_angkorwattowers_shutterstock_1930607444_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/a6f57af4-2e3e-946f-2b21-2bb924e2c976_desktop-b026_ds_angkorwattowers_shutterstock_1930607444_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-5c6febd73c1d0cb8791c44c5751835076ced6453cf18112693f38a5c195fb35f",
       "date": "2026-12-10",
       "title": "Wet and wild",
@@ -14,6 +46,22 @@
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/73cbb36b-149e-c6eb-cb85-3b8ea17e22f1_desktop-b021_ds_keralaindiacoast_gettyimages-1425265015_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-23debf7787c0a51064b4fc1c786aaf556631d98f0229c922da6e2c7cc2163c29",
+      "date": "2026-12-10",
+      "title": "Iceland's Niagara?",
+      "description": "Springing from the massive Vatnajökull ice cap, the 110-mile Skjálfandafljót River tumbles in torrents at several mighty waterfalls. Arguably the most beautiful of these is Goðafoss—meaning either 'waterfall of the gods' or 'waterfall of the chieftain.' Here, the river plunges in a 100-foot-wide horseshoe into aquamarine waters 40 feet below. When they're gushing, the falls make a fine aerial view for fallen warriors being swooped to Valhalla—or for well-piloted drone cams.",
+      "copyright": "© cristian negroni / pocstock",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3af432f4-d9af-b658-ae26-440f9b2aa93a_desktop-b018_ds_godafossaerial_pocstock-0000187348_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/43fcb7b5-89d7-febe-a960-dba67a9c0c19_desktop-b018_ds_godafossaerial_pocstock-0000187348_1080x1920.jpg",
       "portrait_width": 1080,
       "portrait_height": 1920
     },
@@ -1010,7 +1058,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/78096123-1f73-08d2-89b7-9fd0864b920c_desktop-b021_ds_paintedcliffstasmania_gettyimages-1194398465_1080x1920.jpg",
       "portrait_width": 1080,
@@ -2289,7 +2338,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/404b8216-196a-ab10-2f96-7991c4f9eb71_desktop-b026_ds_klcityscape_gettyimages-1488256580_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3607,7 +3657,8 @@
       "height": 2160,
       "markets": [
         "AT",
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/71df31e0-91a2-e46d-b8f6-36575ea64646_desktop-b023_ds_dehaanbelgium_gettyimages-2232218481_1080x1920.jpg",
       "portrait_width": 1080,
