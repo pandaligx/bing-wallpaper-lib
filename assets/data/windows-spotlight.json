@@ -2,6 +2,22 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-e11387fadf85c74e1d13b372b1099f5c02341ae20af0711d4e74d0e05b67b6b2",
+      "date": "2026-12-10",
+      "title": "Saucer spotted?",
+      "description": "Set those phasers back to stun, space cadets—false alarm. Turns out this 'mothership' caught on camera over southern Chile is just a very large lenticular cloud. Often said to look like alien spacecraft, these strangely shaped clouds may have contributed to early reports of UFO sightings. They form as directional winds hit obstacles like mountains or tall buildings, forcing air upward until it cools and its moisture condenses, then sinks back down to its previous level and evaporates. This cycle continues throughout the (usually quite short) life of the cloud, so while lenticulars appear stationary, they're actually in constant flux.",
+      "copyright": "© Ignacio Palacios / Stone / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b705829d-c02e-733e-ed9d-2662a1304c35_desktop-b023_ds_torreslenticularcloud_gettyimages-668225805_3840x2160_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/279ee127-8bff-9914-02be-08a4bc43e32e_desktop-b023_ds_torreslenticularcloud_gettyimages-668225805_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-cecdb0100e5c12fa54538644dbfb8b4c05f545547ea0addb3b854a9fdb8c7d7b",
       "date": "2026-12-10",
       "title": "阿尔卑斯山高海拔地区",
@@ -46,6 +62,39 @@
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/73cbb36b-149e-c6eb-cb85-3b8ea17e22f1_desktop-b021_ds_keralaindiacoast_gettyimages-1425265015_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-5bd16a07ff39fddcc24f65ef74cf454576b037310dd202c92eded4b5f1dac63c",
+      "date": "2026-12-10",
+      "title": "First stop: beach",
+      "description": "Catch a red-eye flight to Tenerife and this could be your first sunrise seen from Canary Islands shores: Tejita Beach is just a stone's throw from the island's largest airport. After this stop, you have a few options: Head northeast on the TF-1 motorway toward the urban capital of Santa Cruz, west to smaller cities like Los Cristianos and Adeje, or north to the foothills of Teide—a large volcano that's the highest point in Spain. Whichever direction you pick, you'll be in Teide's shadow: The massive mount stands smack in the center of Tenerife, with the island's major roads forming a ring around its base.",
+      "copyright": "© Simona Pillola / Westend61 / SuperStock",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3015212a-c654-9e61-0c0b-b94b86bdcbb0_desktop-b027_ds_tejitatenerife_superstock_1815r-13553121_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/1d502c48-d3f3-801f-3875-61aaa92a7a8f_desktop-b027_ds_tejitatenerife_superstock_1815r-13553121_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-4baed0614e3cd0d41758afa7fd072d9860763da2e6a223d072f7adf273c3b832",
+      "date": "2026-12-10",
+      "title": "胜利纪念碑与交通",
+      "description": "凯旋门始建于拿破仑时代，竣工于波旁王朝复辟时期，用于纪念法国自大革命以来取得的胜利。它既是一座纪念碑，也是一段历史。尽管如此，站在这里你会意识到，巴黎确实是一座真正的 21 世纪大都市：游客们操着各种语言熙攘往来，汽车在戴高乐广场这个巨大的环岛上绕行，来自各个方向的喇叭声此起彼伏。以这个环绕凯旋门的交叉路口为中心，巴黎的十几条主干道呈星形向外辐射，其中包括著名的香榭丽舍大道。",
+      "copyright": "© Clement LEONARD / Moment / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/32e6cfdc-6395-b482-7982-c23abc943509_desktop-b020_ds_arcdetriompheparis_gettyimages-1885049266_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN",
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/266ecd33-2eef-f83b-19cf-377b5b15da84_desktop-b020_ds_arcdetriompheparis_gettyimages-1885049266_1080x1920.jpg",
       "portrait_width": 1080,
       "portrait_height": 1920
     },
@@ -284,6 +333,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/30dd7070-65ed-9260-4abb-cbed1447e33a_desktop-b025_ds_moonlitcavecaicos_gettyimages-503800546_1080x1920.jpg",
