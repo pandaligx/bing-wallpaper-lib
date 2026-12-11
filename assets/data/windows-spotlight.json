@@ -2,6 +2,22 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-c94068e9d39897aaad8121225c0741b861ca97a3602287c638e9f764c8b58450",
+      "date": "2026-12-11",
+      "title": "值得吹口哨赞叹的景色",
+      "description": "戈梅拉岛是西班牙加那利群岛中最小的岛屿之一，岛屿中央有几座突出地面的火山颈，其中最引人注目的是 Roque de Agando。人们将戈梅拉岛的地形形状比作橙子的截面，深深的沟壑从高耸的中央向外辐射。这种地势促使原住民古安切人发展出了一种独特的口哨语言，可以在山谷间清晰传递，甚至能传到几公里外。这种交流方式后来被改编成西班牙语，称为戈梅拉岛哨语，至今仍是当地学校教授的一门课程。",
+      "copyright": "© Susanne Fritzsche / Huber / eStock Photo",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a44ee32d-7026-0cc4-a8ef-d978f2157ab2_desktop-b019_ds_roquedeagandospain_estockphoto_2500-324995-01_rm_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/49d9f294-8648-8371-b255-41cdcfcbe452_desktop-b019_ds_roquedeagandospain_estockphoto_2500-324995-01_rm_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-c40d2e6308e90ea88a9291f66253f62dc0a2a47b1221c0063c0459ec19e65ebd",
       "date": "2026-12-11",
       "title": "太空“泡泡”",
@@ -14,6 +30,22 @@
         "CN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/931cbcb6-689a-977b-e26e-ac1f0a2a18dd_desktop-b025_ds_hubblebubble_nasa_gsfc_20171208_archive_e000383_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-9b60d51fdda8b194f261526a50d4a7aebc5268009b3535eaaed480e761682fde",
+      "date": "2026-12-11",
+      "title": "Where's Fuji?",
+      "description": "We wanted to show you a picture of Japan's tallest mountain, but nature had other ideas. While Lake Shōji is one of the Fuji Five Lakes—each renowned for a unique, postcard-perfect view of Mount Fuji—misty conditions like this often obscure the famous peak. Still, the early-morning fog itself makes for a fine photo, and the calm, cool conditions also lend themselves to another popular pastime here: fishing. Lava flows from Fuji formed rocky outcrops that stick out at various spots on Lake Shōji, making fine perches for hopeful anglers.",
+      "copyright": "© Cavan Images / Cavan / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/bdc09d4b-8c3c-c921-ac5e-38372af217d6_desktop-b023_ds_lakeshojijapan_gettyimages-1205720591_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/e1f57c60-cc89-906f-3746-6e490cb0eeba_desktop-b023_ds_lakeshojijapan_gettyimages-1205720591_1080x1920.jpg",
       "portrait_width": 1080,
       "portrait_height": 1920
     },
@@ -1499,6 +1531,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/e826ccae-2fd0-8b5b-f398-5ca3b451e265_desktop-b024_ds_ringofbrodgar_gettyimages-1412725934_1080x1920.jpg",
@@ -1777,7 +1810,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0c568eea-e0d5-fa0b-77e7-9a8fb334178e_desktop-b023_ds_vancouverskyline_gettyimages-963385076_1080x1920.jpg",
       "portrait_width": 1080,
@@ -2263,6 +2297,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/39485c07-86af-0687-7c8d-940fbaeb7afe_desktop-b017_ds_kayakagiospavlos_gettyimages-1952691914_1080x1920.jpg",
@@ -3284,7 +3319,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "NO"
+        "NO",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/41432127-4a5d-324d-dcd9-fb45a5a916ce_desktop-b024_ds_whiterhinonamibia_gettyimages-2226254547_1080x1920.jpg",
       "portrait_width": 1080,
