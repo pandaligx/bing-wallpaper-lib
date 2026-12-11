@@ -2,6 +2,22 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-d0fb20a08672c006c99fb249cba54eabedc74262bdcfcbea5bc2abe73b615f30",
+      "date": "2026-12-11",
+      "title": "干旱而古老",
+      "description": "虽然新南威尔士州是澳大利亚人口最多的州，其地域也延伸至一些人烟稀少的区域。蒙哥国家公园到处都是干涸的土地，与向东 800 公里的州首府的绿色海岸形成了鲜明对比。蒙哥是威兰德拉湖区的一部分，尽管该地区的名称中有个“湖”字，但通常都没有水：蒙哥湖和邻近的 16 个河床已经干涸了大约 18,000 年。在殖民者占领之前，此地是澳大利亚土著部族的聚会场所，甚至在更早的时候，这里还是蒙哥男人 (Mungo Man) 和蒙哥女人 (Mungo Lady) 的家园 - 他们被认为是澳大利亚发现的最古老的人类遗骸。",
+      "copyright": "© benstevens / E+ / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2b93c6f4-230e-b670-d419-61d1d2fc8686_desktop-b017_ds_mungonpaustralia_gettyimages-1145819064_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/93c66349-a78c-e55d-09fd-db9a2bb0395d_desktop-b017_ds_mungonpaustralia_gettyimages-1145819064_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-c94068e9d39897aaad8121225c0741b861ca97a3602287c638e9f764c8b58450",
       "date": "2026-12-11",
       "title": "值得吹口哨赞叹的景色",
@@ -720,6 +736,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/2656018b-1988-7777-7ebc-ce7f45166745_desktop-b024_ds_beachlochaberscotland_gettyimages-1190945841_1080x1920.jpg",
@@ -1175,7 +1192,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/3369ae37-cf63-d92c-d286-f902ff0ccc41_desktop-b021_ds_portitxolarchspain_shutterstock_614842184_1080x1920.jpg",
       "portrait_width": 1080,
@@ -1416,7 +1434,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0281a394-9e06-d42d-a87d-28e6922f012b_desktop-b023_ds_vestrahornsunset_gettyimages-2226372159_1080x1920.jpg",
       "portrait_width": 1080,
@@ -1827,7 +1846,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/a7c73c6f-9fb8-bece-9619-f49a33daa7b9_desktop-b019_ds_cerroarcoparaguay_gettyimages-1401976466_1080x1920.jpg",
       "portrait_width": 1080,
@@ -2737,6 +2757,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "HK",
         "US"
       ],
