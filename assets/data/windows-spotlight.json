@@ -59,9 +59,26 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/e1f57c60-cc89-906f-3746-6e490cb0eeba_desktop-b023_ds_lakeshojijapan_gettyimages-1205720591_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-384f93c3ebc5af6be92140684793bdc8b7c30cb89a52923f4fd170f11bfbbcdf",
+      "date": "2026-12-11",
+      "title": "Get your steppes in",
+      "description": "Twice the size of Texas but with less than an eighth of its population, Mongolia is the world's most sparsely populated country. Mostly defined by the wide, flat steppes that top the Mongolian Plateau, its 604,000 square miles are home to just 3.5 million people, about half of whom live in the capital city Ulaanbaatar. Here in Bayan-Ölgii, the westernmost of Mongolia's 21 aimags, we're about as far from the capital as you can get while remaining in the country. Mongolia, China, Russia, and Kazakhstan form a near-quadripoint in this region where the Altai Mountains rise and chilly, clear mountain lakes—like Tolbo Lake here—fill pockets between peaks and foothills.",
+      "copyright": "© Danita Delimont / Shutterstock",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a36b1876-fdf9-e87d-ea3c-d9a5d1b4f7a7_desktop-b026_ds_laketolbomongolia_shutterstock_2565745853_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/6e1546a8-ccef-bf87-d790-821ec85af02e_desktop-b026_ds_laketolbomongolia_shutterstock_2565745853_1080x1920.jpg",
       "portrait_width": 1080,
       "portrait_height": 1920
     },
@@ -3259,7 +3276,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "MX"
+        "MX",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/6d959856-855f-b83c-9bee-0e023338b2ab_desktop-b017_ds_alabamahillsca_gettyimages-1288664181_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3928,7 +3946,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/310db756-c025-3fb8-bd81-c44c45ae0c3d_desktop-b027_ds_earthsetartemisii_nasa_art002e009288_1080x1920.jpg",
       "portrait_width": 1080,
