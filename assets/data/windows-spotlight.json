@@ -50,6 +50,22 @@
       "portrait_height": 1920
     },
     {
+      "id": "spotlight-a478974dcb9970663954f7cfcc4c7154ed988470b7edde5fc8c4564bbe956382",
+      "date": "2026-12-11",
+      "title": "Haze on the waves",
+      "description": "Home to barely over 100,000 people across 115 small islands, Seychelles is considered the smallest African country by both population and area. About 800 miles of Indian Ocean waves separate Seychelles from the second-largest continent, and the island group's granite bedrock (seen here in the form of protruding coastal boulders) is unusual in a place this far from any mainland—long cited as evidence for continental drift. These particular rocks peek through ocean mists along the coast of Praslin, the country's second-largest island after the main one, Mahé.",
+      "copyright": "© Luca Scamporlino / Sime / eStock Photo",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ea6419e2-b580-b228-82da-9e8229ae1338_desktop-b026_ds_praslinseychelles_estockphoto_2001-477069-01_rm_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/d4eb2d74-51e4-ebd3-22a0-037e69167158_desktop-b026_ds_praslinseychelles_estockphoto_2001-477069-01_rm_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-9b60d51fdda8b194f261526a50d4a7aebc5268009b3535eaaed480e761682fde",
       "date": "2026-12-11",
       "title": "Where's Fuji?",
@@ -67,6 +83,22 @@
       "portrait_height": 1920
     },
     {
+      "id": "spotlight-67e90d32d82cdd1b54dfd98e0a46ed3dd7d0332212d3f72d36db4e949a2ebd5e",
+      "date": "2026-12-11",
+      "title": "寂静的神圣建筑",
+      "description": "西班牙帕伦苏埃拉圣尤拉利亚教堂 (Church of Santa Eulalia) 的残骸如骨架般耸立，散发着一种诡谲之美。该教堂建于 13 至 15 世纪，采用哥特式风格，曾是这座小镇的仪式中心。如今，其尖拱门和雉堞状的塔楼静静矗立，无声地见证着几个世纪以来的虔诚、衰落与变迁。自 19 世纪逐渐废弃后，这座教堂的建筑石材被拆取用于修建道路和其他公共工程。然而，其宏伟气势依然存在，仍能唤起近乎神圣的敬畏之情。",
+      "copyright": "© mikhail mandrygin / Shutterstock",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2cee2e5c-a5eb-c2d2-870a-091fc84e3843_desktop-b022_ds_santaeulaliaspain_shutterstock_324538172_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c72966fb-23ec-af24-8553-785a54b287f4_desktop-b022_ds_santaeulaliaspain_shutterstock_324538172_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-384f93c3ebc5af6be92140684793bdc8b7c30cb89a52923f4fd170f11bfbbcdf",
       "date": "2026-12-11",
       "title": "Get your steppes in",
@@ -79,6 +111,22 @@
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/6e1546a8-ccef-bf87-d790-821ec85af02e_desktop-b026_ds_laketolbomongolia_shutterstock_2565745853_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-33425fa21edd1ca4eccc62e45ec1060ea0427c97fc76850de187a9e7de0ba263",
+      "date": "2026-12-11",
+      "title": "Peaks of Paraguay",
+      "description": "What's in a name? In this case, a lot of the letter Y. The Ybytyruzú mountain range gets its name from Guarani, an indigenous language with 6.5 million speakers that's one of two official ones here in Paraguay. 'Ybyty' means mountain and 'ruzú' means big, and the name 'Big Mountains' is relatively accurate: Cerro Tres Kandú, the highest point in Paraguay, rises within the Ybytyruzú. While not an especially lofty peak at 2,762 feet, it's impressively prominent against the low plains that abut the range.",
+      "copyright": "© Jan-Schneckenhaus / iStock / Getty Images Plus",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/79e3eff1-fe5a-7005-f3db-0ca872be2457_desktop-b019_ds_ybytyruzuparaguay_gettyimages-1435114995_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c17ae4cd-4676-66a4-f0a8-bab6706a2f2b_desktop-b019_ds_ybytyruzuparaguay_gettyimages-1435114995_1080x1920.jpg",
       "portrait_width": 1080,
       "portrait_height": 1920
     },
@@ -2657,7 +2705,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/6e188894-159f-3d6e-6869-b316b45cd4c8_desktop-b017_ds_lioncubsmaasaimara_gettyimages-1466355049_1080x1920.jpg",
       "portrait_width": 1080,
