@@ -2,6 +2,54 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-c40d2e6308e90ea88a9291f66253f62dc0a2a47b1221c0063c0459ec19e65ebd",
+      "date": "2026-12-11",
+      "title": "太空“泡泡”",
+      "description": "就算把全球生产的所有口香糖都送给世界吹泡泡冠军，也吹不出这个看似充气而成的天体的体量 - 这是哈勃望远镜 (Hubble Telescope) 拍摄到的画面。吹出泡泡星云 (Bubble Nebula) 的“肺”正是位于星云左上方那颗名为 BD+602522 的璀璨恒星，其恒星风将气体和尘埃推向四面八方，形成直径 6 光年甚至更大的球状结构。虽然我们不愿戳破你的幻想，但即便是恒星也有寿终正寝的一天：天文学家认为，BD+602522 将在 1,000 万到 2,000 万年后爆发为超新星，届时这场宇宙灾变必定会让这片星云砰然消散。",
+      "copyright": "© NASA、ESA 和 Hubble Heritage Team (STScI/AURA)",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b9c157c3-77c0-46b1-e614-be071aa322fd_desktop-b025_ds_hubblebubble_nasa_gsfc_20171208_archive_e000383_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/931cbcb6-689a-977b-e26e-ac1f0a2a18dd_desktop-b025_ds_hubblebubble_nasa_gsfc_20171208_archive_e000383_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-2766431c5605fb8bd318dd49613c8da2a831bc3c6a2cffb81c9bae9a04d7b38d",
+      "date": "2026-12-11",
+      "title": "昔日的巨大粮仓",
+      "description": "菲斯、马拉喀什、拉巴特以及这座城市梅克内斯，构成了摩洛哥四大皇城，它们都是该国历史上的首都。梅克内斯从 1672 年到 1727 年曾短暂成为首都，当时的苏丹穆莱+伊斯梅尔将其视为自己的统治中心，并围绕一座气势恢宏的城堡加固了整个城市。毗邻城堡的是饱经风霜的 Heri es-Swani 废墟，这个庞大的粮仓曾经为梅克内斯供应粮食，如今成为了一座迷宫般的纪念碑，诉说着摩洛哥的那段往日时光。",
+      "copyright": "© Calin Stan / Shutterstock",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5a23b6dd-c7fa-d4d0-d976-7b7a9a529c66_desktop-b019_ds_meknesmorocco_shutterstock_458611105_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/7e003164-ad46-f5c4-225b-6386f6541eef_desktop-b019_ds_meknesmorocco_shutterstock_458611105_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-23a399b0c0651bea4e2d00da5f6be0c16cbd0a376c8835ab1b3fd711b8aec7ad",
+      "date": "2026-12-11",
+      "title": "Not so secret",
+      "description": "The fact that it's displayed on your desktop suggests the secret's more than out for Secret Cove. It might have been inevitable: Just a rocky scramble and small patch of foliage sets it apart from the popular (and yes, big) Big Beach in Makena State Park. More traditionally called Pa'ako Beach, this west-facing spot near Maui's southern tip is a great place to watch sunsets sizzle over Kaho'olawe, the smallest main island of Hawaii.",
+      "copyright": "© Pol Sole Salles / iStock / Getty Images Plus",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1e0b3fbe-fc38-d7b7-6af6-b57da8a54dd0_desktop-b017_ds_makenacovemaui_gettyimages-1502289705_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/2220a8c1-6876-d65f-4bce-757bb0fd7f42_desktop-b017_ds_makenacovemaui_gettyimages-1502289705_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
+    },
+    {
       "id": "spotlight-e11387fadf85c74e1d13b372b1099f5c02341ae20af0711d4e74d0e05b67b6b2",
       "date": "2026-12-10",
       "title": "Saucer spotted?",
@@ -542,6 +590,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/e266be7d-9366-83d3-b350-dc78804bab84_desktop-b019_ds_saltocristalparaguay_gettyimages-1401992603_1080x1920.jpg",
@@ -2326,7 +2375,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/2275520e-a93c-9a3d-b32c-044ada25620b_desktop-b026_ds_duomonightmilan_gettyimages-1159241371_1080x1920.jpg",
       "portrait_width": 1080,
