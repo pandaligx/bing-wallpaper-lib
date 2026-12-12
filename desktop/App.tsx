@@ -37,6 +37,7 @@ import {
   canApply,
   canSetLockScreen,
   configure,
+  dailyEnabled,
   loadPreferences,
   monthNames,
   preferences,
@@ -331,7 +332,7 @@ function App() {
   let lastDaily: string | undefined;
   const dailySchedule = computed(() => {
     const s = preferences();
-    return s?.auto_wallpaper_enabled ? s.auto_wallpaper_hour + ":" + s.auto_wallpaper_minute : "";
+    return s?.auto_wallpaper_enabled && dailyEnabled() ? s.auto_wallpaper_hour + ":" + s.auto_wallpaper_minute : "";
   });
   effect(() => {
     if (!dailySchedule()) return;
@@ -344,7 +345,7 @@ function App() {
           dailyBusy = true;
           try {
             const marker = await Library.tickDaily();
-            if (marker && marker !== lastDaily && preferences()?.auto_wallpaper_enabled) {
+            if (marker && marker !== lastDaily && preferences()?.auto_wallpaper_enabled && dailyEnabled()) {
               lastDaily = marker;
               notify(t("Applied"));
               if (preferences()?.auto_wallpaper_exit_after_done) Application.quit();

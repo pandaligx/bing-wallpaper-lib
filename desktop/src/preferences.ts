@@ -351,6 +351,31 @@ export async function startup(enabled: boolean) {
     }
   });
 }
+// Show the last choice immediately, even if the scheduler is still writing
+// or the settings page is reopened. Only the persisted value drives timers.
+const requestedDaily = signal<boolean | null>(null);
+export const dailyEnabled = () => requestedDaily() ?? preferences()?.auto_wallpaper_enabled ?? false;
+
+export function setDailyEnabled(enabled: boolean) {
+  if (enabled === dailyEnabled()) return;
+  const saving = requestedDaily() !== null;
+  requestedDaily.set(enabled);
+  if (saving) return;
+  void run(async () => {
+    try {
+      for (;;) {
+        const next = dailyEnabled();
+        await configure({ auto_wallpaper_enabled: next }, true);
+        // Intermediate clicks collapse to at most one outstanding change.
+        if (next === dailyEnabled()) break;
+      }
+    } finally {
+      // On error the native transaction restores the original plan.
+      requestedDaily.set(null);
+    }
+  });
+}
+
 export function setPeriodicEnabled(enabled: boolean) {
   return readOrEdit(async () => {
     const disableStartup = enabled && preferences()?.startup_enabled;

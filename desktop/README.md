@@ -116,6 +116,8 @@ Linux packaging also needs the Ubuntu/Debian `fonts-noto-cjk` package or an extr
 
 On a graphical host, run `node scripts/test-preview-memory.mjs` to measure decoded image memory while closing three real previews. It instruments a disposable copy of the native module and saves the native counters under `target/nsh-validation`.
 
+On Windows the daily switch updates immediately and saves the last selection in order. Daily registration uses Task Scheduler COM with the current user's normal privileges. The separate periodic task keeps its existing elevated run level. From the repository root, run `pwsh -File scripts/test-windows-task-registration.ps1 -DailyLatency` to measure registration and removal using temporary task names and an isolated profile. The packaged daily completion test in CI also holds the scheduler lock while exercising the switch through Windows UI Automation.
+
 On Linux the periodic job uses wall-clock calendar events. A short headless check compares the configured interval with the start of the last successful run. Missed minutes produce one wallpaper change after wake. The hosted-runner test in `scripts/test-unix-task-registration.sh` registers daily and periodic jobs with the operating system, triggers their packaged entry points, and removes the test registrations.
 
 For CI distribution builds, dispatch **NSH native desktop acceptance** on the matching version tag with **distribution** enabled. Configure the repository variable `BING_WALLPAPER_UPDATE_PUBLIC_KEY` for both platforms. The publishing workflow takes the resulting acceptance run ID and redistributes those tested artifacts.

@@ -78,6 +78,18 @@ function Activate($id, [switch]$Toggle) {
     if ($Toggle) { $node.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Toggle() }
     else { $node.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() }
 }
+function Measure-DailySwitch([bool]$On) {
+    $node = Find-Element 'daily-enabled'
+    $pattern = $node.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern)
+    $wanted = if ($On) { [Windows.Automation.ToggleState]::On } else { [Windows.Automation.ToggleState]::Off }
+    $timer = [Diagnostics.Stopwatch]::StartNew()
+    $pattern.Toggle()
+    do {
+        if ($pattern.Current.ToggleState -eq $wanted) { return [math]::Round($timer.Elapsed.TotalMilliseconds, 1) }
+        Start-Sleep -Milliseconds 5
+    } while ($timer.Elapsed.TotalSeconds -lt 5)
+    throw "Daily switch failed to show $wanted"
+}
 function Find-Label($text) {
     $window = [Windows.Automation.AutomationElement]::FromHandle($process.MainWindowHandle)
     $match = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty,$text)
@@ -105,7 +117,21 @@ try {
     Activate 'save-time'
     Activate 'exit-after-daily' -Toggle
     Await { (Read-Settings).auto_wallpaper_exit_after_done } 'persist exit preference'
-    Activate 'daily-enabled' -Toggle
+    # Reproduce a busy scheduler without sleeping inside the app. Each press
+    # must be visible before the first native configure operation can finish.
+    $beforeEdit = (Get-Item -LiteralPath $settingsPath).LastWriteTimeUtc
+    $gate = [IO.File]::Open((Join-Path $profileDir 'scheduler-config.lock'),'OpenOrCreate','ReadWrite','ReadWrite')
+    try {
+        $gate.Lock(0,1)
+        $report.busyEnableUiMs = Measure-DailySwitch $true
+        $report.busyDisableUiMs = Measure-DailySwitch $false
+        if ((Read-Settings).auto_wallpaper_enabled) { throw 'Daily preference changed through the lock' }
+    } finally { $gate.Dispose() }
+    Await { (Get-Item -LiteralPath $settingsPath).LastWriteTimeUtc -gt $beforeEdit -and
+        !(Read-Settings).auto_wallpaper_enabled } 'last click saved after scheduler unlock'
+    if (Get-ScheduledTask -TaskName $task -ErrorAction SilentlyContinue) { throw 'Reversed toggle left a daily task' }
+    $report.busyLastChoiceSaved = $true
+    $report.normalEnableUiMs = Measure-DailySwitch $true
     Await { (Read-Settings).auto_wallpaper_enabled } 'persist registered daily plan'
     $registered = Get-ScheduledTask -TaskName $task
     $time = ([datetime]$registered.Triggers.StartBoundary).ToString('HH:mm')

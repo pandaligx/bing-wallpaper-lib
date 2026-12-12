@@ -2,7 +2,9 @@ use crate::{paths, preferences, settings::AppSettings};
 use anyhow::{Context, Result, anyhow, ensure};
 use fs2::FileExt;
 use serde_json::Value;
-use std::{fs, process::Command};
+use std::fs;
+#[cfg(target_os = "linux")]
+use std::process::Command;
 
 #[cfg(windows)]
 #[path = "../../../../src/task_scheduler.rs"]
@@ -134,12 +136,8 @@ fn manual_daily_marker(s: &AppSettings, now: chrono::NaiveDateTime) -> Option<ch
     ((now.hour(), now.minute()) > scheduled).then_some(now.date())
 }
 
+#[cfg(target_os = "linux")]
 fn run(cmd: &mut Command) -> Result<String> {
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        cmd.creation_flags(0x08000000);
-    }
     let result = cmd.output()?;
     ensure!(
         result.status.success(),
@@ -152,43 +150,55 @@ fn run(cmd: &mut Command) -> Result<String> {
 
 #[cfg(windows)]
 fn install(daily: bool, s: &AppSettings) -> Result<()> {
+    use ::windows::{
+        Win32::System::TaskScheduler::{IDailyTrigger, TASK_RUNLEVEL_LUA, TASK_TRIGGER_DAILY},
+        core::{BSTR, Interface},
+    };
     if !daily {
-        if s.periodic_task_enabled {
-            windows::register(s.periodic_interval_minutes)?;
-            ensure!(windows::is_enabled(), "任务计划未启用");
+        return if s.periodic_task_enabled {
+            windows::register(s.periodic_interval_minutes)
         } else {
-            windows::unregister()?;
-        }
-        return Ok(());
+            windows::unregister()
+        };
     }
     const TASK: &str = "BingWallpaperLibDailyWallpaper";
-    const ENABLE: &str = r#"$ErrorActionPreference='Stop'
-$action=New-ScheduledTaskAction -Execute $env:BING_TASK_PROGRAM -Argument '--daily-wallpaper'
-$trigger=New-ScheduledTaskTrigger -Daily -At ([DateTime]::Today.AddHours([int]$env:BING_TASK_HOUR).AddMinutes([int]$env:BING_TASK_MINUTE))
-$settings=New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew
-$user=[System.Security.Principal.WindowsIdentity]::GetCurrent().Name
-Register-ScheduledTask -TaskName $env:BING_TASK_NAME -Action $action -Trigger $trigger -Settings $settings -User $user -Force | Out-Null"#;
-    const DISABLE: &str = r#"$ErrorActionPreference='Stop'
-if(Get-ScheduledTask -TaskName $env:BING_TASK_NAME -ErrorAction SilentlyContinue) {Unregister-ScheduledTask -TaskName $env:BING_TASK_NAME -Confirm:$false}"#;
-    let system = std::env::var_os("SystemRoot").context("找不到 Windows 系统目录")?;
-    let pwsh =
-        std::path::PathBuf::from(system).join("System32/WindowsPowerShell/v1.0/powershell.exe");
-    run(Command::new(pwsh)
-        .args([
-            "-NoProfile",
-            "-NonInteractive",
-            "-Command",
-            if s.auto_wallpaper_enabled {
-                ENABLE
-            } else {
-                DISABLE
-            },
-        ])
-        .env("BING_TASK_PROGRAM", std::env::current_exe()?)
-        .env("BING_TASK_NAME", TASK)
-        .env("BING_TASK_HOUR", s.auto_wallpaper_hour.to_string())
-        .env("BING_TASK_MINUTE", s.auto_wallpaper_minute.to_string()))?;
-    Ok(())
+    if !s.auto_wallpaper_enabled {
+        return windows::unregister_task(TASK);
+    }
+    // A local wall-clock time without a UTC offset tracks the user's local
+    // hour through daylight saving changes, just like the old daily plan.
+    let start = chrono::Local::now()
+        .date_naive()
+        .and_hms_opt(
+            s.auto_wallpaper_hour.into(),
+            s.auto_wallpaper_minute.into(),
+            0,
+        )
+        .context("每日执行时间超出范围")?
+        .format("%Y-%m-%dT%H:%M:%S")
+        .to_string();
+    windows::register_task(
+        windows::TaskSpec {
+            name: TASK,
+            description: "Change Bing wallpaper at the configured local time each day",
+            argument: "--daily-wallpaper",
+            run_level: TASK_RUNLEVEL_LUA,
+            time_limit: None,
+        },
+        |triggers, _| {
+            let trigger: IDailyTrigger = unsafe { triggers.Create(TASK_TRIGGER_DAILY) }
+                .context("创建每日壁纸触发器失败")?
+                .cast()
+                .context("读取每日壁纸触发器失败")?;
+            unsafe {
+                trigger
+                    .SetStartBoundary(&BSTR::from(start.as_str()))
+                    .context("设置每日壁纸时间失败")?;
+                trigger.SetDaysInterval(1).context("设置每日壁纸间隔失败")?;
+            }
+            Ok(())
+        },
+    )
 }
 
 #[cfg(target_os = "linux")]

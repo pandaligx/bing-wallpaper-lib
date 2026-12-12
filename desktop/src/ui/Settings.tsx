@@ -9,6 +9,8 @@ import {
   uiFontSize,
   run,
   startup,
+  dailyEnabled,
+  setDailyEnabled,
   setPeriodicEnabled,
   notify,
   reportError,
@@ -258,8 +260,8 @@ export function Settings() {
             <Toggle
               id="daily-enabled"
               label={t("Change wallpaper daily")}
-              value={s().auto_wallpaper_enabled}
-              change={(v) => save({ auto_wallpaper_enabled: v }, true)}
+              value={dailyEnabled()}
+              change={setDailyEnabled}
             />
             <ChoiceField
               id="daily-source"

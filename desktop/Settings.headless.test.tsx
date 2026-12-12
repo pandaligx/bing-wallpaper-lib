@@ -82,6 +82,23 @@ test("changes daily scheduling from its row, track and drag and restores the swi
   expect(app.quit()).toBe(false);
 });
 
+test("retains the last daily choice through repeated presses and reopening settings", async () => {
+  const f = fixture();
+  const app = await open("./App.tsx", { ...options, clock: {}, modules: { "wallpaper-native": f.modules } });
+  await app.press("nav-settings");
+  for (let i = 0; i < 12; i++) {
+    await app.press(i % 2 ? "daily-enabled" : "daily-enabled-track");
+    expect(app.accessibility("daily-enabled")?.checked).toBe(i % 2 ? "false" : "true");
+  }
+  await app.press("nav-home");
+  await app.press("nav-settings");
+  expect(app.accessibility("daily-enabled")?.checked).toBe("false");
+  expect(f.state.auto_wallpaper_enabled).toBe(false);
+  expect(f.state.periodic_task_enabled).toBe(false);
+  expect(f.state.auto_wallpaper_hour).toBe(23);
+  expect(f.state.auto_wallpaper_minute).toBe(59);
+});
+
 test("observes an external daily success after a preferences write and ignores old or skipped runs", async () => {
   const f = fixture();
   Object.assign(f.state, { auto_wallpaper_enabled: true, auto_wallpaper_exit_after_done: true,

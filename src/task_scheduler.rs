@@ -1,18 +1,19 @@
-//! Windows 任务计划：用户登录时执行一次，并按指定分钟间隔重复执行。
+//! Windows 任务计划的原生注册与删除，供周期任务和每日任务共用。
 
 use anyhow::{Context, Result};
 use chrono::{Duration as ChronoDuration, Local};
-use windows::core::{Interface, BSTR, VARIANT};
-use windows::Win32::Foundation::VARIANT_BOOL;
+use windows::Win32::Foundation::{ERROR_FILE_NOT_FOUND, VARIANT_BOOL};
 use windows::Win32::System::Com::{
-    CoCreateInstance, CoInitializeEx, CoUninitialize, CLSCTX_INPROC_SERVER,
-    COINIT_APARTMENTTHREADED,
+    CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, CoCreateInstance, CoInitializeEx,
+    CoUninitialize,
 };
 use windows::Win32::System::TaskScheduler::{
-    IExecAction, ILogonTrigger, ITaskFolder, ITaskService, TaskScheduler, TASK_ACTION_EXEC,
+    IExecAction, ILogonTrigger, ITaskFolder, ITaskService, ITriggerCollection, TASK_ACTION_EXEC,
     TASK_CREATE_OR_UPDATE, TASK_INSTANCES_IGNORE_NEW, TASK_LOGON_INTERACTIVE_TOKEN,
-    TASK_RUNLEVEL_HIGHEST, TASK_TRIGGER_LOGON, TASK_TRIGGER_TIME,
+    TASK_RUNLEVEL_HIGHEST, TASK_RUNLEVEL_TYPE, TASK_TRIGGER_LOGON, TASK_TRIGGER_TIME,
+    TaskScheduler,
 };
+use windows::core::{BSTR, Interface, VARIANT};
 
 const TASK_NAME: &str = "BingWallpaperLibPeriodicWallpaper";
 const RPC_E_CHANGED_MODE: windows::core::HRESULT = windows::core::HRESULT(0x8001_0106u32 as i32);
@@ -106,35 +107,23 @@ fn repetition_interval(interval_minutes: u16) -> String {
 
 /// 创建或更新周期壁纸任务。任务在用户登录时立即运行，并从注册时刻后的一个周期开始重复。
 pub fn register(interval_minutes: u16) -> Result<()> {
-    let client = TaskSchedulerClient::connect()?;
-    let definition = unsafe { client.service.NewTask(0) }.context("创建任务定义失败")?;
+    register_task(
+        TaskSpec {
+            name: TASK_NAME,
+            description: "Change Bing wallpaper at logon and at the configured interval",
+            argument: "--scheduled-wallpaper",
+            run_level: TASK_RUNLEVEL_HIGHEST,
+            time_limit: Some("PT15M"),
+        },
+        |triggers, account| periodic_triggers(triggers, account, interval_minutes),
+    )
+}
 
-    let registration = unsafe { definition.RegistrationInfo() }.context("读取任务注册信息失败")?;
-    unsafe {
-        registration
-            .SetAuthor(&BSTR::from("Bing Wallpaper Library"))
-            .context("设置任务作者失败")?;
-        registration
-            .SetDescription(&BSTR::from(
-                "Change Bing wallpaper at logon and at the configured interval",
-            ))
-            .context("设置任务说明失败")?;
-    }
-
-    let principal = unsafe { definition.Principal() }.context("读取任务运行账户失败")?;
-    unsafe {
-        principal
-            .SetUserId(&BSTR::from(client.account.as_str()))
-            .context("设置任务运行用户失败")?;
-        principal
-            .SetLogonType(TASK_LOGON_INTERACTIVE_TOKEN)
-            .context("设置任务登录类型失败")?;
-        principal
-            .SetRunLevel(TASK_RUNLEVEL_HIGHEST)
-            .context("设置任务最高权限失败")?;
-    }
-
-    let triggers = unsafe { definition.Triggers() }.context("读取任务触发器失败")?;
+fn periodic_triggers(
+    triggers: &ITriggerCollection,
+    account: &str,
+    interval_minutes: u16,
+) -> Result<()> {
     let logon_trigger: ILogonTrigger = unsafe { triggers.Create(TASK_TRIGGER_LOGON) }
         .context("创建用户登录触发器失败")?
         .cast()
@@ -144,7 +133,7 @@ pub fn register(interval_minutes: u16) -> Result<()> {
             .SetId(&BSTR::from("AtUserLogon"))
             .context("设置用户登录触发器标识失败")?;
         logon_trigger
-            .SetUserId(&BSTR::from(client.account.as_str()))
+            .SetUserId(&BSTR::from(account))
             .context("设置登录触发用户失败")?;
     }
 
@@ -168,6 +157,49 @@ pub fn register(interval_minutes: u16) -> Result<()> {
             .SetStopAtDurationEnd(VARIANT_BOOL::from(false))
             .context("设置任务持续重复失败")?;
     }
+    Ok(())
+}
+
+pub(super) struct TaskSpec<'a> {
+    pub name: &'a str,
+    pub description: &'a str,
+    pub argument: &'a str,
+    pub run_level: TASK_RUNLEVEL_TYPE,
+    pub time_limit: Option<&'a str>,
+}
+
+pub(super) fn register_task(
+    spec: TaskSpec<'_>,
+    add_triggers: impl FnOnce(&ITriggerCollection, &str) -> Result<()>,
+) -> Result<()> {
+    let client = TaskSchedulerClient::connect()?;
+    let definition = unsafe { client.service.NewTask(0) }.context("创建任务定义失败")?;
+
+    let registration = unsafe { definition.RegistrationInfo() }.context("读取任务注册信息失败")?;
+    unsafe {
+        registration
+            .SetAuthor(&BSTR::from("Bing Wallpaper Library"))
+            .context("设置任务作者失败")?;
+        registration
+            .SetDescription(&BSTR::from(spec.description))
+            .context("设置任务说明失败")?;
+    }
+
+    let principal = unsafe { definition.Principal() }.context("读取任务运行账户失败")?;
+    unsafe {
+        principal
+            .SetUserId(&BSTR::from(client.account.as_str()))
+            .context("设置任务运行用户失败")?;
+        principal
+            .SetLogonType(TASK_LOGON_INTERACTIVE_TOKEN)
+            .context("设置任务登录类型失败")?;
+        principal
+            .SetRunLevel(spec.run_level)
+            .context("设置任务运行权限失败")?;
+    }
+
+    let triggers = unsafe { definition.Triggers() }.context("读取任务触发器失败")?;
+    add_triggers(&triggers, &client.account)?;
 
     let settings = unsafe { definition.Settings() }.context("读取任务设置失败")?;
     unsafe {
@@ -189,9 +221,11 @@ pub fn register(interval_minutes: u16) -> Result<()> {
         settings
             .SetRunOnlyIfNetworkAvailable(VARIANT_BOOL::from(false))
             .context("设置任务网络要求失败")?;
-        settings
-            .SetExecutionTimeLimit(&BSTR::from("PT15M"))
-            .context("设置任务执行超时失败")?;
+        if let Some(limit) = spec.time_limit {
+            settings
+                .SetExecutionTimeLimit(&BSTR::from(limit))
+                .context("设置任务执行超时失败")?;
+        }
         settings
             .SetEnabled(VARIANT_BOOL::from(true))
             .context("启用任务失败")?;
@@ -217,7 +251,7 @@ pub fn register(interval_minutes: u16) -> Result<()> {
             .SetPath(&BSTR::from(exe.to_string_lossy().as_ref()))
             .context("设置任务程序路径失败")?;
         action
-            .SetArguments(&BSTR::from("--scheduled-wallpaper"))
+            .SetArguments(&BSTR::from(spec.argument))
             .context("设置任务程序参数失败")?;
         if let Some(parent) = exe.parent() {
             action
@@ -228,11 +262,11 @@ pub fn register(interval_minutes: u16) -> Result<()> {
 
     let user = VARIANT::from(client.account.as_str());
     let empty = VARIANT::default();
-    unsafe {
+    let registered = unsafe {
         client
             .root
             .RegisterTaskDefinition(
-                &BSTR::from(TASK_NAME),
+                &BSTR::from(spec.name),
                 &definition,
                 TASK_CREATE_OR_UPDATE.0,
                 &user,
@@ -240,19 +274,25 @@ pub fn register(interval_minutes: u16) -> Result<()> {
                 TASK_LOGON_INTERACTIVE_TOKEN,
                 &empty,
             )
-            .context("注册 Windows 周期壁纸任务失败")?;
-    }
+            .context("注册 Windows 壁纸任务失败")?
+    };
+    let enabled = unsafe { registered.Enabled() }.context("读取壁纸任务状态失败")?;
+    anyhow::ensure!(bool::from(enabled), "任务计划未启用");
     Ok(())
 }
 
 /// 删除周期壁纸任务；任务不存在时同样视为成功。
 pub fn unregister() -> Result<()> {
+    unregister_task(TASK_NAME)
+}
+
+pub(super) fn unregister_task(name: &str) -> Result<()> {
     let client = TaskSchedulerClient::connect()?;
-    if unsafe { client.root.GetTask(&BSTR::from(TASK_NAME)) }.is_err() {
-        return Ok(());
+    match unsafe { client.root.DeleteTask(&BSTR::from(name), 0) } {
+        Ok(()) => Ok(()),
+        Err(e) if e.code() == ERROR_FILE_NOT_FOUND.to_hresult() => Ok(()),
+        Err(e) => Err(e).context("删除 Windows 壁纸任务失败"),
     }
-    unsafe { client.root.DeleteTask(&BSTR::from(TASK_NAME), 0) }
-        .context("删除 Windows 周期壁纸任务失败")
 }
 
 /// 查询当前用户的周期壁纸任务是否存在且启用。

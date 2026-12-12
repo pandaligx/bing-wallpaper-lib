@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param()
+param([switch]$DailyLatency)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $id = [guid]::NewGuid().ToString('N')
@@ -11,12 +11,13 @@ $periodic = "BingWallpaperLib-Test-$id-Periodic"
 $daily = "BingWallpaperLib-Test-$id-Daily"
 
 # Build a private copy of the real registrar with unique Task Scheduler names.
-foreach ($path in 'src','assets/data','desktop/icon.png','desktop/nsh.json','desktop/ext/wallpaper-native/src','desktop/ext/wallpaper-native/Cargo.toml','desktop/ext/wallpaper-native/Cargo.lock') {
+foreach ($path in 'src','assets/data','desktop/icon.png','desktop/nsh.json','desktop/ext/wallpaper-native/src','desktop/ext/wallpaper-native/build.rs','desktop/ext/wallpaper-native/spotlight-bytes.tsv','desktop/ext/wallpaper-native/Cargo.toml','desktop/ext/wallpaper-native/Cargo.lock') {
     $to = Join-Path $source $path
     New-Item -ItemType Directory -Force (Split-Path $to) | Out-Null
     Copy-Item -LiteralPath (Join-Path $root $path) -Destination $to -Recurse
 }
 foreach ($change in @(
+    @{ File='src/startup.rs'; Old='const VALUE_NAME: &str = "BingWallpaperLib";'; New="const VALUE_NAME: &str = `"BingWallpaperLib-Test-$id`";" },
     @{ File='src/task_scheduler.rs'; Old='BingWallpaperLibPeriodicWallpaper'; New=$periodic },
     @{ File='desktop/ext/wallpaper-native/src/registration.rs'; Old='BingWallpaperLibDailyWallpaper'; New=$daily }
 )) {
@@ -27,10 +28,14 @@ foreach ($change in @(
 }
 Add-Content -LiteralPath (Join-Path $manifestDir 'src/lib.rs') -Encoding utf8 -Value @'
 pub fn exercise_scheduler(input: &str) -> anyhow::Result<()> {
+    let profile = std::env::var_os("BING_WALLPAPER_TEST_PROFILE").expect("isolated profile");
+    anyhow::ensure!(cfg!(debug_assertions) && paths::config_dir()?.starts_with(profile));
     if input == "repair" {
         return registration::repair_portable_tasks(false);
     }
+    let start = std::time::Instant::now();
     registration::configure(input)?;
+    println!("{}", start.elapsed().as_micros());
     Ok(())
 }
 '@
@@ -70,6 +75,33 @@ $priorProfile = $env:BING_WALLPAPER_TEST_PROFILE
 try {
     $env:BING_WALLPAPER_TEST_PROFILE = $profile
     $time = (Get-Date).AddHours(2)
+    if ($DailyLatency) {
+        $measurements = @()
+        $config = Join-Path $profile 'BingWallpaperLib/settings.json'
+        foreach ($pass in 1..5) {
+            foreach ($enabled in @($true, $false)) {
+                $patch = @{auto_wallpaper_enabled=$enabled; auto_wallpaper_hour=$time.Hour; auto_wallpaper_minute=$time.Minute} | ConvertTo-Json -Compress
+                $microseconds = & $old $patch
+                if ($LASTEXITCODE -ne 0) { throw "Daily task change failed on pass $pass" }
+                $saved = Get-Content -LiteralPath $config -Raw | ConvertFrom-Json
+                if ($saved.auto_wallpaper_enabled -ne $enabled) { throw 'Persisted switch differs' }
+                $task = Get-ScheduledTask -TaskName $daily -ErrorAction SilentlyContinue
+                if (($null -ne $task) -ne $enabled) { throw 'Task and switch differ' }
+                if ($enabled -and ($task.Actions.Execute -ne $old -or $task.Actions.Arguments -ne '--daily-wallpaper' -or
+                    ([datetime]$task.Triggers.StartBoundary).ToString('HH:mm') -ne $time.ToString('HH:mm') -or
+                    $task.Triggers.DaysInterval -ne 1 -or !$task.Settings.StartWhenAvailable -or
+                    $task.Settings.DisallowStartIfOnBatteries -or $task.Settings.StopIfGoingOnBatteries -or
+                    $task.Settings.MultipleInstances -ne 'IgnoreNew' -or $task.Principal.RunLevel -ne 'Limited')) {
+                    throw "Unexpected daily plan on pass $pass"
+                }
+                $measurements += [ordered]@{ pass=$pass; enabled=$enabled; milliseconds=([double]$microseconds / 1000) }
+            }
+        }
+        $resultPath = Join-Path $run 'daily-latency.json'
+        $measurements | ConvertTo-Json | Set-Content -LiteralPath $resultPath -Encoding utf8NoBOM
+        Write-Output "PASS · $resultPath"
+        return
+    }
     Invoke-Registrar $old (@{auto_wallpaper_enabled=$true; auto_wallpaper_hour=$time.Hour; auto_wallpaper_minute=$time.Minute} | ConvertTo-Json -Compress)
     Invoke-Registrar $old '{"periodic_task_enabled":true,"periodic_interval_minutes":1439}'
     Check-Actions $old
