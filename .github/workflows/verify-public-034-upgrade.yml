@@ -31,7 +31,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb gsettings-desktop-schemas xauth x11-utils icewm xdotool imagemagick dbus-x11 libgl1-mesa-dri mesa-vulkan-drivers
+          sudo apt-get install -y -qq xvfb gsettings-desktop-schemas xauth x11-utils icewm xdotool imagemagick dbus-x11 libgl1-mesa-dri libgles2 libegl1 libegl-mesa0 mesa-vulkan-drivers
           xvfb-run -a dbus-run-session -- bash scripts/verify-public-034-upgrade.sh
       - uses: actions/upload-artifact@v7
         if: runner.os == 'Linux'
