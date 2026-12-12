@@ -45,11 +45,30 @@ fn regional_originals_derive_only_from_pinned_sources() {
                 assert!(cn.iter().all(|r| spotlight::allowed(&r.url)));
                 assert_eq!(cn[2].url.as_str(), photo.url);
             }
-            _ => {
+            "res.public.onecdn.static.microsoft" => {
                 microsoft += 1;
-                assert_eq!(cn.len(), 1);
-                assert_eq!(cn[0].url.as_str(), photo.url);
+                assert_eq!(
+                    cn.iter().map(Route::host).collect::<Vec<_>>(),
+                    [
+                        "res.cdn.office.net",
+                        "res-2.cdn.office.net",
+                        "res-2.public.onecdn.static.microsoft",
+                        "res.public.onecdn.static.microsoft"
+                    ]
+                );
+                assert!(
+                    cn.iter()
+                        .chain(&global)
+                        .all(|r| r.microsoft() && r.url.path() == global[0].url.path())
+                );
+                assert_eq!(global.len(), 4);
+                assert!(cn[0].stream_only());
+                assert!(!cn[1].stream_only());
+                assert_eq!(cn[1].kind, Kind::MicrosoftRange);
+                assert_eq!(cn[0].kind, Kind::Microsoft);
+                assert_eq!(cn[3].url.as_str(), photo.url);
             }
+            _ => assert_eq!(cn.len(), 1),
         }
     }
     println!(
@@ -132,6 +151,7 @@ enum Reply {
     Reset,
     Stall,
     Bytes(Vec<u8>),
+    Drip(Vec<u8>),
     Pause(Vec<u8>, tokio::sync::oneshot::Receiver<()>),
     Raw(&'static str),
 }
@@ -156,6 +176,21 @@ async fn server(reply: Reply) -> Route {
                 );
                 let _ = stream.write_all(header.as_bytes()).await;
                 let _ = stream.write_all(&bytes).await;
+            }
+            Reply::Drip(bytes) => {
+                let header = format!(
+                    "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: {}\r\n\r\n",
+                    bytes.len()
+                );
+                let _ = stream.write_all(header.as_bytes()).await;
+                for (i, chunk) in bytes.chunks(bytes.len().div_ceil(10)).enumerate() {
+                    if i > 0 {
+                        tokio::time::sleep(Duration::from_secs(2)).await;
+                    }
+                    if stream.write_all(chunk).await.is_err() {
+                        break;
+                    }
+                }
             }
             Reply::Pause(bytes, resume) => {
                 let header = format!(
@@ -286,6 +321,31 @@ fn moving_on_or_closing_cancels_a_waiting_preview() {
                 .unwrap();
             assert!(url.is_empty());
         }
+        // A stale carousel slide must also relinquish a slow connection.
+        let load = spotlight_media::preview(id.clone());
+        tokio::pin!(load);
+        assert!(
+            tokio::time::timeout(Duration::from_millis(20), &mut load)
+                .await
+                .is_err()
+        );
+        // Select a different ID on the same lock stripe so the test never
+        // attempts a real network request.
+        let next_slide = photos.find(|p| p.id[10..12] == id[10..12]).unwrap();
+        let second = spotlight_media::preview(next_slide.id);
+        tokio::pin!(second);
+        tokio::select! {
+            biased;
+            _ = &mut second => (),
+            _ = tokio::time::sleep(Duration::from_millis(1))=>()
+        }
+        assert!(
+            tokio::time::timeout(Duration::from_secs(1), load)
+                .await
+                .unwrap()
+                .unwrap()
+                .is_empty()
+        );
     });
 }
 
@@ -402,4 +462,366 @@ fn read_every_original_offline() {
         count += 1;
     }
     println!("verified ZIP originals: {count}");
+}
+
+#[test]
+#[ignore = "reads the newest Microsoft photo set from the Office hosts, no local originals or system proxy changes"]
+fn live_microsoft_without_static_microsoft() {
+    let mut photos: Vec<_> = archive()
+        .filter(|p| {
+            p.url
+                .starts_with("https://res.public.onecdn.static.microsoft/creativeservice/")
+        })
+        .collect();
+    let latest = photos.iter().map(|p| p.date).max().unwrap();
+    photos.retain(|p| p.date == latest);
+    assert!(!photos.is_empty());
+    let mut times = Vec::new();
+    crate::runtime().unwrap().block_on(async {
+        for photo in &photos {
+            let mut nodes = routes(photo, Some(region::Source::GitCode)).unwrap();
+            nodes.retain(|r| r.host().ends_with(".cdn.office.net"));
+            assert_eq!(nodes.len(), 2);
+            microsoft::prefer_recent(&mut nodes);
+            let start = Instant::now();
+            let bytes = race(photo, nodes.clone()).await.unwrap();
+            let ms = start.elapsed().as_millis();
+            times.push(ms);
+            microsoft::prefer_recent(&mut nodes);
+            assert!(spotlight_media::verified(&bytes, &photo.id));
+            println!(
+                "live {} {} {} {}x{} {} {}ms",
+                nodes[0].host(),
+                photo.date,
+                photo.id,
+                photo.width,
+                photo.height,
+                bytes.len(),
+                ms
+            );
+        }
+    });
+    times.sort_unstable();
+    println!(
+        "Microsoft {} verified {}, median {}ms, p95 {}ms, max {}ms, no static.microsoft or local cache",
+        latest,
+        times.len(),
+        times[times.len() / 2],
+        times[(times.len() * 95).div_ceil(100) - 1],
+        times.last().unwrap()
+    );
+}
+
+fn as_microsoft(mut route: Route) -> Route {
+    route.kind = Kind::MicrosoftRange;
+    route
+}
+
+#[test]
+fn microsoft_creative_rewrites_are_not_general_host_aliases() {
+    let input = "https://res.public.onecdn.static.microsoft/creativeservice/asset.jpg";
+    for bad in [
+        input.replace("https:", "http:"),
+        input.replace("/asset.jpg", "/folder/asset.jpg"),
+        input.replace("asset.jpg", "%2Ftest.jpg"),
+        input.replace("asset.jpg", "asset.png"),
+        input.replace("creativeservice", "other"),
+        input.replace("microsoft", "microsoft.invalid"),
+        input.replace("res.public", "user@res.public"),
+        format!("{input}?alternate=true"),
+        format!("{input}#part"),
+    ] {
+        assert!(
+            microsoft::routes(&Url::parse(&bad).unwrap(), true).is_none(),
+            "{bad}"
+        );
+    }
+    let nodes = microsoft::routes(&Url::parse(input).unwrap(), true).unwrap();
+    for r in &nodes[..3] {
+        assert!(!spotlight::allowed(&r.url));
+        assert!(microsoft::routes(&r.url, true).is_none());
+    }
+}
+
+#[test]
+fn failed_microsoft_nodes_cannot_block_a_verified_full_body() {
+    crate::runtime()
+        .unwrap()
+        .block_on(check_microsoft_fallback());
+}
+
+async fn check_microsoft_fallback() {
+    let (photo, jpeg) = fixture();
+
+    let hung = as_microsoft(server(Reply::Stall).await);
+    let valid = as_microsoft(server(Reply::Bytes(jpeg.clone())).await);
+    let wrong =
+        "HTTP/1.1 206 Partial Content\r\nContent-Range: bytes 1-2/3\r\nContent-Length: 2\r\n\r\nxx";
+    let bad = as_microsoft(server(Reply::Raw(wrong)).await);
+    let result = tokio::time::timeout(Duration::from_secs(3), race(&photo, vec![hung, bad, valid]))
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(result, jpeg);
+    for reply in [
+        Reply::Raw(
+            "HTTP/1.1 206 Partial Content\r\nContent-Range: bytes 0-15/16\r\nContent-Length: 2\r\n\r\nxx",
+        ),
+        Reply::Raw(
+            "HTTP/1.1 206 Partial Content\r\nContent-Range: bytes 0-524287/64000000\r\nContent-Length: 2\r\n\r\nxx",
+        ),
+        Reply::Raw(
+            "HTTP/1.1 302 Found\r\nLocation: https://example.com\r\nContent-Length: 0\r\n\r\n",
+        ),
+        Reply::Raw("HTTP/1.1 200 OK\r\nContent-Length: 55000000\r\n\r\n"),
+        Reply::Bytes(b"blocked".to_vec()),
+    ] {
+        assert!(
+            request(&as_microsoft(server(reply).await), &photo)
+                .await
+                .is_err()
+        );
+    }
+}
+
+// A real multipart response where one connection closes in the middle of
+// its slice. The next request must ask only for the missing suffix.
+#[test]
+fn microsoft_range_download_recovers_without_duplicate_bytes() {
+    crate::runtime()
+        .unwrap()
+        .block_on(check_interrupted_ranges());
+}
+
+async fn check_interrupted_ranges() {
+    let (mut photo, mut jpeg) = fixture();
+    let comment = [vec![0xff, 0xfe, 0xff, 0xff], vec![0x61; 65533]].concat();
+    jpeg.splice(2..2, comment.repeat(36));
+    photo.id = format!("spotlight-{:x}", Sha256::digest(&jpeg));
+    let jpeg = Arc::new(jpeg);
+
+    let socket = tokio::net::TcpListener::bind(("127.0.0.1", 0))
+        .await
+        .unwrap();
+    let route = Route {
+        url: Url::parse(&format!("http://{}/image", socket.local_addr().unwrap())).unwrap(),
+        kind: Kind::MicrosoftRange,
+    };
+    let all = jpeg.clone();
+    let (resume, wait) = tokio::sync::oneshot::channel();
+    let serve = tokio::spawn(async move {
+        let mut servers = JoinSet::new();
+        let mut wait = Some(wait);
+        for i in 0..5 {
+            let (mut stream, _) = socket.accept().await.unwrap();
+            let mut buf = [0u8; 4096];
+            let mut n = 0;
+            while !buf[..n].ends_with(b"\r\n\r\n") {
+                let m = stream.read(&mut buf[n..]).await.unwrap();
+                assert!(m > 0);
+                n += m;
+            }
+            let range = std::str::from_utf8(&buf[..n]).unwrap().to_ascii_lowercase();
+            let (s, e) = range
+                .lines()
+                .find_map(|l| l.strip_prefix("range: bytes="))
+                .unwrap()
+                .split_once('-')
+                .unwrap();
+            let (s, e) = (s.parse::<usize>().unwrap(), e.parse::<usize>().unwrap());
+            let all = all.clone();
+            let paused = if i == 4 { wait.take() } else { None };
+            servers.spawn(async move {
+                // First 512 KiB request is cut after 64 KiB.
+                let stop = if s == 0 { 65536 } else { e + 1 };
+                let header = format!(
+                    "HTTP/1.1 206 Partial Content\r\nContent-Range: bytes {s}-{e}/{}\r\n\
+                      Content-Length: {}\r\nConnection: close\r\n\r\n",
+                    all.len(),
+                    e + 1 - s
+                );
+                stream.write_all(header.as_bytes()).await.unwrap();
+                if let Some(wait) = paused {
+                    wait.await.unwrap();
+                }
+                stream.write_all(&all[s..stop]).await.unwrap();
+                (s, stop)
+            });
+        }
+        let mut requests = Vec::new();
+        while let Some(part) = servers.join_next().await {
+            requests.push(part.unwrap());
+        }
+        requests.sort_unstable();
+        requests
+    });
+    let run = async {
+        let mut loading = Box::pin(request(&route, &photo));
+        let total = jpeg.len() as u32;
+        let mut last = 0;
+        loop {
+            tokio::select! {
+                r=&mut loading=>panic!("unfinished range completed: {:?}",r.map(|v|v.len())),
+                _=tokio::time::sleep(Duration::from_millis(5))=>{}
+            }
+            let p = progress(&photo.id);
+            if !p.is_empty() {
+                assert!(last <= p[0] && p[0] < total);
+                assert_eq!(p[1], total);
+                last = p[0];
+                if last >= total / 2 {
+                    break;
+                }
+            }
+        }
+        resume.send(()).unwrap();
+        assert_eq!(loading.await.unwrap(), *jpeg);
+        let ranges = serve.await.unwrap();
+        assert_eq!(ranges[0], (0, 65536));
+        assert_eq!(ranges[1], (65536, 512 * 1024));
+        for w in ranges.windows(2) {
+            assert_eq!(w[0].1, w[1].0);
+        }
+        assert_eq!(ranges.last().unwrap().1, jpeg.len());
+        assert!(progress(&photo.id).is_empty());
+    };
+    tokio::time::timeout(Duration::from_secs(7), run)
+        .await
+        .unwrap();
+}
+
+#[test]
+#[ignore = "18s localhost comparison against the previous 16s deadline"]
+fn slow_steady_body_survives_the_old_deadline() {
+    let (photo, jpeg) = fixture();
+    crate::runtime().unwrap().block_on(async {
+        let old = server(Reply::Drip(jpeg.clone())).await;
+        let next = as_microsoft(server(Reply::Drip(jpeg.clone())).await);
+        let start = Instant::now();
+        let previous = async {
+            let body = next
+                .client()
+                .unwrap()
+                .get(old.url)
+                .timeout(Duration::from_secs(16))
+                .send()
+                .await
+                .unwrap();
+            let error = body.bytes().await.unwrap_err();
+            assert!(error.is_timeout());
+            println!(
+                "old full response timeout {}ms",
+                start.elapsed().as_millis()
+            );
+        };
+        let updated = async {
+            let result = request(&next, &photo).await.unwrap();
+            assert_eq!(result, jpeg);
+            assert!(start.elapsed() > Duration::from_secs(16));
+            println!("new verified steady body {}ms", start.elapsed().as_millis());
+        };
+        tokio::join!(previous, updated);
+    });
+}
+
+#[test]
+#[ignore = "tests real Microsoft byte ranges without falling back to another host"]
+fn live_microsoft_ranges_and_save() {
+    let mut photos: Vec<_> = archive()
+        .filter(|p| {
+            p.url
+                .contains("res.public.onecdn.static.microsoft/creativeservice/")
+        })
+        .collect();
+    photos.sort_by_key(|p| std::cmp::Reverse(p.date));
+    assert!(cfg!(debug_assertions) && std::env::var_os("BING_WALLPAPER_TEST_PROFILE").is_some());
+    assert_eq!(region::selected().unwrap(), Some(region::Source::GitCode));
+    crate::runtime().unwrap().block_on(async {
+        for photo in photos.iter().take(3) {
+            let nodes = routes(photo, Some(region::Source::GitCode)).unwrap();
+            for node in nodes.iter().filter(|r| r.kind == Kind::MicrosoftRange) {
+                let start = Instant::now();
+                let bytes = request(node, photo).await.unwrap();
+                println!(
+                    "verified segmented {} {} {}ms {}",
+                    node.host(),
+                    photo.id,
+                    start.elapsed().as_millis(),
+                    bytes.len()
+                );
+            }
+        }
+        for (i, photo) in photos.iter().take(3).enumerate() {
+            let nodes = routes(photo, Some(region::Source::GitCode)).unwrap();
+            nodes[i % 2].verified();
+            let dir = tempfile::tempdir().unwrap();
+            assert!(spotlight_media::stored(&photo.id).await.unwrap().is_none());
+            let start = Instant::now();
+            let (file, reused) = transfer::controlled_download(
+                ImageSource::Spotlight(photo.clone()),
+                AppSettings {
+                    download_dir: Some(dir.path().to_owned()),
+                    ..Default::default()
+                },
+                tokio::sync::watch::channel(queue::State::Running).0,
+            )
+            .await
+            .unwrap();
+            assert!(!reused);
+            check_file(&file, photo);
+            println!(
+                "verified download {} {}x{} {}ms (preferred {}, completed {})",
+                photo.id,
+                photo.width,
+                photo.height,
+                start.elapsed().as_millis(),
+                nodes[i % 2].host(),
+                candidates(photo).unwrap()[0].host()
+            );
+        }
+    });
+}
+
+#[test]
+fn microsoft_rejected_ranges_restart_on_a_clean_stream() {
+    crate::runtime().unwrap().block_on(check_rejected_ranges());
+}
+async fn check_rejected_ranges() {
+    let (photo, jpeg) = fixture();
+    let socket = tokio::net::TcpListener::bind(("127.0.0.1", 0))
+        .await
+        .unwrap();
+    let route = Route {
+        url: Url::parse(&format!("http://{}/test", socket.local_addr().unwrap())).unwrap(),
+        kind: Kind::MicrosoftRange,
+    };
+    let expected = jpeg.clone();
+    let server = tokio::spawn(async move {
+        for retry in [false, true] {
+            let (mut stream, _) = socket.accept().await.unwrap();
+            let mut headers = String::new();
+            let mut input = tokio::io::BufReader::new(&mut stream);
+            loop {
+                use tokio::io::AsyncBufReadExt;
+                assert!(input.read_line(&mut headers).await.unwrap() > 0);
+                if headers.ends_with("\r\n\r\n") {
+                    break;
+                }
+            }
+            assert_eq!(headers.to_ascii_lowercase().contains("\r\nrange:"), !retry);
+            if retry {
+                let header = format!(
+                    "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: {}\r\n\r\n",
+                    expected.len()
+                );
+                stream.write_all(header.as_bytes()).await.unwrap();
+                stream.write_all(&expected).await.unwrap();
+            } else {
+                let answer=b"HTTP/1.1 416 Range Not Satisfiable\r\nConnection: close\r\nContent-Length: 0\r\n\r\n";
+                stream.write_all(answer).await.unwrap();
+            }
+        }
+    });
+    assert_eq!(request(&route, &photo).await.unwrap(), jpeg);
+    server.await.unwrap();
 }

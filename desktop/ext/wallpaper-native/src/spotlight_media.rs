@@ -243,12 +243,21 @@ pub async fn stored(id: &str) -> Result<Option<Vec<u8>>> {
 static FOCUS: LazyLock<tokio::sync::watch::Sender<String>> =
     LazyLock::new(|| tokio::sync::watch::channel(String::new()).0);
 
+// A new centre slide retires a slower previous slide. Merely opening the
+// viewer for that same photo promotes its in-flight transfer instead.
+static SLIDE: LazyLock<tokio::sync::watch::Sender<String>> =
+    LazyLock::new(|| tokio::sync::watch::channel(String::new()).0);
+
 pub fn focus(id: String) {
     FOCUS.send_replace(id);
 }
 
 pub async fn preview(id: String) -> Result<String> {
     let mut focus = FOCUS.subscribe();
+    let mut slide = SLIDE.subscribe();
+    if focus.borrow().is_empty() {
+        SLIDE.send_replace(id.clone());
+    }
     let loading = show(id.clone(), true);
     tokio::pin!(loading);
     let mut foreground = false;
@@ -257,13 +266,14 @@ pub async fn preview(id: String) -> Result<String> {
             let wanted = focus.borrow_and_update();
             if *wanted == id {
                 foreground = true;
-            } else if foreground || !wanted.is_empty() {
+            } else if foreground || !wanted.is_empty() || *slide.borrow_and_update() != id {
                 return Ok(String::new());
             }
         }
         tokio::select! {
             result = &mut loading => return result,
             changed = focus.changed() => changed?,
+            changed = slide.changed(), if !foreground => changed?,
         }
     }
 }

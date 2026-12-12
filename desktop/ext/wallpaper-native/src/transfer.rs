@@ -352,10 +352,17 @@ async fn spotlight_download(
     let primary = spotlight_origin::for_engine(&routes).context("找不到聚焦原图")?;
     let probe_limit = if routes.len() > 1 { 4 } else { 25 };
     let attempt = async {
-        let origin = tokio::select! {
-            result = tokio::time::timeout(Duration::from_secs(probe_limit), probe(primary.client()?, primary.url.as_str(), None)) =>
-                result.context("聚焦原图连接超时")??,
-            _ = receiver.changed() => { queue::check(*receiver.borrow())?; anyhow::bail!("任务已结束"); }
+        // A streaming Microsoft edge may report the compressed HEAD length,
+        // ignore bytes=0-0 and still deliver a byte-perfect JPEG. Avoid both
+        // extra requests and compare the actual file to the pinned digest.
+        let origin = if primary.stream_only() {
+            Origin { url: primary.url.clone(), length: None, connections: 1 }
+        } else {
+            tokio::select! {
+                result = tokio::time::timeout(Duration::from_secs(probe_limit), probe(primary.client()?, primary.url.as_str(), None)) =>
+                    result.context("聚焦原图连接超时")??,
+                _ = receiver.changed() => { queue::check(*receiver.borrow())?; anyhow::bail!("任务已结束"); }
+            }
         };
         ensure!(origin.length.is_none_or(|n| n <= crate::spotlight_media::MAX_IMAGE), "聚焦原图超过大小上限");
         // Resume only on the same service. The filename also carries the
@@ -374,7 +381,10 @@ async fn spotlight_download(
         }).await?
     }.await;
     let failure = match attempt {
-        Ok(temp) => return Ok(temp),
+        Ok(temp) => {
+            primary.verified();
+            return Ok(temp);
+        }
         Err(error) => error,
     };
     queue::check(*receiver.borrow_and_update())?;
@@ -464,6 +474,11 @@ async fn fetch_with_engine(
                 .await?
         }
     };
+    // A successful probe can still be followed by a stalled body. Only
+    // Microsoft Spotlight originals have these interchangeable endpoints.
+    let mut idle = (temporary.starts_with("spotlight-")
+        && crate::spotlight_origin::is_microsoft_host(host))
+        .then(|| (0, std::time::Instant::now()));
     loop {
         let requested = *control.borrow_and_update();
         if requested == State::Cancelled {
@@ -479,6 +494,17 @@ async fn fetch_with_engine(
             queue::check(requested)?;
         }
         let status = engine.status(id).ok_or_else(|| anyhow!("下载已取消"))?;
+        if let Some((received, since)) = &mut idle {
+            if !status.state.is_active() || *received != status.progress.completed_size {
+                *received = status.progress.completed_size;
+                *since = std::time::Instant::now();
+            } else if since.elapsed() >= Duration::from_secs(9) {
+                // Do not leave the engine retrying in parallel with the
+                // alternate GET. Only the staging task owns this .part file.
+                engine.cancel(id, true).await?;
+                anyhow::bail!("聚焦原图传输停滞");
+            }
+        }
         match status.state {
             DownloadState::Completed => break,
             DownloadState::Error { message, .. } => return Err(anyhow!(message)),
@@ -567,9 +593,13 @@ pub fn progress() -> Result<String> {
             .into_iter()
             .filter(|job| job.state.is_active())
         {
+            let key = job.metadata.filename.as_deref().and_then(transfer_key);
+            let total = key.and_then(crate::spotlight_media::original_length)
+                .map(u64::from)
+                .or(job.progress.total_size);
             rows.push(
-                serde_json::json!({"id":job.id.to_string(), "date":job.metadata.filename.as_deref().and_then(transfer_key), "update":job.metadata.filename.as_deref() == Some("update.partial"), "name":job.metadata.name,
-                "received":job.progress.completed_size, "total":job.progress.total_size,
+                serde_json::json!({"id":job.id.to_string(), "date":key, "update":job.metadata.filename.as_deref() == Some("update.partial"), "name":job.metadata.name,
+                "received":job.progress.completed_size, "total":total,
                 "speed":job.progress.download_speed,"state":job.state.to_aria2_status()}),
             );
         }
@@ -599,7 +629,10 @@ pub async fn discard_paused(date: &str) -> Result<()> {
 }
 
 fn transfer_key(filename: &str) -> Option<&str> {
-    let (key, _) = filename.rsplit_once('-')?;
+    // Hostnames such as res-2.cdn.office.net contain their own dashes.
+    let split = if filename.starts_with("spotlight-") { "spotlight-".len() + 64 } else { 10 };
+    let (key, suffix) = filename.split_at_checked(split)?;
+    suffix.strip_prefix('-')?;
     crate::queue::validate_key(key).ok().map(|()| key)
 }
 
@@ -617,6 +650,17 @@ pub async fn pause(id: &str) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn transfer_keys_support_hyphenated_spotlight_cdn_names() {
+        let id = format!("spotlight-{}", "c".repeat(64));
+        for host in ["res-2.cdn.office.net", "res.cdn.office.net", "original"] {
+            assert_eq!(transfer_key(&format!("{id}-{host}.part")), Some(id.as_str()));
+        }
+        assert_eq!(transfer_key("2026-12-12-FourK.part"), Some("2026-12-12"));
+        assert_eq!(transfer_key("spotlight-invalid-cdn.part"), None);
+        assert_eq!(transfer_key("update.partial"), None);
+    }
 
     #[test]
     fn spotlight_sizes_reuse_originals_and_save_smaller_separate_files() {

@@ -1,5 +1,8 @@
 //! Transport for immutable Spotlight originals. No mirrors come from a feed:
 //! routes are derived from an approved URL, and the original SHA-256 is final.
+mod microsoft;
+pub(crate) use microsoft::is_microsoft_host;
+
 use crate::{region, spotlight, spotlight_media, transfer};
 use anyhow::{Context, Result, bail, ensure};
 use reqwest::{Client, Url};
@@ -18,6 +21,8 @@ enum Kind {
     Original,
     Static,
     Blob,
+    Microsoft,
+    MicrosoftRange,
 }
 
 #[derive(Clone, Debug)]
@@ -26,18 +31,36 @@ pub(crate) struct Route {
     kind: Kind,
 }
 
+static PARALLEL: Semaphore = Semaphore::const_new(7);
 static CLIENT: LazyLock<reqwest::Result<Client>> = LazyLock::new(|| {
     Client::builder()
         .user_agent("BingWallpaperLib/0.3")
         .connect_timeout(Duration::from_secs(4))
         .read_timeout(Duration::from_secs(5))
-        .timeout(Duration::from_secs(16))
+        .timeout(Duration::from_secs(180))
         .redirect(reqwest::redirect::Policy::none())
         .build()
 });
 
 impl Route {
+    pub(crate) fn stream_only(&self) -> bool {
+        self.kind == Kind::Microsoft
+    }
+
+    pub(crate) fn verified(&self) {
+        if self.microsoft() {
+            microsoft::remember(self);
+        }
+    }
+
+    fn microsoft(&self) -> bool {
+        matches!(self.kind, Kind::Microsoft | Kind::MicrosoftRange)
+    }
+
     pub fn client(&self) -> Result<&'static Client> {
+        if self.microsoft() {
+            return microsoft::client();
+        }
         if self.kind == Kind::Original {
             return transfer::image_client();
         }
@@ -101,6 +124,9 @@ fn routes(photo: &spotlight::Photo, source: Option<region::Source>) -> Result<Ve
     );
     let mut routes = Vec::new();
     let domestic = source == Some(region::Source::GitCode);
+    if let Some(nodes) = microsoft::routes(&url, domestic) {
+        return Ok(nodes);
+    }
     match url.host_str() {
         Some("raw.githubusercontent.com") => {
             // All accepted GitHub paths identify one repository and an exact
@@ -172,6 +198,9 @@ fn routes(photo: &spotlight::Photo, source: Option<region::Source>) -> Result<Ve
 
 pub(crate) fn candidates(photo: &spotlight::Photo) -> Result<Vec<Route>> {
     let mut routes = routes(photo, region::selected()?)?;
+    if routes.first().is_some_and(Route::microsoft) {
+        microsoft::prefer_recent(&mut routes);
+    }
     let mut hosts = COOLING.lock().unwrap_or_else(|poison| poison.into_inner());
     let now = Instant::now();
     hosts.retain(|_, until| *until > now);
@@ -227,16 +256,36 @@ pub(crate) fn progress(id: &str) -> Vec<u32> {
 }
 
 async fn request(route: &Route, photo: &spotlight::Photo) -> Result<Vec<u8>> {
-    static PARALLEL: Semaphore = Semaphore::const_new(7);
+    let bytes = if route.microsoft() {
+        microsoft::read(route, photo).await?
+    } else {
+        read_single(route, photo).await?
+    };
+    ensure!(
+        spotlight_media::verified(&bytes, &photo.id),
+        "聚焦原图 SHA-256 不匹配"
+    );
+    let dim = imagesize::blob_size(&bytes)?;
+    ensure!(
+        (dim.width, dim.height) == (photo.width as usize, photo.height as usize),
+        "聚焦原图尺寸不匹配"
+    );
+    Ok(bytes)
+}
+
+async fn read_single(route: &Route, photo: &spotlight::Photo) -> Result<Vec<u8>> {
     let _slot = PARALLEL.acquire().await?;
     let mut request = route
         .client()?
         .get(route.url.clone())
-        .timeout(Duration::from_secs(16));
+        .timeout(Duration::from_secs(180));
     if route.kind == Kind::Blob {
         request = request.header(reqwest::header::ACCEPT, "application/vnd.github.raw+json");
     }
-    let mut response = request.send().await.map_err(reqwest::Error::without_url)?;
+    let mut response = tokio::time::timeout(Duration::from_secs(8), request.send())
+        .await
+        .context("聚焦原图连接超时")?
+        .map_err(reqwest::Error::without_url)?;
     let status = response.status();
     if status.as_u16() == 429 || (route.kind == Kind::Blob && status.as_u16() == 403) {
         let seconds = response
@@ -254,9 +303,9 @@ async fn request(route: &Route, photo: &spotlight::Photo) -> Result<Vec<u8>> {
     );
     let reading = Reading::start(&photo.id, length);
     let mut bytes = Vec::with_capacity(length.unwrap_or_default().min(4 << 20) as usize);
-    while let Some(chunk) = response
-        .chunk()
+    while let Some(chunk) = tokio::time::timeout(Duration::from_secs(8), response.chunk())
         .await
+        .context("聚焦原图传输停滞")?
         .map_err(reqwest::Error::without_url)?
     {
         ensure!(
@@ -272,19 +321,12 @@ async fn request(route: &Route, photo: &spotlight::Photo) -> Result<Vec<u8>> {
         length.is_none_or(|n| n == bytes.len() as u64),
         "聚焦原图长度不符"
     );
-    ensure!(
-        spotlight_media::verified(&bytes, &photo.id),
-        "聚焦原图 SHA-256 不匹配"
-    );
-    let dim = imagesize::blob_size(&bytes)?;
-    ensure!(
-        (dim.width, dim.height) == (photo.width as usize, photo.height as usize),
-        "聚焦原图尺寸不匹配"
-    );
     Ok(bytes)
 }
 
 async fn race(photo: &spotlight::Photo, routes: Vec<Route>) -> Result<Vec<u8>> {
+    let microsoft = routes.first().is_some_and(Route::microsoft);
+    let hedge = Duration::from_millis(if microsoft { 400 } else { 600 });
     let mut waiting: VecDeque<_> = routes.into();
     let mut active = JoinSet::new();
     let mut reasons = Vec::new();
@@ -301,7 +343,7 @@ async fn race(photo: &spotlight::Photo, routes: Vec<Route>) -> Result<Vec<u8>> {
             });
         }
         let completed = if active.len() == 1 && !waiting.is_empty() {
-            match tokio::time::timeout(Duration::from_millis(600), active.join_next()).await {
+            match tokio::time::timeout(hedge, active.join_next()).await {
                 Ok(result) => result,
                 Err(_) => continue,
             }
@@ -310,10 +352,14 @@ async fn race(photo: &spotlight::Photo, routes: Vec<Route>) -> Result<Vec<u8>> {
         };
         let (route, result) = completed.context("聚焦原图任务已结束")??;
         match result {
-            Ok(bytes) => return Ok(bytes),
+            Ok(bytes) => {
+                route.verified();
+                return Ok(bytes);
+            }
             Err(e) => {
-                if let Some(err) = e.downcast_ref::<reqwest::Error>()
-                    && (err.is_connect() || err.is_timeout() || err.is_body())
+                if e.downcast_ref::<reqwest::Error>().is_some_and(|err| {
+                    err.is_connect() || err.is_timeout() || err.is_body() || err.is_decode()
+                }) || e.is::<tokio::time::error::Elapsed>()
                 {
                     cool_down(route.host(), 90);
                 }
