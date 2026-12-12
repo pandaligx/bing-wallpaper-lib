@@ -25,6 +25,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "title": "A cube for coral",
@@ -85,6 +86,23 @@
       "portrait_width": 1080,
       "portrait_height": 1920,
       "card": "a48052a5604c3696a7203ca61c92635d8a6017403091d53de79af15b3ec70573"
+    },
+    {
+      "id": "spotlight-3f322d302977c2481339a7bf9f0e05ec6d5431729723c236dab6a3cce4b8e2ef",
+      "date": "2026-12-12",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6f09eca7-4383-0fb3-acff-6f2cd194e55a_desktop-b018_ds_mpcdunedupilat_dune_du_pilat_france_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "title": "A dominant dune",
+      "description": "This overview, showing France's Great Dune of Pilat at low tide, is one of countless finely detailed images available in the Microsoft Planetary Computer. This vast, cloud-powered database lets scientists see a whole timeline of crisp satellite captures and environmental data for any location in the world. By analyzing this data, scientists can explore better ways to manage natural resources. For example, a scientist could match shots of Pilat year-over-year with historical wind and tidal data to show how and why the Great Dune has shifted over time.",
+      "copyright": "© Copernicus Sentinel Data 2025",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/1982fda9-76be-42b8-d09e-e203db141671_desktop-b018_ds_mpcdunedupilat_dune_du_pilat_france_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "d30f945e9b8553461d3905747842835718af37e992b00b11977e5ce0077f097e"
     },
     {
       "id": "spotlight-fc9427f1ccb5d88b1581cecbfa633a61f7035e7998cdf5b6cbf450c4d4438798",
@@ -902,7 +920,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/1cdcd815-2e6a-47b2-5584-b85b8a02f75a_desktop-b021_ds_reedflutecavechina_shutterstock_752725777_1080x1920.jpg",
       "portrait_width": 1080,
@@ -1578,6 +1597,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0326b5c5-9a7f-8450-407f-6e88c473263e_desktop-b024_ds_santaelenacanyontx_gettyimages-57117764_1080x1920.jpg",
@@ -1837,7 +1857,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/2d4cf219-4f20-7ed6-179e-ee36e133e618_desktop-b022_ds_bermaguirocksnsw_gettyimages-2207231868_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3487,7 +3508,8 @@
       "height": 2160,
       "markets": [
         "CN",
-        "MX"
+        "MX",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/68b30e55-abbc-56fe-e722-e951f47f40d6_desktop-b024_ds_angkorwatsunrise_gettyimages-163188137_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3698,7 +3720,7 @@
       "title": "Windows Spotlight",
       "description": "Utforska världen i bilder på din egen dator. Läs mer om dagens bakgrundsbild eller välj en annan.",
       "copyright": "© twildlife / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/86686e28-9c30-80ff-c5bf-81ace58ba1dc_desktop-b017_ds_horsesiceland_gettyimages-675063615_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f5efeb86-6015-362b-b3f0-ad48b59b58c4_desktop-b017_ds_horsesiceland_gettyimages-675063615_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
