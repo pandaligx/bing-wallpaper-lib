@@ -186,6 +186,34 @@ fn disconnects_bad_responses_and_stalls_dont_win_or_block() {
 }
 
 #[test]
+fn moving_on_or_closing_cancels_a_waiting_preview() {
+    let mut photos = archive();
+    let id = photos.next().unwrap().id;
+    let next = photos.next().unwrap().id;
+    crate::runtime().unwrap().block_on(async {
+        // Hold the per-photo lock so no request can escape the test. The
+        // viewer must abandon a queued load even while a save owns the lock.
+        let _guard = spotlight_media::acquire(&id).await.unwrap();
+        for target in [next, String::new()] {
+            spotlight_media::focus(id.clone());
+            let load = spotlight_media::preview(id.clone());
+            tokio::pin!(load);
+            assert!(
+                tokio::time::timeout(Duration::from_millis(20), &mut load)
+                    .await
+                    .is_err()
+            );
+            spotlight_media::focus(target);
+            let url = tokio::time::timeout(Duration::from_secs(1), load)
+                .await
+                .unwrap()
+                .unwrap();
+            assert!(url.is_empty());
+        }
+    });
+}
+
+#[test]
 fn fallback_restarts_with_a_verified_get_on_an_alternate_server() {
     let (photo, bytes) = fixture();
     crate::runtime().unwrap().block_on(async {

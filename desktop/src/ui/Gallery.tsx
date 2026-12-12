@@ -372,7 +372,12 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
 function LoadingRing() {
   const spin = createMotion();
   effect(() => {
-    void spin.play({ keyframes: { rotate: [0, 360] }, duration: 900, iterations: "infinite", easing: "linear" });
+    // The small activity indicator conveys progress even with Windows
+    // client-area effects off. Leave photo and dialog motion preferences alone.
+    void spin.play({
+      keyframes: [{ rotate: 0 }, { rotate: 360 }],
+      duration: 900, iterations: "infinite", easing: "linear", ignoreReduceMotion: true,
+    });
     return () => spin.stop();
   });
   return (
