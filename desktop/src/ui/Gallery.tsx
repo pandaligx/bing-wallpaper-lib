@@ -363,7 +363,7 @@ export function Preview(props: { photo: Photo }) {
     let current = true;
     let displayed = url;
     preview.set(id ? "" : url);
-    placeholder.set(id || thumbnail === url ? "" : thumbnail);
+    placeholder.set(id ? Library.spotlightPoster(id) : thumbnail === url ? "" : thumbnail);
     if (id) {
       void Library.spotlightThumbnail(id).then((value) => {
         if (current && !displayed) placeholder.set(value);

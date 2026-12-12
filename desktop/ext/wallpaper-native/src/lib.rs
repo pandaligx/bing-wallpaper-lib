@@ -337,7 +337,12 @@ impl Library {
             .map_err(|e| e.to_string())?.map_err(message)
     }
 
-    /// Decode a verified Spotlight original into a small disk-cached gallery image.
+    /// Resolve the first frame synchronously from the embedded WebP index.
+    pub fn spotlight_poster(id: String) -> String {
+        spotlight_media::poster(&id).unwrap_or_default()
+    }
+
+    /// Upgrade a visible tile to the regional high-resolution gallery image.
     pub async fn spotlight_thumbnail(id: String) -> Result<String, String> {
         runtime().map_err(message)?.spawn(spotlight_media::show(id, false)).await
             .map_err(|e| e.to_string())?.map_err(message)

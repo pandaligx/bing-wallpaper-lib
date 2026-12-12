@@ -9,7 +9,7 @@ import sys
 import time
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageOps
+from PIL import Image, ImageChops, ImageOps, ImageStat
 
 evidence = Path(sys.argv[1])
 window = subprocess.check_output(["xdotool", "search", "--onlyvisible", "--name", "必应每日壁纸库"], text=True).splitlines()[-1]
@@ -97,4 +97,16 @@ month = calendar.month_name[int(oldest[5:7])].lower()
 months = find("03-expanded", (0, 45, 198, 730), lambda w: month in w, scroll_at=(110, 650))
 click(months[month])
 find("04-month", (170, 22, 780, 750), lambda w: any(oldest in re.sub(r"[^0-9-]", "", s) for s in w))
-print(f"PASS: {count} unique offline Spotlight originals, stationary selector, archive date {oldest}")
+# A date label alone previously passed on an entirely empty grid. Inspect the
+# first three photographs above the labels, excluding borders and hover text.
+deadline = time.monotonic() + 4
+while True:
+    archive = frame()
+    detail = [max(ImageStat.Stat(archive.crop((x, 176, x + 140, 210))).stddev)
+              for x in (295, 605, 915)]
+    if min(detail) > 2 or time.monotonic() >= deadline:
+        break
+    time.sleep(.1)
+archive.save(evidence / "05-offline-photos.png")
+assert min(detail) > 2, f"Offline archive has blank photos: {detail}"
+print(f"PASS: {count} unique offline Spotlight originals, stationary selector, archive date {oldest}, visible photos {detail}")

@@ -4,6 +4,8 @@ The desktop prototype uses Native Shell 0.9.0 (commit `24aaed6cad66d4456cbaae514
 
 The Windows launcher enables the image loader, SVG and the shader adapter used by the gallery. Its release build uses full LTO and static CRT. The Linux AppImage includes an optimized headless task and the CJK font used for wallpaper titles. The GTK backend still dispatches decoded images ahead of redraw and can collect frame counts with its profiler panel hidden. The font-size control uses the native Slider thumb slot introduced in 0.8.0. [NSH 0.9.0 changes](https://github.com/longbridge/nsh/releases/tag/v0.9.0)
 
+Spotlight renders the matching 128 × 72 WebP poster from a sorted, embedded index during fast scrolling. After 85 ms on screen, visible cards request verified JPEG pages via the selected GitCode or GitHub mirror. Generating the posters uses existing gallery pages and never fetches extra originals. Run `python scripts/spotlight_cards.py` from the repository root with Pillow installed to rebuild a missing or damaged preview index.
+
 Use the magnifier beside the frame counter or Ctrl+F to search offline. The current gallery, archive month, favorites or download folder defines the scope. The layers button searches both galleries from Home. Titles, descriptions, credits, dates and local file names are matched case-insensitively. Separate terms with spaces. Escape restores the previous view. The index exists only while the field is open.
 
 From this directory:

@@ -14,6 +14,32 @@ use std::{
 };
 use tokio::sync::{Mutex, MutexGuard, Semaphore};
 
+const POSTER_INDEX: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/spotlight-posters.idx"));
+const POSTER_BYTES: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/spotlight-posters.webp"));
+
+fn poster_bytes(id: &str) -> Option<&'static [u8]> {
+    if !spotlight::valid_id(id) {
+        return None;
+    }
+    let mut key = [0; 32];
+    let hex = id.strip_prefix("spotlight-")?;
+    for (i, byte) in key.iter_mut().enumerate() {
+        *byte = u8::from_str_radix(hex.get(2 * i..2 * i + 2)?, 16).ok()?;
+    }
+    let (entries, _) = POSTER_INDEX.as_chunks::<40>();
+    let i = entries.binary_search_by(|row| row[..32].cmp(&key)).ok()?;
+    let record = entries.get(i)?;
+    let start = u32::from_le_bytes(record[32..36].try_into().ok()?) as usize;
+    let len = u32::from_le_bytes(record[36..40].try_into().ok()?) as usize;
+    POSTER_BYTES.get(start..start.checked_add(len)?)
+}
+
+pub fn poster(id: &str) -> Option<String> {
+    use base64::{Engine, engine::general_purpose::STANDARD};
+    let bytes = poster_bytes(id)?;
+    Some(format!("data:image/webp;base64,{}", STANDARD.encode(bytes)))
+}
+
 const MAX_IMAGE: u64 = 32 << 20;
 const BUDGET: u64 = 128 << 20;
 const CARD: &str = "spotlight-thumbnails";
@@ -235,7 +261,12 @@ pub async fn show(id: String, preview: bool) -> Result<String> {
         match try_page(&photo, &card).await {
             Ok(true) => return image_uri(&card),
             Ok(false) => (),
-            Err(e) => log::debug!("Spotlight page unavailable, using original: {e}"),
+            Err(e) => log::debug!("Spotlight card page unavailable: {e}"),
+        }
+        // Scrolling must never turn a regional outage into dozens of multi-MB
+        // requests to legacy origins. Explicit previews and downloads stay intact.
+        if let Some(uri) = poster(&id) {
+            return Ok(uri);
         }
     }
     let _guard = acquire(&id).await?;
@@ -287,8 +318,8 @@ pub async fn show(id: String, preview: bool) -> Result<String> {
     .await?
 }
 
-// Only the opening gallery page is embedded. Other pages travel through the
-// region's existing anonymous archive route, never through a release endpoint.
+// Full gallery JPEGs use the selected regional mirror. Only the opening JPEG
+// page is embedded in addition to the offline WebP layer.
 const COVER: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/spotlight-cover.bin"));
 const PAGE_LIMIT: usize = 4 << 20;
 
@@ -342,17 +373,30 @@ async fn download_page(source: crate::region::Source, hash: &str) -> Result<Vec<
         "zxyongyo-bing-wallpaper.json",
         &format!("spotlight-cards/{hash}.bin"),
     );
-    let client = reqwest::Client::builder()
-        .user_agent("BingWallpaperLib/0.3")
-        .timeout(Duration::from_secs(7))
-        .redirect(reqwest::redirect::Policy::custom(move |step| {
-            if step.previous().len() < 5 && crate::release::allowed(source, step.url()) {
-                step.follow()
-            } else {
-                step.error("Untrusted regional page redirect")
-            }
-        }))
-        .build()?;
+    static SLOTS: Semaphore = Semaphore::const_new(3);
+    static CN: std::sync::OnceLock<reqwest::Client> = std::sync::OnceLock::new();
+    static INTL: std::sync::OnceLock<reqwest::Client> = std::sync::OnceLock::new();
+    let _slot = SLOTS.acquire().await?;
+    let pool = match source {
+        crate::region::Source::GitCode => &CN,
+        crate::region::Source::GitHub => &INTL,
+    };
+    let client = if let Some(existing) = pool.get() {
+        existing.clone()
+    } else {
+        let fresh = reqwest::Client::builder()
+            .user_agent("BingWallpaperLib/0.3")
+            .timeout(Duration::from_secs(7))
+            .redirect(reqwest::redirect::Policy::custom(move |step| {
+                if step.previous().len() < 5 && crate::release::allowed(source, step.url()) {
+                    step.follow()
+                } else {
+                    step.error("Untrusted regional page redirect")
+                }
+            }))
+            .build()?;
+        pool.get_or_init(|| fresh).clone()
+    };
     let mut response = crate::regional_http::get(&client, url.parse()?).await?;
     let mut bytes = Vec::new();
     while let Some(chunk) = response.chunk().await? {
@@ -369,14 +413,16 @@ async fn try_page(photo: &Photo, path: &Path) -> Result<bool> {
     use std::collections::HashMap;
     use std::time::Instant;
     type Misses = HashMap<(String, &'static str), Instant>;
-    static LOCK: Mutex<Option<Misses>> = Mutex::const_new(None);
+    static LOCKS: LazyLock<[Mutex<Misses>; 256]> =
+        LazyLock::new(|| std::array::from_fn(|_| Mutex::new(HashMap::new())));
     static FIRST: LazyLock<String> = LazyLock::new(|| format!("{:x}", Sha256::digest(COVER)));
     let Some(hash) = &photo.card else {
         return Ok(false);
     };
     // Coalesce visible cards from the same page. On failure back off per region
     // instead of issuing another page request from every visible row.
-    let mut state = LOCK.lock().await;
+    let stripe = u8::from_str_radix(hash.get(..2).context("Invalid page key")?, 16)?;
+    let mut misses = LOCKS[usize::from(stripe)].lock().await;
     if card_ready(path) {
         return Ok(true);
     }
@@ -386,8 +432,7 @@ async fn try_page(photo: &Photo, path: &Path) -> Result<bool> {
         let Some(source) = crate::region::selected()? else {
             return Ok(false);
         };
-        let misses = state.get_or_insert_with(HashMap::new);
-        misses.retain(|_, at| at.elapsed() < Duration::from_secs(900));
+        misses.retain(|_, at| at.elapsed() < Duration::from_secs(30));
         let key = (hash.clone(), source.name());
         if misses.contains_key(&key) {
             return Ok(false);
@@ -415,9 +460,7 @@ async fn try_page(photo: &Photo, path: &Path) -> Result<bool> {
         Ok::<_, anyhow::Error>(())
     })
     .await??;
-    if let Some(misses) = state.as_mut() {
-        misses.retain(|(key, _), _| key != hash);
-    }
+    misses.retain(|(key, _), _| key != hash);
     Ok(card_ready(path))
 }
 
@@ -427,6 +470,42 @@ mod tests {
 
     fn id(value: u8) -> String {
         format!("spotlight-{}", format!("{value:02x}").repeat(32))
+    }
+
+    #[test]
+    fn every_embedded_card_decodes_without_network_or_profile() {
+        let mut ids = std::collections::BTreeSet::new();
+        for data in [
+            include_str!("../../../../assets/data/windows-spotlight.json"),
+            include_str!("../../../../assets/data/windows-spotlight-history.json"),
+            include_str!("../../../../assets/data/windows-spotlight-history-2024.json"),
+        ] {
+            let doc: serde_json::Value = serde_json::from_str(data).unwrap();
+            for row in doc["images"].as_array().unwrap() {
+                if row["card"].is_string() {
+                    ids.insert(row["id"].as_str().unwrap().to_owned());
+                }
+            }
+        }
+        assert!(ids.len() > 1800);
+        let start = std::time::Instant::now();
+        for id in &ids {
+            let jpg = poster_bytes(id).unwrap_or_else(|| panic!("no poster for {id}"));
+            let img = image::load_from_memory_with_format(jpg, image::ImageFormat::WebP).unwrap();
+            assert!(img.width() <= 128 && img.height() <= 72);
+        }
+        println!(
+            "Verified {} local posters in {:?}",
+            ids.len(),
+            start.elapsed()
+        );
+        assert!(poster("../dummy").is_none());
+        assert!(poster(&id(0)).is_none());
+        assert!(
+            poster(ids.first().unwrap())
+                .unwrap()
+                .starts_with("data:image/webp;base64,")
+        );
     }
 
     #[test]
