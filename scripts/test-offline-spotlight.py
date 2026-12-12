@@ -36,8 +36,10 @@ def read_words(image, box):
     for item in csv.DictReader(io.StringIO(data.decode()), delimiter="\t"):
         word = item["text"].lower().strip("()[]|., ")
         if word:
-            words[word] = (box[0] + (int(item["left"]) + int(item["width"])/2)/3,
-                           box[1] + (int(item["top"]) + int(item["height"])/2)/3)
+            point = (box[0] + (int(item["left"]) + int(item["width"])/2)/3,
+                     box[1] + (int(item["top"]) + int(item["height"])/2)/3)
+            if word not in words or words[word][1] < point[1]:
+                words[word] = point
     return words
 
 
@@ -95,7 +97,13 @@ scrolled = find("03-scrolled", tab_box, lambda w: "spotlight" in w)
 assert abs(scrolled["spotlight"][1] - tabs["spotlight"][1]) <= 2, "Source selector moved with the gallery"
 click(sidebar[year])
 month = calendar.month_name[int(oldest[5:7])].lower()
-months = find("03-expanded", (0, 45, 198, 730), lambda w: month in w, scroll_at=(110, 650))
+# The current year stays expanded. Its February can be visible before the
+# oldest year's February scrolls into view. The oldest group has no successor.
+def oldest_month_visible(words):
+    return year in words and month in words and words[month][1] > words[year][1]
+
+
+months = find("03-expanded", (0, 245, 198, 730), oldest_month_visible, scroll_at=(110, 650))
 click(months[month])
 find("04-month", (170, 22, 780, 750), lambda w: any(oldest in re.sub(r"[^0-9-]", "", s) for s in w))
 # A date label alone previously passed on an entirely empty grid. Inspect the
