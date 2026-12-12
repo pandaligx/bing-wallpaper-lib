@@ -16,6 +16,23 @@
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
     },
     {
+      "id": "spotlight-fcfd2cf0acb5b72f9855bc544706bd4a25b49b53d66221b35487119ff35514e8",
+      "date": "2026-12-12",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a73086c0-934f-1e81-83d5-db010e136f5d_desktop-b025_ds_riverabstracticeland_gettyimages-1572517228_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "title": "Iceland aswirl",
+      "description": "From the right distance, something so simple as silt whirling in water seems straight out of that psychedelic sequence from '2001: A Space Odyssey.' No special effects here, just a bit of real-life future tech: Our shot was snapped by a drone as it buzzed high over Iceland. Since glaciers cover about 10% of the island nation's land area (a figure that's unfortunately shrinking), scenes of bluish glacial flour mixing with muddy rivers and lagoons are common—though you need to zoom out for the full lava lamp effect.",
+      "copyright": "© Artur Debat / Moment / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/038765ed-8d87-cfdc-4c0b-84a43f0bc597_desktop-b025_ds_riverabstracticeland_gettyimages-1572517228_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "34c89bcf86b466800e7652a44aa81bb3ab7a2ff96d0fb2ea3ac55a97c955f002"
+    },
+    {
       "id": "spotlight-f7816e399595f850094fd20f2cef7618c13ff669e0bc3af87220e83714cdf963",
       "date": "2026-12-12",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/ef3d4cd1-1826-b900-0fa7-e5c9661558fa_desktop-b027_ds_suzhouchina_gettyimages-860109120_3840x2160.jpg",
@@ -64,18 +81,39 @@
       "card": "55cb34baefcac6399c7e46b1a78954a89db8c961f1158bf4197651120e7b4965"
     },
     {
+      "id": "spotlight-d78e2aa48c423ddefd4b3dfffabce0f2dc1935f19ae5027362f2158795af37aa",
+      "date": "2026-12-12",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/50d43114-9dec-fefa-fb62-f7ea61087838_desktop-b021_ds_galtajirajasthanindia_gettyimages-2080737173_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CH"
+      ],
+      "title": "Spa für die Seele?",
+      "description": "Die Galtaji-Tempelanlage liegt versteckt in einer Schlucht zwischen felsigen Hügeln außerhalb von Jaipur, Indien, und erstreckt sich über fast einen Kilometer abschüssiges Gelände. Eine kalte Quelle hoch in den Hügeln ergießt sich in sieben Tempelteiche namens „Kunds“, die inmitten der Tempel in unterschiedlichen Höhen liegen. Diese Gewässer gelten im Hinduismus als heilig, und Galtaji zieht gläubige Menschen aus ganz Indien an, die in den Kunds baden. (Der Gewässer am unteren Rand unseres Fotos ist Galta Kund, der als der heiligste von allen gilt.) Neben hinduistischen Pilgern und neugierigen Touristen finden Sie hier noch eine weitere, schelmischere Kohorte: Ein Rudel von mehreren Dutzend Rhesusaffen, bekannt als die „Galta Gang“, lebt in den Tempeln und stibitzt oft Snacks sowie glänzende Gegenstände von unachtsamen Reisenden.",
+      "copyright": "© al_la / iStock / Getty Images Plus",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/1b37d017-b929-6809-5427-62638144241a_desktop-b021_ds_galtajirajasthanindia_gettyimages-2080737173_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "34c89bcf86b466800e7652a44aa81bb3ab7a2ff96d0fb2ea3ac55a97c955f002"
+    },
+    {
       "id": "spotlight-d76e3f26ceadc8ff0390173dacba93ec7c7c694d744f8c8a73cb1bd445f3b63e",
       "date": "2026-12-12",
       "title": "Windows 焦點",
       "description": "直接透過桌面上的圖片探索世界。深入了解今天的背景影像，或換一張新的。",
       "copyright": "© Artie Photography (Artie Ng) / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/62c443df-fcba-9e9f-0a29-b5c4e5bcfe5e_desktop-b024_ds_angkorwatdetail_gettyimages-523345872_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b16d8954-6815-3e35-1e7f-95e15deef432_desktop-b024_ds_angkorwatdetail_gettyimages-523345872_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "HK"
+        "HK",
+        "NL"
       ],
-      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/63adc2dd-e032-2772-2aff-d6624f0db480_desktop-b024_ds_angkorwatdetail_gettyimages-523345872_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
     },
     {
       "id": "spotlight-d6b3b5bb463329c25370cb34024636430db8f360ae89240b3a53525e4305864c",
@@ -83,13 +121,17 @@
       "title": "Compacte et charmante",
       "description": "Le paysage urbain resserré de Cefalù, en Sicile, est dominé par deux profils caractéristiques : l’un présente une masse imposante, c’est le rocher de Cefalù, haut de 270 mètres. L’autre, à une échelle plus réduite, est la cathédrale de la ville, avec ses deux clochers (près du centre de notre photo). L’édifice date de 1131, date à laquelle Roger II, roi de Sicile, ordonna que la ville fut déplacée du sommet du rocher (là où les anciens Grecs l’avaient fondée) vers le port en contrebas. La construction commença cette même année, dans un style rappelant les origines normandes du souverain. L’intérieur possède plusieurs mosaïques byzantines colorées bien conservées.",
       "copyright": "© Pol Albarrán / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b4e5edf8-9d87-d92e-d496-e12a6f52b331_desktop-b017_ds_cefalusicily_gettyimages-2088396937_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/49ff97e2-964e-c14e-8285-9d3466ee6ef7_desktop-b017_ds_cefalusicily_gettyimages-2088396937_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "BE"
+        "BE",
+        "CN"
       ],
-      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/12f22642-73b1-bda7-65e1-5d532747120b_desktop-b017_ds_cefalusicily_gettyimages-2088396937_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
     },
     {
       "id": "spotlight-d098abb5e9c96dae2e4d734cb951a5cd1f7e3976c8e5c1f6d256d629c5094ffa",
@@ -193,10 +235,11 @@
     {
       "id": "spotlight-b3bcc7e3254af3f9b7d603e1b9db783d90ee0eff55783fc6d0ab802f087ffdba",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2650fb5a-b5eb-5e60-27e5-8e51e24c83d2_desktop-b025_ds_webbpismis24_nasa_54764951141_b7e2ea6e51_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ef666926-1195-1f42-3de3-a43bcff89a3a_desktop-b025_ds_webbpismis24_nasa_54764951141_b7e2ea6e51_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "DE"
       ],
       "title": "Sternenwiege",
@@ -362,10 +405,11 @@
     {
       "id": "spotlight-80582bcda1866da9ac7cd79c52530494310c52a3b8ce6c5f7ad4a03feac1fcbd",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/46dfce51-b846-a417-31f8-14b52e99d031_desktop-b018_ds_chamonixfrance_gettyimages-168857735_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/07c05a15-fd51-5986-5c0c-5b1ff9bbbe47_desktop-b018_ds_chamonixfrance_gettyimages-168857735_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CH",
         "US"
       ],
       "title": "Sporty summits",
@@ -470,9 +514,13 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "NL",
         "NO"
       ],
-      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/260d7232-2644-5426-5d1d-154334aacca8_desktop-b020_ds_dragonflyloosestrife_gettyimages-1435491821_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
     },
     {
       "id": "spotlight-70377d4b3ee035bc2fac730f81257389988a35813bdef824d3512af94a8b4a27",
@@ -480,13 +528,17 @@
       "title": "Where 'bergs are born",
       "description": "As the ice caps around it have slowly shrunk, the iceberg-laden lake known as Jökulsárlón has only grown wider and deeper. The lake began forming in the 1930s as meltwater filled the recesses left by Breiðamerkurjökull glacier, which began retreating in the 19th century. In recent decades, glacial melting has kicked into high gear, reportedly doubling Jökulsárlón in size from the 1990s to the mid-2000s. Though its growth is a reminder of threats facing glaciers worldwide, it's rightfully a popular attraction: Visitors are often lucky enough to witness the 'birth' of icebergs as they calve off Breiðamerkurjökull and splash into the open water.",
       "copyright": "© Cavan Images / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4a46db8e-6214-a531-774f-fc457d40f1a0_desktop-b023_ds_jokulsarlonlakeiceland_superstock_5514-48128164_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/68b1c422-0124-6f97-c5e3-bb89f0cf082f_desktop-b023_ds_jokulsarlonlakeiceland_superstock_5514-48128164_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "NL",
         "US"
       ],
-      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b970d358-34de-8c96-efa6-96cce8b8f523_desktop-b023_ds_jokulsarlonlakeiceland_superstock_5514-48128164_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
     },
     {
       "id": "spotlight-6c4a1c7f7d3b81e87864184d2079ca1aed3574d3b57bf3e2e006c47a021c393f",
@@ -529,7 +581,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "title": "航海家的中途停靠点",
       "description": "在距离旧金山约 48 公里的这片区域，德雷克湾 (Drakes Bay) 的波涛拍打着饱经冲刷的德雷克海滩 (Drakes Beach)，德雷克河口 (Drakes Estero) 在我们身后汇入海湾，而弗朗西斯·德雷克爵士大道 (Sir Francis Drake Boulevard) 则源源不断地带来一批又一批游客。为什么这些名称都包含“德雷克”呢？1579 年，英国海船长弗朗西斯·德雷克 (Francis Drake) 在环球航行中途，将船只停靠在这片雷斯岬国家海岸公园 (Point Reyes National Seashore) 进行维修。据说，这些苍白的沙质坡地让德雷克与船员们回忆起了多佛白崖 (Cliffs of Dover)，船员的航海日志表明，海岸米沃克人 (Coast Miwok) 曾在此款待这些思乡的水手长达一个多月。",
@@ -874,6 +927,23 @@
       "portrait_width": 1080,
       "portrait_height": 1920,
       "card": "9b1e8473b4cc5d738952a0160632b568ace144e4659e1979270434e827ae3ebb"
+    },
+    {
+      "id": "spotlight-094d0ff4fd5d01baf42834f638f475b785c5bc9515afbbb209e39a8a65a4fa2e",
+      "date": "2026-12-12",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7594c78b-850c-2563-a5d6-14421edfefa3_desktop-b021_ds_whitehavenabstract_gettyimages-148601241_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CH"
+      ],
+      "title": "Schaumkronen am Whitehaven",
+      "description": "Von oben gesehen erscheinen die rollenden Wellen des Korallenmeers am Whitehaven Beach wie winzige, weiße Pinselstriche über einer aquamarinfarbenen Wasserfarben-Lavierung. Dieser über 6 Kilometer lange Strand auf Whitsunday Island, der größten der 74 Inseln in der Region Whitsunday Islands in Queensland gehört zu den reinsten weißen Quarzsandstränden der Welt. Besucher hier haben viel Platz, um sich einer Vielzahl von Aktivitäten hinzugeben. Einige schwimmen, während andere schnorcheln, eine Wanderung durch den Wald unternehmen oder mit einem guten Buch im Sand entspannen. Wegen ihrer Lage am westlichen Rand des Great Barrier Reef nahe des australischen Festlands sind die Whitsunday Islands ein beliebtes Ziel für Abenteuerreisende und Sonnenanbeter gleichermaßen.",
+      "copyright": "© Richard I'Anson / Stone / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/f9368273-7d45-d243-29cf-0dac4f546e13_desktop-b021_ds_whitehavenabstract_gettyimages-148601241_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "34c89bcf86b466800e7652a44aa81bb3ab7a2ff96d0fb2ea3ac55a97c955f002"
     },
     {
       "id": "spotlight-037dd817baa90dbe707c67b9990d1d5174bb63197fda28beb70d061a633ef224",
@@ -1245,6 +1315,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "CN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/a76ffeb9-06ae-efb8-35e9-b271518f3cc9_desktop-b017_ds_hanakapiaikauai_gettyimages-1142844681_1080x1920.jpg",
@@ -2386,6 +2457,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "CN",
         "US"
       ],
@@ -2404,6 +2476,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/f015c0a0-dc08-9215-cf71-cb175b1c8455_desktop-b025_ds_lagobiancoswissalps_gettyimages-1346370959_1080x1920.jpg",
@@ -2525,6 +2598,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/bbbc4a0c-2de9-df89-cb5e-10a3b1873d6f_desktop-b021_ds_treelakeoaxaca_gettyimages-1211423679_1080x1920.jpg",
@@ -2755,6 +2829,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CH",
         "CN",
         "FR",
         "US"
@@ -3228,11 +3303,12 @@
       "title": "鱼儿要小心",
       "description": "鲜亮的羽翼和精准的捕猎技巧，使得翠鸟科鸟类成为全球观鸟者的最爱。普通翠鸟遍布欧洲、亚洲和北非，常常如同蓝色电光般一闪而过，俯冲捕捉水中猎物。在静息时 - 比如这只摄于德国的个体 - 翠鸟通常会一动不动地栖于水面上方，耐心地搜寻游鱼踪迹。如果根本看不到翠鸟的身影，可能意味着生态系统出现了问题：翠鸟对水质高度敏感，因此被视为指示物种。",
       "copyright": "© Photo Art / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/33c3ca8c-63b3-f264-5ee9-a34964b39665_desktop-b023_ds_kingfishergermany_gettyimages-1352980505_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/544b22a1-80a4-ee64-0c21-3cc1a9b43740_desktop-b023_ds_kingfishergermany_gettyimages-1352980505_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "NL"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/400bcc56-e427-fccd-902f-330e00f6cf41_desktop-b023_ds_kingfishergermany_gettyimages-1352980505_1080x1920.jpg",
       "portrait_width": 1080,
@@ -5482,10 +5558,11 @@
       "title": "Go with the gusts",
       "description": "Our paragliding pal here is taking advantage of the many winds that zigzag above Lake Garda, the largest lake in Italy. The steep surroundings give rise to so many winds, in fact, that many of these gales have names. Two are especially important to the local gliding and sailing scenes: the Ora and the Pelèr. On most summer mornings, the vigorous Pelèr blows south until around noon, when the Ora picks up and heads back north. Together, the twin winds create a sailor's superhighway at the narrow northern end of the lake.",
       "copyright": "© Viaframe / Corbis / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/66e4755d-40f5-329a-12bf-7995e4c79511_desktop-b018_ds_lakegardaparaglider_gettyimages-2171168134_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/19b01517-c2d2-81ae-6f9d-8add3ab4c446_desktop-b018_ds_lakegardaparaglider_gettyimages-2171168134_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "FR",
         "US"
       ],
@@ -5968,7 +6045,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/484094c6-74ea-9d69-46c5-efe8c8f5c438_desktop-b023_ds_torontoskyline_gettyimages-165090427_1080x1920.jpg",
       "portrait_width": 1080,
