@@ -87,3 +87,7 @@ pub fn extract_aria2c() -> Result<PathBuf> {
     }
     bail!("无法创建唯一的 aria2c.exe 临时文件")
 }
+
+pub(crate) fn bundled_bing() -> &'static str {
+    include_str!("../assets/data/zxyongyo-bing-wallpaper.json")
+}

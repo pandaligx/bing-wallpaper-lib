@@ -2,7 +2,7 @@ import { TransferProgress } from "./TransferProgress";
 import { computed, createMotion, effect, Image, keymap, List, signal, View, windowSize } from "nsh";
 import { currentWindow } from "nsh/desktop";
 import { Text } from "./Text";
-import type { ListRef, ViewRef } from "nsh";
+import type { ListRef, ReadonlyListSource, ViewRef } from "nsh";
 import { Icon } from "./Icon";
 import { CarouselImage } from "./CarouselImage";
 import { QualityBadge } from "./QualityBadge";
@@ -24,7 +24,7 @@ import {
   transfers,
 } from "../library";
 import type { Photo } from "../library";
-import { canApply, run, smoothWheel, t } from "../preferences";
+import { canApply, reportError, run, smoothWheel, t } from "../preferences";
 import { Library } from "wallpaper-native";
 import { Action, GlassAction } from "./Action";
 import { captionShade, GlassToolbar, glass, glassPress, PhotoLens } from "./Glass";
@@ -223,6 +223,12 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
     scrolled.set(y > 12);
     heroVisible.set(!heroHeight || y < heroHeight);
   }
+  // NSH 0.9 reads only mounted rows. Do not build keys for the entire archive
+  // when the periodic refresh replaces a snapshot or the user changes gallery.
+  const rows = computed<ReadonlyListSource<Photo>>(() => {
+    const snapshot = entries();
+    return { length: snapshot.length, at: (index: number) => snapshot[index] };
+  });
   let grid: ListRef | undefined;
   let previousSection: string | undefined;
   let previousColumns = 0;
@@ -242,7 +248,7 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
     scrolled.set(index > 0);
     setTimeout(() => {
       if (turn !== version || section() !== key || !grid) return;
-      if (index) grid.scrollToIndex({ index, animated: false });
+      if (index && entries().length) grid.scrollToIndex({ index: Math.min(index, entries().length - 1), animated: false });
       else grid.scrollToOffset({ offset: 0, animated: false });
     }, 0);
   });
@@ -258,7 +264,7 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
         ref={(node) => {
           grid = node;
         }}
-        each={entries()}
+        each={rows()}
         keyExtractor={photoKey}
         class="flex-1"
         header={
@@ -309,7 +315,7 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
               >
                 <Thumbnail src={photo().thumbnail} spotlightId={photo().id} failed={() => missing.set(true)} />
                 <If when={overImage()}><QualityBadge photo={photo()} id={"quality-" + photoKey(photo())} /></If>
-                <If when={hovered() || missing() || !photo().thumbnail}>
+                <If when={hovered() || missing() || (!photo().id && !photo().thumbnail)}>
                   <View class="absolute bottom-0 inset-x-0 items-center px-2 pt-4 pb-1" style={captionShade}>
                     <Text class="text-xs text-white text-center line-clamp-1">
                       {photo().headline || photo().date}
@@ -342,9 +348,26 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
   );
 }
 export function Preview(props: { photo: Photo }) {
+  const preview = signal("");
+  const placeholder = signal("");
   effect(() => {
-    const url = props.photo.preview;
-    return () => { setTimeout(() => releasePreview(url), 0); };
+    const { id, preview: url, thumbnail } = props.photo;
+    let current = true;
+    let displayed = url;
+    preview.set(id ? "" : url);
+    placeholder.set(id || thumbnail === url ? "" : thumbnail);
+    if (id) {
+      void Library.spotlightThumbnail(id).then((value) => {
+        if (current && !displayed) placeholder.set(value);
+      }).catch(() => {});
+      void Library.spotlightPreview(id).then((value) => {
+        if (current) { displayed = value; preview.set(value); }
+      }).catch((error) => { if (current) reportError(error); });
+    }
+    return () => {
+      current = false;
+      if (displayed) setTimeout(() => releasePreview(displayed), 0);
+    };
   });
   const item = () => props.photo;
   const list = () => entries();
@@ -365,10 +388,10 @@ export function Preview(props: { photo: Photo }) {
       anchor={previewAnchor}
       photo={() => (
         <View class="absolute inset-0">
-          <If when={item().thumbnail && item().thumbnail !== item().preview}>
-            <Image src={item().thumbnail} class="absolute inset-0" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+          <If when={!!placeholder()}>
+            <Image src={placeholder()} class="absolute inset-0" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
           </If>
-          <Image src={item().preview} class="absolute inset-0" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+          <Image src={preview() || undefined} class="absolute inset-0" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
         </View>
       )}
       details={() => (

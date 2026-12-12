@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# NSH 0.8.0 invokes appimagetool --no-appstream APPDIR IMAGE after assembling APPDIR.
+# NSH 0.9.0 invokes appimagetool --no-appstream APPDIR IMAGE after assembling APPDIR.
 set -euo pipefail
 [[ $# -eq 3 && "$1" == "--no-appstream" && -f "$2/AppRun" ]]
 appdir=$2

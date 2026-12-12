@@ -3,6 +3,7 @@
 pub mod archive;
 mod catalog;
 mod spotlight;
+mod spotlight_media;
 mod diagnostics;
 #[path = "../../../../src/i18n.rs"]
 pub mod i18n;
@@ -338,7 +339,13 @@ impl Library {
 
     /// Decode a verified Spotlight original into a small disk-cached gallery image.
     pub async fn spotlight_thumbnail(id: String) -> Result<String, String> {
-        runtime().map_err(message)?.spawn(spotlight::thumbnail(id)).await
+        runtime().map_err(message)?.spawn(spotlight_media::show(id, false)).await
+            .map_err(|e| e.to_string())?.map_err(message)
+    }
+
+    /// Reuse the same SHA-256 verified file as the grid and the download queue.
+    pub async fn spotlight_preview(id: String) -> Result<String, String> {
+        runtime().map_err(message)?.spawn(spotlight_media::show(id, true)).await
             .map_err(|e| e.to_string())?.map_err(message)
     }
 

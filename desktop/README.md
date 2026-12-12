@@ -1,8 +1,8 @@
 # NSH desktop development
 
-The desktop prototype uses Native Shell 0.8.0 (commit `9a8afffa70042b74600217e0862ae7e364635e61`) with a TSX interface and an in-process Rust module. Install the matching CLI from [the official release](https://github.com/longbridge/nsh/releases/tag/v0.8.0). The source for gosh-dl 0.6.4 is locked at `9f6ff470a854be7ff49dadc609207eb53da4bdbc`. Its HTTP and storage features run on the application's Tokio runtime.
+The desktop prototype uses Native Shell 0.9.0 (commit `24aaed6cad66d4456cbaae5145694dd9c1aafae0`) with a TSX interface and an in-process Rust module. Install the matching CLI from [the official release](https://github.com/longbridge/nsh/releases/tag/v0.9.0). The source for gosh-dl 0.6.4 is locked at `9f6ff470a854be7ff49dadc609207eb53da4bdbc`. Its HTTP and storage features run on the application's Tokio runtime.
 
-The Windows launcher enables the image loader, SVG and the shader adapter used by the gallery. Its release build uses full LTO and static CRT. The Linux AppImage includes an optimized headless task and the CJK font used for wallpaper titles. The GTK backend still dispatches decoded images ahead of redraw and can collect frame counts with its profiler panel hidden. The font-size control uses the native Slider thumb slot introduced in 0.8.0. [NSH 0.8.0 changes](https://github.com/longbridge/nsh/releases/tag/v0.8.0)
+The Windows launcher enables the image loader, SVG and the shader adapter used by the gallery. Its release build uses full LTO and static CRT. The Linux AppImage includes an optimized headless task and the CJK font used for wallpaper titles. The GTK backend still dispatches decoded images ahead of redraw and can collect frame counts with its profiler panel hidden. The font-size control uses the native Slider thumb slot introduced in 0.8.0. [NSH 0.9.0 changes](https://github.com/longbridge/nsh/releases/tag/v0.9.0)
 
 From this directory:
 
@@ -18,7 +18,7 @@ Use `nsh run --target linux` on Linux. Windows release builds use the repository
 
 Linux packaging uses Ubuntu 24.04. The build collects the shared libraries of the packaged GTK application and its scheduled worker, the matching ELF loader, GTK schemas and library copyright notices. The launcher passes its library path directly to the loader so desktop utilities such as `gsettings` and `kwriteconfig` use their system libraries. The `offline-appimage` workflow job opens the package on Ubuntu 22.04 without system GTK 4 in a network namespace containing only loopback. Existing Linux updaters match the published `-linux-x86_64.AppImage` suffix exactly.
 
-The GTK backend under `linux/nsh-platform-linux` comes from the pinned `nsh-platform-linux` 0.8.0 crate (SHA-256 `d658a379dfa454bc599a261cc84dd3ee6f3df9f4c8c1efc5c79c55cff1899d45`). Its `src/image.rs` dispatches decoded images and progress before GTK's next redraw so a busy carousel can display the incoming photograph. The project Cargo configuration selects it for native tests and packaging. The package script checks the release compiler's dependency records for this source.
+The GTK backend under `linux/nsh-platform-linux` comes from the pinned `nsh-platform-linux` 0.9.0 crate (SHA-256 `7bb86716ab993e9cfe562cfe9b3fcf135b80d16f7a0d7db8304ed9dda071d9b6`). Its `src/image.rs` dispatches decoded images and progress before GTK's next redraw so a busy carousel can display the incoming photograph. The project Cargo configuration selects it for native tests and packaging. The package script checks the release compiler's dependency records for this source.
 
 Windows reads the existing user archive, favourites and download settings from `%LOCALAPPDATA%/BingWallpaperLib`. The project archive provider is GitCode for mainland China and GitHub elsewhere. Images and recent records are supplied by Bing. Verify both mirrors anonymously before opening the update channel.
 

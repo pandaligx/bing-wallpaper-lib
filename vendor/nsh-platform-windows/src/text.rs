@@ -66,7 +66,7 @@ use windows::{
                 DWRITE_HIT_TEST_METRICS, DWRITE_INFORMATIONAL_STRING_WIN32_FAMILY_NAMES,
                 DWRITE_INLINE_OBJECT_METRICS, DWRITE_LINE_METRICS,
                 DWRITE_LINE_SPACING_METHOD_UNIFORM, DWRITE_MATRIX, DWRITE_MEASURING_MODE,
-                DWRITE_MEASURING_MODE_NATURAL, DWRITE_OVERHANG_METRICS,
+                DWRITE_MEASURING_MODE_NATURAL, DWRITE_OVERHANG_METRICS, DWRITE_PIXEL_GEOMETRY_FLAT,
                 DWRITE_READING_DIRECTION_LEFT_TO_RIGHT, DWRITE_READING_DIRECTION_RIGHT_TO_LEFT,
                 DWRITE_RENDERING_MODE_ALIASED, DWRITE_RENDERING_MODE_NATURAL_SYMMETRIC,
                 DWRITE_STRIKETHROUGH, DWRITE_TEXT_ALIGNMENT, DWRITE_TEXT_ALIGNMENT_CENTER,
@@ -1212,6 +1212,13 @@ fn is_break(unit: Option<&u16>) -> bool {
     )
 }
 
+/// True for whitespace stripped before a trimming ellipsis so an end
+/// ellipsis never follows a space.
+fn is_trim_space(unit: Option<&u16>) -> bool {
+    unit.and_then(|&u| char::from_u32(u32::from(u)))
+        .is_some_and(char::is_whitespace)
+}
+
 /// The line metrics of a configured layout.
 fn line_metrics(layout: &IDWriteTextLayout, buf: &mut Vec<DWRITE_LINE_METRICS>) {
     if buf.is_empty() {
@@ -1460,12 +1467,19 @@ pub struct DWriteTextEngine {
     faces: RefCell<FxHashMap<FaceKey, Rc<Face>>>,
     /// Fonts runs are set in, by face and size.
     fonts: RefCell<FxHashMap<(usize, u32), Arc<FontInfo>>>,
-    /// Typographies by `fontVariant`.
-    typographies: RefCell<FxHashMap<u8, IDWriteTypography>>,
+    /// Typographies by variant and explicit feature settings.
+    typographies: RefCell<
+        FxHashMap<(nsh_core::FontVariant, nsh_core::FontFeatureSettings), IDWriteTypography>,
+    >,
     /// The registered fonts as of [`FONT_GENERATION`].
     custom: RefCell<(u64, Option<IDWriteFontCollection>)>,
     /// Bounded LRU/TTL retention set for nodes currently reflowing width.
     hot_reflow: RefCell<HotReflowCache>,
+    /// Test-set clock for hot-reflow touches and sweeps: when set,
+    /// [`layout_at`]'s retention touch stamps this instant and idle sweeps
+    /// compare against it instead of the wall clock, so the bounded-cache
+    /// test is deterministic on slow runners. `None` outside tests.
+    hot_reflow_clock: Cell<Option<Instant>>,
 }
 
 /// The first strong direction of `s`: right to left for Hebrew and Arabic
@@ -1523,6 +1537,39 @@ fn range(start: u32, end: u32) -> DWRITE_TEXT_RANGE {
     }
 }
 
+fn create_typography(
+    factory: &IDWriteFactory2,
+    style: &ResolvedTextStyle,
+) -> Option<IDWriteTypography> {
+    // SAFETY: COM calls on live objects.
+    unsafe {
+        let typography = factory.CreateTypography().ok()?;
+        for (tag, value) in style.font_feature_settings.effective(style.font_variant) {
+            let _ = typography.AddFontFeature(DWRITE_FONT_FEATURE {
+                nameTag: DWRITE_FONT_FEATURE_TAG(u32::from_le_bytes(tag)),
+                parameter: value,
+            });
+        }
+        Some(typography)
+    }
+}
+
+/// Inputs draw their placeholders with DirectWrite, separately from the
+/// native RichEdit body. Keep the legacy placeholder typography unchanged
+/// when only `fontVariant` is set.
+pub(crate) fn apply_placeholder_typography(
+    layout: &IDWriteTextLayout,
+    style: &ResolvedTextStyle,
+    len: u32,
+) {
+    if style.font_feature_settings != Default::default()
+        && let Some(typography) = create_typography(&crate::gfx::dwrite(), style)
+    {
+        // SAFETY: COM calls on live objects with the placeholder's text range.
+        let _ = unsafe { layout.SetTypography(&typography, range(0, len)) };
+    }
+}
+
 impl DWriteTextEngine {
     /// An engine whose default family is `ui_family`.
     pub(crate) fn new(ui_family: Arc<str>) -> Self {
@@ -1539,18 +1586,39 @@ impl DWriteTextEngine {
             typographies: RefCell::default(),
             custom: RefCell::new((u64::MAX, None)),
             hot_reflow: RefCell::default(),
+            hot_reflow_clock: Cell::new(None),
         }
     }
 
     fn sweep_hot_reflow(&self) {
         if !self.hot_reflow.borrow().ring.is_empty() {
-            self.hot_reflow.borrow_mut().sweep_expired(Instant::now());
+            // A pinned test clock also drives the sweep: touches stamp the
+            // pinned instant, so judging them against the wall clock would
+            // expire early entries once a slow loop outlasts the TTL.
+            let now = self.hot_reflow_clock.get().unwrap_or_else(Instant::now);
+            self.hot_reflow.borrow_mut().sweep_expired(now);
         }
     }
 
     #[cfg(test)]
     fn sweep_hot_reflow_at(&self, now: Instant) {
         self.hot_reflow.borrow_mut().sweep_expired(now);
+    }
+
+    /// Pins the instant the hot-reflow retention touches stamp and idle
+    /// sweeps compare against (tests): with a clock pinned, `layout_at`'s
+    /// touches share one instant and never expire mid-loop, so laying
+    /// out more nodes than [`MAX_HOT_REFLOW`] stays deterministic even when
+    /// the loop outlasts [`HOT_REFLOW_TTL`] on a slow runner.
+    #[cfg(test)]
+    fn set_hot_reflow_clock(&self, now: Instant) {
+        self.hot_reflow_clock.set(Some(now));
+    }
+
+    /// Releases a clock pinned by [`Self::set_hot_reflow_clock`].
+    #[cfg(test)]
+    fn clear_hot_reflow_clock(&self) {
+        self.hot_reflow_clock.set(None);
     }
 
     /// The height of a line in `style` when it sets no line height, as this
@@ -1651,26 +1719,17 @@ impl DWriteTextEngine {
         build_fallback(&self.factory, families, custom)
     }
 
-    fn typography(&self, variant: nsh_core::FontVariant) -> Option<IDWriteTypography> {
-        if let Some(t) = self.typographies.borrow().get(&variant.0) {
+    fn typography(&self, style: &ResolvedTextStyle) -> Option<IDWriteTypography> {
+        let key = (style.font_variant, style.font_feature_settings);
+        if let Some(t) = self.typographies.borrow().get(&key) {
             return Some(t.clone());
         }
-        // SAFETY: COM calls on live objects.
-        let typography = unsafe {
-            let t = self.factory.CreateTypography().ok()?;
-            for tag in variant.tags() {
-                let b = tag.as_bytes();
-                let tag = u32::from_le_bytes([b[0], b[1], b[2], b[3]]);
-                let _ = t.AddFontFeature(DWRITE_FONT_FEATURE {
-                    nameTag: DWRITE_FONT_FEATURE_TAG(tag),
-                    parameter: 1,
-                });
-            }
-            t
-        };
-        self.typographies
-            .borrow_mut()
-            .insert(variant.0, typography.clone());
+        let typography = create_typography(&self.factory, style)?;
+        let mut cache = self.typographies.borrow_mut();
+        if cache.len() >= 256 {
+            cache.clear();
+        }
+        cache.insert(key, typography.clone());
         Some(typography)
     }
 
@@ -1679,6 +1738,10 @@ impl DWriteTextEngine {
         let base = t.paragraph_strut_or_first();
         let face = self.face(&base);
         let custom = if face.custom { self.custom() } else { None };
+        let locale_name = t
+            .locale
+            .map(|locale| HSTRING::from(locale.as_str()))
+            .unwrap_or_default();
         // SAFETY: COM calls on live objects with valid strings.
         unsafe {
             let format = self
@@ -1690,7 +1753,7 @@ impl DWriteTextEngine {
                     font_style(base.italic),
                     DWRITE_FONT_STRETCH_NORMAL,
                     base.font_size.0.max(0.1),
-                    &HSTRING::new(),
+                    &locale_name,
                 )
                 .ok()?;
             if let Some(fallback) = &face.fallback
@@ -1723,7 +1786,11 @@ impl DWriteTextEngine {
             } else {
                 DWRITE_READING_DIRECTION_LEFT_TO_RIGHT
             });
-            let _ = format.SetWordWrapping(if t.no_wrap {
+            // Single-line text stays on one line so DirectWrite trims
+            // character-by-character at the box width (matching CoreText,
+            // Pango, StaticLayout, and Web) instead of word-wrapping a long
+            // following token off line 1 before applying the ellipsis.
+            let _ = format.SetWordWrapping(if t.no_wrap || t.max_lines == 1 {
                 DWRITE_WORD_WRAPPING_NO_WRAP
             } else {
                 DWRITE_WORD_WRAPPING_EMERGENCY_BREAK
@@ -1776,8 +1843,8 @@ impl DWriteTextEngine {
                 {
                     let _ = s.SetCharacterSpacing(0.0, style.letter_spacing.0, 0.0, r);
                 }
-                if style.font_variant.0 != 0
-                    && let Some(typography) = self.typography(style.font_variant)
+                if (style.font_variant.0 != 0 || style.font_feature_settings != Default::default())
+                    && let Some(typography) = self.typography(style)
                 {
                     let _ = layout.SetTypography(&typography, r);
                 }
@@ -1926,6 +1993,7 @@ impl DWriteTextEngine {
             && lines.len() > shown
             && shown > 0
             && lines[shown - 1].newlineLength > 0
+            && !lines[shown - 1].isTrimmed.as_bool()
     }
 
     /// The extents above and below the baseline of the line of `p` from
@@ -2362,7 +2430,7 @@ impl DWriteTextEngine {
             } else {
                 None
             };
-            let (drawn, recording, text) = match &cut {
+            let (drawn, mut recording, text) = match &cut {
                 Some(c) => (
                     &c.layout,
                     Self::record(&c.layout, &c.placeholders, &c.indents),
@@ -2417,6 +2485,102 @@ impl DWriteTextEngine {
                     .round()
                     .max(0.0) as usize
             };
+            // DirectWrite's character trimming on an unwrapped line can end
+            // right after a space ("Cache layer …"). Strip trailing whitespace
+            // before any trimming sign and close the gap in line alignment.
+            if cut.is_none() && recording.runs.iter().any(|r| r.sign) {
+                let align = match p.attributed.align {
+                    TextAlign::Auto if p.attributed.rtl || p.rtl => 1.0f32,
+                    TextAlign::Justify if p.rtl => 1.0,
+                    TextAlign::Auto | TextAlign::Left | TextAlign::Justify => 0.0,
+                    TextAlign::Center => 0.5,
+                    TextAlign::Right => 1.0,
+                };
+                for line_idx in 0..shown {
+                    if !recording
+                        .runs
+                        .iter()
+                        .any(|r| r.sign && line_of(r.y) == line_idx)
+                    {
+                        continue;
+                    }
+                    let last_attachment_index = recording
+                        .objects
+                        .iter()
+                        .filter_map(|&(n, _, oy)| {
+                            let a = p.attachments.get(n)?;
+                            (line_of(oy + a.height) == line_idx).then_some(a.index)
+                        })
+                        .max();
+                    let mut non_sign: Vec<usize> = recording
+                        .runs
+                        .iter()
+                        .enumerate()
+                        .filter_map(|(i, r)| {
+                            (!r.sign && line_of(r.y) == line_idx && !r.indices.is_empty())
+                                .then_some(i)
+                        })
+                        .collect();
+                    non_sign.sort_by_key(|&i| {
+                        recording.runs[i].indices.iter().copied().max().unwrap_or(0)
+                    });
+                    let mut removed = 0.0f32;
+                    let mut cut_at: Option<u32> = None;
+                    for &run_idx in non_sign.iter().rev() {
+                        let raw = &mut recording.runs[run_idx];
+                        let mut keep = raw.indices.len();
+                        while keep > 0 {
+                            let idx = raw.indices[keep - 1];
+                            if last_attachment_index.is_some_and(|a| p.orig(idx) <= a) {
+                                break;
+                            }
+                            if !is_trim_space(text.get(idx as usize)) {
+                                break;
+                            }
+                            removed += raw.advances[keep - 1];
+                            cut_at = Some(idx);
+                            keep -= 1;
+                        }
+                        if keep < raw.indices.len() {
+                            raw.glyphs.truncate(keep);
+                            raw.advances.truncate(keep);
+                            raw.offsets.truncate(keep);
+                            raw.indices.truncate(keep);
+                        }
+                        if keep > 0 {
+                            break;
+                        }
+                    }
+                    if removed > 0.0 {
+                        let (non_sign_shift, sign_shift) = if p.rtl {
+                            (-removed * (1.0 - align), removed * align)
+                        } else {
+                            (removed * align, -removed * (1.0 - align))
+                        };
+                        for raw in &mut recording.runs {
+                            if line_of(raw.y) != line_idx {
+                                continue;
+                            }
+                            if raw.sign {
+                                raw.x += sign_shift;
+                                if let Some(at) = cut_at {
+                                    raw.indices.fill(at);
+                                }
+                            } else {
+                                raw.x += non_sign_shift;
+                            }
+                        }
+                        for &mut (n, ref mut ox, oy) in &mut recording.objects {
+                            if let Some(a) = p.attachments.get(n)
+                                && line_of(oy + a.height) == line_idx
+                            {
+                                *ox += non_sign_shift;
+                            }
+                        }
+                    }
+                }
+                recording.runs.retain(|r| !r.glyphs.is_empty());
+            }
             // Runs by line, with the extent of their glyphs that are not
             // trailing whitespace.
             let mut runs: Vec<(usize, Run, Ink)> = Vec::with_capacity(recording.runs.len());
@@ -2574,10 +2738,11 @@ impl DWriteTextEngine {
                     // constraint changed since the previous layout (live window
                     // resize or split-view drag): retain DirectWrite state in
                     // the bounded hot-reflow cache so subsequent drag frames
-                    // reuse the COM layout without rebuilding it.
-                    self.hot_reflow
-                        .borrow_mut()
-                        .touch(&p.transient, Instant::now());
+                    // reuse the COM layout without rebuilding it. The touch
+                    // stamps the pinned test clock when one is set, so the
+                    // bounded-cache test stays deterministic.
+                    let now = self.hot_reflow_clock.get().unwrap_or_else(Instant::now);
+                    self.hot_reflow.borrow_mut().touch(&p.transient, now);
                 } else {
                     // Initial static layout or same-width re-layout: glyph runs
                     // and line metrics are now in `WinLayout`, so drop COM
@@ -2710,6 +2875,11 @@ impl DWriteTextEngine {
 impl TextEngine for DWriteTextEngine {
     type Prepared = Prepared;
 
+    fn supports_input_font_features(&self) -> bool {
+        // Native RichEdit inputs do not apply explicit OpenType features.
+        false
+    }
+
     fn draws_colors_from_text(&self) -> bool {
         // Colors and decorations are read from the drawn text's spans.
         true
@@ -2778,7 +2948,12 @@ impl TextEngine for DWriteTextEngine {
         {
             width = width.min(max.max(0.0));
         }
-        Size::new(Points(width.ceil()), Points(height.ceil()))
+        // The width rounds up so a measured width never wraps the text when
+        // laid out at it. The height stays exact: a fractional line height
+        // (22.75) must stack like a View of that height, and layout snaps the
+        // final edges to device pixels (rounding up per label accumulated
+        // 0.25 pt per line, #4717).
+        Size::new(Points(width.ceil()), Points(height))
     }
 
     fn first_baseline(&self, p: &Prepared, width: Points) -> Option<Points> {
@@ -2949,8 +3124,8 @@ thread_local! {
 /// Drops the cached DirectWrite rendering params so the next frame picks up
 /// updated ClearType, font-smoothing, or monitor settings.
 pub(crate) fn invalidate_rendering_params() {
-    RENDERING_PARAMS.with_borrow_mut(FxHashMap::clear);
-    RENDERING_PARAMS_GENERATION.with(|g| g.set(g.get() + 1));
+    let _ = RENDERING_PARAMS.try_with(|m| m.borrow_mut().clear());
+    let _ = RENDERING_PARAMS_GENERATION.try_with(|g| g.set(g.get() + 1));
 }
 
 /// Generation bumped whenever [`invalidate_rendering_params`] runs.
@@ -2985,12 +3160,18 @@ fn font_smoothing_enabled() -> bool {
 /// DirectWrite rendering params for the monitor displaying `hwnd` (or the
 /// default params when `hwnd` is invalid).
 ///
-/// Starts from the monitor's ClearType Tuner settings (preserving pixel
-/// geometry, ClearType level, grid-fit mode, and aliased mode when font
-/// smoothing is disabled), switches smoothed text to symmetric antialiasing
+/// Starts from the monitor's ClearType Tuner settings (preserving gamma,
+/// contrast, grid-fit mode, and aliased mode when font smoothing is
+/// disabled), switches smoothed text to symmetric antialiasing
 /// (`DWRITE_RENDERING_MODE_NATURAL_SYMMETRIC`) so curves and CJK strokes are
 /// antialiased on both axes at 1x and 1.5x DPI, and applies minimum gamma and
 /// contrast floors matching Chromium/Skia.
+///
+/// Text is grayscale-antialiased (ClearType level `0`, flat pixel geometry),
+/// as Windows 11's own title bars and WinUI text: subpixel ClearType leaves
+/// blue and red fringes on light text over dark backgrounds, and would differ
+/// from text drawn where ClearType has no background (translucent layers,
+/// canvas recordings), which is grayscale anyway.
 pub(crate) fn rendering_params(hwnd: HWND) -> Option<IDWriteRenderingParams> {
     let monitor = if hwnd.is_invalid() {
         HMONITOR::default()
@@ -3028,8 +3209,6 @@ fn build_rendering_params(monitor: HMONITOR) -> Option<IDWriteRenderingParams> {
             .cast::<IDWriteRenderingParams1>()
             .map_or(enhanced_contrast, |p1| p1.GetGrayscaleEnhancedContrast())
             .max(MIN_TEXT_CONTRAST);
-        let cleartype_level = base.GetClearTypeLevel();
-        let pixel_geometry = base.GetPixelGeometry();
         let base_mode = base.GetRenderingMode();
         let grid_fit_mode = base
             .cast::<IDWriteRenderingParams2>()
@@ -3045,8 +3224,8 @@ fn build_rendering_params(monitor: HMONITOR) -> Option<IDWriteRenderingParams> {
                 gamma,
                 enhanced_contrast,
                 grayscale_contrast,
-                cleartype_level,
-                pixel_geometry,
+                0.0,
+                DWRITE_PIXEL_GEOMETRY_FLAT,
                 rendering_mode,
                 grid_fit_mode,
             )
@@ -3071,6 +3250,11 @@ struct Resources {
 
 thread_local! {
     static RESOURCES: RefCell<Option<Rc<Resources>>> = const { RefCell::new(None) };
+}
+
+pub(crate) fn clear_thread_cache() {
+    let _ = RESOURCES.try_with(|r| r.borrow_mut().take());
+    invalidate_rendering_params();
 }
 
 fn resources(gfx: &Gfx) -> Option<Rc<Resources>> {
@@ -3753,6 +3937,28 @@ pub(crate) fn clear_selected() {
     }
 }
 
+/// Drops any TLS selection owned by `surface_key` when that surface stops or
+/// drops so a removed text view (and its cached D2D shadow effect) cannot
+/// outlive its surface.
+pub(crate) fn clear_selected_for(surface_key: u64) {
+    let removed = SELECTED
+        .try_with(|s| {
+            let mut slot = s.borrow_mut();
+            if slot.as_ref().is_some_and(|(k, _)| *k == surface_key) {
+                slot.take()
+            } else {
+                None
+            }
+        })
+        .ok()
+        .flatten();
+    if let Some((_, view)) = removed
+        && let Some(sel) = view_selection(&view)
+    {
+        sel.range.take();
+    }
+}
+
 /// True when the text can be selected (`selectable`).
 pub(crate) fn selectable(state: &ViewState) -> bool {
     state.text.as_ref().is_some_and(|t| t.text.is_selectable())
@@ -3899,9 +4105,19 @@ fn dragged(key: u64, view: &NshView, s: &Selection, dx: f32, dy: f32, x: f32, y:
         let Some(layout) = drawn.layout.downcast::<WinLayout>() else {
             return;
         };
-        let caret = layout
-            .hit_test(x - drawn.content.origin.x.0, y - drawn.content.origin.y.0)
-            .offset;
+        // Above the text its start, below it its end, as a browser selects
+        // when the pointer leaves a text up or down; beside it, on the
+        // nearest line (past a line's end, its end).
+        let content = drawn.content;
+        let caret = if y < content.top().0 {
+            0
+        } else if y >= content.bottom().0 {
+            drawn.text.text.encode_utf16().count() as u32
+        } else {
+            layout
+                .hit_test(x - content.origin.x.0, y - content.origin.y.0)
+                .offset
+        };
         extend(&drawn.text.text, s.anchor.get(), caret, s.unit.get())
     };
     select(key, view, Some(range));
@@ -4394,6 +4610,61 @@ mod tests {
             .collect()
     }
 
+    /// An end ellipsis follows no whitespace on any backend (#4681).
+    /// When DirectWrite's character trimming lands after a space on an
+    /// unwrapped single line ("for the catalogue …"), `layout_inner` strips
+    /// the trailing whitespace before the trimming sign and closes the gap;
+    /// this holds it to the rule at every width, whichever way the text is
+    /// aligned.
+    #[test]
+    fn an_end_ellipsis_follows_no_whitespace() {
+        let engine = engine();
+        let source = "Cache layer for the catalogue service and the details of it";
+        let units: Vec<u16> = source.encode_utf16().collect();
+        let mut cut = 0;
+        for align in [TextAlign::Left, TextAlign::Center, TextAlign::Right] {
+            for max_lines in [1, 2] {
+                for half in 60..=500 {
+                    let width = half as f32 / 2.0;
+                    let mut t = text(&[(source, plain(15.0))]);
+                    t.max_lines = max_lines;
+                    t.ellipsize = EllipsizeMode::Tail;
+                    t.align = align;
+                    let (_, layout) = layout_of(&engine, &t, Some(width));
+                    let l = layout.downcast::<WinLayout>().unwrap();
+                    let at = format!("{align:?}, {max_lines} lines, {width}px");
+                    let Some(line) = l.lines.last() else {
+                        continue;
+                    };
+                    let runs = &l.runs[line.runs.clone()];
+                    let Some(sign) = runs.iter().find(|r| r.sign) else {
+                        // It fits.
+                        continue;
+                    };
+                    cut += 1;
+                    // The last character shown, by its glyphs' clusters.
+                    let shown = runs
+                        .iter()
+                        .filter(|r| !r.sign)
+                        .flat_map(|r| r.indices.iter().copied())
+                        .max()
+                        .expect(&at);
+                    let c = char::from_u32(u32::from(units[shown as usize])).unwrap();
+                    assert!(!c.is_whitespace(), "{at}: the ellipsis follows {c:?}");
+                    // The sign stands against the shown text.
+                    let ink_end = runs
+                        .iter()
+                        .filter(|r| !r.sign)
+                        .map(|r| r.left() + r.width())
+                        .fold(f32::MIN, f32::max);
+                    let gap = sign.left() - ink_end;
+                    assert!(gap.abs() < 1.0, "{at}: a gap of {gap}px before the sign");
+                }
+            }
+        }
+        assert!(cut >= 20, "{cut} cut lines: the widths prove nothing");
+    }
+
     #[test]
     fn families() {
         assert_eq!(family_names(r#"'A\\B', 'A\"B'"#, "X"), [r"A\B", "A\"B"]);
@@ -4560,7 +4831,10 @@ mod tests {
             assert!((l.height.0 - 30.0).abs() < 0.01, "{l:?}");
             assert!((l.y.0 - 30.0 * i as f32).abs() < 0.01, "{l:?}");
         }
-        assert_eq!(size.height, Points((30.0 * lines.len() as f32).ceil()));
+        assert!(
+            (size.height.0 - 30.0 * lines.len() as f32).abs() < 0.01,
+            "{size:?}"
+        );
         // A bigger span only grows its own line.
         let small = plain(14.0);
         let t = text(&[
@@ -4602,9 +4876,10 @@ mod tests {
     #[test]
     fn font_variants_apply() {
         let engine = engine();
-        let digits = |variant: u8| {
+        let digits = |variant: u8, features: &str| {
             let style = ResolvedTextStyle {
                 font_variant: nsh_core::FontVariant(variant),
+                font_feature_settings: nsh_core::FontFeatureSettings::parse(features).unwrap(),
                 // Not the UI font: that is another one in some languages.
                 font_family: Some(nsh_core::FontFamily::new("Segoe UI")),
                 ..plain(20.0)
@@ -4614,12 +4889,48 @@ mod tests {
                 .width
         };
         // Segoe UI's digits are tabular; proportional ones make "1" narrow.
-        let proportional = digits(nsh_core::FontVariant::PROPORTIONAL_NUMS);
-        assert!(
-            proportional < digits(0) - px(5.0),
-            "{proportional} {}",
-            digits(0)
-        );
+        let variant = nsh_core::FontVariant::PROPORTIONAL_NUMS;
+        let proportional = digits(variant, "normal");
+        let normal = digits(0, "normal");
+        assert!(proportional < normal - px(5.0), "{proportional} {normal}");
+        assert_eq!(digits(0, "'pnum' 1"), proportional);
+        assert_eq!(digits(variant, "'pnum' 0"), normal);
+        assert_eq!(digits(variant, "normal"), proportional);
+    }
+
+    #[test]
+    fn input_placeholder_applies_explicit_font_features() {
+        let engine = engine();
+        let width = |features: &str, variant| {
+            let style = ResolvedTextStyle {
+                font_family: Some(nsh_core::FontFamily::new("Segoe UI")),
+                font_variant: nsh_core::FontVariant(variant),
+                font_feature_settings: nsh_core::FontFeatureSettings::parse(features).unwrap(),
+                ..plain(20.0)
+            };
+            let t = text(&[("1111 abc", style)]);
+            let format = engine.format(&t, false).unwrap();
+            let units: Vec<u16> = t.text.encode_utf16().collect();
+            // SAFETY: COM calls with valid text and live objects.
+            let layout = unsafe {
+                engine
+                    .factory
+                    .CreateTextLayout(&units, &format, UNBOUNDED_WIDTH, UNBOUNDED)
+            }
+            .unwrap();
+            apply_placeholder_typography(&layout, &style, units.len() as u32);
+            let mut metrics = DWRITE_TEXT_METRICS::default();
+            // SAFETY: COM call with a local out value.
+            unsafe { layout.GetMetrics(&mut metrics) }.unwrap();
+            metrics.widthIncludingTrailingWhitespace
+        };
+        let variant = nsh_core::FontVariant::PROPORTIONAL_NUMS;
+        let normal = width("normal", 0);
+        let proportional = width("'pnum' 1", 0);
+        assert!(proportional < normal - 5.0, "{proportional} {normal}");
+        // Do not change the existing variant-only placeholder rendering.
+        assert_eq!(width("normal", variant), normal);
+        assert_eq!(width("'pnum' 0", variant), normal);
     }
 
     #[test]
@@ -4705,7 +5016,24 @@ mod tests {
             (small_first.1 - plain_first.1).abs() < 0.01,
             "baseline: small first {small_first:?}, plain first {plain_first:?}"
         );
-        assert!((plain_first.0 - 23.0).abs() < 0.01, "{plain_first:?}");
+        assert!((plain_first.0 - 22.75).abs() < 0.01, "{plain_first:?}");
+    }
+
+    /// Single-line labels with a fractional line height measure exactly that
+    /// height, so ten of them stack as tall as ten Views of the same height
+    /// instead of 0.25 pt more each (#4717).
+    #[test]
+    fn a_fractional_line_height_is_not_rounded_up() {
+        let engine = engine();
+        let style = ResolvedTextStyle {
+            font_size: px(14.0),
+            line_height: px(22.75),
+            ..Default::default()
+        };
+        let t = text(&[("A", style)]);
+        let size = engine.measure(&engine.prepare(&t), None);
+        assert!((size.height.0 - 22.75).abs() < 0.01, "{size:?}");
+        assert!((10.0 * size.height.0 - 227.5).abs() < 0.1, "{size:?}");
     }
 
     /// A text's first baseline (what `align-items: baseline` lines it up
@@ -4829,6 +5157,26 @@ mod tests {
             assert_eq!(shown.starts_with("Start"), keeps_start, "{mode:?}: {shown}");
             assert_eq!(shown.ends_with(", end"), keeps_end, "{mode:?}: {shown}");
         }
+    }
+
+    #[test]
+    fn single_line_tail_ellipsis_keeps_partial_following_word() {
+        let engine = engine();
+        let mut t = text(&[("· 116.204.99.124", plain(13.0))]);
+        t.max_lines = 1;
+        t.ellipsize = EllipsizeMode::Tail;
+        let prepared = engine.prepare(&t);
+        let full = engine.measure(&prepared, None);
+        let narrow = engine.measure(&prepared, Some(px(full.width.0 * 0.7)));
+        let layout = engine.layout(&prepared, narrow);
+        let lines = engine.lines(&layout);
+        assert_eq!(lines.len(), 1);
+        assert!((lines[0].x + lines[0].width).0 <= narrow.width.0 + 1.0);
+        let shown = drawn(&t, &layout);
+        assert!(
+            shown.starts_with("· 116"),
+            "single-line ellipsis must truncate inside the following word: {shown:?}"
+        );
     }
 
     #[test]
@@ -5322,7 +5670,7 @@ mod tests {
     }
 
     #[test]
-    fn rendering_params_use_symmetric_antialiasing_and_floors() {
+    fn rendering_params_use_grayscale_symmetric_antialiasing_and_floors() {
         let factory = crate::gfx::dwrite();
         // SAFETY: COM calls on the live DirectWrite factory.
         let base = unsafe { factory.CreateRenderingParams() }.unwrap();
@@ -5333,8 +5681,8 @@ mod tests {
             assert!(params.GetEnhancedContrast() >= MIN_TEXT_CONTRAST);
             let p1: IDWriteRenderingParams1 = params.cast().unwrap();
             assert!(p1.GetGrayscaleEnhancedContrast() >= MIN_TEXT_CONTRAST);
-            assert_eq!(params.GetPixelGeometry(), base.GetPixelGeometry());
-            assert_eq!(params.GetClearTypeLevel(), base.GetClearTypeLevel());
+            assert_eq!(params.GetPixelGeometry(), DWRITE_PIXEL_GEOMETRY_FLAT);
+            assert_eq!(params.GetClearTypeLevel(), 0.0);
             let expected_mode = if base.GetRenderingMode() == DWRITE_RENDERING_MODE_ALIASED
                 || !font_smoothing_enabled()
             {
@@ -5640,11 +5988,17 @@ mod tests {
         }
         assert_eq!(nodes.iter().filter(|p| p.has_dwrite()).count(), 0);
 
-        // Width-changing reflow retains at most `MAX_HOT_REFLOW` most recent nodes.
+        // Width-changing reflow retains at most `MAX_HOT_REFLOW` most recent
+        // nodes. The loop stamps each retention touch with a pinned clock:
+        // on a busy runner it can outlast `HOT_REFLOW_TTL`, and wall-clock
+        // stamps would let early entries expire before the loop ends.
+        let reflow_clock = Instant::now();
+        engine.set_hot_reflow_clock(reflow_clock);
         for p in &nodes {
             let m = engine.measure(p, Some(px(300.0)));
             let _ = engine.layout(p, m);
         }
+        engine.clear_hot_reflow_clock();
         assert_eq!(
             nodes.iter().filter(|p| p.has_dwrite()).count(),
             MAX_HOT_REFLOW,
@@ -5660,7 +6014,7 @@ mod tests {
         );
 
         // Once quiet past `HOT_REFLOW_TTL`, sweeping releases all remaining layouts.
-        engine.sweep_hot_reflow_at(Instant::now() + HOT_REFLOW_TTL + Duration::from_millis(1));
+        engine.sweep_hot_reflow_at(reflow_clock + HOT_REFLOW_TTL + Duration::from_millis(1));
         assert_eq!(
             nodes.iter().filter(|p| p.has_dwrite()).count(),
             0,
@@ -5823,5 +6177,64 @@ mod tests {
         assert_eq!(resident_rel, 0);
         assert_eq!(lines_bytes_rel, 0);
         assert_eq!(resident_keep, NODES);
+    }
+
+    #[test]
+    fn dropping_surface_clears_only_its_tls_text_selection() {
+        std::thread::spawn(|| {
+            let engine = engine();
+            let s1 = crate::surface::Surface::new(Default::default());
+            let s2 = crate::surface::Surface::new(Default::default());
+
+            let make_text = |id| {
+                let view = NshView::new(id, nsh_core::ViewKind::Text);
+                let mut t = text(&[("Hello selectable world", plain(15.0))]);
+                t.selectable = Some(true);
+                let t = Arc::new(t);
+                let (size, layout) = layout_of(&engine, &t, None);
+                set(
+                    &view,
+                    &t,
+                    &layout,
+                    Bounds::new(nsh_core::Point::default(), size),
+                );
+                view
+            };
+
+            let v1 = make_text(101);
+            let v2 = make_text(102);
+
+            select(s1.key(), &v1, Some((0, 5)));
+            assert!(
+                SELECTED
+                    .with_borrow(|s| s.as_ref().is_some_and(|(k, v)| *k == s1.key() && *v == v1))
+            );
+
+            // Dropping s2 must not clear s1's selection.
+            let s2_key = s2.key();
+            drop(s2);
+            assert!(
+                SELECTED
+                    .with_borrow(|s| s.as_ref().is_some_and(|(k, v)| *k == s1.key() && *v == v1))
+            );
+
+            // Dropping s1 releases its strong NshView from TLS SELECTED.
+            drop(s1);
+            assert!(SELECTED.with_borrow(|s| s.is_none()));
+            assert_eq!(view_selection(&v1).unwrap().range.get(), None);
+
+            // Clearing another key when v2 is selected leaves v2 intact.
+            let s3 = crate::surface::Surface::new(Default::default());
+            select(s3.key(), &v2, Some((0, 5)));
+            clear_selected_for(s2_key);
+            assert!(
+                SELECTED
+                    .with_borrow(|s| s.as_ref().is_some_and(|(k, v)| *k == s3.key() && *v == v2))
+            );
+            drop(s3);
+            assert!(SELECTED.with_borrow(|s| s.is_none()));
+        })
+        .join()
+        .expect("isolated text selection teardown thread panicked");
     }
 }

@@ -70,6 +70,6 @@
 
 下载、预览与更新窗共用 6 像素进度条。文件大小已知时，填充段在 200 毫秒内过渡到接收比例；未知时，40% 宽的指示段按 1.4 秒周期移动。开启系统减少动态效果后，未知进度使用两秒的透明度渐变。确认删除的弹窗向读屏软件报出操作对象和数量。[Glisse 组件样式](https://github.com/0kzh/glisse/blob/91ea5e93786588b57c952ba28add1a4192caecc0/src/styles.css)
 
-图标工具栏参考 NSH Gallery 的 Toolbar 示例，设置分组参考 Tasks 的工具区，窗口和菜单参考 Desktop 的原生示例。交互和密度使用与运行时一致的 0.8.0 版本核对。[Gallery 工具栏](https://github.com/longbridge/nsh/blob/v0.8.0/examples/gallery/demos/ToolbarDemo.tsx) · [Tasks](https://github.com/longbridge/nsh/tree/v0.8.0/examples/tasks) · [Desktop](https://github.com/longbridge/nsh/tree/v0.8.0/examples/desktop) · [NSH 设计指南](https://nsh.dev/docs/design-guides/)
+图标工具栏参考 NSH Gallery 的 Toolbar 示例，设置分组参考 Tasks 的工具区，窗口和菜单参考 Desktop 的原生示例。交互和密度使用与运行时一致的 0.9.0 版本核对。[Gallery 工具栏](https://github.com/longbridge/nsh/blob/v0.9.0/examples/gallery/demos/ToolbarDemo.tsx) · [Tasks](https://github.com/longbridge/nsh/tree/v0.9.0/examples/tasks) · [Desktop](https://github.com/longbridge/nsh/tree/v0.9.0/examples/desktop) · [NSH 设计指南](https://nsh.dev/docs/design-guides/)
 
 浮动控件的半透明材质参考 [Apple Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass)。参考 [shadcn/ui Sidebar](https://ui.shadcn.com/docs/components/base/sidebar) 设计可折叠图标栏，按 [Ant Design Upload](https://ant.design/components/upload/) 将暂停、取消和重试放在对应任务行。确认框按内容限定宽度，参照 [Material UI Dialog](https://mui.com/material-ui/react-dialog/)。

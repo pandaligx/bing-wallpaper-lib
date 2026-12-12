@@ -13,7 +13,7 @@
 edition = "2024"
 rust-version = "1.97"
 name = "nsh-platform-linux"
-version = "0.8.0"
+version = "0.9.0"
 build = false
 autolib = false
 autobins = false
@@ -48,6 +48,7 @@ default = [
     "svg",
     "net",
     "sound",
+    "webp",
 ]
 dev = [
     "js",
@@ -68,6 +69,7 @@ dev = [
     "svg",
     "net",
     "sound",
+    "webp",
 ]
 editor = ["nsh-base/editor"]
 emoji-picker = ["nsh-base/emoji-picker"]
@@ -85,6 +87,10 @@ sound = ["dep:libloading"]
 svg = ["nsh-core/svg"]
 term = ["nsh-base/term"]
 updater = ["nsh-core/updater"]
+webp = [
+    "nsh-core/animation",
+    "image/webp",
+]
 websocket = ["nsh-engine/websocket"]
 webview = ["dep:webkit6"]
 zlib = [
@@ -112,7 +118,6 @@ features = [
     "png",
     "gif",
     "jpeg",
-    "webp",
 ]
 default-features = false
 
@@ -121,24 +126,24 @@ version = "0.8"
 optional = true
 
 [target.'cfg(target_os = "linux")'.dependencies.nsh-base]
-version = "0.8.0"
+version = "0.9.0"
 default-features = false
 
 [target.'cfg(target_os = "linux")'.dependencies.nsh-core]
-version = "0.8.0"
-features = ["animation"]
+version = "0.9.0"
+features = ["animation-gif"]
 
 [target.'cfg(target_os = "linux")'.dependencies.nsh-dev]
-version = "0.8.0"
+version = "0.9.0"
 features = ["client"]
 optional = true
 
 [target.'cfg(target_os = "linux")'.dependencies.nsh-engine]
-version = "0.8.0"
+version = "0.9.0"
 default-features = false
 
 [target.'cfg(target_os = "linux")'.dependencies.nsh-testing]
-version = "0.8.0"
+version = "0.9.0"
 features = ["agent"]
 optional = true
 default-features = false
@@ -166,7 +171,7 @@ features = ["v2_42"]
 optional = true
 
 [target.'cfg(target_os = "linux")'.dev-dependencies.nsh-gpu]
-version = "0.8.0"
+version = "0.9.0"
 
 [lints.rust]
 missing_docs = "warn"

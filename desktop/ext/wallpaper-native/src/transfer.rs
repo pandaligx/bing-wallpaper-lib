@@ -35,7 +35,7 @@ fn bing_asset(url: &url::Url) -> bool {
     url.scheme() == "https" && url.host_str().is_some_and(|h| h == "bing.com" || h.ends_with(".bing.com"))
 }
 
-fn image_client() -> Result<&'static reqwest::Client> {
+pub(crate) fn image_client() -> Result<&'static reqwest::Client> {
     static CLIENT: std::sync::LazyLock<Result<reqwest::Client, reqwest::Error>> =
         std::sync::LazyLock::new(|| {
             reqwest::Client::builder()
@@ -288,6 +288,31 @@ pub async fn controlled_download(
             Ok((final_path, false))
         }).await?;
     }
+    // A card, carousel and explicit save of the same original share one request.
+    // Pause/cancel also interrupts waiting for the card, before any target is created.
+    let _media = if let Some(hash) = &expected_hash {
+        let guard = tokio::select! {
+            result = crate::spotlight_media::acquire(hash) => result?,
+            _ = receiver.changed() => { queue::check(*receiver.borrow())?; anyhow::bail!("任务已结束"); }
+        };
+        if let Some(bytes) = crate::spotlight_media::cached(hash) {
+            return tokio::task::spawn_blocking(move || {
+                use std::io::Write;
+                let mut temp = tempfile::NamedTempFile::new_in(&staging)?;
+                temp.write_all(&bytes)?;
+                validate_image(temp.path())?;
+                if let Some(size) = variant {
+                    save_variant(temp.path(), &final_path, size, &control)?;
+                } else {
+                    queue::commit(&control)?;
+                    temp.persist_noclobber(&final_path).context("无法保存下载的壁纸")?;
+                }
+                drop((guard, lock));
+                Ok((final_path, false))
+            }).await?;
+        }
+        Some(guard)
+    } else { None };
     let remote = url::Url::parse(&url)?;
     ensure!(
         if expected_hash.is_some() { crate::spotlight::allowed(&remote) } else { bing_asset(&remote) },

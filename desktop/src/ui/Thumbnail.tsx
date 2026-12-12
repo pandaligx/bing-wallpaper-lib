@@ -26,7 +26,7 @@ const pending = new Set<() => Promise<void>>();
 let loading = 0;
 function pump() {
   for (const next of pending) {
-    if (loading >= 2) break;
+    if (loading >= 6) break;
     pending.delete(next);
     loading++;
     void next().finally(() => { loading--; pump(); });

@@ -29,7 +29,7 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           Push-Location $env:RUNNER_TEMP
-          gh release download v0.8.0 --repo longbridge/nsh --pattern nsh-windows-x86_64.zip --pattern nsh-windows-x86_64.zip.sha256
+          gh release download v0.9.0 --repo longbridge/nsh --pattern nsh-windows-x86_64.zip --pattern nsh-windows-x86_64.zip.sha256
           if ($LASTEXITCODE) { throw 'NSH download failed' }
           $want=((Get-Content -Raw nsh-windows-x86_64.zip.sha256).Trim() -split '\s+')[0]
           if ((Get-FileHash nsh-windows-x86_64.zip).Hash -ne $want) {throw 'NSH checksum mismatch'}

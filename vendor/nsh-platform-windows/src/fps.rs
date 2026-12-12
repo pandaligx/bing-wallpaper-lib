@@ -29,7 +29,7 @@ use std::{
     cell::{Cell, RefCell},
     sync::{
         Arc, Mutex,
-        atomic::{AtomicIsize, AtomicU64, Ordering},
+        atomic::{AtomicU64, Ordering},
     },
     time::{Duration, Instant},
 };
@@ -67,14 +67,18 @@ pub fn window_graphics_report() -> String {
     }
     report
 }
-static MAIN_WINDOW: AtomicIsize = AtomicIsize::new(0);
+// HWND identity belongs to a UI thread, just like the surface and monitor caches.
+// Independent hosts in the same process must not change one another's swap chains.
+thread_local! {
+    static MAIN_WINDOW: std::cell::Cell<isize> = const { std::cell::Cell::new(0) };
+}
 
 pub(crate) fn main_window(hwnd: isize) {
-    MAIN_WINDOW.store(hwnd, Ordering::Relaxed);
+    MAIN_WINDOW.set(hwnd);
 }
 
 pub(crate) fn is_main(hwnd: isize) -> bool {
-    let main = MAIN_WINDOW.load(Ordering::Relaxed);
+    let main = MAIN_WINDOW.get();
     main == 0 || main == hwnd
 }
 

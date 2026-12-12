@@ -63,3 +63,15 @@ pub fn write_atomic(path: &std::path::Path, data: &[u8]) -> Result<()> {
     temp.persist(path).with_context(|| format!("保存文件 {}", path.display()))?;
     Ok(())
 }
+
+// Decode only while constructing the index. Do not retain a second copy of the JSON.
+pub(crate) fn unpack(bytes: &[u8]) -> Result<String> {
+    let text = miniz_oxide::inflate::decompress_to_vec_zlib_with_limit(bytes, 32 * 1024 * 1024)
+        .map_err(|_| anyhow::anyhow!("Invalid embedded wallpaper archive"))?;
+    Ok(String::from_utf8(text)?)
+}
+
+pub(crate) fn bundled_bing() -> String {
+    unpack(include_bytes!(concat!(env!("OUT_DIR"), "/zxyongyo-bing-wallpaper.json.z")))
+        .unwrap_or_else(|error| { log::error!("{error}"); String::new() })
+}
