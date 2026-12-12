@@ -58,7 +58,7 @@ jobs:
       APPIMAGE_EXTRACT_AND_RUN: "1"
       BING_WALLPAPER_UPDATE_PUBLIC_KEY: ${{ vars.BING_WALLPAPER_UPDATE_PUBLIC_KEY }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Check production build inputs
         if: inputs.distribution
         shell: bash
@@ -124,7 +124,7 @@ jobs:
           assert layout.get_unknown_glyphs_count() == 0, "Missing glyphs in the packaged font configuration"
           PY
           echo "FONTCONFIG_FILE=$FONTCONFIG_FILE" >> "$GITHUB_ENV"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: desktop-${{ matrix.target }}
           path: target/nsh-release/*
@@ -190,7 +190,7 @@ jobs:
             node scripts/run-nsh-native-check.mjs appearance windows
             node scripts/run-nsh-native-check.mjs desktop windows
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: native-window-${{ matrix.target }}
@@ -206,7 +206,7 @@ jobs:
       - name: Rehearse a signed AppImage update and automatic rollback
         if: runner.os == 'Linux'
         run: xvfb-run -a dbus-run-session -- node scripts/rehearse-linux-update.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always() && runner.os == 'Linux' && steps.plasma.outcome != 'skipped'
         with:
           name: native-window-kde
@@ -221,8 +221,8 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: needs.package.result == 'success'
         with:
           name: desktop-linux
@@ -251,7 +251,7 @@ jobs:
       - name: Launch the AppImage under the directory bot's offline X11 sandbox
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends icewm xvfb xauth xdotool imagemagick x11-utils dbus-x11 libfuse2 libgl1-mesa-dri libgl1-mesa-dev mesa-vulkan-drivers
+          sudo apt-get install -y --no-install-recommends icewm xvfb xauth xdotool imagemagick x11-utils dbus-x11 libfuse2 libgl1-mesa-dri libgles2 libegl1 libegl-mesa0 libgl1-mesa-dev mesa-vulkan-drivers
           bash scripts/setup-catalog-firejail.sh
           chmod +x tested/*.AppImage
           xvfb-run -a -s '-screen 0 800x600x24' dbus-run-session -- bash scripts/test-catalog-window.sh tested/*.AppImage "$PWD/evidence/appimagehub"
@@ -264,7 +264,7 @@ jobs:
           fi
           mkdir -p evidence
           sudo unshare --net -- sudo -u "$(id -un)" xvfb-run -a -s "-screen 0 1440x900x24" dbus-run-session -- bash scripts/test-appimage-catalog.sh tested/*.AppImage "$PWD/evidence"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: offline-spotlight-window
@@ -275,8 +275,8 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: desktop-windows
           path: tested
