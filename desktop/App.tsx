@@ -1,6 +1,8 @@
 import { TransferProgress } from "./src/ui/TransferProgress";
-import { computed, effect, Image, mount, perfStats, Scroll, setFpsEnabled, setFpsMode, signal, View, windowSize } from "nsh";
+import { computed, effect, Image, keymap, mount, perfStats, Scroll, setFpsEnabled, setFpsMode, signal, View, windowSize } from "nsh";
 import { Text } from "./src/ui/Text";
+import { closeSearch, localDialog, searchDraft, searchOpen, watchSearch } from "./src/search";
+import { SearchBox } from "./src/ui/SearchBox";
 import { Toolbar } from "nsh/base";
 import { Application, currentWindow, displays, Tray, Window } from "nsh/desktop";
 import { Library } from "wallpaper-native";
@@ -183,6 +185,7 @@ function App() {
     return [...byYear.entries()];
   });
   function visit(route: Route) {
+    closeSearch();
     collection.set(route.collection);
     month.set(route.month);
     page.set(route.key);
@@ -204,6 +207,31 @@ function App() {
     cursor.set(next);
     visit(history[next]);
   }
+  watchSearch();
+  const composingSearch = signal(false);
+  let searchField: import("nsh").InputRef | undefined;
+  let searchOpener: import("nsh").ViewRef | undefined;
+  function startSearch() {
+    if (!inGallery() && page() !== "local") go("home");
+    drawer.set(false);
+    if (!searchOpen()) searchOpen.set(true);
+    else {
+      searchField?.focus();
+      searchField?.setSelection(0, searchDraft().length);
+    }
+  }
+  function endSearch() {
+    closeSearch();
+    searchOpener?.focus();
+  }
+  effect(() => {
+    if (selected() || localDialog() || confirmingExit() || installed() || showUpdate()) return;
+    return keymap.bind("mod+f", startSearch);
+  });
+  effect(() => {
+    if (!searchOpen() || composingSearch() || selected() || localDialog() || confirmingExit() || installed() || showUpdate()) return;
+    return keymap.bind("escape", endSearch, { when: "always", forFocus: true });
+  });
   Application.on("reopen", show);
   run(scanLocalFiles);
   run(async () => canApply.set(await Library.canApplyWallpaper()));
@@ -349,8 +377,10 @@ function App() {
   const brand = Library.brandIcon();
   // Let a long translation occupy the full content width under the title bar
   // when navigation, the FPS counter and the OS caption buttons share a narrow window.
+  const separateSearch = () => windowSize().width - sidebarWidth() - win.titleBar().right < 536;
+  const searchBox = () => <SearchBox composing={state => composingSearch.set(state)} input={node => { searchField = node; }} close={endSearch} />;
   const wrapUpdate = () => update()?.state === "staged" &&
-    windowSize().width - sidebarWidth() - win.titleBar().right < 232 + t("Restart to finish updating").length * uiFontSize() * 0.8;
+    windowSize().width - sidebarWidth() - win.titleBar().right < 264 + (searchOpen() && !separateSearch() ? 300 : 0) + t("Restart to finish updating").length * uiFontSize() * 0.8;
   const badgeCount = (id: string) =>
     ({
       home: photos().length,
@@ -539,11 +569,21 @@ function App() {
                 choose={(id) => run(() => configure({ language: id }))} />
             </Toolbar>
             <If when={preferences() && preferences()?.show_fps !== false}><FrameCounter /></If>
+            <Action id="toolbar-search" small icon="search" selected={searchOpen()}
+              buttonRef={node => { searchOpener = node; }}
+              label={t("Search wallpapers") + " (Ctrl+F)"}
+              press={() => searchOpen() ? endSearch() : startSearch()} />
+            <If when={searchOpen() && !separateSearch()}>
+              <View class="min-w-0 shrink flex-row" style={{ width: 304 }}>{searchBox()}</View>
+            </If>
             <View class="flex-1 h-full" desktop={{ windowDrag: true }} />
             <If when={!!update() && !wrapUpdate()}>
               <UpdateAction open={() => showUpdate.set(true)} />
             </If>
           </View>
+          <If when={searchOpen() && separateSearch()}>
+            <View class="shrink-0 flex-row px-3 py-1">{searchBox()}</View>
+          </If>
           <If when={wrapUpdate()}>
             <View class="shrink-0 flex-row justify-end px-2">
               <UpdateAction wrapLabel open={() => showUpdate.set(true)} />

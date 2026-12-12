@@ -72,6 +72,14 @@ const keys =
 keys.push("Speed", "Remaining");
 export const monthNames = "January February March April May June July August September October November December".split(" ");
 const extras: Record<string, string[]> = {
+  "Search wallpapers": ["搜索壁纸", "壁紙を検索", "배경 화면 검색", "Поиск обоев", "Rechercher un fond d’écran"],
+  "Title, place or date": ["标题、地点或日期", "タイトル、場所、日付", "제목, 장소 또는 날짜", "Название, место или дата", "Titre, lieu ou date"],
+  "File name": ["文件名", "ファイル名", "파일 이름", "Имя файла", "Nom du fichier"],
+  "Bing and Spotlight": ["必应与聚焦", "Bing とスポットライト", "Bing 및 추천", "Bing и «Интересное»", "Bing et À la une"],
+  "Search both galleries": ["同时搜索必应与聚焦", "両方のギャラリーを検索", "두 갤러리 모두 검색", "Искать в обеих галереях", "Rechercher dans les deux galeries"],
+  "Clear search": ["清空搜索", "検索をクリア", "검색어 지우기", "Очистить поиск", "Effacer la recherche"],
+  "Close search": ["关闭搜索", "検索を閉じる", "검색 닫기", "Закрыть поиск", "Fermer la recherche"],
+  "No matching wallpapers": ["没有匹配的壁纸", "一致する壁紙がありません", "일치하는 배경 화면이 없습니다", "Обои не найдены", "Aucun fond d’écran trouvé"],
   "Bing wallpapers": ["必应壁纸", "Bing 壁紙", "Bing 배경 화면", "Обои Bing", "Fonds Bing"],
   "Spotlight wallpapers": ["聚焦壁纸", "スポットライトの壁紙", "추천 배경 화면", "Обои Spotlight", "Fonds d’écran à la une"],
   "First seen": ["首次收录", "初回収録", "처음 수록", "Впервые добавлено", "Premier ajout"],

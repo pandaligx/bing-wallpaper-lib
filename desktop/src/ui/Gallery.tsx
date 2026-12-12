@@ -14,7 +14,6 @@ import {
   collection,
   photoKey,
   download,
-  entries,
   favorite,
   month,
   page,
@@ -24,6 +23,8 @@ import {
   transfers,
 } from "../library";
 import type { Photo } from "../library";
+import { galleryResults as entries, matchedCaption, searching, searchSection } from "../search";
+import { EmptySearch } from "./SearchBox";
 import { canApply, reportError, run, smoothWheel, t } from "../preferences";
 import { Library } from "wallpaper-native";
 import { Action, GlassAction } from "./Action";
@@ -233,13 +234,18 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
   let previousSection: string | undefined;
   let previousColumns = 0;
   let version = 0;
+  let beforeSearch: { section: string; offset: number } | undefined;
   effect(() => {
-    const key = section(),
+    const normal = section();
+    const key = searching() ? normal + "/search/" + searchSection() : normal,
       count = columns(props.sidebarWidth);
     if (!grid || (previousSection === key && previousColumns === count)) return;
     const sameSection = previousSection === key;
     previousSection = key;
     previousColumns = count;
+    if (searching() && !beforeSearch) beforeSearch = { section: normal, offset: offsetY };
+    const restore = !searching() && beforeSearch?.section === normal ? beforeSearch.offset : undefined;
+    if (!searching()) beforeSearch = undefined;
     const index = positions.get(key) ?? 0;
     const turn = ++version;
     // The native list retains its pixel offset across layout. An index of
@@ -247,14 +253,16 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
     if (sameSection && !index) return;
     scrolled.set(index > 0);
     setTimeout(() => {
-      if (turn !== version || section() !== key || !grid) return;
-      if (index && entries().length) grid.scrollToIndex({ index: Math.min(index, entries().length - 1), animated: false });
+      if (turn !== version || previousSection !== key || !grid) return;
+      if (restore !== undefined) grid.scrollToOffset({ offset: restore, animated: false });
+      else if (index && entries().length) grid.scrollToIndex({ index: Math.min(index, entries().length - 1), animated: false });
       else grid.scrollToOffset({ offset: 0, animated: false });
     }, 0);
   });
   return (
     <View class="flex-1 gap-2">
-      <If when={page() === "favorites" && !entries().length}>
+      <EmptySearch />
+      <If when={!searching() && page() === "favorites" && !entries().length}>
         <Text class="text-xs text-muted-foreground">{t("No favorite wallpapers yet")}</Text>
       </If>
       <List
@@ -268,7 +276,7 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
         keyExtractor={photoKey}
         class="flex-1"
         header={
-          <If when={page() === "home" && photos().length > 0}>
+          <If when={!searching() && page() === "home" && photos().length > 0}>
             <Each of={[collection()]} key={(kind) => kind}>
               {() => <Featured available={windowSize().width - props.sidebarWidth - 24} viewportHeight={viewportHeight()} visible={heroVisible() && !props.covered}
                 measured={(height) => { heroHeight = height; updateScroll(offsetY); }} />}
@@ -286,7 +294,7 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
         onScroll={({offset}) => updateScroll(offset.y)}
         onScrollEnd={({offset}) => updateScroll(offset.y)}
         onViewableItemsChange={({ viewableItems }) => {
-          if (viewableItems.length) {
+          if (!searching() && viewableItems.length) {
             positions.set(section(), viewableItems[0].index);
           }
         }}
@@ -315,10 +323,10 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
               >
                 <Thumbnail src={photo().thumbnail} spotlightId={photo().id} failed={() => missing.set(true)} />
                 <If when={overImage()}><QualityBadge photo={photo()} id={"quality-" + photoKey(photo())} /></If>
-                <If when={hovered() || missing() || (!photo().id && !photo().thumbnail)}>
+                <If when={searching() || hovered() || missing() || (!photo().id && !photo().thumbnail)}>
                   <View class="absolute bottom-0 inset-x-0 items-center px-2 pt-4 pb-1" style={captionShade}>
                     <Text class="text-xs text-white text-center line-clamp-1">
-                      {photo().headline || photo().date}
+                      {searching() ? matchedCaption(photo()) : photo().headline || photo().date}
                     </Text>
                   </View>
                 </If>
