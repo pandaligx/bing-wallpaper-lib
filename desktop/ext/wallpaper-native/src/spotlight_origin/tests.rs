@@ -97,10 +97,42 @@ fn fixture() -> (Photo, Vec<u8>) {
     (photo, bytes)
 }
 
+#[test]
+fn preview_counts_only_the_most_advanced_live_stream_of_the_selected_photo() {
+    let id = "spotlight-".to_owned() + &"5".repeat(64);
+    let other = "spotlight-".to_owned() + &"6".repeat(64);
+    assert!(progress(&id).is_empty());
+    let first = Reading::start(&id, Some(800));
+    let second = Reading::start(&id, Some(800));
+    let different = Reading::start(&other, None);
+    first.received.store(260, Ordering::Relaxed);
+    second.received.store(64, Ordering::Relaxed);
+    different.received.store(777, Ordering::Relaxed);
+    assert_eq!(progress(&id), [260, 800]);
+    assert_eq!(progress(&other), [777, 0]);
+    second.received.store(512, Ordering::Relaxed);
+    assert_eq!(progress(&id), [512, 800]);
+    drop(second);
+    assert_eq!(progress(&id), [260, 800]);
+    drop(first);
+    assert!(progress(&id).is_empty());
+    drop(different);
+    assert!(progress(&other).is_empty());
+}
+
+#[test]
+fn chunked_responses_use_a_known_length_for_pinned_photos() {
+    let id = "spotlight-d611b75350e6e95d32d2f9a23ac1c6084ccc76d824693610e609f50a18478ecd";
+    let known = Reading::start(id, None);
+    assert_eq!(known.total, 2373540);
+    assert_eq!(spotlight_media::original_length("broken"), None);
+}
+
 enum Reply {
     Reset,
     Stall,
     Bytes(Vec<u8>),
+    Pause(Vec<u8>, tokio::sync::oneshot::Receiver<()>),
     Raw(&'static str),
 }
 
@@ -125,6 +157,18 @@ async fn server(reply: Reply) -> Route {
                 let _ = stream.write_all(header.as_bytes()).await;
                 let _ = stream.write_all(&bytes).await;
             }
+            Reply::Pause(bytes, resume) => {
+                let header = format!(
+                    "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: {}\r\n\r\n",
+                    bytes.len()
+                );
+                let _ = stream.write_all(header.as_bytes()).await;
+                let split = bytes.len() / 4;
+                let _ = stream.write_all(&bytes[..split]).await;
+                if resume.await.is_ok() {
+                    let _ = stream.write_all(&bytes[split..]).await;
+                }
+            }
             Reply::Raw(raw) => {
                 let _ = stream.write_all(raw.as_bytes()).await;
             }
@@ -138,6 +182,38 @@ async fn server(reply: Reply) -> Route {
         url,
         kind: Kind::Static,
     }
+}
+
+#[test]
+fn paused_http_preview_tracks_the_bytes_read_and_releases_them_on_cancel() {
+    let (mut photo, mut jpeg) = fixture();
+    // A separate valid JPEG comment makes this fixture unique to this test.
+    jpeg.splice(2..2, [0xff, 0xfe, 0, 4, b'5', b'7']);
+    photo.id = format!("spotlight-{:x}", Sha256::digest(&jpeg));
+    crate::runtime().unwrap().block_on(async {
+        for cancel in [false, true] {
+            let (tx, rx) = tokio::sync::oneshot::channel();
+            let route = server(Reply::Pause(jpeg.clone(), rx)).await;
+            let mut pending = Box::pin(request(&route, &photo));
+            let expected = [(jpeg.len() / 4) as u32, jpeg.len() as u32];
+            let observed = async {
+                while progress(&photo.id) != expected {
+                    tokio::time::sleep(Duration::from_millis(5)).await;
+                }
+            };
+            tokio::select! {
+                result = &mut pending => panic!("expected a paused transfer: {result:?}"),
+                result = tokio::time::timeout(Duration::from_secs(3), observed) => result.unwrap(),
+            }
+            if cancel {
+                drop(pending);
+            } else {
+                tx.send(()).unwrap();
+                assert_eq!(pending.await.unwrap(), jpeg);
+            }
+            assert!(progress(&photo.id).is_empty());
+        }
+    });
 }
 
 #[test]
@@ -315,6 +391,9 @@ fn read_every_original_offline() {
     for p in archive() {
         let jpg =
             crate::spotlight_pack::original(&p.id).unwrap_or_else(|| panic!("missing {}", p.id));
+        if let Some(n) = spotlight_media::original_length(&p.id) {
+            assert_eq!(n as usize, jpg.len(), "wrong byte length for {}", p.id);
+        }
         let dimensions = imagesize::blob_size(&jpg).unwrap();
         assert_eq!(
             (dimensions.width, dimensions.height),

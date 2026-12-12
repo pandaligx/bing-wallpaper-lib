@@ -355,6 +355,11 @@ impl Library {
         spotlight_media::focus(id);
     }
 
+    /// Active JPEG bytes received and total (zero if unknown), or no active stream.
+    pub fn spotlight_preview_progress(id: String) -> Vec<u32> {
+        spotlight_origin::progress(&id)
+    }
+
     /// Reuse the same SHA-256 verified file as the grid and the download queue.
     pub async fn spotlight_preview(id: String) -> Result<String, String> {
         runtime().map_err(message)?.spawn(spotlight_media::preview(id)).await

@@ -41,12 +41,26 @@ fn bundle_posters(out: &Path, pages: BTreeSet<String>) {
             tail = &tail[36 + len..];
         }
     }
-    let mut directory = Vec::with_capacity(tiles.len() * 40);
+    // Some storage nodes stream chunked responses. Each verified JPEG length
+    // is a progress hint keyed by the same immutable SHA-256 as its poster.
+    let mut lengths = BTreeMap::new();
+    for line in include_str!("spotlight-bytes.tsv").lines() {
+        let (hex, length) = line.split_once('\t').expect("Spotlight digest and length");
+        assert_eq!(hex.len(), 64);
+        let id: [u8; 32] = std::array::from_fn(|n| {
+            u8::from_str_radix(&hex[2 * n..2 * n + 2], 16).expect("JPEG SHA-256")
+        });
+        let size: u32 = length.parse().expect("JPEG byte length");
+        assert!((1..=(32 << 20)).contains(&size));
+        assert!(lengths.insert(id, size).is_none(), "duplicate JPEG length");
+    }
+    let mut directory = Vec::with_capacity(tiles.len() * 44);
     let mut payload = Vec::new();
     for (id, bytes) in tiles {
         directory.extend(id);
         directory.extend(u32::try_from(payload.len()).unwrap().to_le_bytes());
         directory.extend(u32::try_from(bytes.len()).unwrap().to_le_bytes());
+        directory.extend(lengths.get(&id).copied().unwrap_or_default().to_le_bytes());
         payload.extend(bytes);
     }
     fs::write(out.join("spotlight-posters.idx"), directory).unwrap();

@@ -14,7 +14,6 @@ interface ViewerProps {
   close: () => void;
   anchor?: ViewRef;
   photo: () => ReturnType<typeof View>;
-  badge?: () => ReturnType<typeof View>;
   overlay?: () => ReturnType<typeof View>;
   details: () => ReturnType<typeof View>;
   actions: () => ReturnType<typeof View>;
@@ -22,7 +21,6 @@ interface ViewerProps {
 
 export function PhotoViewer(props: ViewerProps) {
   useDialogBackdrop(18);
-  const overPhoto = signal(false);
   let close: ViewRef | undefined;
   const zoomMotion = createMotion();
   let zoom = 1, offset = { x: 0, y: 0 };
@@ -161,9 +159,7 @@ export function PhotoViewer(props: ViewerProps) {
             onMouseUp={() => {
               drag = undefined;
             }}
-            onMouseEnter={() => overPhoto.set(true)}
             onMouseLeave={() => {
-              overPhoto.set(false);
               drag = undefined;
             }}
           >
@@ -184,7 +180,6 @@ export function PhotoViewer(props: ViewerProps) {
               {props.details()}
             </View>
             {props.overlay?.()}
-            <If when={overPhoto() ? props.badge : undefined}>{(badge) => badge()()}</If>
             <View class="absolute top-2 right-2">
               <GlassAction
                 id={props.closeId}

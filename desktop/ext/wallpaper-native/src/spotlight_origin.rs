@@ -5,7 +5,10 @@ use anyhow::{Context, Result, bail, ensure};
 use reqwest::{Client, Url};
 use std::{
     collections::{HashMap, VecDeque},
-    sync::{LazyLock, Mutex},
+    sync::{
+        Arc, LazyLock, Mutex, Weak,
+        atomic::{AtomicU32, Ordering},
+    },
     time::{Duration, Instant},
 };
 use tokio::{sync::Semaphore, task::JoinSet};
@@ -183,6 +186,46 @@ pub(crate) fn for_engine(routes: &[Route]) -> Option<&Route> {
     routes.iter().find(|r| r.kind != Kind::Blob)
 }
 
+// The carousel may already own the request when the viewer opens. Track
+// actual HTTP bodies by immutable id and follow only the leading live stream.
+// Dropping a timed-out, failed or losing request retires its count immediately.
+struct Reading {
+    id: String,
+    total: u32,
+    received: AtomicU32,
+}
+
+static READINGS: Mutex<Vec<Weak<Reading>>> = Mutex::new(Vec::new());
+
+impl Reading {
+    fn start(id: &str, length: Option<u64>) -> Arc<Self> {
+        let reading = Arc::new(Self {
+            id: id.to_owned(),
+            total: spotlight_media::original_length(id)
+                .or_else(|| length.and_then(|v| u32::try_from(v).ok()))
+                .unwrap_or_default(),
+            received: AtomicU32::new(0),
+        });
+        let mut all = READINGS.lock().unwrap_or_else(|e| e.into_inner());
+        all.retain(|item| item.strong_count() > 0);
+        all.push(Arc::downgrade(&reading));
+        reading
+    }
+}
+
+pub(crate) fn progress(id: &str) -> Vec<u32> {
+    READINGS
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .iter()
+        .filter_map(Weak::upgrade)
+        .filter(|item| item.id == id)
+        .map(|item| (item.received.load(Ordering::Relaxed), item.total))
+        .max_by_key(|&(n, _)| n)
+        .map(|(n, total)| vec![n, total])
+        .unwrap_or_default()
+}
+
 async fn request(route: &Route, photo: &spotlight::Photo) -> Result<Vec<u8>> {
     static PARALLEL: Semaphore = Semaphore::const_new(7);
     let _slot = PARALLEL.acquire().await?;
@@ -209,13 +252,21 @@ async fn request(route: &Route, photo: &spotlight::Photo) -> Result<Vec<u8>> {
         length.is_none_or(|n| n <= spotlight_media::MAX_IMAGE),
         "聚焦原图超过大小上限"
     );
+    let reading = Reading::start(&photo.id, length);
     let mut bytes = Vec::with_capacity(length.unwrap_or_default().min(4 << 20) as usize);
-    while let Some(chunk) = response.chunk().await.map_err(reqwest::Error::without_url)? {
+    while let Some(chunk) = response
+        .chunk()
+        .await
+        .map_err(reqwest::Error::without_url)?
+    {
         ensure!(
             bytes.len() + chunk.len() <= spotlight_media::MAX_IMAGE as usize,
             "聚焦原图超过大小上限"
         );
         bytes.extend_from_slice(&chunk);
+        reading
+            .received
+            .store(bytes.len() as u32, Ordering::Relaxed);
     }
     ensure!(
         length.is_none_or(|n| n == bytes.len() as u64),

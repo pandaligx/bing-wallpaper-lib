@@ -17,7 +17,7 @@ use tokio::sync::{Mutex, MutexGuard, Semaphore};
 const POSTER_INDEX: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/spotlight-posters.idx"));
 const POSTER_BYTES: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/spotlight-posters.webp"));
 
-fn poster_bytes(id: &str) -> Option<&'static [u8]> {
+fn poster_record(id: &str) -> Option<&'static [u8; 44]> {
     if !spotlight::valid_id(id) {
         return None;
     }
@@ -26,9 +26,20 @@ fn poster_bytes(id: &str) -> Option<&'static [u8]> {
     for (i, byte) in key.iter_mut().enumerate() {
         *byte = u8::from_str_radix(hex.get(2 * i..2 * i + 2)?, 16).ok()?;
     }
-    let (entries, _) = POSTER_INDEX.as_chunks::<40>();
+    let (entries, _) = POSTER_INDEX.as_chunks::<44>();
     let i = entries.binary_search_by(|row| row[..32].cmp(&key)).ok()?;
-    let record = entries.get(i)?;
+    entries.get(i)
+}
+
+/// Byte lengths are for progress only. A successful load still requires a
+/// matching JPEG, digest and dimensions. Future dates can use HTTP headers.
+pub(crate) fn original_length(id: &str) -> Option<u32> {
+    let n = u32::from_le_bytes(poster_record(id)?[40..44].try_into().ok()?);
+    (n != 0).then_some(n)
+}
+
+fn poster_bytes(id: &str) -> Option<&'static [u8]> {
+    let record = poster_record(id)?;
     let start = u32::from_le_bytes(record[32..36].try_into().ok()?) as usize;
     let len = u32::from_le_bytes(record[36..40].try_into().ok()?) as usize;
     POSTER_BYTES.get(start..start.checked_add(len)?)

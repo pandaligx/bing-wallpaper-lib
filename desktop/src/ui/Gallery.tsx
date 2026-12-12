@@ -1,5 +1,5 @@
 import { TransferProgress } from "./TransferProgress";
-import { computed, createMotion, effect, Image, keymap, List, signal, View, windowSize } from "nsh";
+import { computed, createMotion, effect, Image, keymap, List, signal, Text as NativeText, View, windowSize } from "nsh";
 import { currentWindow } from "nsh/desktop";
 import { Text } from "./Text";
 import type { ListRef, ReadonlyListSource, ViewRef } from "nsh";
@@ -369,7 +369,7 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
 }
 // The image zooms underneath this status layer. The ring stays small and
 // centered, and its native clock exists only while the request is pending.
-function LoadingRing() {
+function LoadingRing(props: { label: string }) {
   const spin = createMotion();
   effect(() => {
     // The small activity indicator conveys progress even with Windows
@@ -383,31 +383,60 @@ function LoadingRing() {
   return (
     <View class="absolute inset-0 items-center justify-center" style={{ pointerEvents: "none" }}>
       <View testID="preview-loading" role="progressbar" accessibilityLabel={t("Loading full image")}
-        class="items-center justify-center rounded-full" style={{ width: 42, height: 42, backgroundColor: "#080F1F70" }}>
-        <View style={{ width: 28, height: 28, transform: [{ rotate: spin.rotate }] }}>
-          <Icon name="loading-ring" ink="white" size={28} />
+        accessibilityValue={{ text: props.label }}
+        class="items-center justify-center rounded-full" style={{ width: 54, height: 54, backgroundColor: "#080F1F99" }}>
+        <View class="absolute inset-0 items-center justify-center" style={{ transform: [{ rotate: spin.rotate }] }}>
+          <Icon name="loading-ring" ink="white" size={52} />
         </View>
+        <NativeText testID="preview-loading-value" class="text-white font-medium text-center"
+          style={{ fontSize: 11 }}>{props.label}</NativeText>
       </View>
     </View>
   );
 }
 
-type PreviewAsset = { url: string; loaded: () => void; failed: (message: string) => void };
+// Reserve completion for the image's onLoad. No clock-based percentages.
+function loadingLabel(received: number, total: number) {
+  if (!(received > 0)) return "0%";
+  if (total > 0) return Math.min(99, Math.floor(100 * received / total)) + "%";
+  if (received < 1024) return received + "B";
+  if (received < 1048576) return Math.floor(received / 1024) + "K";
+  return (received / 1048576).toFixed(1) + "M";
+}
+
+type PreviewAsset = {
+  url: string;
+  progress: (received: number, total: number) => void;
+  loaded: () => void;
+  failed: (message: string) => void;
+};
 
 export function Preview(props: { photo: Photo }) {
   const assets = signal<PreviewAsset[]>([]);
   const placeholder = signal("");
   const state = signal<"pending" | "loading" | "ready" | "error">("pending");
   const attempt = signal(0);
+  const label = signal("0%");
   effect(() => {
     attempt();
     const { id, preview: url, thumbnail } = props.photo;
     let current = true, settled = false, displayed = "";
     assets.set([]);
     state.set("pending");
-    // Avoid flashing an indicator on a decoded memory-cache hit.
-    const timer = setTimeout(() => {
-      if (current && !settled) state.set("loading");
+    label.set("0%");
+    const progress = (received: number, total: number) => {
+      if (current && !settled) label.set(loadingLabel(received, total));
+    };
+    // NSH reports Bing bytes directly. Spotlight loads through Rust, so
+    // sample only the visible request until it hands a local file to NSH.
+    let timer = setTimeout(function showProgress() {
+      if (!current || settled) return;
+      state.set("loading");
+      if (id && !displayed.startsWith("file:")) {
+        const bytes = Library.spotlightPreviewProgress(id);
+        if (bytes.length === 2) progress(bytes[0], bytes[1]);
+        timer = setTimeout(showProgress, 80);
+      }
     }, 120);
     function finish(success: boolean, error?: unknown) {
       if (!current || settled) return;
@@ -423,7 +452,8 @@ export function Preview(props: { photo: Photo }) {
       displayed = src;
       // Key the image by this operation, even when retrying the same URL.
       // A late onLoad from a previous photo cannot dismiss the next ring.
-      assets.set([{ url: src, loaded: () => finish(true), failed: (message) => finish(false, message) }]);
+      if (id && src.startsWith("file:")) label.set("99%");
+      assets.set([{ url: src, progress, loaded: () => finish(true), failed: (message) => finish(false, message) }]);
     }
     placeholder.set(id ? Library.spotlightPoster(id) : thumbnail === url ? "" : thumbnail);
     if (id) {
@@ -454,10 +484,9 @@ export function Preview(props: { photo: Photo }) {
       identity={photoKey(item())}
       title={item().headline || item().date}
       closeId="close-preview"
-      badge={() => <If when={state() === "ready"}><QualityBadge photo={item()} id="preview-quality" besideClose /></If>}
       overlay={() => (
         <View class="absolute inset-0" style={{ pointerEvents: "box-none" }}>
-          <If when={state() === "loading"}><LoadingRing /></If>
+          <If when={state() === "loading"}><LoadingRing label={label()} /></If>
           <If when={state() === "error"}>
             <View class="absolute inset-0 items-center justify-center" style={{ pointerEvents: "box-none" }}>
               <Button testID="retry-preview" accessibilityLabel={t("Retry")}
@@ -479,6 +508,7 @@ export function Preview(props: { photo: Photo }) {
           </If>
           <Each of={assets()}>
             {(asset) => <Image testID="preview-original" src={asset().url} fadeDuration={0}
+              onProgress={(e) => asset().progress(e.loaded, e.total)}
               onLoad={() => asset().loaded()} onError={(e) => asset().failed(e.message)}
               class="absolute inset-0" style={{ width: "100%", height: "100%", objectFit: "contain" }} />}
           </Each>

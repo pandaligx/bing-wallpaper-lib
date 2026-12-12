@@ -527,8 +527,51 @@ test("centers the progress ring during a slow original and offers a retry on fai
   await app.failImages("https://www.bing.com/retry.jpg");
   await app.waitFor("retry-preview");
   await app.waitFor("preview-loading", {state:"gone"});
-  expect(!!app.layout("preview-dimensions")).toBe(false);
+  expect(!!app.layout("preview-quality")).toBe(false);
   await app.keyboard.press("escape");
   await app.waitFor("close-preview", {state:"gone"});
   await app.waitFor("retry-preview", {state:"gone"});
 });
+
+// A response in progress is distinct from a decoded placeholder. Keep the
+// number fixed while the ring rotates and discard it when the selection changes.
+for (const [bytes, label] of [[[1200,4800], "25%"], [[32768,0], "32K"]] as const) {
+  test("shows measured preview bytes (" + label + ") and never shows a resolution badge over the viewer", async () => {
+    const ids = ["a","b","c"].map(n => "spotlight-" + n.repeat(64));
+    const rows = ids.map((id,i) => ({id,date:"2026-04-0"+(4-i),width:3840,height:2160,
+      headline:"Picture "+i,description:"",thumbnail:"",preview:""}));
+    const ready = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="36"><rect width="64" height="36" fill="green"/></svg>');
+    const slow = "https://www.bing.com/in-flight.jpg";
+    const app=await open("./App.tsx", {platform:"windows", width:1160, height:780, clock:{}, reducedMotion:true,
+      network:{[slow]:{open:true}},
+      modules:{"wallpaper-native":{
+        "Library.source":"", "Library.catalog":JSON.stringify(rows), "Library.favorites":"[]",
+        "Library.spotlightPoster":ready, "Library.spotlightThumbnail":()=>ready,
+        "Library.spotlightPreview":(id:string)=>id===ids[1]?slow:id===ids[2]?"":ready,
+        "Library.spotlightPreviewProgress":bytes,
+      }}});
+    await app.waitFor("collection-spotlight");
+    await app.press("collection-spotlight");
+    await app.waitFor("photo-"+ids[1]);
+    await app.press("photo-"+ids[1]);
+    await app.waitFor("preview-loading-value");
+    expect(app.texts().includes(label)).toBe(true);
+    const ring=app.layout("preview-loading")!, number=app.layout("preview-loading-value")!;
+    expect(Math.abs(ring.x + ring.width/2 - number.x - number.width/2)).toBeLessThan(1.5);
+    expect(Math.abs(ring.y + ring.height/2 - number.y - number.height/2)).toBeLessThan(1.5);
+    await app.clock!.runFor(920);
+    expect(app.texts().includes(label)).toBe(true);
+    await app.keyboard.press("right");
+    await app.failImages(slow);
+    await app.waitFor("retry-preview");
+    await app.hover("preview-image");
+    await app.clock!.runFor(500);
+    for(const id of ["preview-loading", "preview-loading-value", "preview-quality"]) {
+      expect(!!app.layout(id)).toBe(false);
+    }
+    await app.press("close-preview");
+    await app.waitFor("close-preview",{state:"gone"});
+    await app.hover("photo-"+ids[1]);
+    await app.waitFor("quality-"+ids[1]);
+  });
+}
