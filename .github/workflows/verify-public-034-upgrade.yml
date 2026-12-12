@@ -1,0 +1,40 @@
+name: Verify Windows and Linux updates from 0.3.3
+on:
+  push:
+    branches: [codex/verify-0.3.4]
+permissions:
+  contents: read
+env:
+  MANIFEST_SHA: "0cb05a7705572e2ac81023829a6a82a5c8058695d1a84734f3f4230b77c7fcf5"
+  WINDOWS_SHA: "70f8ba6388f41c898e2605b30c33f102376b5f93be0d176cbec73407ed1da819"
+  LINUX_SHA: "9e775ce608666102662e7b40c71240abbd5e4c7e5fb5da4350dee83d6cb2a1de"
+jobs:
+  update:
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [GitHub, GitCode]
+        os: [windows-2022, ubuntu-24.04]
+    env:
+      SITE: ${{ matrix.site }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check automatic download, signature and Windows replacement
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/verify-public-034-upgrade.ps1
+      - name: Open and update the production AppImage
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb gsettings-desktop-schemas xauth x11-utils icewm xdotool imagemagick dbus-x11 libgl1-mesa-dri mesa-vulkan-drivers
+          xvfb-run -a dbus-run-session -- bash scripts/verify-public-034-upgrade.sh
+      - uses: actions/upload-artifact@v7
+        if: runner.os == 'Linux'
+        with:
+          name: upgraded-window-${{ matrix.site }}
+          path: evidence
