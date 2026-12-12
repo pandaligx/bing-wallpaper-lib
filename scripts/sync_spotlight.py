@@ -70,7 +70,14 @@ def fetch(url, hosts, limit):
             sleep(2 ** (attempt + 1))
 
 
-def read_image(url, portrait=False):
+def remember_original(directory, digest, data):
+    """Keep a verified JPEG only until this run has generated its derivatives."""
+    if directory is not None:
+        directory.mkdir(exist_ok=True, parents=True)
+        (directory / digest).write_bytes(data)
+
+
+def read_image(url, portrait=False, *, originals=None):
     data = fetch(url, ASSETS, MAX_IMAGE)
     with Image.open(BytesIO(data)) as image:
         w, h = image.size
@@ -78,7 +85,10 @@ def read_image(url, portrait=False):
                 or min(w, h) < 1080 or max(w, h) < 1920 or h == w or (h > w) != portrait):
             raise ValueError(f"Unexpected original image: {image.format} {w}x{h}")
         image.load()
-    return sha256(data).hexdigest(), w, h
+    digest = sha256(data).hexdigest()
+    if not portrait:
+        remember_original(originals, digest, data)
+    return digest, w, h
 
 
 SOURCE_ERRORS = (HTTPException, OSError, ValueError, TypeError, KeyError, Image.DecompressionBombError)
@@ -99,8 +109,8 @@ def scheduled_markets(utc_hour):
     return MARKETS + EXTRA_MARKETS[utc_hour // 4::6]
 
 
-def collect(today, markets=MARKETS):
-    found = {}
+def collect(today, markets=MARKETS, *, originals=None):
+    found, verified = {}, {}
     for country, locale in markets:
         query = urlencode(dict(placement=88000820, bcnt=4, country=country, locale=locale, fmt="json"))
         try:
@@ -120,7 +130,9 @@ def collect(today, markets=MARKETS):
                 url = asset(ad, "landscapeImage")
                 if not isinstance(url, str) or not url:
                     continue
-                key, w, h = read_image(url)
+                if url not in verified:
+                    verified[url] = read_image(url, originals=originals)
+                key, w, h = verified[url]
                 if key in found:
                     if country not in found[key]["markets"]:
                         found[key]["markets"].append(country)
@@ -235,7 +247,8 @@ def merge(path, incoming):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--index", type=Path, default=INDEX)
+    parser.add_argument("--originals", type=Path, help="Temporary verified JPEG directory")
     args = parser.parse_args()
     now = datetime.now(timezone.utc)
-    records = collect(now.date().isoformat(), scheduled_markets(now.hour))
+    records = collect(now.date().isoformat(), scheduled_markets(now.hour), originals=args.originals)
     print(f"Validated {len(records)} distinct originals, added {merge(args.index, records)}.")

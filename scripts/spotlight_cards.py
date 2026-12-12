@@ -5,6 +5,7 @@ be retried later without invalidating cached pages. Never publish original bytes
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -71,8 +72,9 @@ def get_original(url):
         return res.read(live.MAX_IMAGE + 1)
 
 
-def make_card(row):
-    raw = get_original(row["url"])
+def make_card(row, raw=None):
+    if raw is None:
+        raw = get_original(row["url"])
     if len(raw) > live.MAX_IMAGE or row["id"] != "spotlight-" + sha256(raw).hexdigest():
         raise ValueError("Original checksum differs from the index")
     with Image.open(BytesIO(raw)) as source:
@@ -89,12 +91,15 @@ def make_card(row):
     return data
 
 
-def attempt(row):
+def attempt(row, originals):
     try:
-        return row["id"], make_card(row)
+        # Always recheck the digest and decoded dimensions, even on a cache hit.
+        path = originals / row["id"][10:] if originals else None
+        raw = path.read_bytes() if path and path.is_file() else get_original(row["url"])
+        return row["id"], make_card(row, raw), len(raw)
     except live.SOURCE_ERRORS as error:
         live.warning("card " + row["id"][:20], error)
-        return row["id"], None
+        return row["id"], None, 0
 
 
 def atomic(path, data):
@@ -111,43 +116,58 @@ def write_page(directory, page):
     return key
 
 
-def page_members(directory, key):
-    # Check a page once per run. A stale card reference must be eligible for
-    # repair, even if a truncated file happens to have the expected name.
-    path = directory / (key + ".bin")
+def page_members(directory, key, *, posters=False, decode=False):
+    """Verify page checksums, all frame boundaries and the exact list of IDs."""
+    path = directory / (key + (".tiny" if posters else ".bin"))
     try:
         with path.open("rb") as stream:
             payload = stream.read(4 * 1024 * 1024 + 1)
     except FileNotFoundError:
         return set()
-    if (len(payload) > 4 * 1024 * 1024 or not payload.startswith(b"SPC1")
-            or sha256(payload).hexdigest() != key):
+    if not 4 < len(payload) <= 4 * 1024 * 1024:
         return set()
+    if posters:
+        if (payload[:4] != b"SPT1"
+                or sha256(bytes.fromhex(key) + payload[36:]).digest() != payload[4:36]):
+            return set()
+        cursor, expected, width, height = 36, "WEBP", 128, 72
+    else:
+        if payload[:4] != b"SPC1" or sha256(payload).hexdigest() != key:
+            return set()
+        cursor, expected, width, height = 4, "JPEG", 384, 216
     members = set()
-    cursor = 4
     while cursor < len(payload):
         if cursor + 36 > len(payload) or len(members) == PAGE_SIZE:
             return set()
         identifier = "spotlight-" + payload[cursor:cursor + 32].hex()
         size = int.from_bytes(payload[cursor + 32:cursor + 36], "little")
         cursor += 36
-        if (identifier in members or not 4 <= size <= MAX_CARD or cursor + size > len(payload)
-                or payload[cursor:cursor + 2] != b"\xff\xd8"
-                or payload[cursor + size - 2:cursor + size] != b"\xff\xd9"):
+        if identifier in members or not 4 <= size <= MAX_CARD or cursor + size > len(payload):
             return set()
+        image = payload[cursor:cursor + size]
+        if posters:
+            if len(image) < 12 or image[:4] != b"RIFF" or image[8:12] != b"WEBP":
+                return set()
+        elif not (image.startswith(b"\xff\xd8") and image.endswith(b"\xff\xd9")):
+            return set()
+        if decode:
+            try:
+                with Image.open(BytesIO(image)) as source:
+                    if source.format != expected or source.width > width or source.height > height:
+                        return set()
+                    source.load()
+            except live.SOURCE_ERRORS:
+                return set()
         members.add(identifier)
         cursor += size
     return members
 
 
-def ensure_posters(directory, key):
-    """Build the small offline layer from a verified page without fetching originals."""
+def ensure_posters(directory, key, expected, *, decode=False):
+    """Rebuild corrupt or incomplete offline layers from the local JPEG page."""
     dest = directory / (key + ".tiny")
-    if dest.exists():
-        saved = dest.read_bytes()
-        if (len(saved) > 36 and saved[:4] == b"SPT1"
-                and saved[4:36] == sha256(bytes.fromhex(key) + saved[36:]).digest()):
-            return
+    if expected and page_members(directory, key, posters=True, decode=decode) == expected:
+        return
     page = (directory / (key + ".bin")).read_bytes()
     if sha256(page).hexdigest() != key:
         raise ValueError("Card page changed while building previews")
@@ -166,34 +186,66 @@ def ensure_posters(directory, key):
         payload.extend(photo + len(tile).to_bytes(4, "little") + tile)
         cursor += size
     atomic(dest, b"SPT1" + sha256(bytes.fromhex(key) + payload).digest() + payload)
+    if page_members(directory, key, posters=True, decode=True) != expected:
+        raise ValueError("Generated poster page does not match its thumbnail page")
 
 
-def generate(data, limit):
+def read_lengths(path):
+    lengths = {}
+    if not path.is_file():
+        return lengths
+    for line in path.read_text(encoding="ascii").splitlines():
+        key, size = line.split("\t")
+        if not re.fullmatch("[0-9a-f]{64}", key) or not size.isdecimal() or not 0 < int(size) <= live.MAX_IMAGE:
+            raise ValueError("Invalid original length record")
+        identifier = "spotlight-" + key
+        if identifier in lengths:
+            raise ValueError("Duplicate original length record")
+        lengths[identifier] = int(size)
+    return lengths
+
+
+def generate(data, limit, *, originals=None, lengths_path=None):
+    # CI supplies the byte table and requires a complete, buildable snapshot.
+    # Manual, limited backfills can still be run without that file.
+    strict = lengths_path is not None
+    lengths = read_lengths(lengths_path) if strict else {}
     directory = data / "spotlight-cards"
     directory.mkdir(exist_ok=True)
     documents, rows, known, members = {}, {}, {}, {}
     for name in INDEXES:
         path = data / name
-        if not path.exists():
+        if not strict and not path.exists():
             continue
         doc = json.loads(path.read_bytes())
+        if strict and (doc.get("version") != 1 or not doc.get("images")
+                       or path.stat().st_size > 32 * 1024 * 1024):
+            raise ValueError(f"Invalid Spotlight snapshot: {name}")
         documents[path] = doc
+        seen = set()
         for row in doc["images"]:
+            if not re.fullmatch("spotlight-[0-9a-f]{64}", row["id"]) or row["id"] in seen:
+                raise ValueError(f"Invalid or repeated image ID: {name}")
+            seen.add(row["id"])
             rows.setdefault(row["id"], row)
             key = row.get("card")
             if isinstance(key, str) and re.fullmatch("[0-9a-f]{64}", key):
                 if key not in members:
-                    members[key] = page_members(directory, key)
+                    members[key] = page_members(directory, key, decode=strict)
                 if row["id"] in members[key]:
                     known[row["id"]] = key
-    missing = [r for k, r in rows.items() if k not in known]
+    missing = [r for k, r in rows.items() if k not in known or (strict and k not in lengths)]
     missing.sort(key=lambda r: (r["date"], r["id"]), reverse=True)
     if limit <= 0:
         raise ValueError("Invalid gallery page limit")
     page, added = [], 0
     with ThreadPoolExecutor(max_workers=5) as pool:
-        for key, card in pool.map(attempt, missing[:limit]):
+        for key, card, size in pool.map(partial(attempt, originals=originals), missing[:limit]):
             if card is None:
+                continue
+            if lengths.setdefault(key, size) != size:
+                raise ValueError("Stored original length differs from verified JPEG")
+            if key in known:
                 continue
             page.append((key, card))
             if len(page) == PAGE_SIZE:
@@ -206,14 +258,28 @@ def generate(data, limit):
         digest = write_page(directory, page)
         known.update((k, digest) for k, _ in page)
         added += len(page)
-    if missing and not added:
+    if strict:
+        incomplete = rows.keys() - (known.keys() & lengths.keys())
+        if incomplete:
+            raise ValueError(f"{len(incomplete)} originals lack verified thumbnails or lengths, refusing to publish")
+    elif missing and not added:
         print("::warning::No verified cards available. Kept previous index.")
     for key in sorted(set(known.values())):
         try:
-            ensure_posters(directory, key)
+            if key not in members or not members[key]:
+                members[key] = page_members(directory, key, decode=strict)
+            if not members[key]:
+                raise ValueError("Invalid generated thumbnail page")
+            ensure_posters(directory, key, members[key], decode=strict)
         except live.SOURCE_ERRORS as error:
-            # Keep a broken optional image codec from blocking the daily archive.
+            if strict:
+                raise
             live.warning("poster " + key[:12], error)
+    if strict:
+        table = "".join(f"{key[10:]}\t{size}\n" for key, size in sorted(lengths.items())).encode()
+        if not lengths_path.exists() or lengths_path.read_bytes() != table:
+            atomic(lengths_path, table)
+        print(f"Verified {len(rows)} originals with byte counts and {len(set(known.values()))} complete page pairs.")
     for path, doc in documents.items():
         changed = False
         for row in doc["images"]:
@@ -230,5 +296,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=DATA)
     parser.add_argument("--limit", type=int, default=128)
+    parser.add_argument("--originals", type=Path, help="Temporary verified JPEG directory")
+    parser.add_argument("--lengths", type=Path, help="Require a complete gallery and update the byte index")
     args = parser.parse_args()
-    generate(args.data, args.limit)
+    generate(args.data, args.limit, originals=args.originals, lengths_path=args.lengths)
