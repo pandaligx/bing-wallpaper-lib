@@ -44,6 +44,17 @@ fn bundled(bytes: &[u8]) -> BTreeMap<String, Photo> {
     })
 }
 
+#[cfg(test)]
+pub(crate) fn test_archive() -> BTreeMap<String, Photo> {
+    let mut rows = BTreeMap::new();
+    for data in [SEED, HISTORY, HISTORY_2024, SUPPLEMENT] {
+        for (id, photo) in embedded(data).unwrap() {
+            rows.entry(id).or_insert(photo);
+        }
+    }
+    rows
+}
+
 const LIVE_NAME: &str = "windows-spotlight.json";
 const HISTORY_NAME: &str = "windows-spotlight-history.json";
 static INDEX: LazyLock<RwLock<BTreeMap<String, Photo>>> =
@@ -113,6 +124,8 @@ pub struct Photo {
     description: String,
     copyright: String,
     pub url: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub git_blob: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub card: Option<String>,
     pub width: u32,
@@ -274,6 +287,9 @@ fn merge_rows(target: &mut BTreeMap<String, Photo>, incoming: BTreeMap<String, P
             if is_microsoft(&old.url) && !is_microsoft(&row.url) {
                 row.url.clone_from(&old.url);
             }
+            if row.url == old.url && row.git_blob.is_none() {
+                row.git_blob.clone_from(&old.git_blob);
+            }
             if row.card.is_none() {
                 row.card.clone_from(&old.card);
             }
@@ -301,6 +317,7 @@ fn parse(text: &str) -> Result<BTreeMap<String, Photo>> {
     for photo in data.images {
         ensure!(
             valid_id(&photo.id)
+                && photo.git_blob.as_deref().is_none_or(|s| hex_id(s, 40))
                 && photo.card.as_deref().is_none_or(|s| hex_id(s, 64))
                 && photo.width >= 1920
                 && photo.height >= 1080

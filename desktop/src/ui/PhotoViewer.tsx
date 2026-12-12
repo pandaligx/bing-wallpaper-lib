@@ -15,6 +15,7 @@ interface ViewerProps {
   anchor?: ViewRef;
   photo: () => ReturnType<typeof View>;
   badge?: () => ReturnType<typeof View>;
+  overlay?: () => ReturnType<typeof View>;
   details: () => ReturnType<typeof View>;
   actions: () => ReturnType<typeof View>;
 }
@@ -182,6 +183,7 @@ export function PhotoViewer(props: ViewerProps) {
               <Text class="text-sm text-white font-semibold text-center line-clamp-1">{props.title}</Text>
               {props.details()}
             </View>
+            {props.overlay?.()}
             <If when={overPhoto() ? props.badge : undefined}>{(badge) => badge()()}</If>
             <View class="absolute top-2 right-2">
               <GlassAction

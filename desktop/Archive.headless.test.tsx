@@ -137,13 +137,21 @@ test("starts on the newest date and wraps within its two calendar weeks", async 
   expect(caption()).toBe(dates[0]);
   await app.press("hero-next");
   expect(caption()).toBe(dates[1]);
-  const wash = () => app.viewStyle("hero-next-wash")?.backgroundColor;
+  const assertArrows = (side: "prev" | "next" | "none") => {
+    expect(!!app.layout("hero-prev-arrow")).toBe(side === "prev");
+    expect(!!app.layout("hero-next-arrow")).toBe(side === "next");
+  };
   await app.hover("latest-photo");
-  const rest = wash();
+  assertArrows("none");
   await app.hover("hero-next");
-  expect(wash() !== rest).toBe(true);
+  assertArrows("next");
+  await app.hover("hero-prev");
+  assertArrows("prev");
   await app.hover("latest-photo");
-  expect(wash()).toBe(rest);
+  assertArrows("none");
+  await app.hover("hero-next");
+  await app.hover("nav-home");
+  assertArrows("none");
   const center = app.layout("latest-photo")!;
   for (const id of ["hero-prev", "hero-next"]) {
     const side = app.layout(id)!;
@@ -474,4 +482,53 @@ test("recovers a thumbnail on the same page and applies a one-time monitor selec
   const panel = app.layout("preview-empty-space")!;
   await app.press("preview-empty-space", {position:{x:4,y:panel.height-4}});
   await app.waitFor("close-local", {state:"gone"});
+});
+
+test("centers the progress ring during a slow original and offers a retry on failure", async () => {
+  const ids = ["a", "b", "c"].map(n => "spotlight-" + n.repeat(64));
+  const items = ids.map((id, i) => ({
+    id, date: "2026-04-0" + (4 - i), headline: "Scenery " + i, width:1920, height:1080,
+    description:"", thumbnail:"", preview:"",
+  }));
+  // The first card also feeds the carousel. Hold only the modal request.
+  const pixel = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="36"><rect width="64" height="36" fill="green"/></svg>');
+  let tries = 0;
+  const pending = "https://www.bing.com/slow.jpg";
+  const app = await open("./App.tsx", {
+    platform:"windows", width:1160, height:780, clock:{}, reducedMotion:true,
+    network:{[pending]:{open:true}},
+    modules: { "wallpaper-native": { "Library.source":"", "Library.catalog":JSON.stringify(items),
+      "Library.favorites":"[]", "Library.spotlightPoster":pixel, "Library.spotlightThumbnail":() => pixel,
+      "Library.spotlightPreview": (id: string) => id === ids[0] ? pixel : id === ids[1] ? pending : ++tries === 1 ? "" : "https://www.bing.com/retry.jpg",
+    } },
+  });
+  await app.waitFor("collection-spotlight");
+  await app.press("collection-spotlight");
+  await app.waitFor("photo-" + ids[1]);
+  await app.press("photo-" + ids[1]);
+  await app.waitFor("preview-loading");
+  for (const [w,h] of [[1160,780],[738,540],[1920,998]]) {
+    await app.setViewport(w,h);
+    const photo = app.layout("preview-image")!, ring = app.layout("preview-loading")!;
+    expect(Math.abs(ring.x + ring.width / 2 - photo.x - photo.width / 2)).toBeLessThan(1.5);
+    expect(Math.abs(ring.y + ring.height / 2 - photo.y - photo.height / 2)).toBeLessThan(1.5);
+    expect(ring.width).toBe(ring.height);
+  }
+  await app.keyboard.press("right");
+  await app.waitFor("retry-preview");
+  await app.waitFor("preview-loading", {state:"gone"});
+  await app.press("retry-preview");
+  await app.waitFor("preview-original");
+  await app.waitFor("preview-loading");
+  expect(tries).toBe(2);
+  expect(!!app.layout("retry-preview")).toBe(false);
+  await app.failImages(pending);
+  expect(!!app.layout("preview-loading")).toBe(true);
+  await app.failImages("https://www.bing.com/retry.jpg");
+  await app.waitFor("retry-preview");
+  await app.waitFor("preview-loading", {state:"gone"});
+  expect(!!app.layout("preview-dimensions")).toBe(false);
+  await app.keyboard.press("escape");
+  await app.waitFor("close-preview", {state:"gone"});
+  await app.waitFor("retry-preview", {state:"gone"});
 });

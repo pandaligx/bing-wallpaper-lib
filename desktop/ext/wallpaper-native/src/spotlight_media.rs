@@ -40,7 +40,7 @@ pub fn poster(id: &str) -> Option<String> {
     Some(format!("data:image/webp;base64,{}", STANDARD.encode(bytes)))
 }
 
-const MAX_IMAGE: u64 = 32 << 20;
+pub(crate) const MAX_IMAGE: u64 = 32 << 20;
 const BUDGET: u64 = 128 << 20;
 const CARD: &str = "spotlight-thumbnails";
 const ORIGINAL: &str = "spotlight-originals";
@@ -110,7 +110,7 @@ fn read_limited(path: &Path, limit: u64) -> Option<Vec<u8>> {
     (bytes.len() as u64 <= limit).then_some(bytes)
 }
 
-fn verified(bytes: &[u8], id: &str) -> bool {
+pub(crate) fn verified(bytes: &[u8], id: &str) -> bool {
     bytes.starts_with(&[0xff, 0xd8])
         && bytes.ends_with(&[0xff, 0xd9])
         && format!("spotlight-{:x}", Sha256::digest(bytes)) == id
@@ -215,30 +215,46 @@ fn is_card(b: &[u8]) -> bool {
 
 async fn fetch(photo: &Photo) -> Result<Vec<u8>> {
     let _slot = NETWORK.acquire().await?;
-    let url = url::Url::parse(&photo.url)?;
-    ensure!(spotlight::allowed(&url), "Invalid Spotlight origin");
-    let client = crate::transfer::image_client()?;
-    let mut response = client
-        .get(url)
-        .timeout(Duration::from_secs(16))
-        .send()
-        .await?
-        .error_for_status()?;
-    let size = response.content_length().unwrap_or_default();
-    ensure!(size <= MAX_IMAGE, "Oversized Spotlight image");
-    let mut bytes = Vec::with_capacity(size as usize);
-    while let Some(chunk) = response.chunk().await? {
-        ensure!(
-            bytes.len() + chunk.len() <= MAX_IMAGE as usize,
-            "Oversized Spotlight image"
-        );
-        bytes.extend_from_slice(&chunk);
+    crate::spotlight_origin::fetch(photo).await
+}
+
+pub async fn stored(id: &str) -> Result<Option<Vec<u8>>> {
+    let id = id.to_owned();
+    Ok(tokio::task::spawn_blocking(move || {
+        cached(&id).or_else(|| crate::spotlight_pack::original(&id))
+    })
+    .await?)
+}
+
+// The modal viewer is the only high priority consumer. The carousel is
+// allowed to finish the same image, but must not occupy the network when
+// the user has already moved on to another image.
+static FOCUS: LazyLock<tokio::sync::watch::Sender<String>> =
+    LazyLock::new(|| tokio::sync::watch::channel(String::new()).0);
+
+pub fn focus(id: String) {
+    FOCUS.send_replace(id);
+}
+
+pub async fn preview(id: String) -> Result<String> {
+    let mut focus = FOCUS.subscribe();
+    let loading = show(id.clone(), true);
+    tokio::pin!(loading);
+    let mut foreground = false;
+    loop {
+        {
+            let wanted = focus.borrow_and_update();
+            if *wanted == id {
+                foreground = true;
+            } else if foreground || !wanted.is_empty() {
+                return Ok(String::new());
+            }
+        }
+        tokio::select! {
+            result = &mut loading => return result,
+            changed = focus.changed() => changed?,
+        }
     }
-    ensure!(
-        verified(&bytes, &photo.id),
-        "Spotlight original SHA-256 mismatch"
-    );
-    Ok(bytes)
 }
 
 pub async fn show(id: String, preview: bool) -> Result<String> {
@@ -269,13 +285,28 @@ pub async fn show(id: String, preview: bool) -> Result<String> {
         return image_uri(&card);
     }
     let original = location(ORIGINAL, &id)?;
-    let (bytes, write) = if let Some(bytes) = cached(&id) {
-        if preview {
+    let inspect = photo.clone();
+    let local_copy = tokio::task::spawn_blocking(move || {
+        if let Some(bytes) = cached(&inspect.id) {
+            Some((bytes, false))
+        } else {
+            local(&inspect)
+                .or_else(|| {
+                    if preview {
+                        crate::spotlight_pack::original(&inspect.id)
+                    } else {
+                        None
+                    }
+                })
+                .map(|bytes| (bytes, true))
+        }
+    })
+    .await?;
+    let (bytes, write) = if let Some((bytes, write)) = local_copy {
+        if preview && !write {
             return image_uri(&original);
         }
-        (bytes, false)
-    } else if let Some(bytes) = local(&photo) {
-        (bytes, true)
+        (bytes, write)
     } else if !preview && let Some(uri) = poster(&id) {
         // Permit a sharper local copy, but never fall back to a multi-MB
         // original over the network merely because a gallery mirror is slow.
@@ -293,7 +324,9 @@ pub async fn show(id: String, preview: bool) -> Result<String> {
                 && dimensions.width.saturating_mul(dimensions.height) <= 64_000_000,
             "Spotlight dimensions changed"
         );
-        if !card_ready(&card) {
+        // The preview already has a verified original. Do not hold it up
+        // decoding a multi-megapixel JPEG just to rebuild a missing tile.
+        if !preview && !card_ready(&card) {
             let image = image::load_from_memory_with_format(&bytes, image::ImageFormat::Jpeg)?;
             let mut output = Vec::new();
             image::codecs::jpeg::JpegEncoder::new_with_quality(&mut output, 82)

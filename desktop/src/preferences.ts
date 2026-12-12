@@ -124,6 +124,8 @@ const extras: Record<string, string[]> = {
   "Finished": ["已结束", "終了", "완료됨", "Завершённые", "Terminées"],
   "Clear list": ["清除记录", "履歴を消去", "기록 지우기", "Очистить записи", "Effacer les entrées"],
   "Keep downloaded files": ["已下载的文件会保留。", "ダウンロード済みのファイルは保持されます。", "다운로드한 파일은 유지됩니다.", "Скачанные файлы сохранятся.", "Les fichiers téléchargés seront conservés."],
+  "Loading full image": ["正在加载高清图", "高画質の画像を読み込み中", "고화질 이미지 불러오는 중", "Загрузка изображения", "Chargement de l’image HD"],
+  "Retry full image": ["重新加载高清图", "高画質の画像を再読み込み", "고화질 이미지 다시 로드", "Загрузить изображение снова", "Recharger l’image HD"],
   "Preview unavailable": ["缩略图不可用", "プレビューなし", "미리 보기 없음", "Миниатюра недоступна", "Aperçu indisponible"],
   "Local photos": ["本地图库", "ローカル写真", "로컬 사진", "Локальные фото", "Photos locales"],
   January: ["1月", "1月", "1월", "январь", "janvier"],

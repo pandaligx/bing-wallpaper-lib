@@ -4,6 +4,8 @@ pub mod archive;
 mod catalog;
 mod spotlight;
 mod spotlight_media;
+mod spotlight_origin;
+mod spotlight_pack;
 mod diagnostics;
 #[path = "../../../../src/i18n.rs"]
 pub mod i18n;
@@ -348,9 +350,14 @@ impl Library {
             .map_err(|e| e.to_string())?.map_err(message)
     }
 
+    /// Cancel superseded full-screen requests without cancelling user downloads.
+    pub fn focus_spotlight(id: String) {
+        spotlight_media::focus(id);
+    }
+
     /// Reuse the same SHA-256 verified file as the grid and the download queue.
     pub async fn spotlight_preview(id: String) -> Result<String, String> {
-        runtime().map_err(message)?.spawn(spotlight_media::show(id, true)).await
+        runtime().map_err(message)?.spawn(spotlight_media::preview(id)).await
             .map_err(|e| e.to_string())?.map_err(message)
     }
 
