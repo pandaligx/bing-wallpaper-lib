@@ -2,7 +2,7 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-Browse the Bing daily wallpaper archive on Windows and Linux. Find a photo by month, save your favorites, batch download 4K wallpapers or let your desktop change to the latest photo each day.
+Explore Bing daily wallpapers and Windows Spotlight on Windows and Linux. Search by title, place or date, save favorites, batch download 4K photos or change your desktop wallpaper each day.
 
 [![GitHub Stars](https://img.shields.io/github/stars/pandaligx/bing-wallpaper-lib?style=flat&label=GitHub%20Stars&color=916819)](https://github.com/pandaligx/bing-wallpaper-lib/stargazers)
 [![Total GitHub release asset downloads](https://img.shields.io/github/downloads/pandaligx/bing-wallpaper-lib/total?style=flat&label=GitHub%20downloads&color=286B78)](https://github.com/pandaligx/bing-wallpaper-lib/releases)
@@ -11,17 +11,17 @@ Browse the Bing daily wallpaper archive on Windows and Linux. Find a photo by mo
 
 ## Download
 
-[![Free download for Windows x64](docs/badges/download-windows-en.svg)](https://github.com/pandaligx/bing-wallpaper-lib/releases/download/v0.3.3/BingWallpaperLib-v0.3.3-windows-x64.exe)
-[![Free download for Linux x86_64](docs/badges/download-linux-en.svg)](https://github.com/pandaligx/bing-wallpaper-lib/releases/download/v0.3.3/BingWallpaperLib-0.3.3-1-latest-x86_64.AppImage)
+[![Free download for Windows x64](docs/badges/download-windows-en.svg)](https://github.com/pandaligx/bing-wallpaper-lib/releases/download/v0.3.4/BingWallpaperLib-v0.3.4-windows-x64.exe)
+[![Free download for Linux x86_64](docs/badges/download-linux-en.svg)](https://github.com/pandaligx/bing-wallpaper-lib/releases/download/v0.3.4/BingWallpaperLib-v0.3.4-linux-x86_64.AppImage)
 
 | System | Getting started |
 | --- | --- |
 | Windows x64 | Open the portable executable. The target is Windows 10 1809 or later. Tested on Windows 11. |
 | Linux x86_64 | Allow the AppImage to run as a program in its file properties, then open it. The package includes its GTK runtime and supports GNOME and KDE Plasma. |
 
-The Linux download includes the X11 startup fix. Version 0.3.2 can update in the app. If you already installed the original 0.3.3, use the Linux button above to replace your AppImage.
+On Windows and Linux, update from 0.3.3 in the app. When the download finishes, use the restart button in the title bar.
 
-Version 0.3.3 is distributed through GitHub and GitCode. [Release notes](docs/releases/0.3.3.md#english) · [GitHub Releases](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.3) · [GitCode Releases](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/v0.3.3)
+Version 0.3.4 is distributed through GitHub and GitCode. [Release notes](docs/releases/0.3.4.md#english) · [GitHub Releases](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.4) · [GitCode Releases](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/v0.3.4)
 
 ## The home gallery
 
@@ -31,6 +31,7 @@ Version 0.3.3 is distributed through GitHub and GitCode. [Release notes](docs/re
 
 ## Browse and download
 
+- Search both collections with the magnifier in the title bar. Spotlight includes built-in thumbnails and shows loading progress for full-resolution previews. In China, recent Spotlight photos use Microsoft’s Office CDN first.
 - Start with the latest photo or jump to any month in the sidebar. The archive opens offline and refreshes every 30 minutes when connected. Use the arrow keys to browse 1080p previews and Escape to return.
 - Choose a month, all history, favorites or a date range in the download center, then select **Start download**. Original UHD is the default. You can also choose 4K, 2K or 1K. Pause, retry or clear tasks. Matching photos already on disk are reused.
 - Open your download folder in the local gallery to preview photos, set wallpaper or select multiple files for deletion. The confirmation shows how many files you selected.
@@ -51,7 +52,7 @@ The palette and language buttons in the title bar work while the gallery stays o
 
 ## Upgrading from 0.2.37
 
-Save `BingWallpaperLib-v0.3.3-windows-x64.exe` alongside your old executable, quit the classic app from the system tray and open the new file. You can reopen the classic app at any time. The new version reads your favorites, archive and download path from `%LOCALAPPDATA%\BingWallpaperLib`. Your first settings edit saves the original file as `settings.pre-nsh.json`. Unfinished downloads with an `.aria2` file stay on disk.
+Save `BingWallpaperLib-v0.3.4-windows-x64.exe` alongside your old executable, quit the classic app from the system tray and open the new file. You can reopen the classic app at any time. The new version reads your favorites, archive and download path from `%LOCALAPPDATA%\BingWallpaperLib`. Your first settings edit saves the original file as `settings.pre-nsh.json`. Unfinished downloads with an `.aria2` file stay on disk.
 
 Version 0.3.0 introduced the Rust + NSH interface and the built-in gosh-dl download engine. Updates come from GitCode in mainland China and GitHub elsewhere. The update region and interface language can be chosen independently. Gitee hosts the final 0.3.0 transition release. [Classic Windows version 0.2.37](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.2.37) · [Migration notes](docs/releases/0.3.0.md#english)
 

@@ -1,8 +1,8 @@
 {
   "name": "BingWallpaperLib",
   "id": "cn.lgxng.bingwallpaperlib",
-  "version": "0.3.3",
-  "build": 62,
+  "version": "0.3.4",
+  "build": 63,
   "singleInstance": true,
   "window": { "title": "必应每日壁纸库" },
   "icon": "icon.png",

@@ -2,7 +2,7 @@
 
 [English](README.md) · **简体中文**
 
-在 Windows 和 Linux 上浏览必应每日壁纸。按年月找回历年照片，收藏喜欢的风景，批量下载 4K 壁纸，也能让桌面每天自动换一张。
+在 Windows 和 Linux 上浏览必应每日壁纸与 Windows 聚焦。按标题、地点或日期搜索历年照片，收藏喜欢的风景，批量下载 4K 壁纸，或让桌面每天自动换一张。
 
 [![GitHub Stars](https://img.shields.io/github/stars/pandaligx/bing-wallpaper-lib?style=flat&label=GitHub%20Stars&color=916819)](https://github.com/pandaligx/bing-wallpaper-lib/stargazers)
 [![GitHub 发行附件累计下载量](https://img.shields.io/github/downloads/pandaligx/bing-wallpaper-lib/total?style=flat&label=GitHub%20downloads&color=286B78)](https://github.com/pandaligx/bing-wallpaper-lib/releases)
@@ -11,17 +11,17 @@
 
 ## 下载
 
-[![免费下载 Windows x64 便携版](docs/badges/download-windows-zh.svg)](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/download/v0.3.3/BingWallpaperLib-v0.3.3-windows-x64.exe)
-[![免费下载 Linux x86_64 AppImage](docs/badges/download-linux-zh.svg)](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/download/v0.3.3/BingWallpaperLib-0.3.3-1-latest-x86_64.AppImage)
+[![免费下载 Windows x64 便携版](docs/badges/download-windows-zh.svg)](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/download/v0.3.4/BingWallpaperLib-v0.3.4-windows-x64.exe)
+[![免费下载 Linux x86_64 AppImage](docs/badges/download-linux-zh.svg)](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/download/v0.3.4/BingWallpaperLib-v0.3.4-linux-x86_64.AppImage)
 
 | 系统 | 如何运行 |
 | --- | --- |
 | Windows x64 | 下载单文件 exe 后直接打开。目标系统为 Windows 10 1809 及以上，已实测 Windows 11。 |
 | Linux x86_64 | 在文件属性中允许作为程序执行，然后双击 AppImage。包内自带 GTK 运行库，支持 GNOME 和 KDE Plasma。 |
 
-Linux 下载已包含 X11 启动修复。0.3.2 可在软件内更新。已安装 0.3.3 初版的用户，点上方 Linux 下载按钮替换原 AppImage 即可。
+已安装 0.3.3 的 Windows 和 Linux 用户可直接在应用内更新。下载完成后，点标题栏的「请重启完成更新」。
 
-0.3.3 通过 GitCode 和 GitHub 分发。[更新日志](docs/releases/0.3.3.md#简体中文) · [GitCode 发行页](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/v0.3.3) · [GitHub 发行页](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.3)
+0.3.4 通过 GitCode 和 GitHub 分发。[更新日志](docs/releases/0.3.4.md#简体中文) · [GitCode 发行页](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/v0.3.4) · [GitHub 发行页](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.4)
 
 ## 首页图库
 
@@ -31,6 +31,7 @@ Linux 下载已包含 X11 启动修复。0.3.2 可在软件内更新。已安装
 
 ## 浏览与下载
 
+- 点标题栏的放大镜可同时搜索必应与聚焦。聚焦图库内置缩略图，打开照片后可查看高清预览加载进度。中国区优先通过微软 Office CDN 加载近期聚焦原图。
 - 首页从最新日期开始，可按年、月跳转。离线时能浏览归档，联网后每 30 分钟刷新。打开 1080p 预览后用方向键切图，按 Esc 返回。
 - 在下载中心选择当月、全部历史、收藏或日期范围，再点「开始下载」。默认下载 UHD 原图，也可选择 4K、2K 或 1K，可以暂停、重试或清理任务。符合条件的已有图片会直接复用。
 - 本地图库读取你选择的文件夹。可以预览、设为壁纸或批量删除，删除前会显示所选数量。
@@ -51,7 +52,7 @@ Linux 下载已包含 X11 启动修复。0.3.2 可在软件内更新。已安装
 
 ## 从 0.2.37 升级
 
-下载 `BingWallpaperLib-v0.3.3-windows-x64.exe` 到旧 exe 旁边，从托盘退出旧版，再打开新文件。可以随时重新打开经典版。新版沿用 `%LOCALAPPDATA%\BingWallpaperLib` 中的收藏、归档和下载路径。首次修改设置会生成 `settings.pre-nsh.json`。旧版带 `.aria2` 的未完成文件会保留。
+下载 `BingWallpaperLib-v0.3.4-windows-x64.exe` 到旧 exe 旁边，从托盘退出旧版，再打开新文件。可以随时重新打开经典版。新版沿用 `%LOCALAPPDATA%\BingWallpaperLib` 中的收藏、归档和下载路径。首次修改设置会生成 `settings.pre-nsh.json`。旧版带 `.aria2` 的未完成文件会保留。
 
 自 0.3.0 起，界面使用 Rust + NSH，下载由内置的 gosh-dl 处理。中国大陆从 GitCode 更新，其他地区从 GitHub 更新。地区和界面语言可分别选择。Gitee 保留最后的 0.3.0 过渡版。[经典版 Windows 0.2.37](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.2.37) · [迁移说明](docs/releases/0.3.0.md#简体中文)
 
