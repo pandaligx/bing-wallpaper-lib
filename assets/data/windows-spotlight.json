@@ -214,6 +214,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "US"
       ],
       "title": "Well-traveled waterfowl",
@@ -241,11 +242,12 @@
     {
       "id": "spotlight-95e846c1ee56be8fde0a1bf4c28230a39834e3adf5843aa90878d3ba183047a3",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6ebc25b6-3407-621c-6134-61d4daa812d3_desktop-b021_ds_joshuatreebalancedrock_gettyimages-557771177_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/70e50a3d-05fa-8cc2-a847-6ed625e01082_desktop-b021_ds_joshuatreebalancedrock_gettyimages-557771177_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "BE"
+        "BE",
+        "CA"
       ],
       "title": "Un parc au bel équilibre",
       "description": "Bien que les arbres éponymes de ce parc soient célébrés à juste titre, la géologie de cette région désertique est tout aussi originale que sa flore. Zone écologique sensible, Joshua Tree fut protégé par le titre de monument national dès 1936 avant d’obtenir le statut de parc en 1994. C’est peut-être l’un des plus récents parcs nationaux du pays, mais ses formations originales de monzogranite, avec leurs rochers en équilibre et leurs empilements de pierre craquelée qui créent des motifs géométriques, remontent à une dizaine de millions d’années. Situé à la jonction de la partie haute du désert des Mojaves et de la partie inférieure du désert du Colorado, ce parc se trouve à environ trois heures de route à l’est de Los Angeles et accueille en général plus de 3 millions de visiteurs par an.",
@@ -300,9 +302,13 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "KR"
+        "KR",
+        "US"
       ],
-      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/2bdde518-0f4a-f4b0-cb18-2c6ef42bbd5a_desktop-b025_ds_blackdragonpoolchina_gettyimages-2218567747_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
     },
     {
       "id": "spotlight-88697252dd67685e3b9f4aadc993283dc7a9ecafa49ea1ebed77219eca07ca63",
@@ -652,6 +658,23 @@
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
     },
     {
+      "id": "spotlight-42448c51e0b832b2f52d2f92afe4b7aa7ed92f54392598ead23b32f59d843d53",
+      "date": "2026-12-12",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3d54f645-6b55-fae9-e3a1-3022902e606d_desktop-b018_ds_sandhillcranesbosque_gettyimages-1359554057_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CA"
+      ],
+      "title": "Rest stop on the Rio",
+      "description": "Rich rows of cottonwoods shade the marshy banks of the Rio Grande at this highway-side wilderness about an hour south of Albuquerque in the US state of New Mexico. Known as the Bosque del Apache, the 23,000-hectare protected area is an oasis for migrating birds, especially sandhill cranes such as these. They're among tens of thousands of waterfowl that vacation here beginning in the fall, as leaves take on the signature ochres of a New Mexico autumn.",
+      "copyright": "© John Morrison/iStock/Getty Images Plus",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/5125fcd3-c261-aacb-a1c1-10ace74e734f_desktop-b018_ds_sandhillcranesbosque_gettyimages-1359554057_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "9b1e8473b4cc5d738952a0160632b568ace144e4659e1979270434e827ae3ebb"
+    },
+    {
       "id": "spotlight-409e83e43f6629b4b23373e7a9db8afb60d7b97ae3cca6d5b988165e13e0aa4d",
       "date": "2026-12-12",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/a3d1caba-4987-2d98-a2a5-578244857c18_desktop-b024_ds_seaturtlekauai_gettyimages-1224516592_3840x2160.jpg",
@@ -675,6 +698,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "TW"
       ],
       "title": "Windows 焦點",
@@ -719,6 +743,23 @@
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/06d3f018-3af3-4f24-e0e9-cf2adb694fff_desktop-b024_ds_waileabeachmaui_superstock_7008-69764026_1080x1920.jpg",
       "portrait_width": 1080,
       "portrait_height": 1920
+    },
+    {
+      "id": "spotlight-2635b82fec6ddd416c5b663963099793866c8c74431c030ea9a66863c60fe39a",
+      "date": "2026-12-12",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/80696615-a2b7-cb60-8b8c-6dbeba2e75da_desktop-b024_ds_lajollatidepools_superstock_7020-69922302_rm_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "NO"
+      ],
+      "title": "Windows-søkelyset",
+      "description": "Utforsk verden i bilder direkte fra skrivebordet. Finn ut mer om dagens bakgrunnsbilde, eller velg et nytt.",
+      "copyright": "© Andrew Shoemaker / SuperStock",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/3393020c-b8a4-da9b-e272-68948942067c_desktop-b024_ds_lajollatidepools_superstock_7020-69922302_rm_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "9b1e8473b4cc5d738952a0160632b568ace144e4659e1979270434e827ae3ebb"
     },
     {
       "id": "spotlight-24a72aa2a3b281e132e237d8f9d785ef367468e211388c3f75bcaa0535ff8af4",
@@ -782,6 +823,57 @@
         "HK"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+    },
+    {
+      "id": "spotlight-10412f26756c069aeffdff2b5123410dd823da479a3e761a5dae7e10b60a0c72",
+      "date": "2026-12-12",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/315d29b8-3970-1173-5223-74314804a2c1_desktop-b020_ds_llamamachupicchu_gettyimages-520467166_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "title": "高耸遗迹中的美洲驼",
+      "description": "这只美洲驼正在造访一处其祖先参与建造的世界著名地标。在 15 至 16 世纪印加帝国建造马丘比丘期间，美洲驼是将建筑材料运往 2,350 米高的工地的首选驮畜。尽管看起来笨拙，但凭借惊人的敏捷性和长长的、抓地力强的脚趾，美洲驼轻松胜任了这项艰巨的任务。当这座高耸的城堡建成后，美洲驼依然继续发挥重要作用 - 而且可以说是“实实在在”的贡献：这里种植的玉米作物，曾推动印加帝国黄金时代的农业革命，而这些作物的肥料在很大程度上就来自美洲驼的粪便。",
+      "copyright": "© Laurie Chamberlain / Corbis Documentary / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/a732b7d4-9fd0-0f7c-1a1b-5f9de7f39961_desktop-b020_ds_llamamachupicchu_gettyimages-520467166_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "9b1e8473b4cc5d738952a0160632b568ace144e4659e1979270434e827ae3ebb"
+    },
+    {
+      "id": "spotlight-0e6a026801bd6c52aa698a6c8835ebe2325d612b40f3699edc35f7a5cb51082c",
+      "date": "2026-12-12",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4c30c5e4-8e74-c1a8-f240-d66af6601643_desktop-b022_ds_forthrailbridge_shutterstock_2534618653_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CA"
+      ],
+      "title": "Span of steel",
+      "description": "Sounding like the makings of a tongue twister, the Firth of Forth is one of Scotland's most important bodies of water, bordering the country's capital Edinburgh near its opening to the North Sea. A little further west, the hill-bounded inlet (the word &quot;firth&quot; relates to the Nordic 'fjord') narrows as we approach the Forth River. In 1882, engineers settled on this crossing – previously served by ferries – to build the Forth Bridge silhouetted in our sunrise shot. Ambitious for its time, it was the first large structure in Britain built from steel, and when completed, it boasted the longest main cantilever span in the world (today second only to Canada's very own Quebec Bridge).",
+      "copyright": "© Gail Johnson / Shutterstock",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/d796685b-3af6-c153-bcfd-3da3624ce54d_desktop-b022_ds_forthrailbridge_shutterstock_2534618653_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "9b1e8473b4cc5d738952a0160632b568ace144e4659e1979270434e827ae3ebb"
+    },
+    {
+      "id": "spotlight-0d492b4265532ca7d631786cc2daea8ab1162e417deb8667e6264fbb63c72be8",
+      "date": "2026-12-12",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d982fffc-3aec-9df1-2710-9ec35e9031e8_desktop-b027_ds_laketengiznasa_nasa_gsfc_20171208_archive_e000280_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "BR"
+      ],
+      "title": "Laços com o céu",
+      "description": "Nesta foto nítida tirada da Estação Espacial Internacional, vemos as margens recortadas de um lago salgado do Cazaquistão com uma ligação histórica com a exploração espacial. No inverno de 1976, o Lago Tengiz foi o cenário de uma operação de resgate que mobilizou todos os esforços e equipes disponíveis, quando uma espaçonave soviética Soyuz caiu no gelo em temperaturas abaixo de zero, deixando a tripulação submersa por nove horas até ser resgatada. Uma agitação muito maior do que a habitual para este lago pacífico, que mais parece um banhado: hoje em dia, quem observa os céus de Tengiz tem muito mais chance de ver apenas aves chegando para pousar, com mais de 300 espécies (incluindo 22 ameaçadas de extinção) que consideram este sítio Ramsar seu lar.",
+      "copyright": "© NASA Earth Observatory / NASA",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/35ab8f2d-33f8-e0a2-3738-f8a94c5b8611_desktop-b027_ds_laketengiznasa_nasa_gsfc_20171208_archive_e000280_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "9b1e8473b4cc5d738952a0160632b568ace144e4659e1979270434e827ae3ebb"
     },
     {
       "id": "spotlight-037dd817baa90dbe707c67b9990d1d5174bb63197fda28beb70d061a633ef224",
@@ -875,6 +967,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "CN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/93c66349-a78c-e55d-09fd-db9a2bb0395d_desktop-b017_ds_mungonpaustralia_gettyimages-1145819064_1080x1920.jpg",
@@ -1117,6 +1210,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/279ee127-8bff-9914-02be-08a4bc43e32e_desktop-b023_ds_torreslenticularcloud_gettyimages-668225805_1080x1920.jpg",
@@ -2163,10 +2257,11 @@
       "title": "Athabasca flow",
       "description": "One of the most important rivers in Alberta, the glacier-fed Athabasca rises in the Columbia Icefield here in Jasper National Park. It snakes amid the park's many peaks—including Mount Kerkeslin, looming large in our photo—before tumbling over Athabasca Falls just a stone's throw from this pebble-strewn spot. The river's cross-province course, flowing generally northeast, covers 765 miles before emptying into Lake Athabasca, the 8th-largest of Canada's estimated 2 million lakes.",
       "copyright": "© Glowing Earth Photography / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c17be059-048c-8375-4859-c212f95f6f20_desktop-b026_ds_athabascariverab_gettyimages-984475936_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9f7fcd94-1bfb-38f8-801e-2f6c735bfdfa_desktop-b026_ds_athabascariverab_gettyimages-984475936_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "NO",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/329737a0-e3ca-bfbc-a163-03f27bf554b7_desktop-b026_ds_athabascariverab_gettyimages-984475936_1080x1920.jpg",
@@ -2273,6 +2368,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "NO",
         "SE"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/df68eeee-cbe2-c19a-f10f-38b1849bd6f9_desktop-b022_ds_molvenolaketrentino_gettyimages-2203104728_1080x1920.jpg",
@@ -4898,7 +4994,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CA"
+        "CA",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/d0ada221-1236-b7ef-cc0e-0954bc76d50a_desktop-b018_ds_peahensricefield_gettyimages-2171530356_1080x1920.jpg",
       "portrait_width": 1080,
@@ -5547,11 +5644,12 @@
       "title": "魔女が住む森?",
       "description": "グリム兄弟は、この地域出身の最も有名な民俗学者です。ドイツの国土面積の約 3 分の 1 を森が占めていることを考えると、彼らが収集した物語の多くが鬱蒼とした魔法の森を舞台にしていたのも不思議ではありません。約 900 億本の木で構成されるドイツの森の多くは、深く、暗いことで知られています。最も有名なのが南の国境近くのシュヴァルツヴァルト (意味は「黒い森」) ですが、他にも各所で多くの林冠が見られます。この風景は、北海沿岸近くの湿地帯であるアンマーラントで秋に撮影されたものです。この辺りではブナが多く茂っています。",
       "copyright": "© Ondrej Prosicky / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1e58fe3e-9e71-ead5-6d46-5c5c37d335a7_desktop-b023_ds_forestammerland_gettyimages-1352486722_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7860ecfa-6cdd-fe83-00d9-f8727fb0c80d_desktop-b023_ds_forestammerland_gettyimages-1352486722_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "JP",
+        "NO",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b6f98fd9-ee1a-c637-c70a-928f7ee71d15_desktop-b023_ds_forestammerland_gettyimages-1352486722_1080x1920.jpg",
