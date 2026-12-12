@@ -6,7 +6,7 @@
 
 ## 最新图片
 
-GitHub Actions 每四小时请求微软 Windows 聚焦 v4 接口的中国区和美国区。采集器下载并解码横、竖 JPEG，校验分辨率，以横图的字节摘要去重。重复响应保留首次收录日期。空响应、网络错误或不合格的原图不会覆盖现有索引。GitHub 与 GitCode 提供图片索引，图片仍由对应来源托管。[同步记录](https://github.com/pandaligx/bing-wallpaper-lib/actions/workflows/sync-windows-spotlight.yml) · [微软聚焦说明](https://learn.microsoft.com/windows/configuration/windows-spotlight/) · [v4 接口记录](https://github.com/ORelio/Spotlight-Downloader/blob/master/SpotlightAPI.md)
+GitHub Actions 每四小时请求微软 Windows 聚焦 v4 接口。每轮固定检查中国区和美国区，另外轮换 22 个市场。采集器下载并解码横、竖 JPEG，校验分辨率，以横图的字节摘要去重。重复响应保留首次收录日期。空响应、网络错误或不合格的原图不会覆盖现有索引。GitHub 与 GitCode 提供图片索引，图片仍由对应来源托管。[同步记录](https://github.com/pandaligx/bing-wallpaper-lib/actions/workflows/sync-windows-spotlight.yml) · [微软聚焦说明](https://learn.microsoft.com/windows/configuration/windows-spotlight/) · [v4 接口记录](https://github.com/ORelio/Spotlight-Downloader/blob/master/SpotlightAPI.md)
 
 ## 历史照片和日期
 
@@ -24,8 +24,28 @@ GitHub Actions 每四小时请求微软 Windows 聚焦 v4 接口的中国区和�
 
 ## 维护
 
-三个 GitHub 历史库每天 01:17 UTC 检查一次。归档更新时，采集器核对固定提交中的 Git 对象、下载字节、JPEG 解码结果和尺寸，生成独立的 `assets/data/windows-spotlight-history.json`。原图链接固定到完整提交哈希。图库按横图 SHA-256 合并新旧索引，重复图片保留最早可核实的日期。旧客户端仍能读取原有的微软索引。[历史同步记录](https://github.com/pandaligx/bing-wallpaper-lib/actions/workflows/sync-spotlight-history.yml)
+三个 GitHub 历史库每天 01:17 UTC 检查一次。修订号未变的来源无需重新克隆。单个站点暂时不可用时保留其已验证记录并发出警告，所有来源不可用时任务失败。归档更新时，采集器核对固定提交中的 Git 对象、下载字节、JPEG 解码结果和尺寸，生成独立的 `assets/data/windows-spotlight-history.json`。原图链接固定到完整提交哈希。图库按横图 SHA-256 合并新旧索引，重复图片保留最早可核实的日期。旧客户端仍能读取原有的微软索引。[历史同步记录](https://github.com/pandaligx/bing-wallpaper-lib/actions/workflows/sync-spotlight-history.yml)
 
 本地重建历史索引使用 `python scripts/sync_spotlight_github.py --checkouts <临时目录>`，需要 Git、Python 和 Pillow。首次会下载候选原图；上游修订号均相同时保持索引字节不变。
 
-日常任务运行 `scripts/sync_spotlight.py`。历史整理使用临时索引，先运行 `scripts/import_spotlight_history.py --collection … --index …`，再用 `scripts/date_spotlight_history.py` 对照固定提交的文件清单、字节长度和 Git 对象。导入微软历史接口使用 `--replay`。通过 `--promote <临时索引> --index assets/data/windows-spotlight.json` 合并有来源证据的记录。导入、去重和失败恢复测试使用 `python -m unittest discover -s scripts -p test_sync_spotlight.py`。
+日常任务运行 `scripts/sync_spotlight.py`。历史整理使用临时索引，先运行 `scripts/import_spotlight_history.py --collection … --index …`，再用 `scripts/date_spotlight_history.py` 对照固定提交的文件清单、字节长度和 Git 对象。导入微软历史接口使用 `--replay`。通过 `--promote <临时索引> --index assets/data/windows-spotlight.json` 合并有来源证据的记录。导入、去重和失败恢复测试使用 `python -m unittest discover -s scripts -p "test_sync*.py"`。
+
+### 自动归档与检查
+
+| 工作流 | 北京时间 | 检查内容 |
+| --- | --- | --- |
+| [必应](https://github.com/pandaligx/bing-wallpaper-lib/actions/workflows/sync-wallpaper-archive.yml) | 02:20 起每四小时 | 合并历史日期与纠错表 |
+| [微软聚焦](https://github.com/pandaligx/bing-wallpaper-lib/actions/workflows/sync-windows-spotlight.yml) | 02:43 起每四小时 | 校验原图，更新图集及预览 |
+| [聚焦历史](https://github.com/pandaligx/bing-wallpaper-lib/actions/workflows/sync-spotlight-history.yml) | 每日 09:17 | 比对三个来源的公开提交，复用已核验的 Git 对象 |
+| [聚焦缩略图](https://github.com/pandaligx/bing-wallpaper-lib/actions/workflows/sync-spotlight-cards.yml) | 每日 12:08 | 扫描全部图集，修复缺失或损坏的预览和原图长度记录 |
+| [GitCode 镜像](https://github.com/pandaligx/bing-wallpaper-lib/actions/workflows/mirror-to-gitcode.yml) | 03:13 起每四小时 | 比较公开 main 和版本标签 |
+
+前四项按分支排队。手动选择开发分支可以演练采集和校验，只有默认分支会写回。任务启动后读取最新快照，只有内容变化时才提交。原图只在任务的临时目录中短暂保存。
+
+三项聚焦任务共用 `.github/workflows/spotlight-index.yml`。每轮一起检查四份 JSON、每张照片的原图字节数、JPEG 缩略图和 WebP 离线预览。全部通过才能提交。手工导入后，在项目根目录运行以下命令执行同样的完整性检查并补齐缺项。
+
+```sh
+python scripts/spotlight_cards.py --limit 5000 --lengths desktop/ext/wallpaper-native/spotlight-bytes.tsv
+```
+
+GitCode 采用 Pull 镜像。定时巡检允许已知祖先提交短暂落后，任务摘要会列出两端哈希、待同步数量和最早等待时间。最早的待同步提交满 24 小时、分支分叉、标签不一致或重试后仍无法读取时，巡检会报错。此时请检查 GitCode 项目设置中的仓库镜像。主分支推送、版本标签推送和手动镜像检查仍要求两站完全一致，最长等待 135 分钟。归档任务独立报告采集结果。
