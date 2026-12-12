@@ -405,7 +405,7 @@ export function Preview(props: { photo: Photo }) {
       details={() => (
         <View>
           <Text class="text-xs text-white text-center line-clamp-2">
-            {item().id ? t(item().dateKind === "collection" ? "Collection date" : item().dateKind === "observed" ? "Archive date" : "First seen") + " " : ""}{item().date}{item().description ? " · " + item().description : ""}
+            {item().id ? t(item().dateKind === "file" ? "Archive file date" : item().dateKind === "collection" ? "Collection date" : item().dateKind === "observed" ? "Archive date" : "First seen") + " " : ""}{item().date}{item().description ? " · " + item().description : ""}
           </Text>
           <If when={item().width && item().height}>
             <Text class="text-xs text-white text-center">{item().width} × {item().height}</Text>

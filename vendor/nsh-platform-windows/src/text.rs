@@ -164,6 +164,11 @@ static REGISTRY: Mutex<Shared<Registry>> = Mutex::new(Shared(Registry {
 /// Bumped when a font is registered: engines resolve families again.
 static FONT_GENERATION: AtomicU64 = AtomicU64::new(0);
 
+// A concurrent font registration intentionally invalidates all hot layouts.
+// Keep the exact-capacity test independent of the font registration tests.
+#[cfg(test)]
+static STABLE_TEST_FONTS: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 /// The current generation of registered custom fonts.
 pub(crate) fn font_generation() -> u64 {
     FONT_GENERATION.load(Ordering::Acquire)
@@ -178,6 +183,8 @@ fn hash(data: &[u8]) -> u64 {
 
 /// Adds the font in `data` to the registry's collection.
 fn add_font(data: &[u8]) -> Result<(), String> {
+    #[cfg(test)]
+    let _guard = STABLE_TEST_FONTS.lock().unwrap_or_else(|e| e.into_inner());
     let factory: IDWriteFactory5 = crate::gfx::dwrite()
         .cast()
         .map_err(|_| "custom fonts need Windows 10 1703 or later".to_owned())?;
@@ -5971,6 +5978,7 @@ mod tests {
 
     #[test]
     fn hot_reflow_cache_bounds_capacity_and_expires_after_idle() {
+        let _guard = STABLE_TEST_FONTS.lock().unwrap_or_else(|e| e.into_inner());
         let engine = engine();
         let style = plain(14.0);
         let total = MAX_HOT_REFLOW + 24;

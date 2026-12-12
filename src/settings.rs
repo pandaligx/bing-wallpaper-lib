@@ -173,7 +173,7 @@ pub struct AppSettings {
     /// Use the display-paced wheel curve in the NSH desktop gallery.
     #[serde(default = "default_enabled")]
     pub smooth_wheel: bool,
-    #[serde(default = "default_enabled")]
+    #[serde(default)]
     pub show_fps: bool,
     #[serde(default)]
     pub photo_motion: PhotoMotion,
@@ -253,7 +253,7 @@ impl Default for AppSettings {
             download_dir: None,
             theme_preference: ThemePreference::default(),
             smooth_wheel: default_enabled(),
-            show_fps: default_enabled(),
+            show_fps: false,
             photo_motion: PhotoMotion::default(),
             auto_update_enabled: default_auto_update(),
             accent_color: None,
@@ -346,7 +346,12 @@ mod tests {
         let settings: AppSettings = serde_json::from_str("{}").unwrap();
         assert_eq!(settings.language, LanguagePreference::System);
         assert_eq!(settings.theme_preference, ThemePreference::System);
-        assert!(settings.smooth_wheel && settings.auto_update_enabled && settings.show_fps);
+        assert!(settings.smooth_wheel && settings.auto_update_enabled);
+        assert!(!settings.show_fps && !AppSettings::default().show_fps);
+        for enabled in [false, true] {
+            let saved: AppSettings = serde_json::from_value(serde_json::json!({ "show_fps": enabled })).unwrap();
+            assert_eq!(saved.show_fps, enabled);
+        }
         assert_eq!(settings.photo_motion, PhotoMotion::System);
         for (value, expected) in [("full", PhotoMotion::Full), ("off", PhotoMotion::Off)] {
             let settings: AppSettings =

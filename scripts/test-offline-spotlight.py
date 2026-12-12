@@ -13,7 +13,8 @@ from PIL import Image, ImageChops, ImageOps, ImageStat
 
 evidence = Path(sys.argv[1])
 window = subprocess.check_output(["xdotool", "search", "--onlyvisible", "--name", "必应每日壁纸库"], text=True).splitlines()[-1]
-records = [row for name in ("windows-spotlight.json", "windows-spotlight-history.json", "windows-spotlight-history-2024.json")
+records = [row for name in ("windows-spotlight.json", "windows-spotlight-history.json", "windows-spotlight-history-2024.json",
+                               "windows-spotlight-supplement.json")
            for row in json.loads((Path("assets/data") / name).read_text())["images"]]
 count = len({row["id"] for row in records})
 oldest = min(row["date"] for row in records)

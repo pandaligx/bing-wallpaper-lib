@@ -568,7 +568,7 @@ function App() {
                 value={preferences()?.language ?? "system"}
                 choose={(id) => run(() => configure({ language: id }))} />
             </Toolbar>
-            <If when={preferences() && preferences()?.show_fps !== false}><FrameCounter /></If>
+            <If when={preferences()?.show_fps === true}><FrameCounter /></If>
             <Action id="toolbar-search" small icon="search" selected={searchOpen()}
               buttonRef={node => { searchOpener = node; }}
               label={t("Search wallpapers") + " (Ctrl+F)"}

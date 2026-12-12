@@ -62,6 +62,7 @@ fn main() {
         "windows-spotlight.json",
         "windows-spotlight-history.json",
         "windows-spotlight-history-2024.json",
+        "windows-spotlight-supplement.json",
     ] {
         let path = format!("../../../assets/data/{file}");
         println!("cargo:rerun-if-changed={path}");
@@ -72,6 +73,21 @@ fn main() {
             "{file}"
         );
         assert!(bytes.len() <= 32 * 1024 * 1024);
+        if file == "windows-spotlight-supplement.json" {
+            let mut links = BTreeSet::<[u8; 32]>::new();
+            for row in data["images"].as_array().unwrap() {
+                for field in ["url", "capture"] {
+                    let url = row[field].as_str().expect("missing source");
+                    assert!(url.starts_with("https://") && url.is_ascii());
+                    links.insert(Sha256::digest(url.as_bytes()).into());
+                }
+            }
+            fs::write(
+                out.join("spotlight-links.idx"),
+                links.into_iter().flatten().collect::<Vec<u8>>(),
+            )
+            .unwrap();
+        }
         if file.starts_with("windows-spotlight") {
             for row in data["images"].as_array().unwrap() {
                 if let Some(key) = row["card"].as_str() {

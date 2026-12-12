@@ -83,6 +83,7 @@ const extras: Record<string, string[]> = {
   "Bing wallpapers": ["必应壁纸", "Bing 壁紙", "Bing 배경 화면", "Обои Bing", "Fonds Bing"],
   "Spotlight wallpapers": ["聚焦壁纸", "スポットライトの壁紙", "추천 배경 화면", "Обои Spotlight", "Fonds d’écran à la une"],
   "First seen": ["首次收录", "初回収録", "처음 수록", "Впервые добавлено", "Premier ajout"],
+  "Archive file date": ["归档文件日期", "アーカイブ内のファイル日付", "보관 파일 날짜", "Дата файла в архиве", "Date du fichier dans l’archive"],
   "Collection date": ["合集日期", "コレクションの日付", "모음 날짜", "Дата коллекции", "Date de la collection"],
   "Archive date": ["归档日期", "アーカイブ日", "기록 날짜", "Дата архива", "Date d’archivage"],
   "Archive source": ["查看历史来源", "収録元を開く", "기록 출처 열기", "Источник архива", "Source de l’archive"],

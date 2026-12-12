@@ -43,7 +43,7 @@ try {
     const data = join(profile, 'BingWallpaperLib');
     const photos = join(data, 'Wallpapers');
     mkdirSync(photos, { recursive: true });
-    writeFileSync(join(data, 'settings.json'), JSON.stringify({ background_resident_enabled: false, language: 'english' }));
+    writeFileSync(join(data, 'settings.json'), JSON.stringify({ background_resident_enabled: false, language: 'english', show_fps: true }));
     // The native carousel commits a slide only after the new photo decodes.
     // Use real local photos for optical/interaction checks. The desktop scenario
     // separately exercises the live Bing download and system wallpaper APIs.

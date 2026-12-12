@@ -16,6 +16,23 @@ const HISTORY_2024: &[u8] = include_bytes!(concat!(
     "/windows-spotlight-history-2024.json.z"
 ));
 
+// Keep the original three-repository feed readable by older clients.
+const SUPPLEMENT: &[u8] = include_bytes!(concat!(
+    env!("OUT_DIR"),
+    "/windows-spotlight-supplement.json.z"
+));
+const DATED_COLLECTION: &str = "win-10-spotlight-2016-to-6-1-2025";
+const DATED_ZIP: &str = "Win10_Spotlight 2016 to 6-1-2025.zip";
+
+// Only additional links that were checked and pinned when building the
+// supplemental archive may be used. A remote feed cannot expand this list.
+fn pinned_url(url: &url::Url) -> bool {
+    use sha2::{Digest, Sha256};
+    let hashes = include_bytes!(concat!(env!("OUT_DIR"), "/spotlight-links.idx"));
+    let digest: [u8; 32] = Sha256::digest(url.as_str().as_bytes()).into();
+    hashes.as_chunks::<32>().0.binary_search(&digest).is_ok()
+}
+
 fn embedded(bytes: &[u8]) -> Result<BTreeMap<String, Photo>> {
     parse(&paths::unpack(bytes)?)
 }
@@ -57,7 +74,11 @@ fn local_index() -> BTreeMap<String, Photo> {
     let mut history = bundled(HISTORY);
     merge_rows(&mut history, cached_rows(HISTORY_NAME));
     let captures = bundled(HISTORY_2024);
-    for (id, earlier) in history.into_iter().chain(captures) {
+    for (id, earlier) in history
+        .into_iter()
+        .chain(captures)
+        .chain(bundled(SUPPLEMENT))
+    {
         match live.entry(id) {
             std::collections::btree_map::Entry::Vacant(slot) => {
                 slot.insert(earlier);
@@ -179,7 +200,7 @@ fn allowed_github_file(url: &url::Url) -> bool {
         | ["leijiancd", "spotlight", rev, "Assets", file] => {
             hex_id(rev, 40) && file.strip_suffix(".jpg").is_some_and(|id| hex_id(id, 64))
         }
-        _ => false,
+        _ => pinned_url(url),
     }
 }
 
@@ -187,7 +208,47 @@ fn allowed_archive_file(url: &url::Url) -> bool {
     let Some(host) = url.host_str() else {
         return false;
     };
+    if url.fragment().is_some() {
+        return false;
+    }
+    // The archive redirects direct JPEG links to its per-file extraction
+    // service. Accept exactly the selected ZIP and a single hash-named JPEG.
+    if host.ends_with(".archive.org") && url.path() == "/view_archive.php" {
+        let mut archive = false;
+        let mut image = false;
+        for (key, value) in url.query_pairs() {
+            match key.as_ref() {
+                "archive" if !archive => {
+                    let Some((prefix, rest)) = value.split_once("/items/") else {
+                        return false;
+                    };
+                    if !prefix
+                        .trim_start_matches('/')
+                        .bytes()
+                        .all(|c| c.is_ascii_digit())
+                        || rest != format!("{DATED_COLLECTION}/{DATED_ZIP}")
+                    {
+                        return false;
+                    }
+                    archive = true;
+                }
+                "file" if !image && value.strip_suffix(".jpg").is_some_and(|s| hex_id(s, 32)) => {
+                    image = true
+                }
+                _ => return false,
+            }
+        }
+        return archive && image;
+    }
+    if host == "archive.org"
+        && url
+            .path()
+            .starts_with("/download/win-10-spotlight-2016-to-6-1-2025/")
+    {
+        return pinned_url(url);
+    }
     let collections = [
+        "1496e-9c-1-8f-1b-dcf-4-4f-34-c-39f-6b-843a-36",
         "153-dcjoz-uw",
         "z-save-windows-spotlight-images-as-wallpapers-windows-central",
     ];
@@ -292,7 +353,8 @@ pub fn source_page(id: &str) -> Result<String> {
                     "/yell0wsuit/pyspotlightarchiver/blob/c07a75c4052a5e849661dbe67149eafaefa00ab2/src/pyspotlightarchiver/tests/v4_api.json",
                 ]
                 .iter()
-                .any(|prefix| url.path().starts_with(prefix)),
+                .any(|prefix| url.path().starts_with(prefix)) || pinned_url(&url),
+                Some("windows10spotlight.com") => pinned_url(&url),
                 _ => false,
             },
         "无效的历史来源链接"
@@ -539,6 +601,79 @@ mod tests {
                 );
             }
         });
+    }
+
+    #[test]
+    #[ignore = "checks public JPEG redirects and a pinned 4K download with a disposable profile"]
+    fn downloads_archived_and_uhd_supplement() {
+        let output = tempfile::tempdir().unwrap();
+        let settings = crate::settings::AppSettings {
+            download_dir: Some(output.path().to_owned()),
+            ..Default::default()
+        };
+        let index = embedded(SUPPLEMENT).unwrap();
+        crate::runtime().unwrap().block_on(async {
+            for pattern in [
+                DATED_COLLECTION,
+                "1496e-9c-1-8f",
+                "GYGKHD",
+                "enderson1941",
+                "microsoft",
+            ] {
+                let photo = index.values().find(|p| p.url.contains(pattern)).unwrap();
+                println!(
+                    "checking {pattern} {} {}x{}",
+                    photo.date, photo.width, photo.height
+                );
+                let (path, reused) = crate::transfer::controlled_download(
+                    crate::transfer::ImageSource::Spotlight(photo.clone()),
+                    settings.clone(),
+                    tokio::sync::watch::channel(crate::queue::State::Running).0,
+                )
+                .await
+                .unwrap();
+                assert!(!reused);
+                assert_eq!(
+                    crate::transfer::validate_image(&path).unwrap(),
+                    (photo.width, photo.height)
+                );
+                assert_eq!(
+                    format!(
+                        "spotlight-{:x}",
+                        <sha2::Sha256 as sha2::Digest>::digest(std::fs::read(&path).unwrap())
+                    ),
+                    photo.id
+                );
+            }
+        });
+    }
+
+    #[test]
+    fn collection_redirects_are_limited_to_verified_jpegs() {
+        let file = format!("{}.jpg", "2".repeat(32));
+        let uri = format!(
+            "https://ia803203.us.archive.org/view_archive.php?archive=/28/items/{DATED_COLLECTION}/Win10_Spotlight%202016%20to%206-1-2025.zip&file={file}"
+        );
+        assert!(allowed(&url::Url::parse(&uri).unwrap()));
+        for other in [
+            uri.replace(DATED_COLLECTION, "other"),
+            uri.replace(&file, "../image.jpg"),
+            uri.replace("ia803203.us.archive.org", "untrusted.example"),
+            format!("{uri}&file={file}"),
+        ] {
+            assert!(!allowed(&url::Url::parse(&other).unwrap()), "{other}");
+        }
+    }
+
+    #[test]
+    fn supplemental_archive_has_visible_cards_and_matching_source_pages() {
+        let rows = embedded(SUPPLEMENT).unwrap();
+        assert!(rows.len() >= 500);
+        for photo in rows.values() {
+            assert!(photo.card.is_some());
+            assert!(photo.capture.is_some());
+            assert!(source_page(&photo.id).is_ok(), "{}", photo.url);
+        }
     }
 
     #[test]

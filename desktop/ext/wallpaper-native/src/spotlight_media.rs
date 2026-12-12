@@ -263,11 +263,6 @@ pub async fn show(id: String, preview: bool) -> Result<String> {
             Ok(false) => (),
             Err(e) => log::debug!("Spotlight card page unavailable: {e}"),
         }
-        // Scrolling must never turn a regional outage into dozens of multi-MB
-        // requests to legacy origins. Explicit previews and downloads stay intact.
-        if let Some(uri) = poster(&id) {
-            return Ok(uri);
-        }
     }
     let _guard = acquire(&id).await?;
     if !preview && card_ready(&card) {
@@ -281,6 +276,10 @@ pub async fn show(id: String, preview: bool) -> Result<String> {
         (bytes, false)
     } else if let Some(bytes) = local(&photo) {
         (bytes, true)
+    } else if !preview && let Some(uri) = poster(&id) {
+        // Permit a sharper local copy, but never fall back to a multi-MB
+        // original over the network merely because a gallery mirror is slow.
+        return Ok(uri);
     } else {
         (fetch(&photo).await?, true)
     };
@@ -479,6 +478,7 @@ mod tests {
             include_str!("../../../../assets/data/windows-spotlight.json"),
             include_str!("../../../../assets/data/windows-spotlight-history.json"),
             include_str!("../../../../assets/data/windows-spotlight-history-2024.json"),
+            include_str!("../../../../assets/data/windows-spotlight-supplement.json"),
         ] {
             let doc: serde_json::Value = serde_json::from_str(data).unwrap();
             for row in doc["images"].as_array().unwrap() {
@@ -490,8 +490,8 @@ mod tests {
         assert!(ids.len() > 1800);
         let start = std::time::Instant::now();
         for id in &ids {
-            let jpg = poster_bytes(id).unwrap_or_else(|| panic!("no poster for {id}"));
-            let img = image::load_from_memory_with_format(jpg, image::ImageFormat::WebP).unwrap();
+            let tile = poster_bytes(id).unwrap_or_else(|| panic!("no poster for {id}"));
+            let img = image::load_from_memory_with_format(tile, image::ImageFormat::WebP).unwrap();
             assert!(img.width() <= 128 && img.height() <= 72);
         }
         println!(

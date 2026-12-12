@@ -148,7 +148,7 @@ export function Settings() {
               value={smoothWheel()}
               change={(smooth_wheel) => save({ smooth_wheel })}
             />
-            <Toggle id="show-fps" label={t("Show FPS")} value={s().show_fps ?? true}
+            <Toggle id="show-fps" label={t("Show FPS")} value={s().show_fps ?? false}
               change={(show_fps) => save({ show_fps })} />
             <ChoiceField id="photo-motion" label={t("Photo transitions")} value={s().photo_motion ?? "system"}
               items={choices([["system", "Follow system"], ["full", "Enabled"], ["off", "Disabled"]])}

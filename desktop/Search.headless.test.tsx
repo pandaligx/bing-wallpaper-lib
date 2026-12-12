@@ -18,10 +18,9 @@ const modules = {"wallpaper-native": {
 
 test("searches locally by title, place, date and credit without conflating same-day photos", async () => {
   const app = await open("./App.tsx", {platform:"windows", width:1160, height:780, reducedMotion:true, modules});
-  await app.waitFor("toolbar-fps");
+  await app.waitFor("toolbar-search");
   await app.waitFor("photo-" + date);
-  const fps = app.layout("toolbar-fps")!;
-  expect(app.layout("toolbar-search")!.x >= fps.x + fps.width - 1).toBe(true);
+  expect(!!app.layout("toolbar-fps")).toBe(false);
   await app.press("toolbar-search");
   await app.waitFor("search-input");
   await app.type("search-input", "山间 中国 2026年1月2日");
