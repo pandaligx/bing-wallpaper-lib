@@ -122,6 +122,23 @@
       "card": "a48052a5604c3696a7203ca61c92635d8a6017403091d53de79af15b3ec70573"
     },
     {
+      "id": "spotlight-b73a36e3effc0cec19fafe3f202ddcc1045a59d167d28907b592e5d348315228",
+      "date": "2026-12-12",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/888fb8a5-cafd-a2ba-a082-bb4e672be92a_desktop-b022_ds_peljesacbridgecroatia_shutterstock_2645701581_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "KR"
+      ],
+      "title": "Windows Spotlight",
+      "description": "바탕 화면에서 사진으로 세상을 여행해 보세요. 오늘의 배경 이미지에 대해 자세히 알아보거나 새 배경 이미지를 선택할 수 있습니다.",
+      "copyright": "© Denis Belitsky / Shutterstock",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/f0d34061-c212-6df6-dee0-5307015ed928_desktop-b022_ds_peljesacbridgecroatia_shutterstock_2645701581_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "1f8f4404f0e9f35b607fa3e97569476d05c1a09dc0737d9b2407caf617df3140"
+    },
+    {
       "id": "spotlight-9c5b99abd705775b86761d20b0fb09be6f9bd0cbda1623b25d2009cb9e289428",
       "date": "2026-12-12",
       "title": "Ein temporärer Wasserpark",
@@ -162,9 +179,13 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "BR"
+        "BR",
+        "CN"
       ],
-      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/bac5f82e-3377-76e8-6c0a-143fa8ca9096_desktop-b020_ds_lacrimosemountaintanager_gettyimages-2188419557_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
     },
     {
       "id": "spotlight-8895a76cca1a00645903d8b248cf6a7be0cb0df694adeaec3f29d661e1f21a08",
@@ -190,9 +211,13 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "SE"
       ],
-      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/4875afd6-8958-9353-b73e-588f72d0df58_desktop-b025_ds_dwarfgalaxies_nasa_54960149350_87a438fa86_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
     },
     {
       "id": "spotlight-884c8202f968e5ca057d1eac4eb23eb8cb0b4b96a47655b8e60437d4080aeaba",
@@ -218,9 +243,13 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "IN"
       ],
-      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c1d12a60-ba00-eeff-3f9a-23e5ea60e2fa_desktop-b022_ds_reunionshore_gettyimages-134045851_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
     },
     {
       "id": "spotlight-76ebcb648145c7f577b5ad25a586c5a68dd555c9830e0a2b574013e56c827882",
@@ -280,6 +309,23 @@
         "US"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+    },
+    {
+      "id": "spotlight-66561e6fca7f788bc101664cc7bfcb2f7f89a2be9c0a458080b6d52d2cd3427c",
+      "date": "2026-12-12",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/17b683df-7c58-cd61-3cbb-2a6bcf21f2b2_desktop-b025_ds_floatplanealaska_superstock_5514-65786210_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "title": "我们不需要道路",
+      "description": "在美国大部分地区，在城镇之间穿行只需驶入州际公路即可。但在阿拉斯加州，情况却并非如此 - 该州的许多社区都地处偏远，根本没有道路相连。那该怎么办呢？飞过去。无论是配备浮筒、滑橇还是坚固轮胎，丛林飞机都是“最后的边疆”(Last Frontier) 各地居民的首选交通工具。技艺高超的飞行员们能在无法修建跑道的地方实现飞行，依靠飞机的短距起降能力，从小湖泊、短促陆地岬角以及其他狭窄区域腾空而起。这里甚至会举办竞赛，让丛林飞行员们角逐最短着陆距离：顶尖高手能在方寸之地精准降落飞机，目前的着陆距离纪录甚至不到 3 米。",
+      "copyright": "© Cavan Images / SuperStock",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/139aaafd-b301-9900-b400-779d1c234c3b_desktop-b025_ds_floatplanealaska_superstock_5514-65786210_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "1f8f4404f0e9f35b607fa3e97569476d05c1a09dc0737d9b2407caf617df3140"
     },
     {
       "id": "spotlight-620e5de017569a598764f1ced5f764a02c1dbcaf63065317d2dacf804292cf17",
@@ -383,6 +429,40 @@
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
     },
     {
+      "id": "spotlight-409e83e43f6629b4b23373e7a9db8afb60d7b97ae3cca6d5b988165e13e0aa4d",
+      "date": "2026-12-12",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a3d1caba-4987-2d98-a2a5-578244857c18_desktop-b024_ds_seaturtlekauai_gettyimages-1224516592_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "TW"
+      ],
+      "title": "Windows 焦點",
+      "description": "直接透過桌面上的圖片探索世界。深入了解今天的背景影像，或換一張新的。",
+      "copyright": "© M Swiet Productions / Moment / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/919012cb-1e5a-783e-bb01-f3ed13281087_desktop-b024_ds_seaturtlekauai_gettyimages-1224516592_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "1f8f4404f0e9f35b607fa3e97569476d05c1a09dc0737d9b2407caf617df3140"
+    },
+    {
+      "id": "spotlight-3fdf53398636382c0524059e0d005fbb222e6a4239432b0f6b5c079426b386b8",
+      "date": "2026-12-12",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3a26e46c-bcab-b2a2-b3bb-d041c36c125e_desktop-b024_ds_cathedralmallorca_estockphoto_2001-476523-01_rm_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "TW"
+      ],
+      "title": "Windows 焦點",
+      "description": "直接透過桌面上的圖片探索世界。深入了解今天的背景影像，或換一張新的。",
+      "copyright": "© Davide Erbetta / Sime / eStock Photo",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/5f906327-89a4-2d73-3947-26a8f0805956_desktop-b024_ds_cathedralmallorca_estockphoto_2001-476523-01_rm_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "1f8f4404f0e9f35b607fa3e97569476d05c1a09dc0737d9b2407caf617df3140"
+    },
+    {
       "id": "spotlight-3f322d302977c2481339a7bf9f0e05ec6d5431729723c236dab6a3cce4b8e2ef",
       "date": "2026-12-12",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/6f09eca7-4383-0fb3-acff-6f2cd194e55a_desktop-b018_ds_mpcdunedupilat_dune_du_pilat_france_3840x2160.jpg",
@@ -412,6 +492,23 @@
         "CH"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+    },
+    {
+      "id": "spotlight-24a72aa2a3b281e132e237d8f9d785ef367468e211388c3f75bcaa0535ff8af4",
+      "date": "2026-12-12",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c51d1cd1-e21f-2abd-3bd9-3c7d76a4509c_desktop-b027_ds_pragserseeboathouse_gettyimages-984012458_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "KR"
+      ],
+      "title": "Windows Spotlight",
+      "description": "바탕 화면에서 사진으로 세상을 여행해 보세요. 오늘의 배경 이미지에 대해 자세히 알아보거나 새 배경 이미지를 선택할 수 있습니다.",
+      "copyright": "© gehringj / E+ / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/83f76c84-bde9-cfaa-17fe-23469277b7f2_desktop-b027_ds_pragserseeboathouse_gettyimages-984012458_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "1f8f4404f0e9f35b607fa3e97569476d05c1a09dc0737d9b2407caf617df3140"
     },
     {
       "id": "spotlight-22d34a531fecad515a24e0dd38cb18522cf48cc74cd6696326ee08de2cf1bee0",
@@ -911,6 +1008,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/1d502c48-d3f3-801f-3875-61aaa92a7a8f_desktop-b027_ds_tejitatenerife_superstock_1815r-13553121_1080x1920.jpg",
@@ -997,7 +1095,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/36c34512-2b8a-521a-0668-da0b84641ea4_desktop-b027_ds_grandcanyonwinter_gettyimages-2030359595_1080x1920.jpg",
       "portrait_width": 1080,
@@ -1066,6 +1165,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "GB",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/453368e1-28d5-c05c-0d23-5d8a2e534851_desktop-b023_ds_lakeinarikayak_gettyimages-1316434228_1080x1920.jpg",
@@ -1377,6 +1477,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "GB",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/a83da9cd-2dc4-514d-1dc8-1146cb3a080b_desktop-b023_ds_greenheadedtanager_superstock_1990-12335279_1080x1920.jpg",
@@ -1394,7 +1495,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/1bfc1f5e-883b-2791-5ad6-3eae4d048ac7_desktop-b024_ds_ipanemabeachrio_shutterstock_230870884_1080x1920.jpg",
       "portrait_width": 1080,
@@ -2052,7 +2154,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "TW"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/bc2920ce-1419-7607-075f-b7fa83b60087_desktop-b026_ds_moonscapeoverlookutah_gettyimages-2186988454_1080x1920.jpg",
       "portrait_width": 1080,
@@ -2121,6 +2224,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "KR",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/9f609cda-2895-f29f-8e1b-7ed7a6acfb1a_desktop-b019_ds_mountbromoindonesia_gettyimages-1676168459_1080x1920.jpg",
@@ -2630,6 +2734,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "GB",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/4d62c9bf-989f-87db-27d8-25fbb0c75e3d_desktop-b021_ds_ascatedraisgalicia_gettyimages-1576504959_1080x1920.jpg",
@@ -2850,10 +2955,11 @@
       "title": "觐见皇帝之地",
       "description": "巍峨的德里红堡矗立在旧德里熙熙攘攘的街道之中，回荡着印度辉煌历史的余韵。这座城堡由莫卧儿皇帝沙·贾汗于 17 世纪中叶下令建造，因其红色砂岩城墙而得名，巧妙融合了波斯、帖木儿和印度建筑风格。从宏伟的拉合尔门，到私人接见厅 Diwan-i-Khas 中精雕细琢的装饰，这里的每一处壁龛都仿佛在诉说着一段尘封的历史。图片展示了公众接见厅 Diwan-i-Am 精雕细琢的柱子和天花板，该接见厅是民众向皇帝呈递诉求和请愿的集会场所。",
       "copyright": "© Arnav Pratap Singh / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5a3d489f-46a8-22bb-d69d-2620d2d032f0_desktop-b021_ds_redfortdelhi_gettyimages-1484320962_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9158c96e-c8d3-62f6-3f95-43c4ca42fbdb_desktop-b021_ds_redfortdelhi_gettyimages-1484320962_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/f2e35a29-80c3-e31b-e665-14eb7941f579_desktop-b021_ds_redfortdelhi_gettyimages-1484320962_1080x1920.jpg",
@@ -4548,10 +4654,11 @@
       "title": "Going with the floe",
       "description": "In most circumstances, harbor seals spend about half their time in the water and half hauled out on shore, whether it be on a beach or mudflat, a sunny stone slab, or an ice floe. The mama and pup in our photo need a little extra downtime for the time being: While able to swim from birth, the little one needs to conserve its limited energy until it's able to blubber up a bit. On the other flipper, mama is hauled out not just to protect her pup but also for hygienic purposes. Harbor seals molt shortly after breeding, and since new hair growth requires blood flow close to the skin, spending time in less frigid temps outside the water helps the seal's spiffy fur coat fill out faster.",
       "copyright": "© Mark Kelley Photography / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d6216c16-71a8-164b-b488-ab5a8c0d5828_desktop-b025_ds_sealsiceberg_superstock_6053-18249346_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/58592bcd-9be2-e5be-f3bb-777302dea262_desktop-b025_ds_sealsiceberg_superstock_6053-18249346_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CN",
         "US"
       ],
@@ -4733,6 +4840,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "KR",
         "TW"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/f42133e0-eb9d-d39f-bfbc-baa0d8aaa48d_desktop-b018_ds_blueparrotfish_gettyimages-82568753_1080x1920.jpg",
@@ -4911,12 +5019,13 @@
       "title": "Un haut degré d’ingéniosité",
       "description": "En regardant cet escalier multidirectionnel, on pourrait croire qu’une illusion d’optique de M.C. Escher s’est frayé un chemin jusque dans la réalité, mais ces marches apparemment infinies avaient autrefois un but tout a fait pratique. Connu sous le nom de baori, vav ou puits à degrés, ce type de fosse était creusé assez profondément pour atteindre la nappe phréatique et se remplir comme un puits. Pendant les périodes sèches, lorsque le niveau baissait, les gens pouvaient utiliser les escaliers pour trouver l’eau loin en contrebas. Inventés au VIIe siècle, les puits à degrés sont présents sous différentes formes et tailles dans tout l’ouest de l’Inde et d’autres régions arides de l’Asie du Sud. Cette photo du Panna Meena Ka Kund, un puits à degrés du XVIe siècle situé à Jaipur, est un exemple classique de l’architecture géométrique utilisée dans ces ouvrages d’art publics.",
       "copyright": "© Daniel Osterkamp / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6208892f-816a-5793-44a9-7cf77c0dee44_desktop-b021_ds_pannameenajaipur_gettyimages-1770526714_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b6fcac86-0f64-d92b-252d-fa37a0ba831b_desktop-b021_ds_pannameenajaipur_gettyimages-1770526714_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
-        "CN"
+        "CN",
+        "TW"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/cff83c62-9b6e-b81f-d9d1-7b9c8107dca3_desktop-b021_ds_pannameenajaipur_gettyimages-1770526714_1080x1920.jpg",
       "portrait_width": 1080,
@@ -4982,10 +5091,11 @@
       "title": "Tea terraces",
       "description": "Located about 30 miles from Mount Fuji's storied summit, Shizuoka is considered the green tea capital of Japan, with about 40% of the nation's tea grown in the city's vicinity. That amounts to a lot of leaves, considering steaming cups of steeped tea are a mainstay of traditional Japanese meals. One thing our photo's sun-soaked shrubs won't be used for, though: matcha. That coveted umami-tinged powder comes from tea plants grown specially in the shade, with no exposure to heat or sunlight prior to grinding for use in drinks, desserts, and more.",
       "copyright": "© phutthiseth thongtae / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a25c9810-fd8e-9aa2-d8db-4542fdabaac5_desktop-b018_ds_teaplantationfuji_gettyimages-1153181060_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/61af5566-f7ef-8af3-d294-dbb2926f35e2_desktop-b018_ds_teaplantationfuji_gettyimages-1153181060_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/f9a5157d-6258-e0d4-e32a-4d277bedc0bb_desktop-b018_ds_teaplantationfuji_gettyimages-1153181060_1080x1920.jpg",
@@ -5233,7 +5343,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "GB"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/3371e65d-d678-8cec-a818-bea41b05c6c0_desktop-b021_ds_burrowingowlga_gettyimages-2112141429_1080x1920.jpg",
       "portrait_width": 1080,
