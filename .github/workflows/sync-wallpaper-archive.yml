@@ -8,31 +8,37 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: archive-writer-${{ github.ref }}
+  queue: max
+
 jobs:
   sync:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref_type == 'branch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    outputs:
-      revision: ${{ steps.commit.outputs.revision }}
     env:
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
       ARCHIVE_SOURCE_URL: https://raw.githubusercontent.com/zxyongyo/bing-daily-wallpaper/master/map.json
       ARCHIVE_TARGET_PATH: assets/data/zxyongyo-bing-wallpaper.json
       ARCHIVE_CORRECTIONS_PATH: assets/data/zxyongyo-bing-wallpaper-corrections.json
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          # A queued writer must start with the latest archive, not the event SHA.
+          ref: ${{ github.ref }}
+          persist-credentials: ${{ github.ref_name == github.event.repository.default_branch }}
 
       - name: Download and validate archive
         shell: bash
         run: |
           set -euo pipefail
-          curl -fL "$ARCHIVE_SOURCE_URL" -o /tmp/zxyongyo-bing-wallpaper.json
+          curl --fail --location --silent --show-error --retry 4 --retry-all-errors \
+            --connect-timeout 15 --max-time 75 --max-filesize 33554432 \
+            "$ARCHIVE_SOURCE_URL" -o "$RUNNER_TEMP/bing.json"
           node <<'NODE'
           const fs = require("fs");
-          const source = "/tmp/zxyongyo-bing-wallpaper.json";
+          const source = process.env.RUNNER_TEMP + "/bing.json";
           const target = process.env.ARCHIVE_TARGET_PATH;
           const correctionsPath = process.env.ARCHIVE_CORRECTIONS_PATH;
           const data = JSON.parse(fs.readFileSync(source, "utf8"));
@@ -61,34 +67,10 @@ jobs:
           }
           data.images = [...imagesByDate.values()].sort((a, b) => b.date.localeCompare(a.date));
           fs.writeFileSync(target, JSON.stringify(data));
+          const summary = "Bing: " + data.images.length + " dates, latest " + data.images[0].date;
+          console.log(summary);
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary + "\n");
           NODE
 
-      - name: Commit archive update
-        id: commit
-        shell: bash
-        run: |
-          set -euo pipefail
-          if git diff --quiet -- "$ARCHIVE_TARGET_PATH"; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "$ARCHIVE_TARGET_PATH"
-          git commit -m "chore: sync wallpaper archive"
-          for attempt in 1 2 3; do
-            git pull --rebase origin main
-            if git push origin HEAD:main; then
-              echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            sleep "$((attempt * 3))"
-          done
-          exit 1
-
-  mirror:
-    needs: sync
-    if: needs.sync.outputs.revision != ''
-    uses: ./.github/workflows/mirror-to-gitcode.yml
-    with:
-      revision: ${{ needs.sync.outputs.revision }}
+      - name: Publish the verified Bing archive
+        run: bash scripts/commit-archive.sh bing

@@ -1,0 +1,50 @@
+name: Verify and update the Spotlight gallery
+on:
+  workflow_call:
+    inputs:
+      source:
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  gallery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 85
+    env:
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      SOURCE: ${{ inputs.source }}
+      GIT_TERMINAL_PROMPT: "0"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # A queued writer must start with the latest archive, not the event SHA.
+          ref: ${{ github.ref }}
+          persist-credentials: ${{ github.ref_name == github.event.repository.default_branch }}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install the image decoder
+        run: |
+          python -m pip install --retries 5 --only-binary=:all: Pillow==13.0.0
+      - name: Run the Spotlight regression tests
+        run: python -m unittest discover -s scripts -p 'test_sync_spotlight*.py'
+      - name: Collect originals and verify the complete gallery
+        shell: bash
+        run: |
+          set -euo pipefail
+          originals=$(mktemp -d "$RUNNER_TEMP/spotlight.XXXXXXXX")
+          trap 'rm -rf -- "$originals"' EXIT
+          case "$SOURCE" in
+            microsoft) python scripts/sync_spotlight.py --originals "$originals" ;;
+            history) python scripts/sync_spotlight_github.py --checkouts "$RUNNER_TEMP/history" --originals "$originals" ;;
+            cards) ;;
+            *) exit 1 ;;
+          esac
+          python scripts/spotlight_cards.py --originals "$originals" --limit 5000 \
+            --lengths desktop/ext/wallpaper-native/spotlight-bytes.tsv | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Publish the verified index, byte counts and thumbnail pairs together
+        run: bash scripts/commit-archive.sh "$SOURCE"

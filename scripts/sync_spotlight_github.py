@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+from time import sleep
 
 from PIL import Image
 import sync_spotlight as sync
@@ -23,7 +24,7 @@ DEFAULT_INDEX = sync.INDEX.with_name("windows-spotlight-history.json")
 
 def git(repo, *args):
     return subprocess.check_output(["git", "-c", "safe.directory=" + repo.resolve().as_posix(),
-                                    "-C", str(repo), *args], encoding="utf-8")
+                                    "-C", str(repo), *args], encoding="utf-8", timeout=180)
 
 
 def candidates(repo, name, revision):
@@ -74,42 +75,85 @@ def inspect(data, blob):
                 copyright=credit.strip()[:300] if isinstance(credit, str) else "", description="")
 
 
-def sync_archives(checkouts, index):
+def remote_head(remote):
+    for attempt in range(3):
+        try:
+            text = subprocess.check_output(["git", "ls-remote", "--exit-code", remote, "HEAD"],
+                                           timeout=40, encoding="ascii")
+            revision, ref = text.split()
+            if ref != "HEAD" or not re.fullmatch("[0-9a-f]{40}", revision):
+                raise ValueError("Unrecognized historical revision")
+            return revision
+        except (OSError, subprocess.SubprocessError):
+            if attempt == 2:
+                raise
+            sleep(2 ** (attempt + 1))
+
+
+def sync_archives(checkouts, index, *, originals=None):
     checkouts.mkdir(exist_ok=True, parents=True)
     previous = json.loads(index.read_bytes()) if index.exists() else {"version": 1, "images": []}
     if previous["version"] != 1:
         raise ValueError("Unsupported historical index")
     rows = {r["id"]: r for r in previous["images"]}
-    revisions = {}
+    if len(rows) != len(previous["images"]):
+        raise ValueError("Duplicate ID in Spotlight history")
+    revisions = previous.get("revisions", {}).copy()
+    reachable = 0
     work = []
     for name in SOURCES:
         remote = "https://github.com/" + name + ".git"
+        # An unchanged immutable revision needs neither a clone nor a rescan.
+        try:
+            head = remote_head(remote)
+        except (OSError, subprocess.SubprocessError) as error:
+            if name not in revisions:
+                raise
+            sync.warning(name + " unavailable, retaining last verified revision", error)
+            continue
+        reachable += 1
+        if revisions.get(name) == head:
+            continue
         repo = checkouts / name.split("/")[1]
         if repo.exists():
             git(repo, "fetch", "--quiet", "--no-tags", remote, "HEAD")
             revision = git(repo, "rev-parse", "FETCH_HEAD").strip()
         else:
             subprocess.run(["git", "clone", "--quiet", "--bare", "--single-branch", "--no-tags",
-                            "--filter=blob:none", remote, str(repo)], check=True)
+                            "--filter=blob:none", remote, str(repo)], check=True, timeout=180)
             revision = git(repo, "rev-parse", "HEAD").strip()
         revisions[name] = revision
         if previous.get("revisions", {}).get(name) != revision:
             work.extend(candidates(repo, name, revision))
+    if not reachable:
+        raise ValueError("All Spotlight history sources unavailable, retaining the previous archive")
     if previous.get("revisions") == revisions:
-        print(f"All three source revisions unchanged. Retained {len(rows)} originals.")
+        print(f"Unchanged revisions ({reachable}/{len(SOURCES)} reachable). Retained {len(rows)} originals.")
         return
 
     receipts = checkouts / "verified-blobs"
     receipts.mkdir(exist_ok=True)
+    # A repeated blob has already been verified against its Git object. Avoid
+    # downloading the entire archive again when a source adds one new file.
+    known = {row["git_blob"]: row for row in rows.values() if row.get("git_blob")}
+
     def verify(item):
         name, commit, path, day, blob = item
         url = f"https://raw.githubusercontent.com/{name}/{commit}/{path}"
         receipt = receipts / blob
-        if receipt.exists():
+        saved = known.get(blob)
+        if saved:
+            if saved["date"] <= day:
+                return None
+            meta = {field: saved[field] for field in ("id", "width", "height", "title",
+                                                      "copyright", "description", "card") if field in saved}
+        elif receipt.exists():
             meta = json.loads(receipt.read_bytes())
         else:
             data = sync.fetch(url, {"raw.githubusercontent.com"}, sync.MAX_IMAGE)
             meta = inspect(data, blob)
+            if meta is not None:
+                sync.remember_original(originals, meta["id"][10:], data)
             receipt.write_text(json.dumps(meta), encoding="utf-8")
         if meta is not None:
             return dict(meta, url=url, date=day, date_kind="observed", git_blob=blob,
@@ -140,5 +184,6 @@ if __name__ == "__main__":
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument("--checkouts", type=Path, required=True)
     args.add_argument("--index", type=Path, default=DEFAULT_INDEX)
+    args.add_argument("--originals", type=Path, help="Temporary verified JPEG directory")
     options = args.parse_args()
-    sync_archives(options.checkouts, options.index)
+    sync_archives(options.checkouts, options.index, originals=options.originals)
