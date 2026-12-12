@@ -825,3 +825,95 @@ async fn check_rejected_ranges() {
     assert_eq!(request(&route, &photo).await.unwrap(), jpeg);
     server.await.unwrap();
 }
+
+#[test]
+fn stalled_archive_pair_admits_the_redirect_without_waiting_for_timeouts() {
+    crate::runtime().unwrap().block_on(async {
+        let (photo, bytes) = fixture();
+        let mut first = server(Reply::Stall).await;
+        first.kind = Kind::ArchiveStorage;
+        let mut second = server(Reply::Stall).await;
+        second.kind = Kind::ArchiveStorage;
+        let third = server(Reply::Bytes(bytes.clone())).await;
+        let start = Instant::now();
+        let result = tokio::time::timeout(
+            Duration::from_secs(6),
+            race(&photo, vec![first, second, third]),
+        )
+        .await
+        .expect("third archive route did not start")
+        .unwrap();
+        assert_eq!(result, bytes);
+        assert!(start.elapsed() >= Duration::from_secs(2));
+    });
+}
+
+#[test]
+#[ignore = "9.5s local stalled body after first valid bytes from an archive node"]
+fn archive_recovers_when_a_transfer_pauses_for_more_than_eight_seconds() {
+    let (photo, jpeg) = fixture();
+    crate::runtime().unwrap().block_on(async {
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        let mut slow = server(Reply::Pause(jpeg.clone(), rx)).await;
+        slow.kind = Kind::ArchiveStorage;
+        let t = Instant::now();
+        let resumed = async {
+            tokio::time::sleep(Duration::from_millis(9500)).await;
+            tx.send(()).unwrap();
+        };
+        let pending = request(&slow, &photo);
+        let (result, ()) = tokio::join!(pending, resumed);
+        assert_eq!(result.unwrap(), jpeg);
+        println!(
+            "archive node survived {}ms including a 9500ms idle period",
+            t.elapsed().as_millis()
+        );
+    });
+}
+
+#[test]
+#[ignore = "run with a fresh CN test profile, deny all Microsoft asset hosts except res-2.cdn.office.net using a child-only test proxy"]
+fn live_microsoft_primary_unavailable() {
+    assert!(cfg!(debug_assertions) && std::env::var_os("BING_WALLPAPER_TEST_PROFILE").is_some());
+    assert_eq!(region::selected().unwrap(), Some(region::Source::GitCode));
+    let photo = archive()
+        .filter(|p| {
+            p.url
+                .contains("res.public.onecdn.static.microsoft/creativeservice/")
+        })
+        .max_by_key(|p| p.date)
+        .unwrap();
+    crate::runtime().unwrap().block_on(async {
+        assert!(spotlight_media::stored(&photo.id).await.unwrap().is_none());
+        let dir = tempfile::tempdir().unwrap();
+        let start = Instant::now();
+        let (file, reused) = transfer::controlled_download(
+            ImageSource::Spotlight(photo.clone()),
+            AppSettings {
+                download_dir: Some(dir.path().to_owned()),
+                ..Default::default()
+            },
+            tokio::sync::watch::channel(queue::State::Running).0,
+        )
+        .await
+        .unwrap();
+        let downloaded = start.elapsed();
+        assert!(!reused);
+        check_file(&file, &photo);
+        let selected = candidates(&photo).unwrap();
+        assert_eq!(selected[0].host(), "res-2.cdn.office.net");
+        let start = Instant::now();
+        let uri = spotlight_media::preview(photo.id.clone()).await.unwrap();
+        let preview = start.elapsed();
+        check_file(&Url::parse(&uri).unwrap().to_file_path().unwrap(), &photo);
+        println!(
+            "verified backup {} {} {}x{} {}ms save {}ms preview",
+            selected[0].host(),
+            photo.id,
+            photo.width,
+            photo.height,
+            downloaded.as_millis(),
+            preview.as_millis()
+        );
+    });
+}

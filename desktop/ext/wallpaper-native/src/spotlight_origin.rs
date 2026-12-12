@@ -21,6 +21,7 @@ enum Kind {
     Original,
     Static,
     Blob,
+    ArchiveStorage,
     Microsoft,
     MicrosoftRange,
 }
@@ -32,15 +33,25 @@ pub(crate) struct Route {
 }
 
 static PARALLEL: Semaphore = Semaphore::const_new(7);
-static CLIENT: LazyLock<reqwest::Result<Client>> = LazyLock::new(|| {
+const ARCHIVE_IDLE: Duration = Duration::from_secs(25);
+static CLIENT: LazyLock<reqwest::Result<Client>> =
+    LazyLock::new(|| direct_client(4, Duration::from_secs(5)));
+static ARCHIVE_CLIENT: LazyLock<reqwest::Result<Client>> =
+    LazyLock::new(|| direct_client(12, ARCHIVE_IDLE));
+
+fn direct_client(connect_secs: u64, idle: Duration) -> reqwest::Result<Client> {
     Client::builder()
         .user_agent("BingWallpaperLib/0.3")
-        .connect_timeout(Duration::from_secs(4))
-        .read_timeout(Duration::from_secs(5))
+        .connect_timeout(Duration::from_secs(connect_secs))
+        .read_timeout(idle)
         .timeout(Duration::from_secs(180))
         .redirect(reqwest::redirect::Policy::none())
         .build()
-});
+}
+
+pub(crate) fn archive_host(host: &str) -> bool {
+    host == "archive.org" || host.ends_with(".archive.org")
+}
 
 impl Route {
     pub(crate) fn stream_only(&self) -> bool {
@@ -57,6 +68,10 @@ impl Route {
         matches!(self.kind, Kind::Microsoft | Kind::MicrosoftRange)
     }
 
+    fn archive(&self) -> bool {
+        self.kind == Kind::ArchiveStorage || archive_host(self.host())
+    }
+
     pub fn client(&self) -> Result<&'static Client> {
         if self.microsoft() {
             return microsoft::client();
@@ -64,7 +79,12 @@ impl Route {
         if self.kind == Kind::Original {
             return transfer::image_client();
         }
-        CLIENT.as_ref().map_err(|e| anyhow::anyhow!("{e}"))
+        let client = if self.kind == Kind::ArchiveStorage {
+            &ARCHIVE_CLIENT
+        } else {
+            &CLIENT
+        };
+        client.as_ref().map_err(|e| anyhow::anyhow!("{e}"))
     }
 
     fn host(&self) -> &str {
@@ -178,7 +198,7 @@ fn routes(photo: &spotlight::Photo, source: Option<region::Source>) -> Result<Ve
                 .into_iter()
                 .map(|url| Route {
                     url,
-                    kind: Kind::Static,
+                    kind: Kind::ArchiveStorage,
                 })
                 .collect();
             if domestic {
@@ -282,7 +302,12 @@ async fn read_single(route: &Route, photo: &spotlight::Photo) -> Result<Vec<u8>>
     if route.kind == Kind::Blob {
         request = request.header(reqwest::header::ACCEPT, "application/vnd.github.raw+json");
     }
-    let mut response = tokio::time::timeout(Duration::from_secs(8), request.send())
+    let idle = if route.archive() {
+        ARCHIVE_IDLE
+    } else {
+        Duration::from_secs(8)
+    };
+    let mut response = tokio::time::timeout(idle, request.send())
         .await
         .context("聚焦原图连接超时")?
         .map_err(reqwest::Error::without_url)?;
@@ -303,7 +328,7 @@ async fn read_single(route: &Route, photo: &spotlight::Photo) -> Result<Vec<u8>>
     );
     let reading = Reading::start(&photo.id, length);
     let mut bytes = Vec::with_capacity(length.unwrap_or_default().min(4 << 20) as usize);
-    while let Some(chunk) = tokio::time::timeout(Duration::from_secs(8), response.chunk())
+    while let Some(chunk) = tokio::time::timeout(idle, response.chunk())
         .await
         .context("聚焦原图传输停滞")?
         .map_err(reqwest::Error::without_url)?
@@ -326,6 +351,8 @@ async fn read_single(route: &Route, photo: &spotlight::Photo) -> Result<Vec<u8>>
 
 async fn race(photo: &spotlight::Photo, routes: Vec<Route>) -> Result<Vec<u8>> {
     let microsoft = routes.first().is_some_and(Route::microsoft);
+    let archive = routes.first().is_some_and(Route::archive);
+    let mut width = 2;
     let hedge = Duration::from_millis(if microsoft { 400 } else { 600 });
     let mut waiting: VecDeque<_> = routes.into();
     let mut active = JoinSet::new();
@@ -333,7 +360,7 @@ async fn race(photo: &spotlight::Photo, routes: Vec<Route>) -> Result<Vec<u8>> {
     // Stagger the second connection on a slow first route. Drop (abort)
     // outstanding requests as soon as an entire verified JPEG wins.
     while !waiting.is_empty() || !active.is_empty() {
-        if active.len() < 2
+        if active.len() < width
             && let Some(route) = waiting.pop_front()
         {
             let photo = photo.clone();
@@ -342,10 +369,26 @@ async fn race(photo: &spotlight::Photo, routes: Vec<Route>) -> Result<Vec<u8>> {
                 (route, result)
             });
         }
-        let completed = if active.len() == 1 && !waiting.is_empty() {
-            match tokio::time::timeout(hedge, active.join_next()).await {
+        // Archive storage nodes sometimes take much longer than five
+        // seconds to start a JPEG. Keep them alive. If neither progresses
+        // for another two seconds, also try the archive's redirect service.
+        let check_pair = archive && active.len() == 2;
+        let completed = if !waiting.is_empty() && (active.len() == 1 || check_pair) {
+            let leading = || progress(&photo.id).first().copied().unwrap_or_default();
+            let before = if check_pair { leading() } else { 0 };
+            let delay = if check_pair {
+                Duration::from_secs(2)
+            } else {
+                hedge
+            };
+            match tokio::time::timeout(delay, active.join_next()).await {
                 Ok(result) => result,
-                Err(_) => continue,
+                Err(_) => {
+                    if check_pair && leading() <= before {
+                        width = 3;
+                    }
+                    continue;
+                }
             }
         } else {
             active.join_next().await

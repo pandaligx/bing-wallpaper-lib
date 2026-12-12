@@ -474,10 +474,11 @@ async fn fetch_with_engine(
                 .await?
         }
     };
-    // A successful probe can still be followed by a stalled body. Only
-    // Microsoft Spotlight originals have these interchangeable endpoints.
+    // A successful probe can still be followed by a stalled body. Limit
+    // this failover to Spotlight originals with verified alternate hosts.
     let mut idle = (temporary.starts_with("spotlight-")
-        && crate::spotlight_origin::is_microsoft_host(host))
+        && (crate::spotlight_origin::is_microsoft_host(host)
+            || crate::spotlight_origin::archive_host(host)))
         .then(|| (0, std::time::Instant::now()));
     loop {
         let requested = *control.borrow_and_update();
