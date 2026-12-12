@@ -1,5 +1,6 @@
+from contextlib import redirect_stdout
 import hashlib
-from io import BytesIO
+from io import BytesIO, StringIO
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -96,7 +97,8 @@ class SpotlightTests(unittest.TestCase):
             with patch.object(sync, "fetch", return_value=data), self.assertRaises((ValueError, OSError)):
                 sync.read_image("sample")
 
-    def test_bad_item_optional_portrait_and_failed_market_keep_verified_landscape(self):
+    @patch.object(sync, "warning")
+    def test_bad_item_optional_portrait_and_failed_market_keep_verified_landscape(self, warning):
         ad = {"landscapeImage": {"asset": row("b", "2026-12-03")["url"]},
               "portraitImage": {"asset": "https://cdn-dynmedia-1.microsoft.com/no-portrait"}}
         items = {"batchrsp": {"items": [{"item": "{"}, {"item": json.dumps({"ad": ad})}]}}
@@ -106,6 +108,8 @@ class SpotlightTests(unittest.TestCase):
             self.assertEqual(len(photos), 1)
             self.assertNotIn("portrait", photos[0])
             self.assertEqual(photos[0]["markets"], ["CN"])
+            self.assertEqual([call.args[0] for call in warning.call_args_list],
+                             ["CN item 0", "CN optional portrait 1", "US"])
 
     def test_microsoft_url_overrides_only_location_and_preserves_history(self):
         with TemporaryDirectory() as tmp:
@@ -127,7 +131,7 @@ class SpotlightTests(unittest.TestCase):
             entry = dict(row("a", "2026-12-11"), id="spotlight-" + hashlib.sha256(raw).hexdigest(),
                          width=1920, height=1080)
             sync.merge(path, [entry])
-            with patch.object(cards, "get_original", return_value=raw) as request:
+            with patch.object(cards, "get_original", return_value=raw) as request, redirect_stdout(StringIO()):
                 cards.generate(root, 32)
                 first = path.read_bytes()
                 cards.generate(root, 32)
@@ -143,15 +147,38 @@ class SpotlightTests(unittest.TestCase):
             with Image.open(BytesIO(page[40:])) as image:
                 self.assertEqual(image.size, (384, 216))
 
+    def test_corrupt_or_misassigned_page_is_rebuilt(self):
+        with TemporaryDirectory() as folder, redirect_stdout(StringIO()):
+            root = Path(folder)
+            directory = root / "spotlight-cards"
+            directory.mkdir()
+            path = root / cards.INDEXES[0]
+            raw = jpeg(1920, 1080)
+            photo_id = "spotlight-" + hashlib.sha256(raw).hexdigest()
+            other = cards.write_page(directory, [("spotlight-" + "0" * 64, jpeg(384, 216))])
+            sync.merge(path, [dict(row("a", "2026-12-11"), id=photo_id, width=1920, height=1080, card=other)])
+            with patch.object(cards, "get_original", return_value=raw) as request:
+                cards.generate(root, 32)
+                key = json.loads(path.read_bytes())["images"][0]["card"]
+                self.assertNotEqual(key, other)
+                self.assertEqual(cards.page_members(directory, key), {photo_id})
+                page = directory / (key + ".bin")
+                page.write_bytes(page.read_bytes()[:-1])
+                cards.generate(root, 32)
+                self.assertEqual(request.call_count, 2)
+                self.assertEqual(cards.page_members(directory, key), {photo_id})
+
     def test_changed_bytes_cannot_become_a_card(self):
         with patch.object(cards, "get_original", return_value=jpeg(1920, 1080)):
             with self.assertRaises(ValueError):
                 cards.make_card(row("a", "2026-12-11"))
 
-    def test_bad_market_does_not_become_a_successful_sync(self):
+    @patch.object(sync, "warning")
+    def test_bad_market_does_not_become_a_successful_sync(self, warning):
         items = {"batchrsp": {"items": [{"item": json.dumps({"ad": {"title": "No image"}})}]}}
         with patch.object(sync, "fetch", return_value=json.dumps(items).encode()), self.assertRaises(ValueError):
             sync.collect("2026-12-03")
+        self.assertEqual(warning.call_count, 2)
 
 
 if __name__ == "__main__":
