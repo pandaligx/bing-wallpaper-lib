@@ -47,6 +47,23 @@
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
     },
     {
+      "id": "spotlight-d7a6384e6e38cf5218df19d13e274f4f98dcea70772b6756dc3602104d3755f9",
+      "date": "2026-12-12",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2b4e5a49-3c88-fb48-da87-3889a380c146_desktop-b022_ds_rainbowmountainsperu_gettyimages-1284771550_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "title": "五彩斑斓的山峰",
+      "description": "在秘鲁荒野高处，Vinicunca 山（也称为彩虹山）宛如一幅地质织锦，铺展着绚丽的条纹。这座自然奇观海拔超过 5,000 米，其斑斓色彩得益于丰富的矿物成分：铁锈红的氧化铁、橄榄绿的千枚岩、白垩色的石灰岩、芥末黄的硫磺等等。这片水彩画般的景观曾藏匿于冰层之下，直到 21 世纪 10 年代，随着 Vinicunca 山的冰川完全消融，才显露于世人面前。这对气候来说是个坏兆头，对旅游业来说却是福音 - 这座彩绘般的山峰几乎一夜之间就成了人们梦寐以求的旅游胜地，尽管它地处安第斯山脉深处，交通不便，也打消不了游客的热情。",
+      "copyright": "© DanielPrudek / iStock / Getty Images Plus",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/f0eeddb2-d8c9-ab56-f3b5-be72b0b857d2_desktop-b022_ds_rainbowmountainsperu_gettyimages-1284771550_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "55cb34baefcac6399c7e46b1a78954a89db8c961f1158bf4197651120e7b4965"
+    },
+    {
       "id": "spotlight-d76e3f26ceadc8ff0390173dacba93ec7c7c694d744f8c8a73cb1bd445f3b63e",
       "date": "2026-12-12",
       "title": "Windows 焦點",
@@ -73,6 +90,23 @@
         "BE"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+    },
+    {
+      "id": "spotlight-d098abb5e9c96dae2e4d734cb951a5cd1f7e3976c8e5c1f6d256d629c5094ffa",
+      "date": "2026-12-12",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/27bdf11d-d1dc-936e-8a69-d6d06c112558_desktop-b019_ds_portageglacieralaska_designpics-34532178_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "title": "Warm glow, cold water",
+      "description": "Portage Lake is the result of Portage Glacier's retreat. The massive body of ice has been shrinking for some time, and in 1914, the result of that shrinkage was a new body of water. As you might guess, these glacial waters are extremely cold, so don't visit expecting a nice summer dip. However, skiing, snowshoeing, and hiking on and near the lake, depending on the time of year, are all popular pastimes for those who make their way to this part of the Chugach National Forest. The forest in southern Alaska is genuinely expansive: Chugach offers nearly 7 million acres of protected and undeveloped land.",
+      "copyright": "© Michael Melford / Design Pics",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/551dbe68-8945-ca58-0671-a64d71a59b0b_desktop-b019_ds_portageglacieralaska_designpics-34532178_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "55cb34baefcac6399c7e46b1a78954a89db8c961f1158bf4197651120e7b4965"
     },
     {
       "id": "spotlight-c83881e134a4012d1d6ac3c387a603b228eef1283de52a8c4c66a27f2eb2a261",
@@ -128,6 +162,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "KR"
       ],
       "title": "Windows Spotlight",
@@ -302,6 +337,23 @@
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
     },
     {
+      "id": "spotlight-8712560dbbd638ae9465e3ff821c2685a340ae191c940d54a7d052afd79ad26b",
+      "date": "2026-12-12",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/34d2bb4f-afde-aa33-21c5-cac6f99c3ba2_desktop-b026_ds_emeraldlakesnz_shutterstock_2450449329_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "ES"
+      ],
+      "title": "Cráteres de jade",
+      "description": "Lo digamos en español o en maorí, el nombre de estos lagos de color verde azulado se refiere a una piedra preciosa de tonalidad glauca. En la mayoría de los mapas, aparecen como lagos Esmeralda. Sin embargo, el nombre antiguo, Ngā Rotopounamu, alude al pounamu, palabra que se refiere al jade nefrita y a otras piedras parecidas de color verde que se encuentran en otros lugares de Nueva Zelanda. Pero la geología no está presente solo en su nombre. Estos lagos, enclavados dentro del parque nacional de Tongariro (el más antiguo de la nación) se han formado en cráteres de volcanes extintos y están rodeados de actividad geotérmica.",
+      "copyright": "© Adwo / Shutterstock",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/4ee50d56-d940-428f-1802-66118c761c6d_desktop-b026_ds_emeraldlakesnz_shutterstock_2450449329_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "55cb34baefcac6399c7e46b1a78954a89db8c961f1158bf4197651120e7b4965"
+    },
+    {
       "id": "spotlight-80582bcda1866da9ac7cd79c52530494310c52a3b8ce6c5f7ad4a03feac1fcbd",
       "date": "2026-12-12",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/46dfce51-b846-a417-31f8-14b52e99d031_desktop-b018_ds_chamonixfrance_gettyimages-168857735_3840x2160.jpg",
@@ -356,10 +408,11 @@
     {
       "id": "spotlight-76ebcb648145c7f577b5ad25a586c5a68dd555c9830e0a2b574013e56c827882",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a92a85f5-5956-215d-7376-79e3b740f3d5_desktop-b019_ds_laspeziavillageitaly_estockphoto_2001-478498-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5ee4aaea-9aff-5345-c30f-66d1aac29264_desktop-b019_ds_laspeziavillageitaly_estockphoto_2001-478498-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "SE",
         "US"
       ],
       "title": "Lovely Liguria",
@@ -369,6 +422,23 @@
       "portrait_width": 1080,
       "portrait_height": 1920,
       "card": "a48052a5604c3696a7203ca61c92635d8a6017403091d53de79af15b3ec70573"
+    },
+    {
+      "id": "spotlight-766ac89a1bca39e14fd16d6621096900ef643d91125ea0188e7ec0d5d8066f5c",
+      "date": "2026-12-12",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/74a0e2b6-5cfe-3ea1-9386-05555369a2e9_desktop-b019_ds_deadvleinamibia_estockphoto_2001-479597-01_rm_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "SE"
+      ],
+      "title": "Windows Spotlight",
+      "description": "Utforska världen i bilder på din egen dator. Läs mer om dagens bakgrundsbild eller välj en annan.",
+      "copyright": "© Helge Bias / Sime / eStock Photo",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/ecef9232-38fc-f9ec-cc07-e895542c827f_desktop-b019_ds_deadvleinamibia_estockphoto_2001-479597-01_rm_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "55cb34baefcac6399c7e46b1a78954a89db8c961f1158bf4197651120e7b4965"
     },
     {
       "id": "spotlight-720f0025adc8f3830e834f669d9cfe33cfe967ed3a9b88a3f88efaae832615ad",
@@ -682,6 +752,23 @@
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
     },
     {
+      "id": "spotlight-1bebb697874851880cd3af280251640221e454b3d624b248a5694c1f7bd53a09",
+      "date": "2026-12-12",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/88bb0bec-c0ad-2e3b-e5ca-3654b0c9d236_desktop-b024_ds_rubybeachwa_gettyimages-2171617015_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "title": "奥林匹克规格的景观",
+      "description": "奥林匹克国家公园 (Olympic National Park) 的主体部分保护着华盛顿州西部内陆深处的森林和雨林，一处狭长的公园飞地则沿着该州人烟稀少的太平洋海岸线绵延。这片美国的独特角落常年寒冷多雨，但在温暖的月份里，那些敢于前来探险的人们却能领略到罕见的景观。除了令人惊叹的海蚀柱和岸边的岩石奇观外，游客还能欣赏到种类繁多的野生动物，比如海鸟、水獭以及生活在潮池里的小型海洋生物 - 所有这些都受到奥林匹克海岸国家海洋保护区 (Olympic Coast National Marine Sanctuary) 的庇护，该保护区覆盖了华盛顿州的大部分外海岸地带。",
+      "copyright": "© JOY PAN / E+ / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/9a4d3208-0e14-066f-267a-7c42654b8cd1_desktop-b024_ds_rubybeachwa_gettyimages-2171617015_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "55cb34baefcac6399c7e46b1a78954a89db8c961f1158bf4197651120e7b4965"
+    },
+    {
       "id": "spotlight-17b70e73eb4c41d4beb6e08e1adb7965ad8526f7d2d3c4a8249e0b9eb3d24443",
       "date": "2026-12-12",
       "title": "A pawful of stardust",
@@ -695,6 +782,23 @@
         "HK"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+    },
+    {
+      "id": "spotlight-037dd817baa90dbe707c67b9990d1d5174bb63197fda28beb70d061a633ef224",
+      "date": "2026-12-12",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/28e5e89c-f673-b1b9-cfae-e855f7e37b75_desktop-b026_ds_hinterseegermany_gettyimages-1293712951_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "FR"
+      ],
+      "title": "L’hiver sur le Hintersee",
+      "description": "En limite du parc national de Berchtesgaden scintille un lac qui inspire explorateurs et artistes en toute saison depuis des siècles. La raison de cette adoration est limpide : le décor du Hintersee, à l’ombre du Reiteralm et du Hochkalter, est à la fois idyllique et stupéfiant. Ce lac appartient à la commune de Ramsau, un coin de Bavière particulièrement pittoresque où se trouve également le Watzmann, la plus haute montagne entièrement située sur le sol allemand.",
+      "copyright": "© Patrick Daxenbichler / iStock / Getty Images Plus",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/31ec4003-fbf6-f663-63a8-e8631fcb7a8e_desktop-b026_ds_hinterseegermany_gettyimages-1293712951_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "55cb34baefcac6399c7e46b1a78954a89db8c961f1158bf4197651120e7b4965"
     },
     {
       "id": "spotlight-02b6ec337131cbd955090065430f133c87568315a05130266237c1f937cc4975",
@@ -1166,6 +1270,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "HK",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/73cbb36b-149e-c6eb-cb85-3b8ea17e22f1_desktop-b021_ds_keralaindiacoast_gettyimages-1425265015_1080x1920.jpg",
@@ -1356,10 +1461,11 @@
       "title": "Mount of movie fame",
       "description": "The fictional, fuming Mount Doom was portrayed by two different New Zealand peaks in the 'Lord of the Rings' movies, and here we see one of them: a sun-soaked Mount Ngauruhoe. With roughly 70 eruptions since recordkeeping began, Ngauruhoe is the most active of at least a dozen cones making up the stratovolcano complex called Tongariro. The last of its blasts happened back in 1977, making this the longest recorded period of dormancy in its 2,500-year existence—but its fellow Mount Doom stand-in, nearby Mount Ruapehu, has remained active well into the 21st century.",
       "copyright": "© Sangchai Olanrittinunt / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/331f11cc-3e38-25a2-ad0d-98fa2dc4c7fa_desktop-b026_ds_mountngauruhoe_shutterstock_194321270_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d3ce28e2-b49c-6415-1f6e-ce086abcf771_desktop-b026_ds_mountngauruhoe_shutterstock_194321270_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "ES",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/77a75026-a8c9-8118-6a62-c6f3de1dec6c_desktop-b026_ds_mountngauruhoe_shutterstock_194321270_1080x1920.jpg",
@@ -1564,11 +1670,12 @@
       "title": "田园诗般与世隔绝的美景",
       "description": "你可能会认为，如此令人惊叹的美景会被游客挤得水泄不通，但拉拉里亚海滩有一道进入壁垒：爱琴海。这个引人瞩目的地方与世隔绝，意味着你需要租船或乘船才能抵达，因此与斯基亚索斯岛上的 60 多个海滩相比，前往拉拉里亚海滩可能颇为麻烦。即便如此，由于拥有著名的岩石拱门和宁静的碧蓝海水，拉拉里亚海滩依然是这个希腊小岛的必游景点之一。",
       "copyright": "© SHansche / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a801311d-f625-d539-8805-c6f0cf6cc5a5_desktop-b018_ds_lalariabeachgreece_gettyimages-1904348386_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8c023fc5-2618-78a4-482b-1bb301f6ae5e_desktop-b018_ds_lalariabeachgreece_gettyimages-1904348386_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "ES"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/4d327374-4d89-ead0-fbfa-b1e4a9347d50_desktop-b018_ds_lalariabeachgreece_gettyimages-1904348386_1080x1920.jpg",
       "portrait_width": 1080,
@@ -2335,11 +2442,12 @@
       "title": "俯瞰“月球”",
       "description": "这片崎岖之地因酷似月球表面而得名“月景瞭望台”(Moonscape Overlook)，虽然肯定比月球容易抵达，但前往此处也仍非易事。尽管这里距离犹他州汉克斯维尔 (Hanksville) 镇仅几公里，但需要乘坐越野车颠簸前行，才能亲眼目睹这片超凡脱俗的环境。不过，既然你已造访这片“月球之地”，不妨在此多停留片刻：这片区域连同附近的工厂孤山 (Factory Butte) 均由美国土地管理局管辖，允许免费分散露营 - 但请务必注意，在这片脆弱的荒漠中，要做到“不留痕迹”。",
       "copyright": "© carlo alberto conti / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4cd76a85-ca4d-d186-7de3-0a21c4c7c4a1_desktop-b026_ds_moonscapeoverlookutah_gettyimages-2186988454_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/060a5694-07b0-eadc-50b4-e5364138b086_desktop-b026_ds_moonscapeoverlookutah_gettyimages-2186988454_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "FR",
         "TW"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/bc2920ce-1419-7607-075f-b7fa83b60087_desktop-b026_ds_moonscapeoverlookutah_gettyimages-2186988454_1080x1920.jpg",
@@ -2954,10 +3062,11 @@
       "title": "Quite the night light",
       "description": "Overlooking majestic columnar rock formations and seasonal daffodil fields, the chalk-white shape of Tsumekizaki Lighthouse is striking against a speckled night sky. This beacon built in 1937 warns ships off the rocky Izu Peninsula southwest of Tokyo, guiding them as they pass between the mainland and the Izu Islands. The Izus, a small archipelago home to about 26,000 people, are part of the broader Tokyo Islands group that stretches a thousand miles into the South Pacific.",
       "copyright": "© d3_plus D.Naruse @ Japan / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/07c4368e-01e1-90f4-dd8d-78848b2697a6_desktop-b018_ds_tsumekizakilighthouse_gettyimages-1617942081_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d7c98aed-d32f-1083-8eca-2c3f5d75811b_desktop-b018_ds_tsumekizakilighthouse_gettyimages-1617942081_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "SE",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/05e93aaf-9c9a-da35-f0ae-3092d3e98c3c_desktop-b018_ds_tsumekizakilighthouse_gettyimages-1617942081_1080x1920.jpg",
@@ -3305,6 +3414,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "HK",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/17d0d052-8775-e567-140b-abc9bc5f6a16_desktop-b022_ds_whiskybayaustralia_superstock_1848-51057239_1080x1920.jpg",
@@ -3322,7 +3432,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/2ed737c2-57e4-1782-acbb-7802058344a9_desktop-b019_ds_lakepowellutah_designpics-34531759_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3476,6 +3587,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "HK",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/31bd5653-c022-892d-ea27-313c3542d74d_desktop-b027_ds_misurinasummititaly_gettyimages-2226230687_1080x1920.jpg",
@@ -3558,11 +3670,12 @@
       "title": "Between the tides",
       "description": "On the southern coast of Western Australia, Wylie Bay offers a surreal blend of white sand, turquoise surf, and rugged granite outcrops. This aerial view captures the freedom of beach driving, a popular pastime here in Esperance, where the sand is packed solid enough to support vehicles and the scenery is simply spectacular. Just be sure to check the tides before you go lest you get stuck on a sandbar or swamped in rising seawater. Missed your low-tide time window? Nearby Wylie Bay Rock offers a different angle, rewarding those who hike to the top with an oceanic panorama.",
       "copyright": "© Amazing Aerial Premium / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f0e2db22-54a7-9d08-7296-c8932524b9f3_desktop-b022_ds_wyliebayaustralia_shutterstock_offset_2330508429_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ae740584-b271-0e3f-41da-b3db51844a26_desktop-b022_ds_wyliebayaustralia_shutterstock_offset_2330508429_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "FR",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/52b29468-eb45-6fe3-5fdb-cc22b13bb5fc_desktop-b022_ds_wyliebayaustralia_shutterstock_offset_2330508429_1080x1920.jpg",
@@ -3927,7 +4040,7 @@
       "title": "Strähnen von Sargassum",
       "description": "Die meisten Gewässer der Karibik bewegen sich mit dem Nordatlantikstrom. Dieses Strömungssystem umgibt die ruhige, klare Sargassosee – eine Fläche, die nach den enormen Mengen an Sargassum darin benannt ist – obwohl immer mehr davon verschwindet. Steigende Temperaturen in Kombination mit nährstoffreichem Abfluss machen das Meer anfälliger für Algenblüten, die große Massen bilden, wenn sie vom Strom zusammengedrückt werden. Die größte solche Masse, der Große Atlantische Sargassum-Gürtel, erstreckt sich nun 8.000 Kilometer über den Ozean. Der stinkende Seetang wird von Strandbesuchern verschmäht, doch aus der Luft sieht er ziemlich cool aus.",
       "copyright": "© JeffGoulden / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c661288b-d420-fa62-0a27-115a875a6ef9_desktop-b017_ds_barbadosseaaerial_gettyimages-1166842396_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d257e51d-d08a-2cf0-8dd6-a1adc6b1546d_desktop-b017_ds_barbadosseaaerial_gettyimages-1166842396_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -4229,11 +4342,12 @@
       "title": "A bubbly bevvy's birthplace",
       "description": "The Veneto Region's name relates to its most famous locale, Venice, but we're in quite a different world than that city of canals and islets. Here in the region's uplands, just 30 miles north of Venice, the Prosecco Hills unfurl in a patchwork of vineyards and winding roads. This aerial view captures Val Bona, a prized corridor of the wine country where DOCG-certified Prosecco Superiore is born. The rolling terrain and temperate climate make this UNESCO-listed landscape ideal for cultivating Glera grapes—the sparkling soul of Italy's favorite fizz.",
       "copyright": "© Giovanni Simeone / Sime / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/edf2ba91-5f41-7d5d-114e-e31914480ac6_desktop-b022_ds_valbonavenetoitaly_estockphoto_2001-478256-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/37876690-9204-195d-5c75-fa8de205c1a5_desktop-b022_ds_valbonavenetoitaly_estockphoto_2001-478256-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "SE",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b8383bd6-df47-428d-9273-476806acdcd6_desktop-b022_ds_valbonavenetoitaly_estockphoto_2001-478256-01_rm_1080x1920.jpg",
@@ -4412,6 +4526,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "IN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/f2c2b784-09ee-d1d0-03ec-38fe4caf3e0c_desktop-b022_ds_huaynakhotabolivia_gettyimages-1506077256_1080x1920.jpg",
@@ -5067,11 +5182,12 @@
       "title": "A beacon reborn",
       "description": "On this North Carolina island best known for a 16th-century colony that mysteriously vanished, a lost lighthouse lives on in replica. The Roanoke Marshes Lighthouse is a reconstruction of a screw-pile light that stood from 1877 to 1955 in the middle of Croatan Sound, several miles from here on Roanoke Island's opposite side. After its decommissioning, a failed attempt at moving the light sent it sinking to the bottom of the sound. Completed by history-conscious locals in 2004, the reconstructed light now houses a free museum and features a Fresnel lens similar to the original beacon's.",
       "copyright": "© jared lloyd / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c7091e40-80a7-a955-df51-93131a73321a_desktop-b021_ds_roanokemarsheslight_gettyimages-2200984776_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/515c9c5b-d9bc-8da8-c12d-150871154fc9_desktop-b021_ds_roanokemarsheslight_gettyimages-2200984776_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "ES",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b9b02238-1d0a-75b0-34ef-b0d922bf2c86_desktop-b021_ds_roanokemarsheslight_gettyimages-2200984776_1080x1920.jpg",
@@ -5269,10 +5385,11 @@
       "title": "Go with the gusts",
       "description": "Our paragliding pal here is taking advantage of the many winds that zigzag above Lake Garda, the largest lake in Italy. The steep surroundings give rise to so many winds, in fact, that many of these gales have names. Two are especially important to the local gliding and sailing scenes: the Ora and the Pelèr. On most summer mornings, the vigorous Pelèr blows south until around noon, when the Ora picks up and heads back north. Together, the twin winds create a sailor's superhighway at the narrow northern end of the lake.",
       "copyright": "© Viaframe / Corbis / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/19b01517-c2d2-81ae-6f9d-8add3ab4c446_desktop-b018_ds_lakegardaparaglider_gettyimages-2171168134_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/66e4755d-40f5-329a-12bf-7995e4c79511_desktop-b018_ds_lakegardaparaglider_gettyimages-2171168134_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "FR",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b0a4c10b-a44d-7d89-911c-a08634729e6b_desktop-b018_ds_lakegardaparaglider_gettyimages-2171168134_1080x1920.jpg",
