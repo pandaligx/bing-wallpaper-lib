@@ -1,6 +1,7 @@
 """Collect original Windows Spotlight images from Microsoft into the project's index."""
 
 import argparse
+from http.client import HTTPException
 from datetime import date, datetime, timezone
 from hashlib import sha256
 from io import BytesIO
@@ -52,7 +53,7 @@ def fetch(url, hosts, limit):
                 if len(data) > limit:
                     raise ValueError("Oversize Spotlight response")
                 return data
-        except (HTTPError, URLError, TimeoutError) as error:
+        except (HTTPException, URLError, OSError) as error:
             if attempt == 2 or (isinstance(error, HTTPError)
                                 and error.code != 429 and error.code < 500):
                 raise
@@ -64,39 +65,74 @@ def read_image(url, portrait=False):
     with Image.open(BytesIO(data)) as image:
         w, h = image.size
         if (image.format != "JPEG" or w * h > 64_000_000
-                or min(w, h) < 1080 or max(w, h) < 1920 or (h > w) != portrait):
+                or min(w, h) < 1080 or max(w, h) < 1920 or h == w or (h > w) != portrait):
             raise ValueError(f"Unexpected original image: {image.format} {w}x{h}")
         image.load()
     return sha256(data).hexdigest(), w, h
+
+
+SOURCE_ERRORS = (HTTPException, OSError, ValueError, TypeError, KeyError, Image.DecompressionBombError)
+
+
+def warning(scope, error):
+    # Do not echo arbitrary feed strings, URLs or workflow commands from an ad.
+    code = f" HTTP {error.code}" if isinstance(error, HTTPError) else ""
+    print(f"::warning::Spotlight {scope}: {type(error).__name__}{code}")
+
+
+def asset(ad, name):
+    image = ad.get(name)
+    return image.get("asset") if isinstance(image, dict) else None
 
 
 def collect(today):
     found = {}
     for country, locale in MARKETS:
         query = urlencode(dict(placement=88000820, bcnt=4, country=country, locale=locale, fmt="json"))
-        payload = json.loads(fetch(f"{FEED}?{query}", {"fd.api.iris.microsoft.com"}, 4_000_000))
+        try:
+            payload = json.loads(fetch(f"{FEED}?{query}", {"fd.api.iris.microsoft.com"}, 4_000_000))
+            items = payload["batchrsp"]["items"]
+            if not isinstance(items, list) or not items:
+                raise ValueError("Empty market")
+        except SOURCE_ERRORS as error:
+            warning(country, error)
+            continue
         usable = 0
-        for item in payload["batchrsp"]["items"]:
-            ad = json.loads(item["item"])["ad"]
-            if not ad.get("landscapeImage", {}).get("asset"):
+        for index, item in enumerate(items[:16]):
+            try:
+                ad = json.loads(item["item"])["ad"]
+                if not isinstance(ad, dict):
+                    raise ValueError("Malformed item")
+                url = asset(ad, "landscapeImage")
+                if not isinstance(url, str) or not url:
+                    continue
+                key, w, h = read_image(url)
+                if key in found:
+                    if country not in found[key]["markets"]:
+                        found[key]["markets"].append(country)
+                    usable += 1
+                    continue
+                row = dict(id="spotlight-" + key, date=today, url=url, width=w, height=h, markets=[country])
+                for field in ("title", "description", "copyright"):
+                    value = ad.get(field)
+                    row[field] = value if isinstance(value, str) and len(value) <= 4096 else ""
+                validate(row)
+            except SOURCE_ERRORS as error:
+                warning(f"{country} item {index}", error)
                 continue
-            url = ad["landscapeImage"]["asset"]
-            key, w, h = read_image(url)
-            usable += 1
-            if key in found:
-                if country not in found[key]["markets"]:
-                    found[key]["markets"].append(country)
-                continue
-            row = dict(id="spotlight-" + key, date=today, title=ad.get("title") or "",
-                       description=ad.get("description") or "", copyright=ad.get("copyright") or "",
-                       url=url, width=w, height=h, markets=[country])
-            portrait = ad.get("portraitImage", {}).get("asset")
-            if portrait:
-                _, pw, ph = read_image(portrait, portrait=True)
-                row.update(portrait=portrait, portrait_width=pw, portrait_height=ph)
+            portrait = asset(ad, "portraitImage")
+            if isinstance(portrait, str) and portrait:
+                try:
+                    _, pw, ph = read_image(portrait, portrait=True)
+                    row.update(portrait=portrait, portrait_width=pw, portrait_height=ph)
+                except SOURCE_ERRORS as error:
+                    warning(f"{country} optional portrait {index}", error)
             found[key] = row
+            usable += 1
         if not usable:
-            raise ValueError(f"{country}: Spotlight feed has no original images")
+            warning(f"{country} no valid originals", ValueError())
+    if not found:
+        raise ValueError("No verified Spotlight originals from any market. Keeping the previous index.")
     return list(found.values())
 
 
@@ -143,6 +179,15 @@ def merge(path, incoming):
             changed = True
         else:
             saved = existing[row["id"]]
+            # The same SHA may have been collected from an older archive.
+            # Prefer Microsoft's current address, retaining the earliest date and evidence.
+            if urlsplit(row["url"]).hostname in ASSETS and row["url"] != saved["url"]:
+                saved["url"] = row["url"]
+                changed = True
+            for field in ("portrait", "portrait_width", "portrait_height", "title", "description", "copyright"):
+                if row.get(field) and not saved.get(field):
+                    saved[field] = row[field]
+                    changed = True
             if row.get("identity_evidence") and not saved.get("identity_evidence"):
                 saved["identity_evidence"] = row["identity_evidence"]
                 changed = True

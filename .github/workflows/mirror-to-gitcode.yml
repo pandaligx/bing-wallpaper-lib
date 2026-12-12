@@ -1,6 +1,11 @@
 name: Verify GitCode source mirror
 on:
   workflow_call:
+    inputs:
+      revision:
+        type: string
+        description: Archive commit that must be reachable from GitCode main
+        default: ""
   workflow_dispatch:
   push:
     branches: [main]
@@ -20,6 +25,7 @@ jobs:
         env:
           GIT_TERMINAL_PROMPT: "0"
           LC_ALL: C
+          REVISION: ${{ inputs.revision }}
         run: |
           set -euo pipefail
           origin=https://github.com/pandaligx/bing-wallpaper-lib.git
@@ -28,11 +34,35 @@ jobs:
             timeout 45s git ls-remote --refs "$1" refs/heads/main 'refs/tags/v*' | sort > "$2" &&
               grep -q $'\trefs/heads/main$' "$2"
           }
+          # Archive commits may be followed by another collection before the
+          # pull runs. Check ancestry of the actual commit, not a moving tip.
+          # Release, push and manual checks still require exact ref parity.
+          if [[ -n "$REVISION" ]]; then
+            [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
+            git init --bare -q "$RUNNER_TEMP/check-mirror"
+            cd "$RUNNER_TEMP/check-mirror"
+          fi
           # GitCode allows ordinary manual pulls two hours apart.
           deadline=$((SECONDS + 135 * 60))
           while (( SECONDS < deadline )); do
             reason="Could not read public refs from both sites."
-            if read_refs "$origin" "$RUNNER_TEMP/origin-refs" &&
+            if [[ -n "$REVISION" ]]; then
+              tip=$(timeout 45s git ls-remote --refs "$mirror" refs/heads/main | cut -f1) || tip=''
+              if [[ "$tip" == "$REVISION" ]]; then
+                echo "Archive commit is at GitCode main"
+                exit 0
+              fi
+              if [[ "$tip" =~ ^[0-9a-f]{40}$ ]] && [[ "$tip" != "${previous_tip:-}" ]]; then
+                if timeout 120s git fetch -q --no-tags --filter=blob:none "$origin" refs/heads/main; then
+                  if git merge-base --is-ancestor "$REVISION" "$tip" 2>/dev/null; then
+                    echo "GitCode main includes the archive commit"
+                    exit 0
+                  fi
+                  previous_tip=$tip
+                fi
+              fi
+              reason="GitCode main does not yet include $REVISION (last seen $tip)"
+            elif read_refs "$origin" "$RUNNER_TEMP/origin-refs" &&
                read_refs "$mirror" "$RUNNER_TEMP/mirror-refs"; then
               comm -23 "$RUNNER_TEMP/origin-refs" "$RUNNER_TEMP/mirror-refs" > "$RUNNER_TEMP/missing-refs"
               if [[ ! -s "$RUNNER_TEMP/missing-refs" ]]; then

@@ -1,0 +1,151 @@
+"""Generate the gallery's low-resolution JPEG index from verified Spotlight originals.
+
+Each immutable page holds up to 32 cards in browsing order. A missing origin can
+be retried later without invalidating cached pages. Never publish original bytes.
+"""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from hashlib import sha256
+from io import BytesIO
+import json
+import os
+from pathlib import Path
+import re
+from tempfile import NamedTemporaryFile
+from urllib.parse import urlsplit
+from urllib.request import Request, build_opener
+
+from PIL import Image
+
+import sync_spotlight as live
+import sync_spotlight_github as history
+
+DATA = live.INDEX.parent
+INDEXES = (live.INDEX.name, history.DEFAULT_INDEX.name, "windows-spotlight-history-2024.json")
+MAX_CARD = 96 * 1024
+PAGE_SIZE = 32
+GITHUB_2024 = r"leeskyler-top/win-spotlight-wallpaper/9262cf1e839d7f65bb38237923958e7b484d47b2/imgs/[0-9a-f]{64}\.jpeg\.jpeg"
+
+
+def get_original(url):
+    parts = urlsplit(url)
+    if parts.hostname in live.ASSETS:
+        return live.fetch(url, live.ASSETS, live.MAX_IMAGE)
+    if parts.hostname == "raw.githubusercontent.com":
+        path = parts.path.lstrip("/")
+        if not (re.fullmatch(GITHUB_2024, path) or any(
+                re.fullmatch(re.escape(repo) + "/[0-9a-f]{40}/" + pattern, path)
+                for repo, pattern in history.SOURCES.items())):
+            raise ValueError("Unrecognized historical repository")
+        return live.fetch(url, {parts.hostname}, live.MAX_IMAGE)
+    live.check_url(url, {"archive.org"})
+    if not any(parts.path.startswith(f"/download/{item}/") for item in live.HISTORY_COLLECTIONS):
+        raise ValueError("Unrecognized archive")
+
+    class ArchiveRedirect(live.TrustedRedirect):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            host = urlsplit(newurl).hostname or ""
+            if not host.endswith(".archive.org") and host != "archive.org":
+                raise ValueError("Untrusted archive mirror")
+            self.hosts = {host}
+            return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+    with build_opener(ArchiveRedirect({"archive.org"})).open(Request(url), timeout=20) as res:
+        return res.read(live.MAX_IMAGE + 1)
+
+
+def make_card(row):
+    raw = get_original(row["url"])
+    if len(raw) > live.MAX_IMAGE or row["id"] != "spotlight-" + sha256(raw).hexdigest():
+        raise ValueError("Original checksum differs from the index")
+    with Image.open(BytesIO(raw)) as source:
+        if (source.format != "JPEG" or source.size != (row["width"], row["height"])
+                or source.width * source.height > 64_000_000):
+            raise ValueError("Original dimensions differ from the index")
+        source.draft("RGB", (384, 216))
+        source.thumbnail((384, 216), Image.Resampling.LANCZOS)
+        output = BytesIO()
+        source.convert("RGB").save(output, "JPEG", quality=77, optimize=True)
+    data = output.getvalue()
+    if not 0 < len(data) <= MAX_CARD:
+        raise ValueError("Invalid card length")
+    return data
+
+
+def attempt(row):
+    try:
+        return row["id"], make_card(row)
+    except live.SOURCE_ERRORS as error:
+        live.warning("card " + row["id"][:20], error)
+        return row["id"], None
+
+
+def atomic(path, data):
+    with NamedTemporaryFile(dir=path.parent, delete=False) as out:
+        out.write(data)
+    os.replace(out.name, path)
+
+
+def write_page(directory, page):
+    data = b"SPC1" + b"".join(bytes.fromhex(key[10:]) + len(card).to_bytes(4, "little") + card
+                            for key, card in page)
+    key = sha256(data).hexdigest()
+    atomic(directory / (key + ".bin"), data)
+    return key
+
+
+def generate(data, limit):
+    directory = data / "spotlight-cards"
+    directory.mkdir(exist_ok=True)
+    documents, rows, known = {}, {}, {}
+    for name in INDEXES:
+        path = data / name
+        if not path.exists():
+            continue
+        doc = json.loads(path.read_bytes())
+        documents[path] = doc
+        for row in doc["images"]:
+            rows.setdefault(row["id"], row)
+            key = row.get("card")
+            if isinstance(key, str) and re.fullmatch("[0-9a-f]{64}", key) and (directory / (key + ".bin")).is_file():
+                known[row["id"]] = key
+    missing = [r for k, r in rows.items() if k not in known]
+    missing.sort(key=lambda r: (r["date"], r["id"]), reverse=True)
+    if limit <= 0:
+        raise ValueError("Invalid gallery page limit")
+    page, added = [], 0
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        for key, card in pool.map(attempt, missing[:limit]):
+            if card is None:
+                continue
+            page.append((key, card))
+            if len(page) == PAGE_SIZE:
+                digest = write_page(directory, page)
+                known.update((k, digest) for k, _ in page)
+                added += len(page)
+                print(f"Verified {added} thumbnails", flush=True)
+                page = []
+    if page:
+        digest = write_page(directory, page)
+        known.update((k, digest) for k, _ in page)
+        added += len(page)
+    if missing and not added:
+        print("::warning::No verified cards available. Kept previous index.")
+    for path, doc in documents.items():
+        changed = False
+        for row in doc["images"]:
+            key = known.get(row["id"])
+            if key and row.get("card") != key:
+                row["card"] = key
+                changed = True
+        if changed:
+            atomic(path, (json.dumps(doc, ensure_ascii=False, indent=2) + "\n").encode())
+    print(f"Added {added} cards, {len(known)}/{len(rows)} indexed.")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data", type=Path, default=DATA)
+    parser.add_argument("--limit", type=int, default=128)
+    args = parser.parse_args()
+    generate(args.data, args.limit)

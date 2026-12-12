@@ -13,6 +13,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      revision: ${{ steps.commit.outputs.revision }}
     env:
       ARCHIVE_SOURCE_URL: https://raw.githubusercontent.com/zxyongyo/bing-daily-wallpaper/master/map.json
       ARCHIVE_TARGET_PATH: assets/data/zxyongyo-bing-wallpaper.json
@@ -74,10 +76,19 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$ARCHIVE_TARGET_PATH"
           git commit -m "chore: sync wallpaper archive"
-          git push
-          echo "changed=true" >> "$GITHUB_OUTPUT"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then
+              echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep "$((attempt * 3))"
+          done
+          exit 1
 
   mirror:
     needs: sync
+    if: needs.sync.outputs.revision != ''
     uses: ./.github/workflows/mirror-to-gitcode.yml
-    secrets: inherit
+    with:
+      revision: ${{ needs.sync.outputs.revision }}

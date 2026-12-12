@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 from PIL import Image
 
+import spotlight_cards as cards
 import sync_spotlight as sync
 import sync_spotlight_github as history
 from import_spotlight_history import eligible
@@ -94,6 +95,58 @@ class SpotlightTests(unittest.TestCase):
         for data in (jpeg(1, 1), jpeg(1080, 1920), photo[:-50], b"<html></html>"):
             with patch.object(sync, "fetch", return_value=data), self.assertRaises((ValueError, OSError)):
                 sync.read_image("sample")
+
+    def test_bad_item_optional_portrait_and_failed_market_keep_verified_landscape(self):
+        ad = {"landscapeImage": {"asset": row("b", "2026-12-03")["url"]},
+              "portraitImage": {"asset": "https://cdn-dynmedia-1.microsoft.com/no-portrait"}}
+        items = {"batchrsp": {"items": [{"item": "{"}, {"item": json.dumps({"ad": ad})}]}}
+        with patch.object(sync, "fetch", side_effect=[json.dumps(items).encode(), jpeg(1920, 1080),
+                                                      OSError(), TimeoutError()]):
+            photos = sync.collect("2026-12-04")
+            self.assertEqual(len(photos), 1)
+            self.assertNotIn("portrait", photos[0])
+            self.assertEqual(photos[0]["markets"], ["CN"])
+
+    def test_microsoft_url_overrides_only_location_and_preserves_history(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "index.json"
+            old = dict(row("b", "2020-02-03"), date_kind="observed", capture="https://archive.org/details/153-dcjoz-uw",
+                       url="https://archive.org/download/153-dcjoz-uw/a.jpg")
+            sync.merge(path, [old])
+            recent = row("b", "2026-12-11")
+            sync.merge(path, [recent])
+            actual, = json.loads(path.read_bytes())["images"]
+            self.assertEqual((actual["url"], actual["date"], actual["capture"]),
+                             (recent["url"], old["date"], old["capture"]))
+
+    def test_cards_are_immutable_deduplicated_and_never_original_bytes(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = root / cards.INDEXES[0]
+            raw = jpeg(1920, 1080)
+            entry = dict(row("a", "2026-12-11"), id="spotlight-" + hashlib.sha256(raw).hexdigest(),
+                         width=1920, height=1080)
+            sync.merge(path, [entry])
+            with patch.object(cards, "get_original", return_value=raw) as request:
+                cards.generate(root, 32)
+                first = path.read_bytes()
+                cards.generate(root, 32)
+                self.assertEqual(first, path.read_bytes())
+                self.assertEqual(request.call_count, 1)
+            key = json.loads(first)["images"][0]["card"]
+            page = (root / "spotlight-cards" / (key + ".bin")).read_bytes()
+            self.assertEqual(hashlib.sha256(page).hexdigest(), key)
+            self.assertEqual(page[:4], b"SPC1")
+            self.assertEqual(page[4:36], hashlib.sha256(raw).digest())
+            self.assertEqual(int.from_bytes(page[36:40], "little"), len(page) - 40)
+            self.assertNotIn(raw, page)
+            with Image.open(BytesIO(page[40:])) as image:
+                self.assertEqual(image.size, (384, 216))
+
+    def test_changed_bytes_cannot_become_a_card(self):
+        with patch.object(cards, "get_original", return_value=jpeg(1920, 1080)):
+            with self.assertRaises(ValueError):
+                cards.make_card(row("a", "2026-12-11"))
 
     def test_bad_market_does_not_become_a_successful_sync(self):
         items = {"batchrsp": {"items": [{"item": json.dumps({"ad": {"title": "No image"}})}]}}
