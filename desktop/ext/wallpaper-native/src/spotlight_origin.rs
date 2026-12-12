@@ -64,7 +64,7 @@ impl Route {
         }
     }
 
-    fn microsoft(&self) -> bool {
+    pub(crate) fn microsoft(&self) -> bool {
         matches!(self.kind, Kind::Microsoft | Kind::MicrosoftRange)
     }
 
@@ -242,6 +242,7 @@ struct Reading {
     id: String,
     total: u32,
     received: AtomicU32,
+    started: Instant,
 }
 
 static READINGS: Mutex<Vec<Weak<Reading>>> = Mutex::new(Vec::new());
@@ -254,6 +255,7 @@ impl Reading {
                 .or_else(|| length.and_then(|v| u32::try_from(v).ok()))
                 .unwrap_or_default(),
             received: AtomicU32::new(0),
+            started: Instant::now(),
         });
         let mut all = READINGS.lock().unwrap_or_else(|e| e.into_inner());
         all.retain(|item| item.strong_count() > 0);
@@ -263,19 +265,29 @@ impl Reading {
 }
 
 pub(crate) fn progress(id: &str) -> Vec<u32> {
+    leading_transfer(id)
+        .map(|(n, total, _)| vec![n, total])
+        .unwrap_or_default()
+}
+
+// One original may have several live HTTPS readers. Report only the leader
+// and its own average speed, never the sum of duplicated network traffic.
+pub(crate) fn leading_transfer(id: &str) -> Option<(u32, u32, u64)> {
     READINGS
         .lock()
         .unwrap_or_else(|e| e.into_inner())
         .iter()
         .filter_map(Weak::upgrade)
         .filter(|item| item.id == id)
-        .map(|item| (item.received.load(Ordering::Relaxed), item.total))
-        .max_by_key(|&(n, _)| n)
-        .map(|(n, total)| vec![n, total])
-        .unwrap_or_default()
+        .map(|item| {
+            let received = item.received.load(Ordering::Relaxed);
+            let ms = item.started.elapsed().as_millis().max(1) as u64;
+            (received, item.total, u64::from(received) * 1000 / ms)
+        })
+        .max_by_key(|&(n, _, _)| n)
 }
 
-async fn request(route: &Route, photo: &spotlight::Photo) -> Result<Vec<u8>> {
+pub(crate) async fn request(route: &Route, photo: &spotlight::Photo) -> Result<Vec<u8>> {
     let bytes = if route.microsoft() {
         microsoft::read(route, photo).await?
     } else {

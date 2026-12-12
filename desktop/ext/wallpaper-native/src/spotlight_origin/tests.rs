@@ -917,3 +917,180 @@ fn live_microsoft_primary_unavailable() {
         );
     });
 }
+
+// Keep a real engine task at its first HTTP read until the test explicitly
+// releases it. The alternate uses another loopback socket and a separate body.
+async fn held_origin(jpeg: Vec<u8>) -> (transfer::Origin, tokio::sync::watch::Sender<bool>) {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = Url::parse(&format!(
+        "http://{}/photo.jpg",
+        listener.local_addr().unwrap()
+    ))
+    .unwrap();
+    let (release, mut ready) = tokio::sync::watch::channel(false);
+    tokio::spawn(async move {
+        loop {
+            let (mut socket, _) = tokio::select! {
+                incoming = listener.accept() => incoming.unwrap(),
+                state = ready.changed() => {
+                    if state.is_err() { break }
+                    continue;
+                }
+            };
+            let mut request = [0; 2048];
+            let Ok(n) = socket.read(&mut request).await else {
+                continue;
+            };
+            if ready.wait_for(|value| *value).await.is_err() {
+                break;
+            }
+            let header = format!(
+                "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                jpeg.len()
+            );
+            let _ = socket.write_all(header.as_bytes()).await;
+            if !request[..n].starts_with(b"HEAD ") {
+                let _ = socket.write_all(&jpeg).await;
+            }
+        }
+    });
+    (transfer::Origin::stream(url), release)
+}
+
+async fn engine_rescue_case(stop: Option<queue::State>, wrong: bool) {
+    use gosh_dl::{DownloadEngine, EngineConfig};
+    use tokio::sync::{oneshot, watch};
+    let (mut photo, mut jpeg) = fixture();
+    // A unique JPEG comment prevents tests of other downloads from showing
+    // up as this one's HTTP progress when the test suite runs in parallel.
+    jpeg.splice(
+        2..2,
+        [255, 254, 0, 5, b'd', stop.is_some() as u8, wrong as u8],
+    );
+    photo.id = format!("spotlight-{:x}", Sha256::digest(&jpeg));
+    let (origin, release) = held_origin(jpeg.clone()).await;
+    let root = tempfile::tempdir().unwrap();
+    let engine =
+        DownloadEngine::new(EngineConfig::default().database_path(root.path().join("engine.db")))
+            .await
+            .unwrap();
+    let (send, mut control) = watch::channel(queue::State::Running);
+    let (finish, wait) = oneshot::channel();
+    let mut second = jpeg.clone();
+    if wrong {
+        second[6] ^= 1;
+    }
+    let alternate = as_microsoft(server(Reply::Pause(second, wait)).await);
+    let name = format!("{}-res.cdn.office.net.part", photo.id);
+    let path = root.path().join(&name);
+    let result = {
+        let job = transfer::run_engine(
+            &engine,
+            &origin,
+            root.path(),
+            &name,
+            &mut control,
+            Some((&alternate, &photo)),
+        );
+        tokio::pin!(job);
+        let waiting = async {
+            while progress(&photo.id).first().copied().unwrap_or_default() == 0 {
+                tokio::time::sleep(Duration::from_millis(10)).await;
+            }
+        };
+        tokio::select! {
+            out = &mut job => panic!("engine ended before alternate sent bytes: {out:?}"),
+            _ = waiting => ()
+        }
+        assert!(engine.list().iter().any(|job| job.state.is_active()));
+        assert!(!path.exists() || fs::metadata(&path).unwrap().len() == 0);
+        if let Some(state) = stop {
+            send.send_replace(state);
+        } else {
+            finish.send(()).unwrap();
+            if wrong {
+                // The wrong JPEG must not win, or be polled again after EOF.
+                assert!(
+                    tokio::time::timeout(Duration::from_millis(350), &mut job)
+                        .await
+                        .is_err()
+                );
+                assert!(progress(&photo.id).is_empty());
+                release.send_replace(true);
+            }
+        }
+        job.await
+    };
+    assert!(progress(&photo.id).is_empty());
+    if let Some(state) = stop {
+        assert_eq!(
+            result.unwrap_err().to_string(),
+            queue::check(state).unwrap_err().to_string()
+        );
+        assert!(!path.exists());
+    } else if wrong {
+        assert!(result.unwrap().is_none());
+        assert_eq!(fs::read(path).unwrap(), jpeg);
+    } else {
+        assert_eq!(result.unwrap().unwrap(), jpeg);
+        assert!(!path.exists());
+    }
+    assert!(!engine.list().iter().any(|job| job.state.is_active()));
+    engine.shutdown().await.unwrap();
+}
+
+#[test]
+fn stalled_download_yields_only_to_verified_bytes() {
+    crate::runtime().unwrap().block_on(async {
+        for wrong in [false, true] {
+            tokio::time::timeout(Duration::from_secs(8), engine_rescue_case(None, wrong))
+                .await
+                .unwrap();
+        }
+    });
+}
+
+#[test]
+fn cancelling_or_pausing_between_mirrors_leaves_no_live_reader() {
+    crate::runtime().unwrap().block_on(async {
+        for state in [queue::State::Cancelled, queue::State::Paused] {
+            tokio::time::timeout(
+                Duration::from_secs(8),
+                engine_rescue_case(Some(state), false),
+            )
+            .await
+            .unwrap();
+        }
+    });
+}
+
+#[test]
+fn direct_progress_excludes_previews_and_never_adds_mirrors() {
+    let id = format!("spotlight-{}", "7e".repeat(32));
+    let first = Reading::start(&id, Some(400));
+    let second = Reading::start(&id, Some(400));
+    first.received.store(120, Ordering::Relaxed);
+    second.received.store(260, Ordering::Relaxed);
+    let rows = || {
+        let samples: Vec<serde_json::Value> =
+            serde_json::from_str(&transfer::progress().unwrap()).unwrap();
+        samples
+            .into_iter()
+            .filter(|v| v["date"] == id)
+            .collect::<Vec<_>>()
+    };
+    assert!(rows().is_empty());
+    queue::begin(&id).unwrap();
+    let active = rows();
+    assert_eq!(active.len(), 1);
+    assert_eq!(active[0]["received"], 260);
+    assert_eq!(active[0]["total"], 400);
+    drop(second);
+    assert_eq!(rows()[0]["received"], 120);
+    crate::runtime()
+        .unwrap()
+        .block_on(transfer::pause(&id))
+        .unwrap();
+    assert!(rows().is_empty());
+    queue::finish(&id);
+}

@@ -44,6 +44,17 @@ pub fn finish(date: &str) {
     ACTIVE.lock().unwrap().remove(date);
 }
 
+/// Exclude carousel and viewer-only readers from download centre samples.
+pub(crate) fn running_originals() -> Vec<String> {
+    ACTIVE
+        .lock()
+        .unwrap_or_else(|err| err.into_inner())
+        .iter()
+        .filter(|(key, tx)| key.starts_with("spotlight-") && *tx.borrow() == State::Running)
+        .map(|(key, _)| key.clone())
+        .collect()
+}
+
 pub fn stop(date: &str, cancel: bool) -> Result<bool> {
     let jobs = ACTIVE.lock().unwrap();
     let Some(tx) = jobs.get(date) else {

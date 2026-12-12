@@ -350,13 +350,14 @@ async fn spotlight_download(
     use crate::{queue, spotlight_origin};
     let routes = spotlight_origin::candidates(photo)?;
     let primary = spotlight_origin::for_engine(&routes).context("找不到聚焦原图")?;
-    let probe_limit = if routes.len() > 1 { 4 } else { 25 };
+    let alternate = routes.iter().find(|r| r.microsoft() && r.url != primary.url);
+    let probe_limit = if alternate.is_some() { 2 } else if routes.len() > 1 { 4 } else { 25 };
     let attempt = async {
         // A streaming Microsoft edge may report the compressed HEAD length,
         // ignore bytes=0-0 and still deliver a byte-perfect JPEG. Avoid both
         // extra requests and compare the actual file to the pinned digest.
         let origin = if primary.stream_only() {
-            Origin { url: primary.url.clone(), length: None, connections: 1 }
+            Origin::stream(primary.url.clone())
         } else {
             tokio::select! {
                 result = tokio::time::timeout(Duration::from_secs(probe_limit), probe(primary.client()?, primary.url.as_str(), None)) =>
@@ -370,21 +371,27 @@ async fn spotlight_download(
         let host = primary.url.host_str().context("无效的聚焦原图主机")?;
         let suffix = if routes.len() == 1 { "original" } else { host };
         let destination = format!("{}-{suffix}.part", photo.id);
-        let partial = fetch_controlled(&origin, staging, &destination, receiver).await?;
+        if let Some(bytes) = run_engine(
+            engine().await?, &origin, staging, &destination, receiver,
+            alternate.map(|route| (route, photo)),
+        ).await? {
+            let staging = staging.to_owned();
+            return tokio::task::spawn_blocking(move || stage_bytes(&staging, &bytes)).await?;
+        }
+        let partial = staging.join(&destination);
         let hash = photo.id.clone();
-        tokio::task::spawn_blocking(move || {
+        let temp = tokio::task::spawn_blocking(move || {
             let temp = tempfile::TempPath::try_from_path(partial)?;
             let len = std::fs::metadata(&temp)?.len();
             ensure!(len <= crate::spotlight_media::MAX_IMAGE && origin.length.is_none_or(|n|len==n), "图片下载长度错误");
             check_original(&temp, &hash)?;
             Ok::<_,anyhow::Error>(temp)
-        }).await?
+        }).await??;
+        primary.verified();
+        Ok(temp)
     }.await;
     let failure = match attempt {
-        Ok(temp) => {
-            primary.verified();
-            return Ok(temp);
-        }
+        Ok(temp) => return Ok(temp),
         Err(error) => error,
     };
     queue::check(*receiver.borrow_and_update())?;
@@ -425,6 +432,21 @@ async fn fetch_with_engine(
     temporary: &str,
     control: &mut tokio::sync::watch::Receiver<crate::queue::State>,
 ) -> Result<PathBuf> {
+    run_engine(engine, origin, staging, temporary, control, None).await?;
+    Ok(staging.join(temporary))
+}
+
+// The engine owns its resumable .part file until it completes or drains.
+// A second Microsoft reader can only win with a complete, verified original
+// in memory. Never replace or append to an engine file from another source.
+pub(crate) async fn run_engine(
+    engine: &DownloadEngine,
+    origin: &Origin,
+    staging: &Path,
+    temporary: &str,
+    control: &mut tokio::sync::watch::Receiver<crate::queue::State>,
+    alternate: Option<(&crate::spotlight_origin::Route, &crate::spotlight::Photo)>,
+) -> Result<Option<Vec<u8>>> {
     use crate::queue::{self, State};
     use std::{
         collections::BTreeMap,
@@ -476,10 +498,19 @@ async fn fetch_with_engine(
     };
     // A successful probe can still be followed by a stalled body. Limit
     // this failover to Spotlight originals with verified alternate hosts.
-    let mut idle = (temporary.starts_with("spotlight-")
+    let mut idle = (alternate.is_some() || (temporary.starts_with("spotlight-")
         && (crate::spotlight_origin::is_microsoft_host(host)
-            || crate::spotlight_origin::archive_host(host)))
+            || crate::spotlight_origin::archive_host(host))))
         .then(|| (0, std::time::Instant::now()));
+    let mut may_start = alternate.is_some();
+    let mut competing = false;
+    let mut last_backup_bytes = 0;
+    let rescue = async {
+        let (route, photo) = alternate?;
+        let bytes = crate::spotlight_origin::request(route, photo).await.ok()?;
+        Some((route, bytes))
+    };
+    tokio::pin!(rescue);
     loop {
         let requested = *control.borrow_and_update();
         if requested == State::Cancelled {
@@ -496,26 +527,55 @@ async fn fetch_with_engine(
         }
         let status = engine.status(id).ok_or_else(|| anyhow!("下载已取消"))?;
         if let Some((received, since)) = &mut idle {
-            if !status.state.is_active() || *received != status.progress.completed_size {
+            // A healthy backup may take more than the original idle timeout.
+            // Keep it running as long as either reader is making progress.
+            let backup_bytes = alternate
+                .filter(|_| competing)
+                .and_then(|(_, photo)| crate::spotlight_origin::leading_transfer(&photo.id))
+                .map_or(0, |(n, _, _)| n);
+            if !status.state.is_active() || *received != status.progress.completed_size
+                || last_backup_bytes != backup_bytes
+            {
                 *received = status.progress.completed_size;
+                last_backup_bytes = backup_bytes;
                 *since = std::time::Instant::now();
             } else if since.elapsed() >= Duration::from_secs(9) {
-                // Do not leave the engine retrying in parallel with the
-                // alternate GET. Only the staging task owns this .part file.
+                // Stop the stalled task before the full set of routes is tried.
                 engine.cancel(id, true).await?;
                 anyhow::bail!("聚焦原图传输停滞");
+            } else if may_start {
+                // Give a cold connection three progress ticks. On a partial
+                // transfer tolerate longer gaps. Do not cancel a live stream.
+                let wait_ms = if *received == 0 { 750 } else { 2_000 };
+                if since.elapsed() >= Duration::from_millis(wait_ms) {
+                    competing = true;
+                    may_start = false;
+                }
             }
         }
         match status.state {
             DownloadState::Completed => break,
-            DownloadState::Error { message, .. } => return Err(anyhow!(message)),
+            DownloadState::Error { message, .. } if !competing => return Err(anyhow!(message)),
             DownloadState::Paused => return Err(anyhow!("下载已暂停")),
             _ => {
-                tokio::select! { _ = tokio::time::sleep(Duration::from_millis(250)) => (), _ = control.changed() => () }
+                tokio::select! {
+                    biased;
+                    _ = control.changed() => (),
+                    result = &mut rescue, if competing => {
+                        competing = false;
+                        if let Some((route, bytes)) = result {
+                            engine.cancel(id, true).await?;
+                            queue::check(*control.borrow())?;
+                            route.verified();
+                            return Ok(Some(bytes));
+                        }
+                    }
+                    _ = tokio::time::sleep(Duration::from_millis(250)) => (),
+                }
             }
         }
     }
-    Ok(staging.join(temporary))
+    Ok(None)
 }
 
 pub(crate) struct Origin {
@@ -523,6 +583,13 @@ pub(crate) struct Origin {
     length: Option<u64>,
     connections: usize,
 }
+
+impl Origin {
+    pub(crate) fn stream(url: url::Url) -> Self {
+        Self { url, length: None, connections: 1 }
+    }
+}
+
 /// Resolve redirects with the selected provider's policy, then test a real byte range.
 pub(crate) async fn probe(
     client: &reqwest::Client,
@@ -588,6 +655,10 @@ pub(crate) async fn probe(
 
 pub fn progress() -> Result<String> {
     let mut rows = Vec::new();
+    let mut direct: std::collections::HashMap<_, _> = crate::queue::running_originals()
+        .into_iter()
+        .filter_map(|key| crate::spotlight_origin::leading_transfer(&key).map(|p| (key, p)))
+        .collect();
     if let Some(engine) = ENGINE.get() {
         for job in engine
             .list()
@@ -595,15 +666,31 @@ pub fn progress() -> Result<String> {
             .filter(|job| job.state.is_active())
         {
             let key = job.metadata.filename.as_deref().and_then(transfer_key);
-            let total = key.and_then(crate::spotlight_media::original_length)
+            let mut total = key.and_then(crate::spotlight_media::original_length)
                 .map(u64::from)
                 .or(job.progress.total_size);
+            let mut received = job.progress.completed_size;
+            let mut speed = job.progress.download_speed;
+            if let Some((n, len, rate)) = key.and_then(|key| direct.remove(key))
+                && u64::from(n) > received
+            {
+                received = u64::from(n);
+                total = (len > 0).then_some(u64::from(len)).or(total);
+                speed = rate;
+            }
             rows.push(
                 serde_json::json!({"id":job.id.to_string(), "date":key, "update":job.metadata.filename.as_deref() == Some("update.partial"), "name":job.metadata.name,
-                "received":job.progress.completed_size, "total":total,
-                "speed":job.progress.download_speed,"state":job.state.to_aria2_status()}),
+                "received":received, "total":total,
+                "speed":speed,"state":job.state.to_aria2_status()}),
             );
         }
+    }
+    // A failed probe can leave only the verified HTTPS path in flight.
+    for (key, (received, total, speed)) in direct {
+        rows.push(serde_json::json!({
+            "id": key, "date": key, "update": false, "received": received,
+            "total": (total > 0).then_some(total), "speed": speed, "state": "active"
+        }));
     }
     Ok(serde_json::to_string(&rows)?)
 }
@@ -638,6 +725,10 @@ fn transfer_key(filename: &str) -> Option<&str> {
 }
 
 pub async fn pause(id: &str) -> Result<()> {
+    if crate::spotlight::valid_id(id) {
+        ensure!(crate::queue::stop(id, false)?, "找不到下载任务");
+        return Ok(());
+    }
     let engine = engine().await?;
     let job = engine
         .list()
