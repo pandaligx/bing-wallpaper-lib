@@ -50,7 +50,16 @@ $config = @{ language='english'; auto_update_enabled=$false; background_resident
     auto_wallpaper_enabled=$false; auto_wallpaper_exit_after_done=$false; auto_wallpaper_source='random_favorites';
     auto_wallpaper_hour=$scheduled.Hour; auto_wallpaper_minute=$scheduled.Minute }
 function Write-Settings($value) { $value | ConvertTo-Json | Set-Content -LiteralPath $settingsPath -Encoding utf8NoBOM }
-function Read-Settings { Get-Content -Raw -LiteralPath $settingsPath | ConvertFrom-Json }
+function Read-Settings {
+    # Let the app replace the file while this snapshot is being read.
+    $share = [IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete
+    $stream = [IO.File]::Open($settingsPath, 'Open', 'Read', $share)
+    try {
+        $reader = [IO.StreamReader]::new($stream)
+        try { $json = $reader.ReadToEnd() } finally { $reader.Dispose() }
+    } finally { $stream.Dispose() }
+    $json | ConvertFrom-Json
+}
 Write-Settings $config
 $env:BING_WALLPAPER_CONFIRM_WINDOW='1'
 $report = [ordered]@{ sha256=(Get-FileHash -LiteralPath $appPath).Hash; version=(Get-Item $appPath).VersionInfo.FileVersion }
@@ -115,8 +124,14 @@ try {
     Activate 'execution-time'
     Await { Find-Element 'time-minute' } 'both time wheels open'
     Activate 'save-time'
-    Activate 'exit-after-daily' -Toggle
+    # Another reader could still withhold FILE_SHARE_DELETE briefly.
+    $hold = [IO.File]::Open($settingsPath, 'Open', 'Read', 'ReadWrite')
+    try {
+        Activate 'exit-after-daily' -Toggle
+        Start-Sleep -Milliseconds 45
+    } finally { $hold.Dispose() }
     Await { (Read-Settings).auto_wallpaper_exit_after_done } 'persist exit preference'
+    $report.savedAcrossTransientReader = $true
     # Reproduce a busy scheduler without sleeping inside the app. Each press
     # must be visible before the first native configure operation can finish.
     $beforeEdit = (Get-Item -LiteralPath $settingsPath).LastWriteTimeUtc

@@ -97,6 +97,30 @@ try {
                 $measurements += [ordered]@{ pass=$pass; enabled=$enabled; milliseconds=([double]$microseconds / 1000) }
             }
         }
+        # A persistent conflict must undo the OS change as well as preserving
+        # the old file. Verify both directions, then retry after releasing it.
+        foreach ($enabled in @($true, $false)) {
+            $patch = @{auto_wallpaper_enabled=$enabled} | ConvertTo-Json -Compress
+            $before = (Get-FileHash -LiteralPath $config).Hash
+            $reader = [IO.File]::Open($config, 'Open', 'Read', 'ReadWrite')
+            try {
+                $failure = & $old $patch 2>&1 | Out-String
+                if (!$LASTEXITCODE -or $failure -notmatch 'settings\.json' -or
+                    $failure -notmatch 'os error (5|32|33)\)') {
+                    throw "Expected a settings replacement conflict. $failure"
+                }
+            } finally { $reader.Dispose() }
+            $task = Get-ScheduledTask -TaskName $daily -ErrorAction SilentlyContinue
+            if ((Get-FileHash -LiteralPath $config).Hash -ne $before -or
+                ($null -ne $task) -eq $enabled) { throw "Failed to roll back daily task to $(!$enabled)" }
+            Invoke-Registrar $old $patch | Out-Null
+            $task = Get-ScheduledTask -TaskName $daily -ErrorAction SilentlyContinue
+            if (($null -ne $task) -ne $enabled -or
+                (Get-Content -LiteralPath $config -Raw | ConvertFrom-Json).auto_wallpaper_enabled -ne $enabled) {
+                throw 'Failed to persist daily task after releasing settings'
+            }
+        }
+        Write-Output 'PASS · held settings file preserved the prior daily task and retry worked in both directions'
         $resultPath = Join-Path $run 'daily-latency.json'
         $measurements | ConvertTo-Json | Set-Content -LiteralPath $resultPath -Encoding utf8NoBOM
         Write-Output "PASS · $resultPath"
