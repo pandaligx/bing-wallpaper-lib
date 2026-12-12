@@ -26,7 +26,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       DEBIAN_FRONTEND: noninteractive
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - name: Locate the candidate built from these application sources
@@ -53,13 +53,13 @@ jobs:
         if: steps.candidate.outputs.run
         run: |
           sudo apt-get -o Dir::Etc::sourcelist=sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -o Acquire::Retries=3 update -qq
-          sudo apt-get install -y --no-install-recommends dbus-x11 xvfb xauth imagemagick python3-pil libgl1-mesa-dri libwebkitgtk-6.0-4 libgtk-4-1 x11-utils
+          sudo apt-get install -y --no-install-recommends dbus-x11 xvfb xauth imagemagick python3-pil libgl1-mesa-dri libgles2 libegl1 libegl-mesa0 libwebkitgtk-6.0-4 libgtk-4-1 x11-utils
           if [[ "${{ matrix.desktop }}" == gnome ]]; then
             sudo apt-get install -y --no-install-recommends gnome-shell gsettings-desktop-schemas
           else
             sudo apt-get install -y --no-install-recommends plasma-desktop plasma-workspace kwin-x11 kactivitymanagerd wmctrl xdotool tesseract-ocr-eng tesseract-ocr
           fi
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: steps.candidate.outputs.run
         with:
           name: desktop-linux
@@ -76,7 +76,7 @@ jobs:
           script=scripts/test-gnome-session.sh
           if [[ "${{ matrix.desktop }}" == plasma ]]; then script=scripts/test-packaged-plasma.sh; fi
           xvfb-run -a -s '-screen 0 1280x800x24 +extension GLX' dbus-run-session -- bash "$script" "${images[0]}"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always() && steps.candidate.outputs.run
         with:
           name: ${{ matrix.desktop }}-shell-wallpaper
