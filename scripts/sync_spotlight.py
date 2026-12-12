@@ -22,6 +22,16 @@ FEED = "https://fd.api.iris.microsoft.com/v4/api/selection"
 ASSETS = {"res.public.onecdn.static.microsoft", "img-prod-cms-rt-microsoft-com.akamaized.net",
           "cdn-dynmedia-1.microsoft.com"}
 MARKETS = (("CN", "zh-CN"), ("US", "en-US"))
+# The job runs every four hours. Always keep CN and US, then rotate a
+# bounded set of additional feeds to avoid making 24 requests every run.
+EXTRA_MARKETS = (
+    ("JP", "ja-JP"), ("GB", "en-GB"), ("DE", "de-DE"), ("FR", "fr-FR"),
+    ("CA", "en-CA"), ("AU", "en-AU"), ("IT", "it-IT"), ("KR", "ko-KR"),
+    ("IN", "en-IN"), ("ES", "es-ES"), ("BR", "pt-BR"), ("NL", "nl-NL"),
+    ("MX", "es-MX"), ("TW", "zh-TW"), ("NZ", "en-NZ"), ("SE", "sv-SE"),
+    ("NO", "nb-NO"), ("CH", "de-CH"), ("ZA", "en-ZA"), ("AT", "de-AT"),
+    ("BE", "fr-BE"), ("HK", "zh-HK"),
+)
 HISTORY_COLLECTIONS = ("153-dcjoz-uw", "z-save-windows-spotlight-images-as-wallpapers-windows-central")
 INDEX = Path(__file__).resolve().parents[1] / "assets/data/windows-spotlight.json"
 MAX_IMAGE = 32 * 1024 * 1024
@@ -85,9 +95,13 @@ def asset(ad, name):
     return image.get("asset") if isinstance(image, dict) else None
 
 
-def collect(today):
+def scheduled_markets(utc_hour):
+    return MARKETS + EXTRA_MARKETS[utc_hour // 4::6]
+
+
+def collect(today, markets=MARKETS):
     found = {}
-    for country, locale in MARKETS:
+    for country, locale in markets:
         query = urlencode(dict(placement=88000820, bcnt=4, country=country, locale=locale, fmt="json"))
         try:
             payload = json.loads(fetch(f"{FEED}?{query}", {"fd.api.iris.microsoft.com"}, 4_000_000))
@@ -222,5 +236,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--index", type=Path, default=INDEX)
     args = parser.parse_args()
-    records = collect(datetime.now(timezone.utc).date().isoformat())
+    now = datetime.now(timezone.utc)
+    records = collect(now.date().isoformat(), scheduled_markets(now.hour))
     print(f"Validated {len(records)} distinct originals, added {merge(args.index, records)}.")

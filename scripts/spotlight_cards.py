@@ -21,7 +21,22 @@ import sync_spotlight as live
 import sync_spotlight_github as history
 
 DATA = live.INDEX.parent
-INDEXES = (live.INDEX.name, history.DEFAULT_INDEX.name, "windows-spotlight-history-2024.json")
+SUPPLEMENT = "windows-spotlight-supplement.json"
+INDEXES = (live.INDEX.name, history.DEFAULT_INDEX.name, "windows-spotlight-history-2024.json", SUPPLEMENT)
+# Keep additional origins separate from older clients' closed list of hosts and repositories.
+EXTRA_REPOS = {
+    "strayerM/spotlight": r"Assets/[0-9a-f]{64}\.jpg",
+    "enderson1941/spotlight_pic": r"[0-9a-f]{64}\.jpg",
+    "c437yuyang/win10_daily_lock_screen_wallpapers": r"[0-9a-f]{64}\.jpg",
+    "tugudush/windows-spotlight": r"[0-9a-f]{64}\.jpg",
+    "vallimuthuraja/Spotlight-Gallery": r"(?:images/)?[0-9a-f]{64}\.jpg",
+    "ttom921/WindowsSpotlight": r"(?:2019-09-0[23]|2020-07-03)\.jpg",
+    "javandijkhuizen/spotlight": r"[0-9]{4}\.jpg",
+    "liyonghuan/windows-lockscreen-wallpaper": r"images/[0-9a-f]{64}\.jpg",
+    "GYGKHD/WinWall-Archiver": r"img/(?:2026-03-18|2026%E5%B9%B4[12]%E6%9C%88[0-9]{1,2}%E6%97%A5)\.jpg",
+}
+ARCHIVE_2023 = "1496e-9c-1-8f-1b-dcf-4-4f-34-c-39f-6b-843a-36"
+ARCHIVE_ZIP = "win-10-spotlight-2016-to-6-1-2025/Win10_Spotlight%202016%20to%206-1-2025.zip"
 MAX_CARD = 96 * 1024
 PAGE_SIZE = 32
 GITHUB_2024 = r"leeskyler-top/win-spotlight-wallpaper/9262cf1e839d7f65bb38237923958e7b484d47b2/imgs/[0-9a-f]{64}\.jpeg\.jpeg"
@@ -33,13 +48,15 @@ def get_original(url):
         return live.fetch(url, live.ASSETS, live.MAX_IMAGE)
     if parts.hostname == "raw.githubusercontent.com":
         path = parts.path.lstrip("/")
-        if not (re.fullmatch(GITHUB_2024, path) or any(
+        if parts.query or parts.fragment or not (re.fullmatch(GITHUB_2024, path) or any(
                 re.fullmatch(re.escape(repo) + "/[0-9a-f]{40}/" + pattern, path)
-                for repo, pattern in history.SOURCES.items())):
+                for repo, pattern in (history.SOURCES | EXTRA_REPOS).items())):
             raise ValueError("Unrecognized historical repository")
         return live.fetch(url, {parts.hostname}, live.MAX_IMAGE)
     live.check_url(url, {"archive.org"})
-    if not any(parts.path.startswith(f"/download/{item}/") for item in live.HISTORY_COLLECTIONS):
+    if not (any(parts.path.startswith(f"/download/{item}/") for item in live.HISTORY_COLLECTIONS)
+            or re.fullmatch("/download/" + re.escape(ARCHIVE_2023) + r"/[0-9a-f-]{36}\.jpg", parts.path)
+            or re.fullmatch("/download/" + re.escape(ARCHIVE_ZIP) + r"/[0-9a-f]{32}\.jpg", parts.path)):
         raise ValueError("Unrecognized archive")
 
     class ArchiveRedirect(live.TrustedRedirect):

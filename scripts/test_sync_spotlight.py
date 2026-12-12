@@ -28,6 +28,14 @@ def jpeg(width, height):
 
 
 class SpotlightTests(unittest.TestCase):
+    def test_rotation_keeps_primary_markets_and_covers_all_24_each_day(self):
+        rounds = [sync.scheduled_markets(hour) for hour in range(2, 24, 4)]
+        for markets in rounds:
+            self.assertEqual(markets[:2], sync.MARKETS)
+            self.assertLessEqual(len(markets), 6)
+        self.assertCountEqual([m for batch in rounds for m in batch[2:]], sync.EXTRA_MARKETS)
+        self.assertEqual(len({m[0] for batch in rounds for m in batch}), 24)
+
     def test_github_original_is_verified_before_indexing(self):
         for width, height in [(1920, 1080), (1080, 1920), (100, 125)]:
             data = jpeg(width, height)
@@ -197,6 +205,16 @@ class SpotlightTests(unittest.TestCase):
                 cards.generate(root, 32)
                 self.assertEqual(request.call_count, 2)
                 self.assertEqual(cards.page_members(directory, key), {photo_id})
+
+    def test_supplement_rejects_unpinned_and_unrelated_sources(self):
+        for source in (
+            "https://raw.githubusercontent.com/strayerM/spotlight/main/Assets/" + "0" * 64 + ".jpg",
+            "https://raw.githubusercontent.com/other/spotlight/" + "0" * 40 + "/" + "0" * 64 + ".jpg",
+            "https://archive.org/download/" + cards.ARCHIVE_ZIP + "/other.jpg",
+            "https://archive.org/download/" + cards.ARCHIVE_ZIP + "/../unrelated",
+        ):
+            with self.assertRaises(ValueError):
+                cards.get_original(source)
 
     def test_changed_bytes_cannot_become_a_card(self):
         with patch.object(cards, "get_original", return_value=jpeg(1920, 1080)):
