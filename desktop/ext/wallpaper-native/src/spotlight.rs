@@ -416,6 +416,37 @@ pub fn toggle(id: String) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn timestamps_and_compressed_corruption_cannot_panic() {
+        assert!(!fresh(1, i64::MIN));
+        assert!(!fresh(100, i64::MAX));
+        assert!(!fresh(3601 * 4, 1));
+        assert!(fresh(101, 100));
+        assert!(embedded(b"truncated").is_err());
+        assert!(bundled(b"truncated").is_empty());
+    }
+
+    #[test]
+    fn stale_mirror_does_not_erase_microsoft_url_or_known_preview() {
+        let seed = embedded(SEED).unwrap();
+        let mut current = seed
+            .values()
+            .find(|p| is_microsoft(&p.url))
+            .unwrap()
+            .clone();
+        current.card = Some("f".repeat(64));
+        let mut other = current.clone();
+        other.url = "https://archive.org/download/153-dcjoz-uw/a.jpg".into();
+        other.card = None;
+        let mut index = BTreeMap::from([(current.id.clone(), current.clone())]);
+        assert!(!merge_rows(
+            &mut index,
+            BTreeMap::from([(other.id.clone(), other)])
+        ));
+        assert_eq!(index[&current.id], current);
+    }
+
     #[test]
     fn july_2024_captures_survive_legacy_history_and_use_immutable_cache_files() {
         let rows = local_index();

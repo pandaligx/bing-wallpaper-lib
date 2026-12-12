@@ -351,6 +351,7 @@ impl Library {
 
     /// Changes when a refresh changes the rows or their metadata.
     pub fn catalog_revision() -> u32 {
+        spotlight_media::configure();
         catalog::revision()
     }
 

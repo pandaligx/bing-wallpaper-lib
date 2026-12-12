@@ -33,14 +33,37 @@ pub(crate) async fn acquire(id: &str) -> Result<MutexGuard<'static, ()>> {
     Ok(LOCKS[usize::from(key)].lock().await)
 }
 
+// Native module calls can query the NSH engine's per-app cache root. Workers
+// cannot. Only the two generated image directories have a read grant in nsh.json.
+static HOST_CACHE: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+
+pub fn configure() {
+    if let Some(root) = nsh_core::cache_dir() {
+        let _ = HOST_CACHE.set(root);
+    }
+}
+
+fn cache_dir(folder: &str) -> Result<PathBuf> {
+    match HOST_CACHE.get() {
+        Some(root) => Ok(root.join(folder)),
+        None => Ok(paths::cache_file()?.with_file_name(folder)),
+    }
+}
+
 fn location(folder: &str, id: &str) -> Result<PathBuf> {
     ensure!(spotlight::valid_id(id), "Invalid Spotlight id");
-    Ok(paths::cache_file()?
-        .with_file_name(folder)
-        .join(format!("{id}.jpg")))
+    Ok(cache_dir(folder)?.join(format!("{id}.jpg")))
 }
 
 fn image_uri(path: &Path) -> Result<String> {
+    if HOST_CACHE.get().is_none() && !cfg!(test) {
+        // A host with disk caching disabled has no granted file root.
+        use base64::{Engine, engine::general_purpose::STANDARD};
+        return Ok(format!(
+            "data:image/jpeg;base64,{}",
+            STANDARD.encode(fs::read(path)?)
+        ));
+    }
     url::Url::from_file_path(path)
         .map(String::from)
         .map_err(|_| anyhow::anyhow!("Invalid Spotlight cache path"))
@@ -136,7 +159,12 @@ fn prune(dir: &Path, keep: Option<&Path>, budget: u64) -> Result<()> {
 
 pub fn clear() -> Result<()> {
     for dir in [CARD, ORIGINAL] {
-        prune(&paths::cache_file()?.with_file_name(dir), None, 0)?;
+        let current = cache_dir(dir)?;
+        prune(&current, None, 0)?;
+        let legacy = paths::cache_file()?.with_file_name(dir);
+        if current != legacy {
+            prune(&legacy, None, 0)?;
+        }
     }
     Ok(())
 }
@@ -195,6 +223,15 @@ pub async fn show(id: String, preview: bool) -> Result<String> {
     }
     let photo = spotlight::entry(&id)?;
     if !preview {
+        if HOST_CACHE.get().is_some() {
+            let legacy = paths::cache_file()?
+                .with_file_name(CARD)
+                .join(format!("{id}.jpg"));
+            if let Some(bytes) = read_limited(&legacy, 512 * 1024).filter(|b| is_card(b)) {
+                save(&card, &bytes)?;
+                return image_uri(&card);
+            }
+        }
         match try_page(&photo, &card).await {
             Ok(true) => return image_uri(&card),
             Ok(false) => (),
@@ -382,4 +419,133 @@ async fn try_page(photo: &Photo, path: &Path) -> Result<bool> {
         misses.retain(|(key, _), _| key != hash);
     }
     Ok(card_ready(path))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn id(value: u8) -> String {
+        format!("spotlight-{}", format!("{value:02x}").repeat(32))
+    }
+
+    #[test]
+    fn bad_pages_and_changed_images_never_pass_verification() {
+        let mut page = b"SPC1".to_vec();
+        page.extend([1; 32]);
+        page.extend(u32::MAX.to_le_bytes());
+        let hash = format!("{:x}", Sha256::digest(&page));
+        assert!(parse_page(&page, &hash, &id(1)).is_err());
+        assert!(parse_page(&page[..10], &hash, &id(1)).is_err());
+        assert!(!verified(&[0xff, 0xd8, 0xff, 0xd9], &id(1)));
+        assert!(location(CARD, "../a").is_err());
+    }
+
+    #[test]
+    fn eviction_and_clear_respect_non_cache_files() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = |n| dir.path().join(format!("{}.jpg", id(n)));
+        let keep = file(2);
+        let other = dir.path().join("do-not-delete.jpg");
+        for path in [file(1), keep.clone(), other.clone()] {
+            fs::write(path, [42; 40]).unwrap();
+        }
+        prune(dir.path(), Some(&keep), 40).unwrap();
+        assert!(!file(1).exists() && keep.exists() && other.exists());
+        prune(dir.path(), None, 0).unwrap();
+        assert!(!keep.exists() && other.exists());
+    }
+
+    #[test]
+    fn bundled_gallery_cards_have_verified_payloads() {
+        if COVER.is_empty() {
+            return;
+        } // A new archive can predate its first thumbnail job.
+        let key = format!("{:x}", Sha256::digest(COVER));
+        assert!(COVER.len() >= 40);
+        let wanted = format!(
+            "spotlight-{}",
+            COVER[4..36]
+                .iter()
+                .map(|b| format!("{b:02x}"))
+                .collect::<String>()
+        );
+        let batch = parse_page(COVER, &key, &wanted).unwrap();
+        for (id, bytes) in &batch {
+            assert!(spotlight::valid_id(id));
+            let image =
+                image::load_from_memory_with_format(bytes, image::ImageFormat::Jpeg).unwrap();
+            assert!(image.width() <= 384 && image.height() <= 216);
+        }
+        println!(
+            "decoded {} offline cards from {} bytes",
+            batch.len(),
+            COVER.len()
+        );
+    }
+
+    #[test]
+    #[ignore = "fetches one verified Microsoft original using a disposable profile"]
+    fn measure_cold_and_hot_gallery() {
+        use crate::transfer::ImageSource;
+        use std::time::Instant;
+        let profile = PathBuf::from(
+            std::env::var_os("BING_WALLPAPER_TEST_PROFILE").expect("isolated test profile"),
+        );
+        assert!(paths::cache_file().unwrap().starts_with(&profile));
+        let key = format!("{:x}", Sha256::digest(COVER));
+        let start = Instant::now();
+        let first = format!(
+            "spotlight-{}",
+            COVER[4..36]
+                .iter()
+                .map(|b| format!("{b:02x}"))
+                .collect::<String>()
+        );
+        let page = parse_page(COVER, &key, &first).unwrap();
+        crate::runtime().unwrap().block_on(async {
+            for phase in ["cold", "hot"] {
+                let timer = Instant::now();
+                for (id, _) in &page {
+                    let path = show(id.clone(), false).await.unwrap();
+                    let path = url::Url::parse(&path).unwrap().to_file_path().unwrap();
+                    assert!(card_ready(&path));
+                    assert!(cached(id).is_none());
+                }
+                println!(
+                    "{phase} {} cards {:?}, zero full images",
+                    page.len(),
+                    timer.elapsed()
+                );
+            }
+            let original = spotlight::entry(&first).unwrap();
+            let request = Instant::now();
+            let (a, b) = tokio::join!(show(first.clone(), true), show(first.clone(), true));
+            assert_eq!(a.unwrap(), b.unwrap());
+            println!(
+                "first preview {:?}, {} bytes",
+                request.elapsed(),
+                cached(&first).unwrap().len()
+            );
+            let settings = AppSettings {
+                download_dir: Some(profile.join("save")),
+                ..Default::default()
+            };
+            let timer = Instant::now();
+            let (path, reused) = crate::transfer::controlled_download(
+                ImageSource::Spotlight(original),
+                settings,
+                tokio::sync::watch::channel(crate::queue::State::Running).0,
+            )
+            .await
+            .unwrap();
+            assert!(!reused);
+            assert!(verified(&fs::read(path).unwrap(), &first));
+            println!(
+                "verified save {:?}, total {:?}",
+                timer.elapsed(),
+                start.elapsed()
+            );
+        });
+    }
 }

@@ -68,7 +68,11 @@ jobs:
           cd "$RUNNER_TEMP"
           gh release download v0.9.0 --repo longbridge/nsh --pattern "$NSH_ARCHIVE" --pattern "$NSH_ARCHIVE.sha256"
           if command -v sha256sum >/dev/null; then sha256sum -c "$NSH_ARCHIVE.sha256"; else shasum -a 256 -c "$NSH_ARCHIVE.sha256"; fi
-          if [[ "$NSH_ARCHIVE" == *.zip ]]; then unzip -qo "$NSH_ARCHIVE"; else tar -xf "$NSH_ARCHIVE"; fi
+          if [[ "$NSH_ARCHIVE" == *.zip ]]; then
+            pwsh -NoProfile -NonInteractive -Command 'Expand-Archive -LiteralPath $env:NSH_ARCHIVE -DestinationPath $env:RUNNER_TEMP -Force'
+          else
+            tar -xf "$NSH_ARCHIVE"
+          fi
           echo "$RUNNER_TEMP/nsh/bin" >> "$GITHUB_PATH"
       - name: Prepare Linux native build
         if: runner.os == 'Linux'
