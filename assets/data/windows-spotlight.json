@@ -2,6 +2,109 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-f7816e399595f850094fd20f2cef7618c13ff669e0bc3af87220e83714cdf963",
+      "date": "2026-12-12",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ef3d4cd1-1826-b900-0fa7-e5c9661558fa_desktop-b027_ds_suzhouchina_gettyimages-860109120_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "title": "古今交融的城市风光",
+      "description": "苏州毗邻赫赫有名的上海，在世界地图上很容易被略过，但这座高度现代化的城市实则底蕴深厚、历史悠久。苏州建城已有 2,500 多年，如今整座城市依托精心规划的城建布局，高楼大厦鳞次栉比。它利落现代的城市风貌借鉴了新加坡首创的城市规划理念，上世纪 90 年代，新加坡与中国达成合作协议，参与苏州的城市开发建设。不过与国内许多大都市一样，在钢筋玻璃构筑的现代楼宇之间，苏州仍保留着往昔古韵，例如古色古香的水乡周庄，以及 50 余座古典园林，其中一些更是已有近千年的历史。",
+      "copyright": "© HaojunLee / iStock / Getty Images Plus",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/965ba147-11e0-3a8c-815d-3d5483cada79_desktop-b027_ds_suzhouchina_gettyimages-860109120_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "a48052a5604c3696a7203ca61c92635d8a6017403091d53de79af15b3ec70573"
+    },
+    {
+      "id": "spotlight-b7523b4c3540b0c32f63eef22a7e4519bc4904c4c3e8e83b76b23e2af36274f9",
+      "date": "2026-12-12",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7a9cdfb7-4e44-0fc8-bd90-583392f78913_desktop-b020_ds_reefmiejapan_gettyimages-1677800497_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN",
+        "US"
+      ],
+      "title": "A cube for coral",
+      "description": "Though coral reefs often form impressive architectures on their own, this one had a little human help. It's built on a cube-shaped frame structure sunk off the coast of Owase, Japan, to provide extra surface area for coral growth and attract marine life. Not every such coral kickstarter has been beneficial for the ocean: Over the centuries since ancient Romans and Persians began creating artificial reefs, some have been built from questionable materials like car tires. Implemented responsibly, though, these structures are important tools in marine conservation efforts worldwide.",
+      "copyright": "© LITTLE DINOSAUR / Moment / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/394f3bef-bfaf-923f-9703-c2856b8d8fb3_desktop-b020_ds_reefmiejapan_gettyimages-1677800497_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "a48052a5604c3696a7203ca61c92635d8a6017403091d53de79af15b3ec70573"
+    },
+    {
+      "id": "spotlight-92d3e04145d252bd51f32a7705a0d6e18e7c1564ab8bd517415d4c02924379f1",
+      "date": "2026-12-12",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3acc004c-9d0d-8dd0-7ad3-bd2e8ae1677e_desktop-b022_ds_panamacityskyline_gettyimages-1138464620_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "title": "A canal-centered capital",
+      "description": "Panama City's skyscraper-packed skyline would stick out anywhere, but it's especially striking in this part of the world: In terms of height, Panama's photogenic capital includes the top 50-plus buildings in Central America. The city's long-ongoing construction boom owes mostly to its position at the Pacific end of the globally important Panama Canal, making it a hub of world finance and shipping logistics. Since 1999, when the Panamanian government assumed full control of the Canal Zone, Panama City has also become a top tourism destination. Hundreds of luxury hotels dot the metropolis—many with infinity pools like this one capitalizing on the capital's stunning sea-meets-mountains setting.",
+      "copyright": "© 35007 / E+ / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/7f5e5e05-f25b-f89f-cc25-c784069f68a0_desktop-b022_ds_panamacityskyline_gettyimages-1138464620_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "a48052a5604c3696a7203ca61c92635d8a6017403091d53de79af15b3ec70573"
+    },
+    {
+      "id": "spotlight-76ebcb648145c7f577b5ad25a586c5a68dd555c9830e0a2b574013e56c827882",
+      "date": "2026-12-12",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a92a85f5-5956-215d-7376-79e3b740f3d5_desktop-b019_ds_laspeziavillageitaly_estockphoto_2001-478498-01_rm_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "title": "Lovely Liguria",
+      "description": "While the Italian region of Liguria is known for its lovely coastal cities and towns, you'll find charm to equal the seaside if you head inland. Villages known as comunes dot hill and dale here, and some are just as steeply situated as those on the sea cliffs. The sloping comune in our photo, Ameglia, lies between the Magra River and Gulf of La Spezia, built on a hillside topped with a well-preserved medieval castle.",
+      "copyright": "© Davide Carlo Cenadelli / Sime / eStock Photo",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/80c5160b-d726-3ba9-331a-025f0f0eea06_desktop-b019_ds_laspeziavillageitaly_estockphoto_2001-478498-01_rm_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "a48052a5604c3696a7203ca61c92635d8a6017403091d53de79af15b3ec70573"
+    },
+    {
+      "id": "spotlight-620e5de017569a598764f1ced5f764a02c1dbcaf63065317d2dacf804292cf17",
+      "date": "2026-12-12",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6d175af5-5e6e-fdf4-23e3-15e2f267c592_desktop-b024_ds_pointreyesca_superstock_7105-70370823_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "title": "航海家的中途停靠点",
+      "description": "在距离旧金山约 48 公里的这片区域，德雷克湾 (Drakes Bay) 的波涛拍打着饱经冲刷的德雷克海滩 (Drakes Beach)，德雷克河口 (Drakes Estero) 在我们身后汇入海湾，而弗朗西斯·德雷克爵士大道 (Sir Francis Drake Boulevard) 则源源不断地带来一批又一批游客。为什么这些名称都包含“德雷克”呢？1579 年，英国海船长弗朗西斯·德雷克 (Francis Drake) 在环球航行中途，将船只停靠在这片雷斯岬国家海岸公园 (Point Reyes National Seashore) 进行维修。据说，这些苍白的沙质坡地让德雷克与船员们回忆起了多佛白崖 (Cliffs of Dover)，船员的航海日志表明，海岸米沃克人 (Coast Miwok) 曾在此款待这些思乡的水手长达一个多月。",
+      "copyright": "© Rob Tilley / SuperStock",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0da23bfc-35ae-2ae4-3b34-7d1fcdf684e5_desktop-b024_ds_pointreyesca_superstock_7105-70370823_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "a48052a5604c3696a7203ca61c92635d8a6017403091d53de79af15b3ec70573"
+    },
+    {
+      "id": "spotlight-3f322d302977c2481339a7bf9f0e05ec6d5431729723c236dab6a3cce4b8e2ef",
+      "date": "2026-12-12",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6f09eca7-4383-0fb3-acff-6f2cd194e55a_desktop-b018_ds_mpcdunedupilat_dune_du_pilat_france_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "title": "A dominant dune",
+      "description": "This overview, showing France's Great Dune of Pilat at low tide, is one of countless finely detailed images available in the Microsoft Planetary Computer. This vast, cloud-powered database lets scientists see a whole timeline of crisp satellite captures and environmental data for any location in the world. By analyzing this data, scientists can explore better ways to manage natural resources. For example, a scientist could match shots of Pilat year-over-year with historical wind and tidal data to show how and why the Great Dune has shifted over time.",
+      "copyright": "© Copernicus Sentinel Data 2025",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/1982fda9-76be-42b8-d09e-e203db141671_desktop-b018_ds_mpcdunedupilat_dune_du_pilat_france_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "d30f945e9b8553461d3905747842835718af37e992b00b11977e5ce0077f097e"
+    },
+    {
       "id": "spotlight-fc9427f1ccb5d88b1581cecbfa633a61f7035e7998cdf5b6cbf450c4d4438798",
       "date": "2026-12-11",
       "title": "有人想去海湾吗？",
@@ -817,7 +920,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/1cdcd815-2e6a-47b2-5584-b85b8a02f75a_desktop-b021_ds_reedflutecavechina_shutterstock_752725777_1080x1920.jpg",
       "portrait_width": 1080,
@@ -1493,6 +1597,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0326b5c5-9a7f-8450-407f-6e88c473263e_desktop-b024_ds_santaelenacanyontx_gettyimages-57117764_1080x1920.jpg",
@@ -1681,7 +1786,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/88361640-acd0-7d7a-f795-1bd89db77245_desktop-b020_ds_capfrehelbrittany_estockphoto_2500-317115-01_rm_1080x1920.jpg",
       "portrait_width": 1080,
@@ -1751,7 +1857,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/2d4cf219-4f20-7ed6-179e-ee36e133e618_desktop-b022_ds_bermaguirocksnsw_gettyimages-2207231868_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3401,7 +3508,8 @@
       "height": 2160,
       "markets": [
         "CN",
-        "MX"
+        "MX",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/68b30e55-abbc-56fe-e722-e951f47f40d6_desktop-b024_ds_angkorwatsunrise_gettyimages-163188137_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3612,7 +3720,7 @@
       "title": "Windows Spotlight",
       "description": "Utforska världen i bilder på din egen dator. Läs mer om dagens bakgrundsbild eller välj en annan.",
       "copyright": "© twildlife / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/86686e28-9c30-80ff-c5bf-81ace58ba1dc_desktop-b017_ds_horsesiceland_gettyimages-675063615_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f5efeb86-6015-362b-b3f0-ad48b59b58c4_desktop-b017_ds_horsesiceland_gettyimages-675063615_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -4327,6 +4435,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "TW",
         "US"
       ],

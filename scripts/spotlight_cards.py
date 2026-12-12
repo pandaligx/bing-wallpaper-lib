@@ -94,10 +94,67 @@ def write_page(directory, page):
     return key
 
 
+def page_members(directory, key):
+    # Check a page once per run. A stale card reference must be eligible for
+    # repair, even if a truncated file happens to have the expected name.
+    path = directory / (key + ".bin")
+    try:
+        with path.open("rb") as stream:
+            payload = stream.read(4 * 1024 * 1024 + 1)
+    except FileNotFoundError:
+        return set()
+    if (len(payload) > 4 * 1024 * 1024 or not payload.startswith(b"SPC1")
+            or sha256(payload).hexdigest() != key):
+        return set()
+    members = set()
+    cursor = 4
+    while cursor < len(payload):
+        if cursor + 36 > len(payload) or len(members) == PAGE_SIZE:
+            return set()
+        identifier = "spotlight-" + payload[cursor:cursor + 32].hex()
+        size = int.from_bytes(payload[cursor + 32:cursor + 36], "little")
+        cursor += 36
+        if (identifier in members or not 4 <= size <= MAX_CARD or cursor + size > len(payload)
+                or payload[cursor:cursor + 2] != b"\xff\xd8"
+                or payload[cursor + size - 2:cursor + size] != b"\xff\xd9"):
+            return set()
+        members.add(identifier)
+        cursor += size
+    return members
+
+
+def ensure_posters(directory, key):
+    """Build the small offline layer from a verified page without fetching originals."""
+    dest = directory / (key + ".tiny")
+    if dest.exists():
+        saved = dest.read_bytes()
+        if (len(saved) > 36 and saved[:4] == b"SPT1"
+                and saved[4:36] == sha256(bytes.fromhex(key) + saved[36:]).digest()):
+            return
+    page = (directory / (key + ".bin")).read_bytes()
+    if sha256(page).hexdigest() != key:
+        raise ValueError("Card page changed while building previews")
+    cursor, payload = 4, bytearray()
+    while cursor < len(page):
+        photo = page[cursor:cursor + 32]
+        size = int.from_bytes(page[cursor + 32:cursor + 36], "little")
+        cursor += 36
+        with Image.open(BytesIO(page[cursor:cursor + size])) as source:
+            if source.format != "JPEG" or source.width > 384 or source.height > 216:
+                raise ValueError("Invalid preview source")
+            source.thumbnail((128, 72), Image.Resampling.LANCZOS)
+            dest_image = BytesIO()
+            source.convert("RGB").save(dest_image, "WEBP", quality=40, method=4)
+        tile = dest_image.getvalue()
+        payload.extend(photo + len(tile).to_bytes(4, "little") + tile)
+        cursor += size
+    atomic(dest, b"SPT1" + sha256(bytes.fromhex(key) + payload).digest() + payload)
+
+
 def generate(data, limit):
     directory = data / "spotlight-cards"
     directory.mkdir(exist_ok=True)
-    documents, rows, known = {}, {}, {}
+    documents, rows, known, members = {}, {}, {}, {}
     for name in INDEXES:
         path = data / name
         if not path.exists():
@@ -107,8 +164,11 @@ def generate(data, limit):
         for row in doc["images"]:
             rows.setdefault(row["id"], row)
             key = row.get("card")
-            if isinstance(key, str) and re.fullmatch("[0-9a-f]{64}", key) and (directory / (key + ".bin")).is_file():
-                known[row["id"]] = key
+            if isinstance(key, str) and re.fullmatch("[0-9a-f]{64}", key):
+                if key not in members:
+                    members[key] = page_members(directory, key)
+                if row["id"] in members[key]:
+                    known[row["id"]] = key
     missing = [r for k, r in rows.items() if k not in known]
     missing.sort(key=lambda r: (r["date"], r["id"]), reverse=True)
     if limit <= 0:
@@ -131,6 +191,12 @@ def generate(data, limit):
         added += len(page)
     if missing and not added:
         print("::warning::No verified cards available. Kept previous index.")
+    for key in sorted(set(known.values())):
+        try:
+            ensure_posters(directory, key)
+        except live.SOURCE_ERRORS as error:
+            # Keep a broken optional image codec from blocking the daily archive.
+            live.warning("poster " + key[:12], error)
     for path, doc in documents.items():
         changed = False
         for row in doc["images"]:
