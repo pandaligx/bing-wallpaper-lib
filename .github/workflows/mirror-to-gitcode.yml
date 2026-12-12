@@ -1,78 +1,38 @@
 name: Verify GitCode source mirror
 on:
-  workflow_call:
-    inputs:
-      revision:
-        type: string
-        description: Archive commit that must be reachable from GitCode main
-        default: ""
   workflow_dispatch:
   push:
     branches: [main]
     tags: ['v*']
+  schedule:
+    # Check bot pushes too. Collection must not wait for GitCode's separate Pull job.
+    - cron: "13 3-23/4 * * *"
+
 permissions:
   contents: read
 concurrency:
-  group: gitcode-mirror-${{ github.workflow }}
-  cancel-in-progress: ${{ github.event_name == 'push' }}
+  group: gitcode-mirror-${{ github.event_name == 'schedule' && 'periodic' || 'strict' }}
+  queue: max
 jobs:
   mirror:
     runs-on: ubuntu-latest
     timeout-minutes: 145
+    env:
+      GIT_TERMINAL_PROMPT: "0"
     steps:
-      - name: Wait for the public pull mirror to contain main and release tags
-        shell: bash
-        env:
-          GIT_TERMINAL_PROMPT: "0"
-          LC_ALL: C
-          REVISION: ${{ inputs.revision }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/check_gitcode_mirror.py
+            /scripts/test_sync_mirror.py
+      - name: Test delays, outages, release tags and divergence
+        run: python3 -m unittest discover -s scripts -p test_sync_mirror.py
+      - name: Compare public main and version tags
         run: |
-          set -euo pipefail
-          origin=https://github.com/pandaligx/bing-wallpaper-lib.git
-          mirror=https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib.git
-          read_refs() {
-            timeout 45s git ls-remote --refs "$1" refs/heads/main 'refs/tags/v*' | sort > "$2" &&
-              grep -q $'\trefs/heads/main$' "$2"
-          }
-          # Archive commits may be followed by another collection before the
-          # pull runs. Check ancestry of the actual commit, not a moving tip.
-          # Release, push and manual checks still require exact ref parity.
-          if [[ -n "$REVISION" ]]; then
-            [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
-            git init --bare -q "$RUNNER_TEMP/check-mirror"
-            cd "$RUNNER_TEMP/check-mirror"
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            python3 scripts/check_gitcode_mirror.py --scheduled --wait 60
+          else
+            python3 scripts/check_gitcode_mirror.py --wait 8100
           fi
-          # GitCode allows ordinary manual pulls two hours apart.
-          deadline=$((SECONDS + 135 * 60))
-          while (( SECONDS < deadline )); do
-            reason="Could not read public refs from both sites."
-            if [[ -n "$REVISION" ]]; then
-              tip=$(timeout 45s git ls-remote --refs "$mirror" refs/heads/main | cut -f1) || tip=''
-              if [[ "$tip" == "$REVISION" ]]; then
-                echo "Archive commit is at GitCode main"
-                exit 0
-              fi
-              if [[ "$tip" =~ ^[0-9a-f]{40}$ ]] && [[ "$tip" != "${previous_tip:-}" ]]; then
-                if timeout 120s git fetch -q --no-tags --filter=blob:none "$origin" refs/heads/main; then
-                  if git merge-base --is-ancestor "$REVISION" "$tip" 2>/dev/null; then
-                    echo "GitCode main includes the archive commit"
-                    exit 0
-                  fi
-                  previous_tip=$tip
-                fi
-              fi
-              reason="GitCode main does not yet include $REVISION (last seen $tip)"
-            elif read_refs "$origin" "$RUNNER_TEMP/origin-refs" &&
-               read_refs "$mirror" "$RUNNER_TEMP/mirror-refs"; then
-              comm -23 "$RUNNER_TEMP/origin-refs" "$RUNNER_TEMP/mirror-refs" > "$RUNNER_TEMP/missing-refs"
-              if [[ ! -s "$RUNNER_TEMP/missing-refs" ]]; then
-                echo "Public main and release tags match on both sites"
-                exit 0
-              fi
-              reason="GitCode is behind. Use Project settings > Repository mirroring > Pull > Sync now."
-            fi
-            sleep 120
-          done
-          echo "::error::$reason"
-          if [[ "$reason" == "GitCode is behind."* ]]; then cat "$RUNNER_TEMP/missing-refs"; fi
-          exit 1
