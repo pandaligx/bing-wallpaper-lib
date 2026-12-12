@@ -146,6 +146,36 @@ class SpotlightTests(unittest.TestCase):
             self.assertNotIn(raw, page)
             with Image.open(BytesIO(page[40:])) as image:
                 self.assertEqual(image.size, (384, 216))
+            tiny = root / "spotlight-cards" / (key + ".tiny")
+            packed = tiny.read_bytes()
+            self.assertEqual(packed[:4], b"SPT1")
+            self.assertEqual(packed[4:36], hashlib.sha256(bytes.fromhex(key) + packed[36:]).digest())
+            self.assertEqual(packed[36:68], page[4:36])
+            self.assertEqual(int.from_bytes(packed[68:72], "little"), len(packed) - 72)
+            with Image.open(BytesIO(packed[72:])) as image:
+                self.assertEqual((image.format, image.size), ("WEBP", (128, 72)))
+            tiny.write_bytes(packed[:-4])
+            with patch.object(cards, "get_original") as request, redirect_stdout(StringIO()):
+                cards.generate(root, 32)
+                request.assert_not_called()
+                self.assertEqual(tiny.read_bytes(), packed)
+
+    def test_optional_poster_failure_does_not_drop_the_card_index(self):
+        with TemporaryDirectory() as folder, redirect_stdout(StringIO()):
+            root = Path(folder)
+            path = root / cards.INDEXES[0]
+            raw = jpeg(1920, 1080)
+            photo = dict(row("a", "2026-12-11"), id="spotlight-" + hashlib.sha256(raw).hexdigest(),
+                         width=1920, height=1080)
+            sync.merge(path, [photo])
+            with patch.object(cards, "get_original", return_value=raw), \
+                    patch.object(cards, "ensure_posters", side_effect=OSError("codec")), \
+                    patch.object(sync, "warning") as warning:
+                cards.generate(root, 32)
+                warning.assert_called_once()
+            self.assertIn("card", json.loads(path.read_bytes())["images"][0])
+            cards.generate(root, 32)
+            self.assertEqual(len(list((root / "spotlight-cards").glob("*.tiny"))), 1)
 
     def test_corrupt_or_misassigned_page_is_rebuilt(self):
         with TemporaryDirectory() as folder, redirect_stdout(StringIO()):
