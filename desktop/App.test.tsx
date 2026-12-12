@@ -1,6 +1,6 @@
 import { expect, open, test } from "nsh/test";
 
-test("shows FPS beside the language picker by default and saves the switch", async () => {
+test("hides FPS by default and keeps the search button beside the language picker", async () => {
   let show: boolean | undefined;
   const settings = () => JSON.stringify({
     language: "system", theme_preference: "system", show_fps: show,
@@ -13,7 +13,8 @@ test("shows FPS beside the language picker by default and saves the switch", asy
       "Library.configure": (patch: string) => { show = JSON.parse(patch).show_fps; return settings(); },
     } },
   });
-  await app.waitFor("toolbar-fps");
+  await app.waitFor("toolbar-search");
+  expect(!!app.layout("toolbar-fps")).toBe(false);
   const buttons = ["nav-back", "nav-forward", "navigation", "toolbar-theme", "toolbar-language"].map(id => app.layout(id)!);
   const spacing = buttons[1].x - (buttons[0].x + buttons[0].width);
   for (let i = 1; i < buttons.length; i++) {
@@ -22,8 +23,14 @@ test("shows FPS beside the language picker by default and saves the switch", asy
     expect(Math.abs(buttons[i].y - buttons[0].y)).toBeLessThan(1);
   }
   const language = app.layout("toolbar-language")!;
-  expect(app.layout("toolbar-fps")!.x >= language.x + language.width - 1).toBe(true);
+  expect(app.layout("toolbar-search")!.x >= language.x + language.width - 1).toBe(true);
   await app.press("nav-settings");
+  expect(app.accessibility("show-fps")?.checked).toBe("false");
+  await app.press("show-fps");
+  await app.waitFor("toolbar-fps");
+  const fps = app.layout("toolbar-fps")!;
+  expect(fps.x >= language.x + language.width - 1).toBe(true);
+  expect(app.layout("toolbar-search")!.x >= fps.x + fps.width - 1).toBe(true);
   const assertCentered = () => {
     const track = app.layout("show-fps-track")!, thumb = app.layout("show-fps-thumb")!;
     expect(Math.abs((thumb.y - track.y) - (track.y + track.height - thumb.y - thumb.height))).toBeLessThan(0.51);

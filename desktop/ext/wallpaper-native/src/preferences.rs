@@ -98,6 +98,70 @@ pub(crate) fn edit(dir: &Path, changes: &serde_json::Map<String, Value>) -> Resu
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(windows)]
+    fn hold_settings(dir: &Path) -> fs::File {
+        use std::os::windows::fs::OpenOptionsExt;
+        // Simulate a settings inspector which omitted FILE_SHARE_DELETE.
+        fs::OpenOptions::new()
+            .read(true)
+            .share_mode(0x1 | 0x2)
+            .open(dir.join("settings.json"))
+            .unwrap()
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn settings_replace_survives_a_short_lived_reader() {
+        let dir = tempfile::tempdir().unwrap();
+        let original = br#"{"auto_wallpaper_exit_after_done":false,"unknown":42}"#;
+        fs::write(dir.path().join("settings.json"), original).unwrap();
+        let reader = hold_settings(dir.path());
+        let release = std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_millis(45));
+            drop(reader);
+        });
+        let patch = json!({"auto_wallpaper_exit_after_done":true});
+        let result = edit(dir.path(), patch.as_object().unwrap());
+        release.join().unwrap();
+        result.unwrap();
+        let (_, saved) = read(dir.path()).unwrap();
+        assert_eq!(saved["auto_wallpaper_exit_after_done"], true);
+        assert_eq!(saved["unknown"], 42);
+        assert_eq!(
+            fs::read(dir.path().join("settings.pre-nsh.json")).unwrap(),
+            original
+        );
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn settings_replace_rejects_a_persistent_lock_without_losing_data() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("settings.json");
+        let original = br#"{"auto_wallpaper_enabled":false,"unknown":42}"#;
+        fs::write(&path, original).unwrap();
+        let reader = hold_settings(dir.path());
+        let patch = json!({"auto_wallpaper_enabled":true});
+        let error = edit(dir.path(), patch.as_object().unwrap()).unwrap_err();
+        assert!(error.to_string().contains("settings.json"));
+        assert_eq!(fs::read(&path).unwrap(), original);
+        let mut files: Vec<_> = fs::read_dir(dir.path())
+            .unwrap()
+            .map(|item| item.unwrap().file_name())
+            .collect();
+        files.sort();
+        assert_eq!(
+            files,
+            ["settings.json", "settings.lock", "settings.pre-nsh.json"]
+        );
+        drop(reader);
+        edit(dir.path(), patch.as_object().unwrap()).unwrap();
+        let (_, saved) = read(dir.path()).unwrap();
+        assert_eq!(saved["auto_wallpaper_enabled"], true);
+        assert_eq!(saved["unknown"], 42);
+    }
+
     #[test]
     fn backup_is_byte_identical_and_repeat_edits_preserve_unknown_fields() {
         let temp = tempfile::tempdir().unwrap();

@@ -9,11 +9,12 @@ import sys
 import time
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageOps
+from PIL import Image, ImageChops, ImageOps, ImageStat
 
 evidence = Path(sys.argv[1])
 window = subprocess.check_output(["xdotool", "search", "--onlyvisible", "--name", "必应每日壁纸库"], text=True).splitlines()[-1]
-records = [row for name in ("windows-spotlight.json", "windows-spotlight-history.json", "windows-spotlight-history-2024.json")
+records = [row for name in ("windows-spotlight.json", "windows-spotlight-history.json", "windows-spotlight-history-2024.json",
+                               "windows-spotlight-supplement.json")
            for row in json.loads((Path("assets/data") / name).read_text())["images"]]
 count = len({row["id"] for row in records})
 oldest = min(row["date"] for row in records)
@@ -35,8 +36,10 @@ def read_words(image, box):
     for item in csv.DictReader(io.StringIO(data.decode()), delimiter="\t"):
         word = item["text"].lower().strip("()[]|., ")
         if word:
-            words[word] = (box[0] + (int(item["left"]) + int(item["width"])/2)/3,
-                           box[1] + (int(item["top"]) + int(item["height"])/2)/3)
+            point = (box[0] + (int(item["left"]) + int(item["width"])/2)/3,
+                     box[1] + (int(item["top"]) + int(item["height"])/2)/3)
+            if word not in words or words[word][1] < point[1]:
+                words[word] = point
     return words
 
 
@@ -94,7 +97,25 @@ scrolled = find("03-scrolled", tab_box, lambda w: "spotlight" in w)
 assert abs(scrolled["spotlight"][1] - tabs["spotlight"][1]) <= 2, "Source selector moved with the gallery"
 click(sidebar[year])
 month = calendar.month_name[int(oldest[5:7])].lower()
-months = find("03-expanded", (0, 45, 198, 730), lambda w: month in w, scroll_at=(110, 650))
+# The current year stays expanded. Its February can be visible before the
+# oldest year's February scrolls into view. The oldest group has no successor.
+def oldest_month_visible(words):
+    return year in words and month in words and words[month][1] > words[year][1]
+
+
+months = find("03-expanded", (0, 245, 198, 730), oldest_month_visible, scroll_at=(110, 650))
 click(months[month])
 find("04-month", (170, 22, 780, 750), lambda w: any(oldest in re.sub(r"[^0-9-]", "", s) for s in w))
-print(f"PASS: {count} unique offline Spotlight originals, stationary selector, archive date {oldest}")
+# A date label alone previously passed on an entirely empty grid. Inspect the
+# first three photographs above the labels, excluding borders and hover text.
+deadline = time.monotonic() + 4
+while True:
+    archive = frame()
+    detail = [max(ImageStat.Stat(archive.crop((x, 176, x + 140, 210))).stddev)
+              for x in (295, 605, 915)]
+    if min(detail) > 2 or time.monotonic() >= deadline:
+        break
+    time.sleep(.1)
+archive.save(evidence / "05-offline-photos.png")
+assert min(detail) > 2, f"Offline archive has blank photos: {detail}"
+print(f"PASS: {count} unique offline Spotlight originals, stationary selector, archive date {oldest}, visible photos {detail}")

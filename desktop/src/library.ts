@@ -7,7 +7,7 @@ export { status } from "./preferences";
 export interface Photo {
   id?: string;
   credit?: string;
-  dateKind?: "collection" | "observed" | null;
+  dateKind?: "collection" | "observed" | "file" | null;
   capture?: string | null;
   width?: number;
   height?: number;

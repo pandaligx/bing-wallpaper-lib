@@ -22,35 +22,44 @@ export function releasePreview(url: string) {
   if (url && !recent.has(url) && !Library.releaseImage(url)) Library.trimImages();
 }
 // Skip queued decodes when their virtual rows have already left the screen.
-const pending = new Set<() => Promise<void>>();
+// Allow a short settling interval for verified offline tiles. A fast fling
+// should not consume the mirror quota or outrun the newly visible page.
+const pending: Array<() => Promise<void>> = [];
 let loading = 0;
 function pump() {
-  for (const next of pending) {
-    if (loading >= 2) break;
-    pending.delete(next);
+  while (loading < 6 && pending.length) {
+    const next = pending.pop()!;
     loading++;
     void next().finally(() => { loading--; pump(); });
   }
 }
 
 export function Thumbnail(props: { src: string; spotlightId?: string; failed?: () => void }) {
-  const src = signal("");
+  const src = signal(""), poster = signal("");
   effect(() => {
     const id = props.spotlightId;
-    if (!id) { src.set(props.src); return; }
-    src.set("");
+    if (!id) { poster.set(""); src.set(props.src); return; }
+    const immediate = Library.spotlightPoster(id);
+    poster.set(immediate);
+    src.set(immediate);
     let mounted = true;
     const load = async () => {
       try {
         const value = await Library.spotlightThumbnail(id);
-        if (mounted) src.set(value);
+        if (mounted && value) src.set(value);
       } catch {
-        if (mounted) props.failed?.();
+        if (mounted && !immediate) props.failed?.();
       }
     };
-    pending.add(load);
-    pump();
-    return () => { mounted = false; pending.delete(load); };
+    const enqueue = () => { pending.push(load); pump(); };
+    const timer = immediate ? setTimeout(enqueue, 85) : undefined;
+    if (!immediate) enqueue();
+    return () => {
+      mounted = false;
+      if (timer !== undefined) clearTimeout(timer);
+      const i = pending.indexOf(load);
+      if (i >= 0) pending.splice(i, 1);
+    };
   });
   effect(() => {
     const url = src();
@@ -66,5 +75,10 @@ export function Thumbnail(props: { src: string; spotlightId?: string; failed?: (
       trimThumbnails();
     };
   });
-  return <Image src={src() || undefined} onError={props.failed} style={{ width: "100%", aspectRatio: 16 / 9 }} />;
+  function failed() {
+    if (poster() && src() !== poster()) src.set(poster());
+    else props.failed?.();
+  }
+  return <Image src={src() || undefined} placeholder={src() !== poster() ? poster() || undefined : undefined}
+    fadeDuration={0} onError={failed} style={{ width: "100%", aspectRatio: 16 / 9 }} />;
 }

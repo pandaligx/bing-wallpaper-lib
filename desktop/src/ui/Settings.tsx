@@ -9,6 +9,8 @@ import {
   uiFontSize,
   run,
   startup,
+  dailyEnabled,
+  setDailyEnabled,
   setPeriodicEnabled,
   notify,
   reportError,
@@ -148,7 +150,7 @@ export function Settings() {
               value={smoothWheel()}
               change={(smooth_wheel) => save({ smooth_wheel })}
             />
-            <Toggle id="show-fps" label={t("Show FPS")} value={s().show_fps ?? true}
+            <Toggle id="show-fps" label={t("Show FPS")} value={s().show_fps ?? false}
               change={(show_fps) => save({ show_fps })} />
             <ChoiceField id="photo-motion" label={t("Photo transitions")} value={s().photo_motion ?? "system"}
               items={choices([["system", "Follow system"], ["full", "Enabled"], ["off", "Disabled"]])}
@@ -258,8 +260,8 @@ export function Settings() {
             <Toggle
               id="daily-enabled"
               label={t("Change wallpaper daily")}
-              value={s().auto_wallpaper_enabled}
-              change={(v) => save({ auto_wallpaper_enabled: v }, true)}
+              value={dailyEnabled()}
+              change={setDailyEnabled}
             />
             <ChoiceField
               id="daily-source"

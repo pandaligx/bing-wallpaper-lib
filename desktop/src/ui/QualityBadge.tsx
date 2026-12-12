@@ -44,7 +44,7 @@ function quality(w: number, h: number, mode: string): {label: string; icon?: Ico
   return {label:w + "×" + h};
 }
 
-export function QualityBadge(props: {photo: Photo; id: string; besideClose?: boolean}) {
+export function QualityBadge(props: {photo: Photo; id: string}) {
   const pixels = signal<Pixels | null>(null);
   effect(() => {
     const p = props.photo;
@@ -59,8 +59,7 @@ export function QualityBadge(props: {photo: Photo; id: string; besideClose?: boo
   return <If when={pixels()}>{(size) => {
     const badge = () => quality(size()[0], size()[1], preferences()?.download_resolution ?? "original");
     return <View testID={props.id} accessibilityLabel={badge().label + " · " + size().join(" × ")}
-      class={"absolute top-2 h-6 px-1.5 flex-row gap-0.5 items-center justify-center rounded-full overflow-hidden " +
-        (props.besideClose ? "right-12" : "right-2")}
+      class="absolute top-2 right-2 h-6 px-1.5 flex-row gap-0.5 items-center justify-center rounded-full overflow-hidden"
       style={{pointerEvents:"none", backgroundColor:"#10141c91"}}>
       <GlassFace finish="clear" radius={12} />
       <If when={badge().icon}>{(icon) => <Icon name={icon()} size={22} ink="white" />}</If>

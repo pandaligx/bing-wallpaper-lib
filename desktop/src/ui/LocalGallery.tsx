@@ -1,13 +1,15 @@
 import { effect, Image, keymap, List, signal, View } from "nsh";
 import { Text } from "./Text";
 import { GlassDialog, GlassToolbar, dialogClass, glass } from "./Glass";
-import type { ViewRef } from "nsh";
+import type { ListRef, ViewRef } from "nsh";
+import { fileResults as files, localDialog, searching, searchSection } from "../search";
+import { EmptySearch } from "./SearchBox";
 import { Button } from "nsh/base";
 import { Library } from "wallpaper-native";
 import { canApply, run, notify, reportError, smoothWheel, t } from "../preferences";
 import { LockScreenAction, WallpaperAction } from "./WallpaperAction";
 import { PhotoViewer } from "./PhotoViewer";
-import { deleteLocalFiles, localFiles as files, localFolder, scanLocalFiles } from "../library";
+import { deleteLocalFiles, localFolder, scanLocalFiles } from "../library";
 import { columns } from "./Gallery";
 import { Action, AlertActions } from "./Action";
 
@@ -137,6 +139,21 @@ export function LocalGallery(props: { sidebarWidth: number }) {
     preview = signal(""),
     confirm = signal<{folder: string; names: string[]} | null>(null);
   const revision = signal(0);
+  effect(() => {
+    localDialog.set(!!preview() || !!confirm());
+    return () => localDialog.set(false);
+  });
+  let grid: ListRef | undefined;
+  let lastOffset = 0, restoreOffset: number | undefined;
+  effect(() => {
+    const key = searchSection();
+    if (!grid || (!key && restoreOffset === undefined)) return;
+    if (key && restoreOffset === undefined) restoreOffset = lastOffset;
+    const offset = key ? 0 : restoreOffset ?? 0;
+    if (!key) restoreOffset = undefined;
+    const timer = setTimeout(() => grid?.scrollToOffset({ offset, animated: false }), 0);
+    return () => clearTimeout(timer);
+  });
   effect(() => {
     if (!preview() || confirm()) return;
     return keymap.bind({ left: () => step(-1), right: () => step(1) });
@@ -273,12 +290,17 @@ export function LocalGallery(props: { sidebarWidth: number }) {
           press={() => confirm.set({folder: localFolder(), names: [...selection()]})}
         />
       </GlassToolbar>
-      <If when={!files().length}>
+      <EmptySearch />
+      <If when={!searching() && !files().length}>
         <Text class="text-xs text-muted-foreground">{t("No downloaded wallpapers yet")}</Text>
       </If>
       <List
         smoothWheel={smoothWheel()}
         testID="local-grid"
+        ref={node => { grid = node; }}
+        onScroll={({offset}) => { lastOffset = offset.y; }}
+        onScrollEnd={({offset}) => { lastOffset = offset.y; }}
+        scrollEventThrottle={80}
         each={files()}
         keyExtractor={(name) => name}
         numColumns={columns(props.sidebarWidth)}

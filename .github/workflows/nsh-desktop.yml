@@ -2,6 +2,10 @@ name: NSH native desktop acceptance
 on:
   workflow_dispatch:
     inputs:
+      offline_recheck:
+        description: "Only retest an unchanged Linux package (original run ID and AppImage SHA-256 separated by a colon)"
+        type: string
+        default: ""
       distribution:
         description: Build signed production artifacts from a version tag
         type: boolean
@@ -29,6 +33,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   package:
+    if: inputs.offline_recheck == '' || inputs.distribution
     strategy:
       fail-fast: false
       matrix:
@@ -66,9 +71,13 @@ jobs:
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP"
-          gh release download v0.8.0 --repo longbridge/nsh --pattern "$NSH_ARCHIVE" --pattern "$NSH_ARCHIVE.sha256"
+          gh release download v0.9.0 --repo longbridge/nsh --pattern "$NSH_ARCHIVE" --pattern "$NSH_ARCHIVE.sha256"
           if command -v sha256sum >/dev/null; then sha256sum -c "$NSH_ARCHIVE.sha256"; else shasum -a 256 -c "$NSH_ARCHIVE.sha256"; fi
-          if [[ "$NSH_ARCHIVE" == *.zip ]]; then unzip -qo "$NSH_ARCHIVE"; else tar -xf "$NSH_ARCHIVE"; fi
+          if [[ "$NSH_ARCHIVE" == *.zip ]]; then
+            pwsh -NoProfile -NonInteractive -Command 'Expand-Archive -LiteralPath $env:NSH_ARCHIVE -DestinationPath $env:RUNNER_TEMP -Force'
+          else
+            tar -xf "$NSH_ARCHIVE"
+          fi
           echo "$RUNNER_TEMP/nsh/bin" >> "$GITHUB_PATH"
       - name: Prepare Linux native build
         if: runner.os == 'Linux'
@@ -206,14 +215,39 @@ jobs:
 
   offline-appimage:
     needs: package
+    if: >-
+      !cancelled() && (needs.package.result == 'success' ||
+      (inputs.offline_recheck != '' && !inputs.distribution))
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
+        if: needs.package.result == 'success'
         with:
           name: desktop-linux
           path: tested
+      - name: Verify and retrieve the unchanged AppImage for a test-only rerun
+        if: needs.package.result == 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECHECK: ${{ inputs.offline_recheck }}
+        run: |
+          set -euo pipefail
+          [[ "$RECHECK" =~ ^([0-9]+):([0-9a-f]{64})$ ]]
+          run="${BASH_REMATCH[1]}"
+          expected="${BASH_REMATCH[2]}"
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -er \
+            --arg repo "$GITHUB_REPOSITORY" --arg branch "$GITHUB_REF_NAME" \
+            'select(.head_repository.full_name == $repo and .head_branch == $branch
+                    and .path == ".github/workflows/nsh-desktop.yml" and .event == "workflow_dispatch")
+             | .head_sha')
+          git fetch --no-tags --depth=1 origin "$sha"
+          git diff --exit-code --stat "$sha" HEAD -- . ':!scripts/test-offline-spotlight.py' ':!.github/workflows/nsh-desktop.yml'
+          gh run download "$run" --name desktop-linux --dir tested
+          files=(tested/*.AppImage)
+          [[ ${#files[@]} == 1 && -f "${files[0]}" && ! -L "${files[0]}" ]]
+          echo "$expected  ${files[0]}" | sha256sum --check -
       - name: Launch the AppImage under the directory bot's offline X11 sandbox
         run: |
           sudo apt-get update -qq

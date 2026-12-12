@@ -33,7 +33,7 @@
 
 ## 动效与输入
 
-轮播箭头沿用回顶按钮的深色玻璃悬停反馈。主图底边的两像素进度线按四秒匀速填充，交接前淡出，手动切换重新计时。系统减少动态效果时保留这条计时线的连续变化。首图只露出一部分时仍播放，完全滚出、打开预览或隐藏窗口时暂停。主题和语言菜单使用工具栏统一的悬浮提示。
+鼠标进入哪一侧的模糊图，哪一侧才显示玻璃箭头。指针离开后隐藏，侧图本身仍接受点击和键盘操作。主图底边的两像素进度线按四秒匀速填充，交接前淡出，手动切换重新计时。系统减少动态效果时保留这条计时线的连续变化。首图只露出一部分时仍播放，完全滚出、打开预览或隐藏窗口时暂停。主题和语言菜单使用工具栏统一的悬浮提示。
 
 下载日期范围使用居中的原生日历对话框。星期名称随界面语言变化，已选日期即时高亮，选择结束日期后返回下载中心。窗口较矮时日历本身可滚动。
 
@@ -62,14 +62,16 @@
 
 首页的图库切换条悬浮在画廊顶部中央，与照片一起对齐。滚动只移动下方的照片。点击或按方向键时胶囊内的选中底色滑动，系统减少动态效果时直接就位。切换条外侧保留照片的点击和滚动区域。
 
-必应和聚焦照片在鼠标悬停时于右上角显示紧凑的透明画质角标。图形使用 Tabler Icons 的画质徽标，1K 沿用其轮廓。角标读取全局分辨率并按原文件像素封顶。3840×2160 原图在「原图」档显示 UHD，指定 4K 时只显示 4K；1920×1080 原图最高显示 1K。预览角标给关闭按钮留出独立空间。
+必应和聚焦的首图、侧图及缩略图仅在悬停时于右上角显示透明画质角标。图形使用 Tabler Icons 的画质徽标，1K 沿用其轮廓。角标读取全局分辨率并按原文件像素封顶。3840×2160 原图在「原图」档显示 UHD，指定 4K 时显示 4K。1920×1080 原图最高显示 1K。打开预览后右上角只保留关闭按钮。
 
 下载中心的五个任务筛选项共用一个可换行的玻璃分段控件。按方向键或点击可切换，选中项的玻璃底随之移动，减少动态效果时直接就位。日期入口与设置输入框共用输入材质。开关和字号滑块在按住时透出轨道颜色，启用减少透明度后保留实色滑块。
 
 首页首图、本地图库和设置页的成组操作使用玻璃底座，每个图标保留独立的提示与键盘焦点。底座位于纯色窗口上时直接使用窗口底色，滚动缩略图无需重新读取背景。设置开关的文字与滑块属于同一个开关，点击文字也能切换。下载范围用中性底色指示选中项，开始下载使用强调色。
 
-下载、预览与更新窗共用 6 像素进度条。文件大小已知时，填充段在 200 毫秒内过渡到接收比例；未知时，40% 宽的指示段按 1.4 秒周期移动。开启系统减少动态效果后，未知进度使用两秒的透明度渐变。确认删除的弹窗向读屏软件报出操作对象和数量。[Glisse 组件样式](https://github.com/0kzh/glisse/blob/91ea5e93786588b57c952ba28add1a4192caecc0/src/styles.css)
+预览原图等待超过 120 毫秒时，在照片正中显示加载环。圆弧持续旋转，中心数字保持水平，根据实际收到的字节数显示百分比。总长度未知时显示已加载的数据量。加载环不随图片缩放，系统关闭窗口动画时仍指示进度，高清图解码后收起。失败时原位显示重试。
 
-图标工具栏参考 NSH Gallery 的 Toolbar 示例，设置分组参考 Tasks 的工具区，窗口和菜单参考 Desktop 的原生示例。交互和密度使用与运行时一致的 0.8.0 版本核对。[Gallery 工具栏](https://github.com/longbridge/nsh/blob/v0.8.0/examples/gallery/demos/ToolbarDemo.tsx) · [Tasks](https://github.com/longbridge/nsh/tree/v0.8.0/examples/tasks) · [Desktop](https://github.com/longbridge/nsh/tree/v0.8.0/examples/desktop) · [NSH 设计指南](https://nsh.dev/docs/design-guides/)
+下载任务与更新窗共用 6 像素进度条。文件大小已知时，填充段在 200 毫秒内过渡到接收比例；未知时，40% 宽的指示段按 1.4 秒周期移动。开启系统减少动态效果后，未知进度使用两秒的透明度渐变。确认删除的弹窗向读屏软件报出操作对象和数量。[Glisse 组件样式](https://github.com/0kzh/glisse/blob/91ea5e93786588b57c952ba28add1a4192caecc0/src/styles.css)
+
+图标工具栏参考 NSH Gallery 的 Toolbar 示例，设置分组参考 Tasks 的工具区，窗口和菜单参考 Desktop 的原生示例。交互和密度使用与运行时一致的 0.9.0 版本核对。[Gallery 工具栏](https://github.com/longbridge/nsh/blob/v0.9.0/examples/gallery/demos/ToolbarDemo.tsx) · [Tasks](https://github.com/longbridge/nsh/tree/v0.9.0/examples/tasks) · [Desktop](https://github.com/longbridge/nsh/tree/v0.9.0/examples/desktop) · [NSH 设计指南](https://nsh.dev/docs/design-guides/)
 
 浮动控件的半透明材质参考 [Apple Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass)。参考 [shadcn/ui Sidebar](https://ui.shadcn.com/docs/components/base/sidebar) 设计可折叠图标栏，按 [Ant Design Upload](https://ant.design/components/upload/) 将暂停、取消和重试放在对应任务行。确认框按内容限定宽度，参照 [Material UI Dialog](https://mui.com/material-ui/react-dialog/)。

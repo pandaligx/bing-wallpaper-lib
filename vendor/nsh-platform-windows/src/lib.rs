@@ -57,6 +57,7 @@ mod native;
 mod navigation;
 mod notifications;
 mod picker;
+mod popup;
 mod presence;
 mod presenting;
 mod quit_request;

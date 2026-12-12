@@ -16,7 +16,6 @@ pub fn parse_bing_window(text: &str) -> Result<Vec<WallpaperEntry>> {
         .collect())
 }
 
-const BUNDLED_ZXYONGYO_ARCHIVE: &str = include_str!("../assets/data/zxyongyo-bing-wallpaper.json");
 const BUNDLED_ZXYONGYO_CORRECTIONS: &str =
     include_str!("../assets/data/zxyongyo-bing-wallpaper-corrections.json");
 
@@ -81,7 +80,7 @@ fn image_key(entry: &WallpaperEntry) -> Option<String> {
 
 /// 读取随 exe 内置的壁纸列表快照（已按日期倒序）。
 pub fn bundled_entries() -> Vec<WallpaperEntry> {
-    parse_zxyongyo_archive(BUNDLED_ZXYONGYO_ARCHIVE)
+    parse_zxyongyo_archive(crate::paths::bundled_bing().as_ref())
 }
 
 /// 用经过交叉核验的纠错记录覆盖缓存或远程归档中的同日错误数据。

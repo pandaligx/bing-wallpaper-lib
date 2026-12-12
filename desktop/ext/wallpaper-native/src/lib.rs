@@ -3,6 +3,9 @@
 pub mod archive;
 mod catalog;
 mod spotlight;
+mod spotlight_media;
+mod spotlight_origin;
+mod spotlight_pack;
 mod diagnostics;
 #[path = "../../../../src/i18n.rs"]
 pub mod i18n;
@@ -336,14 +339,36 @@ impl Library {
             .map_err(|e| e.to_string())?.map_err(message)
     }
 
-    /// Decode a verified Spotlight original into a small disk-cached gallery image.
+    /// Resolve the first frame synchronously from the embedded WebP index.
+    pub fn spotlight_poster(id: String) -> String {
+        spotlight_media::poster(&id).unwrap_or_default()
+    }
+
+    /// Upgrade a visible tile to the regional high-resolution gallery image.
     pub async fn spotlight_thumbnail(id: String) -> Result<String, String> {
-        runtime().map_err(message)?.spawn(spotlight::thumbnail(id)).await
+        runtime().map_err(message)?.spawn(spotlight_media::show(id, false)).await
+            .map_err(|e| e.to_string())?.map_err(message)
+    }
+
+    /// Cancel superseded full-screen requests without cancelling user downloads.
+    pub fn focus_spotlight(id: String) {
+        spotlight_media::focus(id);
+    }
+
+    /// Active JPEG bytes received and total (zero if unknown), or no active stream.
+    pub fn spotlight_preview_progress(id: String) -> Vec<u32> {
+        spotlight_origin::progress(&id)
+    }
+
+    /// Reuse the same SHA-256 verified file as the grid and the download queue.
+    pub async fn spotlight_preview(id: String) -> Result<String, String> {
+        runtime().map_err(message)?.spawn(spotlight_media::preview(id)).await
             .map_err(|e| e.to_string())?.map_err(message)
     }
 
     /// Changes when a refresh changes the rows or their metadata.
     pub fn catalog_revision() -> u32 {
+        spotlight_media::configure();
         catalog::revision()
     }
 

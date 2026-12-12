@@ -60,6 +60,38 @@ pub fn write_atomic(path: &std::path::Path, data: &[u8]) -> Result<()> {
         .with_context(|| format!("创建临时文件以写入 {}", path.display()))?;
     temp.write_all(data)?;
     temp.as_file().sync_all()?;
-    temp.persist(path).with_context(|| format!("保存文件 {}", path.display()))?;
+    let context = || format!("保存文件 {}", path.display());
+    #[cfg(windows)]
+    if path.ends_with("settings.json") {
+        // A reader without FILE_SHARE_DELETE can briefly prevent MoveFileExW.
+        // Retry the same flushed file on the settings worker. Never delete or
+        // truncate the previous settings and never delay the success path.
+        for delay in [5, 10, 20, 40, 80, 160] {
+            match temp.persist(path) {
+                Ok(_) => return Ok(()),
+                // ERROR_ACCESS_DENIED, ERROR_SHARING_VIOLATION, ERROR_LOCK_VIOLATION.
+                Err(e) if matches!(e.error.raw_os_error(), Some(5 | 32 | 33)) => {
+                    temp = e.file;
+                    std::thread::sleep(std::time::Duration::from_millis(delay));
+                }
+                Err(e) => return Err(e.error).with_context(context),
+            }
+        }
+    }
+    temp.persist(path)
+        .map_err(|e| e.error)
+        .with_context(context)?;
     Ok(())
+}
+
+// Decode only while constructing the index. Do not retain a second copy of the JSON.
+pub(crate) fn unpack(bytes: &[u8]) -> Result<String> {
+    let text = miniz_oxide::inflate::decompress_to_vec_zlib_with_limit(bytes, 32 * 1024 * 1024)
+        .map_err(|_| anyhow::anyhow!("Invalid embedded wallpaper archive"))?;
+    Ok(String::from_utf8(text)?)
+}
+
+pub(crate) fn bundled_bing() -> String {
+    unpack(include_bytes!(concat!(env!("OUT_DIR"), "/zxyongyo-bing-wallpaper.json.z")))
+        .unwrap_or_else(|error| { log::error!("{error}"); String::new() })
 }

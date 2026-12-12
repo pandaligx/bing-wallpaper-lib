@@ -2,6 +2,9 @@ import { Image, token } from "nsh";
 
 // Lucide 0.468.0 geometry. The accompanying icons-LICENSE.txt contains the license.
 const shapes = {
+  "loading-ring": '<g stroke-width="1.25"><circle cx="12" cy="12" r="10" stroke-opacity=".25"/><path d="M12 2a10 10 0 0 1 8.66 15"/></g>',
+  search: '<circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />',
+  layers: '<path d="m12 3 10 5-10 5L2 8Z M2 12l10 5 10-5 M2 16l10 5 10-5" />',
   // Tabler Icons v3.48.0, MIT (tabler-LICENSE.txt). 1K adapts the 2K badge.
   "quality-1k": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m7 10 2-1v6m5-6v6m3-6-2 3 2 3m-2-3h-1"/>',
   "quality-2k": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M14 9v6m3-6-2 3 2 3m-2-3h-1M7 9h2a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1H8a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1h2"/>',

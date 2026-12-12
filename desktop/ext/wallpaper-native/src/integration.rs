@@ -174,7 +174,7 @@ pub fn startup_enabled(enabled: bool) -> Result<()> {
 
 pub fn clear_cache() -> Result<()> {
     crate::local_thumbnails::clear()?;
-    crate::spotlight::clear_thumbnails()?;
+    crate::spotlight_media::clear()?;
     let file = paths::cache_file()?;
     if file.try_exists()? {
         std::fs::remove_file(file)?;

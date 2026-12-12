@@ -101,20 +101,18 @@ pub async fn refresh(source: Source) -> Result<String> {
     let now = chrono::Utc::now().timestamp();
     let last = crate::regional_http::timestamp(&timestamp)?;
     let due = !cache.is_file() || last > now || now.saturating_sub(last) >= 4 * 3600;
-    let remote = if due {
-        Some(text(&client, source.archive()).await)
-    } else {
-        None
-    };
+    let (remote, spotlight) = tokio::join!(
+        async { if due { Some(text(&client, source.archive()).await) } else { None } },
+        crate::spotlight::refresh(&client, source),
+    );
     let mut entries = archive::local_entries();
     let mut updated = false;
     let mut fetched_archive = false;
     let mut errors = Vec::new();
-    if let Err(e) = crate::spotlight::refresh(&client, source).await
-        && !e.is::<crate::regional_http::Limited>()
-    {
-        errors.push(format!("{} 聚焦归档：{e}", source.name()));
-    }
+    let spotlight_changed = spotlight.unwrap_or_else(|e| {
+        crate::diagnostics::record(&format!("{} 聚焦归档：{e:#}", source.name()));
+        false
+    });
     match remote {
         Some(Ok(json)) => {
             let data = archive::parse_zxyongyo_archive(&json);
@@ -149,6 +147,9 @@ pub async fn refresh(source: Source) -> Result<String> {
             updated = true;
             break;
         }
+    }
+    if !updated && spotlight_changed {
+        return Ok(errors.join(" / "));
     }
     ensure!(updated, "{}", errors.join(" / "));
     let entries = archive::apply_bundled_corrections(entries);

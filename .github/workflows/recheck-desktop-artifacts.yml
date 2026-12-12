@@ -52,7 +52,7 @@ jobs:
           $ErrorActionPreference='Stop'
           Set-Location $env:RUNNER_TEMP
           $name='nsh-windows-x86_64.zip'
-          gh release download v0.8.0 --repo longbridge/nsh --pattern $name --pattern "$name.sha256"
+          gh release download v0.9.0 --repo longbridge/nsh --pattern $name --pattern "$name.sha256"
           if ($LASTEXITCODE -or (Get-FileHash $name).Hash -ine ((Get-Content "$name.sha256" -Raw).Trim() -split '\s+')[0]) {throw 'NSH archive mismatch'}
           Expand-Archive $name -DestinationPath .
           (Resolve-Path nsh/bin).Path >> $env:GITHUB_PATH

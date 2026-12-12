@@ -35,7 +35,7 @@ fn bing_asset(url: &url::Url) -> bool {
     url.scheme() == "https" && url.host_str().is_some_and(|h| h == "bing.com" || h.ends_with(".bing.com"))
 }
 
-fn image_client() -> Result<&'static reqwest::Client> {
+pub(crate) fn image_client() -> Result<&'static reqwest::Client> {
     static CLIENT: std::sync::LazyLock<Result<reqwest::Client, reqwest::Error>> =
         std::sync::LazyLock::new(|| {
             reqwest::Client::builder()
@@ -240,9 +240,9 @@ pub async fn controlled_download(
     let staging = root.join(".bing-downloads");
     std::fs::create_dir_all(&staging)?;
     let resolution = settings.download_resolution;
-    let (id, key, url, expected_hash) = match &entry {
-        ImageSource::Bing(p) => (p.date.to_string(), format!("{}-{resolution:?}", p.date), p.download_url(resolution), None),
-        ImageSource::Spotlight(p) => (p.id.clone(), format!("{}-original", p.id), p.url.clone(), Some(p.id.clone())),
+    let id = match &entry {
+        ImageSource::Bing(p) => p.date.to_string(),
+        ImageSource::Spotlight(p) => p.id.clone(),
     };
     let lock = OpenOptions::new()
         .read(true)
@@ -255,8 +255,9 @@ pub async fn controlled_download(
         ImageSource::Spotlight(p) => spotlight_variant(p.width, p.height, resolution),
         ImageSource::Bing(_) => None,
     };
-    let (final_path, existing, local_original) = tokio::task::spawn_blocking(move || match entry {
-        ImageSource::Bing(p) => destination(&root, &p, resolution).map(|(path, ready)| (path, ready, None)),
+    let (final_path, existing, local_original, entry) = tokio::task::spawn_blocking(move || match entry {
+        ImageSource::Bing(p) => destination(&root, &p, resolution)
+            .map(|(path, ready)| (path, ready, None, ImageSource::Bing(p))),
         ImageSource::Spotlight(p) => {
             let original = root.join(format!("{}_{}.jpg", p.date, p.id));
             let path = variant.map_or_else(|| original.clone(), |(w, h)| original.with_extension(format!("{w}x{h}.jpg")));
@@ -271,9 +272,9 @@ pub async fn controlled_download(
             } else if variant.is_some() && original.try_exists()? {
                 ensure!(std::fs::symlink_metadata(&original)?.file_type().is_file(), "壁纸目标不是普通文件");
                 check_original(&original, &p.id)?;
-                return Ok((path, false, Some(original)));
+                return Ok((path, false, Some(original), ImageSource::Spotlight(p)));
             }
-            Ok((path, existing, None))
+            Ok((path, existing, None, ImageSource::Spotlight(p)))
         }
     })
     .await??;
@@ -288,39 +289,126 @@ pub async fn controlled_download(
             Ok((final_path, false))
         }).await?;
     }
-    let remote = url::Url::parse(&url)?;
-    ensure!(
-        if expected_hash.is_some() { crate::spotlight::allowed(&remote) } else { bing_asset(&remote) },
-        "无效的壁纸原图地址"
-    );
-    let temporary = format!("{key}.part");
-    let client = image_client()?;
-    let origin = tokio::select! {
-        result = probe(client, &url, None) => result?,
-        _ = receiver.changed() => { queue::check(*receiver.borrow())?; anyhow::bail!("任务已结束"); }
-    };
-    let partial = fetch_controlled(&origin, &staging, &temporary, &mut receiver).await?;
-    tokio::task::spawn_blocking(move || {
-        let temporary = tempfile::TempPath::try_from_path(partial)?;
-        if let Some(bytes) = origin.length {
-            ensure!(
-                std::fs::metadata(&temporary)?.len() == bytes,
-                "图片下载长度错误"
-            );
+    // A card, carousel and explicit save of the same original share one request.
+    // Pause/cancel also interrupts waiting for the card, before any target is created.
+    let (temp, length, _media) = match &entry {
+        ImageSource::Spotlight(photo) => {
+            let media = tokio::select! {
+                result = crate::spotlight_media::acquire(&photo.id) => result?,
+                _ = receiver.changed() => { queue::check(*receiver.borrow())?; anyhow::bail!("任务已结束"); }
+            };
+            let temp = if let Some(bytes) = crate::spotlight_media::stored(&photo.id).await? {
+                tokio::task::spawn_blocking(move || stage_bytes(&staging, &bytes)).await??
+            } else {
+                queue::check(*receiver.borrow_and_update())?;
+                spotlight_download(photo, &staging, &mut receiver).await?
+            };
+            (temp, None, Some(media))
         }
-        verify_download_ending(&temporary)?;
-        if let Some(id) = expected_hash { check_original(&temporary, &id)?; }
-        validate_image(&temporary)?;
+        ImageSource::Bing(photo) => {
+            let temporary = format!("{}-{resolution:?}.part", photo.date);
+            let url = photo.download_url(resolution);
+            ensure!(bing_asset(&url::Url::parse(&url)?), "无效的壁纸原图地址");
+            let origin = tokio::select! {
+                result = probe(image_client()?, &url, None) => result?,
+                _ = receiver.changed() => { queue::check(*receiver.borrow())?; anyhow::bail!("任务已结束"); }
+            };
+            let partial = fetch_controlled(&origin, &staging, &temporary, &mut receiver).await?;
+            (tempfile::TempPath::try_from_path(partial)?, origin.length, None)
+        }
+    };
+    tokio::task::spawn_blocking(move || {
+        if let Some(bytes) = length {
+            ensure!(std::fs::metadata(&temp)?.len() == bytes, "图片下载长度错误");
+        }
+        verify_download_ending(&temp)?;
+        let dimensions = validate_image(&temp)?;
+        if let ImageSource::Spotlight(photo) = entry {
+            ensure!(dimensions == (photo.width, photo.height), "聚焦原图尺寸不符");
+        }
         if let Some(size) = variant {
-            save_variant(&temporary, &final_path, size, &control)?;
+            save_variant(&temp, &final_path, size, &control)?;
         } else {
             queue::commit(&control)?;
-            temporary.persist_noclobber(&final_path).context("无法保存下载的壁纸")?;
+            temp.persist_noclobber(&final_path).context("无法保存下载的壁纸")?;
         }
         drop(lock);
         Ok((final_path, false))
     })
     .await?
+}
+
+/// Probe the same immutable source used by the viewer. Keep normal transfers
+/// on gosh-dl (including resume). A server which rejects HEAD/range requests
+/// or serves incorrect bytes gets a second chance through the other routes,
+/// always starting from byte zero in a new temporary file.
+async fn spotlight_download(
+    photo: &crate::spotlight::Photo,
+    staging: &Path,
+    receiver: &mut tokio::sync::watch::Receiver<crate::queue::State>,
+) -> Result<tempfile::TempPath> {
+    use crate::{queue, spotlight_origin};
+    let routes = spotlight_origin::candidates(photo)?;
+    let primary = spotlight_origin::for_engine(&routes).context("找不到聚焦原图")?;
+    let alternate = routes.iter().find(|r| r.microsoft() && r.url != primary.url);
+    let probe_limit = if alternate.is_some() { 2 } else if routes.len() > 1 { 4 } else { 25 };
+    let attempt = async {
+        // A streaming Microsoft edge may report the compressed HEAD length,
+        // ignore bytes=0-0 and still deliver a byte-perfect JPEG. Avoid both
+        // extra requests and compare the actual file to the pinned digest.
+        let origin = if primary.stream_only() {
+            Origin::stream(primary.url.clone())
+        } else {
+            tokio::select! {
+                result = tokio::time::timeout(Duration::from_secs(probe_limit), probe(primary.client()?, primary.url.as_str(), None)) =>
+                    result.context("聚焦原图连接超时")??,
+                _ = receiver.changed() => { queue::check(*receiver.borrow())?; anyhow::bail!("任务已结束"); }
+            }
+        };
+        ensure!(origin.length.is_none_or(|n| n <= crate::spotlight_media::MAX_IMAGE), "聚焦原图超过大小上限");
+        // Resume only on the same service. The filename also carries the
+        // unmodified photo ID used by the progress and cancellation handlers.
+        let host = primary.url.host_str().context("无效的聚焦原图主机")?;
+        let suffix = if routes.len() == 1 { "original" } else { host };
+        let destination = format!("{}-{suffix}.part", photo.id);
+        if let Some(bytes) = run_engine(
+            engine().await?, &origin, staging, &destination, receiver,
+            alternate.map(|route| (route, photo)),
+        ).await? {
+            let staging = staging.to_owned();
+            return tokio::task::spawn_blocking(move || stage_bytes(&staging, &bytes)).await?;
+        }
+        let partial = staging.join(&destination);
+        let hash = photo.id.clone();
+        let temp = tokio::task::spawn_blocking(move || {
+            let temp = tempfile::TempPath::try_from_path(partial)?;
+            let len = std::fs::metadata(&temp)?.len();
+            ensure!(len <= crate::spotlight_media::MAX_IMAGE && origin.length.is_none_or(|n|len==n), "图片下载长度错误");
+            check_original(&temp, &hash)?;
+            Ok::<_,anyhow::Error>(temp)
+        }).await??;
+        primary.verified();
+        Ok(temp)
+    }.await;
+    let failure = match attempt {
+        Ok(temp) => return Ok(temp),
+        Err(error) => error,
+    };
+    queue::check(*receiver.borrow_and_update())?;
+    if routes.len() == 1 { return Err(failure); }
+    let bytes = tokio::select! {
+        data = spotlight_origin::fallback(photo, routes) => data.with_context(||format!("聚焦原图下载失败 · {failure:#}"))?,
+        _ = receiver.changed() => { queue::check(*receiver.borrow())?; anyhow::bail!("任务已结束"); }
+    };
+    let staging = staging.to_owned();
+    tokio::task::spawn_blocking(move || stage_bytes(&staging, &bytes)).await?
+}
+
+fn stage_bytes(staging: &Path, bytes: &[u8]) -> Result<tempfile::TempPath> {
+    use std::io::Write;
+    let mut temp = tempfile::NamedTempFile::new_in(staging)?;
+    temp.write_all(bytes)?;
+    Ok(temp.into_temp_path())
 }
 
 pub(crate) async fn fetch(origin: &Origin, staging: &Path, temporary: &str) -> Result<PathBuf> {
@@ -344,6 +432,21 @@ async fn fetch_with_engine(
     temporary: &str,
     control: &mut tokio::sync::watch::Receiver<crate::queue::State>,
 ) -> Result<PathBuf> {
+    run_engine(engine, origin, staging, temporary, control, None).await?;
+    Ok(staging.join(temporary))
+}
+
+// The engine owns its resumable .part file until it completes or drains.
+// A second Microsoft reader can only win with a complete, verified original
+// in memory. Never replace or append to an engine file from another source.
+pub(crate) async fn run_engine(
+    engine: &DownloadEngine,
+    origin: &Origin,
+    staging: &Path,
+    temporary: &str,
+    control: &mut tokio::sync::watch::Receiver<crate::queue::State>,
+    alternate: Option<(&crate::spotlight_origin::Route, &crate::spotlight::Photo)>,
+) -> Result<Option<Vec<u8>>> {
     use crate::queue::{self, State};
     use std::{
         collections::BTreeMap,
@@ -393,6 +496,21 @@ async fn fetch_with_engine(
                 .await?
         }
     };
+    // A successful probe can still be followed by a stalled body. Limit
+    // this failover to Spotlight originals with verified alternate hosts.
+    let mut idle = (alternate.is_some() || (temporary.starts_with("spotlight-")
+        && (crate::spotlight_origin::is_microsoft_host(host)
+            || crate::spotlight_origin::archive_host(host))))
+        .then(|| (0, std::time::Instant::now()));
+    let mut may_start = alternate.is_some();
+    let mut competing = false;
+    let mut last_backup_bytes = 0;
+    let rescue = async {
+        let (route, photo) = alternate?;
+        let bytes = crate::spotlight_origin::request(route, photo).await.ok()?;
+        Some((route, bytes))
+    };
+    tokio::pin!(rescue);
     loop {
         let requested = *control.borrow_and_update();
         if requested == State::Cancelled {
@@ -408,16 +526,56 @@ async fn fetch_with_engine(
             queue::check(requested)?;
         }
         let status = engine.status(id).ok_or_else(|| anyhow!("下载已取消"))?;
+        if let Some((received, since)) = &mut idle {
+            // A healthy backup may take more than the original idle timeout.
+            // Keep it running as long as either reader is making progress.
+            let backup_bytes = alternate
+                .filter(|_| competing)
+                .and_then(|(_, photo)| crate::spotlight_origin::leading_transfer(&photo.id))
+                .map_or(0, |(n, _, _)| n);
+            if !status.state.is_active() || *received != status.progress.completed_size
+                || last_backup_bytes != backup_bytes
+            {
+                *received = status.progress.completed_size;
+                last_backup_bytes = backup_bytes;
+                *since = std::time::Instant::now();
+            } else if since.elapsed() >= Duration::from_secs(9) {
+                // Stop the stalled task before the full set of routes is tried.
+                engine.cancel(id, true).await?;
+                anyhow::bail!("聚焦原图传输停滞");
+            } else if may_start {
+                // Give a cold connection three progress ticks. On a partial
+                // transfer tolerate longer gaps. Do not cancel a live stream.
+                let wait_ms = if *received == 0 { 750 } else { 2_000 };
+                if since.elapsed() >= Duration::from_millis(wait_ms) {
+                    competing = true;
+                    may_start = false;
+                }
+            }
+        }
         match status.state {
             DownloadState::Completed => break,
-            DownloadState::Error { message, .. } => return Err(anyhow!(message)),
+            DownloadState::Error { message, .. } if !competing => return Err(anyhow!(message)),
             DownloadState::Paused => return Err(anyhow!("下载已暂停")),
             _ => {
-                tokio::select! { _ = tokio::time::sleep(Duration::from_millis(250)) => (), _ = control.changed() => () }
+                tokio::select! {
+                    biased;
+                    _ = control.changed() => (),
+                    result = &mut rescue, if competing => {
+                        competing = false;
+                        if let Some((route, bytes)) = result {
+                            engine.cancel(id, true).await?;
+                            queue::check(*control.borrow())?;
+                            route.verified();
+                            return Ok(Some(bytes));
+                        }
+                    }
+                    _ = tokio::time::sleep(Duration::from_millis(250)) => (),
+                }
             }
         }
     }
-    Ok(staging.join(temporary))
+    Ok(None)
 }
 
 pub(crate) struct Origin {
@@ -425,6 +583,13 @@ pub(crate) struct Origin {
     length: Option<u64>,
     connections: usize,
 }
+
+impl Origin {
+    pub(crate) fn stream(url: url::Url) -> Self {
+        Self { url, length: None, connections: 1 }
+    }
+}
+
 /// Resolve redirects with the selected provider's policy, then test a real byte range.
 pub(crate) async fn probe(
     client: &reqwest::Client,
@@ -490,18 +655,42 @@ pub(crate) async fn probe(
 
 pub fn progress() -> Result<String> {
     let mut rows = Vec::new();
+    let mut direct: std::collections::HashMap<_, _> = crate::queue::running_originals()
+        .into_iter()
+        .filter_map(|key| crate::spotlight_origin::leading_transfer(&key).map(|p| (key, p)))
+        .collect();
     if let Some(engine) = ENGINE.get() {
         for job in engine
             .list()
             .into_iter()
             .filter(|job| job.state.is_active())
         {
+            let key = job.metadata.filename.as_deref().and_then(transfer_key);
+            let mut total = key.and_then(crate::spotlight_media::original_length)
+                .map(u64::from)
+                .or(job.progress.total_size);
+            let mut received = job.progress.completed_size;
+            let mut speed = job.progress.download_speed;
+            if let Some((n, len, rate)) = key.and_then(|key| direct.remove(key))
+                && u64::from(n) > received
+            {
+                received = u64::from(n);
+                total = (len > 0).then_some(u64::from(len)).or(total);
+                speed = rate;
+            }
             rows.push(
-                serde_json::json!({"id":job.id.to_string(), "date":job.metadata.filename.as_deref().and_then(transfer_key), "update":job.metadata.filename.as_deref() == Some("update.partial"), "name":job.metadata.name,
-                "received":job.progress.completed_size, "total":job.progress.total_size,
-                "speed":job.progress.download_speed,"state":job.state.to_aria2_status()}),
+                serde_json::json!({"id":job.id.to_string(), "date":key, "update":job.metadata.filename.as_deref() == Some("update.partial"), "name":job.metadata.name,
+                "received":received, "total":total,
+                "speed":speed,"state":job.state.to_aria2_status()}),
             );
         }
+    }
+    // A failed probe can leave only the verified HTTPS path in flight.
+    for (key, (received, total, speed)) in direct {
+        rows.push(serde_json::json!({
+            "id": key, "date": key, "update": false, "received": received,
+            "total": (total > 0).then_some(total), "speed": speed, "state": "active"
+        }));
     }
     Ok(serde_json::to_string(&rows)?)
 }
@@ -528,11 +717,18 @@ pub async fn discard_paused(date: &str) -> Result<()> {
 }
 
 fn transfer_key(filename: &str) -> Option<&str> {
-    let (key, _) = filename.rsplit_once('-')?;
+    // Hostnames such as res-2.cdn.office.net contain their own dashes.
+    let split = if filename.starts_with("spotlight-") { "spotlight-".len() + 64 } else { 10 };
+    let (key, suffix) = filename.split_at_checked(split)?;
+    suffix.strip_prefix('-')?;
     crate::queue::validate_key(key).ok().map(|()| key)
 }
 
 pub async fn pause(id: &str) -> Result<()> {
+    if crate::spotlight::valid_id(id) {
+        ensure!(crate::queue::stop(id, false)?, "找不到下载任务");
+        return Ok(());
+    }
     let engine = engine().await?;
     let job = engine
         .list()
@@ -546,6 +742,17 @@ pub async fn pause(id: &str) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn transfer_keys_support_hyphenated_spotlight_cdn_names() {
+        let id = format!("spotlight-{}", "c".repeat(64));
+        for host in ["res-2.cdn.office.net", "res.cdn.office.net", "original"] {
+            assert_eq!(transfer_key(&format!("{id}-{host}.part")), Some(id.as_str()));
+        }
+        assert_eq!(transfer_key("2026-12-12-FourK.part"), Some("2026-12-12"));
+        assert_eq!(transfer_key("spotlight-invalid-cdn.part"), None);
+        assert_eq!(transfer_key("update.partial"), None);
+    }
 
     #[test]
     fn spotlight_sizes_reuse_originals_and_save_smaller_separate_files() {

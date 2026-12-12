@@ -72,9 +72,18 @@ const keys =
 keys.push("Speed", "Remaining");
 export const monthNames = "January February March April May June July August September October November December".split(" ");
 const extras: Record<string, string[]> = {
+  "Search wallpapers": ["搜索壁纸", "壁紙を検索", "배경 화면 검색", "Поиск обоев", "Rechercher un fond d’écran"],
+  "Title, place or date": ["标题、地点或日期", "タイトル、場所、日付", "제목, 장소 또는 날짜", "Название, место или дата", "Titre, lieu ou date"],
+  "File name": ["文件名", "ファイル名", "파일 이름", "Имя файла", "Nom du fichier"],
+  "Bing and Spotlight": ["必应与聚焦", "Bing とスポットライト", "Bing 및 추천", "Bing и «Интересное»", "Bing et À la une"],
+  "Search both galleries": ["同时搜索必应与聚焦", "両方のギャラリーを検索", "두 갤러리 모두 검색", "Искать в обеих галереях", "Rechercher dans les deux galeries"],
+  "Clear search": ["清空搜索", "検索をクリア", "검색어 지우기", "Очистить поиск", "Effacer la recherche"],
+  "Close search": ["关闭搜索", "検索を閉じる", "검색 닫기", "Закрыть поиск", "Fermer la recherche"],
+  "No matching wallpapers": ["没有匹配的壁纸", "一致する壁紙がありません", "일치하는 배경 화면이 없습니다", "Обои не найдены", "Aucun fond d’écran trouvé"],
   "Bing wallpapers": ["必应壁纸", "Bing 壁紙", "Bing 배경 화면", "Обои Bing", "Fonds Bing"],
   "Spotlight wallpapers": ["聚焦壁纸", "スポットライトの壁紙", "추천 배경 화면", "Обои Spotlight", "Fonds d’écran à la une"],
   "First seen": ["首次收录", "初回収録", "처음 수록", "Впервые добавлено", "Premier ajout"],
+  "Archive file date": ["归档文件日期", "アーカイブ内のファイル日付", "보관 파일 날짜", "Дата файла в архиве", "Date du fichier dans l’archive"],
   "Collection date": ["合集日期", "コレクションの日付", "모음 날짜", "Дата коллекции", "Date de la collection"],
   "Archive date": ["归档日期", "アーカイブ日", "기록 날짜", "Дата архива", "Date d’archivage"],
   "Archive source": ["查看历史来源", "収録元を開く", "기록 출처 열기", "Источник архива", "Source de l’archive"],
@@ -115,6 +124,8 @@ const extras: Record<string, string[]> = {
   "Finished": ["已结束", "終了", "완료됨", "Завершённые", "Terminées"],
   "Clear list": ["清除记录", "履歴を消去", "기록 지우기", "Очистить записи", "Effacer les entrées"],
   "Keep downloaded files": ["已下载的文件会保留。", "ダウンロード済みのファイルは保持されます。", "다운로드한 파일은 유지됩니다.", "Скачанные файлы сохранятся.", "Les fichiers téléchargés seront conservés."],
+  "Loading full image": ["正在加载高清图", "高画質の画像を読み込み中", "고화질 이미지 불러오는 중", "Загрузка изображения", "Chargement de l’image HD"],
+  "Retry full image": ["重新加载高清图", "高画質の画像を再読み込み", "고화질 이미지 다시 로드", "Загрузить изображение снова", "Recharger l’image HD"],
   "Preview unavailable": ["缩略图不可用", "プレビューなし", "미리 보기 없음", "Миниатюра недоступна", "Aperçu indisponible"],
   "Local photos": ["本地图库", "ローカル写真", "로컬 사진", "Локальные фото", "Photos locales"],
   January: ["1月", "1月", "1월", "январь", "janvier"],
@@ -340,6 +351,31 @@ export async function startup(enabled: boolean) {
     }
   });
 }
+// Show the last choice immediately, even if the scheduler is still writing
+// or the settings page is reopened. Only the persisted value drives timers.
+const requestedDaily = signal<boolean | null>(null);
+export const dailyEnabled = () => requestedDaily() ?? preferences()?.auto_wallpaper_enabled ?? false;
+
+export function setDailyEnabled(enabled: boolean) {
+  if (enabled === dailyEnabled()) return;
+  const saving = requestedDaily() !== null;
+  requestedDaily.set(enabled);
+  if (saving) return;
+  void run(async () => {
+    try {
+      for (;;) {
+        const next = dailyEnabled();
+        await configure({ auto_wallpaper_enabled: next }, true);
+        // Intermediate clicks collapse to at most one outstanding change.
+        if (next === dailyEnabled()) break;
+      }
+    } finally {
+      // On error the native transaction restores the original plan.
+      requestedDaily.set(null);
+    }
+  });
+}
+
 export function setPeriodicEnabled(enabled: boolean) {
   return readOrEdit(async () => {
     const disableStartup = enabled && preferences()?.startup_enabled;

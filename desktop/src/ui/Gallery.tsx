@@ -1,8 +1,8 @@
 import { TransferProgress } from "./TransferProgress";
-import { computed, createMotion, effect, Image, keymap, List, signal, View, windowSize } from "nsh";
+import { computed, createMotion, effect, Image, keymap, List, signal, Text as NativeText, View, windowSize } from "nsh";
 import { currentWindow } from "nsh/desktop";
 import { Text } from "./Text";
-import type { ListRef, ViewRef } from "nsh";
+import type { ListRef, ReadonlyListSource, ViewRef } from "nsh";
 import { Icon } from "./Icon";
 import { CarouselImage } from "./CarouselImage";
 import { QualityBadge } from "./QualityBadge";
@@ -14,7 +14,6 @@ import {
   collection,
   photoKey,
   download,
-  entries,
   favorite,
   month,
   page,
@@ -24,7 +23,9 @@ import {
   transfers,
 } from "../library";
 import type { Photo } from "../library";
-import { canApply, run, smoothWheel, t } from "../preferences";
+import { galleryResults as entries, matchedCaption, searching, searchSection } from "../search";
+import { EmptySearch } from "./SearchBox";
+import { canApply, photoMotion, run, smoothWheel, t } from "../preferences";
 import { Library } from "wallpaper-native";
 import { Action, GlassAction } from "./Action";
 import { captionShade, GlassToolbar, glass, glassPress, PhotoLens } from "./Glass";
@@ -144,18 +145,31 @@ function Featured(props: { available: number; viewportHeight: number; visible: b
       countdown.stop();
     };
   });
+  const hoveredSide = signal(0);
+  effect(() => {
+    if (!props.visible || selected()) hoveredSide.set(0);
+  });
   function side(delta: number) {
-    const hovered = signal(false);
     const shown = signal<Photo | null>(null);
     const lens = glassPress();
+    const reveal = createMotion({ initial: { opacity: 0 } });
+    function enterSide() {
+      hoveredSide.set(delta);
+      if (photoMotion() === "full") void reveal.opacity.timing(1, { duration: 125, easing: "easeOut" });
+      else reveal.opacity.set(1);
+    }
+    function leaveSide() {
+      if (hoveredSide() === delta) hoveredSide.set(0);
+      reveal.opacity.set(0);
+    }
     let arrowX = 0, arrowY = 0;
     lens.size(32, 32);
     return (
       <Button
         testID={delta < 0 ? "hero-prev" : "hero-next"}
         accessibilityLabel={t(delta < 0 ? "Previous" : "Next")}
-        onMouseEnter={() => hovered.set(true)}
-        onMouseLeave={() => hovered.set(false)}
+        onMouseEnter={enterSide}
+        onMouseLeave={leaveSide}
         onLayout={({bounds}) => {
           arrowX = (bounds.size.width - 32) / 2;
           arrowY = (bounds.size.height - 32) / 2;
@@ -168,18 +182,17 @@ function Featured(props: { available: number; viewportHeight: number; visible: b
         style={{ height: Math.round(height() * 0.76) }}
       >
         <CarouselImage side photo={at(delta)} shown={p => shown.set(p)} />
-        <If when={hovered() ? shown() : null}>{(p) => <QualityBadge photo={p()} id={"side-quality-" + delta} />}</If>
-        <View class="absolute inset-0 items-center justify-center" style={{ pointerEvents: "none" }}>
-          <View
-            class="size-8 items-center justify-center rounded-full"
-            style={lens.style}
-          >
-            <PhotoLens pressed={lens.held()} pointer={lens.pointer()} />
-            <View testID={delta < 0 ? "hero-prev-wash" : "hero-next-wash"}
-              class={"absolute inset-0 rounded-full transition-colors duration-150 " + (hovered() ? "bg-black/5" : "bg-transparent")} />
-            <Icon name={delta < 0 ? "chevron-left" : "chevron-right"} ink="white" size={18} />
+        <If when={hoveredSide() === delta}>
+          <If when={shown()}>{(p) => <QualityBadge photo={p()} id={"side-quality-" + delta} />}</If>
+          <View class="absolute inset-0 items-center justify-center" style={{ pointerEvents: "none", opacity: reveal.opacity }}>
+            <View testID={delta < 0 ? "hero-prev-arrow" : "hero-next-arrow"}
+              class="size-8 items-center justify-center rounded-full" style={lens.style}>
+              <PhotoLens pressed={lens.held()} pointer={lens.pointer()} />
+              <View class="absolute inset-0 rounded-full bg-black/5" />
+              <Icon name={delta < 0 ? "chevron-left" : "chevron-right"} ink="white" size={18} />
+            </View>
           </View>
-        </View>
+        </If>
       </Button>
     );
   }
@@ -223,17 +236,28 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
     scrolled.set(y > 12);
     heroVisible.set(!heroHeight || y < heroHeight);
   }
+  // NSH 0.9 reads only mounted rows. Do not build keys for the entire archive
+  // when the periodic refresh replaces a snapshot or the user changes gallery.
+  const rows = computed<ReadonlyListSource<Photo>>(() => {
+    const snapshot = entries();
+    return { length: snapshot.length, at: (index: number) => snapshot[index] };
+  });
   let grid: ListRef | undefined;
   let previousSection: string | undefined;
   let previousColumns = 0;
   let version = 0;
+  let beforeSearch: { section: string; offset: number } | undefined;
   effect(() => {
-    const key = section(),
+    const normal = section();
+    const key = searching() ? normal + "/search/" + searchSection() : normal,
       count = columns(props.sidebarWidth);
     if (!grid || (previousSection === key && previousColumns === count)) return;
     const sameSection = previousSection === key;
     previousSection = key;
     previousColumns = count;
+    if (searching() && !beforeSearch) beforeSearch = { section: normal, offset: offsetY };
+    const restore = !searching() && beforeSearch?.section === normal ? beforeSearch.offset : undefined;
+    if (!searching()) beforeSearch = undefined;
     const index = positions.get(key) ?? 0;
     const turn = ++version;
     // The native list retains its pixel offset across layout. An index of
@@ -241,14 +265,16 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
     if (sameSection && !index) return;
     scrolled.set(index > 0);
     setTimeout(() => {
-      if (turn !== version || section() !== key || !grid) return;
-      if (index) grid.scrollToIndex({ index, animated: false });
+      if (turn !== version || previousSection !== key || !grid) return;
+      if (restore !== undefined) grid.scrollToOffset({ offset: restore, animated: false });
+      else if (index && entries().length) grid.scrollToIndex({ index: Math.min(index, entries().length - 1), animated: false });
       else grid.scrollToOffset({ offset: 0, animated: false });
     }, 0);
   });
   return (
     <View class="flex-1 gap-2">
-      <If when={page() === "favorites" && !entries().length}>
+      <EmptySearch />
+      <If when={!searching() && page() === "favorites" && !entries().length}>
         <Text class="text-xs text-muted-foreground">{t("No favorite wallpapers yet")}</Text>
       </If>
       <List
@@ -258,11 +284,11 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
         ref={(node) => {
           grid = node;
         }}
-        each={entries()}
+        each={rows()}
         keyExtractor={photoKey}
         class="flex-1"
         header={
-          <If when={page() === "home" && photos().length > 0}>
+          <If when={!searching() && page() === "home" && photos().length > 0}>
             <Each of={[collection()]} key={(kind) => kind}>
               {() => <Featured available={windowSize().width - props.sidebarWidth - 24} viewportHeight={viewportHeight()} visible={heroVisible() && !props.covered}
                 measured={(height) => { heroHeight = height; updateScroll(offsetY); }} />}
@@ -280,7 +306,7 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
         onScroll={({offset}) => updateScroll(offset.y)}
         onScrollEnd={({offset}) => updateScroll(offset.y)}
         onViewableItemsChange={({ viewableItems }) => {
-          if (viewableItems.length) {
+          if (!searching() && viewableItems.length) {
             positions.set(section(), viewableItems[0].index);
           }
         }}
@@ -309,10 +335,10 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
               >
                 <Thumbnail src={photo().thumbnail} spotlightId={photo().id} failed={() => missing.set(true)} />
                 <If when={overImage()}><QualityBadge photo={photo()} id={"quality-" + photoKey(photo())} /></If>
-                <If when={hovered() || missing() || !photo().thumbnail}>
+                <If when={searching() || hovered() || missing() || (!photo().id && !photo().thumbnail)}>
                   <View class="absolute bottom-0 inset-x-0 items-center px-2 pt-4 pb-1" style={captionShade}>
                     <Text class="text-xs text-white text-center line-clamp-1">
-                      {photo().headline || photo().date}
+                      {searching() ? matchedCaption(photo()) : photo().headline || photo().date}
                     </Text>
                   </View>
                 </If>
@@ -341,10 +367,108 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
     </View>
   );
 }
-export function Preview(props: { photo: Photo }) {
+// The image zooms underneath this status layer. The ring stays small and
+// centered, and its native clock exists only while the request is pending.
+function LoadingRing(props: { label: string }) {
+  const spin = createMotion();
   effect(() => {
-    const url = props.photo.preview;
-    return () => { setTimeout(() => releasePreview(url), 0); };
+    // The small activity indicator conveys progress even with Windows
+    // client-area effects off. Leave photo and dialog motion preferences alone.
+    void spin.play({
+      keyframes: [{ rotate: 0 }, { rotate: 360 }],
+      duration: 900, iterations: "infinite", easing: "linear", ignoreReduceMotion: true,
+    });
+    return () => spin.stop();
+  });
+  return (
+    <View class="absolute inset-0 items-center justify-center" style={{ pointerEvents: "none" }}>
+      <View testID="preview-loading" role="progressbar" accessibilityLabel={t("Loading full image")}
+        accessibilityValue={{ text: props.label }}
+        class="items-center justify-center rounded-full" style={{ width: 54, height: 54, backgroundColor: "#080F1F99" }}>
+        <View class="absolute inset-0 items-center justify-center" style={{ transform: [{ rotate: spin.rotate }] }}>
+          <Icon name="loading-ring" ink="white" size={52} />
+        </View>
+        <NativeText testID="preview-loading-value" class="text-white font-medium text-center"
+          style={{ fontSize: 11 }}>{props.label}</NativeText>
+      </View>
+    </View>
+  );
+}
+
+// Reserve completion for the image's onLoad. No clock-based percentages.
+function loadingLabel(received: number, total: number) {
+  if (!(received > 0)) return "0%";
+  if (total > 0) return Math.min(99, Math.floor(100 * received / total)) + "%";
+  if (received < 1024) return received + "B";
+  if (received < 1048576) return Math.floor(received / 1024) + "K";
+  return (received / 1048576).toFixed(1) + "M";
+}
+
+type PreviewAsset = {
+  url: string;
+  progress: (received: number, total: number) => void;
+  loaded: () => void;
+  failed: (message: string) => void;
+};
+
+export function Preview(props: { photo: Photo }) {
+  const assets = signal<PreviewAsset[]>([]);
+  const placeholder = signal("");
+  const state = signal<"pending" | "loading" | "ready" | "error">("pending");
+  const attempt = signal(0);
+  const label = signal("0%");
+  effect(() => {
+    attempt();
+    const { id, preview: url, thumbnail } = props.photo;
+    let current = true, settled = false, displayed = "";
+    assets.set([]);
+    state.set("pending");
+    label.set("0%");
+    const progress = (received: number, total: number) => {
+      if (current && !settled) label.set(loadingLabel(received, total));
+    };
+    // NSH reports Bing bytes directly. Spotlight loads through Rust, so
+    // sample only the visible request until it hands a local file to NSH.
+    let timer = setTimeout(function showProgress() {
+      if (!current || settled) return;
+      state.set("loading");
+      if (id && !displayed.startsWith("file:")) {
+        const bytes = Library.spotlightPreviewProgress(id);
+        if (bytes.length === 2) progress(bytes[0], bytes[1]);
+        timer = setTimeout(showProgress, 80);
+      }
+    }, 120);
+    function finish(success: boolean, error?: unknown) {
+      if (!current || settled) return;
+      settled = true;
+      clearTimeout(timer);
+      state.set(success ? "ready" : "error");
+      if (success) placeholder.set("");
+      else if (error) void Promise.resolve(Library.logError(String(error))).catch(() => {});
+    }
+    function display(src: string) {
+      if (!current || settled) return;
+      if (!src) { finish(false); return; }
+      displayed = src;
+      // Key the image by this operation, even when retrying the same URL.
+      // A late onLoad from a previous photo cannot dismiss the next ring.
+      if (id && src.startsWith("file:")) label.set("99%");
+      assets.set([{ url: src, progress, loaded: () => finish(true), failed: (message) => finish(false, message) }]);
+    }
+    placeholder.set(id ? Library.spotlightPoster(id) : thumbnail === url ? "" : thumbnail);
+    if (id) {
+      Library.focusSpotlight(id);
+      void Library.spotlightThumbnail(id).then((value) => {
+        if (current && !settled && !displayed && value) placeholder.set(value);
+      }).catch(() => {});
+      void Library.spotlightPreview(id).then(display).catch((error) => finish(false, error));
+    } else display(url);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+      if (id) Library.focusSpotlight("");
+      if (displayed) setTimeout(() => releasePreview(displayed), 0);
+    };
   });
   const item = () => props.photo;
   const list = () => entries();
@@ -360,24 +484,43 @@ export function Preview(props: { photo: Photo }) {
       identity={photoKey(item())}
       title={item().headline || item().date}
       closeId="close-preview"
-      badge={() => <QualityBadge photo={item()} id="preview-quality" besideClose />}
+      overlay={() => (
+        <View class="absolute inset-0" style={{ pointerEvents: "box-none" }}>
+          <If when={state() === "loading"}><LoadingRing label={label()} /></If>
+          <If when={state() === "error"}>
+            <View class="absolute inset-0 items-center justify-center" style={{ pointerEvents: "box-none" }}>
+              <Button testID="retry-preview" accessibilityLabel={t("Retry")}
+                class="flex-row items-center gap-2 rounded-full px-3 h-9 bg-black/65 hover:bg-black/75 focus-visible:ring-2 focus-visible:ring-white"
+                onPress={() => attempt.set(attempt() + 1)}>
+                <Icon name="rotate-ccw" ink="white" size={15} />
+                <Text class="text-xs text-white">{t("Retry full image")}</Text>
+              </Button>
+            </View>
+          </If>
+        </View>
+      )}
       close={closePreview}
       anchor={previewAnchor}
       photo={() => (
         <View class="absolute inset-0">
-          <If when={item().thumbnail && item().thumbnail !== item().preview}>
-            <Image src={item().thumbnail} class="absolute inset-0" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+          <If when={!!placeholder()}>
+            <Image src={placeholder()} class="absolute inset-0" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
           </If>
-          <Image src={item().preview} class="absolute inset-0" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+          <Each of={assets()}>
+            {(asset) => <Image testID="preview-original" src={asset().url} fadeDuration={0}
+              onProgress={(e) => asset().progress(e.loaded, e.total)}
+              onLoad={() => asset().loaded()} onError={(e) => asset().failed(e.message)}
+              class="absolute inset-0" style={{ width: "100%", height: "100%", objectFit: "contain" }} />}
+          </Each>
         </View>
       )}
       details={() => (
         <View>
           <Text class="text-xs text-white text-center line-clamp-2">
-            {item().id ? t(item().dateKind === "collection" ? "Collection date" : item().dateKind === "observed" ? "Archive date" : "First seen") + " " : ""}{item().date}{item().description ? " · " + item().description : ""}
+            {item().id ? t(item().dateKind === "file" ? "Archive file date" : item().dateKind === "collection" ? "Collection date" : item().dateKind === "observed" ? "Archive date" : "First seen") + " " : ""}{item().date}{item().description ? " · " + item().description : ""}
           </Text>
-          <If when={item().width && item().height}>
-            <Text class="text-xs text-white text-center">{item().width} × {item().height}</Text>
+          <If when={state() === "ready" && item().width && item().height}>
+            <Text testID="preview-dimensions" class="text-xs text-white text-center">{item().width} × {item().height}</Text>
           </If>
           <If when={item().credit}><Text class="text-xs text-white text-center">{item().credit}</Text></If>
           <If when={transfer()}>
