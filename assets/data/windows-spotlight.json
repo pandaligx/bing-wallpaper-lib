@@ -148,7 +148,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c72966fb-23ec-af24-8553-785a54b287f4_desktop-b022_ds_santaeulaliaspain_shutterstock_324538172_1080x1920.jpg",
       "portrait_width": 1080,
@@ -182,6 +183,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/decd0ae9-dff9-afde-f450-cb0a50dc5fca_desktop-b018_ds_mpclosroques_losroques_sentinel-2_1080x1920.jpg",
@@ -1265,7 +1267,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/44235413-01de-45b4-725f-c0ac4475f251_desktop-b022_ds_shanghaiskyscrapers_gettyimages-845885524_1080x1920.jpg",
       "portrait_width": 1080,
@@ -1299,7 +1302,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/1af96696-d584-95b0-94b2-d6cfaa0c2e5e_desktop-b022_ds_saomiguelruinsbrazil_shutterstock_offset_2456397767_1080x1920.jpg",
       "portrait_width": 1080,
@@ -4639,10 +4643,11 @@
       "title": "Fourmilier farfouillant",
       "description": "Comme l’a dit l’humoriste Mitch Hedberg : « Le riz, c’est super si vous avez vraiment faim et que vous voulez manger un truc en 2 000 exemplaires ». Le tamandua mexicana a une philosophie culinaire encore plus radicale, mais qui concerne les fourmis et les termites puisqu’il engloutit chaque jour jusqu’à 9 000 de ces créatures à six pattes. Bien que son habitat, ici, dans la forêt tropicale du Costa Rica, regorge de ces proies minuscules, le spécimen de notre photo n’est encore qu’un bébé, alors, pour les grands nombres, il faudra patienter quelques années.",
       "copyright": "© Kacper Rzepecki / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8ba0c67d-e17e-36f5-ece6-c17bed8ddb1f_desktop-b019_ds_northerntamandua_gettyimages-1549317672_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/528ec878-1941-c743-b72e-eb9577b263bd_desktop-b019_ds_northerntamandua_gettyimages-1549317672_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "FR",
         "US"
       ],
