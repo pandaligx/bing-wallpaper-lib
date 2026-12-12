@@ -2,6 +2,20 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-fffdf7d8c153b021fed10c3dbbd2dd730a92f8036526b962d913e61c8afc5eaf",
+      "date": "2026-12-12",
+      "title": "微生物と火星",
+      "description": "このクレーター湖はトルコでも特に深い湖のひとつですが、浅瀬は水晶のように透き通っており多くの人を惹きつけます。サルダ湖のビーチは白砂で広く、水泳や日光浴をする人に人気で、しかも NASA の科学者の興味も引きました。この海岸は大部分がミネラルに富み、既知の生命体としては最も初期のものとされる化石化した微生物マット、マイクロバイアライトで覆われているのです。パーサヴィアランスは 2020 年に火星に送られ、かつてクレーター湖でもあったジェゼロ クレーターを探索しましたが、その前に研究者たちはサルダ湖の微生物を研究し、火星の絶滅した微細な生命体がどのような姿をしていたのか考察していました。",
+      "copyright": "© mrtekmekci / E+ / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/757c0e1c-9ab2-7561-d62d-a1a675e5ecb2_desktop-b018_ds_saldalaketurkiye_gettyimages-2176868856_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "JP"
+      ],
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+    },
+    {
       "id": "spotlight-f7816e399595f850094fd20f2cef7618c13ff669e0bc3af87220e83714cdf963",
       "date": "2026-12-12",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/ef3d4cd1-1826-b900-0fa7-e5c9661558fa_desktop-b027_ds_suzhouchina_gettyimages-860109120_3840x2160.jpg",
@@ -17,6 +31,77 @@
       "portrait_width": 1080,
       "portrait_height": 1920,
       "card": "a48052a5604c3696a7203ca61c92635d8a6017403091d53de79af15b3ec70573"
+    },
+    {
+      "id": "spotlight-eb18267eec41fbbe2f738dc1182024a2d299f951ce73311ceb897200dc484836",
+      "date": "2026-12-12",
+      "title": "Windows 焦點",
+      "description": "直接在桌面用圖片探索世界。深入了解今天的背景影像，或選擇一張新影像。",
+      "copyright": "© Onfokus / E+ / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a101aa74-6f0d-08b6-78d1-7b58cac64d5f_desktop-b017_ds_icelandauroraicebergs_shutterstock_191911313_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "TW"
+      ],
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+    },
+    {
+      "id": "spotlight-d76e3f26ceadc8ff0390173dacba93ec7c7c694d744f8c8a73cb1bd445f3b63e",
+      "date": "2026-12-12",
+      "title": "Windows 焦點",
+      "description": "直接透過桌面上的圖片探索世界。深入了解今天的背景影像，或換一張新的。",
+      "copyright": "© Artie Photography (Artie Ng) / Moment / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/62c443df-fcba-9e9f-0a29-b5c4e5bcfe5e_desktop-b024_ds_angkorwatdetail_gettyimages-523345872_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "HK"
+      ],
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+    },
+    {
+      "id": "spotlight-d6b3b5bb463329c25370cb34024636430db8f360ae89240b3a53525e4305864c",
+      "date": "2026-12-12",
+      "title": "Compacte et charmante",
+      "description": "Le paysage urbain resserré de Cefalù, en Sicile, est dominé par deux profils caractéristiques : l’un présente une masse imposante, c’est le rocher de Cefalù, haut de 270 mètres. L’autre, à une échelle plus réduite, est la cathédrale de la ville, avec ses deux clochers (près du centre de notre photo). L’édifice date de 1131, date à laquelle Roger II, roi de Sicile, ordonna que la ville fut déplacée du sommet du rocher (là où les anciens Grecs l’avaient fondée) vers le port en contrebas. La construction commença cette même année, dans un style rappelant les origines normandes du souverain. L’intérieur possède plusieurs mosaïques byzantines colorées bien conservées.",
+      "copyright": "© Pol Albarrán / Moment / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b4e5edf8-9d87-d92e-d496-e12a6f52b331_desktop-b017_ds_cefalusicily_gettyimages-2088396937_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "BE"
+      ],
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+    },
+    {
+      "id": "spotlight-c83881e134a4012d1d6ac3c387a603b228eef1283de52a8c4c66a27f2eb2a261",
+      "date": "2026-12-12",
+      "title": "Une pyramide précolombienne",
+      "description": "Le nom de cette ancienne ville maya, Uxmal, viendrait d’un terme qui signifie « construit trois fois ». Cela ne raconte qu’une partie de l’histoire de la Pyramide du Magicien. Bien que la légende prétende qu’un sorcier, petit mais puissant, l’ait fait surgir en une seule nuit, nous savons qu’en réalité, elle fut bâtie non pas en une fois ni même en trois, mais sur au moins cinq phases étalées sur quatre siècles. Chaque époque ajouta une hauteur significative à cet édifice de pierre qui mesure aujourd’hui 35 mètres. Bien que le temps les ait érodées et patinées depuis la pose des derniers blocs, les ruines d’Uxmal comptent parmi les sites mayas les mieux préservés du Yucatán et se repèrent de loin grâce à cette grande pyramide proéminente.",
+      "copyright": "© Wirestock / iStock / Getty Images Plus",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2dbbccf3-91f3-9421-590c-1a740b72b6fb_desktop-b027_ds_pyramidofthemagician_gettyimages-1438637567_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "FR"
+      ],
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+    },
+    {
+      "id": "spotlight-c3547d7141b39fa147b2f83eb0e8a5349f66e01f598154033a426bfba08d4917",
+      "date": "2026-12-12",
+      "title": "Arco-íris ondulantes",
+      "description": "Com formas que lembram uma colcha tingida à mão, a área de dunas conhecida como Terras das Sete Cores leva um toque de arco-íris a esta já colorida nação insular. Dizem que as areias são marrons, vermelhas, amarelas, laranjas, verdes, azuis e roxas, principalmente devido aos diferentes níveis de óxidos de ferro e alumínio. Embora seja propriedade privada, o local está aberto ao público na maioria dos dias por uma pequena taxa de entrada e virou uma das atrações turísticas mais populares das Ilhas Maurício. Se a viagem até aqui cansou você, não se preocupe: a vila vizinha de Chamarel tem o clima perfeito para a produção de café, e os passeios para degustação oferecem amostras de vários produtores da região.",
+      "copyright": "© Stefano Cellai / SIME / eStock Photo",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/fabf3612-b577-b59b-d0b2-6360da3fc761_desktop-b024_ds_7colouredearths_estockphoto_2001-218491-01_rm_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "BR",
+        "NZ"
+      ],
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
     },
     {
       "id": "spotlight-b7523b4c3540b0c32f63eef22a7e4519bc4904c4c3e8e83b76b23e2af36274f9",
@@ -37,6 +122,20 @@
       "card": "a48052a5604c3696a7203ca61c92635d8a6017403091d53de79af15b3ec70573"
     },
     {
+      "id": "spotlight-9c5b99abd705775b86761d20b0fb09be6f9bd0cbda1623b25d2009cb9e289428",
+      "date": "2026-12-12",
+      "title": "Ein temporärer Wasserpark",
+      "description": "Im Nationalpark Lençóis Maranhenses fallen jährlich fast 130 Zentimeter Regen, und etwa 70 % davon fallen während der Regenzeit zwischen Januar und Mai. Das Regenwasser füllt die Täler zwischen den Dünen, und eine undurchlässige Gesteinsschicht unter dem Sand verhindert den Abfluss, wodurch sich zahlreiche Lagunen bilden. Die temporären, schleifenartigen Seen locken Schwimmer und andere Wassersportler wie diese Kitesurfer an, bevor sie wieder verschwinden. Und das passiert schnell: Sobald die Trockenzeit beginnt, verlieren die Gewässer bis zu etwa 90 Zentimeter pro Monat, bis die nächste Regenzeit sie wieder auffüllt.",
+      "copyright": "© Amazing Aerial Premium / Shutterstock",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9ba75225-e0a1-44f0-08d7-68302fb7986b_desktop-b021_ds_kiteboarderslencoisbrazil_shutterstock_offset_2581543215_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CH"
+      ],
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+    },
+    {
       "id": "spotlight-92d3e04145d252bd51f32a7705a0d6e18e7c1564ab8bd517415d4c02924379f1",
       "date": "2026-12-12",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/3acc004c-9d0d-8dd0-7ad3-bd2e8ae1677e_desktop-b022_ds_panamacityskyline_gettyimages-1138464620_3840x2160.jpg",
@@ -52,6 +151,76 @@
       "portrait_width": 1080,
       "portrait_height": 1920,
       "card": "a48052a5604c3696a7203ca61c92635d8a6017403091d53de79af15b3ec70573"
+    },
+    {
+      "id": "spotlight-8c436839d9891457169ba7e7997a489301a395228513129e1afb71b892946f6b",
+      "date": "2026-12-12",
+      "title": "Choroso ou alegre?",
+      "description": "Dados os pios alegres e o comportamento animado, é um pouco inesperado que o nome do tangará-lacrimoso signifique choroso ou triste (provavelmente é uma referência às marcas amarelas em forma de lágrimas abaixo dos olhos do pássaro). Os coloridos passeriformes conhecidos como tangarás constituem a segunda maior família de aves do mundo, representando cerca de 4% de todas as espécies de aves e aproximadamente 12% das encontradas na América Central e na América do Sul. Esta última categoria inclui o tangará-lacrimoso, que prospera nos países andinos do norte, como Colômbia, Equador, Peru e Venezuela.",
+      "copyright": "© Jong-Won Heo / Moment / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/471f2134-0154-1643-3825-b33dfa062cb9_desktop-b020_ds_lacrimosemountaintanager_gettyimages-2188419557_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "BR"
+      ],
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+    },
+    {
+      "id": "spotlight-8895a76cca1a00645903d8b248cf6a7be0cb0df694adeaec3f29d661e1f21a08",
+      "date": "2026-12-12",
+      "title": "Windows Spotlight",
+      "description": "바탕 화면에서 사진으로 세상을 여행해 보세요. 오늘의 배경 이미지에 대해 자세히 알아보거나 새 배경 이미지를 선택할 수 있습니다.",
+      "copyright": "© Lina Badeka / iStock / Getty Images Plus",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/543e8d7f-8517-358d-08cb-35055217801b_desktop-b025_ds_blackdragonpoolchina_gettyimages-2218567747_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "KR"
+      ],
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+    },
+    {
+      "id": "spotlight-88697252dd67685e3b9f4aadc993283dc7a9ecafa49ea1ebed77219eca07ca63",
+      "date": "2026-12-12",
+      "title": "Windows Spotlight",
+      "description": "Utforska världen i bilder på din egen dator. Läs mer om dagens bakgrundsbild eller välj en annan.",
+      "copyright": "© ESA/Webb, NASA & CSA, A. Adamo (Stockholm University), G. Bortolini, and the FEAST JWST team",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/38ea51a3-7f68-f2ec-a179-6bc540029fda_desktop-b025_ds_dwarfgalaxies_nasa_54960149350_87a438fa86_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "SE"
+      ],
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+    },
+    {
+      "id": "spotlight-884c8202f968e5ca057d1eac4eb23eb8cb0b4b96a47655b8e60437d4080aeaba",
+      "date": "2026-12-12",
+      "title": "Spiaggia, barche e massi",
+      "description": "Un pino scarno e legato alla pietra segna l'estremità nord-est di una baia trafficata in Catalogna, Spagna. Tossa de Mar, una comunità di circa 5.500 abitanti situata sulla costa glamour della Costa Brava, è popolare sia tra i bagnanti che tra i diportisti: non è raro vedere dozzine di eleganti moto d'acqua ancorate nella baia o arenate sulla sabbia soffice. All'estremità opposta della spiaggia, un castello medievale si affaccia sul mare, accentuando la moderna località turistica con un tocco di storia. Andando ancora più indietro nel tempo, Tossa de Mar è anche sede di rovine romane risalenti al 1° secolo a.C.",
+      "copyright": "© sankai / E+ / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5b09215a-a5b5-2d57-4086-96779e61254d_desktop-b021_ds_tossademartree_gettyimages-1051049532_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "IT"
+      ],
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+    },
+    {
+      "id": "spotlight-7ff7901bdb3e9230cfbd2a1033150dd3befe2e3c0a8214aa75bf9ba2afca4930",
+      "date": "2026-12-12",
+      "title": "Joyous Réunion",
+      "description": "Roughly oval in shape, the overseas French territory of Réunion is lapped by the Indian Ocean on all sides. Here near the westernmost edge of this 970-square-mile isle, wide shelves separate the sandy shoreline from the wave break by as much as a quarter mile, leaving a long, calm stretch of shallows that's great for casual swims and dazzling snorkel sessions alike. Along with its fellow islands in the Mascarene chain, Réunion is one of the world's best places to observe marine life, with many biologists ranking it in the top ten biodiversity hotspots on Earth.",
+      "copyright": "© Frederique Le Goascoz / Moment Open / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/41a570f6-3f64-16f7-c214-b32383a43fa5_desktop-b022_ds_reunionshore_gettyimages-134045851_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "IN"
+      ],
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
     },
     {
       "id": "spotlight-76ebcb648145c7f577b5ad25a586c5a68dd555c9830e0a2b574013e56c827882",
@@ -71,6 +240,48 @@
       "card": "a48052a5604c3696a7203ca61c92635d8a6017403091d53de79af15b3ec70573"
     },
     {
+      "id": "spotlight-720f0025adc8f3830e834f669d9cfe33cfe967ed3a9b88a3f88efaae832615ad",
+      "date": "2026-12-12",
+      "title": "Windows 焦點",
+      "description": "直接透過桌面上的圖片探索世界。深入了解今天的背景影像，或換一張新的。",
+      "copyright": "© Atosan / Shutterstock",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f8ffb6c5-5b71-93d1-2e61-a0a7b19d2ab8_desktop-b023_ds_santodomingochiapas_shutterstock_2648276215_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "TW"
+      ],
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+    },
+    {
+      "id": "spotlight-710e79e75e6428d455b65faa7d71afd66fde17c3c268a5f829f2abe7c29c1f1b",
+      "date": "2026-12-12",
+      "title": "Windows-søkelyset",
+      "description": "Utforsk verden i bilder direkte fra skrivebordet. Finn ut mer om dagens bakgrunnsbilde, eller velg et nytt.",
+      "copyright": "© I am happy taking photographs. / Moment / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e960d752-7dac-eb53-c25a-2758e82db5f1_desktop-b020_ds_dragonflyloosestrife_gettyimages-1435491821_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "NO"
+      ],
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+    },
+    {
+      "id": "spotlight-70377d4b3ee035bc2fac730f81257389988a35813bdef824d3512af94a8b4a27",
+      "date": "2026-12-12",
+      "title": "Where 'bergs are born",
+      "description": "As the ice caps around it have slowly shrunk, the iceberg-laden lake known as Jökulsárlón has only grown wider and deeper. The lake began forming in the 1930s as meltwater filled the recesses left by Breiðamerkurjökull glacier, which began retreating in the 19th century. In recent decades, glacial melting has kicked into high gear, reportedly doubling Jökulsárlón in size from the 1990s to the mid-2000s. Though its growth is a reminder of threats facing glaciers worldwide, it's rightfully a popular attraction: Visitors are often lucky enough to witness the 'birth' of icebergs as they calve off Breiðamerkurjökull and splash into the open water.",
+      "copyright": "© Cavan Images / SuperStock",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4a46db8e-6214-a531-774f-fc457d40f1a0_desktop-b023_ds_jokulsarlonlakeiceland_superstock_5514-48128164_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+    },
+    {
       "id": "spotlight-620e5de017569a598764f1ced5f764a02c1dbcaf63065317d2dacf804292cf17",
       "date": "2026-12-12",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/6d175af5-5e6e-fdf4-23e3-15e2f267c592_desktop-b024_ds_pointreyesca_superstock_7105-70370823_3840x2160.jpg",
@@ -88,6 +299,90 @@
       "card": "a48052a5604c3696a7203ca61c92635d8a6017403091d53de79af15b3ec70573"
     },
     {
+      "id": "spotlight-5f0ea9bc094b9e0504868a06ef77244dac312179225c40c8d46f67a2380c3bbf",
+      "date": "2026-12-12",
+      "title": "Of condors and contrasts",
+      "description": "With its bald top and winglike flanking peaks, the conical mountain at upper left is known as Kunturiri for its resemblance to the Andean condor, or kunturi—a national symbol here in Bolivia and other South American countries. While the condor's feathers are typically slate-gray, the ragged granite of the Cordillera Real is tinged with a rusty brown. Paired with scrubby yellow grasses, the mountains contrast beautifully with the waters of Ch'iyar Quta—whose name translates to 'black lake,' despite the intense teal tone it owes to its glacial origin.",
+      "copyright": "© Anton Petrus / Moment / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b244fbc5-8c09-ac76-2b7a-33f1bdbf91b2_desktop-b020_ds_chiyarqutabolivia_gettyimages-2151845932_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+    },
+    {
+      "id": "spotlight-5c77da29227b7ff2346b4aed779339c9176b90bc3e2f276c09eb74c61484b56d",
+      "date": "2026-12-12",
+      "title": "A Southwest silhouette",
+      "description": "Lending its name to both this national park and an international chart-topper, the Joshua tree is one of the most distinctive plants in the American West. This many-armed monocot grows mainly in the Mojave Desert around the meeting point of Arizona, California and Nevada. The plant typically lives about 150 years, spreading to form Seussian shapes against sci-fi skies. Have you spotted a stand of these strange trees on a Southwest road trip?",
+      "copyright": "© Wirestock Creators / Shutterstock",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3488d4d0-e9b1-faa5-d4ee-57c22262d2c6_desktop-b017_ds_milkywayjoshuatree_gettyimages-1042751272_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "NZ"
+      ],
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+    },
+    {
+      "id": "spotlight-5a967e6fe7456e020d761dc3feaeede9e9c8d66d79cd9f21474c812e0c7a2ce7",
+      "date": "2026-12-12",
+      "title": "玫瑰色巨石",
+      "description": "在这片沿着法国西北海岸绵延数公里的区域，花岗岩巨石与峭壁构成了最醒目的地貌特征，勾勒出无数小海湾、水湾和小岛。该地区的许多海滨岩石构造都的得名于其独特的形状：富有想象力的观察者表示，他们能从裸露的岩石轮廓中辨认出兔子、鲨鱼、海龟、女巫以及其他生动形象的轮廓。不过，正是这些巨石所呈现的淡淡粉红色调，让布列塔尼 (Brittany) 的这片区域获得了一个广为人知的名字 - 玫瑰海岸（法语“Côte de Granit Rose”，意为“粉红色花岗岩海岸”）。",
+      "copyright": "© imageBROKER / Christian Handl / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/40756716-5d0e-a21f-fceb-eb091eec32ee_desktop-b023_ds_pinkgranitecoastfrance_gettyimages-1210778054_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+    },
+    {
+      "id": "spotlight-4e4561f72b617e8ac9409df12eebf9815c6110d285d70cf444e299ffaf63b487",
+      "date": "2026-12-12",
+      "title": "History flows here",
+      "description": "This stunning sight has stopped generations of travelers in their tracks, whether journeying with a merchant caravan to East Asia or just road tripping in Türkiye. Long ago part of the Silk Road, and now a national park intercut with miles of trails, the Botan Valley was carved by (what else?) the Botan River—a tributary of the mighty Tigris. Ancient Baghdad-bound businessfolk have given way to watersports enthusiasts in these parts, so if you find a perch with a view, don't be surprised to spot a few windsurfers way down below.",
+      "copyright": "© Abstract Aerial Art Digital Vision / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1dfff7cb-2e96-d770-2eaa-3df1f9c4b378_desktop-b017_ds_botanrivervalley_gettyimages-1307804426_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+    },
+    {
+      "id": "spotlight-4c99e61740e87865ac34d7c19f62a4d1890e2b918588c6d77a0460e4a21bc2ba",
+      "date": "2026-12-12",
+      "title": "Arcade of antiquity",
+      "description": "This interior snapshot brings us to an ancient, open-air arcade—but you won't need a fistful of quarters here. In architectural terms, 'arcade' refers to any long row of arches—in this case, the uppermost of three tiered arcades that partly encircle the El Jem Amphitheatre. Built in the 3rd century CE by the Romans, the Amphitheatre seated as many as 35,000 spectators, making it one of the largest arenas in the empire despite its remoteness. Its stacked arcades offered standing room for droves of gladiator fans, as well as walkways to wander and stretch the legs.",
+      "copyright": "© SzymonBartosz / iStock / Getty Images Plus",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0dd7ea17-fe7c-1feb-0229-2294466f827f_desktop-b023_ds_eljeminterior_gettyimages-2188510312_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "ZA"
+      ],
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+    },
+    {
+      "id": "spotlight-44219c23525b3863aabe5ca5a73e43d77b2912126ed1db830df7ffcb05a01b2f",
+      "date": "2026-12-12",
+      "title": "オルデニズを空から楽しむ",
+      "description": "この目の覚めるような地域では、空からでも、陸からでも、海の中からでも自然と多様性を楽しめます。ここトルコのターコイズ コーストに立つ海辺の村の名物は、長く伸びる砂州で海から隔てられた青いサンゴ礁。その大部分は国立公園内の保護区となっており、世界屈指のパラグライダー スポットとして知られています。パラグライダーで空に浮かぶか、あるいは海辺から数 km の場所にあるババダグ山の頂きに登れば、サンゴ礁、ビーチ、海、そして風光明媚な丘や谷がどこまでも広がるすばらしい眺めを楽しめます。",
+      "copyright": "© den-belitsky / iStock / Getty Images Plus",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c6131cff-c976-f427-852a-7416b1241ec6_desktop-b020_ds_paraglideroludeniz_gettyimages-1003150296_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "JP"
+      ],
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+    },
+    {
       "id": "spotlight-3f322d302977c2481339a7bf9f0e05ec6d5431729723c236dab6a3cce4b8e2ef",
       "date": "2026-12-12",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/6f09eca7-4383-0fb3-acff-6f2cd194e55a_desktop-b018_ds_mpcdunedupilat_dune_du_pilat_france_3840x2160.jpg",
@@ -103,6 +398,63 @@
       "portrait_width": 1080,
       "portrait_height": 1920,
       "card": "d30f945e9b8553461d3905747842835718af37e992b00b11977e5ce0077f097e"
+    },
+    {
+      "id": "spotlight-2c42f7e3428895f699803d84c3d780b584cdc7fd58a45101f2739e80932813bf",
+      "date": "2026-12-12",
+      "title": "Blaues Wasser, tosender Wind",
+      "description": "Von der Form her gleicht Maui einer schiefen Acht: zwei fast kreisförmige Schildvulkane, die durch einen schmalen Landstreifen voneinander getrennt sind. Der aktive Haleakalā macht drei Viertel der Landmasse aus, während der erloschene Mauna Kahālāwai (besser bekannt als West Maui Mountains) das westliche Viertel bildet. Mit Ausnahme des niedrigen Isthmus, der die beiden verbindet, sowie des breiten Central Valley am Fuße des Haleakalā, lebt die Bevölkerung der Insel hauptsächlich in kleinen Städten, die sich an die zerklüftete Küste schmiegen und durch Ringstraßen verbunden sind, die die beiden Massive umrunden. Unser Aussichtspunkt befindet sich im schicken Wailea, einem von mehreren Ferienorten an der Südwestküste der Haleakalā-Seite. Über die azurblaue Weite der Māʻalaea Bay hinweg können wir die 34 Windkraftanlagen des Kaheawa-Windkraftprojekts sehen, die sich auf den windigen Hängen der West Mountains drehen.",
+      "copyright": "© Darrell Gulin / SuperStock",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/fdff0bb2-0678-cd3d-74dc-a647ec95de3b_desktop-b024_ds_waileabeachmaui_superstock_7008-69764026_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CH"
+      ],
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+    },
+    {
+      "id": "spotlight-22d34a531fecad515a24e0dd38cb18522cf48cc74cd6696326ee08de2cf1bee0",
+      "date": "2026-12-12",
+      "title": "Un atolón desde arriba",
+      "description": "Conocidas como atolones, las distintivas islas en forma de anillo que rodean lagunas poco profundas parecen lunares en toda la región del Pacífico Sur, pero el Archipiélago Tuamotu cuenta con más de ellas que cualquier otra cadena. Parte de la Polinesia francesa, que a su vez es parte de Francia de ultramar, los Tuamotus consisten en alrededor de 78 islas y atolones que suman un total de 527.9 kilómetros cuadrados de tierra, a pesar de que están salpicados a lo largo de aproximadamente mil seiscientos kilómetros de océano. Este atolón, Tikehau, fue seleccionado por el conservacionista Jacques Cousteau como uno de los hábitats marinos más ricos de todo el mundo, hogar de huéspedes de mantarayas, tortugas marinas, delfines, tiburones, atunes y mucho más.",
+      "copyright": "© Sven Jakubith / Shutterstock",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/dd986637-c264-f2b6-a3ff-19d8d88222cc_desktop-b020_ds_tikehauislandfp_shutterstock_2241673279_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "MX"
+      ],
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+    },
+    {
+      "id": "spotlight-17b70e73eb4c41d4beb6e08e1adb7965ad8526f7d2d3c4a8249e0b9eb3d24443",
+      "date": "2026-12-12",
+      "title": "A pawful of stardust",
+      "description": "Though our stable Solar System is now thousands of light years from any star-forming action, we humans have understood the basics of how stars are born since at least the days of Immanuel Kant. In 1755, he suggested that clouds of space matter slowly gathered into very dense clumps, eventually becoming heavy enough to form the sun and later the planets. Called the nebular hypothesis, this is still the best-supported model of how planetary systems form, and it appears all across the universe. This image – captured by the James Webb Space Telescope – depicts the Cat's Paw Nebula, an active stellar nursery over 4,000 light years away.",
+      "copyright": "© NASA, ESA, CSA, STScI",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2ae7bb05-6015-f083-7254-22fd782acbd8_desktop-b025_ds_catspawnebula_nasa_54644815047_514af7d791_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CA",
+        "HK"
+      ],
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+    },
+    {
+      "id": "spotlight-02b6ec337131cbd955090065430f133c87568315a05130266237c1f937cc4975",
+      "date": "2026-12-12",
+      "title": "Negócio de risco",
+      "description": "Corral del Risco é uma faixa litorânea selvagem e rochosa perto de Punta de Mita, uma cidade turística na costa do Pacífico mexicano. Esta vista aérea captura a beleza natural do litoral, com as ondas quebrando em pedregulhos moldados por séculos de erosão. A área faz parte da Riviera Nayarit, conhecida pela biodiversidade, resorts de luxo e vilas de pescadores tradicionais. As pilhas de rochas aqui são remanescentes de antigos fluxos de lava, e as águas ao redor são cheias de vida marinha, tornando esta uma área famosa para mergulho com snorkel e cilindro. Se preferir ficar em terra firme, Punta de Mita está localizada em uma península que oferece vistas panorâmicas da Baía de Banderas e das Ilhas Marietas.",
+      "copyright": "© Marek Bubenik / 500px / Getty Images",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9d384f5f-fe9a-5200-43bc-8126c6a851cd_desktop-b022_ds_corraldelriscomexico_gettyimages-1255943530_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "BR"
+      ],
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
     },
     {
       "id": "spotlight-fc9427f1ccb5d88b1581cecbfa633a61f7035e7998cdf5b6cbf450c4d4438798",
