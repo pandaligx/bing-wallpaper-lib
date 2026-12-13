@@ -2,6 +2,23 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-d8ece0604f4bf20b0ca838ed994ae3a040681399ffbdec45c2ce8d6afe863e22",
+      "date": "2026-12-13",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/205d47b0-2ab4-1e34-dc2a-7c9a8c31677b_desktop-b020_ds_porlockbayexmoor_estockphoto_2001-469238-01_rm_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "GB"
+      ],
+      "title": "Moor to love",
+      "description": "As you may have guessed from the name, the region of Exmoor in southwest England is known for its expansive moorlands. Besides its signature heaths, Exmoor contains blanket bogs and ancient woodlands within its more than 18,000 acres. And as shown in our image, Exmoor incudes land long settled and cultivated – here we see fields and houses on a ridge overlooking Porlock Bay. This area is part of Exmoor's 267 square miles set aside in 1954 as a national park. Folks have long liked living in the Exmoor area – it's been populated since at least the Mesolithic era.",
+      "copyright": "© Sebastian Wasek / Sime / eStock Photo",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/34a8d3c0-52cf-a008-8713-5d931e681d86_desktop-b020_ds_porlockbayexmoor_estockphoto_2001-469238-01_rm_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "44a0da7745e1af94008a0dd72b3f1d3fb84c844209eb9c58f69ec7365bca48f6"
+    },
+    {
       "id": "spotlight-cdb48dfc307977b9c44174f146dec6060207492d6e6819318c59007546cb9fbf",
       "date": "2026-12-13",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/7139de31-d3f6-507f-8b27-be681d1ae157_desktop-b027_ds_creteshore_gettyimages-517717345_3840x2160.jpg",
@@ -19,6 +36,57 @@
       "card": "8639dae3569309c332585889b335e19a9d7d66fb361de5da75520f066cc41f34"
     },
     {
+      "id": "spotlight-9c1db10fff343df6a7a065a7f092d6e185f900e78834e080ad015ab10edc2bec",
+      "date": "2026-12-13",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4933d5e1-966d-74e4-3d15-ac59e5a6c219_desktop-b020_ds_bigbenarchway_gettyimages-2193777255_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "GB"
+      ],
+      "title": "Clock talk",
+      "description": "Somewhat like the distinction between England, the United Kingdom and Great Britain, the naming of London's most famous landmark can be a bit befuddling if you're not in the know. Well, here's the high tea: 'Big Ben' refers specifically to the 13-ton Great Bell housed in what's been officially called Elizabeth Tower since 2012 (the Diamond Jubilee year of Queen Elizabeth II). Before that, in no-nonsense British fashion, the tower was simply titled the Clock Tower. Still, perhaps ever since its first chime in 1859, Londoners have referred to the bell, clock and tower alike as Big Ben. But not the whole building, which comes with its own naming ambiguity: You can call it either the Palace of Westminster or Houses of Parliament.",
+      "copyright": "© CHUNYIP WONG / E+ / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/d730982b-45ff-5b8b-dabc-7487a6a2b7cc_desktop-b020_ds_bigbenarchway_gettyimages-2193777255_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "44a0da7745e1af94008a0dd72b3f1d3fb84c844209eb9c58f69ec7365bca48f6"
+    },
+    {
+      "id": "spotlight-3e103c95b198debf95540b5cf6034dc358bd0641a31bb2c93d1df8e3c3a6f342",
+      "date": "2026-12-13",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4e3bd5a4-60be-eabf-393b-8ffeff5f258e_desktop-b022_ds_veratrumviride_gettyimages-1395730852_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "title": "不要吃！",
+      "description": "这种有毒植物的名字可谓五花八门，从好听的到难听的都有，比如假藜芦、熊玉米、魔鬼之噬、可怜安妮、痒痒草等等。这种多年生植物的学名为“美洲藜芦”(Veratrum viride)，其叶片宽大微曲，沿着高达 1.8 米的茎秆排列成规整的螺旋形，生长着大簇吸引人的黄绿色野花。尽管外表赏心悦目，但在美国东部和加拿大，它却是采食者们需要警惕的对象，因为美洲藜芦的幼叶与备受追捧的南欧蒜极为相似，容易误采误食。",
+      "copyright": "© Robert Winkler / iStock / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/81b2ba29-f029-4120-714d-19f56f5bdc8c_desktop-b022_ds_veratrumviride_gettyimages-1395730852_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "44a0da7745e1af94008a0dd72b3f1d3fb84c844209eb9c58f69ec7365bca48f6"
+    },
+    {
+      "id": "spotlight-0c9de5ea5fd6dc59d81cd6133f29a9f070234cc366da3a10ce886a784bc6b1f6",
+      "date": "2026-12-13",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/04b4655d-d10b-8d65-a7ca-50556a6e5ef2_desktop-b026_ds_cameronhighlands_superstock_6188-64717902_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "title": "高地茶园",
+      "description": "金马仑高原 (Cameron Highlands) 以 1885 年首次为英国绘制该地区地图的地质学家威廉·金马仑 (William Cameron) 命名，因其温和的气候而闻名。这原本并不稀奇，但这片葱郁的地貌属于马来西亚，而该国的低海拔地区常因热带高温而酷热难耐。此地宜人的空气不仅滋养着覆盖连绵丘陵的广袤茶园，也支撑着旅游业的蓬勃发展，让彭亨州 (Pahang) 这个风景如画的角落洋溢着勃勃生机。不妨先喝几杯香茶提神醒脑，再动身前往金马仑高原的其他景点：无论是雨林徒步、寺庙游览、探访古镇，还是世界级的草莓园，都等着你前去体验。",
+      "copyright": "© IMAGO / Zoonar / SuperStock",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/2d5d5c88-f15a-ee80-3023-ae0e95767f29_desktop-b026_ds_cameronhighlands_superstock_6188-64717902_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "44a0da7745e1af94008a0dd72b3f1d3fb84c844209eb9c58f69ec7365bca48f6"
+    },
+    {
       "id": "spotlight-09bf41aa5ef4e4d00e1e3e29ba42bfd6fde1d03c6364211af3d3ae78b04cc3fe",
       "date": "2026-12-13",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/5396fdf1-cca5-21c2-0eae-a01b972e166a_desktop-b018_ds_hairywoodpecker_gettyimages-1820622850_3840x2160.jpg",
@@ -34,6 +102,23 @@
       "portrait_width": 1080,
       "portrait_height": 1920,
       "card": "8639dae3569309c332585889b335e19a9d7d66fb361de5da75520f066cc41f34"
+    },
+    {
+      "id": "spotlight-030b8243252af3eaf42b568ac1734de1fe97e24b1dd3389e3a04c106ab7a3ba9",
+      "date": "2026-12-13",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a313e0e8-54d4-d999-16f5-d14fefd41167_desktop-b026_ds_bananabeachprincipe_shutterstock_2571439821_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "title": "堪称天堂之地",
+      "description": "岛国圣多美和普林西比坐落在非洲西海岸附近的几内亚湾 (Gulf of Guinea) 中，由两座主岛以及散布在海湾上的十几个小岛组成。这张航拍图聚焦于香蕉海滩 (Banana Beach)，它是普林西比岛（Príncipe，两座主岛中较小的那个）上的一处热门景点。普林西比岛不仅风景优美，更在科学史上占据重要地位：1919 年日全食期间，天文学家亚瑟·斯坦利·爱丁顿 (Arthur Stanley Eddington) 正是在这座岛上观测了这一奇观，通过拍摄星光的引力偏折，验证了阿尔伯特·爱因斯坦 (Albert Einstein) 的相对论。",
+      "copyright": "© Xinovap / Shutterstock",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/5acaa9ad-03db-9d7b-abd3-48b3a9ac6b6a_desktop-b026_ds_bananabeachprincipe_shutterstock_2571439821_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "44a0da7745e1af94008a0dd72b3f1d3fb84c844209eb9c58f69ec7365bca48f6"
     },
     {
       "id": "spotlight-fffdf7d8c153b021fed10c3dbbd2dd730a92f8036526b962d913e61c8afc5eaf",
@@ -432,10 +517,11 @@
     {
       "id": "spotlight-8712560dbbd638ae9465e3ff821c2685a340ae191c940d54a7d052afd79ad26b",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/34d2bb4f-afde-aa33-21c5-cac6f99c3ba2_desktop-b026_ds_emeraldlakesnz_shutterstock_2450449329_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/23a63b5d-f325-d331-8f6a-7c06cb86c16a_desktop-b026_ds_emeraldlakesnz_shutterstock_2450449329_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "ES"
       ],
       "title": "Cráteres de jade",
@@ -449,11 +535,12 @@
     {
       "id": "spotlight-80582bcda1866da9ac7cd79c52530494310c52a3b8ce6c5f7ad4a03feac1fcbd",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/07c05a15-fd51-5986-5c0c-5b1ff9bbbe47_desktop-b018_ds_chamonixfrance_gettyimages-168857735_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/46dfce51-b846-a417-31f8-14b52e99d031_desktop-b018_ds_chamonixfrance_gettyimages-168857735_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CH",
+        "TW",
         "US"
       ],
       "title": "Sporty summits",
@@ -726,9 +813,13 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "KR",
         "US"
       ],
-      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0ae59990-e4c2-3329-d1cd-a59aa51e7b48_desktop-b017_ds_botanrivervalley_gettyimages-1307804426_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
     },
     {
       "id": "spotlight-4c99e61740e87865ac34d7c19f62a4d1890e2b918588c6d77a0460e4a21bc2ba",
@@ -1099,12 +1190,13 @@
       "title": "值得吹口哨赞叹的景色",
       "description": "戈梅拉岛是西班牙加那利群岛中最小的岛屿之一，岛屿中央有几座突出地面的火山颈，其中最引人注目的是 Roque de Agando。人们将戈梅拉岛的地形形状比作橙子的截面，深深的沟壑从高耸的中央向外辐射。这种地势促使原住民古安切人发展出了一种独特的口哨语言，可以在山谷间清晰传递，甚至能传到几公里外。这种交流方式后来被改编成西班牙语，称为戈梅拉岛哨语，至今仍是当地学校教授的一门课程。",
       "copyright": "© Susanne Fritzsche / Huber / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ffb0d997-cab0-b2d8-236a-ff977cd7fc74_desktop-b019_ds_roquedeagandospain_estockphoto_2500-324995-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a44ee32d-7026-0cc4-a8ef-d978f2157ab2_desktop-b019_ds_roquedeagandospain_estockphoto_2500-324995-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
-        "CN"
+        "CN",
+        "GB"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/49d9f294-8648-8371-b255-41cdcfcbe452_desktop-b019_ds_roquedeagandospain_estockphoto_2500-324995-01_rm_1080x1920.jpg",
       "portrait_width": 1080,
@@ -1484,6 +1576,7 @@
       "height": 2160,
       "markets": [
         "HK",
+        "KR",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/73cbb36b-149e-c6eb-cb85-3b8ea17e22f1_desktop-b021_ds_keralaindiacoast_gettyimages-1425265015_1080x1920.jpg",
@@ -1556,7 +1649,8 @@
       "height": 2160,
       "markets": [
         "CN",
-        "NZ"
+        "NZ",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b49ccd11-56e7-2008-5f1e-33baa08748f4_desktop-b026_ds_mangrovekayaks_gettyimages-2155078965_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3164,6 +3258,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "GB",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/adb00438-5460-d0b7-ae28-efb5e2bd8721_desktop-b022_ds_tindholmurfaroeislands_gettyimages-1053572802_1080x1920.jpg",
@@ -3513,10 +3608,11 @@
       "title": "A land of high beauty",
       "description": "Chamonix is a hiker's paradise, with mirror lakes reflecting Alpine peaks, plenty of forested foothills, fields that bloom with wildflowers in the summer, and night skies untouched by light pollution. It's also a popular destination for skiers, and its reputation as one of the world's premier winter playgrounds was cemented when it became the first place to host the Winter Olympic Games in 1924. A glance at our image clearly shows what makes the region such a terrific ski spot—incredible mountains abound here where eastern France borders Switzerland. The star attraction (besides all those star trails, of course)? Mont Blanc rises above Chamonix as the highest mountain in the Alps and the 11th most prominent in the world.",
       "copyright": "© Luca Gino / Sime / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7e18c1cc-ad63-9993-474a-9f666a90df97_desktop-b027_ds_montblancfrance_estockphoto_2001-393815-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9f59906c-b58c-9694-21a0-b5555c407912_desktop-b027_ds_montblancfrance_estockphoto_2001-393815-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "NZ",
         "US"
       ],
@@ -4053,6 +4149,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CN",
         "IT"
       ],
@@ -4072,6 +4169,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "TW",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/6e188894-159f-3d6e-6869-b316b45cd4c8_desktop-b017_ds_lioncubsmaasaimara_gettyimages-1466355049_1080x1920.jpg",
@@ -4160,7 +4258,9 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CN",
+        "KR",
         "NZ",
         "US"
       ],
@@ -4496,6 +4596,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "KR",
         "MX",
         "US"
       ],
@@ -4983,6 +5084,7 @@
       "markets": [
         "CN",
         "KR",
+        "TW",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/94890dec-9f4d-83e4-9d85-fcea74444179_desktop-b025_ds_valparaisochile_estockphoto_2001-465084-01_rm_1080x1920.jpg",
@@ -5031,10 +5133,11 @@
       "title": "A geologist's paradise",
       "description": "Rising from smooth, shiny sands, the Glasshouse Rocks stand just a stone's throw from the town of Narooma, Australia. These sea stacks are a small remnant of tectonic plate movements that happened almost 500 million years ago, and they aren't the only ultra-ancient attractions here on Surf Beach. Pillowy stone beds also line the shore, evidence of volcanic flows flash-frozen in their tracks by the waves. Another remarkable formation (nicknamed Kangaroo Rock because of its profile) bears distinctive chevron folds: zig-zagging sediment layers buckled by incredible tectonic pressure.",
       "copyright": "© FiledIMAGE / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/97f8dd80-a861-f41d-d846-5500903d6567_desktop-b022_ds_glasshouserocksnsw_gettyimages-178585321_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/63de6af3-4054-a0ab-408e-d62837d2ed15_desktop-b022_ds_glasshouserocksnsw_gettyimages-178585321_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CN",
         "NZ"
       ],
@@ -5523,12 +5626,13 @@
       "title": "Windows-søkelyset",
       "description": "Utforsk verden i bilder direkte fra skrivebordet. Finn ut mer om dagens bakgrunnsbilde, eller velg et nytt.",
       "copyright": "© Khanh Bui / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e673f116-87ff-19be-b888-e6ba66f4dea1_desktop-b017_ds_valleyofspiritsbolivia_gettyimages-1302388831_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1d6639c3-e45b-e9a2-7913-8aa062e725c0_desktop-b017_ds_valleyofspiritsbolivia_gettyimages-1302388831_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
-        "NO"
+        "NO",
+        "TW"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/56615c4e-0425-4fa3-f048-0cd60a608d9d_desktop-b017_ds_valleyofspiritsbolivia_gettyimages-1302388831_1080x1920.jpg",
       "portrait_width": 1080,
