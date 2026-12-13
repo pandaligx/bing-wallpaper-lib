@@ -2,6 +2,40 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-f9bb3b70a3d21d213d8a4b8283b2c2764ef6de91d2aa15f81d6c7ae5b5df4678",
+      "date": "2026-12-13",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9e045be1-bd00-61e0-ebb6-c0cebfee67db_desktop-b020_ds_llamasfrancenew_gettyimages-622862544_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "title": "警戒的美洲驼",
+      "description": "美洲驼原产于南美洲，但作为忠诚的驮运动物和优质的羊毛来源，它们已经被引进到世界各地。美洲驼也是“活的割草机”，它们积极啃食草地，帮助将草坪修剪得整洁美观。有用吗？当然，但这些毛茸茸的捣蛋鬼也会惹来麻烦。2016 年，在法国比利牛斯山脉的这一带，一群被“雇佣”来帮助维护露营地的美洲驼蜷缩在一条铺设的道路上取暖，恰好挡住了环法自行车赛的道路。（幸运的是，这些特立独行的驼科动物在自行车手到来之前就迅速逃走了，避免了一场连环碰撞。）",
+      "copyright": "© Yann Guichaoua-Photos / Moment / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/009f7229-350d-f66e-0e7c-43719b064185_desktop-b020_ds_llamasfrancenew_gettyimages-622862544_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "f4a722a24f074410e241a1e0ce69b0d539daa91b1344ee0d436f763b8dcfce48"
+    },
+    {
+      "id": "spotlight-e426fb49396532f964d31679d91e0ccb7565620d34043ff7b648e31892d6d9da",
+      "date": "2026-12-13",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6f58eff0-b495-5ebb-8f8b-4fd767a24e5c_desktop-b020_ds_kirksdikdiknamibia_gettyimages-1362776228_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "NZ"
+      ],
+      "title": "Shy sprinter",
+      "description": "It took the help of a telephoto lens to capture this little antelope's extreme close-up. (You can tell by the photo's stark depth of field – notice the crisp focus on the eyes that turns soft toward the nose.) Tiny in stature, the Kirk's dik-dik survives on supreme skittishness, hiding away in scrubby thickets from predators and photographers alike. When a female dik-dik is startled, it'll take off like a shot in a zigzagging, 25-mile-per-hour sprint, chattering warnings to its fellows with an onomatopoeic shout of 'dik-dik-dik'. Kirk's dik-dik is split into two populations in eastern and southwestern Africa – this west-coaster was spotted in the wilds of Namibia in its habitat along the Fish River.",
+      "copyright": "© Reibertb / 500px / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/d4840547-6f82-1a00-c903-b502b487439c_desktop-b020_ds_kirksdikdiknamibia_gettyimages-1362776228_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "f4a722a24f074410e241a1e0ce69b0d539daa91b1344ee0d436f763b8dcfce48"
+    },
+    {
       "id": "spotlight-d8ece0604f4bf20b0ca838ed994ae3a040681399ffbdec45c2ce8d6afe863e22",
       "date": "2026-12-13",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/205d47b0-2ab4-1e34-dc2a-7c9a8c31677b_desktop-b020_ds_porlockbayexmoor_estockphoto_2001-469238-01_rm_3840x2160.jpg",
@@ -17,6 +51,23 @@
       "portrait_width": 1080,
       "portrait_height": 1920,
       "card": "44a0da7745e1af94008a0dd72b3f1d3fb84c844209eb9c58f69ec7365bca48f6"
+    },
+    {
+      "id": "spotlight-d8c3ea78ec38a3b1eb6dc88f18d42291877e7e84811db083c50a34137cb625c8",
+      "date": "2026-12-13",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/14b3ec9c-9d11-69d5-6df1-2d2c5d4cb67f_desktop-b023_ds_mangroveandamans_gettyimages-1472024981_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "title": "海上的一棵树",
+      "description": "虽然面积袖珍的安达曼尼科巴群岛 (Andaman and Nicobar Islands) 坐落在孟加拉湾 (Bay of Bengal) 的另一端，远离印度大陆，但它却构成了该国超过四分之一的海岸线。这片群岛由 836 个小岛组成，从北到南呈弧形绵延约 800 公里，其错综复杂的海岸线大多被红树林所覆盖 - 红树林是喜盐水的树木，其蜿蜒的根系能加固海岸线结构，有助于减缓侵蚀。“红树林”一词指的是约 60 种具有这些特征的植物，其中半数以上都能在安达曼群岛 (Andaman Islands) 的盐水浅滩和沼泽中找到踪迹。",
+      "copyright": "© Vladimir Borzykin / iStock / Getty Images Plus",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/24b8b06c-e549-dc6f-d1d1-be1eeebec9f7_desktop-b023_ds_mangroveandamans_gettyimages-1472024981_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "f4a722a24f074410e241a1e0ce69b0d539daa91b1344ee0d436f763b8dcfce48"
     },
     {
       "id": "spotlight-cdb48dfc307977b9c44174f146dec6060207492d6e6819318c59007546cb9fbf",
@@ -36,6 +87,23 @@
       "card": "8639dae3569309c332585889b335e19a9d7d66fb361de5da75520f066cc41f34"
     },
     {
+      "id": "spotlight-a4cb4c37380279e51f872d0d36d60c66261a132894b399cd3457f8c27e6ef08e",
+      "date": "2026-12-13",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d5658b4d-ad5a-13ae-8902-4ca282c818e9_desktop-b023_ds_paintedstorkindia_gettyimages-1368460815_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "title": "A stork soars",
+      "description": "This still shot of a painted stork was snapped in the midst of a mighty flap, scavenged shrubbery in tow. Such botanical bits and bobs are building material for the stork's nest: Despite their bulk and gangly shape, these waders raise their young way up in the trees, often in colonies of hundreds alongside other waterbirds like herons and pelicans. Of course, with their 3-foot-plus stature, hooked orange beaks, and 'bald' heads, painted storks stick out even in the most crowded of tree canopies.",
+      "copyright": "© Sunil / 500px / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/fe10ee3d-9c42-dfec-289a-2e4d01037f6a_desktop-b023_ds_paintedstorkindia_gettyimages-1368460815_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "f4a722a24f074410e241a1e0ce69b0d539daa91b1344ee0d436f763b8dcfce48"
+    },
+    {
       "id": "spotlight-9c1db10fff343df6a7a065a7f092d6e185f900e78834e080ad015ab10edc2bec",
       "date": "2026-12-13",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/4933d5e1-966d-74e4-3d15-ac59e5a6c219_desktop-b020_ds_bigbenarchway_gettyimages-2193777255_3840x2160.jpg",
@@ -53,6 +121,23 @@
       "card": "44a0da7745e1af94008a0dd72b3f1d3fb84c844209eb9c58f69ec7365bca48f6"
     },
     {
+      "id": "spotlight-70b801391d35b4f7e6d229d423e547c50da4af7ba01747d24d21b21e3d5dcc38",
+      "date": "2026-12-13",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5f4250c9-54bc-7df5-6f38-b58dfe8aae92_desktop-b020_ds_hoggarmountainsalgeria_gettyimages-2055824163_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "BE"
+      ],
+      "title": "Des plateaux hauts et chauds",
+      "description": "L’intrépide photographe qui s’est rendu dans ce haut plateau reculé du Sahara aurait pu garder cette beauté pour lui seul. Nous lui sommes donc reconnaissants d’avoir décidé de nous la faire partager. Nous sommes ici dans le massif du Hoggar, un horizon désertique spectaculaire hérissé de pics grêlés et de flèches volcaniques sculptées par des siècles de vent et d’érosion. Ce massif renferme le mont Tahat, point culminant de l’Algérie, et le plateau de l’Assekrem, un lieu isolé qui servit longtemps de retraite à des moines ermites. Malgré des conditions climatiques difficiles, les monts du Hoggar abritent une faune adaptée au désert et des communautés touaregs nomades qui traversent ces terres depuis des lustres.",
+      "copyright": "© Louis-Michel DESERT / iStock / Getty Images Plus",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/26222754-87ef-9d40-bb1f-20d2810399de_desktop-b020_ds_hoggarmountainsalgeria_gettyimages-2055824163_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "f4a722a24f074410e241a1e0ce69b0d539daa91b1344ee0d436f763b8dcfce48"
+    },
+    {
       "id": "spotlight-3e103c95b198debf95540b5cf6034dc358bd0641a31bb2c93d1df8e3c3a6f342",
       "date": "2026-12-13",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/4e3bd5a4-60be-eabf-393b-8ffeff5f258e_desktop-b022_ds_veratrumviride_gettyimages-1395730852_3840x2160.jpg",
@@ -68,6 +153,57 @@
       "portrait_width": 1080,
       "portrait_height": 1920,
       "card": "44a0da7745e1af94008a0dd72b3f1d3fb84c844209eb9c58f69ec7365bca48f6"
+    },
+    {
+      "id": "spotlight-39f5c6b531041f24effffc44d172e564ec132d3b00a07485aacebc6d9acdc764",
+      "date": "2026-12-13",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/155cc2f6-8826-478b-1f66-ea5128f3fbe9_desktop-b018_ds_safdarjungstombindia_gettyimages-505239248_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "NZ"
+      ],
+      "title": "Twin to the Taj?",
+      "description": "Here in India's capital region, Mughal architecture spans centuries. The pictured Safdarjung's Tomb was built in 1754, more than 120 years after the distant Taj Mahal, from which much of its design was borrowed. In contrast, the nearby Red Fort in central Delhi was built in the 1630s, the same decade as the Taj. Even closer to Safdarjung's Tomb is another Mughal mausoleum, Humayun's Tomb – the palatial garden-tomb complex that inspired all others to come when it was built back in 1565.",
+      "copyright": "© YURY_TARANIK / iStock / Getty Images Plus",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c375229a-0861-1bc8-7b81-dc9e8eec7549_desktop-b018_ds_safdarjungstombindia_gettyimages-505239248_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "f4a722a24f074410e241a1e0ce69b0d539daa91b1344ee0d436f763b8dcfce48"
+    },
+    {
+      "id": "spotlight-32d9254839f6b05dc6064445acdce9fa661b0cdb5ba29bbacd74db6d0f8ce604",
+      "date": "2026-12-13",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e6587796-d5c7-b2cc-e261-f5f169251647_desktop-b026_ds_raudasanduriceland_shutterstock_1607535676_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "title": "A study in…scallops?",
+      "description": "Raudasandur is named for the slightly scarlet tint of its sands, as seen in this wide shot of the 6-mile beach. The name translates to 'red sand' in the local tongue—Icelandic, surprisingly enough given the beachy scenery. While it's the rosy hues that made their way into the name, Raudasandur actually displays a variety of colors throughout the day. The effect is due to a key ingredient in the sand: tiny bits of iridescent scallop shell, which reflect different colors depending on how the sunlight catches them.",
+      "copyright": "© Lukasz Janyst / Shutterstock",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/26b1120b-49ca-8f66-2dca-27a416e8aff1_desktop-b026_ds_raudasanduriceland_shutterstock_1607535676_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "f4a722a24f074410e241a1e0ce69b0d539daa91b1344ee0d436f763b8dcfce48"
+    },
+    {
+      "id": "spotlight-10a27adc791a5812677d1020b91ea4ae1cc84c376104d19aadab574c2ad8508f",
+      "date": "2026-12-13",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c1309742-80c6-6261-2105-91257593720f_desktop-b026_ds_mountainroaditaly_gettyimages-1205068599_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "BE"
+      ],
+      "title": "Épingle alpine",
+      "description": "À l’instar de ce tronçon éclairé par des phares, la plupart des routes de montagne forment une succession de lacets qui zigzaguent à l’assaut des pentes au lieu de grimper directement vers le sommet. Cette forme sinueuse présente deux avantages : tout d’abord, elle permet de conserver des pentes suffisamment faibles pour que des voitures ordinaires puissent les gravir et, deuxièmement, une route droite créerait une voie de descente facile pour les eaux de fonte et autres forces érosives, entraînant des inondations et des glissements de terrain. Naturellement, bien que les itinéraires en lacets constituent à l’évidence la méthode la plus sûre pour construire des routes sur des surfaces pentues, ils procurent inévitablement quelques sueurs froides lorsqu’il s’agit de négocier des épingles à cheveux comme celle de notre photo, prise dans les Alpes italiennes.",
+      "copyright": "© Westend61 / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/5ad956f4-7b4a-5626-d018-3c5a2e72a346_desktop-b026_ds_mountainroaditaly_gettyimages-1205068599_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "f4a722a24f074410e241a1e0ce69b0d539daa91b1344ee0d436f763b8dcfce48"
     },
     {
       "id": "spotlight-0c9de5ea5fd6dc59d81cd6133f29a9f070234cc366da3a10ce886a784bc6b1f6",
@@ -831,9 +967,13 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "US",
         "ZA"
       ],
-      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/d2f6550e-d514-2d91-34ac-2bcc292a6897_desktop-b023_ds_eljeminterior_gettyimages-2188510312_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
     },
     {
       "id": "spotlight-44219c23525b3863aabe5ca5a73e43d77b2912126ed1db830df7ffcb05a01b2f",
@@ -1057,7 +1197,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "BR"
+        "BR",
+        "IN"
       ],
       "title": "Laços com o céu",
       "description": "Nesta foto nítida tirada da Estação Espacial Internacional, vemos as margens recortadas de um lago salgado do Cazaquistão com uma ligação histórica com a exploração espacial. No inverno de 1976, o Lago Tengiz foi o cenário de uma operação de resgate que mobilizou todos os esforços e equipes disponíveis, quando uma espaçonave soviética Soyuz caiu no gelo em temperaturas abaixo de zero, deixando a tripulação submersa por nove horas até ser resgatada. Uma agitação muito maior do que a habitual para este lago pacífico, que mais parece um banhado: hoje em dia, quem observa os céus de Tengiz tem muito mais chance de ver apenas aves chegando para pousar, com mais de 300 espécies (incluindo 22 ameaçadas de extinção) que consideram este sítio Ramsar seu lar.",
@@ -1791,6 +1932,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c7a49f8f-152c-bb72-8805-95cbf05ea542_desktop-b027_ds_springboksouthafrica_superstock_4441-9474_1080x1920.jpg",
@@ -1930,7 +2072,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "NZ"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/14c4fea4-597b-54c8-e70c-1b8db60026af_desktop-b023_ds_antelopecanyonwalls_gettyimages-2195103777_1080x1920.jpg",
       "portrait_width": 1080,
@@ -2032,10 +2175,12 @@
       "title": "A sustainable legacy",
       "description": "This lush, quilted landscape of rice fields is a visual testament to the millennium-old subak irrigation system, which harmonizes farming with ecology and spiritual life. Since the 9th century, Bali's freshwater supply has been managed by local co-ops each centered around Hindu water temples. From lofty sources like Lake Batur—considered Bali's main freshwater source, located about 20 miles north of this farm in Ubud—water spills downhill through networks of weirs and waterways to soak the rice terraces from the highest to the lowest. Flow is directed on a schedule carefully planned by the co-ops, so rice fields may spend a given season either fertile, like the prosperous paddy to our right, or fallow, like the unsown area to our left.",
       "copyright": "© Roberto Moiola / Sysaworld / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d257abf1-5f4b-cb47-230f-de473dd8b498_desktop-b022_ds_ricefieldsubud_gettyimages-2211768303_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8510f4a2-ca54-3682-4c80-73efabff1b12_desktop-b022_ds_ricefieldsubud_gettyimages-2211768303_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "DE",
+        "NZ",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/35710a70-3bbd-be88-9161-50b6126e379d_desktop-b022_ds_ricefieldsubud_gettyimages-2211768303_1080x1920.jpg",
@@ -2887,6 +3032,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "IN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/e1bccb08-b41f-f7a5-82e9-6e31ecf06a9d_desktop-b027_ds_elmorrosanjuan_gettyimages-995992070_1080x1920.jpg",
@@ -3237,10 +3383,11 @@
       "title": "王朝的黎明",
       "description": "在 1939 年更名为泰国之前，这个东南亚国家一直被外界称为暹罗王国 (Kingdom of Siam) - 从某种意义上说，素可泰 (Sukhothai) 就是这一切的开端。这座古城由高棉帝国 (Khmer Empire) 建立，13 世纪中叶被室利·膺它沙罗铁 (Si Inthrathit) 率领的泰族部落推翻政权。之后，素可泰迅速崛起，成为当时几个被称为“曼荼罗”(mandala) 的区域性泰王国之一，最终被更强大的邻国吞并。但室利·膺它沙罗铁的影响力通过其血脉延续了下来，被视为暹罗第一个王朝的开创者。如今，素可泰已被联合国教科文组织列为世界遗产，以保护其具有深远影响的建筑以及运河、池塘和水坝等市政工程。",
       "copyright": "© Mike Behnken / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/074d8ec3-97da-9e0e-fb6f-941fe21f1bb0_desktop-b024_ds_sukhothaithailand_gettyimages-125407609_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/447e092c-5c6f-a8ff-6a76-983a144b0206_desktop-b024_ds_sukhothaithailand_gettyimages-125407609_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "CN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/ec1158e6-f52a-b8a9-baf4-de5453337efd_desktop-b024_ds_sukhothaithailand_gettyimages-125407609_1080x1920.jpg",
@@ -4383,10 +4530,11 @@
       "title": "Windows Spotlight",
       "description": "바탕 화면에서 사진으로 세상을 여행해 보세요. 오늘의 배경 이미지에 대해 자세히 알아보거나 새 배경 이미지를 선택할 수 있습니다.",
       "copyright": "© Darrell Gulin / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/73ca879f-de3a-3289-69f0-9753e4c48e78_desktop-b024_ds_cannonbeachor_superstock_7008-69764746_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1042dd12-eac9-ce91-6e5e-5f3ee21fa013_desktop-b024_ds_cannonbeachor_superstock_7008-69764746_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "DE",
         "KR"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/15c68a41-eaf5-059a-6d1c-aaf1c92474b8_desktop-b024_ds_cannonbeachor_superstock_7008-69764746_1080x1920.jpg",
@@ -5228,6 +5376,7 @@
       "height": 2160,
       "markets": [
         "CA",
+        "IN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/d0ada221-1236-b7ef-cc0e-0954bc76d50a_desktop-b018_ds_peahensricefield_gettyimages-2171530356_1080x1920.jpg",
@@ -5514,12 +5663,13 @@
       "title": "A beacon reborn",
       "description": "On this North Carolina island best known for a 16th-century colony that mysteriously vanished, a lost lighthouse lives on in replica. The Roanoke Marshes Lighthouse is a reconstruction of a screw-pile light that stood from 1877 to 1955 in the middle of Croatan Sound, several miles from here on Roanoke Island's opposite side. After its decommissioning, a failed attempt at moving the light sent it sinking to the bottom of the sound. Completed by history-conscious locals in 2004, the reconstructed light now houses a free museum and features a Fresnel lens similar to the original beacon's.",
       "copyright": "© jared lloyd / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/515c9c5b-d9bc-8da8-c12d-150871154fc9_desktop-b021_ds_roanokemarsheslight_gettyimages-2200984776_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c7091e40-80a7-a955-df51-93131a73321a_desktop-b021_ds_roanokemarsheslight_gettyimages-2200984776_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "ES",
+        "IN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b9b02238-1d0a-75b0-34ef-b0d922bf2c86_desktop-b021_ds_roanokemarsheslight_gettyimages-2200984776_1080x1920.jpg",
@@ -5851,6 +6001,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "DE",
         "NO"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/34beabec-7f41-7826-7cc9-abd0ab173a10_desktop-b022_ds_ibexfrance_gettyimages-145680106_1080x1920.jpg",
@@ -6169,10 +6320,11 @@
       "title": "Glorious Galicia",
       "description": "Misty and mild in contrast to the semi-arid interior, this section of Spain has a similar climate to Britain, New Zealand, or the Pacific Northwest. Though that means sunbathing isn't often on the bingo card in Galicia, the beach offers beautiful views of the jagged granite coastline and open Atlantic beyond. Indeed, watching the seas is something of an industry here: Galicia's coast boasts 44 lighthouses across its many inlets and islets.",
       "copyright": "© Arctic-Images / Stone / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/196a2eab-83e4-e468-1136-4778065c787d_desktop-b017_ds_valdovinogalicia_gettyimages-681907075_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/fee6a6a5-a0ca-b0a1-88de-a9562c28936a_desktop-b017_ds_valdovinogalicia_gettyimages-681907075_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "DE",
         "HK",
         "US"
       ],
@@ -6524,6 +6676,7 @@
       "portrait_width": 1080,
       "portrait_height": 1920,
       "markets": [
+        "BE",
         "CN",
         "FR",
         "US"
