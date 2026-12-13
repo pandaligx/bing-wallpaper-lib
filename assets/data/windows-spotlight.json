@@ -110,6 +110,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "US"
       ],
       "title": "A stork soars",
@@ -119,6 +120,23 @@
       "portrait_width": 1080,
       "portrait_height": 1920,
       "card": "f4a722a24f074410e241a1e0ce69b0d539daa91b1344ee0d436f763b8dcfce48"
+    },
+    {
+      "id": "spotlight-9d495865769ab7fa79150aa34f40990ea0d64039ed72ffe781bb4c52a8d6125b",
+      "date": "2026-12-13",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3c2750cf-323e-3afb-006d-9d6d76585498_desktop-b027_ds_fieldsnicolausca_gettyimages-862037890_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "title": "加利福尼亚州农野风光",
+      "description": "我们总以为农业是美国中部腹地的特色产业，但西海岸同样拥有规模庞大的农业产区。这张俯瞰图拍摄的是萨克拉门托谷地 (Sacramento Valley) 的农田。这片绿意盎然的谷地坐落着加州热闹却少有游客到访的州府，它只是广阔中央谷地的一隅：广袤的中央谷地 (Central Valley) 夹在加利福尼亚州海岸山脉与内华达山脉 (Sierra Nevada) 两大山系之间。而“夹”这个词用得恰到好处，因为这片肥沃的巨型盆地很可能就是你午餐食材的来源地。以中央谷地为支柱，加州的农业产出了美国超过一半的水果、蔬菜和坚果。",
+      "copyright": "© Nicolo Sertorio / Stone / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/a8968b26-6059-ee83-c019-5895777f4083_desktop-b027_ds_fieldsnicolausca_gettyimages-862037890_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "71d48f2803777d57d1586481a58d67596ac6481355cf0ee7b6025f9352aef8b9"
     },
     {
       "id": "spotlight-9c1db10fff343df6a7a065a7f092d6e185f900e78834e080ad015ab10edc2bec",
@@ -206,6 +224,23 @@
       "card": "f4a722a24f074410e241a1e0ce69b0d539daa91b1344ee0d436f763b8dcfce48"
     },
     {
+      "id": "spotlight-2ec381f23e8b008c18e46cf5db3737da0d36f01518a68a6ebb1266317dd1c4c6",
+      "date": "2026-12-13",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c847ca4a-ef99-f42e-ae56-275305f2c357_desktop-b026_ds_ansesourcedargent_estockphoto_2500-298349-01_rm_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CA"
+      ],
+      "title": "Boulder on the beach",
+      "description": "Cutting a staggered stegosaurus-spine shape against blue skies, this streaky stone hulk is one of many on this Seychelles shore. The boulder-bound beach of Anse Source d'Argent – located on the granitic isle of La Digue – has long been a favourite of photographers, who are drawn to its contoured, dark granite boulders, pristine white sand and turquoise-coloured water. Beachcombers and sun worshippers also flock to the Seychelles because of the consistently great weather – daily high temperatures almost always stay within a comfortable range between 24 and 32 degrees Celsius year-round.",
+      "copyright": "© Bernd Grundmann / Huber / eStock Photo",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/3abf22e0-15f4-1215-846e-011923820e46_desktop-b026_ds_ansesourcedargent_estockphoto_2500-298349-01_rm_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "71d48f2803777d57d1586481a58d67596ac6481355cf0ee7b6025f9352aef8b9"
+    },
+    {
       "id": "spotlight-21fb8bdca9a224b033981549f6cd1287709cc3bc31facba0b564ec18f742b265",
       "date": "2026-12-13",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/69c36ac0-a4a3-18ef-fd04-39fd8465caff_desktop-b021_ds_redtadrartalgeria_gettyimages-2055688569_3840x2160.jpg",
@@ -221,6 +256,23 @@
       "portrait_width": 1080,
       "portrait_height": 1920,
       "card": "fa1dc55cdcfd6d2f04bf55c3d54b885fa584ba2c411b45af36e9176f4ff4528b"
+    },
+    {
+      "id": "spotlight-191834e6a1b599bb2da0664217c31b4c75d2556b8ef61e822f451dfcae552d8d",
+      "date": "2026-12-13",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0f8ecccd-594b-6f7f-9cbd-cca18651fbf6_desktop-b019_ds_binalongbaytasmania_gettyimages-1348136289_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CA"
+      ],
+      "title": "Blazing boulders",
+      "description": "The Bay of Fires is named not for its notable ember-coloured granite (whose tint is actually a crust of orange lichen), but for bonfires spied here from the sea by a British ship captain in 1773. Those fires belonged to the Aboriginal Tasmanians, who were first to enjoy the beauty of this wild island, now one of the six states of Australia. The Bay of Fires' wave-washed white sands frequently earn it a ranking on world's-best-beach lists, even beating out mainland mainstays such as Bondi Beach and Surfers Paradise.",
+      "copyright": "© zetter / iStock / Getty Images Plus",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/de27fd2c-a7a6-cadc-adf3-e9256033e687_desktop-b019_ds_binalongbaytasmania_gettyimages-1348136289_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "71d48f2803777d57d1586481a58d67596ac6481355cf0ee7b6025f9352aef8b9"
     },
     {
       "id": "spotlight-10a27adc791a5812677d1020b91ea4ae1cc84c376104d19aadab574c2ad8508f",
@@ -344,13 +396,17 @@
       "title": "Windows 焦點",
       "description": "直接在桌面用圖片探索世界。深入了解今天的背景影像，或選擇一張新影像。",
       "copyright": "© Onfokus / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a101aa74-6f0d-08b6-78d1-7b58cac64d5f_desktop-b017_ds_icelandauroraicebergs_shutterstock_191911313_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/86205ca2-f830-ee7b-d8cb-38883d8668ba_desktop-b017_ds_icelandauroraicebergs_shutterstock_191911313_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "NO",
         "TW"
       ],
-      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b63d1382-1fda-da8d-9aff-aa5ea3e030c3_desktop-b017_ds_icelandauroraicebergs_shutterstock_191911313_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
     },
     {
       "id": "spotlight-d7a6384e6e38cf5218df19d13e274f4f98dcea70772b6756dc3602104d3755f9",
@@ -377,7 +433,8 @@
       "height": 2160,
       "markets": [
         "CH",
-        "ES"
+        "ES",
+        "NO"
       ],
       "title": "Spa für die Seele?",
       "description": "Die Galtaji-Tempelanlage liegt versteckt in einer Schlucht zwischen felsigen Hügeln außerhalb von Jaipur, Indien, und erstreckt sich über fast einen Kilometer abschüssiges Gelände. Eine kalte Quelle hoch in den Hügeln ergießt sich in sieben Tempelteiche namens „Kunds“, die inmitten der Tempel in unterschiedlichen Höhen liegen. Diese Gewässer gelten im Hinduismus als heilig, und Galtaji zieht gläubige Menschen aus ganz Indien an, die in den Kunds baden. (Der Gewässer am unteren Rand unseres Fotos ist Galta Kund, der als der heiligste von allen gilt.) Neben hinduistischen Pilgern und neugierigen Touristen finden Sie hier noch eine weitere, schelmischere Kohorte: Ein Rudel von mehreren Dutzend Rhesusaffen, bekannt als die „Galta Gang“, lebt in den Tempeln und stibitzt oft Snacks sowie glänzende Gegenstände von unachtsamen Reisenden.",
@@ -448,13 +505,17 @@
       "title": "Une pyramide précolombienne",
       "description": "Le nom de cette ancienne ville maya, Uxmal, viendrait d’un terme qui signifie « construit trois fois ». Cela ne raconte qu’une partie de l’histoire de la Pyramide du Magicien. Bien que la légende prétende qu’un sorcier, petit mais puissant, l’ait fait surgir en une seule nuit, nous savons qu’en réalité, elle fut bâtie non pas en une fois ni même en trois, mais sur au moins cinq phases étalées sur quatre siècles. Chaque époque ajouta une hauteur significative à cet édifice de pierre qui mesure aujourd’hui 35 mètres. Bien que le temps les ait érodées et patinées depuis la pose des derniers blocs, les ruines d’Uxmal comptent parmi les sites mayas les mieux préservés du Yucatán et se repèrent de loin grâce à cette grande pyramide proéminente.",
       "copyright": "© Wirestock / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2dbbccf3-91f3-9421-590c-1a740b72b6fb_desktop-b027_ds_pyramidofthemagician_gettyimages-1438637567_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6b78c5a5-31fc-73fb-2612-6b96da899ec7_desktop-b027_ds_pyramidofthemagician_gettyimages-1438637567_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "FR"
       ],
-      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/7e36365d-b9de-3bb6-5f72-1f2d479110b8_desktop-b027_ds_pyramidofthemagician_gettyimages-1438637567_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
     },
     {
       "id": "spotlight-c3547d7141b39fa147b2f83eb0e8a5349f66e01f598154033a426bfba08d4917",
@@ -537,6 +598,7 @@
       "height": 2160,
       "markets": [
         "AU",
+        "BR",
         "DE",
         "ZA"
       ],
@@ -805,9 +867,13 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "TW"
       ],
-      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/d445bd43-2e89-4736-15ec-0f7a133cb7bc_desktop-b023_ds_santodomingochiapas_shutterstock_2648276215_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
     },
     {
       "id": "spotlight-710e79e75e6428d455b65faa7d71afd66fde17c3c268a5f829f2abe7c29c1f1b",
@@ -1169,6 +1235,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "CN"
       ],
       "title": "奥林匹克规格的景观",
@@ -1914,10 +1981,11 @@
       "title": "Highland hotspot",
       "description": "Set about 16,000 feet above sea level, Sol de Mañana is one of the most extreme geothermal zones on the planet. Rife with bubbling mudpots, steaming fumaroles, and sulfur-stained sediment—all fueled by volcanic heat just beneath the surface—this unique environment reminds us that Earth's molten interior is always looking for ways to sneak out. The streaks of orange, white, and rust-red seen in this aerial shot are the results of mineral deposits and microbes that thrive in these infernal conditions. Despite its remote location on the Altiplano of southwestern Bolivia, Sol de Mañana draws plenty of scientists and curious travelers seeking a glimpse into our planet's hidden inner workings.",
       "copyright": "© mihtiander / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c87529c4-33e7-4771-55f6-9d9f5fc776e3_desktop-b020_ds_soldemananabolivia_gettyimages-1203693975_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/33f5897e-f3fc-bf25-4ab5-4e2fbd1f749c_desktop-b020_ds_soldemananabolivia_gettyimages-1203693975_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "NO",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/712896a2-530f-e320-2b92-b8ed39155860_desktop-b020_ds_soldemananabolivia_gettyimages-1203693975_1080x1920.jpg",
@@ -3460,10 +3528,11 @@
       "title": "A beachy bank",
       "description": "Off the southern coast of Zanzibar, near the fishing village of Kizimkazi, lies a fleeting island of white sand surrounded by turquoise waters. This is Pungume Sandbank, a (sometimes) dry spot in the sea that's a popular stop for boat tours and snorkelers. At low tide, the bank emerges like a mirage, offering a perfect spot to relax, swim, or picnic in the middle of the Indian Ocean. The area is also known for dolphin sightings and coral reefs teeming with colorful marine life.",
       "copyright": "© Eloi_Omella / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4337c4cb-f975-0384-e0de-8dbfdb44cd63_desktop-b021_ds_kizimkazizanzibar_gettyimages-2198492251_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/398644d5-4de0-6ab3-758c-1d7c7b096d16_desktop-b021_ds_kizimkazizanzibar_gettyimages-2198492251_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "DE",
         "US"
       ],
@@ -3875,6 +3944,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "CN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/746b6c0f-0509-d62f-fac3-d095751db328_desktop-b019_ds_sunsetcuernosdelpaine_gettyimages-516134610_1080x1920.jpg",
@@ -3905,11 +3975,12 @@
       "title": "我们来了解一些关于露珠的小知识",
       "description": "这张微距照片中的露珠是如何形成的？就像相对湿度一样，与相对条件有关 - 空气中的水分含量与给定温度下能够容纳的水分含量的比率。这听起来可能有点复杂，但可以这样理解：当气温较低时（比如在夜间），空气在达到饱和状态或露点之前所能容纳的水分会变少。那些无法被容纳的水分总得有个去处，而广阔的草地拥有很大的表面积，为大量多余的水分提供了凝结之所。随着白天到来，气温升高，空气能够通过蒸发吸纳更多水分，也就不会再形成这样的露珠。",
       "copyright": "© Iro Kiorapostolou / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c2f98640-62ef-8b5f-ff86-578490ee02f9_desktop-b019_ds_dewgrass_gettyimages-1318694738_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/15d13f0d-e965-0ce0-9fc9-92fd8462d50f_desktop-b019_ds_dewgrass_gettyimages-1318694738_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "NO"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/e63697ee-da81-21cf-0dd2-13f56c40daa9_desktop-b019_ds_dewgrass_gettyimages-1318694738_1080x1920.jpg",
       "portrait_width": 1080,
@@ -4083,6 +4154,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/61b1a7b2-9451-9733-384f-d6a787b6ead9_desktop-b027_ds_geroldseebavaria_gettyimages-1060377066_1080x1920.jpg",
@@ -5869,7 +5941,8 @@
         "BE",
         "CN",
         "HK",
-        "TW"
+        "TW",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/cff83c62-9b6e-b81f-d9d1-7b9c8107dca3_desktop-b021_ds_pannameenajaipur_gettyimages-1770526714_1080x1920.jpg",
       "portrait_width": 1080,
