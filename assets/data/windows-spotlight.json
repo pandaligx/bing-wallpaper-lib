@@ -76,7 +76,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "IT"
+        "IT",
+        "NL"
       ],
       "title": "Spiagge ricche di anima",
       "description": "Il romanziere Nikos Kazantzakis, a cui oggi è intitolato l’aeroporto internazionale della sua isola natale, scrisse: &quot;A Creta c’è una sorta di fiamma, chiamiamola anima, qualcosa di più potente sia della vita che della morte&quot;. Aveva colto nel segno: da quando il popolo minoico entrò nell’Età del Bronzo intorno al 3100 a.C., questa isola, la più grande tra le tante della Grecia, ha ospitato la più antica civiltà tecnologicamente avanzata d’Europa. La cultura minoica è esistita per oltre 2.000 anni e potrebbe essere stata in parte distrutta dalla massiccia eruzione vulcanica di Thera, l’odierna Santorini, un’altra isola dell'Egeo . Ma, fedeli alle parole di Kazantzakis, gli esseri umani hanno continuato ad abitare l’isola nonostante le difficoltà e oggi essa ospita più di 600.000 persone.",
@@ -85,6 +86,23 @@
       "portrait_width": 1080,
       "portrait_height": 1920,
       "card": "8639dae3569309c332585889b335e19a9d7d66fb361de5da75520f066cc41f34"
+    },
+    {
+      "id": "spotlight-cb45792ca8d9ba5770efda1a78253d78022c6949e83ac9b959f8194ff96cc90d",
+      "date": "2026-12-13",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e5e39a0f-6467-1714-8ccb-989f4348c006_desktop-b024_ds_dunlucecastle_gettyimages-659437730_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "title": "The Red Earl's ruin",
+      "description": "One of many 'Game of Thrones' filming locations across Northern Ireland, Dunluce Castle has a history that sounds straight out of Westeros. Built in the 13th century by the Red Earl of Ulster, it soon became the stronghold of the McQuillan clan, lords of the coastal realm known as the Route. Through a series of battles and betrayals, the Route fell to their rivals, the McDonnells, who made Dunluce their luxury palace. But by 1690—a few lost battles and spent treasury vaults later—the destitute McDonnells abandoned the property. After centuries in ruin, it's now a United Kingdom scheduled monument—and a pop culture pilgrimage since it served onscreen (with digital additions) as Pyke, the precarious keep of House Greyjoy.",
+      "copyright": "© DieterMeyrl / E+ / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/4cb43a36-993d-a747-1df8-1c505c37a859_desktop-b024_ds_dunlucecastle_gettyimages-659437730_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "1faf6d56afcc9d817a2a7af11c229db86620ce57b85b2835ee01fbad5e899515"
     },
     {
       "id": "spotlight-c95bd6382ff0ea36b3d1a6f34fe61219b31bdef96d74d27fb0cd4099e17b829d",
@@ -171,6 +189,23 @@
       "portrait_width": 1080,
       "portrait_height": 1920,
       "card": "f4a722a24f074410e241a1e0ce69b0d539daa91b1344ee0d436f763b8dcfce48"
+    },
+    {
+      "id": "spotlight-6c56a36b53976fb5d03ed57b1ce146e2a876c0b7c05c69d11a3e94a7f54da890",
+      "date": "2026-12-13",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5fb45a01-2197-55cd-4d86-510589a08658_desktop-b024_ds_cerrotorrereflection_gettyimages-1945137749_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "title": "攀登者的巨大挑战",
+      "description": "越过漂浮的冰山与崎岖的安第斯山脉 (Andes Mountains) 坡地远眺，托雷峰 (Cerro Torre) 在巴塔哥尼亚 (Patagonia) 的天际线下勾勒出令人过目难忘的轮廓。近乎垂直的托雷峰曾被视为不可攀登的存在。1970 年，第一支确认登顶的队伍通过凿入一连串锚栓，形成类似梯子的路线，才实现这一壮举。此后多年，无人能在没有这些岩钉辅助的情况下登顶，直至 2012 年一支队伍成功登顶，儿他们在下撤途中拆除了这条锚点路线。尽管此举再次提高了攀登难度，但此后仍有多次成功登顶记录，其中部分程征甚至是通过自由独攀实现的。",
+      "copyright": "© Marco Bottigelli / Moment / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/6ad91fc9-d610-5951-7e8f-f86a84c67859_desktop-b024_ds_cerrotorrereflection_gettyimages-1945137749_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "1faf6d56afcc9d817a2a7af11c229db86620ce57b85b2835ee01fbad5e899515"
     },
     {
       "id": "spotlight-3e103c95b198debf95540b5cf6034dc358bd0641a31bb2c93d1df8e3c3a6f342",
@@ -745,9 +780,13 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CH",
         "IT"
       ],
-      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/af801bbc-649d-e90e-2601-0577f68624a1_desktop-b021_ds_tossademartree_gettyimages-1051049532_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
     },
     {
       "id": "spotlight-8712560dbbd638ae9465e3ff821c2685a340ae191c940d54a7d052afd79ad26b",
@@ -812,6 +851,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "title": "Basque in the sun",
@@ -1818,10 +1858,11 @@
       "title": "Wet and wild",
       "description": "The southwesternmost stretch of the Indian subcontinent has been known as the Malabar Coast for more than a millennium. Crossing four modern Indian states (including this one, Kerala), the beachy strip between the Western Ghats mountain range and the frothy Indian Ocean is one of the wettest parts of the country, and the first to receive monsoon rains each year. The extreme seasonal weather powers the Western Ghats' rich rainforests, home to 30% of all plant and animal species found in India—including more than 300 threatened ones. Another regional rarity: a special coffee variety known as Monsooned Malabar. These coffee trees are exposed to heavy rain and winds for months, resulting in a swollen, pale bean with almost no acidity.",
       "copyright": "© Anantha Krishnan / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9c0d65da-7cbd-8311-e491-5b6c627272b2_desktop-b021_ds_keralaindiacoast_gettyimages-1425265015_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c87fe7e5-beb0-1803-7358-1c7ceb8dfebd_desktop-b021_ds_keralaindiacoast_gettyimages-1425265015_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CH",
         "HK",
         "KR",
         "US"
@@ -1928,11 +1969,12 @@
       "title": "亚利桑那州的雪景",
       "description": "北缘 (North Rim) 是大峡谷国家公园 (Grand Canyon National Park) 少数几处每年冬季都会降雪的区域之一。大雪迫使国家公园管理局在冬季关闭该区域，因此很少有游客能亲眼目睹像照片中这般令人惊叹的景色。2025 年，北缘的开放季格外短暂，彼时龙布拉沃大火 (Dragon Bravo Fire) 席卷此地，多座历史建筑遭焚毁，其中就包括北缘园区管理总部。如今，来到北缘的游客将见证一片正在恢复中的森林景观，新的生命正从灰烬中重生。",
       "copyright": "© Rodger Crossman / 500px Plus / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d59b65ae-c2a9-80f4-4e51-61c42a8c584f_desktop-b027_ds_grandcanyonwinter_gettyimages-2030359595_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/53939685-27dc-e8fb-28b0-bb7cb7157d48_desktop-b027_ds_grandcanyonwinter_gettyimages-2030359595_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "NL",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/36c34512-2b8a-521a-0668-da0b84641ea4_desktop-b027_ds_grandcanyonwinter_gettyimages-2030359595_1080x1920.jpg",
@@ -1981,10 +2023,11 @@
       "title": "Highland hotspot",
       "description": "Set about 16,000 feet above sea level, Sol de Mañana is one of the most extreme geothermal zones on the planet. Rife with bubbling mudpots, steaming fumaroles, and sulfur-stained sediment—all fueled by volcanic heat just beneath the surface—this unique environment reminds us that Earth's molten interior is always looking for ways to sneak out. The streaks of orange, white, and rust-red seen in this aerial shot are the results of mineral deposits and microbes that thrive in these infernal conditions. Despite its remote location on the Altiplano of southwestern Bolivia, Sol de Mañana draws plenty of scientists and curious travelers seeking a glimpse into our planet's hidden inner workings.",
       "copyright": "© mihtiander / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/33f5897e-f3fc-bf25-4ab5-4e2fbd1f749c_desktop-b020_ds_soldemananabolivia_gettyimages-1203693975_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c87529c4-33e7-4771-55f6-9d9f5fc776e3_desktop-b020_ds_soldemananabolivia_gettyimages-1203693975_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "NO",
         "US"
       ],
@@ -2003,6 +2046,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "GB",
         "US"
       ],
@@ -2394,10 +2438,11 @@
       "title": "Jazzed for juniper",
       "description": "Juniper isn't just the key ingredient in a refreshing gin and tonic, but also the backbone of an important Wild West biome. Pinyon-juniper woodlands cover much of the mountain states' middle elevations between 4,500 and 7,500 feet, acting as a buffer between scrubby plains below and tall pines above. Often, pinyons and junipers are virtually the only plant life in these arid areas. Some specimens, like this Utah juniper in Capitol Reef National Park, attain impressive sizes (not to mention interesting shapes) despite the dry, low-nutrient soil.",
       "copyright": "© Smit / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/047036f3-2dc4-eb3c-8c1d-fb49d4018cd0_desktop-b017_ds_junipercapitolreef_gettyimages-1044760074_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/81d703d3-cd9b-6449-1411-3b21b223e21c_desktop-b017_ds_junipercapitolreef_gettyimages-1044760074_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CH",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/3cc195ce-12c2-2cbb-3eb7-f99dc0279596_desktop-b017_ds_junipercapitolreef_gettyimages-1044760074_1080x1920.jpg",
@@ -2432,6 +2477,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "CN",
         "US"
       ],
@@ -2572,6 +2618,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CH",
         "ES",
         "US"
       ],
@@ -3085,6 +3132,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "KR",
         "US"
       ],
@@ -3547,11 +3595,12 @@
       "title": "四面环海的天际线",
       "description": "在加拿大不列颠哥伦比亚省 (British Columbia) 最大的城市温哥华，核心区域浓缩在一座狭小的半岛上，超过 6 万名加拿大都市人聚居在仅 3.9 平方公里的摩天大楼密集区，这还不到这片四面环海的狭长土地面积的一半。温哥华市中心占据了半岛的南部区域，北部则坐落着图中展示的斯坦利公园 (Stanley Park)，它堪称温哥华庞大绿地体系中的典范。公园的海堤边缘沿线点缀着海滩、凉亭和迷你铁路等景点，还有徒步小径引导游客深入探索未铺设道路的自然秘境。不过，可别在树林里迷路了：尽管身处都市之中，斯坦利公园的中心却是一片茂密的原始森林，其中一些花旗松和西部红杉树龄已逾百年，高度突破 60 米。",
       "copyright": "© LeonU / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/71a8b19e-1e44-3eaf-4304-8c935c6a4405_desktop-b023_ds_vancouverskyline_gettyimages-963385076_3840x2160_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/fe6f73de-46d5-75b6-9136-a7c089afcb57_desktop-b023_ds_vancouverskyline_gettyimages-963385076_3840x2160_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "NL",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0c568eea-e0d5-fa0b-77e7-9a8fb334178e_desktop-b023_ds_vancouverskyline_gettyimages-963385076_1080x1920.jpg",
@@ -3709,10 +3758,11 @@
       "title": "鱼儿要小心",
       "description": "鲜亮的羽翼和精准的捕猎技巧，使得翠鸟科鸟类成为全球观鸟者的最爱。普通翠鸟遍布欧洲、亚洲和北非，常常如同蓝色电光般一闪而过，俯冲捕捉水中猎物。在静息时 - 比如这只摄于德国的个体 - 翠鸟通常会一动不动地栖于水面上方，耐心地搜寻游鱼踪迹。如果根本看不到翠鸟的身影，可能意味着生态系统出现了问题：翠鸟对水质高度敏感，因此被视为指示物种。",
       "copyright": "© Photo Art / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/544b22a1-80a4-ee64-0c21-3cc1a9b43740_desktop-b023_ds_kingfishergermany_gettyimages-1352980505_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/33c3ca8c-63b3-f264-5ee9-a34964b39665_desktop-b023_ds_kingfishergermany_gettyimages-1352980505_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "CN",
         "NL"
       ],
@@ -5168,11 +5218,12 @@
       "title": "A bug's bane",
       "description": "The colourful plumage, the winter layovers in the tropics – who doesn't love the European bee-eater? Bees. Bee-eaters really do eat bees, and other insects as well. They catch bugs midair, carry them to a perch and pound them to rub out most or all of the venom, making them safe to eat. You can find these jewel-toned birds throughout much of Europe, especially in nature reserves and parks. It's easy to see why they're a favourite subject of photographers, whether perching, flying, hunting or (as it seems here) bragging about their daily haul of bees.",
       "copyright": "© Martin Demmel / ImageBROKER on Offset",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/86b60734-c9d0-6ad0-dc23-3ba463828803_desktop-b024_ds_beeeatersspain_shutterstock_offset_1877629123.jpg_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ef329879-3551-3527-9244-ad6cd9315292_desktop-b024_ds_beeeatersspain_shutterstock_offset_1877629123.jpg_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
+        "NL",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/e0098bd7-5956-5cba-5733-f3ac86402250_desktop-b024_ds_beeeatersspain_shutterstock_offset_1877629123.jpg_1080x1920.jpg",
@@ -6102,12 +6153,13 @@
       "title": "Dune per giorni e giorni",
       "description": "Il deserto del Namib, uno dei più antichi e aridi del mondo, si estende lungo la costa della Namibia in un'ipnotica distesa di dune dorate. Vicino alla città costiera di Swakopmund, gli amanti del brivido si alzano in volo per ammirare questo paesaggio surreale. Il parapendio qui offre una prospettiva unica sulle sabbie mutevoli e sulla bellezza del deserto. Dall'alto delle dune, potresti anche avvistare la fauna del deserto che abita questo luogo aspro, come struzzi e orici.",
       "copyright": "© P. Medicus / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4d38cda5-09b7-648e-6dc8-c9cb2beaa84d_desktop-b022_ds_paraglidernamibdesert_gettyimages-522755557_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0b50bbd5-bc5f-448b-6437-8f92258599f0_desktop-b022_ds_paraglidernamibdesert_gettyimages-522755557_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
-        "IT"
+        "IT",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/477c4aed-27c3-7c36-a546-3b19cf65c542_desktop-b022_ds_paraglidernamibdesert_gettyimages-522755557_1080x1920.jpg",
       "portrait_width": 1080,
@@ -6395,6 +6447,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "US",
         "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/de1e851f-85e5-15f9-7c96-bc1928c1b8c6_desktop-b020_ds_arcticfoxalaska_gettyimages-468029675_1080x1920.jpg",
