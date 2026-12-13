@@ -2,6 +2,40 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-cdb48dfc307977b9c44174f146dec6060207492d6e6819318c59007546cb9fbf",
+      "date": "2026-12-13",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7139de31-d3f6-507f-8b27-be681d1ae157_desktop-b027_ds_creteshore_gettyimages-517717345_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "IT"
+      ],
+      "title": "Spiagge ricche di anima",
+      "description": "Il romanziere Nikos Kazantzakis, a cui oggi è intitolato l’aeroporto internazionale della sua isola natale, scrisse: &quot;A Creta c’è una sorta di fiamma, chiamiamola anima, qualcosa di più potente sia della vita che della morte&quot;. Aveva colto nel segno: da quando il popolo minoico entrò nell’Età del Bronzo intorno al 3100 a.C., questa isola, la più grande tra le tante della Grecia, ha ospitato la più antica civiltà tecnologicamente avanzata d’Europa. La cultura minoica è esistita per oltre 2.000 anni e potrebbe essere stata in parte distrutta dalla massiccia eruzione vulcanica di Thera, l’odierna Santorini, un’altra isola dell'Egeo . Ma, fedeli alle parole di Kazantzakis, gli esseri umani hanno continuato ad abitare l’isola nonostante le difficoltà e oggi essa ospita più di 600.000 persone.",
+      "copyright": "© milangonda / iStock / Getty Images Plus",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/ea2219d3-6ab4-33e6-1a3a-8b8dc28c5149_desktop-b027_ds_creteshore_gettyimages-517717345_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "8639dae3569309c332585889b335e19a9d7d66fb361de5da75520f066cc41f34"
+    },
+    {
+      "id": "spotlight-09bf41aa5ef4e4d00e1e3e29ba42bfd6fde1d03c6364211af3d3ae78b04cc3fe",
+      "date": "2026-12-13",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5396fdf1-cca5-21c2-0eae-a01b972e166a_desktop-b018_ds_hairywoodpecker_gettyimages-1820622850_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "JP"
+      ],
+      "title": "つつく行為と害虫駆除",
+      "description": "キツツキは、その名のとおりに木をつつき、穴を開けて枯らそうとしているように見えるかもしれませんが、実は森が存続するのに欠かせない存在です。キツツキがつつくのは、さまざまな昆虫の幼虫や成虫が入っている枯れた部分や腐朽した部分であり、その虫害が木全体に広がることを防いでいます。木はキツツキのくちばしで穴を開けられても枯れることがなく、キツツキは木の健康を害するシロアリなどの虫を大量に食べます。この働き者のセジロアカゲラは、北米全土で林業サービスを提供しており、津々浦々でよく見られます。",
+      "copyright": "© Carol Hamilton / iStock / Getty Images Plus",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/93aab1e2-542f-e86e-bcc3-1deb392b090b_desktop-b018_ds_hairywoodpecker_gettyimages-1820622850_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "8639dae3569309c332585889b335e19a9d7d66fb361de5da75520f066cc41f34"
+    },
+    {
       "id": "spotlight-fffdf7d8c153b021fed10c3dbbd2dd730a92f8036526b962d913e61c8afc5eaf",
       "date": "2026-12-12",
       "title": "微生物と火星",
@@ -108,6 +142,7 @@
       "height": 2160,
       "markets": [
         "HK",
+        "IT",
         "NL"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
@@ -175,9 +210,13 @@
       "height": 2160,
       "markets": [
         "BR",
-        "NZ"
+        "NZ",
+        "US"
       ],
-      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/304b3cc5-8016-20c2-6610-3d0d85bc6b3a_desktop-b024_ds_7colouredearths_estockphoto_2001-218491-01_rm_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
     },
     {
       "id": "spotlight-b7523b4c3540b0c32f63eef22a7e4519bc4904c4c3e8e83b76b23e2af36274f9",
@@ -240,7 +279,8 @@
       "height": 2160,
       "markets": [
         "AU",
-        "DE"
+        "DE",
+        "ZA"
       ],
       "title": "Sternenwiege",
       "description": "Aus einer weiteren Perspektive betrachtet sieht dieser im Englischen als „Lobster Nebula“ bezeichnete Emissionsnebel tatsächlich wie die astronomisch große Kralle eines Gliederfüßers aus, aber eine vergrößerte Ansicht dieses Weltraumkrebses offenbart eine Komplexität, die wir erst seit Kurzem zu verstehen beginnen. Die unzähligen funkelnden Punkte in unserem Bild gehören zu den neugeborenen Sternen des offenen Sternhaufens Pismis 24, eines Sternenentstehungsgebiets, in dem einige der schwersten und hellsten Sterne zu finden sind, die wir kennen. Pismis 24-1, hier unten in der Mitte zu sehen, ist der massereichste Stern des Sternhaufens. Einst galt er als der größte bekannte Stern, später stellte sich jedoch heraus, dass es sich um ein Mehrfachsystem handelt, dessen einzelne Sterne immer noch Dutzende Male größer und heller sind als die Sonne.",
@@ -274,13 +314,17 @@
       "title": "Ein temporärer Wasserpark",
       "description": "Im Nationalpark Lençóis Maranhenses fallen jährlich fast 130 Zentimeter Regen, und etwa 70 % davon fallen während der Regenzeit zwischen Januar und Mai. Das Regenwasser füllt die Täler zwischen den Dünen, und eine undurchlässige Gesteinsschicht unter dem Sand verhindert den Abfluss, wodurch sich zahlreiche Lagunen bilden. Die temporären, schleifenartigen Seen locken Schwimmer und andere Wassersportler wie diese Kitesurfer an, bevor sie wieder verschwinden. Und das passiert schnell: Sobald die Trockenzeit beginnt, verlieren die Gewässer bis zu etwa 90 Zentimeter pro Monat, bis die nächste Regenzeit sie wieder auffüllt.",
       "copyright": "© Amazing Aerial Premium / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9ba75225-e0a1-44f0-08d7-68302fb7986b_desktop-b021_ds_kiteboarderslencoisbrazil_shutterstock_offset_2581543215_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5cb6f79d-9f8e-a0b2-9c02-a2bdd04d3050_desktop-b021_ds_kiteboarderslencoisbrazil_shutterstock_offset_2581543215_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CH"
+        "CH",
+        "MX"
       ],
-      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/57f4ce6a-594f-3de0-4d8b-4e753ee56967_desktop-b021_ds_kiteboarderslencoisbrazil_shutterstock_offset_2581543215_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
     },
     {
       "id": "spotlight-95e846c1ee56be8fde0a1bf4c28230a39834e3adf5843aa90878d3ba183047a3",
@@ -619,9 +663,13 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "US"
+        "US",
+        "ZA"
       ],
-      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/2a252faa-34f5-6103-2423-eda9fd8f7040_desktop-b020_ds_chiyarqutabolivia_gettyimages-2151845932_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
     },
     {
       "id": "spotlight-5c77da29227b7ff2346b4aed779339c9176b90bc3e2f276c09eb74c61484b56d",
@@ -1471,7 +1519,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "JP"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b8c4e171-b133-6afb-c028-999fce107b79_desktop-b024_ds_pcstraitofmessina_planetarycomputing_messina_mspc-sentinel_1080x1920.jpg",
       "portrait_width": 1080,
@@ -1714,11 +1763,12 @@
       "title": "布达佩斯的城堡",
       "description": "尽管匈牙利布达佩斯的历史可追溯至中世纪甚至更早时期，但它如今的城市风貌大多形成于 20 世纪初。照片前景中带塔楼的屏障，是渔人堡的一部分。该城堡建成于 1902 年，用以取代 18 世纪初期在这片多瑙河河畔的山坡上首次修建的城墙。城堡后方耸立着马提亚斯教堂的尖顶，该教堂建于 14 世纪，并在 19 世纪进行了修复（不过，当地传说其原始建筑可追溯至 1015 年）。在同一片步行可达的建筑群内，还有另一座历经多次修缮和扩建的著名建筑：布达城堡。",
       "copyright": "© By Raul_Wong / Moment Open / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d38bb944-1b82-91db-748c-ed36712932b1_desktop-b021_ds_matthiaschurchbudapest_gettyimages-154240149_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6b737b22-e53d-f117-cceb-6e5a1175433e_desktop-b021_ds_matthiaschurchbudapest_gettyimages-154240149_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "IT"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/aad02665-843b-4fd8-7b25-c9e60cea7344_desktop-b021_ds_matthiaschurchbudapest_gettyimages-154240149_1080x1920.jpg",
       "portrait_width": 1080,
@@ -2494,6 +2544,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "JP",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c40defc9-02d0-5125-fcde-a51148592980_desktop-b026_ds_lakekhovsgol_shutterstock_2581034751_1080x1920.jpg",
@@ -2921,6 +2972,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "MX",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/5d63d36d-f010-04f9-2061-067a5883ae63_desktop-b017_ds_rovinjoldtowncroatia_gettyimages-1698558920_1080x1920.jpg",
@@ -3997,11 +4049,12 @@
       "title": "十三掌高且俊朗不凡",
       "description": "这匹精神俊朗的冰岛马正驻足入镜，很难一眼看出它的体型：这个品种只比小型矮马略大一点，通常仅有 13 至 14 掌高。公元 870 年左右，首批拓荒者从欧洲大陆迁居冰岛，带来了矮小壮实的役用牲畜帮助他们开垦土地——这就是如今冰岛马的祖先，历经数代恶劣环境和繁重劳作的锤炼。作为冰岛境内唯一允许饲养的马种，这些小巧而强健的“大力士”数量相当可观：约有 8 万匹，在这个人口稀少的北欧国家，相当于每 5 人就拥有一匹马。",
       "copyright": "© Isignstock Contributors / Ingram Publishing / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/57f41a92-dfab-1feb-c020-83aff8f48676_desktop-b027_ds_icelandichorsecloseup_superstock_1525-26897674_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a4d82865-60d9-0530-59a9-bd83b36ed25f_desktop-b027_ds_icelandichorsecloseup_superstock_1525-26897674_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "IT"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/1dd98174-4a0b-6325-fff4-a22610824430_desktop-b027_ds_icelandichorsecloseup_superstock_1525-26897674_1080x1920.jpg",
       "portrait_width": 1080,
@@ -4483,6 +4536,7 @@
         "AU",
         "CN",
         "JP",
+        "MX",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/ae16e281-865d-8a21-d6d7-e35c00637444_desktop-b027_ds_mykonoswindmills_gettyimages-522689660_1080x1920.jpg",
@@ -5123,6 +5177,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/3623e691-a4e5-f5e8-ed0b-a68df82ef5a8_desktop-b026_ds_duomostreetmilan_gettyimages-947601778_1080x1920.jpg",
@@ -5190,12 +5245,13 @@
       "title": "Gwangan Style",
       "description": "Die Gwangan-Brücke zählt zu den längsten Brücken Südkoreas. Nur die Incheon-Brücke am anderen Ende des Landes übertrifft sie in ihrer Spannweite. Als geschwungene Verbindung über die Suyeong-Bucht umgeht die Brücke zahlreiche Straßen im dicht bebauten Stadtgebiet von Busan. Von ihrer Gesamtlänge verlaufen rund vier Kilometer über offenes Wasser. Die nächtliche Aufnahme zeigt eines ihrer markantesten Merkmale: ein Beleuchtungssystem mit mehr als 13.000 LED-Leuchten. Deren Farben wechseln je nach Jahreszeit, und sie können für spektakuläre, dynamische Lichtshows programmiert werden.",
       "copyright": "© Insung Jeon / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/24fc3f1e-9cb4-a227-b276-861a8206de09_desktop-b027_ds_gwanganbridgebusan_gettyimages-1490288524_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7fe7aad8-de02-107e-1f4d-3b61adf66ea3_desktop-b027_ds_gwanganbridgebusan_gettyimages-1490288524_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
-        "DE"
+        "DE",
+        "JP"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/66af03a0-8f12-c19d-18fe-08826218e512_desktop-b027_ds_gwanganbridgebusan_gettyimages-1490288524_1080x1920.jpg",
       "portrait_width": 1080,
@@ -5434,7 +5490,8 @@
       "height": 2160,
       "markets": [
         "CN",
-        "US"
+        "US",
+        "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/598b4635-f3f9-bedb-3359-90d7208156f1_desktop-b019_ds_greatcraggymountainsnc_gettyimages-1403500817_1080x1920.jpg",
       "portrait_width": 1080,
@@ -5540,12 +5597,13 @@
       "title": "Un panorama volcanique",
       "description": "La tradition locale veut que le cratère de l’Haleakalā soit la demeure de Māui, le créateur des îles hawaïennes. Il est indéniable que l’essentiel de cette île du même nom soit né directement ici, sur l’Haleakalā : ce volcan bouclier géant constitue environ les trois quarts de la superficie totale de l’île de Maui. S’il vous prend l’envie de quitter la plage un moment pour varier les plaisirs, le Sliding Sands Trail vous propose de gravir le Haleakalā, une randonnée de 18 kilomètres jusqu’au sommet, entrecoupée de nombreuses occasions de prendre des photos époustouflantes.",
       "copyright": "© TatianaNurieva / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/122e9ce8-d034-dc16-40b9-4fe2f236c7db_desktop-b017_ds_slidingsandshaleakala_gettyimages-139124486_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e9898eea-dc58-24db-f211-7be8e5903527_desktop-b017_ds_slidingsandshaleakala_gettyimages-139124486_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
-        "FR"
+        "FR",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/bc35a3d2-5e2e-f899-9ff5-652f5766ba83_desktop-b017_ds_slidingsandshaleakala_gettyimages-139124486_1080x1920.jpg",
       "portrait_width": 1080,
@@ -5900,10 +5958,11 @@
       "title": "Strepenwetenschap",
       "description": "Waarom hebben zebra's strepen? In de wetenschappelijke literatuur is het antwoord op die vraag niet zo zwart-wit. Oorspronkelijk dacht men dat de strepen een soort camouflage waren omdat ze de dieren moeilijker zichtbaar maakten tussen de hoge grassen op de savannen, zoals die zijn te vinden in Kenia. Maar in nieuwe onderzoeken hebben aanwijzingen opgeleverd dat de strepen juist dienen als een waarschuwingskleur, als reflecterende bescherming tegen de felle zon of zelfs als een visueel afweermiddel tegen insecten. Eén ding weten we wel zeker en dat is dat strepen kunnen helpen bij het herkennen van zebrasoorten (zo zijn deze steppezebra's te herkennen aan de strepen die over hun buik lopen) en zelfs bij het herkennen van individuen, omdat elke zebra een uniek streeppatroon heeft, vergelijkbaar met een menselijke vingerafdruk.",
       "copyright": "© Ian Cumming / Design Pics",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ee236f9e-0b6d-14f8-28f8-11dbdb1f83d4_desktop-b019_ds_zebrasmtkenya_designpics-2297162_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c21a775c-45b5-3b12-2a34-d94577b30728_desktop-b019_ds_zebrasmtkenya_designpics-2297162_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "MX",
         "NL",
         "US"
       ],
@@ -6096,7 +6155,7 @@
       "title": "Un pescatore con le ali",
       "description": "Dotata di becchi sottili e affilati, ideali per infilzare o spennare le prede, la famiglia di uccelli chiamata martin pescatore è all'altezza del suo nome. Ma le prede non provengono sempre dall'acqua: infatti, molte specie di martin pescatore sono diffuse in un'ampia gamma di biomi sia umidi che secchi, e spesso si nutrono più di insetti e vermi che di una dieta a base di pesce. Questo martin pescatore pettoazzurro è stato avvistato in Gambia, un paese ricco di fiumi e specie di uccelli.",
       "copyright": "© nikpal / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5bf6fab3-a81d-77ab-7d28-4ff4ca4da6fd_desktop-b022_ds_kingfishergambia_gettyimages-1514838558_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1f3f51f7-fc7d-3a28-cda7-620af7e704f2_desktop-b022_ds_kingfishergambia_gettyimages-1514838558_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -6206,16 +6265,20 @@
       "date": "2025-06-09",
       "date_kind": "observed",
       "capture": "https://github.com/yell0wsuit/pyspotlightarchiver/blob/c07a75c4052a5e849661dbe67149eafaefa00ab2/src/pyspotlightarchiver/tests/v4_api.json",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0034dc67-b5d0-83b7-d38b-5bcd7d58f378_desktop-b017_ds_cathedralrocksedona_gettyimages-585083704_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1b66d9c8-ccd9-e391-e9be-cdff000b656d_desktop-b017_ds_cathedralrocksedona_gettyimages-585083704_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "title": "A natural 'cathedral'",
       "description": "Drive a couple hours north from the high-rises of Phoenix and you'll discover a different sort of skyline. The town of Sedona, Arizona, is renowned for its rocks: both the countless crystals on display in its funky New Age shops and the myriad sandstone structures surrounding it. In addition to the pictured Cathedral Rock, the 'architecture' in Sedona includes Courthouse Rock, Capitol Butte, and Airport Mesa—home to the city's actual airport, and famous among Microsoft Flight Simulator fans as the 2020 edition's virtual training area.",
       "copyright": "© Khanh Bui / Moment / Getty Images",
       "markets": [
-        "US"
+        "US",
+        "ZA"
       ],
-      "card": "45e9fa30d46bd7742ffdb9d80569560f6b21f2a7a6edfc5ef5bfcecbc2888964"
+      "card": "45e9fa30d46bd7742ffdb9d80569560f6b21f2a7a6edfc5ef5bfcecbc2888964",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/3843cf80-d4c2-18e7-1b2a-4c4bd7fb5c9d_desktop-b017_ds_cathedralrocksedona_gettyimages-585083704_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
     },
     {
       "id": "spotlight-6da56bc9ddc0386df6f3da02a71a6c8a34d4f21ebe72618f8b17ff6b11ce45de",
