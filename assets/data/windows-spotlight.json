@@ -87,6 +87,23 @@
       "card": "8639dae3569309c332585889b335e19a9d7d66fb361de5da75520f066cc41f34"
     },
     {
+      "id": "spotlight-c95bd6382ff0ea36b3d1a6f34fe61219b31bdef96d74d27fb0cd4099e17b829d",
+      "date": "2026-12-13",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d661f025-ff47-2e71-afe2-d17f4171c2eb_desktop-b025_ds_chaiwatthanaramthai_gettyimages-612270746_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "title": "值得观赏的佛寺",
+      "description": "柴瓦塔那兰寺 (Wat Chaiwatthanaram) 并非一直是个供人沉思冥想的宁静之所。这座寺庙曾被世人忽视数百年之久（偶有鬼鬼祟祟的盗宝者光顾），至今仍留有它在 1767 年兼作堡垒时被炮火轰击的弹痕。此役之后，该寺庙几乎销声匿迹，直到 1987 年泰国政府开始对其进行修复 - 这只是 20 世纪 60 年代启动的大规模修缮工程的一部分，该工程最终造就了大城府历史公园 (Ayutthaya Historical Park)。这座公园占地约 2.6 平方公里，保护着被视为现代泰国前身的阿瑜陀耶 (Ayutthaya) 王国的古都遗址。",
+      "copyright": "© southtownboy / iStock / Getty Images Plus",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/1c7a9d2f-17c8-6767-d759-8c1395ed98d5_desktop-b025_ds_chaiwatthanaramthai_gettyimages-612270746_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "fa1dc55cdcfd6d2f04bf55c3d54b885fa584ba2c411b45af36e9176f4ff4528b"
+    },
+    {
       "id": "spotlight-a4cb4c37380279e51f872d0d36d60c66261a132894b399cd3457f8c27e6ef08e",
       "date": "2026-12-13",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/d5658b4d-ad5a-13ae-8902-4ca282c818e9_desktop-b023_ds_paintedstorkindia_gettyimages-1368460815_3840x2160.jpg",
@@ -187,6 +204,23 @@
       "portrait_width": 1080,
       "portrait_height": 1920,
       "card": "f4a722a24f074410e241a1e0ce69b0d539daa91b1344ee0d436f763b8dcfce48"
+    },
+    {
+      "id": "spotlight-21fb8bdca9a224b033981549f6cd1287709cc3bc31facba0b564ec18f742b265",
+      "date": "2026-12-13",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/69c36ac0-a4a3-18ef-fd04-39fd8465caff_desktop-b021_ds_redtadrartalgeria_gettyimages-2055688569_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "ES"
+      ],
+      "title": "Rastros en el Tadrart",
+      "description": "Te damos la bienvenida al Tadrart Rojo, una franja del Sáhara argelino famoso por su arena roja rica en hierro. Esta zona remota es una de las favoritas de los entusiastas de la conducción todoterreno. De hecho, a menudo se ven los surcos que dejan los vehículos 4x4 serpenteando a través de las dunas imponentes y las surrealistas formaciones rocosas. Mucho antes de la llegada de estos aventureros, la zona era una especie de distrito artístico: aquí los petroglifos prehistóricos se cuentan por miles, testigos de la civilización que antaño prosperó en esta parte del Sáhara. La mayoría de las pinturas datan de la época del Sáhara Verde y representan animales como jirafas y elefantes que abundaban aquí antes de que los ríos se quedaran secos.",
+      "copyright": "© Louis-Michel DESERT / iStock / Getty Images Plus",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/e195e317-cf27-4052-8251-4e991624985c_desktop-b021_ds_redtadrartalgeria_gettyimages-2055688569_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "fa1dc55cdcfd6d2f04bf55c3d54b885fa584ba2c411b45af36e9176f4ff4528b"
     },
     {
       "id": "spotlight-10a27adc791a5812677d1020b91ea4ae1cc84c376104d19aadab574c2ad8508f",
@@ -342,7 +376,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CH"
+        "CH",
+        "ES"
       ],
       "title": "Spa für die Seele?",
       "description": "Die Galtaji-Tempelanlage liegt versteckt in einer Schlucht zwischen felsigen Hügeln außerhalb von Jaipur, Indien, und erstreckt sich über fast einen Kilometer abschüssiges Gelände. Eine kalte Quelle hoch in den Hügeln ergießt sich in sieben Tempelteiche namens „Kunds“, die inmitten der Tempel in unterschiedlichen Höhen liegen. Diese Gewässer gelten im Hinduismus als heilig, und Galtaji zieht gläubige Menschen aus ganz Indien an, die in den Kunds baden. (Der Gewässer am unteren Rand unseres Fotos ist Galta Kund, der als der heiligste von allen gilt.) Neben hinduistischen Pilgern und neugierigen Touristen finden Sie hier noch eine weitere, schelmischere Kohorte: Ein Rudel von mehreren Dutzend Rhesusaffen, bekannt als die „Galta Gang“, lebt in den Tempeln und stibitzt oft Snacks sowie glänzende Gegenstände von unachtsamen Reisenden.",
@@ -382,7 +417,8 @@
       "height": 2160,
       "markets": [
         "BE",
-        "CN"
+        "CN",
+        "US"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/12f22642-73b1-bda7-65e1-5d532747120b_desktop-b017_ds_cefalusicily_gettyimages-2088396937_1080x1920.jpg",
@@ -465,7 +501,8 @@
       "height": 2160,
       "markets": [
         "CN",
-        "KR"
+        "KR",
+        "US"
       ],
       "title": "Windows Spotlight",
       "description": "바탕 화면에서 사진으로 세상을 여행해 보세요. 오늘의 배경 이미지에 대해 자세히 알아보거나 새 배경 이미지를 선택할 수 있습니다.",
@@ -693,12 +730,13 @@
       "title": "Joyous Réunion",
       "description": "Roughly oval in shape, the overseas French territory of Réunion is lapped by the Indian Ocean on all sides. Here near the westernmost edge of this 970-square-mile isle, wide shelves separate the sandy shoreline from the wave break by as much as a quarter mile, leaving a long, calm stretch of shallows that's great for casual swims and dazzling snorkel sessions alike. Along with its fellow islands in the Mascarene chain, Réunion is one of the world's best places to observe marine life, with many biologists ranking it in the top ten biodiversity hotspots on Earth.",
       "copyright": "© Frederique Le Goascoz / Moment Open / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/41a570f6-3f64-16f7-c214-b32383a43fa5_desktop-b022_ds_reunionshore_gettyimages-134045851_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/160471f6-87d6-b5a5-cc15-5bc2a0e84766_desktop-b022_ds_reunionshore_gettyimages-134045851_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
-        "IN"
+        "IN",
+        "SE"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c1d12a60-ba00-eeff-3f9a-23e5ea60e2fa_desktop-b022_ds_reunionshore_gettyimages-134045851_1080x1920.jpg",
@@ -1523,11 +1561,12 @@
       "title": "谈谈蓝色",
       "description": "就像天空的颜色一样，冰川冰的冷蓝色调也是光的魔法所致。但是，天空呈蓝色是因为瑞利散射 (Rayleigh scattering) 现象 - 微小粒子在人眼察觉之前就偏转了部分可见光谱；与之不同的是，冰川的颜色成因发生在分子层面。水由氧元素和氢元素结合而成，所有化学键都存在一定程度的振动。在高度压缩的冰中，化学键的振动频率会吸收光谱中红色端的光线，使其无法被人眼感知。在暴露于空气的冰体表面附近，会出现较浅甚至灰白色的斑块，这是冰在减压过程中内部形成的微小气泡所产生的效果。",
       "copyright": "© Stolk / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2f3d24e2-14a6-121a-5f3d-ca676b2bf109_desktop-b024_ds_franzjosefglaciernz_gettyimages-498111817_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/aac5814e-2cad-3a45-d0ab-0780c813dddb_desktop-b024_ds_franzjosefglaciernz_gettyimages-498111817_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "FR"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/d20bac02-a20f-7817-ed0d-7bf89a0c4ae9_desktop-b024_ds_franzjosefglaciernz_gettyimages-498111817_1080x1920.jpg",
       "portrait_width": 1080,
@@ -2122,7 +2161,7 @@
       "title": "田园诗般与世隔绝的美景",
       "description": "你可能会认为，如此令人惊叹的美景会被游客挤得水泄不通，但拉拉里亚海滩有一道进入壁垒：爱琴海。这个引人瞩目的地方与世隔绝，意味着你需要租船或乘船才能抵达，因此与斯基亚索斯岛上的 60 多个海滩相比，前往拉拉里亚海滩可能颇为麻烦。即便如此，由于拥有著名的岩石拱门和宁静的碧蓝海水，拉拉里亚海滩依然是这个希腊小岛的必游景点之一。",
       "copyright": "© SHansche / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8c023fc5-2618-78a4-482b-1bb301f6ae5e_desktop-b018_ds_lalariabeachgreece_gettyimages-1904348386_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a801311d-f625-d539-8805-c6f0cf6cc5a5_desktop-b018_ds_lalariabeachgreece_gettyimages-1904348386_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -2145,6 +2184,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "HK",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/e266be7d-9366-83d3-b350-dc78804bab84_desktop-b019_ds_saltocristalparaguay_gettyimages-1401992603_1080x1920.jpg",
@@ -2902,7 +2942,7 @@
       "title": "俯瞰“月球”",
       "description": "这片崎岖之地因酷似月球表面而得名“月景瞭望台”(Moonscape Overlook)，虽然肯定比月球容易抵达，但前往此处也仍非易事。尽管这里距离犹他州汉克斯维尔 (Hanksville) 镇仅几公里，但需要乘坐越野车颠簸前行，才能亲眼目睹这片超凡脱俗的环境。不过，既然你已造访这片“月球之地”，不妨在此多停留片刻：这片区域连同附近的工厂孤山 (Factory Butte) 均由美国土地管理局管辖，允许免费分散露营 - 但请务必注意，在这片脆弱的荒漠中，要做到“不留痕迹”。",
       "copyright": "© carlo alberto conti / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/060a5694-07b0-eadc-50b4-e5364138b086_desktop-b026_ds_moonscapeoverlookutah_gettyimages-2186988454_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4cd76a85-ca4d-d186-7de3-0a21c4c7c4a1_desktop-b026_ds_moonscapeoverlookutah_gettyimages-2186988454_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -2991,11 +3031,12 @@
       "title": "翡翠海岸上的岬角",
       "description": "位于布列塔尼北海岸、靠近翡翠海岸西部边缘的 Fort-la-Latte 城堡建于 14 世纪，当时是为了抵御入侵者，如今却迎来了大量游客。英吉利海峡的这片区域之所以有着“翡翠”这样富有色彩的昵称，来源于一位法国商人，他希望借此复刻法国地中海沿岸的蓝色海岸（距离此地以南约 1,290 公里）的盛名。Fort-la-Latte 绝非这一带唯一的古迹：附近的弗雷埃勒角拥有两座风格迥异的灯塔，一座启用于 1950 年，另一座由路易十四下令建于 18 世纪。",
       "copyright": "© Cornelia Dörr / Huber / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e0918b78-284e-95af-1606-5c27bf252680_desktop-b020_ds_capfrehelbrittany_estockphoto_2500-317115-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/907136ca-ec71-60f0-eaad-d733f27c5097_desktop-b020_ds_capfrehelbrittany_estockphoto_2500-317115-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "FR",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/88361640-acd0-7d7a-f795-1bd89db77245_desktop-b020_ds_capfrehelbrittany_estockphoto_2500-317115-01_rm_1080x1920.jpg",
@@ -3460,6 +3501,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "HK",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/a7c73c6f-9fb8-bece-9619-f49a33daa7b9_desktop-b019_ds_cerroarcoparaguay_gettyimages-1401976466_1080x1920.jpg",
@@ -3549,7 +3591,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/30d19672-f306-b5e8-8920-85b97bd43c9a_desktop-b018_ds_bobcatuintanf_gettyimages-128114147_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3737,11 +3780,12 @@
       "title": "没有那么宏伟，但更加绿意盎然",
       "description": "从地质学角度看，可以将苏米德罗峡谷视为美国大峡谷的异卵双胞胎：虽然规模和外观差异很大，但这两个峡谷几乎是在同一时期形成的。大约 3,500 万年前，当科罗拉多河在美国西南部开凿出巨大裂缝时，格里哈尔瓦河也在墨西哥恰帕斯州辛勤工作。虽然最终造就的苏米德罗峡谷比美国大峡谷浅得多，深约 980 米，但该峡谷以更宜人的气候（这里可没有 38 摄氏度的沙漠酷热！）和丰富的绿色植被弥补了这一不足。",
       "copyright": "© ADDICTIVE STOCK / pocstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b9ed51ff-5a50-83d3-e176-1451798e6e76_desktop-b018_ds_sumiderocanyonchiapas_pocstock-0000289589_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b743f289-6f48-166a-272c-60c7c88b9e7b_desktop-b018_ds_sumiderocanyonchiapas_pocstock-0000289589_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "FR",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/35fb3986-84b9-c9a4-c12a-2333b7af9bbb_desktop-b018_ds_sumiderocanyonchiapas_pocstock-0000289589_1080x1920.jpg",
@@ -3778,7 +3822,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/1d9efa2d-416a-f8f8-b829-f58f2408ebd8_desktop-b019_ds_skogafossaurora_pocstock-0000181402_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3999,11 +4044,12 @@
       "title": "一位特立独行传奇人物的遗产",
       "description": "建筑师安东尼·高迪在他漫长的职业生涯中，为一座他称之为故乡的西班牙城市增添了充满想象力的建筑点缀。历史上，巴塞罗那曾是航运和重工业的繁忙中心，城市氛围粗犷而务实，而高迪将这座广阔的城市视为画布，尽情施展他非同寻常的建筑设计理念。如今，加泰罗尼亚首府星罗棋布地矗立着 14 座高迪设计的建筑和建筑群，全都采用了标志性的繁复马赛克以及受自然形态启发的波浪形结构。这些建筑中包括绿意盎然的桂尔公园（照片中入口大门处的亭子便位于此），以及他的毕生杰作：瑰丽而奇特的圣家族大教堂。",
       "copyright": "© teresadiemme / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/31151f68-ff79-3c38-438a-c64d5dbcf5ba_desktop-b021_ds_parkguellbarcelona_gettyimages-177845091_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5bde0604-c9f2-1c8b-75af-3a8d5ee3c175_desktop-b021_ds_parkguellbarcelona_gettyimages-177845091_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "SE"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b12bfa95-27f6-6955-0683-bc75f5638a0a_desktop-b021_ds_parkguellbarcelona_gettyimages-177845091_1080x1920.jpg",
       "portrait_width": 1080,
@@ -4275,10 +4321,11 @@
       "title": "A marina alight",
       "description": "Less than a mile from the oceanic Singapore Strait and framed by glowing skyscrapers, Marina Bay is formed by the meeting of the Singapore, Kallang, Geylang, and Rochor rivers. That means it's full of freshwater that's much gentler on rust-prone boat hulls than the saltwater held at bay by the Marina Barrage dam. Unlike the city-state's busy port system, though, this safe harbor is only accessible from the inland side, with the dam preventing passage to and from the great, salty beyond. Surrounding the bay is Singapore's beating heart: the Downtown Core, which hosts the city-state's famous finance sector and many high-rise hotels, also acting as a mass transit hub and center of government.",
       "copyright": "© Jonathan Chiang / Scintt / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6b75e602-14b3-16e9-3e12-db6dc96ee3a7_desktop-b025_ds_marinasingapore_gettyimages-856424826_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d92f8e7d-47c1-ea30-d8b6-9039c9f2d0c9_desktop-b025_ds_marinasingapore_gettyimages-856424826_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "FR",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/6c7212d2-46bb-bbd2-5295-694bc023b383_desktop-b025_ds_marinasingapore_gettyimages-856424826_1080x1920.jpg",
@@ -5139,11 +5186,12 @@
       "title": "令人目眩神迷的大教堂",
       "description": "这座美丽圣殿始建之时，其位于多瑙河畔的所在城市还只是被称为“佩斯”。在整个 19 世纪下半叶，圣史蒂芬大教堂的建设一直在稳步推进，期间见证了当地政局的变迁：1873 年，佩斯与河对岸的布达和老布达合并，形成了现代大都市布达佩斯。不久后，匈牙利国会大厦以类似的古典风格建成，其 96 米的高度与大教堂持平，象征着世俗与精神的平衡。这两座高耸的双子建筑，内外都装饰华丽，至今仍是匈牙利首都天际线下最高的非摩天大楼建筑。",
       "copyright": "© Jesús M. García / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/303610c2-b401-4a65-c33c-2281d1a4ed35_desktop-b020_ds_budapestbasilica_gettyimages-558262539_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4f6b9e24-136c-31b9-a243-bed6afdaf236_desktop-b020_ds_budapestbasilica_gettyimages-558262539_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "ES"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b58e4d6d-b207-c123-8105-20ed11f70404_desktop-b020_ds_budapestbasilica_gettyimages-558262539_1080x1920.jpg",
       "portrait_width": 1080,
@@ -5795,11 +5843,12 @@
       "title": "Fields of plenty",
       "description": "This overview of the fields in San Cristobal, Paraguay, is one of countless finely detailed images available in the Microsoft Planetary Computer. This vast, cloud-powered database lets scientists see a whole timeline of crisp satellite captures and environmental data for any location in the world. By analysing this data, scientists can explore better ways to manage natural resources. For example, by comparing images and data with year-over-year crop yields, a scientist could find environmental clues as to why some years are more productive than others.",
       "copyright": "© Copernicus Sentinel Data 2025",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d2912c36-a322-5fcb-43ef-3addba0fc44a_desktop-b018_ds_mpcsancristobal_san_cristobal_paraguay_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6aa7e150-b44d-6c24-7dd2-cda911718f08_desktop-b018_ds_mpcsancristobal_san_cristobal_paraguay_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "IN",
+        "SE",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/ed982b39-ddfe-78b5-9287-4ddb64c837e0_desktop-b018_ds_mpcsancristobal_san_cristobal_paraguay_1080x1920.jpg",
@@ -5913,6 +5962,7 @@
       "markets": [
         "AU",
         "CN",
+        "HK",
         "NZ",
         "US"
       ],
@@ -6379,6 +6429,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "SE",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/4eeff7b8-03f2-c2a2-7a32-7595b257ece8_desktop-b017_ds_barkerreservoirca_gettyimages-1087030690_1080x1920.jpg",
