@@ -2,6 +2,57 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-f641e5319b9926f929abfcf5084c521ee6fe353121510aec51ba7c7f8393c7d9",
+      "date": "2026-12-14",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7bcf2eab-9bf9-2360-b34b-b1a0943a6ee7_desktop-b018_ds_mpcfarewellspitnz_farewell_spit_new_zealand_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "IT"
+      ],
+      "title": "A forma di kiwi",
+      "description": "Questa panoramica, che mostra il Farewell Spit, in Nuova Zelanda, a forma di kiwi, è una delle innumerevoli immagini finemente dettagliate disponibili nel Microsoft Planetary Computer. Questo vasto database, alimentato dal cloud, consente agli scienziati di visualizzare un'intera cronologia di immagini satellitari nitide e dati ambientali per qualsiasi località del mondo. Analizzando questi dati, possono esplorare modi migliori per gestire le risorse naturali. Ad esempio, uno scienziato potrebbe confrontare le riprese di Farewell Spit anno per anno con i dati storici sul vento e sulle maree per mostrare come e perché le coste si sono spostate nel tempo.",
+      "copyright": "© Copernicus Sentinel Data 2025",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/63600c04-5fb4-3f7a-52c9-01cb9c4875d1_desktop-b018_ds_mpcfarewellspitnz_farewell_spit_new_zealand_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "6ce6b556d5e6ac42fa0e5d15d37893efb2e88fbf76d9f3267ace9193ce2a4ad7"
+    },
+    {
+      "id": "spotlight-a962d1222b58a8055c1395f59b88e3ce3f921c14d68606193c694d8bae6e7695",
+      "date": "2026-12-14",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/18a95827-249f-bde4-0931-dae021b9c6c2_desktop-b027_ds_kasprowywierchpoland_gettyimages-2172792677_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "title": "Poland panorama",
+      "description": "Unjust as it may be based on photos like this, east-central Europe isn't particularly well known for its mountains. As highlands in this naturally diverse region go, though, this group of peaks in the High Tatras is one of the most traveled. This photo was snapped from the perch of Kasprowy Wierch, a long mountain crest that's home to Poland's highest ski area and served by a popular cable car. Our powder-covered panorama looks past Poland's southern border over a rift known as the Silent Valley, part of neighboring Slovakia. At left, we see the toothlike peak of Kriváň—a cherished Slovak national symbol often photographed from the lush meadows on its far side.",
+      "copyright": "© Jaroslav Sugarek / iStock / Getty Images Plus",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/7caacf37-b76a-53b5-767a-9cd62782309f_desktop-b027_ds_kasprowywierchpoland_gettyimages-2172792677_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "6ce6b556d5e6ac42fa0e5d15d37893efb2e88fbf76d9f3267ace9193ce2a4ad7"
+    },
+    {
+      "id": "spotlight-3e38ae68be756451e9bdcef01f15ba5336c8dec731f2e9df96df1fb22cebc8c4",
+      "date": "2026-12-14",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d5f76dc5-71b5-3deb-a3c3-b1d27802bc8a_desktop-b025_ds_matterhornstars_gettyimages-2207837072_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "MX"
+      ],
+      "title": "Luna sobre el Matterhorn",
+      "description": "En una noche fresca y lo suficientemente clara en los Alpes, incluso las montañas más destacadas como el Matterhorn ya no son las estrellas del espectáculo visual. La cadena montañosa más famosa de Europa es algo así como un paraíso para los observadores de estrellas en un continente densamente poblado: visto en un mapa de contaminación lumínica, es una isla de relativamente poca interferencia en medio de los cientos de puntos luminosos de alta población de Europa Occidental. Los grandes miradores aquí en Suiza son tan innumerables como las estrellas, y lagos espejo como el Stellisée ofrecen el doble de espectáculo al reflejar escenas estelares en el cielo. Por supuesto, la luna llena puede estropear un poco el momento estelar, pero añade su propio toque de belleza y brillantez.",
+      "copyright": "© leonid_tit / iStock / Getty Images Plus",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/6b1a9024-7636-1e49-7aa3-68e220d23c5d_desktop-b025_ds_matterhornstars_gettyimages-2207837072_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "6ce6b556d5e6ac42fa0e5d15d37893efb2e88fbf76d9f3267ace9193ce2a4ad7"
+    },
+    {
       "id": "spotlight-f9bb3b70a3d21d213d8a4b8283b2c2764ef6de91d2aa15f81d6c7ae5b5df4678",
       "date": "2026-12-13",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/9e045be1-bd00-61e0-ebb6-c0cebfee67db_desktop-b020_ds_llamasfrancenew_gettyimages-622862544_3840x2160.jpg",
@@ -146,7 +197,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "JP"
       ],
       "title": "加利福尼亚州农野风光",
       "description": "我们总以为农业是美国中部腹地的特色产业，但西海岸同样拥有规模庞大的农业产区。这张俯瞰图拍摄的是萨克拉门托谷地 (Sacramento Valley) 的农田。这片绿意盎然的谷地坐落着加州热闹却少有游客到访的州府，它只是广阔中央谷地的一隅：广袤的中央谷地 (Central Valley) 夹在加利福尼亚州海岸山脉与内华达山脉 (Sierra Nevada) 两大山系之间。而“夹”这个词用得恰到好处，因为这片肥沃的巨型盆地很可能就是你午餐食材的来源地。以中央谷地为支柱，加州的农业产出了美国超过一半的水果、蔬菜和坚果。",
@@ -763,6 +815,7 @@
       "height": 2160,
       "markets": [
         "AT",
+        "IT",
         "SE"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
@@ -796,7 +849,8 @@
       "height": 2160,
       "markets": [
         "CN",
-        "ES"
+        "ES",
+        "US"
       ],
       "title": "Cráteres de jade",
       "description": "Lo digamos en español o en maorí, el nombre de estos lagos de color verde azulado se refiere a una piedra preciosa de tonalidad glauca. En la mayoría de los mapas, aparecen como lagos Esmeralda. Sin embargo, el nombre antiguo, Ngā Rotopounamu, alude al pounamu, palabra que se refiere al jade nefrita y a otras piedras parecidas de color verde que se encuentran en otros lugares de Nueva Zelanda. Pero la geología no está presente solo en su nombre. Estos lagos, enclavados dentro del parque nacional de Tongariro (el más antiguo de la nación) se han formado en cráteres de volcanes extintos y están rodeados de actividad geotérmica.",
@@ -1094,6 +1148,7 @@
       "height": 2160,
       "markets": [
         "KR",
+        "MX",
         "US"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
@@ -1292,14 +1347,18 @@
       "title": "A pawful of stardust",
       "description": "Though our stable Solar System is now thousands of light years from any star-forming action, we humans have understood the basics of how stars are born since at least the days of Immanuel Kant. In 1755, he suggested that clouds of space matter slowly gathered into very dense clumps, eventually becoming heavy enough to form the sun and later the planets. Called the nebular hypothesis, this is still the best-supported model of how planetary systems form, and it appears all across the universe. This image – captured by the James Webb Space Telescope – depicts the Cat's Paw Nebula, an active stellar nursery over 4,000 light years away.",
       "copyright": "© NASA, ESA, CSA, STScI",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2ae7bb05-6015-f083-7254-22fd782acbd8_desktop-b025_ds_catspawnebula_nasa_54644815047_514af7d791_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/19232c1b-489a-de47-0877-bb022e49b084_desktop-b025_ds_catspawnebula_nasa_54644815047_514af7d791_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CA",
-        "HK"
+        "HK",
+        "IT"
       ],
-      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b36f6863-6872-0b16-2e4d-c3739b718249_desktop-b025_ds_catspawnebula_nasa_54644815047_514af7d791_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
     },
     {
       "id": "spotlight-10412f26756c069aeffdff2b5123410dd823da479a3e761a5dae7e10b60a0c72",
@@ -1499,7 +1558,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "MX"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/931cbcb6-689a-977b-e26e-ac1f0a2a18dd_desktop-b025_ds_hubblebubble_nasa_gsfc_20171208_archive_e000383_1080x1920.jpg",
       "portrait_width": 1080,
@@ -1551,6 +1611,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "JP",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/4867c530-74dc-3e3f-eec7-fd9f7f0bc476_desktop-b021_ds_atalbridgegujarat_gettyimages-2189356469_1080x1920.jpg",
@@ -1721,10 +1782,11 @@
       "title": "Watercolor wilderness",
       "description": "This overview of sprawling tidal flats in Derby, Australia, is one of countless finely detailed images available in the Microsoft Planetary Computer. This vast, cloud-powered database lets scientists see a whole timeline of crisp satellite captures and environmental data for any location in the world. By analyzing this data, scientists can explore better ways to manage resources and combat climate change. Here in northwestern Australia, for example, a scientist might observe changes in the coastline over time to track effects of the region's 40-foot tides—the highest on the continent.",
       "copyright": "© Copernicus Sentinel Data 2025",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/52baa240-e339-9156-a024-2c0221661d9c_desktop-b019_ds_mpcderbyaustralia2_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d8b91b6d-43ea-380f-590f-16da9f6ef155_desktop-b019_ds_mpcderbyaustralia2_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "IT",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/70c256e6-b621-8b17-7323-e0635f8b6a2d_desktop-b019_ds_mpcderbyaustralia2_1080x1920.jpg",
@@ -2479,7 +2541,8 @@
       "markets": [
         "AU",
         "CN",
-        "US"
+        "US",
+        "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/385ae02a-1c3e-edf8-7f44-c03e5a5dd9b6_desktop-b024_ds_harrisbeachoregon_superstock_7105-70371894_1080x1920.jpg",
       "portrait_width": 1080,
@@ -2614,12 +2677,13 @@
       "title": "Stuff of dreams",
       "description": "Covering a sizeable chunk of New Mexico and stretching into each of the Four Corners states, the San Juan Basin is host to both the stunning geology of the present and incredible glimpses into the past. Here we see a slice of the Ah-Shi-Sle-Pah Wilderness known as the Valley of Dreams for its somewhat hallucinatory-looking hoodoos, similar to the strange forms in nearby Bisti/De-Na-Zin. The vast high desert basin has much to offer paleontologists and archaeologists alike: Here in Ah-Shi-Sle-Pah, prehistoric fossils (including a noted species of ankylosaurus named for the spot) have been unearthed, and nearby Chaco Canyon is a well-preserved window into the Pueblo culture that thrived in this region as early as the year 900.",
       "copyright": "© Robert Postma / Design Pics / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/dfd59071-bf5b-9049-ed79-1b1c4e3331e1_desktop-b026_ds_valleyofdreamsnm_superstock_1889-60429295_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e60e2022-583e-1b5d-a59f-44e540fbbe40_desktop-b026_ds_valleyofdreamsnm_superstock_1889-60429295_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CH",
         "ES",
+        "JP",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/66e0a26b-c593-eb65-7127-8de15682c27d_desktop-b026_ds_valleyofdreamsnm_superstock_1889-60429295_1080x1920.jpg",
@@ -2921,6 +2985,7 @@
       "height": 2160,
       "markets": [
         "AU",
+        "JP",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/f015c0a0-dc08-9215-cf71-cb175b1c8455_desktop-b025_ds_lagobiancoswissalps_gettyimages-1346370959_1080x1920.jpg",
@@ -3710,7 +3775,8 @@
       "height": 2160,
       "markets": [
         "CN",
-        "US"
+        "US",
+        "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/30d19672-f306-b5e8-8920-85b97bd43c9a_desktop-b018_ds_bobcatuintanf_gettyimages-128114147_1080x1920.jpg",
       "portrait_width": 1080,
@@ -4430,6 +4496,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/e4172a1c-b232-ed57-7a19-345d54d59d7b_desktop-b025_ds_redspidernebula_nasa_54923443801_c28e100e19_1080x1920.jpg",
@@ -4699,10 +4766,11 @@
       "title": "Windows Spotlight",
       "description": "바탕 화면에서 사진으로 세상을 여행해 보세요. 오늘의 배경 이미지에 대해 자세히 알아보거나 새 배경 이미지를 선택할 수 있습니다.",
       "copyright": "© Darrell Gulin / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1042dd12-eac9-ce91-6e5e-5f3ee21fa013_desktop-b024_ds_cannonbeachor_superstock_7008-69764746_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/73ca879f-de3a-3289-69f0-9753e4c48e78_desktop-b024_ds_cannonbeachor_superstock_7008-69764746_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "DE",
         "KR"
       ],
@@ -5063,7 +5131,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "BR"
+        "BR",
+        "MX"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/5cb3a7da-e59a-e5a3-543e-ad13e2ae92aa_desktop-b023_ds_crestaseeswitzerland_gettyimages-1158971467_1080x1920.jpg",
       "portrait_width": 1080,
@@ -5421,7 +5490,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "US"
+        "US",
+        "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/92a906a4-1eaf-c2f5-d517-19180c5396e7_desktop-b021_ds_ottergembrugbelgium_shutterstock_1231770889_1080x1920.jpg",
       "portrait_width": 1080,
@@ -6101,12 +6171,13 @@
       "title": "Windows Spotlight",
       "description": "Utforska världen i bilder på din egen dator. Läs mer om dagens bakgrundsbild eller välj en annan.",
       "copyright": "© Scott Suriano / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a25dc5e4-46f6-21f0-ca77-2ae254d20d71_desktop-b024_ds_mainemoose_gettyimages-1133037165_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6380c140-5966-30aa-587c-6d0fb833f870_desktop-b024_ds_mainemoose_gettyimages-1133037165_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
-        "SE"
+        "SE",
+        "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/04f333c1-9906-7366-fd5b-e2e5475ad229_desktop-b024_ds_mainemoose_gettyimages-1133037165_1080x1920.jpg",
       "portrait_width": 1080,
@@ -6426,10 +6497,11 @@
       "title": "Una costa completamente arida",
       "description": "Il mare e il cielo blu fanno un quadro a due colori con le sabbie dai toni caldi in quello che potrebbe essere il deserto più vecchio del mondo, e non è l'unico contrasto che troverai qui. Le temperature diurne nel Namib superano spesso i 37 °C, mentre di notte possono scendere sotto lo zero. E mentre l'entroterra di questa striscia sabbiosa, che copre l'intera costa della Namibia, è uno dei luoghi più aridi del pianeta, umide nebbie si raccolgono al largo per avvolgere le alte dune costiere, con un totale di ben 180 giorni di nebbia all'anno. Questa parte settentrionale del Namib è soprannominata Skeleton Coast (Costa degli Scheletri) per i numerosi naufragi causati dalle condizioni di scarsa visibilità.",
       "copyright": "© Steve Allen / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4e4d72d8-dc46-e747-d09a-2e1ea63e9f45_desktop-b024_ds_skeletoncoastnamibia_shutterstock_2605476959_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/667381f7-c231-87fb-ed8d-15c2cdb2f62e_desktop-b024_ds_skeletoncoastnamibia_shutterstock_2605476959_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "IT"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/372edec8-9702-4d86-add9-2245391d5939_desktop-b024_ds_skeletoncoastnamibia_shutterstock_2605476959_1080x1920.jpg",
