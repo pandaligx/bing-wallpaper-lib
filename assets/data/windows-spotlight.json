@@ -53,6 +53,23 @@
       "card": "6ce6b556d5e6ac42fa0e5d15d37893efb2e88fbf76d9f3267ace9193ce2a4ad7"
     },
     {
+      "id": "spotlight-5f3bb77be36494825383a84d6e4d029e2ae484b5268165f2ad158e48dd7921c9",
+      "date": "2026-12-14",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/662ff2f4-42b9-554b-e747-410e32cb9738_desktop-b020_ds_pointofayrlighthouse_gettyimages-1300001581_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "HK"
+      ],
+      "title": "Windows 焦點",
+      "description": "直接透過桌面上的圖片探索世界。深入了解今天的背景影像，或選擇一張新影像。",
+      "copyright": "© Matthew Troke / iStock / Getty Images Plus",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/32de2591-efdc-da39-cf8a-c00fad2960dd_desktop-b020_ds_pointofayrlighthouse_gettyimages-1300001581_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "94cca019c30094725b1473df4759f40513d8c0eb598dc7fd1da4c8084be57425"
+    },
+    {
       "id": "spotlight-5234bacdc53bfe757fef3f8e25edcb7e2909aebc2f75028fe20d7270adf11192",
       "date": "2026-12-14",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/15a3a800-b9e1-c5ef-1deb-fd6ed54e1f9e_desktop-b026_ds_parinacotabolivia_superstock_1525-26410520_3840x2160.jpg",
@@ -335,7 +352,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "HK"
       ],
       "title": "不要吃！",
       "description": "这种有毒植物的名字可谓五花八门，从好听的到难听的都有，比如假藜芦、熊玉米、魔鬼之噬、可怜安妮、痒痒草等等。这种多年生植物的学名为“美洲藜芦”(Veratrum viride)，其叶片宽大微曲，沿着高达 1.8 米的茎秆排列成规整的螺旋形，生长着大簇吸引人的黄绿色野花。尽管外表赏心悦目，但在美国东部和加拿大，它却是采食者们需要警惕的对象，因为美洲藜芦的幼叶与备受追捧的南欧蒜极为相似，容易误采误食。",
@@ -587,13 +605,14 @@
     {
       "id": "spotlight-d78e2aa48c423ddefd4b3dfffabce0f2dc1935f19ae5027362f2158795af37aa",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/50d43114-9dec-fefa-fb62-f7ea61087838_desktop-b021_ds_galtajirajasthanindia_gettyimages-2080737173_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/542ce451-3733-fc5e-4f4e-9ab5eeff6bab_desktop-b021_ds_galtajirajasthanindia_gettyimages-2080737173_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CH",
         "ES",
-        "NO"
+        "NO",
+        "US"
       ],
       "title": "Spa für die Seele?",
       "description": "Die Galtaji-Tempelanlage liegt versteckt in einer Schlucht zwischen felsigen Hügeln außerhalb von Jaipur, Indien, und erstreckt sich über fast einen Kilometer abschüssiges Gelände. Eine kalte Quelle hoch in den Hügeln ergießt sich in sieben Tempelteiche namens „Kunds“, die inmitten der Tempel in unterschiedlichen Höhen liegen. Diese Gewässer gelten im Hinduismus als heilig, und Galtaji zieht gläubige Menschen aus ganz Indien an, die in den Kunds baden. (Der Gewässer am unteren Rand unseres Fotos ist Galta Kund, der als der heiligste von allen gilt.) Neben hinduistischen Pilgern und neugierigen Touristen finden Sie hier noch eine weitere, schelmischere Kohorte: Ein Rudel von mehreren Dutzend Rhesusaffen, bekannt als die „Galta Gang“, lebt in den Tempeln und stibitzt oft Snacks sowie glänzende Gegenstände von unachtsamen Reisenden.",
@@ -996,6 +1015,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "ES",
         "SE",
         "US"
       ],
@@ -1100,11 +1120,13 @@
     {
       "id": "spotlight-66561e6fca7f788bc101664cc7bfcb2f7f89a2be9c0a458080b6d52d2cd3427c",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/17b683df-7c58-cd61-3cbb-2a6bcf21f2b2_desktop-b025_ds_floatplanealaska_superstock_5514-65786210_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8a290ea0-84db-e5c4-002d-504643ff27a2_desktop-b025_ds_floatplanealaska_superstock_5514-65786210_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "ES",
+        "FR"
       ],
       "title": "我们不需要道路",
       "description": "在美国大部分地区，在城镇之间穿行只需驶入州际公路即可。但在阿拉斯加州，情况却并非如此 - 该州的许多社区都地处偏远，根本没有道路相连。那该怎么办呢？飞过去。无论是配备浮筒、滑橇还是坚固轮胎，丛林飞机都是“最后的边疆”(Last Frontier) 各地居民的首选交通工具。技艺高超的飞行员们能在无法修建跑道的地方实现飞行，依靠飞机的短距起降能力，从小湖泊、短促陆地岬角以及其他狭窄区域腾空而起。这里甚至会举办竞赛，让丛林飞行员们角逐最短着陆距离：顶尖高手能在方寸之地精准降落飞机，目前的着陆距离纪录甚至不到 3 米。",
@@ -1359,11 +1381,12 @@
     {
       "id": "spotlight-2635b82fec6ddd416c5b663963099793866c8c74431c030ea9a66863c60fe39a",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/80696615-a2b7-cb60-8b8c-6dbeba2e75da_desktop-b024_ds_lajollatidepools_superstock_7020-69922302_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/13e210dc-2fc3-e46c-89eb-b500a77d5a67_desktop-b024_ds_lajollatidepools_superstock_7020-69922302_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "NO"
+        "NO",
+        "US"
       ],
       "title": "Windows-søkelyset",
       "description": "Utforsk verden i bilder direkte fra skrivebordet. Finn ut mer om dagens bakgrunnsbilde, eller velg et nytt.",
@@ -1444,11 +1467,12 @@
     {
       "id": "spotlight-10412f26756c069aeffdff2b5123410dd823da479a3e761a5dae7e10b60a0c72",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/315d29b8-3970-1173-5223-74314804a2c1_desktop-b020_ds_llamamachupicchu_gettyimages-520467166_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/770a858e-0606-ed94-e729-7c2f0207e5d8_desktop-b020_ds_llamamachupicchu_gettyimages-520467166_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "FR"
       ],
       "title": "高耸遗迹中的美洲驼",
       "description": "这只美洲驼正在造访一处其祖先参与建造的世界著名地标。在 15 至 16 世纪印加帝国建造马丘比丘期间，美洲驼是将建筑材料运往 2,350 米高的工地的首选驮畜。尽管看起来笨拙，但凭借惊人的敏捷性和长长的、抓地力强的脚趾，美洲驼轻松胜任了这项艰巨的任务。当这座高耸的城堡建成后，美洲驼依然继续发挥重要作用 - 而且可以说是“实实在在”的贡献：这里种植的玉米作物，曾推动印加帝国黄金时代的农业革命，而这些作物的肥料在很大程度上就来自美洲驼的粪便。",
@@ -1661,6 +1685,7 @@
       "markets": [
         "DE",
         "GB",
+        "SE",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/d4eb2d74-51e4-ebd3-22a0-037e69167158_desktop-b026_ds_praslinseychelles_estockphoto_2001-477069-01_rm_1080x1920.jpg",
@@ -1885,12 +1910,13 @@
       "title": "狂野模式的海滩",
       "description": "哈纳卡皮艾海滩是可爱岛上的一处令人惊叹的僻静之地。该海滩以其恶劣的自然环境和崎岖的风景而闻名，可通过卡拉劳步道抵达 - 这条步道也以危险著称，但沿途可以欣赏纳帕利海岸的壮丽美景。如果你下定决心游览哈纳卡皮艾海滩，请安排好徒步时间，否则可能会面临无法抵达海滩的窘境：冬季，汹涌澎湃的海浪会将沙子冲走，只留下参差不齐的岩石。即使在有沙子的夏季，也应谨慎行事，因为海浪对游泳者甚至靠近海岸的旁观者来说仍然非常危险。",
       "copyright": "© RooM the Agency / Alamy Stock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/24caaa11-1a94-191b-6baf-5059fcd83dd0_desktop-b017_ds_hanakapiaikauai_gettyimages-1142844681_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6a7e0c67-c598-792d-28b4-620d6f1f3382_desktop-b017_ds_hanakapiaikauai_gettyimages-1142844681_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
-        "CN"
+        "CN",
+        "FR"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/a76ffeb9-06ae-efb8-35e9-b271518f3cc9_desktop-b017_ds_hanakapiaikauai_gettyimages-1142844681_1080x1920.jpg",
       "portrait_width": 1080,
@@ -1972,10 +1998,11 @@
       "title": "A poetic port",
       "description": "At the end of a rocky spur jutting into the Gulf of La Spezia stands San Pietro church. It's been situated at this scenic spot since at least 1198, and is just one of the many cultural gems of Porto Venere, a northern Italian village of extraordinary beauty. With views like this, we can easily see how Porto Venere inspired poets and artists throughout history—including Lord Byron, who is said to have swum across the gulf to visit fellow poet Percy Bysshe Shelley. For that reason, among others, the Gulf of La Spezia is also known as The Gulf of Poets.",
       "copyright": "© Francesco Russo / Sime / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0c8251fd-88fa-3a08-d322-7339c14e28d3_desktop-b020_ds_sanpietroportovenere_estockphoto_2001-478246-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b64b4fea-ac35-0c50-aed3-3e429674ed92_desktop-b020_ds_sanpietroportovenere_estockphoto_2001-478246-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "SE",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/ca59f974-c968-7435-8afe-46c1eb819a79_desktop-b020_ds_sanpietroportovenere_estockphoto_2001-478246-01_rm_1080x1920.jpg",
@@ -2026,11 +2053,12 @@
       "title": "First stop: beach",
       "description": "Catch a red-eye flight to Tenerife and this could be your first sunrise seen from Canary Islands shores: Tejita Beach is just a stone's throw from the island's largest airport. After this stop, you have a few options: Head northeast on the TF-1 motorway toward the urban capital of Santa Cruz, west to smaller cities like Los Cristianos and Adeje, or north to the foothills of Teide—a large volcano that's the highest point in Spain. Whichever direction you pick, you'll be in Teide's shadow: The massive mount stands smack in the center of Tenerife, with the island's major roads forming a ring around its base.",
       "copyright": "© Simona Pillola / Westend61 / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3015212a-c654-9e61-0c0b-b94b86bdcbb0_desktop-b027_ds_tejitatenerife_superstock_1815r-13553121_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0652d030-7e29-e0a0-b260-806e5a1b4b34_desktop-b027_ds_tejitatenerife_superstock_1815r-13553121_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "ES",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/1d502c48-d3f3-801f-3875-61aaa92a7a8f_desktop-b027_ds_tejitatenerife_superstock_1815r-13553121_1080x1920.jpg",
@@ -2049,6 +2077,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "HK",
         "JP"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b8c4e171-b133-6afb-c028-999fce107b79_desktop-b024_ds_pcstraitofmessina_planetarycomputing_messina_mspc-sentinel_1080x1920.jpg",
@@ -2737,7 +2766,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/9e6bf716-8b38-0f96-9cee-9e4928fe1a90_desktop-b025_ds_hamnoyaharbornorway_gettyimages-997014684_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3180,10 +3210,11 @@
       "title": "Believe the hypostyle",
       "description": "It sounds like the name of some futuristic fashion fad, but the term 'hypostyle' really comes from ancient Greek. It refers to a large hall with a column-supported roof, in this case a ceiling covered in tiny tiles and intricate mosaics. The Hypostyle Room is the apter of two names given to this pavilion in Park Güell, Barcelona, designed by Antoni Gaudí in the early 1900s. Its other name, the Hundred Columns Chamber, is catchy but inaccurate: The always-unorthodox Gaudí removed columns from the regular pattern to create a more open feel, so there's just 86 of them.",
       "copyright": "© LUNAMARINA / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/25f09b21-17f0-dc5c-2e2f-4504a20856ae_desktop-b022_ds_hypostyleparkguell_gettyimages-536248491_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/78dee481-f95c-846e-591b-e4e123d3c094_desktop-b022_ds_hypostyleparkguell_gettyimages-536248491_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "SE",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/22c18275-773f-8278-3e6c-d9fe5dd82f02_desktop-b022_ds_hypostyleparkguell_gettyimages-536248491_1080x1920.jpg",
@@ -3632,11 +3663,12 @@
       "title": "俯瞰穹顶",
       "description": "阿德勒天文馆成立于 1930 年，是当时西半球唯一的天文馆。它三面环绕着辽阔的密歇根湖，是芝加哥博物馆园区著名的三座教育机构之一。另外两座分别是：紧随阿德勒天文馆开馆数周后开放的谢德水族馆，这是最早的内陆水族馆之一；以及为 1893 年世界博览会而建的菲尔德博物馆，这是芝加哥享誉盛名的自然史博物馆。如果坐落在湖滨地带的三大风城瑰宝让你意犹未尽，那么转角处还能看到芝加哥的另一座神圣建筑：军人球场，这里是芝加哥熊队的主场。",
       "copyright": "© Amazing Aerial Premium / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9443fdc8-60b5-1c65-4ed7-658dd19ec156_desktop-b020_ds_adlerplanetariumchicago_shutterstock_offset_1874335291_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2eeefe22-1c8a-7675-299e-ac32decf1650_desktop-b020_ds_adlerplanetariumchicago_shutterstock_offset_1874335291_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "SE"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/fee7b82e-a654-5de1-45a5-0084f0145596_desktop-b020_ds_adlerplanetariumchicago_shutterstock_offset_1874335291_1080x1920.jpg",
       "portrait_width": 1080,
@@ -4961,7 +4993,8 @@
       "height": 2160,
       "markets": [
         "BR",
-        "CN"
+        "CN",
+        "HK"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/3ad7e31a-4008-df8f-c313-72ee05077ee7_desktop-b020_ds_mesquitedunesdeathvalley_gettyimages-538297311_1080x1920.jpg",
       "portrait_width": 1080,
@@ -5339,11 +5372,12 @@
       "title": "Lake or spelling test?",
       "description": "More than 400 lakes lurk in the rugged folds of Bolivia's stark Andean topography, and if their sheer numbers weren't tough enough to keep track of, their many names are liable to bamboozle the unprepared traveler. This lake's name is variously written as Huayna Khota, Chojña Qota, Ch'uxña Quta, and a variety of spellings in between. For place names in Bolivia, this is a common phenomenon: Officially styled as the Plurinational State of Bolivia, the nation constitutionally enshrines dozens of Indigenous tongues and dialects as languages of the law.",
       "copyright": "© Alfredo Santamaria / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f1800edf-92f3-fdd5-6562-ec16141bdf05_desktop-b022_ds_huaynakhotabolivia_gettyimages-1506077256_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/110a1cf7-6d5a-9aca-e820-69f2f7e8e49d_desktop-b022_ds_huaynakhotabolivia_gettyimages-1506077256_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "ES",
         "IN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/f2c2b784-09ee-d1d0-03ec-38fe4caf3e0c_desktop-b022_ds_huaynakhotabolivia_gettyimages-1506077256_1080x1920.jpg",
@@ -5414,6 +5448,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "FR",
         "NO",
         "US"
       ],
@@ -5446,7 +5481,7 @@
       "title": "Pescadora de presas",
       "description": "Si los peces sienten miedo, harían bien en asustarse del águila pescadora de la imagen. Para disgusto de sus presas acuáticas, estas aves son una especie cosmopolita que se puede contemplar sobrevolando cualquier continente, salvo la Antártida. Además, estas rapaces son máquinas de pesca bien engrasadas, en términos literales y figurativos. Sus plumas engrasadas y su forma estilizada las ayudan a deslizarse en el agua al zambullirse, y las escamas de sus talones actúan como las púas de los anzuelos para asegurarse de que sus escurridizas presas no se les escapen de las garras.",
       "copyright": "© miroslav_1 / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/23f89e43-1a0f-fc62-b42b-d9959da916ee_desktop-b017_ds_ospreyflight_gettyimages-128311945_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7ad801ba-6b59-2e5d-532c-d60d66890a33_desktop-b017_ds_ospreyflight_gettyimages-128311945_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
