@@ -53,6 +53,23 @@
       "card": "6ce6b556d5e6ac42fa0e5d15d37893efb2e88fbf76d9f3267ace9193ce2a4ad7"
     },
     {
+      "id": "spotlight-5234bacdc53bfe757fef3f8e25edcb7e2909aebc2f75028fe20d7270adf11192",
+      "date": "2026-12-14",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/15a3a800-b9e1-c5ef-1deb-fd6ed54e1f9e_desktop-b026_ds_parinacotabolivia_superstock_1525-26410520_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "IN"
+      ],
+      "title": "A cloud-crowned crater",
+      "description": "Known for its symmetry and smooth snowcap, the volcanic cone called Parinacota is seen beneath billowy lenticular clouds in this soft-glow shot. Along with its neighbor peak Pomerape, Parinacota is part of the short Nevados de Payachatas chain marking the border of Bolivia and Chile. Volcanoes abound here in the Andes, numbering around 150 and divided into four distinct zones. Along with the Central Volcanic Zone that includes Parinacota, the Northern Zone covers the volcanoes of Ecuador and Colombia, and the Southern and Austral Zones straddle the long, squiggly border of Chile and Argentina.",
+      "copyright": "© Ingram Publishing / SuperStock",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/a7433064-b960-be81-c853-a1851661a3b6_desktop-b026_ds_parinacotabolivia_superstock_1525-26410520_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "873316c215760ecec2444fafe5024184c4cf65623d6095a97a89bc2f77137516"
+    },
+    {
       "id": "spotlight-3e38ae68be756451e9bdcef01f15ba5336c8dec731f2e9df96df1fb22cebc8c4",
       "date": "2026-12-14",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/d5f76dc5-71b5-3deb-a3c3-b1d27802bc8a_desktop-b025_ds_matterhornstars_gettyimages-2207837072_3840x2160.jpg",
@@ -519,7 +536,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "IN"
       ],
       "title": "古今交融的城市风光",
       "description": "苏州毗邻赫赫有名的上海，在世界地图上很容易被略过，但这座高度现代化的城市实则底蕴深厚、历史悠久。苏州建城已有 2,500 多年，如今整座城市依托精心规划的城建布局，高楼大厦鳞次栉比。它利落现代的城市风貌借鉴了新加坡首创的城市规划理念，上世纪 90 年代，新加坡与中国达成合作协议，参与苏州的城市开发建设。不过与国内许多大都市一样，在钢筋玻璃构筑的现代楼宇之间，苏州仍保留着往昔古韵，例如古色古香的水乡周庄，以及 50 余座古典园林，其中一些更是已有近千年的历史。",
@@ -539,6 +557,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "DE",
         "NO",
         "TW"
       ],
@@ -703,6 +722,7 @@
       "markets": [
         "CN",
         "KR",
+        "NZ",
         "US"
       ],
       "title": "Windows Spotlight",
@@ -1028,10 +1048,11 @@
       "title": "Windows-søkelyset",
       "description": "Utforsk verden i bilder direkte fra skrivebordet. Finn ut mer om dagens bakgrunnsbilde, eller velg et nytt.",
       "copyright": "© I am happy taking photographs. / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/26bb84a6-767c-d142-4721-2567525380aa_desktop-b020_ds_dragonflyloosestrife_gettyimages-1435491821_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e960d752-7dac-eb53-c25a-2758e82db5f1_desktop-b020_ds_dragonflyloosestrife_gettyimages-1435491821_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "KR",
         "NL",
         "NO"
@@ -1201,10 +1222,11 @@
       "title": "History flows here",
       "description": "This stunning sight has stopped generations of travelers in their tracks, whether journeying with a merchant caravan to East Asia or just road tripping in Türkiye. Long ago part of the Silk Road, and now a national park intercut with miles of trails, the Botan Valley was carved by (what else?) the Botan River—a tributary of the mighty Tigris. Ancient Baghdad-bound businessfolk have given way to watersports enthusiasts in these parts, so if you find a perch with a view, don't be surprised to spot a few windsurfers way down below.",
       "copyright": "© Abstract Aerial Art Digital Vision / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1dfff7cb-2e96-d770-2eaa-3df1f9c4b378_desktop-b017_ds_botanrivervalley_gettyimages-1307804426_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/acc89240-9442-95db-328a-cce2ef5f720e_desktop-b017_ds_botanrivervalley_gettyimages-1307804426_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "KR",
         "MX",
         "US"
@@ -1288,6 +1310,7 @@
       "height": 2160,
       "markets": [
         "BR",
+        "NZ",
         "TW"
       ],
       "title": "Windows 焦點",
@@ -1442,7 +1465,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CA"
+        "CA",
+        "CN"
       ],
       "title": "Span of steel",
       "description": "Sounding like the makings of a tongue twister, the Firth of Forth is one of Scotland's most important bodies of water, bordering the country's capital Edinburgh near its opening to the North Sea. A little further west, the hill-bounded inlet (the word &quot;firth&quot; relates to the Nordic 'fjord') narrows as we approach the Forth River. In 1882, engineers settled on this crossing – previously served by ferries – to build the Forth Bridge silhouetted in our sunrise shot. Ambitious for its time, it was the first large structure in Britain built from steel, and when completed, it boasted the longest main cantilever span in the world (today second only to Canada's very own Quebec Bridge).",
@@ -1631,10 +1655,11 @@
       "title": "Haze on the waves",
       "description": "Home to barely over 100,000 people across 115 small islands, Seychelles is considered the smallest African country by both population and area. About 800 miles of Indian Ocean waves separate Seychelles from the second-largest continent, and the island group's granite bedrock (seen here in the form of protruding coastal boulders) is unusual in a place this far from any mainland—long cited as evidence for continental drift. These particular rocks peek through ocean mists along the coast of Praslin, the country's second-largest island after the main one, Mahé.",
       "copyright": "© Luca Scamporlino / Sime / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ea6419e2-b580-b228-82da-9e8229ae1338_desktop-b026_ds_praslinseychelles_estockphoto_2001-477069-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c73d9904-bb10-e0ef-8c3f-d709f3a69bd4_desktop-b026_ds_praslinseychelles_estockphoto_2001-477069-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "DE",
         "GB",
         "US"
       ],
@@ -1916,7 +1941,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/a6f57af4-2e3e-946f-2b21-2bb924e2c976_desktop-b026_ds_angkorwattowers_shutterstock_1930607444_1080x1920.jpg",
       "portrait_width": 1080,
@@ -2241,6 +2267,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "IN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/433e8a59-d8db-7a8f-57ab-6a5cf0457954_desktop-b025_ds_ceahlauromania_gettyimages-1176281673_1080x1920.jpg",
@@ -2511,6 +2538,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "NZ",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/1bfc1f5e-883b-2791-5ad6-3eae4d048ac7_desktop-b024_ds_ipanemabeachrio_shutterstock_230870884_1080x1920.jpg",
@@ -2634,11 +2662,12 @@
       "title": "形似眼睛的小岛",
       "description": "圣迭戈 (San Diego) 是美国与墨西哥之间的最大边境城市，素以视觉盛宴而闻名，拥有众多近在眼前却容易被忽视的自然胜地，图中这座形似眼睛的小岛便是其中之一。小岛所在的米申湾 (Mission Bay) 是全美最大的人造水上公园的核心景观，占地 17.1 平方公里，其中一半以上是水域。这里曾是一片湿地，后来被改造成一个浅水潮汐海湾，如今已成为水上运动爱好者的天堂：水上摩托艇、帆船、皮划艇，以及像停靠在图中休闲岛 (Leisure Island) 上的这种桨板纷纷汇聚于此。休闲岛是一小块陆地，当潮位特别低时，人们可以沿着小径抵达岛上。",
       "copyright": "© Stefan Tomic / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c4b83c82-ff9c-a9a2-cd69-27ae83276af6_desktop-b023_ds_missionbaysandiego_gettyimages-2151396053_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d5caad40-716d-f22a-3309-c57a8933dec6_desktop-b023_ds_missionbaysandiego_gettyimages-2151396053_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "DE"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/5feb7902-dd18-63ba-cdf9-808a9e21954b_desktop-b023_ds_missionbaysandiego_gettyimages-2151396053_1080x1920.jpg",
       "portrait_width": 1080,
@@ -2809,10 +2838,11 @@
       "title": "Purple polyps",
       "description": "Acropora is a genus of hard coral including more than a hundred species, some known as elkhorn or staghorn corals for the antlerlike texture of their multitudinous polyps. Acropora species' tough exoskeletons and fast growth are critical to living reef structures across the globe, with Acropora found in the Pacific and Indian oceans as well as the Caribbean. While these carapaced Cnidarians come in a seemingly endless palette of colors, purple specimens like this are considered quite rare.",
       "copyright": "© tunart / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f86eb922-7ba9-acb8-5c94-e014e71c7f72_desktop-b019_ds_acroporacoral_gettyimages-480585433_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4766e072-bddb-0856-1f3e-69ee4c22843a_desktop-b019_ds_acroporacoral_gettyimages-480585433_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "ES",
         "US"
       ],
@@ -3191,6 +3221,7 @@
       "markets": [
         "CN",
         "FR",
+        "NZ",
         "TW"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/bc2920ce-1419-7607-075f-b7fa83b60087_desktop-b026_ds_moonscapeoverlookutah_gettyimages-2186988454_1080x1920.jpg",
@@ -3421,10 +3452,11 @@
       "title": "Of circles and stars",
       "description": "Seeing outer space from this stone circle on the outskirts of Scotland, it's easy to imagine prehistoric people gazing at the same shooting star-filled sky in ages long past—and we're not even sure how long. It's estimated that the standing stones of the Ring of Brodgar were placed between 4,000 and 4,500 years ago, but precisely dating the site has proved difficult even with modern methods. Digs on the Ness of Brodgar—the wider UNESCO site that includes the ring—have revealed dozens of structures as old as 5,500 years, so after decades of study there are still more questions than answers about its age. Not to mention its purpose—though like other stone circles, especially its southerly cousin Stonehenge, it's hypothesized to have been a tool for ancient astronomers.",
       "copyright": "© Amy Sparwasser / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/637ac95d-093f-943a-ce32-8cdb0a661f8f_desktop-b024_ds_ringofbrodgar_gettyimages-1412725934_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b5e05ac1-ac24-4815-f612-ce452363bd3e_desktop-b024_ds_ringofbrodgar_gettyimages-1412725934_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "CN",
         "US"
       ],
@@ -3545,10 +3577,11 @@
       "title": "一座高耸的灯塔",
       "description": "放大到这个比例，你可能看不出这张图片展示的是美国最高的灯塔。哈特拉斯角灯塔从基座到顶端高度超过 60 米，拥有独特的双色条纹漆面图案，曾矗立在距离外滩群岛沙滩海岸仅几步之遥的地方。但在 1999 年，由于沙地不稳定，人们不得不将它迁移到距离海岸 457 米的内陆。这座至今仍在运作的北卡罗莱纳州标志性建筑是有史以来被移动过的最高结构之一。",
       "copyright": "© LauraTabor / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/267ec167-8550-c70f-fcf8-8a72a82c91cf_desktop-b019_ds_hatteraslightcloseup_gettyimages-804774568_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/98851fb2-42e0-1a66-caba-66ca52d6760e_desktop-b019_ds_hatteraslightcloseup_gettyimages-804774568_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "CN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/05f413db-4101-9fd8-dbdd-2ab1a6b218cb_desktop-b019_ds_hatteraslightcloseup_gettyimages-804774568_1080x1920.jpg",
@@ -3562,11 +3595,12 @@
       "title": "这些蓝色冰山漂浮在何处",
       "description": "这片偏远泻湖名为杰古沙龙冰河湖 (Jökulsárlón)，其波澜壮阔的传奇故事始于冰岛最大的冰川，终于浩瀚无垠的大海。该泻湖属于瓦特纳冰川 (Vatnajökull)，其冰盖覆盖冰岛 8% 的国土，包含数十条溢出冰川，融水汇入众多溪流、河流和湖泊。284 米深的杰古沙龙冰河湖是布雷扎梅尔克冰川 (Breiðamerkurjökull) 的终点，与瓦特纳冰川的其他部分一样，该溢出冰川长期处于消退状态。正因如此，这片水域在不断扩张：自 20 世纪 30 年代冰川退缩露出湖面以来，这片宁静的水域与湛蓝的冰山便逐渐填满了冰川与通往大西洋的一段短窄水道之间的空隙，长约 8 公里。",
       "copyright": "© Maurizio Rellini / Sime / eStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a0a7df8e-72db-ae21-4b65-8b1afc6e666f_desktop-b025_ds_blueicebergjokulsarlon_estockphoto_2001-425373-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/474a1f98-d054-6c05-c37a-b73a8115e003_desktop-b025_ds_blueicebergjokulsarlon_estockphoto_2001-425373-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "DE",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/4050db0f-c352-b00a-13ce-ce6ebda80372_desktop-b025_ds_blueicebergjokulsarlon_estockphoto_2001-425373-01_rm_1080x1920.jpg",
@@ -4674,6 +4708,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "IN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0d158786-5f73-1711-6f40-e49030ec1417_desktop-b026_ds_maorilakesnz_gettyimages-1412748234_1080x1920.jpg",
@@ -6492,10 +6527,11 @@
       "title": "Longjing-labyrint",
       "description": "Eeuwen van zorgvuldige theecultivering hebben deze oude stad de titel 'theehoofdstad van China' opgeleverd. Rond Hangzhou liggen steile heuvels bedekt met doolhofachtige terrassen vol frisgroene theestruiken. De blaadjes voor de Longjingthee, die hier wordt geteeld, worden al vroeg in hun groeicyclus geplukt en vervolgens in een wok geroosterd om al het water aan de blaadjes te onttrekken en de complexe smaken naar voren te halen. Volgens een lokale legende wordt het beste kopje Longjingthee gezet met een geheim ingrediënt: water uit de nabijgelegen natuurlijke Hupao-bron.",
       "copyright": "© FanPro / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/fe1bd79d-37c4-c339-bf1f-cfcd8c974787_desktop-b023_ds_teafieldshangzhou_gettyimages-2213437559_3840x2160_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ac2c54e7-ff82-8fc5-321b-d2a7a6d463a3_desktop-b023_ds_teafieldshangzhou_gettyimages-2213437559_3840x2160_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "NL",
         "US"
       ],
