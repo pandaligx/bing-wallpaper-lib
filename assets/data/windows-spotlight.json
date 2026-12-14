@@ -19,6 +19,23 @@
       "card": "6ce6b556d5e6ac42fa0e5d15d37893efb2e88fbf76d9f3267ace9193ce2a4ad7"
     },
     {
+      "id": "spotlight-f09c6ca4c678a9e8d959a1783c15435bb05f7e8c6929947007453234cb008208",
+      "date": "2026-12-14",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/cfff545f-3bd4-87df-46d5-f1e92827554e_desktop-b017_ds_footpathpicodoareeiro_gettyimages-1588292075_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "TW"
+      ],
+      "title": "Windows 焦點",
+      "description": "直接在桌面用圖片探索世界。深入了解今天的背景影像，或選擇一張新影像。",
+      "copyright": "© Warren Ishii / 500px / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/fb22a4a8-13b2-1b0f-d6c1-a43f2d5f321c_desktop-b017_ds_footpathpicodoareeiro_gettyimages-1588292075_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "58d87df62ac9677ac9615f28747aec92e39c4f735fece68581fe4dbf43cb2e3b"
+    },
+    {
       "id": "spotlight-a962d1222b58a8055c1395f59b88e3ce3f921c14d68606193c694d8bae6e7695",
       "date": "2026-12-14",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/18a95827-249f-bde4-0931-dae021b9c6c2_desktop-b027_ds_kasprowywierchpoland_gettyimages-2172792677_3840x2160.jpg",
@@ -51,6 +68,40 @@
       "portrait_width": 1080,
       "portrait_height": 1920,
       "card": "6ce6b556d5e6ac42fa0e5d15d37893efb2e88fbf76d9f3267ace9193ce2a4ad7"
+    },
+    {
+      "id": "spotlight-306e6d9f8bfdee852f76880afdcdaf60356e6f8ad3d82da473388914b5776e2f",
+      "date": "2026-12-14",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/38845a5c-bc63-9010-dc23-7b1d008ec9fc_desktop-b026_ds_goblinvalleyutah_gettyimages-636062404_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "GB"
+      ],
+      "title": "Get a gander at the goblins",
+      "description": "Arches, Canyonlands, Zion – these famous names conjure scenes of monumental rock formations and endless desert vistas. But those top-billed Utah destinations aren't the only 'rock stars' around. In fact, there's a lesser-known (read: less crowded) park chock-full of some of the most breathtaking geological formations in the American Southwest. Within Goblin Valley State Park is one of the highest concentrations of hoodoos on Earth. Around here, hoodoos are known as goblins, and they're the stars of this park, where erosion has worked its natural magic on soft Entrada sandstone over millions of years.",
+      "copyright": "© Patrick Leitz / Moment / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b6a8bbbf-e8e4-0931-02b3-4bb258ab7cd0_desktop-b026_ds_goblinvalleyutah_gettyimages-636062404_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "58d87df62ac9677ac9615f28747aec92e39c4f735fece68581fe4dbf43cb2e3b"
+    },
+    {
+      "id": "spotlight-1ee94a66f2f29105ddcd473c8b8248ebd98b5a408666e35c89fda57da35ddafe",
+      "date": "2026-12-14",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/57f2dfb9-9d91-3dcc-1926-9bd59798180b_desktop-b027_ds_mountlokinunavut_gettyimages-1458824610_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "TW"
+      ],
+      "title": "Windows 焦點",
+      "description": "直接透過桌面上的圖片探索世界。深入了解今天的背景影像，或換一張新的。",
+      "copyright": "© Posnov / Moment / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b655275f-f4d1-a474-8aee-19d1175d512e_desktop-b027_ds_mountlokinunavut_gettyimages-1458824610_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "58d87df62ac9677ac9615f28747aec92e39c4f735fece68581fe4dbf43cb2e3b"
     },
     {
       "id": "spotlight-f9bb3b70a3d21d213d8a4b8283b2c2764ef6de91d2aa15f81d6c7ae5b5df4678",
@@ -180,6 +231,7 @@
       "height": 2160,
       "markets": [
         "CA",
+        "CN",
         "US"
       ],
       "title": "A stork soars",
@@ -498,10 +550,11 @@
     {
       "id": "spotlight-d7a6384e6e38cf5218df19d13e274f4f98dcea70772b6756dc3602104d3755f9",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2b4e5a49-3c88-fb48-da87-3889a380c146_desktop-b022_ds_rainbowmountainsperu_gettyimages-1284771550_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b3b0dea9-c3f4-cb40-007f-c2b3b55d1600_desktop-b022_ds_rainbowmountainsperu_gettyimages-1284771550_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CN"
       ],
       "title": "五彩斑斓的山峰",
@@ -975,10 +1028,11 @@
       "title": "Windows-søkelyset",
       "description": "Utforsk verden i bilder direkte fra skrivebordet. Finn ut mer om dagens bakgrunnsbilde, eller velg et nytt.",
       "copyright": "© I am happy taking photographs. / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e960d752-7dac-eb53-c25a-2758e82db5f1_desktop-b020_ds_dragonflyloosestrife_gettyimages-1435491821_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/26bb84a6-767c-d142-4721-2567525380aa_desktop-b020_ds_dragonflyloosestrife_gettyimages-1435491821_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "KR",
         "NL",
         "NO"
       ],
@@ -1112,13 +1166,17 @@
       "title": "玫瑰色巨石",
       "description": "在这片沿着法国西北海岸绵延数公里的区域，花岗岩巨石与峭壁构成了最醒目的地貌特征，勾勒出无数小海湾、水湾和小岛。该地区的许多海滨岩石构造都的得名于其独特的形状：富有想象力的观察者表示，他们能从裸露的岩石轮廓中辨认出兔子、鲨鱼、海龟、女巫以及其他生动形象的轮廓。不过，正是这些巨石所呈现的淡淡粉红色调，让布列塔尼 (Brittany) 的这片区域获得了一个广为人知的名字 - 玫瑰海岸（法语“Côte de Granit Rose”，意为“粉红色花岗岩海岸”）。",
       "copyright": "© imageBROKER / Christian Handl / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/40756716-5d0e-a21f-fceb-eb091eec32ee_desktop-b023_ds_pinkgranitecoastfrance_gettyimages-1210778054_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/613fff3d-39a1-bd5c-0fd6-b4e958e9f42e_desktop-b023_ds_pinkgranitecoastfrance_gettyimages-1210778054_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CN"
       ],
-      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/63ba73d8-a984-67c3-af19-ab037c4e644b_desktop-b023_ds_pinkgranitecoastfrance_gettyimages-1210778054_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
     },
     {
       "id": "spotlight-517bdc05acb0854ebf1d9fefccb4e179f44dec97c5fe5692ebae251f3150e805",
@@ -1415,11 +1473,12 @@
     {
       "id": "spotlight-094d0ff4fd5d01baf42834f638f475b785c5bc9515afbbb209e39a8a65a4fa2e",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7594c78b-850c-2563-a5d6-14421edfefa3_desktop-b021_ds_whitehavenabstract_gettyimages-148601241_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/20e50de3-1f8b-6794-c26d-11870dee980d_desktop-b021_ds_whitehavenabstract_gettyimages-148601241_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CH"
+        "CH",
+        "US"
       ],
       "title": "Schaumkronen am Whitehaven",
       "description": "Von oben gesehen erscheinen die rollenden Wellen des Korallenmeers am Whitehaven Beach wie winzige, weiße Pinselstriche über einer aquamarinfarbenen Wasserfarben-Lavierung. Dieser über 6 Kilometer lange Strand auf Whitsunday Island, der größten der 74 Inseln in der Region Whitsunday Islands in Queensland gehört zu den reinsten weißen Quarzsandstränden der Welt. Besucher hier haben viel Platz, um sich einer Vielzahl von Aktivitäten hinzugeben. Einige schwimmen, während andere schnorcheln, eine Wanderung durch den Wald unternehmen oder mit einem guten Buch im Sand entspannen. Wegen ihrer Lage am westlichen Rand des Great Barrier Reef nahe des australischen Festlands sind die Whitsunday Islands ein beliebtes Ziel für Abenteuerreisende und Sonnenanbeter gleichermaßen.",
@@ -1576,6 +1635,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "GB",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/d4eb2d74-51e4-ebd3-22a0-037e69167158_desktop-b026_ds_praslinseychelles_estockphoto_2001-477069-01_rm_1080x1920.jpg",
@@ -2358,6 +2418,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "GB",
         "HK",
         "US"
       ],
@@ -2942,11 +3003,12 @@
       "title": "阿尔卑斯山中的蓝宝石",
       "description": "莫尔韦诺湖 (Lake Molveno) 位于布伦塔多洛米蒂山 (Brenta Dolomites) 的山脚下，宛如一颗未经雕琢的蓝宝石，在粗犷环境的映衬下格外美丽 - 而在蓝色时光（即黎明或黄昏时分的短暂时段）下，整片景观又会笼罩在湛蓝的光晕中，令人迷醉。这个泛着蓝绿色泽的高山湖泊拥有多处“蓝旗”海滩，因其出色的水质和卓越的环境管理而受到表彰，深受注重环保的游客喜爱。坐落于陡峭湖畔的莫尔韦诺镇，是探索附近阿达梅洛布伦塔自然公园 (Adamello Brenta Natural Park) 的理想起点。该公园中生活着棕熊、羱羊和金雕等野生动物。",
       "copyright": "© boerescul / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/30aa995a-dafd-29ad-5a9c-2f6e45959f0c_desktop-b022_ds_molvenolaketrentino_gettyimages-2203104728_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/54f2f374-18da-6274-1c01-403e3cc6e62c_desktop-b022_ds_molvenolaketrentino_gettyimages-2203104728_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "GB",
         "NO",
         "SE"
       ],
@@ -2967,6 +3029,7 @@
       "markets": [
         "AU",
         "CN",
+        "KR",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/3369ae37-cf63-d92c-d286-f902ff0ccc41_desktop-b021_ds_portitxolarchspain_shutterstock_614842184_1080x1920.jpg",
@@ -3811,6 +3874,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "TW",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/e30fd465-1662-393a-e99f-c24b2b06fcda_desktop-b019_ds_surugabayjapan_gettyimages-467729312_1080x1920.jpg",
@@ -3899,6 +3963,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "KR",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/d0526b12-a803-c868-f6c3-4c5733b46f5b_desktop-b021_ds_southernwhiterhino_shutterstock_2590116857_1080x1920.jpg",
@@ -4114,6 +4179,7 @@
       "height": 2160,
       "markets": [
         "HK",
+        "KR",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/17d0d052-8775-e567-140b-abc9bc5f6a16_desktop-b022_ds_whiskybayaustralia_superstock_1848-51057239_1080x1920.jpg",
@@ -4407,10 +4473,11 @@
       "title": "Norwegian exposure",
       "description": "Thanks to the North Atlantic Current (an extension of the warm Gulf Stream), Norway is actually quite temperate for its high latitude. That hardly means Norwegians are spared Boreas' bite: Here in the lowlands near Oslo, locals pay for their warm summers with long, dark winters and thick layers of snow and ice. But as the Nordic saying goes, there's no bad weather, just bad clothes—so bundle up and get to work on that snow fort!",
       "copyright": "© john finney photography / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/29a9be90-535b-5ba9-dca1-2f8f57683e1b_desktop-b017_ds_drammennorway_gettyimages-1097046044_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8a5d3c74-0780-567c-ea47-390142f10a3d_desktop-b017_ds_drammennorway_gettyimages-1097046044_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/3362937e-bc4e-f112-898f-0ebaeb15eb14_desktop-b017_ds_drammennorway_gettyimages-1097046044_1080x1920.jpg",
@@ -4907,11 +4974,12 @@
       "title": "Bequem über das Meer",
       "description": "Bevor die lange, geschwungene Brücke auf unserem Foto im Jahr 2015 eröffnet wurde, mussten die Bewohner des westlichen Teils von Dalian in China mit langen Staus auf dem Weg ins Stadtzentrum kämpfen. Die steile Topografie des Gebiets ließ nur wenige Optionen für eine neue Autobahn an Land zu, also schauten die Ingenieure auf das Meer. Die Xinghai Bay Bridge ist die erste bodenverankerte Hängebrücke, die in China gebaut wurde, und ermöglicht es Reisenden, über mehr als 6 Kilometer Wasser an Südküste der Stadt hinwegzusausen, wobei die doppelstöckigen Autobahnen auf beiden Seiten mit Pendlertunneln verbunden sind.",
       "copyright": "© zhuang wang / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e613d4ee-c790-ac3a-d4c8-2fa124ab366f_desktop-b021_ds_bridgedalianchina_gettyimages-1143054545_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b70a5391-1754-0505-1770-c5ec4587d501_desktop-b021_ds_bridgedalianchina_gettyimages-1143054545_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CH"
+        "CH",
+        "CN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/58e7423a-a4eb-29fc-e72d-4ad5d7fdf6f3_desktop-b021_ds_bridgedalianchina_gettyimages-1143054545_1080x1920.jpg",
       "portrait_width": 1080,
@@ -4941,10 +5009,11 @@
       "title": "重建的堡垒",
       "description": "在近期得到修复之前，博博利采城堡 (Bobolice Castle) 曾是一座被洗劫一空的废墟。它是如今被称为“鹰巢之路”(Trail of the Eagle's Nests) 的防御网络中的 25 座城堡之一。据信，其中大多数城堡建于 14 世纪卡齐米日大帝 (Casimir the Great) 统治时期，当时，这位君主继承了战火纷飞的波兰王国，并将其发展为繁荣强国。鹰巢之路的城堡大多建在高耸的岬角和山坡上，用以巩固波兰多山的西部边境，抵御波西米亚等敌对国家的侵袭。博博利采城堡也始终恪尽职守，直到 1657 年遭瑞典人洗劫，仅余断壁残垣，到 2004 年才开始重建。",
       "copyright": "© Manfred Bortoli / Sime / eStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/098fe95f-daf4-461c-c3ce-66cead7edf06_desktop-b024_ds_bobolicecastlepoland_estockphoto_2001-469668-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f94c8f4f-1999-5efb-ba30-2bfe55f2a18d_desktop-b024_ds_bobolicecastlepoland_estockphoto_2001-469668-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CN",
         "US"
       ],
