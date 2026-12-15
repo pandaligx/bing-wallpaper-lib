@@ -88,6 +88,23 @@
       "card": "a8b87a09c39af4783ecd8cd584bdf6934463db9d8c2265cf96dc610660a15b4e"
     },
     {
+      "id": "spotlight-088a1ac0e78855d225ed1254cd756592a4cc7395c1abf6646b43c2255fb210c2",
+      "date": "2026-12-15",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c6a15467-5f78-f06e-09a4-4f2ef90046ec_desktop-b025_ds_shirokabulgariafrozen_gettyimages-1944841641_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "NL"
+      ],
+      "title": "Peddelende ijsbreker",
+      "description": "Er bestaat geen slecht weer, alleen slechte kleding', luidt een oud Scandinavisch gezegde. Deze luchtfoto van een kajakker die het ijs trotseert, is gemaakt in een ander deel van Europa – in Bulgarije om precies te zijn. Maar dit aforisme geldt overal waar het flink koud kan worden. Voor een kajakker met voldoende ervaring en een goede uitrusting biedt elk waterlichaam zonder dikke ijslaag mogelijkheden voor een ijzige peddeltocht. De kajakker op de foto bewijst dat door gekleed in een drysuit met waarschijnlijk nog wat warme laagjes eronder, een spoor te trekken door het dunne laagje ijs op het Shiroka Polyana-reservoir.",
+      "copyright": "© Daniel Balakov / E+ / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/9e26e0f5-4c76-4b79-d3ca-fc47aca791a1_desktop-b025_ds_shirokabulgariafrozen_gettyimages-1944841641_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "e54358cf74ebe5322ea33c4f198470d6d556e53beced3aeffe6737c3753901fa"
+    },
+    {
       "id": "spotlight-fbfc49ae5e673ec0ebc8f1e1edd43a31462277c77361962e580bdfb87ec8722d",
       "date": "2026-12-14",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/e4c0b887-6b1d-7c8d-febd-02463a015df8_desktop-b026_ds_rippleaustria_gettyimages-108327817_3840x2160.jpg",
@@ -1063,7 +1080,8 @@
       "height": 2160,
       "markets": [
         "BR",
-        "CN"
+        "CN",
+        "US"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/bac5f82e-3377-76e8-6c0a-143fa8ca9096_desktop-b020_ds_lacrimosemountaintanager_gettyimages-2188419557_1080x1920.jpg",
@@ -1820,6 +1838,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "CN",
         "US"
       ],
@@ -2458,10 +2477,11 @@
       "title": "Mount of movie fame",
       "description": "The fictional, fuming Mount Doom was portrayed by two different New Zealand peaks in the 'Lord of the Rings' movies, and here we see one of them: a sun-soaked Mount Ngauruhoe. With roughly 70 eruptions since recordkeeping began, Ngauruhoe is the most active of at least a dozen cones making up the stratovolcano complex called Tongariro. The last of its blasts happened back in 1977, making this the longest recorded period of dormancy in its 2,500-year existence—but its fellow Mount Doom stand-in, nearby Mount Ruapehu, has remained active well into the 21st century.",
       "copyright": "© Sangchai Olanrittinunt / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d3ce28e2-b49c-6415-1f6e-ce086abcf771_desktop-b026_ds_mountngauruhoe_shutterstock_194321270_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/331f11cc-3e38-25a2-ad0d-98fa2dc4c7fa_desktop-b026_ds_mountngauruhoe_shutterstock_194321270_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "ES",
         "US"
       ],
@@ -2567,11 +2587,12 @@
       "title": "Puma power",
       "description": "What we call the species Puma concolor depends on where we live. In North America, these cats are usually called cougars or mountain lions. Here in South America's Torres del Paine National Park, they're pumas. This national park stretches across 935 square miles in the southern Patagonia region of Chile and provides a great habitat for pumas, which hunt guanacos and the other deer-like ruminants that munch on the grassy plains of the park. Scientists frequent Torres del Paine to study the pumas, as the large population presents a good opportunity for easy observation.",
       "copyright": "© Jami Tarris / Stone / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/efc8e99e-45b9-4f4e-a84c-77237cddf51f_desktop-b022_ds_pumachile_gettyimages-520929694_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ce117e99-ca06-ffea-52d7-ab08fe9792ed_desktop-b022_ds_pumachile_gettyimages-520929694_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "MX",
+        "NL",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/2d4e7623-cb0e-3c48-7c47-5c68396cc137_desktop-b022_ds_pumachile_gettyimages-520929694_1080x1920.jpg",
@@ -3047,6 +3068,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "CN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0c9e7c5a-38c7-0c1c-4156-ba7fef6efa53_desktop-b017_ds_lahosislandphilippines_gettyimages-1209062879_1080x1920.jpg",
@@ -3060,10 +3082,11 @@
       "title": "瀑布最底层",
       "description": "这个被秋色环绕的阶梯式瀑布由多个层级组成，目前我们看到的是它的最底层。虽然关西瀑布的主瀑不在画面中，但闭上眼睛，仿佛可以听到它从 60 米高出倾泻而下，坠入上方水潭时发出的轰鸣声。在较低的层级，瀑布通常水流平缓，最终汇入宁静的蓝绿色水潭。如果你碰巧在炎热潮湿的夏季来到老挝，那么有个好消息：部分水潭可以游泳，让你在观光之余尽享清凉。",
       "copyright": "© Casanowe / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5eefdd5d-3038-9fe5-af07-8ffa39452e17_desktop-b019_ds_tatkuangsilaos_gettyimages-485381038_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e5e729f1-c1fe-7d19-283d-67d698befa19_desktop-b019_ds_tatkuangsilaos_gettyimages-485381038_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CH",
         "CN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/53c610c6-271e-416f-0124-d73715ae8585_desktop-b019_ds_tatkuangsilaos_gettyimages-485381038_1080x1920.jpg",
@@ -3259,11 +3282,12 @@
       "title": "Tree hugger in training",
       "description": "Three-toed sloth cubs are born complete with claws and a scratchy fur coat, clinging to their mothers for about 5 months after their birth. While they nurse constantly for about the first month, they also get an early intro to adult sloths' vegetarian diet by licking leftover leaf fragments from their mother's mouth. Sounds a little gross, but this helps the cub learn which leaf varieties are safe to eat—a skill that'll serve it well for a long time to come, since wild sloths can live 30 years or more.",
       "copyright": "© Kevin Schafer / The Image Bank / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3637dc88-c25b-8c47-0c8c-5d95196f76bb_desktop-b025_ds_slothmotherandcub_gettyimages-528127160_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0a4a8f07-ac7c-58db-2d65-eb3ac856caeb_desktop-b025_ds_slothmotherandcub_gettyimages-528127160_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "NL",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/58550ae8-916a-173b-7a76-444c01cb0637_desktop-b025_ds_slothmotherandcub_gettyimages-528127160_1080x1920.jpg",
@@ -3521,10 +3545,11 @@
       "title": "水彩般的岩壁",
       "description": "从玛利亚岛海岸公路附近的一条小径出发，徒步片刻即可抵达这片独特的砂岩悬壁，它由汹涌的海浪雕琢而成。彩绘悬崖或许是这座位于塔斯马尼亚主岛东缘外的小岛最令人惊叹的自然奇观。这里呈现的三叠纪地质构造，仅在这段短短的海岸线上才能看到。这些崖壁为何呈现玫瑰红色？答案藏在氧化铁（也就是铁锈）中。远古季风带来的雨水渗入多孔的沉积岩层，将氧化铁带入岩壁内部，逐渐染红了岩层。随后，海洋的侵蚀力量雕刻出崖面，让内部水彩般的暖色调展露无遗。而这种侵蚀至今仍在继续，因此游客在靠近脆弱悬崖的区域探索时，务必注意安全。",
       "copyright": "© Monica Bertolazzi / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/15b1418b-25a3-1c81-b6d3-0200a6e1957c_desktop-b021_ds_paintedcliffstasmania_gettyimages-1194398465_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/06cb4f8b-5cd7-1732-a4c4-f3d4be118fa6_desktop-b021_ds_paintedcliffstasmania_gettyimages-1194398465_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CH",
         "CN",
         "US"
       ],
@@ -4345,6 +4370,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CH",
         "CN",
         "FR",
         "US"
@@ -4669,11 +4695,12 @@
       "title": "Misurina majesty",
       "description": "Northeastern Italy's Dolomite mountain range is a maze of jagged peaks, plunging valleys, and enormous blocks of nearly bare and impossibly rugged dolomite rock. Around and among this geological wonder lie the thick green forests and rambling pastures of the South Tyrol region. To call this landscape picturesque is an understatement. Nearly every square mile is awe-inspiring, but the mountain group known as the Cadini di Misurina grabs attention with its sawtooth peaks and steep slopes cut through by dozens of valleys. While not quite as renowned as the nearby Tre Cime di Lavaredo, the Cadini group still lures shutterbugs and hardy hikers.",
       "copyright": "© Vithun Khamsong / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8bb1ef51-de8f-edca-dc15-12a917b955e7_desktop-b027_ds_misurinasummititaly_gettyimages-2226230687_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2b447030-6f1c-5146-1c26-3c153228250b_desktop-b027_ds_misurinasummititaly_gettyimages-2226230687_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "HK",
+        "NL",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/31bd5653-c022-892d-ea27-313c3542d74d_desktop-b027_ds_misurinasummititaly_gettyimages-2226230687_1080x1920.jpg",
@@ -4794,7 +4821,7 @@
       "title": "Norwegian exposure",
       "description": "Thanks to the North Atlantic Current (an extension of the warm Gulf Stream), Norway is actually quite temperate for its high latitude. That hardly means Norwegians are spared Boreas' bite: Here in the lowlands near Oslo, locals pay for their warm summers with long, dark winters and thick layers of snow and ice. But as the Nordic saying goes, there's no bad weather, just bad clothes—so bundle up and get to work on that snow fort!",
       "copyright": "© john finney photography / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8a5d3c74-0780-567c-ea47-390142f10a3d_desktop-b017_ds_drammennorway_gettyimages-1097046044_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/29a9be90-535b-5ba9-dca1-2f8f57683e1b_desktop-b017_ds_drammennorway_gettyimages-1097046044_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5236,7 +5263,8 @@
       "height": 2160,
       "markets": [
         "AT",
-        "GB"
+        "GB",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c14c93a2-d645-0761-14ba-79787020ab3d_desktop-b019_ds_pinklotus_gettyimages-2165577190_1080x1920.jpg",
       "portrait_width": 1080,
@@ -5996,6 +6024,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/258b4449-3e62-cb94-3f5d-0c2d77a4f741_desktop-b027_ds_ullibarrireservoirspain_gettyimages-1208097323_1080x1920.jpg",
@@ -6399,10 +6428,11 @@
       "title": "Of roads and rhododendrons",
       "description": "Amid the steeply rolling greenery of the Great Craggy Mountains, Catawba rhododendrons add a sprinkle of pink to mirror the blushing sunset. With roadside views like this, it's easy to see why the Blue Ridge Parkway is one of the nation's best regarded scenic drives. It's also one of the most widely accessible parts of the National Park System, given its fee-free entry and nearness to large East Coast cities. This combination of charm and convenience has made the parkway the most visited unit of the system by far, beating out flagships like Yellowstone and Yosemite by more than threefold.",
       "copyright": "© Sean Pavone / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/77bc1704-f329-751f-8abd-7ffcf6896c4d_desktop-b019_ds_greatcraggymountainsnc_gettyimages-1403500817_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/471823b0-ccdd-0b3a-2d76-d84753718f8a_desktop-b019_ds_greatcraggymountainsnc_gettyimages-1403500817_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CH",
         "CN",
         "US",
         "ZA"
@@ -6998,10 +7028,11 @@
       "title": "Glorious Galicia",
       "description": "Misty and mild in contrast to the semi-arid interior, this section of Spain has a similar climate to Britain, New Zealand, or the Pacific Northwest. Though that means sunbathing isn't often on the bingo card in Galicia, the beach offers beautiful views of the jagged granite coastline and open Atlantic beyond. Indeed, watching the seas is something of an industry here: Galicia's coast boasts 44 lighthouses across its many inlets and islets.",
       "copyright": "© Arctic-Images / Stone / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/fee6a6a5-a0ca-b0a1-88de-a9562c28936a_desktop-b017_ds_valdovinogalicia_gettyimages-681907075_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/196a2eab-83e4-e468-1136-4778065c787d_desktop-b017_ds_valdovinogalicia_gettyimages-681907075_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "DE",
         "FR",
         "HK",
