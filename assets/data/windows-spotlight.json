@@ -111,6 +111,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "title": "Light on the lake",
@@ -614,9 +615,13 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "JP"
+        "JP",
+        "US"
       ],
-      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/f462cb32-2d85-ec77-5649-306c1eb53d8c_desktop-b018_ds_saldalaketurkiye_gettyimages-2176868856_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
     },
     {
       "id": "spotlight-fcfd2cf0acb5b72f9855bc544706bd4a25b49b53d66221b35487119ff35514e8",
@@ -1249,11 +1254,12 @@
     {
       "id": "spotlight-608bea89dceeb83b8eb30a41cda28d9b465c4c4db0bb27f112729495a0f7500e",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/97d0e29b-e2a6-96ff-3504-7933ae60f4a9_desktop-b018_ds_somocuevasbeachspain_pocstock-0000213352_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/cbaebf55-89a2-9e50-5a88-b059961427e9_desktop-b018_ds_somocuevasbeachspain_pocstock-0000213352_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "BE"
+        "BE",
+        "ZA"
       ],
       "title": "Cantabrie, quand tu nous tiens",
       "description": "L’Espagne et la France ont toutes deux des côtes qui donnent sur le golfe de Gascogne (à ne pas confondre avec la baie de Biscayne, la lagune paresseuse qui jouxte Miami Beach). Cette province espagnole, la Cantabrie, tire son nom de la partie sud de la baie, connue sous le nom de Mar Cantábrico ou mer Cantabrique. Ancrée sur sa façade maritime par Santander, sa capitale portuaire, la Cantabrie offre sur sa côte une alternance de rochers déchiquetés et de plages ouvertes mais, si vous pénétrez un peu à l’intérieur des terres, vous découvrirez l’une des régions forestières les plus luxuriantes d’Europe, surnommée l’Espagne verte.",
@@ -1522,12 +1528,13 @@
     {
       "id": "spotlight-1bebb697874851880cd3af280251640221e454b3d624b248a5694c1f7bd53a09",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/88bb0bec-c0ad-2e3b-e5ca-3654b0c9d236_desktop-b024_ds_rubybeachwa_gettyimages-2171617015_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/745b34dc-1b94-b306-18a6-b19f46f48652_desktop-b024_ds_rubybeachwa_gettyimages-2171617015_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BR",
-        "CN"
+        "CN",
+        "IT"
       ],
       "title": "奥林匹克规格的景观",
       "description": "奥林匹克国家公园 (Olympic National Park) 的主体部分保护着华盛顿州西部内陆深处的森林和雨林，一处狭长的公园飞地则沿着该州人烟稀少的太平洋海岸线绵延。这片美国的独特角落常年寒冷多雨，但在温暖的月份里，那些敢于前来探险的人们却能领略到罕见的景观。除了令人惊叹的海蚀柱和岸边的岩石奇观外，游客还能欣赏到种类繁多的野生动物，比如海鸟、水獭以及生活在潮池里的小型海洋生物 - 所有这些都受到奥林匹克海岸国家海洋保护区 (Olympic Coast National Marine Sanctuary) 的庇护，该保护区覆盖了华盛顿州的大部分外海岸地带。",
@@ -1846,11 +1853,12 @@
       "title": "船只失事与鞋带救援",
       "description": "华盛顿州西北部的沿海水域险象环生，散布着众多海蚀柱，包括图中这座树木丛生、形似搁浅船只船头的岩脊。它是第二海滩 (Second Beach) 上的一个恰如其分的标志：二战期间，这个当地热门的休闲胜地曾上演过一场堪比《百战天龙》(MacGyver) 的大胆而机智的救援。1943 年，一艘俄罗斯货轮在海滩南端的提阿惠特角 (Teahwhit Head) 附近失事，美国海岸警卫队穿过茂密的森林，奔赴现场营救幸存者。他们从悬崖上向船员抛下用鞋带串成的绳子，借此从失事船只取回更粗的绳索，将其固定在陆地上，最终在波涛汹涌的海面上将 50 多名水手安全营救上岸。",
       "copyright": "© darekm101 / RooM / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f2ca66ea-6ccf-6c23-ce61-e4a7bf0c59a6_desktop-b025_ds_secondbeachwa_gettyimages-691043421_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0058a4d8-4846-b7ef-7ffe-8f7467d1ac68_desktop-b025_ds_secondbeachwa_gettyimages-691043421_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "IT"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/f808cba1-aef0-c711-c5af-dad2341bac31_desktop-b025_ds_secondbeachwa_gettyimages-691043421_1080x1920.jpg",
       "portrait_width": 1080,
@@ -2009,7 +2017,8 @@
       "markets": [
         "AU",
         "CN",
-        "FR"
+        "FR",
+        "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/a76ffeb9-06ae-efb8-35e9-b271518f3cc9_desktop-b017_ds_hanakapiaikauai_gettyimages-1142844681_1080x1920.jpg",
       "portrait_width": 1080,
@@ -2026,7 +2035,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "MX"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/83066bc2-3d3d-b2d9-fb8e-e290048a45c7_desktop-b020_ds_apostleislandswisconsin_gettyimages-1161872974_1080x1920.jpg",
       "portrait_width": 1080,
@@ -2446,6 +2456,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "MX",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/2d4e7623-cb0e-3c48-7c47-5c68396cc137_desktop-b022_ds_pumachile_gettyimages-520929694_1080x1920.jpg",
@@ -2953,7 +2964,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "US"
+        "US",
+        "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/819f8fca-e25d-e4e3-5d26-c26fcfdec306_desktop-b024_ds_bowfiddlerockscotland_gettyimages-143922706_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3330,11 +3342,12 @@
       "title": "Oaxacan wonder",
       "description": "It's hard to tell from this perspective, but this otherwise unassuming dead tree sits right on the edge of a steep precipice. This lake isn't really a lake but one of several pools that emerge here from a mountain spring, trickling down the cliffside to create a permanent, calcified 'waterfall' of mineral deposits. This natural landmark of Oaxaca, Mexico, is called Hierve el Agua, meaning 'the water boils,' but the water here isn't hot—the name just refers to the bubbly action of the cold springs.",
       "copyright": "© Piero Zanetti / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/dcdfde80-a3ad-e2e5-3c7d-b5103e553815_desktop-b021_ds_treelakeoaxaca_gettyimages-1211423679_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/44fcfa4e-5e7c-bbb4-2f22-098eec00f0bb_desktop-b021_ds_treelakeoaxaca_gettyimages-1211423679_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "IT",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/bbbc4a0c-2de9-df89-cb5e-10a3b1873d6f_desktop-b021_ds_treelakeoaxaca_gettyimages-1211423679_1080x1920.jpg",
@@ -4493,6 +4506,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "JP",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/adfe83b2-0540-ccff-6708-a6f563dde4da_desktop-b019_ds_dentdejamanpanorama_pocstock-0000958416_1080x1920.jpg",
@@ -4546,6 +4560,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/184d2cb2-0a70-9061-f91b-7f77e6cd5bd7_desktop-b023_ds_whitesandsnm_shutterstock_529281184_1080x1920.jpg",
@@ -4669,6 +4684,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/76d52e4e-43d0-338b-4c26-b5dc1ac92d06_desktop-b021_ds_gurudongmarlakesikkim_gettyimages-814162960_1080x1920.jpg",
@@ -5223,11 +5239,12 @@
       "title": "Un templo emblemático",
       "description": "Angkor ¿Cuál es un símbolo tan firme de Camboya que su forma ha adornado las banderas del país durante más de un siglo, incluso a través de largos periodos de agitación política. Considerado el edificio religioso más grande del mundo, el templo hindú convertido en budista se encuentra en este lugar desde el siglo XII, cuidadosamente alineado de este a oeste para adaptarse al movimiento del sol. Las cinco distintivas torres centrales del templo, dispuestas en un patrón simétrico llamado quincunx, representan , la mítica cima de cinco puntas donde residen los dioses hindúes.",
       "copyright": "© WJHLeonard Photography / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/711d7ced-9c1c-8197-4a66-9d88823c38b2_desktop-b024_ds_angkorwatsunrise_gettyimages-163188137_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/69604971-a856-36eb-7950-8164807149cc_desktop-b024_ds_angkorwatsunrise_gettyimages-163188137_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "IT",
         "KR",
         "MX",
         "US"
@@ -5301,13 +5318,14 @@
       "title": "A bubbly bevvy's birthplace",
       "description": "The Veneto Region's name relates to its most famous locale, Venice, but we're in quite a different world than that city of canals and islets. Here in the region's uplands, just 30 miles north of Venice, the Prosecco Hills unfurl in a patchwork of vineyards and winding roads. This aerial view captures Val Bona, a prized corridor of the wine country where DOCG-certified Prosecco Superiore is born. The rolling terrain and temperate climate make this UNESCO-listed landscape ideal for cultivating Glera grapes—the sparkling soul of Italy's favorite fizz.",
       "copyright": "© Giovanni Simeone / Sime / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/37876690-9204-195d-5c75-fa8de205c1a5_desktop-b022_ds_valbonavenetoitaly_estockphoto_2001-478256-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/edf2ba91-5f41-7d5d-114e-e31914480ac6_desktop-b022_ds_valbonavenetoitaly_estockphoto_2001-478256-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "SE",
-        "US"
+        "US",
+        "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b8383bd6-df47-428d-9273-476806acdcd6_desktop-b022_ds_valbonavenetoitaly_estockphoto_2001-478256-01_rm_1080x1920.jpg",
       "portrait_width": 1080,
@@ -5343,7 +5361,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "HK"
+        "HK",
+        "MX"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/d1383f9f-ba33-1bf9-cccf-8c4136d11708_desktop-b026_ds_watthamkhaoprang_superstock_5507-49071153_1080x1920.jpg",
       "portrait_width": 1080,
@@ -5410,11 +5429,12 @@
       "title": "渴了吗？",
       "description": "不妨将这张汹涌的阿尔卑斯山急流照片保存下来，每天提醒你补充水分。我们眼前的河流名为 Gelgia，从马尔莫雷拉湖奔涌而下，该湖是位于瑞士格劳宾登州高海拔地区的水库。瑞士素有“欧洲水塔”之称，拥有巨大的淡水储量，占欧洲大陆饮用水供应量的 6%。除此之外，欧洲最重要的两条城市河流 - 莱茵河和罗讷河 - 均发源于瑞士，其源头都是像 Gelgia 河这样的不起眼的山间溪流。",
       "copyright": "© Abstract Aerial Art / Digital Vision / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/fcb2c947-6dab-8ab1-c50d-a13d30350618_desktop-b019_ds_laidamarmorera_gettyimages-1166021145_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0c80096d-03ab-7162-8d56-6b1d7cc9355b_desktop-b019_ds_laidamarmorera_gettyimages-1166021145_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "JP"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/2b6a9cc4-7d83-c17b-9c89-10e568c743d0_desktop-b019_ds_laidamarmorera_gettyimages-1166021145_1080x1920.jpg",
       "portrait_width": 1080,
@@ -6216,6 +6236,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "JP",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/5dd50bf3-3285-6cac-e51b-60c16796308a_desktop-b022_ds_lotustempleindia_shutterstock_2519740549_1080x1920.jpg",
