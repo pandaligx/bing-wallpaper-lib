@@ -2,6 +2,23 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-f7bfe395129fbaea9db38cc4a5305e00c5d429b51e220cbaa2d600eb78d93005",
+      "date": "2026-12-15",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a4b88191-c599-a035-183d-f20899ee0f75_desktop-b024_ds_caobangvietnam_gettyimages-1409455439_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "title": "无尽的山丘",
+      "description": "越南的许多省份都是广受欢迎的旅游胜地，但有些省份仍因地处偏远而相对鲜为人知，高平省 (Cao Bang) 便是这样一处隐秘的瑰宝。该省位于越南东北部的高原地带，与中国广西壮族自治区接壤。据说，高平省大约 90% 的地区由森林茂密的山地组成，大部分都是近乎垂直的陡峭地貌，从这张图片中便可见一斑。稻田通常分布在地势平坦的地方，也点缀着山坡。满目苍翠中还跃动着湛蓝的水花 - 板约瀑布 (Ban Gioc Falls) 便位于该省，它是越南最美丽的瀑布之一。",
+      "copyright": "© Ratnakorn Piyasirisorost / Moment / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/09454b56-33b9-a21e-ee25-74b4c4d72db2_desktop-b024_ds_caobangvietnam_gettyimages-1409455439_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "7eb02ea804cd9c277c6fe173e6858552667e601bf4e2e397d4bedbc5a122557f"
+    },
+    {
       "id": "spotlight-fbfc49ae5e673ec0ebc8f1e1edd43a31462277c77361962e580bdfb87ec8722d",
       "date": "2026-12-14",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/e4c0b887-6b1d-7c8d-febd-02463a015df8_desktop-b026_ds_rippleaustria_gettyimages-108327817_3840x2160.jpg",
@@ -296,12 +313,13 @@
     {
       "id": "spotlight-cdb48dfc307977b9c44174f146dec6060207492d6e6819318c59007546cb9fbf",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7139de31-d3f6-507f-8b27-be681d1ae157_desktop-b027_ds_creteshore_gettyimages-517717345_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/20aa5fa7-d8a0-33db-e551-ed488c343594_desktop-b027_ds_creteshore_gettyimages-517717345_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "IT",
-        "NL"
+        "NL",
+        "TW"
       ],
       "title": "Spiagge ricche di anima",
       "description": "Il romanziere Nikos Kazantzakis, a cui oggi è intitolato l’aeroporto internazionale della sua isola natale, scrisse: &quot;A Creta c’è una sorta di fiamma, chiamiamola anima, qualcosa di più potente sia della vita che della morte&quot;. Aveva colto nel segno: da quando il popolo minoico entrò nell’Età del Bronzo intorno al 3100 a.C., questa isola, la più grande tra le tante della Grecia, ha ospitato la più antica civiltà tecnologicamente avanzata d’Europa. La cultura minoica è esistita per oltre 2.000 anni e potrebbe essere stata in parte distrutta dalla massiccia eruzione vulcanica di Thera, l’odierna Santorini, un’altra isola dell'Egeo . Ma, fedeli alle parole di Kazantzakis, gli esseri umani hanno continuato ad abitare l’isola nonostante le difficoltà e oggi essa ospita più di 600.000 persone.",
@@ -891,6 +909,7 @@
       "height": 2160,
       "markets": [
         "BR",
+        "KR",
         "US"
       ],
       "title": "Well-traveled waterfowl",
@@ -1152,7 +1171,8 @@
       "height": 2160,
       "markets": [
         "CA",
-        "TW"
+        "TW",
+        "US"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/d445bd43-2e89-4736-15ec-0f7a133cb7bc_desktop-b023_ds_santodomingochiapas_shutterstock_2648276215_1080x1920.jpg",
@@ -2181,7 +2201,8 @@
       "markets": [
         "CN",
         "HK",
-        "JP"
+        "JP",
+        "TW"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b8c4e171-b133-6afb-c028-999fce107b79_desktop-b024_ds_pcstraitofmessina_planetarycomputing_messina_mspc-sentinel_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3001,7 +3022,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "GB"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c6d9bb34-9624-c06f-09a1-18915d716914_desktop-b018_ds_elkbuglingrmnp_gettyimages-2173003457_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3676,6 +3698,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "KR",
         "MX",
         "US"
       ],
@@ -3868,10 +3891,11 @@
       "title": "Staggering crags",
       "description": "Sitting in the cold North Atlantic Ocean between Iceland and Norway, the Faroe Islands are certainly off the beaten path. Indeed, their surreal and colossal landscapes possess a transcendent, dreamlike quality. One of the best places to experience the Faroes' staggering sense of wonder is a spot just off the coast of Vágar, one of the archipelago's 18 islands. The islet of Tindhólmur is indeed spectacular, even by the Faroe's high standards: Its shape appears sculpted by a giant cleaver and it boasts not one, but five serrated peaks. The island is uninhabited and privately owned, so visitors need permission, a hired guide, and a sturdy boat to reach this otherworldly locale.",
       "copyright": "© Roberto Moiola / Sysaworld / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/86bb9657-7673-aad9-0746-be6c1c7de3ff_desktop-b022_ds_tindholmurfaroeislands_gettyimages-1053572802_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ab3948de-ce2d-5bae-ce14-5262c850e0ea_desktop-b022_ds_tindholmurfaroeislands_gettyimages-1053572802_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "GB",
         "US"
       ],
@@ -4311,7 +4335,8 @@
       "height": 2160,
       "markets": [
         "BR",
-        "CN"
+        "CN",
+        "KR"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/746b6c0f-0509-d62f-fac3-d095751db328_desktop-b019_ds_sunsetcuernosdelpaine_gettyimages-516134610_1080x1920.jpg",
       "portrait_width": 1080,
@@ -4702,6 +4727,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "TW",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/139c7e4b-3e17-26c3-fe8c-e820b402ed32_desktop-b026_ds_phupraotemple_gettyimages-1264062546_1080x1920.jpg",
@@ -4768,10 +4794,11 @@
       "title": "A marina alight",
       "description": "Less than a mile from the oceanic Singapore Strait and framed by glowing skyscrapers, Marina Bay is formed by the meeting of the Singapore, Kallang, Geylang, and Rochor rivers. That means it's full of freshwater that's much gentler on rust-prone boat hulls than the saltwater held at bay by the Marina Barrage dam. Unlike the city-state's busy port system, though, this safe harbor is only accessible from the inland side, with the dam preventing passage to and from the great, salty beyond. Surrounding the bay is Singapore's beating heart: the Downtown Core, which hosts the city-state's famous finance sector and many high-rise hotels, also acting as a mass transit hub and center of government.",
       "copyright": "© Jonathan Chiang / Scintt / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d92f8e7d-47c1-ea30-d8b6-9039c9f2d0c9_desktop-b025_ds_marinasingapore_gettyimages-856424826_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6b75e602-14b3-16e9-3e12-db6dc96ee3a7_desktop-b025_ds_marinasingapore_gettyimages-856424826_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "FR",
         "US"
       ],
@@ -5097,11 +5124,12 @@
       "title": "Dekoration oder Delikatesse?",
       "description": "In vielen asiatischen Kulturen ist die Lotusblume ein Symbol für Frieden und Erleuchtung, und das nicht nur wegen ihrer sanften Schönheit. Die Samen dieser Wasserblume sind scheinbar unsterblich und können jahrhundertelang in schlammigen Sümpfen und Flussbetten schlummern, bevor die Bedingungen es erlauben, dass sie sprießen. Der Lotus ist nicht nur schön anzusehen, sondern der größte Teil der Pflanze ist roh oder gekocht essbar. Die Lotusknolle ist in der Küche besonders auffällig: Das große Rhizom ähnelt einer Kartoffel mit Löchern und wird oft gebraten, eingelegt, gefüllt oder als knusprige Beilage zu Suppen und Eintöpfen serviert.",
       "copyright": "© Geng Kunpeng / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3c0a1078-0ba3-b7ff-053d-298a0ec9b17e_desktop-b019_ds_pinklotus_gettyimages-2165577190_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f80e1dea-9bb8-3228-4de5-cd41c0bbda37_desktop-b019_ds_pinklotus_gettyimages-2165577190_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "AT"
+        "AT",
+        "GB"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c14c93a2-d645-0761-14ba-79787020ab3d_desktop-b019_ds_pinklotus_gettyimages-2165577190_1080x1920.jpg",
       "portrait_width": 1080,
@@ -5190,7 +5218,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "KR"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0c1adee0-a14c-620d-041a-fe908e856477_desktop-b018_ds_scarletmacaw_gettyimages-490367-001_1080x1920.jpg",
       "portrait_width": 1080,
@@ -5447,10 +5476,11 @@
       "title": "A gorge-spanning sanctuary",
       "description": "As breathtaking as any of Europe's grand basilicas, this canyon-crossing landmark lies an ocean away from the 'Old World.' Rising 330 feet above the Guáitara River in the wilds of southwestern Colombia, the Sanctuary of Las Lajas is built against a rock face that serves as the interior's back wall and bears a mural of Mary, which long predates the sanctuary and is claimed by some to be miraculous in origin. While no one knows who painted the mural or exactly how long it's been there, the site has drawn pious South American pilgrims since the 18th century, and was home to a series of small shrines and chapels before the current basilica was finished in 1949.",
       "copyright": "© hector campoy cifuentes / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/986c0dc5-40cb-7c5e-b3ad-9d69dd915334_desktop-b021_ds_laslajassanctuary_gettyimages-1963021782_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/eeac2d35-8bee-0707-5f09-168755653d43_desktop-b021_ds_laslajassanctuary_gettyimages-1963021782_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "US",
         "ZA"
       ],
@@ -5647,7 +5677,7 @@
       "title": "令人目眩神迷的大教堂",
       "description": "这座美丽圣殿始建之时，其位于多瑙河畔的所在城市还只是被称为“佩斯”。在整个 19 世纪下半叶，圣史蒂芬大教堂的建设一直在稳步推进，期间见证了当地政局的变迁：1873 年，佩斯与河对岸的布达和老布达合并，形成了现代大都市布达佩斯。不久后，匈牙利国会大厦以类似的古典风格建成，其 96 米的高度与大教堂持平，象征着世俗与精神的平衡。这两座高耸的双子建筑，内外都装饰华丽，至今仍是匈牙利首都天际线下最高的非摩天大楼建筑。",
       "copyright": "© Jesús M. García / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4f6b9e24-136c-31b9-a243-bed6afdaf236_desktop-b020_ds_budapestbasilica_gettyimages-558262539_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/303610c2-b401-4a65-c33c-2281d1a4ed35_desktop-b020_ds_budapestbasilica_gettyimages-558262539_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5773,12 +5803,13 @@
       "title": "Ein Turm auf zwei Beinen",
       "description": "Die tosenden Wellen des weiten Atlantiks formen kontinuierlich die Sandsteinküste der Orkneys, einer kleinen Inselkette vor der Nordspitze Schottlands. Die freigelegten Streifen hier in Yesnaby, am westlichen Rand der Hauptinsel von Orkney, zeigen, wie sich die Sedimentschichten aus dem Devon in seltsamen, oft zickzackförmigen Winkeln aufbauten und verdichteten, bevor sie durch Erosion freigelegt wurden. Besonders gut sichtbar ist dieser Effekt am Yesnaby Castle, dem hoch aufragenden Brandungspfeiler in der Mitte unseres Fotos. Das etwa 35 Meter hohe, schiefe „Schloss” ist trotz seiner scheinbar prekären Haltung auf zwei Beinen ein beliebtes Ziel für unerschrockene Kletterer.",
       "copyright": "© Paulien Dam / iStock / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7188a916-8f9e-2831-a057-c24165e7ced0_desktop-b024_ds_yesnabycliffsorkney_gettyimages-1089423660_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b0bc0e62-5c18-2457-e883-86034ce3f460_desktop-b024_ds_yesnabycliffsorkney_gettyimages-1089423660_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CH",
-        "FR"
+        "FR",
+        "TW"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/6b87aec0-33a9-6b69-783a-34ed17774f85_desktop-b024_ds_yesnabycliffsorkney_gettyimages-1089423660_1080x1920.jpg",
       "portrait_width": 1080,
@@ -6044,11 +6075,12 @@
       "title": "Niet de eerste, wel de langste",
       "description": "De korte volksnaam van deze brug impliceert dat er ook een eerste brug bestaat en inderdaad is de Penang Second Bridge, die je hier ziet gloeien en schitteren in de avondschemer, de jongste van twee belangrijke bruggen die het eiland Penang met het vasteland verbinden. Maar deze tweede brug bezet de eerste plaats als het gaat om lengte, want hij is zo'n 24 kilometer lang en loopt 16 kilometer lang over open water. Deze brug is ongeveer 11 kilometer langer dan de oorspronkelijke Penang Bridge, wat de Penang Second Bridge tot de langste brug van Maleisië maakt. En hij heeft ook een bijpassende lange officiële naam: Sultan Abdul Halim Muadzam Shah Bridge.",
       "copyright": "© yzhensiang / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/62543d47-f2bb-2931-9448-2706f68ce0d8_desktop-b026_ds_penangbridgemalaysia_gettyimages-1300078021_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4d4b77a7-d871-92c9-f738-2ad039867666_desktop-b026_ds_penangbridgemalaysia_gettyimages-1300078021_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "GB",
         "NL",
         "US"
       ],
@@ -6141,6 +6173,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "GB",
         "KR",
         "TW"
       ],
@@ -6789,10 +6822,11 @@
       "title": "Fuzz vs. freeze",
       "description": "While many animals migrate or hibernate in response to winter weather, the Arctic fox does neither of these. Instead, its coat transitions from brown and gray to a snowy white every autumn. The fox's pelt acts as camouflage, allowing it to blend in among the rocks and tundra for half of the year and, after turning white, hide in the snow and ice the other half. Note the rounded ears and short muzzle—these protect the fox against frostbite. Even the pads of its paws are covered in fur, protecting it from the cold as it walks atop the snow and ice. This little fox will be able to play, hunt, and wander the snowy tundra all winter, even in temperatures as low as minus 94 degrees Fahrenheit. Stay warm, little buddy.",
       "copyright": "© Tom Walker / Photographer's Choice RF / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b9f71c0c-d65c-69e7-869b-98777133074a_desktop-b020_ds_arcticfoxalaska_gettyimages-468029675_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8cde0907-cefc-d365-5e26-e3dd75c55a47_desktop-b020_ds_arcticfoxalaska_gettyimages-468029675_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "US",
         "ZA"
       ],
