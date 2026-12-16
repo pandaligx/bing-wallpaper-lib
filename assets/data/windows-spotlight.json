@@ -53,6 +53,23 @@
       "card": "68ac82e8d05799b0f032978a13e9a3fcc1bb328fcf8cd79c19edc7a76fdba73a"
     },
     {
+      "id": "spotlight-8ef7dacfe437303a655ef7afd2df5f83619f4c2fae318303c7e1c5ef9eae21c4",
+      "date": "2026-12-16",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/45d9a433-610c-9ee3-f264-a187cc36c76b_desktop-b026_ds_roselendchapel_gettyimages-1428719583_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "title": "一座已沉没小镇的遗迹",
+      "description": "在淹没其前身的水域之上，罗泽朗教堂 (Roselend Chapel) 在群山中静默守望。尽管看起来饱经风霜，这座小教堂却是在 20 世纪 60 年代初罗泽朗坝（Roselend Dam，照片右边缘仅露出一角）建成后才矗立于此的。随着下方盆地逐渐蓄满水，遭废弃的法国村庄罗泽朗 (Roselend) - 包括一座可追溯至 12 世纪的罗马式小教堂 - 被彻底淹没。如今这座教堂的两口钟简短地诉说着这段往事：右侧的古钟来自已沉入水下的旧教堂，左侧闪亮的新钟则铸造于 2011 年（取代了 20 世纪 80 年代被盗的第二口原钟）。",
+      "copyright": "© Pierre Longnus / Photodisc / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/3f104f43-08a3-792f-5322-9778f5c7a819_desktop-b026_ds_roselendchapel_gettyimages-1428719583_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "981c2c957e95e11a979d2624ce2d93bee4101ad0ebdd538005aed306807f763f"
+    },
+    {
       "id": "spotlight-807ce534fa6994cdab63323984e16c6c2460aa791647bb897dffc090e12bd102",
       "date": "2026-12-16",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/5500ed8c-904e-864a-36e9-1dab2f833066_desktop-b021_ds_beachbroomeaustralia_gettyimages-1540649953_3840x2160.jpg",
@@ -102,6 +119,40 @@
       "portrait_width": 1080,
       "portrait_height": 1920,
       "card": "68ac82e8d05799b0f032978a13e9a3fcc1bb328fcf8cd79c19edc7a76fdba73a"
+    },
+    {
+      "id": "spotlight-1aaefda455ddb760e8dc01c970182133dd05b2adaccadb0be3d0e2161c320f4a",
+      "date": "2026-12-16",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/af931af6-8933-835d-3fb3-9c36ff4a932d_desktop-b018_ds_mpcgangesdelta_ganges_delta_bangladesh_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "SE"
+      ],
+      "title": "Windows Spotlight",
+      "description": "Utforska världen i bilder på din egen dator. Läs mer om dagens bakgrundsbild eller välj en annan.",
+      "copyright": "© Copernicus Sentinel Data 2025",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/ba681cf5-778d-0c40-03f7-014091ef58c0_desktop-b018_ds_mpcgangesdelta_ganges_delta_bangladesh_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "981c2c957e95e11a979d2624ce2d93bee4101ad0ebdd538005aed306807f763f"
+    },
+    {
+      "id": "spotlight-12500f3d64516448f398ffe22f9ee6988d255f39381507520f4cb988692d1269",
+      "date": "2026-12-16",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a02e4909-1ee3-8149-da8e-c7dc0f5b4d11_desktop-b025_ds_mtassiniboinebc_gettyimages-451648009_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "HK"
+      ],
+      "title": "Windows 焦點",
+      "description": "直接透過桌面上的圖片探索世界。深入了解今天的背景影像，或換一張新的。",
+      "copyright": "© Yu Liu Photography / Moment Open / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c099a956-c15a-e1d7-9b24-a90f73ceff3b_desktop-b025_ds_mtassiniboinebc_gettyimages-451648009_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "981c2c957e95e11a979d2624ce2d93bee4101ad0ebdd538005aed306807f763f"
     },
     {
       "id": "spotlight-10863566b6d28d13df2b65b3e0e9042f2b0dec51c23d93f4299e57b6f5e60eb3",
@@ -260,10 +311,11 @@
     {
       "id": "spotlight-f09c6ca4c678a9e8d959a1783c15435bb05f7e8c6929947007453234cb008208",
       "date": "2026-12-14",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/cfff545f-3bd4-87df-46d5-f1e92827554e_desktop-b017_ds_footpathpicodoareeiro_gettyimages-1588292075_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b575fd80-7228-8e7c-8f21-df37ac8aa127_desktop-b017_ds_footpathpicodoareeiro_gettyimages-1588292075_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "SE",
         "TW"
       ],
       "title": "Windows 焦點",
@@ -367,10 +419,11 @@
     {
       "id": "spotlight-5234bacdc53bfe757fef3f8e25edcb7e2909aebc2f75028fe20d7270adf11192",
       "date": "2026-12-14",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/15a3a800-b9e1-c5ef-1deb-fd6ed54e1f9e_desktop-b026_ds_parinacotabolivia_superstock_1525-26410520_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/153d3a59-9367-5d12-9449-cf338090182c_desktop-b026_ds_parinacotabolivia_superstock_1525-26410520_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "ES",
         "IN"
       ],
       "title": "A cloud-crowned crater",
@@ -457,7 +510,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "HK"
       ],
       "title": "警戒的美洲驼",
       "description": "美洲驼原产于南美洲，但作为忠诚的驮运动物和优质的羊毛来源，它们已经被引进到世界各地。美洲驼也是“活的割草机”，它们积极啃食草地，帮助将草坪修剪得整洁美观。有用吗？当然，但这些毛茸茸的捣蛋鬼也会惹来麻烦。2016 年，在法国比利牛斯山脉的这一带，一群被“雇佣”来帮助维护露营地的美洲驼蜷缩在一条铺设的道路上取暖，恰好挡住了环法自行车赛的道路。（幸运的是，这些特立独行的驼科动物在自行车手到来之前就迅速逃走了，避免了一场连环碰撞。）",
@@ -1092,7 +1146,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "ES"
+        "ES",
+        "FR"
       ],
       "title": "¿El centro del universo?",
       "description": "Es difícil calcular la escala de esta estatua erosionada. ¿Es a tamaño real o tan alta como un edificio de varias plantas? Lo cierto es que ni una cosa ni otra, pues tiene algo más de 3,30 m de altura. Hay monolitos como este, cubiertos de elaborados signos tallados, por todo Tiahuanaco. Se trata de un antiguo yacimiento arqueológico del oeste de Bolivia. Pero están dispersos de forma aleatoria. La sociedad precolombina que vivió en esta localidad (fundada hace al menos 1900 años) pensaba que este era el centro del universo y sus principales monumentos están alineados con la trayectoria que sigue el sol en los equinoccios y solsticios. Cuántas personas vivieron aquí (algunos dicen que unas 20 000), qué idioma hablaban (las principales teorías apuntan al Puquina) y a quiénes representan sus estatuas (posiblemente alguna raza mitológica de gigantes de piedra) sigue siendo un misterio. Pero la búsqueda de pistas continúa: ayudados por la tecnología moderna, como la fotografía con drones, los investigadores han descubierto nuevas estructuras tan recientemente como en 2016.",
@@ -1432,10 +1487,11 @@
       "title": "Where 'bergs are born",
       "description": "As the ice caps around it have slowly shrunk, the iceberg-laden lake known as Jökulsárlón has only grown wider and deeper. The lake began forming in the 1930s as meltwater filled the recesses left by Breiðamerkurjökull glacier, which began retreating in the 19th century. In recent decades, glacial melting has kicked into high gear, reportedly doubling Jökulsárlón in size from the 1990s to the mid-2000s. Though its growth is a reminder of threats facing glaciers worldwide, it's rightfully a popular attraction: Visitors are often lucky enough to witness the 'birth' of icebergs as they calve off Breiðamerkurjökull and splash into the open water.",
       "copyright": "© Cavan Images / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/68b1c422-0124-6f97-c5e3-bb89f0cf082f_desktop-b023_ds_jokulsarlonlakeiceland_superstock_5514-48128164_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4a46db8e-6214-a531-774f-fc457d40f1a0_desktop-b023_ds_jokulsarlonlakeiceland_superstock_5514-48128164_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "HK",
         "NL",
         "US"
       ],
@@ -1702,10 +1758,11 @@
     {
       "id": "spotlight-3f322d302977c2481339a7bf9f0e05ec6d5431729723c236dab6a3cce4b8e2ef",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6f09eca7-4383-0fb3-acff-6f2cd194e55a_desktop-b018_ds_mpcdunedupilat_dune_du_pilat_france_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d29570b2-d207-e3af-d84e-03f312817c27_desktop-b018_ds_mpcdunedupilat_dune_du_pilat_france_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "FR",
         "US"
       ],
       "title": "A dominant dune",
@@ -1813,7 +1870,7 @@
       "title": "A pawful of stardust",
       "description": "Though our stable Solar System is now thousands of light years from any star-forming action, we humans have understood the basics of how stars are born since at least the days of Immanuel Kant. In 1755, he suggested that clouds of space matter slowly gathered into very dense clumps, eventually becoming heavy enough to form the sun and later the planets. Called the nebular hypothesis, this is still the best-supported model of how planetary systems form, and it appears all across the universe. This image – captured by the James Webb Space Telescope – depicts the Cat's Paw Nebula, an active stellar nursery over 4,000 light years away.",
       "copyright": "© NASA, ESA, CSA, STScI",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/19232c1b-489a-de47-0877-bb022e49b084_desktop-b025_ds_catspawnebula_nasa_54644815047_514af7d791_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2ae7bb05-6015-f083-7254-22fd782acbd8_desktop-b025_ds_catspawnebula_nasa_54644815047_514af7d791_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -2518,7 +2575,7 @@
       "title": "亚利桑那州的雪景",
       "description": "北缘 (North Rim) 是大峡谷国家公园 (Grand Canyon National Park) 少数几处每年冬季都会降雪的区域之一。大雪迫使国家公园管理局在冬季关闭该区域，因此很少有游客能亲眼目睹像照片中这般令人惊叹的景色。2025 年，北缘的开放季格外短暂，彼时龙布拉沃大火 (Dragon Bravo Fire) 席卷此地，多座历史建筑遭焚毁，其中就包括北缘园区管理总部。如今，来到北缘的游客将见证一片正在恢复中的森林景观，新的生命正从灰烬中重生。",
       "copyright": "© Rodger Crossman / 500px Plus / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/53939685-27dc-e8fb-28b0-bb7cb7157d48_desktop-b027_ds_grandcanyonwinter_gettyimages-2030359595_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d59b65ae-c2a9-80f4-4e51-61c42a8c584f_desktop-b027_ds_grandcanyonwinter_gettyimages-2030359595_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -2730,6 +2787,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "ES",
         "MX",
         "NL",
         "US"
@@ -3804,6 +3862,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/61a86a5e-b928-e428-cd7e-b6a9e86a7e86_desktop-b020_ds_oxbowbendgrandteton_gettyimages-1487374229_1080x1920.jpg",
@@ -4072,12 +4131,13 @@
       "title": "俯瞰穹顶",
       "description": "阿德勒天文馆成立于 1930 年，是当时西半球唯一的天文馆。它三面环绕着辽阔的密歇根湖，是芝加哥博物馆园区著名的三座教育机构之一。另外两座分别是：紧随阿德勒天文馆开馆数周后开放的谢德水族馆，这是最早的内陆水族馆之一；以及为 1893 年世界博览会而建的菲尔德博物馆，这是芝加哥享誉盛名的自然史博物馆。如果坐落在湖滨地带的三大风城瑰宝让你意犹未尽，那么转角处还能看到芝加哥的另一座神圣建筑：军人球场，这里是芝加哥熊队的主场。",
       "copyright": "© Amazing Aerial Premium / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2eeefe22-1c8a-7675-299e-ac32decf1650_desktop-b020_ds_adlerplanetariumchicago_shutterstock_offset_1874335291_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9443fdc8-60b5-1c65-4ed7-658dd19ec156_desktop-b020_ds_adlerplanetariumchicago_shutterstock_offset_1874335291_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
-        "SE"
+        "SE",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/fee7b82e-a654-5de1-45a5-0084f0145596_desktop-b020_ds_adlerplanetariumchicago_shutterstock_offset_1874335291_1080x1920.jpg",
       "portrait_width": 1080,
@@ -4501,7 +4561,8 @@
       "height": 2160,
       "markets": [
         "AT",
-        "CN"
+        "CN",
+        "SE"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/f2e35a29-80c3-e31b-e665-14eb7941f579_desktop-b021_ds_redfortdelhi_gettyimages-1484320962_1080x1920.jpg",
       "portrait_width": 1080,
@@ -4827,11 +4888,12 @@
       "title": "Bavarian bliss",
       "description": "Beneath the Wetterstein—a clustered mountain range that includes Germany's highest peak, Zugspitze—thick forests and verdant plains spread through peaceful Bavarian villages. The serene lake seen in this scene goes by two different names: Geroldsee, after a nearby hamlet called Gerold, and Wagenbrüchsee, meaning roughly 'wagon swamp'—perhaps a nod to bygone transit difficulties in the marshy lowland. Today, a well-trod hiking trail encircles the small lake, and in summer months, its dark, clear waters are a popular place to take a cool dip.",
       "copyright": "© Don Donelson / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/94c24109-22ad-39b3-a3e8-b4c413f46ff2_desktop-b027_ds_geroldseebavaria_gettyimages-1060377066_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/21d744f0-5e7e-f4e7-0f99-b7c18a4492e1_desktop-b027_ds_geroldseebavaria_gettyimages-1060377066_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "FR",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/61b1a7b2-9451-9733-384f-d6a787b6ead9_desktop-b027_ds_geroldseebavaria_gettyimages-1060377066_1080x1920.jpg",
@@ -4919,10 +4981,11 @@
       "title": "A fall among the ferns",
       "description": "Not far from where the 'thousand waterfalls' of Tumpak Sewu spill down a massive cirque, this single-stream plunge cuts a striking swath through a fern-lined tropical ravine. Fluttering like fluffy fabric, the fall bears the descriptive name Kapas Biru—meaning 'blue cotton' in the local Javanese tongue—after the azure tint its mists often take on. The top of Kapas Biru is about 300 feet above the valley floor, fed by springs that originate even further up on the slopes of Mount Semeru, the tallest peak here on the island of Java.",
       "copyright": "© Michael Breitung / Huber / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f6ff92cc-c24d-6746-6257-c88269e5615b_desktop-b020_ds_kapasbiruwaterfall_estockphoto_2500-323662-01_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1dafe6fb-81ae-c7af-1a52-f214b1c51a04_desktop-b020_ds_kapasbiruwaterfall_estockphoto_2500-323662-01_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "ES",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/e13784ca-156c-8d99-5733-be3f3ba12412_desktop-b020_ds_kapasbiruwaterfall_estockphoto_2500-323662-01_1080x1920.jpg",
@@ -4957,10 +5020,11 @@
       "title": "A giant in retreat",
       "description": "Located north of Ilulissat in western Greenland, Eqi Glacier is one of the most active glaciers in the region, frequently calving into the fjord below. These dramatic collapses send thunderous echoes across the water and generate waves that ripple for miles. The glacier's rapid movement and retreat are closely monitored by scientists as indicators of climate change. From above, the fractured surface reveals crevasses and pressure ridges, evidence of the immense forces at work within the ice.",
       "copyright": "© Juan Maria Coy Vergara / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4db1c46e-eaa2-9941-4979-4fd6d8fb7b15_desktop-b020_ds_eqiglaciergreenland_gettyimages-1461142833_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/48a7be7e-4a44-bf85-f6fd-cc50afeaa01e_desktop-b020_ds_eqiglaciergreenland_gettyimages-1461142833_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "SE",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/822a69e2-0f12-0d5e-1aec-d78fad3acd1b_desktop-b020_ds_eqiglaciergreenland_gettyimages-1461142833_1080x1920.jpg",
@@ -5045,11 +5109,12 @@
       "title": "熠熠生辉的特罗姆瑟",
       "description": "即使在北极光的光芒下黯然失色，特罗姆瑟的路灯还是会在每年冬天大量亮起。这个拥有数百年历史的挪威定居点是北极圈内最大的城市之一，每年 11 月到次年 1 月，这里全天都会陷入黑暗。即便如此，观赏极光的最佳时间还是晚上 - 在这个冬季仙境的最佳观赏期，通常一周有多个晚上可以看到极光。",
       "copyright": "© Juan Maria Coy Vergara / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/fa26175c-92e2-3568-cfe6-7dce6fc98721_desktop-b018_ds_tromsoauroraborealis_gettyimages-1446646686_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c5be7198-a0b8-ff4b-7252-5e9fe0291c05_desktop-b018_ds_tromsoauroraborealis_gettyimages-1446646686_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "ES",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/5ef3f5b2-7ca0-8f96-4d2a-ab7e9b83b6b0_desktop-b018_ds_tromsoauroraborealis_gettyimages-1446646686_1080x1920.jpg",
@@ -5621,11 +5686,12 @@
       "title": "A SoCal throwback",
       "description": "Home to only about 100,000 people at the turn of the 20th century, Los Angeles was a metropolis of a million and a half by 1940. Since the city's huge growth spurt happened amid the heyday of Art Deco architecture, many of its iconic structures incorporate this lavish, geometric style: City Hall, the Eastern Columbia Building, Griffith Observatory, the gilded movie houses along Broadway, and more. By the postwar period, Art Deco had mostly fallen out of the mainstream. But some modern developments in the ever-growing City of Angels pay homage to the bygone style, like this ornamental arch overlooked by looming palms.",
       "copyright": "© Sandeep Babu / 500px Prime / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/90ba9e50-7c62-6642-02c2-b97b48954434_desktop-b023_ds_palmcourtla_gettyimages-976103606_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a40d78be-9d73-acbe-9065-0295be1d6f8e_desktop-b023_ds_palmcourtla_gettyimages-976103606_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "FR",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/8e0815ee-b83c-beeb-4cd7-5566bac2554c_desktop-b023_ds_palmcourtla_gettyimages-976103606_1080x1920.jpg",
@@ -5720,6 +5786,7 @@
       "height": 2160,
       "markets": [
         "BR",
+        "CN",
         "MX",
         "NZ"
       ],
