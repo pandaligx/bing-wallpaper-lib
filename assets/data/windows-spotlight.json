@@ -19,6 +19,23 @@
       "card": "77036bf96abb645dc9f06a0ec861436e011c178c102c5ed34cacf16cf32cff2c"
     },
     {
+      "id": "spotlight-bfa468ca1127108b47f833300ff33dd5246e3736c3b298b72ba37cd89f851ee9",
+      "date": "2026-12-16",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/df3a2044-8a16-c1b1-e739-525a7ffb97ee_desktop-b023_ds_sanrafaelglacierchile_gettyimages-1296770879_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "AU"
+      ],
+      "title": "A crumbling giant",
+      "description": "This sweeping tendril of frosty blue looks impossibly large on its own, but it's just one exit glacier of the enormous Northern Patagonian Ice Field – one of the world's biggest masses of ice. At the point where it meets San Rafael Lake, huge icebergs often crumble off the glacier's edge into the tidal waters below, which connect to the Pacific Ocean via a series of channels and fjords. The thunderous spectacle is popular with tourists, who flock to cruise boats and kayak tours for a closer look at the calving action.",
+      "copyright": "© Chantal Henderson Photography / Moment / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/82e84df5-3c39-5d1c-657c-2715bc1a6ecc_desktop-b023_ds_sanrafaelglacierchile_gettyimages-1296770879_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "db7a89b4c6832b248eb097c58cb30e8c30217a37e77765acec3e2a33065fc37b"
+    },
+    {
       "id": "spotlight-b766340231bb1bcd0832e92158e540206fdd4c3552e13108ec56280f2a67a6e1",
       "date": "2026-12-16",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/71b7a518-742b-e4f8-f411-97bcb22f8aa7_desktop-b017_ds_italythreepeakssunset_shutterstock_2498688785_3840x2160.jpg",
@@ -384,10 +401,11 @@
     {
       "id": "spotlight-7ffb5ade5322eb2681e100431bd1c2de2d646fbe89cd3c4c7b6cd6d3a98adcb0",
       "date": "2026-12-14",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/381ed7eb-6c3b-64a7-cb43-6f2a013e0ebf_desktop-b024_ds_fredvangbridgenorway_gettyimages-1154384324_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/44204f89-7f05-db37-5091-b433d5a631e2_desktop-b024_ds_fredvangbridgenorway_gettyimages-1154384324_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CH",
         "US"
       ],
       "title": "Concrete connection",
@@ -1333,13 +1351,14 @@
       "title": "Spiaggia, barche e massi",
       "description": "Un pino scarno e legato alla pietra segna l'estremità nord-est di una baia trafficata in Catalogna, Spagna. Tossa de Mar, una comunità di circa 5.500 abitanti situata sulla costa glamour della Costa Brava, è popolare sia tra i bagnanti che tra i diportisti: non è raro vedere dozzine di eleganti moto d'acqua ancorate nella baia o arenate sulla sabbia soffice. All'estremità opposta della spiaggia, un castello medievale si affaccia sul mare, accentuando la moderna località turistica con un tocco di storia. Andando ancora più indietro nel tempo, Tossa de Mar è anche sede di rovine romane risalenti al 1° secolo a.C.",
       "copyright": "© sankai / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5b09215a-a5b5-2d57-4086-96779e61254d_desktop-b021_ds_tossademartree_gettyimages-1051049532_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a741fb19-3405-ed78-8152-35cdbde93f91_desktop-b021_ds_tossademartree_gettyimages-1051049532_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CH",
         "ES",
-        "IT"
+        "IT",
+        "US"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/af801bbc-649d-e90e-2601-0577f68624a1_desktop-b021_ds_tossademartree_gettyimages-1051049532_1080x1920.jpg",
@@ -1836,6 +1855,7 @@
       "height": 2160,
       "markets": [
         "BE",
+        "CH",
         "KR"
       ],
       "title": "Windows Spotlight",
@@ -2002,9 +2022,13 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "BR"
+        "BR",
+        "US"
       ],
-      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
+      "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/78480e52-5d3c-9c02-8852-475196857f43_desktop-b022_ds_corraldelriscomexico_gettyimages-1255943530_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
     },
     {
       "id": "spotlight-02a102c01307cb55e7d9670cbdbd1b9a4ef823e81e8b4b9f7776a9197b721c15",
@@ -2102,10 +2126,11 @@
       "title": "太空“泡泡”",
       "description": "就算把全球生产的所有口香糖都送给世界吹泡泡冠军，也吹不出这个看似充气而成的天体的体量 - 这是哈勃望远镜 (Hubble Telescope) 拍摄到的画面。吹出泡泡星云 (Bubble Nebula) 的“肺”正是位于星云左上方那颗名为 BD+602522 的璀璨恒星，其恒星风将气体和尘埃推向四面八方，形成直径 6 光年甚至更大的球状结构。虽然我们不愿戳破你的幻想，但即便是恒星也有寿终正寝的一天：天文学家认为，BD+602522 将在 1,000 万到 2,000 万年后爆发为超新星，届时这场宇宙灾变必定会让这片星云砰然消散。",
       "copyright": "© NASA、ESA 和 Hubble Heritage Team (STScI/AURA)",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b9c157c3-77c0-46b1-e614-be071aa322fd_desktop-b025_ds_hubblebubble_nasa_gsfc_20171208_archive_e000383_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1a295076-adf1-b9f0-a409-b31e2a6cd86d_desktop-b025_ds_hubblebubble_nasa_gsfc_20171208_archive_e000383_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CH",
         "CN",
         "MX"
       ],
@@ -2858,11 +2883,12 @@
       "title": "神圣的砂岩",
       "description": "羚羊峡谷 (Antelope Canyon) 是占地约 710 万公顷的纳瓦霍族保留地 (Navajo Nation) 内最受欢迎的旅游景点之一，它既是自然奇观，也是当地文化的基石。经过数百万年的侵蚀，玫瑰红色的砂岩壁已被雕琢成宛若流动的空灵形态。羚羊峡谷在纳瓦霍族传统中被奉为圣地，游客只能在部落向导的带领下进入峡谷短途游览 - 这既是为了尊重峡谷的文化属性，也是为了保护游客免受突发洪水的侵袭，因为这片干旱区域容易受到季风降雨的影响，可能会在顷刻间形成洪水。",
       "copyright": "© Martin Ruegner / Photodisc / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e6adafe3-ef4b-0f27-3d6b-02b0a9f25d7b_desktop-b023_ds_antelopecanyonwalls_gettyimages-2195103777_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6369c1bf-2478-b549-a5cf-01b37cb9689c_desktop-b023_ds_antelopecanyonwalls_gettyimages-2195103777_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "NL",
         "NZ"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/14c4fea4-597b-54c8-e70c-1b8db60026af_desktop-b023_ds_antelopecanyonwalls_gettyimages-2195103777_1080x1920.jpg",
@@ -3811,6 +3837,7 @@
       "height": 2160,
       "markets": [
         "AU",
+        "CN",
         "KR",
         "US"
       ],
@@ -4418,10 +4445,11 @@
       "title": "An easygoing isle",
       "description": "Though we're indeed in Spain, we're about a thousand miles from the plains of La Mancha where the fictional Don Quixote tilted at windmills like this one. Fuerteventura is the second largest by area of the Canary Islands, a Spanish overseas holding since 1405 even though it's much closer to Morocco. Despite its size, Fuerteventura is home to less than 1% of the Canaries' population (most reside on Tenerife or Gran Canaria), so breathing room is ample on the windy isle.",
       "copyright": "© Burben / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/40d95491-8647-bc6d-e644-e0fda2f26b07_desktop-b017_ds_windmillfuerteventura_gettyimages-1135396186_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1b35cf32-0abc-a7db-1f0b-8fdca562015f_desktop-b017_ds_windmillfuerteventura_gettyimages-1135396186_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "NL",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/8978281e-7a57-0b1e-6df4-51068c8328b0_desktop-b017_ds_windmillfuerteventura_gettyimages-1135396186_1080x1920.jpg",
@@ -5359,10 +5387,11 @@
       "title": "A pelican's post",
       "description": "Just around the cape from the famous rock arch punctuating Baja California's southern end, this male brown pelican found a perch bearing its name. Pelican Rock is one of several sea stacks, large and small, that surround the promontory where tourists flock to see the Arch of Cabo San Lucas. Much like a hungry pelican, many of these visitors are also looking for fish: This spot is renowned throughout Mexico and worldwide not only for its iconic above-water scenery, but also as a snorkeling destination.",
       "copyright": "© htrnr / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f8364a5b-eb5d-2443-0709-af330278e97f_desktop-b020_ds_pelicancabosanlucas_gettyimages-627290628_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f62b6182-eeea-7282-773a-162960bdaa2a_desktop-b020_ds_pelicancabosanlucas_gettyimages-627290628_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CH",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/f8199e8a-b96b-1319-b932-5f7e227ec564_desktop-b020_ds_pelicancabosanlucas_gettyimages-627290628_1080x1920.jpg",
@@ -5814,7 +5843,8 @@
         "BR",
         "CN",
         "MX",
-        "NZ"
+        "NZ",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/5cb3a7da-e59a-e5a3-543e-ad13e2ae92aa_desktop-b023_ds_crestaseeswitzerland_gettyimages-1158971467_1080x1920.jpg",
       "portrait_width": 1080,
@@ -5922,7 +5952,7 @@
       "title": "Lake or spelling test?",
       "description": "More than 400 lakes lurk in the rugged folds of Bolivia's stark Andean topography, and if their sheer numbers weren't tough enough to keep track of, their many names are liable to bamboozle the unprepared traveler. This lake's name is variously written as Huayna Khota, Chojña Qota, Ch'uxña Quta, and a variety of spellings in between. For place names in Bolivia, this is a common phenomenon: Officially styled as the Plurinational State of Bolivia, the nation constitutionally enshrines dozens of Indigenous tongues and dialects as languages of the law.",
       "copyright": "© Alfredo Santamaria / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/110a1cf7-6d5a-9aca-e820-69f2f7e8e49d_desktop-b022_ds_huaynakhotabolivia_gettyimages-1506077256_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f1800edf-92f3-fdd5-6562-ec16141bdf05_desktop-b022_ds_huaynakhotabolivia_gettyimages-1506077256_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -6996,10 +7026,11 @@
       "title": "魔女が住む森?",
       "description": "グリム兄弟は、この地域出身の最も有名な民俗学者です。ドイツの国土面積の約 3 分の 1 を森が占めていることを考えると、彼らが収集した物語の多くが鬱蒼とした魔法の森を舞台にしていたのも不思議ではありません。約 900 億本の木で構成されるドイツの森の多くは、深く、暗いことで知られています。最も有名なのが南の国境近くのシュヴァルツヴァルト (意味は「黒い森」) ですが、他にも各所で多くの林冠が見られます。この風景は、北海沿岸近くの湿地帯であるアンマーラントで秋に撮影されたものです。この辺りではブナが多く茂っています。",
       "copyright": "© Ondrej Prosicky / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7860ecfa-6cdd-fe83-00d9-f8727fb0c80d_desktop-b023_ds_forestammerland_gettyimages-1352486722_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1e58fe3e-9e71-ead5-6d46-5c5c37d335a7_desktop-b023_ds_forestammerland_gettyimages-1352486722_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "DE",
         "JP",
         "NO",
@@ -7035,10 +7066,11 @@
       "title": "One wild wetland",
       "description": "The Pantanal is a crucial and distinctive South American ecosystem covering a vast territory of around 54,000 to 81,000 square miles, depending on the season. The majority of the wetlands sit in the Brazilian state of Mato Grosso do Sul, but they push beyond the borders into Bolivia and Paraguay. The name for this massive alluvial plain comes from the Portuguese word pântano, which translates roughly to 'swamp.' And boy, they aren't kidding: During the rainy season—November to March—as much as 80% of the Pantanal is submerged. So visit during the 'dry' season, from around April to October, when the lower water levels make visible the vast array of wildlife in the region.",
       "copyright": "© Atlantide Phototravel / Corbis Documentary / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/447319cc-7200-a272-90ce-7b87b876133f_desktop-b022_ds_mutumriverpantanal_gettyimages-541372330_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/253db10f-3d5a-0a17-0fe5-63a38183c354_desktop-b022_ds_mutumriverpantanal_gettyimages-541372330_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "CN",
         "NO",
         "NZ",
@@ -7209,6 +7241,7 @@
         "BE",
         "FR",
         "JP",
+        "NL",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0d3cf965-9ca0-a649-3bc1-7792f1f09e47_desktop-b022_ds_jaguarpantanal_gettyimages-1387029016_1080x1920.jpg",
@@ -7335,11 +7368,12 @@
       "title": "熠熠生辉的多伦多",
       "description": "加拿大最大的城市多伦多沿着安大略湖 (Lake Ontario) 西北岸不断延展，临湖远眺对岸，其天际线美不胜收。这座城市拥有近 300 万人口，将现代化摩天大楼、错落有致的住宅塔楼与湖畔绿茵空间完美相融，独具特色。在城市天际线中，最醒目的当属加拿大国家电视塔 (CN Tower)，这座混凝土结构的通信兼观景塔采用独特的锥形设计，旨在增强结构稳定性和抗风能力。塔楼高 553 米，是世界上最高的独立式建筑之一，也是这座湖畔都会的真正地标。",
       "copyright": "© mbbirdy / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e51c6048-68e8-06e8-7bb4-ffa36c56c6ff_desktop-b023_ds_torontoskyline_gettyimages-165090427_3840x2160_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4738306b-d919-d333-3c1e-b33464f3bedf_desktop-b023_ds_torontoskyline_gettyimages-165090427_3840x2160_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "NL",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/484094c6-74ea-9d69-46c5-efe8c8f5c438_desktop-b023_ds_torontoskyline_gettyimages-165090427_1080x1920.jpg",
