@@ -36,6 +36,23 @@
       "card": "77036bf96abb645dc9f06a0ec861436e011c178c102c5ed34cacf16cf32cff2c"
     },
     {
+      "id": "spotlight-10863566b6d28d13df2b65b3e0e9042f2b0dec51c23d93f4299e57b6f5e60eb3",
+      "date": "2026-12-16",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7494fd43-9b6c-bb2d-1f92-07cfc8adb60c_desktop-b026_ds_lacblancfrance_gettyimages-2206254942_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "GB"
+      ],
+      "title": "Site of a snowy showdown",
+      "description": "Lac Blanc shimmers beneath the peaks of the Alps in France's spectacularly scenic Chamonix region. The lakeshore and surrounding hills are popular hiking spots in summer. But it's the chilly season that's truly synonymous with Chamonix: the area hosted the first Winter Olympics far back in 1924. Then branded as 'International Winter Sports Week', the 10-day event drew athletes from only 16 countries, but set the stage for winter sports to scale up and spread across the globe. As of the 2026 games, the participating country count is up to a healthy 93.",
+      "copyright": "© Yulia Y / istock / Getty Images Plus",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/7bd06300-ee1b-9fef-9209-fe2a8a3e1620_desktop-b026_ds_lacblancfrance_gettyimages-2206254942_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "e2f234f134857a72d63f2e7040a75c6c7c0b1aef1b833cbfb9a00609a412eb35"
+    },
+    {
       "id": "spotlight-f7bfe395129fbaea9db38cc4a5305e00c5d429b51e220cbaa2d600eb78d93005",
       "date": "2026-12-15",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/a4b88191-c599-a035-183d-f20899ee0f75_desktop-b024_ds_caobangvietnam_gettyimages-1409455439_3840x2160.jpg",
@@ -390,7 +407,8 @@
       "height": 2160,
       "markets": [
         "CN",
-        "NZ"
+        "NZ",
+        "TW"
       ],
       "title": "Shy sprinter",
       "description": "It took the help of a telephoto lens to capture this little antelope's extreme close-up. (You can tell by the photo's stark depth of field – notice the crisp focus on the eyes that turns soft toward the nose.) Tiny in stature, the Kirk's dik-dik survives on supreme skittishness, hiding away in scrubby thickets from predators and photographers alike. When a female dik-dik is startled, it'll take off like a shot in a zigzagging, 25-mile-per-hour sprint, chattering warnings to its fellows with an onomatopoeic shout of 'dik-dik-dik'. Kirk's dik-dik is split into two populations in eastern and southwestern Africa – this west-coaster was spotted in the wilds of Namibia in its habitat along the Fish River.",
@@ -511,10 +529,11 @@
     {
       "id": "spotlight-9d495865769ab7fa79150aa34f40990ea0d64039ed72ffe781bb4c52a8d6125b",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3c2750cf-323e-3afb-006d-9d6d76585498_desktop-b027_ds_fieldsnicolausca_gettyimages-862037890_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/967f114b-3ce5-e8d0-96ab-8175c402502e_desktop-b027_ds_fieldsnicolausca_gettyimages-862037890_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CN",
         "JP"
       ],
@@ -795,6 +814,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CN",
         "IN",
         "IT"
@@ -1063,7 +1083,8 @@
       "height": 2160,
       "markets": [
         "CH",
-        "MX"
+        "MX",
+        "US"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/57f4ce6a-594f-3de0-4d8b-4e753ee56967_desktop-b021_ds_kiteboarderslencoisbrazil_shutterstock_offset_2581543215_1080x1920.jpg",
@@ -1079,7 +1100,8 @@
       "markets": [
         "AU",
         "BE",
-        "CA"
+        "CA",
+        "KR"
       ],
       "title": "Un parc au bel équilibre",
       "description": "Bien que les arbres éponymes de ce parc soient célébrés à juste titre, la géologie de cette région désertique est tout aussi originale que sa flore. Zone écologique sensible, Joshua Tree fut protégé par le titre de monument national dès 1936 avant d’obtenir le statut de parc en 1994. C’est peut-être l’un des plus récents parcs nationaux du pays, mais ses formations originales de monzogranite, avec leurs rochers en équilibre et leurs empilements de pierre craquelée qui créent des motifs géométriques, remontent à une dizaine de millions d’années. Situé à la jonction de la partie haute du désert des Mojaves et de la partie inférieure du désert du Colorado, ce parc se trouve à environ trois heures de route à l’est de Los Angeles et accueille en général plus de 3 millions de visiteurs par an.",
@@ -1436,6 +1458,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US",
         "ZA"
       ],
@@ -1990,6 +2013,7 @@
       "height": 2160,
       "markets": [
         "JP",
+        "KR",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/4867c530-74dc-3e3f-eec7-fd9f7f0bc476_desktop-b021_ds_atalbridgegujarat_gettyimages-2189356469_1080x1920.jpg",
@@ -2325,7 +2349,7 @@
       "title": "First stop: beach",
       "description": "Catch a red-eye flight to Tenerife and this could be your first sunrise seen from Canary Islands shores: Tejita Beach is just a stone's throw from the island's largest airport. After this stop, you have a few options: Head northeast on the TF-1 motorway toward the urban capital of Santa Cruz, west to smaller cities like Los Cristianos and Adeje, or north to the foothills of Teide—a large volcano that's the highest point in Spain. Whichever direction you pick, you'll be in Teide's shadow: The massive mount stands smack in the center of Tenerife, with the island's major roads forming a ring around its base.",
       "copyright": "© Simona Pillola / Westend61 / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0652d030-7e29-e0a0-b260-806e5a1b4b34_desktop-b027_ds_tejitatenerife_superstock_1815r-13553121_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3015212a-c654-9e61-0c0b-b94b86bdcbb0_desktop-b027_ds_tejitatenerife_superstock_1815r-13553121_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -2484,6 +2508,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "KR",
         "NO",
         "US"
       ],
@@ -2909,6 +2934,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CH",
         "US"
       ],
@@ -3067,12 +3093,13 @@
       "title": "辫状水域上的桥梁",
       "description": "Markarfljót 河蜿蜒流经冰岛南部高地，在火山平原上冲刷出一条辫状河道。这张鸟瞰图捕捉到了这条河的众多汊道，以及横跨在其上的桥梁，桥址靠近名为索斯莫克 (Þórsmörk) 的偏远山谷 - 此地以北欧神话中的雷神托尔 (Thor) 命名。Markarfljót 河由冰川融水供水，两侧是崎岖的地形，既是自然奇观，也是串联起冰岛壮丽地貌的至关重要的纽带。穿过这座桥的游客通常会前往塞里雅兰瀑布 (Seljalandsfoss)，该瀑布从一个洞穴口倾泻而下，那些敢于冒险进入洞内的人将欣赏到令人惊叹的壮丽美景。",
       "copyright": "© HRAUN / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0dd24dc0-6ed9-1697-e511-b942fa698051_desktop-b022_ds_markarfljotriveraerial_gettyimages-1071052284_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3c56362b-a3cd-0e55-fc00-fd474c4c201a_desktop-b022_ds_markarfljotriveraerial_gettyimages-1071052284_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
-        "NO"
+        "NO",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/d62ae0a5-1a90-9627-adcb-4d49a93fcf2a_desktop-b022_ds_markarfljotriveraerial_gettyimages-1071052284_1080x1920.jpg",
       "portrait_width": 1080,
@@ -4119,10 +4146,11 @@
       "title": "大自然的砌筑",
       "description": "Cerro Arco 是巴拉圭荒野中一座独特的石拱门，看起来几乎像是用巨石和砂浆砌筑而成。从某种意义上说，的确如此，只不过它并非出自人类工匠之手，而是依靠大自然的鬼斧神工。这道拱门由历经了长期硅化的砂岩构成：富含溶解二氧化硅的水渗入砂岩内部的裂缝和空隙中，最终干燥形成一种胶质物，加固了结构。后来，流水冲走了未被二氧化硅渗透的下层沉积物，留下了这座令人印象深刻的坚固岩拱。",
       "copyright": "© Jan-Schneckenhaus / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/048ea6c8-39de-7ab5-2afd-f08d33bee88b_desktop-b019_ds_cerroarcoparaguay_gettyimages-1401976466_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/491987d7-b3db-c00a-b94d-71471c223348_desktop-b019_ds_cerroarcoparaguay_gettyimages-1401976466_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CN",
         "HK",
         "US"
@@ -4838,6 +4866,7 @@
         "CA",
         "CN",
         "FR",
+        "TW",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/52b29468-eb45-6fe3-5fdb-cc22b13bb5fc_desktop-b022_ds_wyliebayaustralia_shutterstock_offset_2330508429_1080x1920.jpg",
@@ -5185,6 +5214,7 @@
       "height": 2160,
       "markets": [
         "KR",
+        "TW",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c2aa8c41-36eb-9152-185e-b9135077858c_desktop-b018_ds_matterhornnorthface_pocstock-0000532314_1080x1920.jpg",
@@ -5221,6 +5251,7 @@
       "height": 2160,
       "markets": [
         "AT",
+        "GB",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0441af40-d66b-d17f-a567-4444f44774c6_desktop-b017_ds_barbadosseaaerial_gettyimages-1166842396_1080x1920.jpg",
@@ -6843,10 +6874,11 @@
       "title": "Windows-søkelyset",
       "description": "Utforsk verden i bilder direkte fra skrivebordet. Finn ut mer om dagens bakgrunnsbilde, eller velg et nytt.",
       "copyright": "© Juan Maria Coy Vergara / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4b72dd13-dee0-a5d8-bf74-7526f3d45ce1_desktop-b020_ds_neistpointlighthouse_gettyimages-1248561404_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ad6f8ff0-6314-0afe-970c-d755c38be3f0_desktop-b020_ds_neistpointlighthouse_gettyimages-1248561404_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "GB",
         "NO",
         "US"
       ],
@@ -6917,7 +6949,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "KR"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/a8b04324-24a3-221a-84dd-7ff1f77a5177_desktop-b020_ds_colagnelitaly_estockphoto_2001-478489-01_rm_1080x1920.jpg",
       "portrait_width": 1080,
@@ -7048,7 +7081,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "GB"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/d873a5c5-ec14-459d-b974-e9a6aace1119_desktop-b027_ds_beavertailcactus_gettyimages-1163612295_1080x1920.jpg",
       "portrait_width": 1080,
@@ -7305,16 +7339,20 @@
       "date": "2025-06-06",
       "date_kind": "observed",
       "capture": "https://github.com/ORelio/Spotlight-Downloader/blob/40943d253fef905662c975e3454c2356e08f1b3f/SpotlightDownloader/Tests/v4.json",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/28f48183-15a7-bc97-b6a4-4ce6302b27c3_desktop-b018_ds_slothcecropiatree_gettyimages-2159861771_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6114b285-069e-31fb-59f2-74801c008ba9_desktop-b018_ds_slothcecropiatree_gettyimages-2159861771_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "title": "Let's hang",
       "description": "If you're moving slow today, that's just fine: You're outpacing our rainforest-dwelling photo subject, which spends 90% of its time scarcely moving a muscle. Sloths (this one's a three-toed sloth-count 'em) move very little to conserve the scant energy gained from their leaves-only diet. They live most of their lives hanging from their hooked claws in trees like this cecropia, whose leaves are a favorite sloth food. Sloths even sleep in a dangling position, and they often snooze away 20 hours of the day. Jealous?",
       "copyright": "c Juan Carlos Vindas / Moment / Getty Images",
       "markets": [
+        "TW",
         "US"
       ],
-      "card": "45e9fa30d46bd7742ffdb9d80569560f6b21f2a7a6edfc5ef5bfcecbc2888964"
+      "card": "45e9fa30d46bd7742ffdb9d80569560f6b21f2a7a6edfc5ef5bfcecbc2888964",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/1b28d1b2-1e7a-4305-8a54-bb23eeb57e45_desktop-b018_ds_slothcecropiatree_gettyimages-2159861771_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
     },
     {
       "id": "spotlight-3d1f5dd4a3575d8a9d6cfdd26da27e15c3d0aacc509028d1381558c02b9cd959",
