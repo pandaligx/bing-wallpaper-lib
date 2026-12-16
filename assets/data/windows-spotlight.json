@@ -2,6 +2,40 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-d96d8f12baea8239b44baf3fd78c29d59da44911aa5e6b10265cff431bcf2d67",
+      "date": "2026-12-16",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9117c837-dcee-2c43-9e65-b4e6e4c9dad8_desktop-b020_ds_saltosuizoparaguay_gettyimages-1390767556_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "IT"
+      ],
+      "title": "Nebbie svizzere",
+      "description": "Una cascata nel sud-est del Paraguay dipinge una striscia di colore azzurro su scogliere rossastre ricoperte di verde. Il protagonista del nostro scatto è conosciuto come Salto Suizo, che significa &quot;cascata svizzera&quot;: forse un riferimento alle numerose cascate alpine simili a veli che si trovano nella lontana Svizzera? Queste ripide cascate sono molto meno comuni in questa nazione sudamericana per lo più definita da pianure e paludi. Qui sugli altopiani di Ybytyruzú ci sono diverse eccezioni, ma Suizo le supera tutte con un'altezza totale di circa 60 metri.",
+      "copyright": "© Jan-Schneckenhaus / iStock / Getty Images Plus",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/bbdc9ad8-0992-0779-2a9b-292f2da4506a_desktop-b020_ds_saltosuizoparaguay_gettyimages-1390767556_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "77036bf96abb645dc9f06a0ec861436e011c178c102c5ed34cacf16cf32cff2c"
+    },
+    {
+      "id": "spotlight-807ce534fa6994cdab63323984e16c6c2460aa791647bb897dffc090e12bd102",
+      "date": "2026-12-16",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5500ed8c-904e-864a-36e9-1dab2f833066_desktop-b021_ds_beachbroomeaustralia_gettyimages-1540649953_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "title": "Swept off to Broome",
+      "description": "Broome, Western Australia, is certainly a colorful place, and not just for the contrast created by its red beaches and green mangrove forests. On this far-flung peninsula in the Kimberley region, offbeat occupational options abound. Some examples: Pearl farmer at one of Roebuck Bay's two major oyster farms. Paleontologist studying local dinosaur footprints—some of the largest ever found. Camel tour guide leading a mini-caravan on the beach each sunset. Outdoor projectionist at the world's oldest open-air cinema. The list goes on—ready to start your job hunt?",
+      "copyright": "© Abstract Aerial Art / Digital Vision / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c9b38743-b29b-f518-dfa7-04df6f5ee327_desktop-b021_ds_beachbroomeaustralia_gettyimages-1540649953_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "77036bf96abb645dc9f06a0ec861436e011c178c102c5ed34cacf16cf32cff2c"
+    },
+    {
       "id": "spotlight-f7bfe395129fbaea9db38cc4a5305e00c5d429b51e220cbaa2d600eb78d93005",
       "date": "2026-12-15",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/a4b88191-c599-a035-183d-f20899ee0f75_desktop-b024_ds_caobangvietnam_gettyimages-1409455439_3840x2160.jpg",
@@ -286,7 +320,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "MX"
+        "MX",
+        "US"
       ],
       "title": "Luna sobre el Matterhorn",
       "description": "En una noche fresca y lo suficientemente clara en los Alpes, incluso las montañas más destacadas como el Matterhorn ya no son las estrellas del espectáculo visual. La cadena montañosa más famosa de Europa es algo así como un paraíso para los observadores de estrellas en un continente densamente poblado: visto en un mapa de contaminación lumínica, es una isla de relativamente poca interferencia en medio de los cientos de puntos luminosos de alta población de Europa Occidental. Los grandes miradores aquí en Suiza son tan innumerables como las estrellas, y lagos espejo como el Stellisée ofrecen el doble de espectáculo al reflejar escenas estelares en el cielo. Por supuesto, la luna llena puede estropear un poco el momento estelar, pero añade su propio toque de belleza y brillantez.",
@@ -672,7 +707,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "ZA"
       ],
       "title": "高地茶园",
       "description": "金马仑高原 (Cameron Highlands) 以 1885 年首次为英国绘制该地区地图的地质学家威廉·金马仑 (William Cameron) 命名，因其温和的气候而闻名。这原本并不稀奇，但这片葱郁的地貌属于马来西亚，而该国的低海拔地区常因热带高温而酷热难耐。此地宜人的空气不仅滋养着覆盖连绵丘陵的广袤茶园，也支撑着旅游业的蓬勃发展，让彭亨州 (Pahang) 这个风景如画的角落洋溢着勃勃生机。不妨先喝几杯香茶提神醒脑，再动身前往金马仑高原的其他景点：无论是雨林徒步、寺庙游览、探访古镇，还是世界级的草莓园，都等着你前去体验。",
@@ -755,12 +791,13 @@
     {
       "id": "spotlight-f7816e399595f850094fd20f2cef7618c13ff669e0bc3af87220e83714cdf963",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ef3d4cd1-1826-b900-0fa7-e5c9661558fa_desktop-b027_ds_suzhouchina_gettyimages-860109120_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9671c262-3a7c-c43f-e9ea-77759a357b47_desktop-b027_ds_suzhouchina_gettyimages-860109120_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
-        "IN"
+        "IN",
+        "IT"
       ],
       "title": "古今交融的城市风光",
       "description": "苏州毗邻赫赫有名的上海，在世界地图上很容易被略过，但这座高度现代化的城市实则底蕴深厚、历史悠久。苏州建城已有 2,500 多年，如今整座城市依托精心规划的城建布局，高楼大厦鳞次栉比。它利落现代的城市风貌借鉴了新加坡首创的城市规划理念，上世纪 90 年代，新加坡与中国达成合作协议，参与苏州的城市开发建设。不过与国内许多大都市一样，在钢筋玻璃构筑的现代楼宇之间，苏州仍保留着往昔古韵，例如古色古香的水乡周庄，以及 50 余座古典园林，其中一些更是已有近千年的历史。",
@@ -1323,6 +1360,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "MX",
         "US"
       ],
       "title": "A charcoal-colored coast",
@@ -1518,7 +1556,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CA"
+        "CA",
+        "US"
       ],
       "title": "Rest stop on the Rio",
       "description": "Rich rows of cottonwoods shade the marshy banks of the Rio Grande at this highway-side wilderness about an hour south of Albuquerque in the US state of New Mexico. Known as the Bosque del Apache, the 23,000-hectare protected area is an oasis for migrating birds, especially sandhill cranes such as these. They're among tens of thousands of waterfowl that vacation here beginning in the fall, as leaves take on the signature ochres of a New Mexico autumn.",
@@ -2400,10 +2439,11 @@
       "title": "Iceland's Niagara?",
       "description": "Springing from the massive Vatnajökull ice cap, the 110-mile Skjálfandafljót River tumbles in torrents at several mighty waterfalls. Arguably the most beautiful of these is Goðafoss—meaning either 'waterfall of the gods' or 'waterfall of the chieftain.' Here, the river plunges in a 100-foot-wide horseshoe into aquamarine waters 40 feet below. When they're gushing, the falls make a fine aerial view for fallen warriors being swooped to Valhalla—or for well-piloted drone cams.",
       "copyright": "© cristian negroni / pocstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d43990b6-a742-3a26-9b23-f6496bf6fc20_desktop-b018_ds_godafossaerial_pocstock-0000187348_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3af432f4-d9af-b658-ae26-440f9b2aa93a_desktop-b018_ds_godafossaerial_pocstock-0000187348_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "MX",
         "NL",
         "US"
       ],
@@ -2754,6 +2794,7 @@
       "height": 2160,
       "markets": [
         "BR",
+        "CN",
         "DE",
         "NZ",
         "US"
@@ -3269,7 +3310,8 @@
       "height": 2160,
       "markets": [
         "CN",
-        "US"
+        "US",
+        "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/dee9b6ef-095e-6901-8913-c7bf076ce38f_desktop-b026_ds_lombardyskier_gettyimages-2239103279_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3386,7 +3428,8 @@
       "height": 2160,
       "markets": [
         "JP",
-        "US"
+        "US",
+        "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c40defc9-02d0-5125-fcde-a51148592980_desktop-b026_ds_lakekhovsgol_shutterstock_2581034751_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3914,6 +3957,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "JP",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/ccbe0a19-37a6-61e7-5cc8-e0192a50537e_desktop-b026_ds_forbiddencitybeijing_gettyimages-610456038_1080x1920.jpg",
@@ -4059,6 +4103,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "IT",
         "NL",
         "NO",
         "US"
@@ -4228,6 +4273,7 @@
       "markets": [
         "AU",
         "CN",
+        "JP",
         "NL"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/400bcc56-e427-fccd-902f-330e00f6cf41_desktop-b023_ds_kingfishergermany_gettyimages-1352980505_1080x1920.jpg",
@@ -4754,7 +4800,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/99638130-3ef2-7b79-9a85-2be4f6d4199d_desktop-b020_ds_sotaventofuerteventura_estockphoto_2500-325114-01_rm_1080x1920.jpg",
       "portrait_width": 1080,
@@ -5228,7 +5275,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "JP"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/f6627413-95f0-5735-67d5-64629180b5e4_desktop-b019_ds_portlandheadlight_gettyimages-845573574_1080x1920.jpg",
       "portrait_width": 1080,
@@ -5911,6 +5959,7 @@
       "markets": [
         "CN",
         "KR",
+        "MX",
         "TW",
         "US"
       ],
@@ -6116,6 +6165,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "JP",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/3623e691-a4e5-f5e8-ed0b-a68df82ef5a8_desktop-b026_ds_duomostreetmilan_gettyimages-947601778_1080x1920.jpg",
@@ -6552,6 +6602,7 @@
         "AU",
         "CN",
         "FR",
+        "MX",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/bc35a3d2-5e2e-f899-9ff5-652f5766ba83_desktop-b017_ds_slidingsandshaleakala_gettyimages-139124486_1080x1920.jpg",
