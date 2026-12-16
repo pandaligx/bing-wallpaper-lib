@@ -104,6 +104,23 @@
       "card": "68ac82e8d05799b0f032978a13e9a3fcc1bb328fcf8cd79c19edc7a76fdba73a"
     },
     {
+      "id": "spotlight-335a8fc839571e354620111b9a7675469759418019ec173d359e8b908f56417c",
+      "date": "2026-12-16",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/bf49dc96-ebb6-46fe-ef4b-55741a9d90c8_desktop-b023_ds_lakemisurinaitaly_gettyimages-2178056553_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "NO"
+      ],
+      "title": "Windows-søkelyset",
+      "description": "Utforsk verden i bilder direkte fra skrivebordet. Finn ut mer om dagens bakgrunnsbilde, eller velg et nytt.",
+      "copyright": "© Roberto Moiola / Sysaworld / Moment / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/8fb272d3-e480-737a-4df3-4946af427986_desktop-b023_ds_lakemisurinaitaly_gettyimages-2178056553_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "d188c21fa6aa5d2106395f12b2b0e89f1e4b9972b0b153835a8bc5dd63e70837"
+    },
+    {
       "id": "spotlight-26a5af7e4a1c403505478ac12faab119d853e95fa55694e453bf5ae3ba30cdd3",
       "date": "2026-12-16",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/d4a5e63a-61b5-8ecb-87e0-06e453904f31_2256728678588573196_128000000005893849_assets__landscapeimage_asset_1769765383767.jpg",
@@ -294,10 +311,11 @@
     {
       "id": "spotlight-f641e5319b9926f929abfcf5084c521ee6fe353121510aec51ba7c7f8393c7d9",
       "date": "2026-12-14",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7bcf2eab-9bf9-2360-b34b-b1a0943a6ee7_desktop-b018_ds_mpcfarewellspitnz_farewell_spit_new_zealand_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1c1d64ff-11ed-9a38-fa2d-a279e54a684a_desktop-b018_ds_mpcfarewellspitnz_farewell_spit_new_zealand_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "IT"
       ],
       "title": "A forma di kiwi",
@@ -333,7 +351,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "BR"
+        "BR",
+        "CN"
       ],
       "title": "Silhuetas de rochas",
       "description": "Não muito longe do ponto mais ocidental do Oregon, Bandon Beach abriga um dos conjuntos de formações rochosas mais ecléticos da Costa do Oregon, com 583 quilômetros de extensão. Feitas de basalto vulcânico exposto por movimentos geológicos e esculpidas pela erosão das ondas, as formações rochosas aqui aparecem em todas as formas e tamanhos, desde o retorcido Chapéu do Mago (o modelo principal da foto) até a distante Rocha da Gata e seus Gatinhos (parcialmente visível no horizonte) e a imponente Rocha da Face, com 22 metros de altura. Cansou de contar as formas das rochas? Olhe para as areias: de abril a agosto, uma organização sem fins lucrativos local chamada Circles in the Sand desenha labirintos elaborados na praia todas as manhãs.",
@@ -2139,12 +2158,13 @@
       "title": "Flying colors?",
       "description": "A modern twist on the triangular truss bridge accents a city known for a high-flying pastime. The Atal Pedestrian Bridge in Ahmedabad, India, was designed in homage to the colorful traditional kites flown here on Makar Sankrānti, an Indian public holiday held each January to mark winter's end. Here in Gujarat state, the celebration is known as Uttarayana: a two-day bash that locals spend months preparing for, featuring mass kite flights, kiting competitions, and other kite-centric events. As Gujarat's biggest city, Ahmedabad hosts the International Kite Festival, drawing kite flyers from across the globe to decorate the skies.",
       "copyright": "© Ozbalci / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5e28a9dd-4515-d358-30e6-8d31be31ed90_desktop-b021_ds_atalbridgegujarat_gettyimages-2189356469_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/aa6e2e17-98f5-160d-ba8d-16fe57eb4a66_desktop-b021_ds_atalbridgegujarat_gettyimages-2189356469_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "JP",
         "KR",
+        "NO",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/4867c530-74dc-3e3f-eec7-fd9f7f0bc476_desktop-b021_ds_atalbridgegujarat_gettyimages-2189356469_1080x1920.jpg",
@@ -2447,6 +2467,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/88abbe82-61c4-f561-903c-15f8abeccb08_desktop-b025_ds_bullmoosechugach_superstock_1889-60428656_1080x1920.jpg",
@@ -3047,6 +3068,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "CN",
         "HK",
         "US"
@@ -3468,6 +3490,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "CN",
         "US",
         "ZA"
@@ -3541,7 +3564,7 @@
       "title": "通往大海的“窗户”",
       "description": "我们正透过 Portitxol 拱门凝望大海，这座引人注目的岩石构造位于西班牙历史悠久的渔业中心拉埃斯卡拉附近。它由风和海浪侵蚀而成，自古以来便为人类所欣赏。不远处的罗马遗迹表明，早在公元前 575 年，人们就已在地中海的这片水域捕捞和腌制鱼类了。如今，这座天然拱门成为摄影师和游客探索耀眼夺目的布拉瓦海岸时最喜爱的景点之一。",
       "copyright": "© CRISTIAN IONUT ZAHARIA / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c9bc3d05-a787-60cf-e925-4a4c38b87cbe_desktop-b021_ds_portitxolarchspain_shutterstock_614842184_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/57ea301c-80ff-4e85-7bb9-92cf037ede3e_desktop-b021_ds_portitxolarchspain_shutterstock_614842184_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3929,10 +3952,11 @@
       "title": "Turquoise tide",
       "description": "Here in northwestern Australia's Kimberley region, turquoise waters meet ancient rock formations, some over 1.8 billion years old. The circular pools scattered across this craggy surface were formed by the relentless action of waves and weather over millennia. The Kimberley is known for its dramatic tides—some of the largest in the world at almost 40 feet—which shape the coastline daily. These waters also support a rich marine ecosystem, including dugongs, sea turtles, humpback whales, and fish by the school. On land, the Kimberley is a lot less crowded: It's home to only about 34,000 people in an expanse the size of California, with vast areas of wilderness accessible only by boat or small aircraft.",
       "copyright": "© Abstract Aerial Art / Digital Vision / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/bdd24716-684f-38c4-e4d1-7fa503d79af2_desktop-b022_ds_kimberleycoastlinewa_gettyimages-2150573698_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a01a179e-1e48-95c7-1e68-f9b7dab89a22_desktop-b022_ds_kimberleycoastlinewa_gettyimages-2150573698_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "CH",
         "CN",
         "FR",
@@ -4337,11 +4361,12 @@
       "title": "一天内经历四季更迭的城市",
       "description": "这里位于越南大叻附近，群山被浓雾所笼罩。大叻是越南中央高地的文化和经济中心，气候温和而非炎热，与该国其他城市形成鲜明对比。像这样雾气缭绕的早晨常常会迎来阳光明媚的午后、凉爽的傍晚和寒冷的夜晚，因此有人说大叻通常在一天之内就能经历四季。",
       "copyright": "© Khanh Bui / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3c59fce0-921a-a3fc-f047-ad9038d4ae29_desktop-b018_ds_dalatlandscape_gettyimages-2150523963_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/552e84d9-bfb6-f7e0-a56e-164d1a2cf666_desktop-b018_ds_dalatlandscape_gettyimages-2150523963_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "NO",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/a4e332e5-3462-b075-9bba-e14034e8bb9c_desktop-b018_ds_dalatlandscape_gettyimages-2150523963_1080x1920.jpg",
@@ -5556,6 +5581,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "CH",
         "CN"
       ],
@@ -5856,10 +5882,11 @@
       "title": "Windows Spotlight",
       "description": "Utforska världen i bilder på din egen dator. Läs mer om dagens bakgrundsbild eller välj en annan.",
       "copyright": "© twildlife / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/86686e28-9c30-80ff-c5bf-81ace58ba1dc_desktop-b017_ds_horsesiceland_gettyimages-675063615_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f5efeb86-6015-362b-b3f0-ad48b59b58c4_desktop-b017_ds_horsesiceland_gettyimages-675063615_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "CN",
         "ES",
         "SE",
@@ -6009,7 +6036,8 @@
       "height": 2160,
       "markets": [
         "CN",
-        "ES"
+        "ES",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/071b3abc-b277-b0fa-9183-529ad24940c5_desktop-b017_ds_ospreyflight_gettyimages-128311945_1080x1920.jpg",
       "portrait_width": 1080,
@@ -6382,6 +6410,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "CN",
         "US"
       ],
@@ -7006,11 +7035,12 @@
       "title": "One wild wetland",
       "description": "The Pantanal is a crucial and distinctive South American ecosystem covering a vast territory of around 54,000 to 81,000 square miles, depending on the season. The majority of the wetlands sit in the Brazilian state of Mato Grosso do Sul, but they push beyond the borders into Bolivia and Paraguay. The name for this massive alluvial plain comes from the Portuguese word pântano, which translates roughly to 'swamp.' And boy, they aren't kidding: During the rainy season—November to March—as much as 80% of the Pantanal is submerged. So visit during the 'dry' season, from around April to October, when the lower water levels make visible the vast array of wildlife in the region.",
       "copyright": "© Atlantide Phototravel / Corbis Documentary / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/253db10f-3d5a-0a17-0fe5-63a38183c354_desktop-b022_ds_mutumriverpantanal_gettyimages-541372330_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/447319cc-7200-a272-90ce-7b87b876133f_desktop-b022_ds_mutumriverpantanal_gettyimages-541372330_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "NO",
         "NZ",
         "US"
       ],
@@ -7048,6 +7078,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "CN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/3ad3cb6e-464a-511a-21ca-1bf0e69b5bb6_desktop-b019_ds_bonnevilleflatsutah_gettyimages-179324025_1080x1920.jpg",
@@ -7537,16 +7568,20 @@
       "date": "2025-06-06",
       "date_kind": "observed",
       "capture": "https://github.com/ORelio/Spotlight-Downloader/blob/40943d253fef905662c975e3454c2356e08f1b3f/SpotlightDownloader/Tests/v4.json",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d4385acb-5bbb-fd5b-8b68-d5b3aaabd8ed_desktop-b018_ds_snowmonkeyparkspring_gettyimages-147182214_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e76ee448-13b6-5758-5eb9-20a5f22aff51_desktop-b018_ds_snowmonkeyparkspring_gettyimages-147182214_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "title": "Simian snuggles",
       "description": "This snuggling trio of young Japanese macaques-aka snow monkeys-may have a touch of frost in their fur, but this spot has just the cure for winter chills. When the weather outside is frightful, snow monkeys of all ages descend from the forest and soak in the hot springs, known as onsen, found here at Jigokudani Monkey Park. It's said that in the 1960s, someone tossed an apple to a monkey who then chased it into an onsen. Rather than bound back out, the monkey stayed put for a steamy soak, and since its fellows followed suit, generations of these simians have been hooked on spa days.",
       "copyright": "c Chin Ping, Goh / Moment / Getty Images",
       "markets": [
+        "CN",
         "US"
       ],
-      "card": "45e9fa30d46bd7742ffdb9d80569560f6b21f2a7a6edfc5ef5bfcecbc2888964"
+      "card": "45e9fa30d46bd7742ffdb9d80569560f6b21f2a7a6edfc5ef5bfcecbc2888964",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/ba7e1179-259d-9b70-d6eb-abcff19d8ff1_desktop-b018_ds_snowmonkeyparkspring_gettyimages-147182214_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920
     },
     {
       "id": "spotlight-a4cc4bab73d1b2eb82c3a83bfd6f14a90a764416d099fda7a38949eb13f3f328",
