@@ -140,6 +140,23 @@
       "card": "f8d3623e74e5d67736aaec1f9c90d0d22ede21a9b71dd84e84745f72efa232b4"
     },
     {
+      "id": "spotlight-0cc6a281ed10aa60a2f48f56b65887bd6bbcedba378a572aa77c60d00d89d009",
+      "date": "2026-12-17",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/055af49f-c81b-c10a-1906-400bf220064a_desktop-b018_ds_mpcsantorini_santorini_greece_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "NL"
+      ],
+      "title": "Restanten van Atlantis?",
+      "description": "Deze foto van Santorini in Griekenland, die is gemaakt vanuit 'Pegasus-perspectief', is een van de talloze uiterst gedetailleerde foto's die beschikbaar zijn in de Microsoft Planetary Computer. In deze enorme cloudgebaseerde database kunnen wetenschappers een complete tijdlijn van haarscherpe satellietfoto's en milieugegevens bekijken van elke locatie op aarde. Door deze gegevens te analyseren, kunnen wetenschappers op zoek gaan naar betere manieren om hulpbronnen te beheren, de klimaatverandering tegen te gaan en voorbereidingen te treffen voor natuurrampen. Dit zijn allemaal actuele thema's hier in de eilandengroep Santorini, die zijn karakteristieke halvemaanvorm te danken heeft aan een vulkaanuitbarsting van ongeveer 3600 jaar geleden. Deze vulkanische gebeurtenis was een ramp voor de Minoïsche beschaving en heeft mogelijk geleid tot het ontstaan van de legende van het mythische eiland Atlantis.",
+      "copyright": "© Copernicus Sentinel Data 2025",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/ca58168e-0500-087c-e7cd-a70f50ba2d18_desktop-b018_ds_mpcsantorini_santorini_greece_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "82d92a5c040a2c99657ed75c36c7866fc5a3e4685eb54e5f2060eed15b40fcaf"
+    },
+    {
       "id": "spotlight-d96d8f12baea8239b44baf3fd78c29d59da44911aa5e6b10265cff431bcf2d67",
       "date": "2026-12-16",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/9117c837-dcee-2c43-9e65-b4e6e4c9dad8_desktop-b020_ds_saltosuizoparaguay_gettyimages-1390767556_3840x2160.jpg",
@@ -564,6 +581,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "CN",
         "US"
       ],
@@ -1157,12 +1175,13 @@
     {
       "id": "spotlight-d7a6384e6e38cf5218df19d13e274f4f98dcea70772b6756dc3602104d3755f9",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2b4e5a49-3c88-fb48-da87-3889a380c146_desktop-b022_ds_rainbowmountainsperu_gettyimages-1284771550_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b3b0dea9-c3f4-cb40-007f-c2b3b55d1600_desktop-b022_ds_rainbowmountainsperu_gettyimages-1284771550_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
         "CN",
+        "NL",
         "TW"
       ],
       "title": "五彩斑斓的山峰",
@@ -1487,11 +1506,12 @@
       "title": "Windows Spotlight",
       "description": "Utforska världen i bilder på din egen dator. Läs mer om dagens bakgrundsbild eller välj en annan.",
       "copyright": "© ESA/Webb, NASA & CSA, A. Adamo (Stockholm University), G. Bortolini, and the FEAST JWST team",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/38ea51a3-7f68-f2ec-a179-6bc540029fda_desktop-b025_ds_dwarfgalaxies_nasa_54960149350_87a438fa86_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d8d983ca-de95-c1a2-0324-e1d7c274514d_desktop-b025_ds_dwarfgalaxies_nasa_54960149350_87a438fa86_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
+        "CN",
         "IT",
         "SE"
       ],
@@ -1506,7 +1526,7 @@
       "title": "Spiaggia, barche e massi",
       "description": "Un pino scarno e legato alla pietra segna l'estremità nord-est di una baia trafficata in Catalogna, Spagna. Tossa de Mar, una comunità di circa 5.500 abitanti situata sulla costa glamour della Costa Brava, è popolare sia tra i bagnanti che tra i diportisti: non è raro vedere dozzine di eleganti moto d'acqua ancorate nella baia o arenate sulla sabbia soffice. All'estremità opposta della spiaggia, un castello medievale si affaccia sul mare, accentuando la moderna località turistica con un tocco di storia. Andando ancora più indietro nel tempo, Tossa de Mar è anche sede di rovine romane risalenti al 1° secolo a.C.",
       "copyright": "© sankai / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a741fb19-3405-ed78-8152-35cdbde93f91_desktop-b021_ds_tossademartree_gettyimages-1051049532_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5b09215a-a5b5-2d57-4086-96779e61254d_desktop-b021_ds_tossademartree_gettyimages-1051049532_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -1681,10 +1701,11 @@
       "title": "Where 'bergs are born",
       "description": "As the ice caps around it have slowly shrunk, the iceberg-laden lake known as Jökulsárlón has only grown wider and deeper. The lake began forming in the 1930s as meltwater filled the recesses left by Breiðamerkurjökull glacier, which began retreating in the 19th century. In recent decades, glacial melting has kicked into high gear, reportedly doubling Jökulsárlón in size from the 1990s to the mid-2000s. Though its growth is a reminder of threats facing glaciers worldwide, it's rightfully a popular attraction: Visitors are often lucky enough to witness the 'birth' of icebergs as they calve off Breiðamerkurjökull and splash into the open water.",
       "copyright": "© Cavan Images / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4a46db8e-6214-a531-774f-fc457d40f1a0_desktop-b023_ds_jokulsarlonlakeiceland_superstock_5514-48128164_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/68b1c422-0124-6f97-c5e3-bb89f0cf082f_desktop-b023_ds_jokulsarlonlakeiceland_superstock_5514-48128164_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CH",
         "HK",
         "NL",
         "US"
@@ -2424,12 +2445,13 @@
       "title": "Get your steppes in",
       "description": "Twice the size of Texas but with less than an eighth of its population, Mongolia is the world's most sparsely populated country. Mostly defined by the wide, flat steppes that top the Mongolian Plateau, its 604,000 square miles are home to just 3.5 million people, about half of whom live in the capital city Ulaanbaatar. Here in Bayan-Ölgii, the westernmost of Mongolia's 21 aimags, we're about as far from the capital as you can get while remaining in the country. Mongolia, China, Russia, and Kazakhstan form a near-quadripoint in this region where the Altai Mountains rise and chilly, clear mountain lakes—like Tolbo Lake here—fill pockets between peaks and foothills.",
       "copyright": "© Danita Delimont / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a36b1876-fdf9-e87d-ea3c-d9a5d1b4f7a7_desktop-b026_ds_laketolbomongolia_shutterstock_2565745853_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a4b8e80f-f099-a065-b98a-de99a9a4d42a_desktop-b026_ds_laketolbomongolia_shutterstock_2565745853_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CA",
         "CN",
+        "NL",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/6e1546a8-ccef-bf87-d790-821ec85af02e_desktop-b026_ds_laketolbomongolia_shutterstock_2565745853_1080x1920.jpg",
@@ -2639,10 +2661,11 @@
       "title": "A poetic port",
       "description": "At the end of a rocky spur jutting into the Gulf of La Spezia stands San Pietro church. It's been situated at this scenic spot since at least 1198, and is just one of the many cultural gems of Porto Venere, a northern Italian village of extraordinary beauty. With views like this, we can easily see how Porto Venere inspired poets and artists throughout history—including Lord Byron, who is said to have swum across the gulf to visit fellow poet Percy Bysshe Shelley. For that reason, among others, the Gulf of La Spezia is also known as The Gulf of Poets.",
       "copyright": "© Francesco Russo / Sime / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b64b4fea-ac35-0c50-aed3-3e429674ed92_desktop-b020_ds_sanpietroportovenere_estockphoto_2001-478246-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0c8251fd-88fa-3a08-d322-7339c14e28d3_desktop-b020_ds_sanpietroportovenere_estockphoto_2001-478246-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "SE",
         "US"
       ],
@@ -2831,10 +2854,11 @@
       "title": "Briny flats, spiny isle",
       "description": "Isla Incahuasi is one of many 'islands' on the high Andean salt 'sea' called Salar de Uyuni. This unusual landscape in Bolivia is a 4,086-square-mile salt flat, the world's largest, and is covered by a thick salt crust over a brine pool heavy with lithium. Isla Incahuasi is actually the top of an extinct volcano reaching up from the middle of the salt flat and is spiked all over with tall pasacana tree cacti. Far back in its history, Isla Incahuasi was surrounded by water: Roughly 40,000 years ago the area was one gigantic lake, and this ancient volcano was submerged beneath it. That explains the coral-like fossil deposits found scattered on the isle.",
       "copyright": "© Piero Damiani / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6c3cea76-d2d9-c61a-1d71-92ff5e70c2a1_desktop-b021_ds_incahuasibolivia_gettyimages-2204249656_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7a7f241e-ad4e-febd-f4de-946239eb0d75_desktop-b021_ds_incahuasibolivia_gettyimages-2204249656_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CH",
         "CN",
         "HK",
         "IN",
@@ -3597,10 +3621,11 @@
       "title": "轮子？谁还用得上？",
       "description": "天空常年阴霾，山丘光秃秃没有树木，五彩斑斓的滨海小屋错落其间 - 这片岛屿地区明明远在斯堪的纳维亚半岛 (Scandinavia) 以南，却自带浓郁北欧格调。这里是德国赫尔戈兰群岛 (Heligoland)，约 1,300 名居民全都聚居在主岛上。拉远视角，整座岛屿仿佛被劈成两半：镜头下的这一侧是缓坡山丘，而岛屿西侧则是垂直坠入北海的陡峭绝壁。算上东部无人居住但用作机场的迪讷岛 (Düne)，赫尔戈兰总面积仅 4.1 平方公里，是徒步爱好者的天堂：除了少量应急车辆和骑单车巡逻的警察外，全岛禁止一切轮式交通，完全步行化。",
       "copyright": "© Frans Sellies / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b3591159-b460-4f5a-60f4-672b22f5abe8_desktop-b027_ds_heligolandgermany_gettyimages-2211326256_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/bd8972b1-ff86-e5bd-859c-0cf6de6f1cde_desktop-b027_ds_heligolandgermany_gettyimages-2211326256_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CH",
         "CN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/36f761fb-2e76-886b-8417-375ab940e76e_desktop-b027_ds_heligolandgermany_gettyimages-2211326256_1080x1920.jpg",
@@ -4813,6 +4838,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "CH",
         "CN",
         "FR",
@@ -4999,11 +5025,12 @@
       "title": "凿有隧道的峡湾",
       "description": "无人居住的赫丁斯峡湾 (Héðinsfjörður) 山谷，在不久前还如同这张照片所呈现的那样与世隔绝。与邻近坐落着欧拉夫斯菲厄泽镇 (Ólafsfjörður) 和锡格吕菲厄泽镇 (Siglufjörður) 的峡湾不同，赫丁斯峡湾此前只能通过徒步或乘船抵达，直到两条公路隧道贯通其两侧山体。事实证明，即便是开凿隧道这样稀松平常的工程也难免有波折：这些隧道早在 20 世纪 80 年代就有修建提案，但直到 2010 年才竣工，那时这两个小镇已合并为一个行政区。",
       "copyright": "© Khairil Azhar Junos / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8409803f-4105-4dea-4fbc-eac55cf5ba9a_desktop-b025_ds_hedinsfjorduriceland_shutterstock_1448551784_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b8307f00-74be-1ac6-2d84-18c310f5018b_desktop-b025_ds_hedinsfjorduriceland_shutterstock_1448551784_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "NL",
         "NO"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/adf4bd2e-e236-f5af-e149-60f1e9de2a4f_desktop-b025_ds_hedinsfjorduriceland_shutterstock_1448551784_1080x1920.jpg",
@@ -6048,7 +6075,7 @@
       "title": "Windows Spotlight",
       "description": "Utforska världen i bilder på din egen dator. Läs mer om dagens bakgrundsbild eller välj en annan.",
       "copyright": "© Addictive Creative / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/50a2f2d5-48b5-db7c-094a-7242eb83b00b_desktop-b023_ds_clownfishphilippines_shutterstock_offset_2023788884_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f7a89f38-3b38-ba42-1880-2b277b17cd56_desktop-b023_ds_clownfishphilippines_shutterstock_offset_2023788884_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -6659,7 +6686,8 @@
       "height": 2160,
       "markets": [
         "IN",
-        "NZ"
+        "NZ",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c6e7976e-2480-5ead-352e-c68140dfe843_desktop-b023_ds_saruscranes_gettyimages-2215265931_1080x1920.jpg",
       "portrait_width": 1080,
@@ -7545,6 +7573,7 @@
       "height": 2160,
       "markets": [
         "AU",
+        "CN",
         "DE",
         "FR",
         "HK",
