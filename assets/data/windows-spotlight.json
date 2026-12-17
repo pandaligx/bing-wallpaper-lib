@@ -2,6 +2,40 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-60e3ff14cf3d8085c7f479b0c315894b24b267b958388f9cd71c34f2d89cbebd",
+      "date": "2026-12-17",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/11a351d5-4cd9-ccfc-4401-f68a4cfa7fc2_desktop-b021_ds_gadisarlakeindia_gettyimages-154396421_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "title": "绿洲前哨",
+      "description": "印度贾沙梅尔被誉为“黄金城市”，只需一点人工照明，即使在蓝调时刻也能金光闪闪。贾沙梅尔位于印度西部与巴基斯坦接壤的边境附近，是塔尔沙漠中一片生机勃勃的绿洲。城市郊外坐落着加迪沙湖，堪称绿洲中的绿洲。该湖首次开凿于 12 世纪，用于收集珍贵的雨水，可随着季节的变化积蓄雨水，汇集到近岸的一些小寺庙下方。虽然贾沙梅尔地处偏远，却高度依赖旅游业。众多华丽的历史建筑或矗立于湖上，或沿街而立，吸引着游客前来观赏。",
+      "copyright": "© Kartik Jasti Photography / Moment Open / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/ee5c58b4-9ee3-2108-80fb-7e5408292be7_desktop-b021_ds_gadisarlakeindia_gettyimages-154396421_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "5bb4214a53e655bb879d770a5411678e4cec10fc5dd8bdc1aa401da31e0453b4"
+    },
+    {
+      "id": "spotlight-54b03d3e9581d44998037fc57be683ae47b4a60c3e4a0d51ca2ff58ab30f2a90",
+      "date": "2026-12-17",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d6dd630a-8b52-7e71-4923-665b24608589_desktop-b019_ds_treasureislandmichigan_gettyimages-1610654171_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "title": "Any buccaneers here?",
+      "description": "Don't expect to meet Long John Silver on this pirate-hook islet. Treasure Island, aka Flynn Island, may look tropical with its sandy shores and set against a soothing sunset, but it's actually located in the northern part of Michigan's mitten. Hunting for Captain Flint's treasure may be futile here at Higgins Lake, but those who cast lines off these sandbars will find other riches: Perch, trout, and even toothy northern pike await anglers' baited hooks within these chilly waters.",
+      "copyright": "© Wiltser / E+ / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/6b0089d2-5e07-93cc-23eb-ed9ea1ef34e3_desktop-b019_ds_treasureislandmichigan_gettyimages-1610654171_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "5bb4214a53e655bb879d770a5411678e4cec10fc5dd8bdc1aa401da31e0453b4"
+    },
+    {
       "id": "spotlight-d96d8f12baea8239b44baf3fd78c29d59da44911aa5e6b10265cff431bcf2d67",
       "date": "2026-12-16",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/9117c837-dcee-2c43-9e65-b4e6e4c9dad8_desktop-b020_ds_saltosuizoparaguay_gettyimages-1390767556_3840x2160.jpg",
@@ -157,10 +191,11 @@
     {
       "id": "spotlight-1aaefda455ddb760e8dc01c970182133dd05b2adaccadb0be3d0e2161c320f4a",
       "date": "2026-12-16",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/af931af6-8933-835d-3fb3-9c36ff4a932d_desktop-b018_ds_mpcgangesdelta_ganges_delta_bangladesh_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8661b94a-d387-2cc6-e63c-1c2831dcb04c_desktop-b018_ds_mpcgangesdelta_ganges_delta_bangladesh_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "MX",
         "SE"
       ],
       "title": "Windows Spotlight",
@@ -474,11 +509,12 @@
     {
       "id": "spotlight-4c735eb0a6da95f0bd32ccbf6075db450645b203771088d8966e9eb9cc3665a6",
       "date": "2026-12-14",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/188a4edb-1b2d-61c0-d9ed-1c9d89805385_desktop-b026_ds_dahliasoregon_superstock_7120-70419834_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8a289840-ff2d-c298-fbb1-c7a0dc96ff8a_desktop-b026_ds_dahliasoregon_superstock_7120-70419834_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "IT"
       ],
       "title": "花团锦簇的盛景",
       "description": "这簇花蕾与花朵的缤纷组合，展示了这种适应性极强的花卉属蕴含的无限可能。大丽花属拥有超过 40 个官方认可品种，通过杂交和选育，其繁复花瓣可呈现数百种颜色和形态。其花朵犹如星爆般绽放，这种特质体现在其科名中：菊科（学名：Asteraceae，其中“Aster”意为“星状体”，后缀“aceae”表示科级单位）。这一庞大的分类还涵盖向日葵、雏菊、菊花等诸多品种。大丽花原产于墨西哥，几乎能在任何霜冻稀少的地方繁茂生长 - 照片中的这片花团锦簇的彩虹，就拍摄于俄勒冈州波特兰 (Portland) 附近的一个大型农场。",
@@ -748,7 +784,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "JP"
       ],
       "title": "攀登者的巨大挑战",
       "description": "越过漂浮的冰山与崎岖的安第斯山脉 (Andes Mountains) 坡地远眺，托雷峰 (Cerro Torre) 在巴塔哥尼亚 (Patagonia) 的天际线下勾勒出令人过目难忘的轮廓。近乎垂直的托雷峰曾被视为不可攀登的存在。1970 年，第一支确认登顶的队伍通过凿入一连串锚栓，形成类似梯子的路线，才实现这一壮举。此后多年，无人能在没有这些岩钉辅助的情况下登顶，直至 2012 年一支队伍成功登顶，儿他们在下撤途中拆除了这条锚点路线。尽管此举再次提高了攀登难度，但此后仍有多次成功登顶记录，其中部分程征甚至是通过自由独攀实现的。",
@@ -847,11 +884,12 @@
     {
       "id": "spotlight-191834e6a1b599bb2da0664217c31b4c75d2556b8ef61e822f451dfcae552d8d",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/70b74f1e-3714-4ee9-100c-8719a2310296_desktop-b019_ds_binalongbaytasmania_gettyimages-1348136289_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0f8ecccd-594b-6f7f-9cbd-cca18651fbf6_desktop-b019_ds_binalongbaytasmania_gettyimages-1348136289_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CA",
+        "JP",
         "NO"
       ],
       "title": "Blazing boulders",
@@ -1033,6 +1071,7 @@
       "markets": [
         "CH",
         "ES",
+        "JP",
         "NO",
         "US"
       ],
@@ -1222,6 +1261,7 @@
       "height": 2160,
       "markets": [
         "BR",
+        "JP",
         "KR",
         "US"
       ],
@@ -2145,7 +2185,7 @@
       "title": "Haze on the waves",
       "description": "Home to barely over 100,000 people across 115 small islands, Seychelles is considered the smallest African country by both population and area. About 800 miles of Indian Ocean waves separate Seychelles from the second-largest continent, and the island group's granite bedrock (seen here in the form of protruding coastal boulders) is unusual in a place this far from any mainland—long cited as evidence for continental drift. These particular rocks peek through ocean mists along the coast of Praslin, the country's second-largest island after the main one, Mahé.",
       "copyright": "© Luca Scamporlino / Sime / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c73d9904-bb10-e0ef-8c3f-d709f3a69bd4_desktop-b026_ds_praslinseychelles_estockphoto_2001-477069-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ea6419e2-b580-b228-82da-9e8229ae1338_desktop-b026_ds_praslinseychelles_estockphoto_2001-477069-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -2262,6 +2302,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/6e1546a8-ccef-bf87-d790-821ec85af02e_desktop-b026_ds_laketolbomongolia_shutterstock_2565745853_1080x1920.jpg",
@@ -4388,13 +4429,14 @@
       "title": "一天内经历四季更迭的城市",
       "description": "这里位于越南大叻附近，群山被浓雾所笼罩。大叻是越南中央高地的文化和经济中心，气候温和而非炎热，与该国其他城市形成鲜明对比。像这样雾气缭绕的早晨常常会迎来阳光明媚的午后、凉爽的傍晚和寒冷的夜晚，因此有人说大叻通常在一天之内就能经历四季。",
       "copyright": "© Khanh Bui / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/552e84d9-bfb6-f7e0-a56e-164d1a2cf666_desktop-b018_ds_dalatlandscape_gettyimages-2150523963_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3c59fce0-921a-a3fc-f047-ad9038d4ae29_desktop-b018_ds_dalatlandscape_gettyimages-2150523963_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "NO",
-        "US"
+        "US",
+        "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/a4e332e5-3462-b075-9bba-e14034e8bb9c_desktop-b018_ds_dalatlandscape_gettyimages-2150523963_1080x1920.jpg",
       "portrait_width": 1080,
@@ -4609,13 +4651,14 @@
       "title": "觐见皇帝之地",
       "description": "巍峨的德里红堡矗立在旧德里熙熙攘攘的街道之中，回荡着印度辉煌历史的余韵。这座城堡由莫卧儿皇帝沙·贾汗于 17 世纪中叶下令建造，因其红色砂岩城墙而得名，巧妙融合了波斯、帖木儿和印度建筑风格。从宏伟的拉合尔门，到私人接见厅 Diwan-i-Khas 中精雕细琢的装饰，这里的每一处壁龛都仿佛在诉说着一段尘封的历史。图片展示了公众接见厅 Diwan-i-Am 精雕细琢的柱子和天花板，该接见厅是民众向皇帝呈递诉求和请愿的集会场所。",
       "copyright": "© Arnav Pratap Singh / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9158c96e-c8d3-62f6-3f95-43c4ca42fbdb_desktop-b021_ds_redfortdelhi_gettyimages-1484320962_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5a3d489f-46a8-22bb-d69d-2620d2d032f0_desktop-b021_ds_redfortdelhi_gettyimages-1484320962_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
         "CN",
-        "SE"
+        "SE",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/f2e35a29-80c3-e31b-e665-14eb7941f579_desktop-b021_ds_redfortdelhi_gettyimages-1484320962_1080x1920.jpg",
       "portrait_width": 1080,
@@ -4799,11 +4842,12 @@
       "title": "干旱和水坝",
       "description": "蓄满水时，鲍威尔湖的湖岸线比美国大陆的西海岸还要长，其蜿蜒的形状勾勒出亚利桑那州和犹他州交界处近 3,200 公里的湖岸。不过，对于这个美国第二大水库来说，21 世纪颇为艰难，由于西南部特大干旱的影响，其蓄水量有时降至容量的四分之一以下（图中显露出来的“浴缸环”就是证明）。虽然鲍威尔湖是休闲娱乐的好去处，但这座湖以及造就它的格兰峡谷大坝一直是争论的焦点：许多环保组织表示应该排空鲍威尔湖，以恢复科罗拉多河的自然径流。",
       "copyright": "© Michael Melford / Design Pics",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1897b631-2ca0-4a48-f606-a99f173985df_desktop-b019_ds_lakepowellutah_designpics-34531759_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/eb2a3746-fc9a-e3a0-1811-3a8597d72123_desktop-b019_ds_lakepowellutah_designpics-34531759_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "IT",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/2ed737c2-57e4-1782-acbb-7802058344a9_desktop-b019_ds_lakepowellutah_designpics-34531759_1080x1920.jpg",
@@ -5392,6 +5436,7 @@
       "height": 2160,
       "markets": [
         "CH",
+        "IT",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/f8199e8a-b96b-1319-b932-5f7e227ec564_desktop-b020_ds_pelicancabosanlucas_gettyimages-627290628_1080x1920.jpg",
@@ -6080,12 +6125,13 @@
       "title": "Harmoniser le trafic",
       "description": "Avec ses formes simples et ses lignes épurées, ce pont jeté sur la rivière Liffey porte justement le nom d’un écrivain qui s’exprimait dans une langue minimaliste pour produire un effet maximal. Le pont Samuel Beckett, un pont tournant à haubans, est l’un des plus de 20 ouvrages d’art reliant les parties nord et sud de Dublin. Son immense pilier en forme de harpe a été livré sur le chantier par barge en une seule pièce, « cordes » comprises. Cette forme aussi pratique qu’élégante est également un clin d’œil à un instrument qui est un symbole national de l’Irlande depuis plus de 800 ans.",
       "copyright": "© Norbert Tuzimek / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5f9ac303-e958-58e3-8b24-6d7b90f7b693_desktop-b025_ds_samuelbeckettbridge_shutterstock_625919843_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6eab4d62-fd4e-22a6-13a0-aff0acff7f56_desktop-b025_ds_samuelbeckettbridge_shutterstock_625919843_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
-        "FR"
+        "FR",
+        "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/9ec1dee5-729d-9676-8a2b-4a35d70d5bb7_desktop-b025_ds_samuelbeckettbridge_shutterstock_625919843_1080x1920.jpg",
       "portrait_width": 1080,
@@ -6249,7 +6295,7 @@
       "title": "A geologist's paradise",
       "description": "Rising from smooth, shiny sands, the Glasshouse Rocks stand just a stone's throw from the town of Narooma, Australia. These sea stacks are a small remnant of tectonic plate movements that happened almost 500 million years ago, and they aren't the only ultra-ancient attractions here on Surf Beach. Pillowy stone beds also line the shore, evidence of volcanic flows flash-frozen in their tracks by the waves. Another remarkable formation (nicknamed Kangaroo Rock because of its profile) bears distinctive chevron folds: zig-zagging sediment layers buckled by incredible tectonic pressure.",
       "copyright": "© FiledIMAGE / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/63de6af3-4054-a0ab-408e-d62837d2ed15_desktop-b022_ds_glasshouserocksnsw_gettyimages-178585321_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/97f8dd80-a861-f41d-d846-5500903d6567_desktop-b022_ds_glasshouserocksnsw_gettyimages-178585321_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -6257,6 +6303,7 @@
         "CN",
         "DE",
         "FR",
+        "MX",
         "NZ"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/13b0512a-7b25-ddda-c65a-48052e4d38ab_desktop-b022_ds_glasshouserocksnsw_gettyimages-178585321_1080x1920.jpg",
@@ -7202,6 +7249,7 @@
       "height": 2160,
       "markets": [
         "HK",
+        "MX",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/4ef49b1a-458f-4849-144f-5bfedebc5404_desktop-b025_ds_hallstattaustria_gettyimages-1339878012_1080x1920.jpg",
