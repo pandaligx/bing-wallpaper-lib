@@ -2,6 +2,23 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-c00d85f05cafb7e14ee59f19331b930cd88ad97424b7d136f46ad4de679ec7ba",
+      "date": "2026-12-17",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b1587793-f5c7-0a0f-fe5a-509dfd20c268_desktop-b024_ds_manuelantonioparkcr_gettyimages-1497653867_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "BR"
+      ],
+      "title": "Um pequeno paraíso",
+      "description": "Este pode não ser o maior parque nacional deste país da América Central, mas pode ser o mais bonito. Situado em menos de 13 quilômetros quadrados de terra, o Parque Nacional Manuel Antonio, na Costa Rica, é um pedaço do paraíso na costa central do Pacífico. A reserva natural foi criada em 1972 para preservar a área contra o desenvolvimento comercial. Em vez de resorts à beira-mar e lojas de souvenirs, os visitantes vão encontrar quatro praias imaculadas, algumas repletas de rocas com vegetação em cima, e trilhas acessíveis que atravessam as densas florestas tropicais que cobrem as colinas acima da costa. O parque é um exemplo do grande impacto que um pequeno paraíso preservado pode causar.",
+      "copyright": "© Kryssia Campos / Moment / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/09ededb1-4646-6c7b-5beb-f6e0945a6e06_desktop-b024_ds_manuelantonioparkcr_gettyimages-1497653867_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "f8d3623e74e5d67736aaec1f9c90d0d22ede21a9b71dd84e84745f72efa232b4"
+    },
+    {
       "id": "spotlight-71f531a7abd8803715b8e01728d7c3c9fcfa1524e81933d68afdb329394f5d18",
       "date": "2026-12-17",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/06f34cb8-1228-f206-5dd7-84e0d90e3c3f_desktop-b027_ds_garnigorgearmenia_gettyimages-2264037805_3840x2160.jpg",
@@ -104,6 +121,23 @@
       "portrait_width": 1080,
       "portrait_height": 1920,
       "card": "858e5cfe901af1b4f5a498f7200ce6d05bd7b0372151b158473dbff7b35ea23e"
+    },
+    {
+      "id": "spotlight-4e03373c91ae17213335298eeeebb526733aad0b702624ec1dcee8f61587d37d",
+      "date": "2026-12-17",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/296612fb-0643-eb58-b8a0-9736879e9f13_desktop-b024_ds_picodelazarza_gettyimages-1379132549_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "title": "Macaronesia mist",
+      "description": "Though at 2,648 feet it's not breaking any height records, you'll find no better place for a panoramic picture here on Fuerteventura. Pico de la Zarza is the highest point on this laid-back and tourist-friendly isle, the second-largest of the Canary Islands and all of Macaronesia—a sprawling series of archipelagos that also includes the Azores, Madeira, and Cape Verde. Chasing big views like this? Make sure to add Tenerife to your itinerary: Just a short-hop flight away, the largest and most populous of the Canaries is also home to Mount Teide, the highest point among all Atlantic islands at 12,188 feet.",
+      "copyright": "© Roberto Moiola / Sysaworld / Moment / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/8c2d67bc-d87c-8836-36d6-6360bc2b5392_desktop-b024_ds_picodelazarza_gettyimages-1379132549_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "f8d3623e74e5d67736aaec1f9c90d0d22ede21a9b71dd84e84745f72efa232b4"
     },
     {
       "id": "spotlight-d96d8f12baea8239b44baf3fd78c29d59da44911aa5e6b10265cff431bcf2d67",
@@ -927,7 +961,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CA"
+        "CA",
+        "US"
       ],
       "title": "Boulder on the beach",
       "description": "Cutting a staggered stegosaurus-spine shape against blue skies, this streaky stone hulk is one of many on this Seychelles shore. The boulder-bound beach of Anse Source d'Argent – located on the granitic isle of La Digue – has long been a favourite of photographers, who are drawn to its contoured, dark granite boulders, pristine white sand and turquoise-coloured water. Beachcombers and sun worshippers also flock to the Seychelles because of the consistently great weather – daily high temperatures almost always stay within a comfortable range between 24 and 32 degrees Celsius year-round.",
@@ -1083,7 +1118,7 @@
     {
       "id": "spotlight-f7816e399595f850094fd20f2cef7618c13ff669e0bc3af87220e83714cdf963",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9671c262-3a7c-c43f-e9ea-77759a357b47_desktop-b027_ds_suzhouchina_gettyimages-860109120_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ef3d4cd1-1826-b900-0fa7-e5c9661558fa_desktop-b027_ds_suzhouchina_gettyimages-860109120_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -1704,6 +1739,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "CN",
         "US"
       ],
@@ -2392,6 +2428,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "CN",
         "US"
       ],
@@ -2739,6 +2776,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "CN",
         "GB",
         "KR",
@@ -3206,12 +3244,13 @@
       "title": "A Highland haven",
       "description": "The phrase 'Eigg, Muck, and Rùm' rings a bit like a Scottish delicacy, à la rumbledethumps, cullen skink, or neeps and tatties. Indeed, the trio are a feast for the eyes from this beach in the Highlands. They're the three Small Isles visible from Camusdarach Beach, an outpost of soft, white sand in Scotland's rural Lochaber region. Set several hours' drive from big cities like Glasgow and Edinburgh, the site nonetheless sees plenty of summer visitors seeking vast views and a dip in the crystal-clear waters. A portion of these pilgrims are drawn by film fandom: Scenes from the acclaimed movie 'Local Hero' were shot on location at Camusdarach.",
       "copyright": "© Westend61 / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/83c49ec6-f372-6b96-28c4-2eb6c0fa2a4c_desktop-b024_ds_beachlochaberscotland_gettyimages-1190945841_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/25137eb6-48fc-4d35-3ade-e789612cc197_desktop-b024_ds_beachlochaberscotland_gettyimages-1190945841_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "IN",
+        "NO",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/2656018b-1988-7777-7ebc-ce7f45166745_desktop-b024_ds_beachlochaberscotland_gettyimages-1190945841_1080x1920.jpg",
@@ -3452,6 +3491,7 @@
       "height": 2160,
       "markets": [
         "AU",
+        "CA",
         "CN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0c9e7c5a-38c7-0c1c-4156-ba7fef6efa53_desktop-b017_ds_lahosislandphilippines_gettyimages-1209062879_1080x1920.jpg",
@@ -3668,7 +3708,7 @@
       "title": "Tree hugger in training",
       "description": "Three-toed sloth cubs are born complete with claws and a scratchy fur coat, clinging to their mothers for about 5 months after their birth. While they nurse constantly for about the first month, they also get an early intro to adult sloths' vegetarian diet by licking leftover leaf fragments from their mother's mouth. Sounds a little gross, but this helps the cub learn which leaf varieties are safe to eat—a skill that'll serve it well for a long time to come, since wild sloths can live 30 years or more.",
       "copyright": "© Kevin Schafer / The Image Bank / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0a4a8f07-ac7c-58db-2d65-eb3ac856caeb_desktop-b025_ds_slothmotherandcub_gettyimages-528127160_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3637dc88-c25b-8c47-0c8c-5d95196f76bb_desktop-b025_ds_slothmotherandcub_gettyimages-528127160_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -4097,11 +4137,12 @@
       "title": "Menorca mood",
       "description": "Off the beaten path whether you go by boot, bike, or boat, Pont d'en Gil is a remarkable natural arch on the western edge of Menorca. While hikers can walk the ridgeline over the cutaway passage, passengers on small-to-medium-sized boats can catch a thrill by sailing straight through. Situated on the open Mediterranean with a clear view of the sunset and an ultra-peaceful vibe, Pont d'en Gil is conveniently close to this Spanish isle's largest town, Ciutadella de Menorca.",
       "copyright": "© Daniel Vine Garcia / Westend61 / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2509f8ca-0d42-36d9-0464-f9f6c0695c91_desktop-b027_ds_pontdengilmenorca_superstock_1815-15678997_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a46837ab-e002-a967-03c7-ff60dfde3d5b_desktop-b027_ds_pontdengilmenorca_superstock_1815-15678997_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "NO",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/931951df-3f7e-db2f-a970-3a4cdd1f00b9_desktop-b027_ds_pontdengilmenorca_superstock_1815-15678997_1080x1920.jpg",
@@ -5068,6 +5109,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "JP",
         "NZ",
         "US"
@@ -6273,6 +6315,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "CN",
         "US"
       ],
@@ -6785,6 +6828,7 @@
       "height": 2160,
       "markets": [
         "AT",
+        "BR",
         "CN",
         "NZ",
         "US"
@@ -7267,12 +7311,13 @@
       "title": "盐之奇观",
       "description": "当人们凝视博纳维尔盐滩那块广阔而美丽的空白画布时，不同的人会看到不同的事物。对于厨师来说，为这里 90% 的表面都是普通的食用盐，这意味着世界上最重要的调味料供应充足，让他们感到安心。对于电影制作人来说，这里既可以拍摄独具犹特他州特色的定场镜头，也可以拍摄超现实科幻场景。而对于那些喜欢挑战极限的轮上勇士们，这片广袤无垠的土地则是展示惊人特技的最佳场地：陆地速度记录曾在此地被多次刷新。",
       "copyright": "© DonLand / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b15d5730-a5ee-ff7e-f2bc-aa966783efe9_desktop-b019_ds_bonnevilleflatsutah_gettyimages-179324025_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2f94b5ae-8735-d6a4-f790-3d0e7a7ee121_desktop-b019_ds_bonnevilleflatsutah_gettyimages-179324025_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BR",
-        "CN"
+        "CN",
+        "NO"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/3ad3cb6e-464a-511a-21ca-1bf0e69b5bb6_desktop-b019_ds_bonnevilleflatsutah_gettyimages-179324025_1080x1920.jpg",
       "portrait_width": 1080,
@@ -7476,11 +7521,12 @@
       "title": "A cerulean cavern",
       "description": "Hidden just outside Juneau, Alaska, the Mendenhall Glacier feels almost unreal, inside and out. Step into one of its rare blue caves, and the world turns quiet and luminous, with light filtering through centuries-old compacted ice. The glacier stretches about 13 miles from the Juneau Icefield, slowly flowing toward the valley below and reshaping itself year by year. While reaching the caves has become increasingly rare and unpredictable, the glacier remains closely studied, offering scientists a visible record of environmental change.",
       "copyright": "© Designpics / Adobe Stock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/23a313dd-d2fd-73fe-5f13-f4e7d1efaf04_desktop-b026_ds_mendenhallcave_adobestock_555473504_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/14d5589d-64f8-ee63-e45b-157749215d3e_desktop-b026_ds_mendenhallcave_adobestock_555473504_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "NO",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/40c44ac2-9f25-76bc-62f5-15d74f5495db_desktop-b026_ds_mendenhallcave_adobestock_555473504_1080x1920.jpg",
