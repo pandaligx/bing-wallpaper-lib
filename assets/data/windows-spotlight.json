@@ -2,6 +2,24 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-71f531a7abd8803715b8e01728d7c3c9fcfa1524e81933d68afdb329394f5d18",
+      "date": "2026-12-17",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/06f34cb8-1228-f206-5dd7-84e0d90e3c3f_desktop-b027_ds_garnigorgearmenia_gettyimages-2264037805_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US",
+        "KR"
+      ],
+      "title": "A soaring 'symphony'",
+      "description": "The Garni Gorge can be appreciated from both near and far. Get a wide enough perspective and you'll enjoy splendid views of a rugged and green river canyon in central Armenia. Venture into the gorge itself and fantastic geological wonders await—chief among them are cliffs known as the Symphony of the Stones. Massive basalt columns stand out from hill faces in neat, soaring rows, resembling the ranks of pipe organs. The site was formed through a process called columnar jointing. It's easy to get close to this marvel—or even get partway beneath it—as the photographer who captured our image did.",
+      "copyright": "© Denny van der Vaart / iStock / Getty Images Plus",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/de27d501-9095-661c-60ac-4ddddf4f1135_desktop-b027_ds_garnigorgearmenia_gettyimages-2264037805_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "858e5cfe901af1b4f5a498f7200ce6d05bd7b0372151b158473dbff7b35ea23e"
+    },
+    {
       "id": "spotlight-60e3ff14cf3d8085c7f479b0c315894b24b267b958388f9cd71c34f2d89cbebd",
       "date": "2026-12-17",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/11a351d5-4cd9-ccfc-4401-f68a4cfa7fc2_desktop-b021_ds_gadisarlakeindia_gettyimages-154396421_3840x2160.jpg",
@@ -19,6 +37,23 @@
       "card": "5bb4214a53e655bb879d770a5411678e4cec10fc5dd8bdc1aa401da31e0453b4"
     },
     {
+      "id": "spotlight-5c86a6b6633ae16606b14b18ca65d22eaee03bb87413aa3d071321119ebc7d9c",
+      "date": "2026-12-17",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/eb2f1d2c-c146-84d6-f94b-cd0ab8234f01_desktop-b020_ds_saguarocactusarizona_gettyimages-1914554204_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "TW"
+      ],
+      "title": "Windows 焦點",
+      "description": "直接透過桌面上的圖片探索世界。深入了解今天的背景影像，或選擇一張新影像。",
+      "copyright": "© Oleg Kovtun / iStock / Getty Images Plus",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/7b0f8e8d-1d78-3c43-9eeb-72e81f4e9aba_desktop-b020_ds_saguarocactusarizona_gettyimages-1914554204_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "858e5cfe901af1b4f5a498f7200ce6d05bd7b0372151b158473dbff7b35ea23e"
+    },
+    {
       "id": "spotlight-54b03d3e9581d44998037fc57be683ae47b4a60c3e4a0d51ca2ff58ab30f2a90",
       "date": "2026-12-17",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/d6dd630a-8b52-7e71-4923-665b24608589_desktop-b019_ds_treasureislandmichigan_gettyimages-1610654171_3840x2160.jpg",
@@ -34,6 +69,23 @@
       "portrait_width": 1080,
       "portrait_height": 1920,
       "card": "5bb4214a53e655bb879d770a5411678e4cec10fc5dd8bdc1aa401da31e0453b4"
+    },
+    {
+      "id": "spotlight-4e40b4b68d9f63ca1b9c0ad2a6de8aedce156b4e5e9f9e446f95145067410db1",
+      "date": "2026-12-17",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ac836169-3e92-6ce7-8352-789b83ff6eb2_desktop-b020_ds_secondbeachsunset_gettyimages-542808548_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "title": "第二海滩的第一美景",
+      "description": "在美国本土这片奇特而宁静的西北角，三个海滩从奎鲁特部落所属的华盛顿州拉普什镇向南延伸。它们的名字平平无奇，分别名为第一、第二和第三海滩，但景色却非同寻常：高耸的海蚀柱上树木葱茏，远处的虎鲸和座头鲸跃出水面，优雅舞动。夏季时分（这张日落照片就是在夏季拍摄于第二海滩），海岸上帐篷林立，自然爱好者们从西雅图、斯波坎乃至更远的地方，纷纷踏上旅程，来到奥林匹克国家公园这片非凡的土地朝圣。到了寒冷的月份，华盛顿州规模虽小却意志坚定的冲浪爱好者们会穿上他们最厚的潜水服，来这里追寻汹涌的海浪。",
+      "copyright": "© SeanXu / iStock / Getty Images Plus",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/05db2af7-5ca0-6218-a606-9620c33cf3f6_desktop-b020_ds_secondbeachsunset_gettyimages-542808548_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "858e5cfe901af1b4f5a498f7200ce6d05bd7b0372151b158473dbff7b35ea23e"
     },
     {
       "id": "spotlight-d96d8f12baea8239b44baf3fd78c29d59da44911aa5e6b10265cff431bcf2d67",
@@ -1047,12 +1099,13 @@
     {
       "id": "spotlight-d7a6384e6e38cf5218df19d13e274f4f98dcea70772b6756dc3602104d3755f9",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b3b0dea9-c3f4-cb40-007f-c2b3b55d1600_desktop-b022_ds_rainbowmountainsperu_gettyimages-1284771550_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2b4e5a49-3c88-fb48-da87-3889a380c146_desktop-b022_ds_rainbowmountainsperu_gettyimages-1284771550_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
-        "CN"
+        "CN",
+        "TW"
       ],
       "title": "五彩斑斓的山峰",
       "description": "在秘鲁荒野高处，Vinicunca 山（也称为彩虹山）宛如一幅地质织锦，铺展着绚丽的条纹。这座自然奇观海拔超过 5,000 米，其斑斓色彩得益于丰富的矿物成分：铁锈红的氧化铁、橄榄绿的千枚岩、白垩色的石灰岩、芥末黄的硫磺等等。这片水彩画般的景观曾藏匿于冰层之下，直到 21 世纪 10 年代，随着 Vinicunca 山的冰川完全消融，才显露于世人面前。这对气候来说是个坏兆头，对旅游业来说却是福音 - 这座彩绘般的山峰几乎一夜之间就成了人们梦寐以求的旅游胜地，尽管它地处安第斯山脉深处，交通不便，也打消不了游客的热情。",
@@ -1201,6 +1254,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CN",
         "KR",
         "NZ",
@@ -1912,10 +1966,11 @@
       "title": "Un atolón desde arriba",
       "description": "Conocidas como atolones, las distintivas islas en forma de anillo que rodean lagunas poco profundas parecen lunares en toda la región del Pacífico Sur, pero el Archipiélago Tuamotu cuenta con más de ellas que cualquier otra cadena. Parte de la Polinesia francesa, que a su vez es parte de Francia de ultramar, los Tuamotus consisten en alrededor de 78 islas y atolones que suman un total de 527.9 kilómetros cuadrados de tierra, a pesar de que están salpicados a lo largo de aproximadamente mil seiscientos kilómetros de océano. Este atolón, Tikehau, fue seleccionado por el conservacionista Jacques Cousteau como uno de los hábitats marinos más ricos de todo el mundo, hogar de huéspedes de mantarayas, tortugas marinas, delfines, tiburones, atunes y mucho más.",
       "copyright": "© Sven Jakubith / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/dd986637-c264-f2b6-a3ff-19d8d88222cc_desktop-b020_ds_tikehauislandfp_shutterstock_2241673279_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/80576421-dee1-5ae1-4fec-51cbf07007f5_desktop-b020_ds_tikehauislandfp_shutterstock_2241673279_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "MX",
         "US"
       ],
@@ -2649,6 +2704,8 @@
       "height": 2160,
       "markets": [
         "CN",
+        "GB",
+        "KR",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c2b92d02-18fc-0a1e-51e5-bd5e87710216_desktop-b024_ds_snowyowlny_gettyimages-955706804_1080x1920.jpg",
@@ -4410,10 +4467,11 @@
       "title": "Sun's out, buttresses out",
       "description": "As Catedrais is one of the most beautiful and mysterious beaches in northern Spain. It's on the famous Camino de Santiago pilgrimage route and its official name is Aguas Santas (Holy Waters) beach. It's also known as As Catedrais because its arches, thought to have been carved by the action of salty water and wind over millions of years, look like the buttresses of a Catholic church. However, some geologists have argued that these arches and caves are not entirely natural but are the remains of an ancient Roman gold mine, and believe certain formations suggest they were created by humans rather than nature.",
       "copyright": "© Marco Bottigelli / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ce0a0df9-90c7-4607-ea6c-005fbffe05c1_desktop-b021_ds_ascatedraisgalicia_gettyimages-1576504959_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/21403791-49ca-e7b1-18f1-ddaa0f12b99c_desktop-b021_ds_ascatedraisgalicia_gettyimages-1576504959_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CN",
         "GB",
         "US"
@@ -4861,7 +4919,7 @@
       "title": "凿有隧道的峡湾",
       "description": "无人居住的赫丁斯峡湾 (Héðinsfjörður) 山谷，在不久前还如同这张照片所呈现的那样与世隔绝。与邻近坐落着欧拉夫斯菲厄泽镇 (Ólafsfjörður) 和锡格吕菲厄泽镇 (Siglufjörður) 的峡湾不同，赫丁斯峡湾此前只能通过徒步或乘船抵达，直到两条公路隧道贯通其两侧山体。事实证明，即便是开凿隧道这样稀松平常的工程也难免有波折：这些隧道早在 20 世纪 80 年代就有修建提案，但直到 2010 年才竣工，那时这两个小镇已合并为一个行政区。",
       "copyright": "© Khairil Azhar Junos / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b8307f00-74be-1ac6-2d84-18c310f5018b_desktop-b025_ds_hedinsfjorduriceland_shutterstock_1448551784_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8409803f-4105-4dea-4fbc-eac55cf5ba9a_desktop-b025_ds_hedinsfjorduriceland_shutterstock_1448551784_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5771,6 +5829,7 @@
       "markets": [
         "AU",
         "CN",
+        "GB",
         "JP",
         "MX",
         "US"
@@ -5982,6 +6041,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "MX",
         "NZ",
         "US"
@@ -6003,7 +6063,8 @@
       "markets": [
         "CN",
         "ES",
-        "IN"
+        "IN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/f2c2b784-09ee-d1d0-03ec-38fe4caf3e0c_desktop-b022_ds_huaynakhotabolivia_gettyimages-1506077256_1080x1920.jpg",
       "portrait_width": 1080,
@@ -6321,6 +6382,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "GB",
         "TW",
         "US"
       ],
@@ -6637,6 +6699,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "GB",
         "NZ"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/15f9c272-72fe-3925-ee2e-6c8a577247b6_desktop-b020_ds_hawamahaljaipurindia_gettyimages-520908990_1080x1920.jpg",
@@ -6733,6 +6796,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "TW",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/310db756-c025-3fb8-bd81-c44c45ae0c3d_desktop-b027_ds_earthsetartemisii_nasa_art002e009288_1080x1920.jpg",
@@ -7022,6 +7086,7 @@
       "markets": [
         "CN",
         "IT",
+        "KR",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/477c4aed-27c3-7c36-a546-3b19cf65c542_desktop-b022_ds_paraglidernamibdesert_gettyimages-522755557_1080x1920.jpg",
@@ -7053,7 +7118,7 @@
       "title": "Fourmilier farfouillant",
       "description": "Comme l’a dit l’humoriste Mitch Hedberg : « Le riz, c’est super si vous avez vraiment faim et que vous voulez manger un truc en 2 000 exemplaires ». Le tamandua mexicana a une philosophie culinaire encore plus radicale, mais qui concerne les fourmis et les termites puisqu’il engloutit chaque jour jusqu’à 9 000 de ces créatures à six pattes. Bien que son habitat, ici, dans la forêt tropicale du Costa Rica, regorge de ces proies minuscules, le spécimen de notre photo n’est encore qu’un bébé, alors, pour les grands nombres, il faudra patienter quelques années.",
       "copyright": "© Kacper Rzepecki / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8ba0c67d-e17e-36f5-ece6-c17bed8ddb1f_desktop-b019_ds_northerntamandua_gettyimages-1549317672_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/528ec878-1941-c743-b72e-eb9577b263bd_desktop-b019_ds_northerntamandua_gettyimages-1549317672_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -7188,10 +7253,11 @@
       "title": "哇啊！我是说，“谁”在那儿？",
       "description": "想象一下树中的猫头鹰 - 是不是和你脑海中浮现的画面不太一样？在象征着智慧的广阔的猫头鹰世界里，这只探头探脑的小家伙有点特立独行。与它们夜间活动的表亲不同，穴小鸮常常在大白天活动，大部分时间都在地面上度过，比起森林树冠上的高枝，更喜欢舒适的隐蔽洞穴。虽然这种猫头鹰自己不会挖洞，但它们可是循环利用的高手，乐于在草原犬鼠和獾的废弃洞穴、空心的树桩和倒木以及其他临时栖所中筑巢。",
       "copyright": "© Rainard Pearson P / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5baf91a6-a385-548c-10fa-5b597bb4f6b7_desktop-b021_ds_burrowingowlga_gettyimages-2112141429_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b92e9bac-60aa-6dbf-0a9d-6ea67daf8a35_desktop-b021_ds_burrowingowlga_gettyimages-2112141429_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CN",
         "GB"
       ],
@@ -7346,7 +7412,8 @@
       "height": 2160,
       "markets": [
         "CN",
-        "GB"
+        "GB",
+        "KR"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/d873a5c5-ec14-459d-b974-e9a6aace1119_desktop-b027_ds_beavertailcactus_gettyimages-1163612295_1080x1920.jpg",
       "portrait_width": 1080,
