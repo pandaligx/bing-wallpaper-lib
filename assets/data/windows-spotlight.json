@@ -36,6 +36,23 @@
       "card": "2d4f42dd82093bf0efb4bcb8f96caae40e9c247b6f133c8de2cd92e133d9097c"
     },
     {
+      "id": "spotlight-55e4d736cf100fd1b9ff3c08325ec43ef1409e738f13840096ba682efb0625b2",
+      "date": "2026-12-18",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/664ce237-737c-3f16-c719-96d96949de4a_desktop-b017_ds_southernswedenfield_gettyimages-1885512044_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "HK"
+      ],
+      "title": "Windows 焦點",
+      "description": "直接在桌面用圖片探索世界。深入了解今天的背景影像，或選擇一張新影像。",
+      "copyright": "© ds3ann / Imazins / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/f565cbc4-23ba-27f5-3c60-4c2d8c1bec78_desktop-b017_ds_southernswedenfield_gettyimages-1885512044_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "5bc136a7778331c18f3dbc80154eeb2763105baf086133a178f9095fe28d6ccd"
+    },
+    {
       "id": "spotlight-c00d85f05cafb7e14ee59f19331b930cd88ad97424b7d136f46ad4de679ec7ba",
       "date": "2026-12-17",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/b1587793-f5c7-0a0f-fe5a-509dfd20c268_desktop-b024_ds_manuelantonioparkcr_gettyimages-1497653867_3840x2160.jpg",
@@ -211,11 +228,12 @@
     {
       "id": "spotlight-bfa468ca1127108b47f833300ff33dd5246e3736c3b298b72ba37cd89f851ee9",
       "date": "2026-12-16",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/df3a2044-8a16-c1b1-e739-525a7ffb97ee_desktop-b023_ds_sanrafaelglacierchile_gettyimages-1296770879_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c13d9e7a-a08b-4df9-21b5-5c1640ba6773_desktop-b023_ds_sanrafaelglacierchile_gettyimages-1296770879_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "AU"
+        "AU",
+        "FR"
       ],
       "title": "A crumbling giant",
       "description": "This sweeping tendril of frosty blue looks impossibly large on its own, but it's just one exit glacier of the enormous Northern Patagonian Ice Field – one of the world's biggest masses of ice. At the point where it meets San Rafael Lake, huge icebergs often crumble off the glacier's edge into the tidal waters below, which connect to the Pacific Ocean via a series of channels and fjords. The thunderous spectacle is popular with tourists, who flock to cruise boats and kayak tours for a closer look at the calving action.",
@@ -434,10 +452,11 @@
     {
       "id": "spotlight-52db2b8dcae32f6df77693bb8281e7c0c12df75f9428a7bf9a6225dc3654b0ed",
       "date": "2026-12-15",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5089a89e-1aff-5626-a1fb-a7680c52f3d5_desktop-b018_ds_benagilcaveaerial_designpics-34899889_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/45e06660-dd15-c231-dbaf-5ba0d547fe0b_desktop-b018_ds_benagilcaveaerial_designpics-34899889_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "SE",
         "US"
       ],
       "title": "Skylit shore",
@@ -910,7 +929,8 @@
       "height": 2160,
       "markets": [
         "CN",
-        "GB"
+        "GB",
+        "US"
       ],
       "title": "Clock talk",
       "description": "Somewhat like the distinction between England, the United Kingdom and Great Britain, the naming of London's most famous landmark can be a bit befuddling if you're not in the know. Well, here's the high tea: 'Big Ben' refers specifically to the 13-ton Great Bell housed in what's been officially called Elizabeth Tower since 2012 (the Diamond Jubilee year of Queen Elizabeth II). Before that, in no-nonsense British fashion, the tower was simply titled the Clock Tower. Still, perhaps ever since its first chime in 1859, Londoners have referred to the bell, clock and tower alike as Big Ben. But not the whole building, which comes with its own naming ambiguity: You can call it either the Palace of Westminster or Houses of Parliament.",
@@ -1724,11 +1744,12 @@
       "title": "Windows-søkelyset",
       "description": "Utforsk verden i bilder direkte fra skrivebordet. Finn ut mer om dagens bakgrunnsbilde, eller velg et nytt.",
       "copyright": "© I am happy taking photographs. / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/26bb84a6-767c-d142-4721-2567525380aa_desktop-b020_ds_dragonflyloosestrife_gettyimages-1435491821_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e960d752-7dac-eb53-c25a-2758e82db5f1_desktop-b020_ds_dragonflyloosestrife_gettyimages-1435491821_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
+        "ES",
         "KR",
         "NL",
         "NO",
@@ -2214,7 +2235,9 @@
       "height": 2160,
       "markets": [
         "CH",
+        "CN",
         "DE",
+        "SE",
         "US"
       ],
       "title": "Schaumkronen am Whitehaven",
@@ -2358,7 +2381,7 @@
       "title": "太空“泡泡”",
       "description": "就算把全球生产的所有口香糖都送给世界吹泡泡冠军，也吹不出这个看似充气而成的天体的体量 - 这是哈勃望远镜 (Hubble Telescope) 拍摄到的画面。吹出泡泡星云 (Bubble Nebula) 的“肺”正是位于星云左上方那颗名为 BD+602522 的璀璨恒星，其恒星风将气体和尘埃推向四面八方，形成直径 6 光年甚至更大的球状结构。虽然我们不愿戳破你的幻想，但即便是恒星也有寿终正寝的一天：天文学家认为，BD+602522 将在 1,000 万到 2,000 万年后爆发为超新星，届时这场宇宙灾变必定会让这片星云砰然消散。",
       "copyright": "© NASA、ESA 和 Hubble Heritage Team (STScI/AURA)",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1a295076-adf1-b9f0-a409-b31e2a6cd86d_desktop-b025_ds_hubblebubble_nasa_gsfc_20171208_archive_e000383_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b9c157c3-77c0-46b1-e614-be071aa322fd_desktop-b025_ds_hubblebubble_nasa_gsfc_20171208_archive_e000383_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -2748,7 +2771,7 @@
       "title": "Wet and wild",
       "description": "The southwesternmost stretch of the Indian subcontinent has been known as the Malabar Coast for more than a millennium. Crossing four modern Indian states (including this one, Kerala), the beachy strip between the Western Ghats mountain range and the frothy Indian Ocean is one of the wettest parts of the country, and the first to receive monsoon rains each year. The extreme seasonal weather powers the Western Ghats' rich rainforests, home to 30% of all plant and animal species found in India—including more than 300 threatened ones. Another regional rarity: a special coffee variety known as Monsooned Malabar. These coffee trees are exposed to heavy rain and winds for months, resulting in a swollen, pale bean with almost no acidity.",
       "copyright": "© Anantha Krishnan / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c87fe7e5-beb0-1803-7358-1c7ceb8dfebd_desktop-b021_ds_keralaindiacoast_gettyimages-1425265015_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9c0d65da-7cbd-8311-e491-5b6c627272b2_desktop-b021_ds_keralaindiacoast_gettyimages-1425265015_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -2948,7 +2971,7 @@
       "title": "Afloat in Finland",
       "description": "Popular on rivers, lakes, and seas all over the globe, kayaks originated with the seal-hunting Indigenous peoples of Greenland and northern Canada. While we're a good ways from the fjords and floes of the Arctic Ocean, this kayaker is exploring a region also noted for its hardy, cold-ready folk. Known as Sápmi, the northernmost region of Finland is home to the Sámi people, who historically fished the waters here at Lake Inari. Among the more than 3,000 islands on the lake, a few host ancient Sámi cultural sites, including a major burial ground and a stone islet thought to have been used for sacrifices.",
       "copyright": "© Westend61 / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a7c6dec1-65ea-813d-d36e-63edefd03ff5_desktop-b023_ds_lakeinarikayak_gettyimages-1316434228_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/621141a8-f6a8-5ba8-4484-e2658da4eb9b_desktop-b023_ds_lakeinarikayak_gettyimages-1316434228_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3497,6 +3520,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "ES",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/f1b20ce9-d97e-d5a2-fcd0-ecc1db579843_desktop-b022_ds_abrahamlakealberta_shutterstock_2489228149_1080x1920.jpg",
@@ -4425,11 +4449,12 @@
       "title": "王朝居所",
       "description": "我们眼前的这个静谧角落属于全球最受欢迎的旅游胜地之一：北京故宫。这座位于中国首都的昔日皇宫每年接待超过 1,600 万游客，是游客量最大的联合国教科文组织世界遗产地。故宫建于 15 世纪，曾是 24 位皇帝的居所，包括 1912 年退位的中国末代皇帝。这片巨大的宫殿建筑群是明朝和清朝皇帝的权力中心，宫城内有数百座建筑和近万间房舍，收藏着大量珍贵的艺术品和文物。",
       "copyright": "© Haitong Yu / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b56cc1af-e2f2-34dd-a357-2fb9fc05feef_desktop-b026_ds_forbiddencitybeijing_gettyimages-610456038_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/390189fd-78c7-cd5f-f365-847e763b2827_desktop-b026_ds_forbiddencitybeijing_gettyimages-610456038_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "ES",
         "JP",
         "US"
       ],
@@ -4504,6 +4529,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/1778930f-e8d4-f1e7-2acd-7acf30d99818_desktop-b020_ds_bailylighthouseireland_gettyimages-938480474_1080x1920.jpg",
@@ -4716,6 +4742,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "FR",
         "NL",
         "US"
       ],
@@ -4961,6 +4988,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "FR",
         "IT",
         "US"
       ],
@@ -5053,12 +5081,13 @@
       "title": "A spiritedly named bay",
       "description": "To prepare for this 'Prom,' you're better off buying a good pair of hiking shoes than booking a limo. 'The Prom' is a local nickname for Wilsons Promontory National Park, which covers 125,000 acres in the southernmost part of Australia's mainland. The ocean-washed mirror in our photo is Whisky Bay, one of many tucked-away beaches on the peninsula, located about 10 miles from South Point (the park's aptly named southern extremity). Reachable by a short yet rugged ramble, the beach is bound by wave-sculpted boulders that frame expansive views of the Bass Strait. The small islands visible from here are part of a protected area for seabirds, and the waters in between make up a large marine reserve.",
       "copyright": "© David & Micha Sheldon / imageBROKER / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/43f13fc3-ef29-85c8-47ed-f48c1d61e5bd_desktop-b022_ds_whiskybayaustralia_superstock_1848-51057239_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/830e72b1-3a17-5716-1f7f-a81362fcafd7_desktop-b022_ds_whiskybayaustralia_superstock_1848-51057239_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
         "CA",
+        "CN",
         "HK",
         "KR",
         "US"
@@ -5528,6 +5557,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "HK",
         "JP",
         "TW",
         "US"
@@ -5907,7 +5937,8 @@
       "markets": [
         "CA",
         "CH",
-        "CN"
+        "CN",
+        "HK"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/58e7423a-a4eb-29fc-e72d-4ad5d7fdf6f3_desktop-b021_ds_bridgedalianchina_gettyimages-1143054545_1080x1920.jpg",
       "portrait_width": 1080,
@@ -5925,7 +5956,8 @@
       "height": 2160,
       "markets": [
         "CN",
-        "KR"
+        "KR",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0c1adee0-a14c-620d-041a-fe908e856477_desktop-b018_ds_scarletmacaw_gettyimages-490367-001_1080x1920.jpg",
       "portrait_width": 1080,
@@ -6252,13 +6284,14 @@
       "title": "Lake or spelling test?",
       "description": "More than 400 lakes lurk in the rugged folds of Bolivia's stark Andean topography, and if their sheer numbers weren't tough enough to keep track of, their many names are liable to bamboozle the unprepared traveler. This lake's name is variously written as Huayna Khota, Chojña Qota, Ch'uxña Quta, and a variety of spellings in between. For place names in Bolivia, this is a common phenomenon: Officially styled as the Plurinational State of Bolivia, the nation constitutionally enshrines dozens of Indigenous tongues and dialects as languages of the law.",
       "copyright": "© Alfredo Santamaria / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f1800edf-92f3-fdd5-6562-ec16141bdf05_desktop-b022_ds_huaynakhotabolivia_gettyimages-1506077256_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/110a1cf7-6d5a-9aca-e820-69f2f7e8e49d_desktop-b022_ds_huaynakhotabolivia_gettyimages-1506077256_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "ES",
         "IN",
+        "SE",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/f2c2b784-09ee-d1d0-03ec-38fe4caf3e0c_desktop-b022_ds_huaynakhotabolivia_gettyimages-1506077256_1080x1920.jpg",
@@ -7192,12 +7225,13 @@
       "title": "Tea terraces",
       "description": "Located about 30 miles from Mount Fuji's storied summit, Shizuoka is considered the green tea capital of Japan, with about 40% of the nation's tea grown in the city's vicinity. That amounts to a lot of leaves, considering steaming cups of steeped tea are a mainstay of traditional Japanese meals. One thing our photo's sun-soaked shrubs won't be used for, though: matcha. That coveted umami-tinged powder comes from tea plants grown specially in the shade, with no exposure to heat or sunlight prior to grinding for use in drinks, desserts, and more.",
       "copyright": "© phutthiseth thongtae / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a25c9810-fd8e-9aa2-d8db-4542fdabaac5_desktop-b018_ds_teaplantationfuji_gettyimages-1153181060_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/61af5566-f7ef-8af3-d294-dbb2926f35e2_desktop-b018_ds_teaplantationfuji_gettyimages-1153181060_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
         "BR",
+        "FR",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/f9a5157d-6258-e0d4-e32a-4d277bedc0bb_desktop-b018_ds_teaplantationfuji_gettyimages-1153181060_1080x1920.jpg",
@@ -7739,6 +7773,7 @@
       "markets": [
         "CH",
         "CN",
+        "ES",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b60c214e-4ef2-264e-f050-aef4b13b2422_desktop-b018_ds_kaaawahawaii_gettyimages-1419103634_1080x1920.jpg",
@@ -7884,13 +7919,14 @@
       "date": "2025-06-06",
       "date_kind": "observed",
       "capture": "https://github.com/ORelio/Spotlight-Downloader/blob/40943d253fef905662c975e3454c2356e08f1b3f/SpotlightDownloader/Tests/v4.json",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6114b285-069e-31fb-59f2-74801c008ba9_desktop-b018_ds_slothcecropiatree_gettyimages-2159861771_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5ef0491b-e54d-e29f-d713-73fc13d9ba78_desktop-b018_ds_slothcecropiatree_gettyimages-2159861771_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "title": "Let's hang",
       "description": "If you're moving slow today, that's just fine: You're outpacing our rainforest-dwelling photo subject, which spends 90% of its time scarcely moving a muscle. Sloths (this one's a three-toed sloth-count 'em) move very little to conserve the scant energy gained from their leaves-only diet. They live most of their lives hanging from their hooked claws in trees like this cecropia, whose leaves are a favorite sloth food. Sloths even sleep in a dangling position, and they often snooze away 20 hours of the day. Jealous?",
       "copyright": "c Juan Carlos Vindas / Moment / Getty Images",
       "markets": [
+        "SE",
         "TW",
         "US"
       ],
