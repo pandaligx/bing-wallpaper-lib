@@ -829,7 +829,7 @@
     {
       "id": "spotlight-cdb48dfc307977b9c44174f146dec6060207492d6e6819318c59007546cb9fbf",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7139de31-d3f6-507f-8b27-be681d1ae157_desktop-b027_ds_creteshore_gettyimages-517717345_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/20aa5fa7-d8a0-33db-e551-ed488c343594_desktop-b027_ds_creteshore_gettyimages-517717345_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -838,7 +838,8 @@
         "IT",
         "MX",
         "NL",
-        "TW"
+        "TW",
+        "US"
       ],
       "title": "Spiagge ricche di anima",
       "description": "Il romanziere Nikos Kazantzakis, a cui oggi è intitolato l’aeroporto internazionale della sua isola natale, scrisse: &quot;A Creta c’è una sorta di fiamma, chiamiamola anima, qualcosa di più potente sia della vita che della morte&quot;. Aveva colto nel segno: da quando il popolo minoico entrò nell’Età del Bronzo intorno al 3100 a.C., questa isola, la più grande tra le tante della Grecia, ha ospitato la più antica civiltà tecnologicamente avanzata d’Europa. La cultura minoica è esistita per oltre 2.000 anni e potrebbe essere stata in parte distrutta dalla massiccia eruzione vulcanica di Thera, l’odierna Santorini, un’altra isola dell'Egeo . Ma, fedeli alle parole di Kazantzakis, gli esseri umani hanno continuato ad abitare l’isola nonostante le difficoltà e oggi essa ospita più di 600.000 persone.",
@@ -1033,11 +1034,12 @@
     {
       "id": "spotlight-2ec381f23e8b008c18e46cf5db3737da0d36f01518a68a6ebb1266317dd1c4c6",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c847ca4a-ef99-f42e-ae56-275305f2c357_desktop-b026_ds_ansesourcedargent_estockphoto_2500-298349-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4df1bb69-cffb-3d36-e03b-28719337b4ca_desktop-b026_ds_ansesourcedargent_estockphoto_2500-298349-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CA",
+        "NO",
         "US"
       ],
       "title": "Boulder on the beach",
@@ -2012,7 +2014,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "TW"
+        "TW",
+        "US"
       ],
       "title": "Windows 焦點",
       "description": "直接透過桌面上的圖片探索世界。深入了解今天的背景影像，或換一張新的。",
@@ -2164,6 +2167,7 @@
       "height": 2160,
       "markets": [
         "CA",
+        "CN",
         "HK",
         "IT"
       ],
@@ -2217,6 +2221,7 @@
       "height": 2160,
       "markets": [
         "BR",
+        "CA",
         "IN"
       ],
       "title": "Laços com o céu",
@@ -2276,6 +2281,7 @@
       "height": 2160,
       "markets": [
         "BR",
+        "CA",
         "US"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
@@ -2328,6 +2334,7 @@
       "height": 2160,
       "markets": [
         "AU",
+        "BR",
         "CN",
         "US"
       ],
@@ -2361,14 +2368,15 @@
       "title": "值得吹口哨赞叹的景色",
       "description": "戈梅拉岛是西班牙加那利群岛中最小的岛屿之一，岛屿中央有几座突出地面的火山颈，其中最引人注目的是 Roque de Agando。人们将戈梅拉岛的地形形状比作橙子的截面，深深的沟壑从高耸的中央向外辐射。这种地势促使原住民古安切人发展出了一种独特的口哨语言，可以在山谷间清晰传递，甚至能传到几公里外。这种交流方式后来被改编成西班牙语，称为戈梅拉岛哨语，至今仍是当地学校教授的一门课程。",
       "copyright": "© Susanne Fritzsche / Huber / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ffb0d997-cab0-b2d8-236a-ff977cd7fc74_desktop-b019_ds_roquedeagandospain_estockphoto_2500-324995-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a44ee32d-7026-0cc4-a8ef-d978f2157ab2_desktop-b019_ds_roquedeagandospain_estockphoto_2500-324995-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
         "CN",
         "GB",
-        "SE"
+        "SE",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/49d9f294-8648-8371-b255-41cdcfcbe452_desktop-b019_ds_roquedeagandospain_estockphoto_2500-324995-01_rm_1080x1920.jpg",
       "portrait_width": 1080,
@@ -2459,10 +2467,11 @@
       "title": "寂静的神圣建筑",
       "description": "西班牙帕伦苏埃拉圣尤拉利亚教堂 (Church of Santa Eulalia) 的残骸如骨架般耸立，散发着一种诡谲之美。该教堂建于 13 至 15 世纪，采用哥特式风格，曾是这座小镇的仪式中心。如今，其尖拱门和雉堞状的塔楼静静矗立，无声地见证着几个世纪以来的虔诚、衰落与变迁。自 19 世纪逐渐废弃后，这座教堂的建筑石材被拆取用于修建道路和其他公共工程。然而，其宏伟气势依然存在，仍能唤起近乎神圣的敬畏之情。",
       "copyright": "© mikhail mandrygin / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1c4a654a-bb62-eb5a-73e5-00a6efc577d0_desktop-b022_ds_santaeulaliaspain_shutterstock_324538172_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2cee2e5c-a5eb-c2d2-870a-091fc84e3843_desktop-b022_ds_santaeulaliaspain_shutterstock_324538172_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "CN",
         "FR",
         "NZ",
@@ -2909,10 +2918,11 @@
       "title": "Iceland's Niagara?",
       "description": "Springing from the massive Vatnajökull ice cap, the 110-mile Skjálfandafljót River tumbles in torrents at several mighty waterfalls. Arguably the most beautiful of these is Goðafoss—meaning either 'waterfall of the gods' or 'waterfall of the chieftain.' Here, the river plunges in a 100-foot-wide horseshoe into aquamarine waters 40 feet below. When they're gushing, the falls make a fine aerial view for fallen warriors being swooped to Valhalla—or for well-piloted drone cams.",
       "copyright": "© cristian negroni / pocstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d43990b6-a742-3a26-9b23-f6496bf6fc20_desktop-b018_ds_godafossaerial_pocstock-0000187348_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3af432f4-d9af-b658-ae26-440f9b2aa93a_desktop-b018_ds_godafossaerial_pocstock-0000187348_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "IT",
         "MX",
         "NL",
@@ -3250,11 +3260,12 @@
       "title": "宁静的公园",
       "description": "虽然德绍-沃利茨园林王国位于德国，但其 18 世纪的设计借鉴了当时流行的英式风格：自然树木与建筑设计巧妙融合，顺应自然空间的布局，摒弃了法式或意式园林那种精雕细琢的对称美学。英式园林通常规模宏大，这个世界遗产地也不例外，占地 14,600 公顷。园内不仅有一座城堡，还有数十座建筑和桥梁供每年数百万游客探访。画面中展示的是铁艺制成的艾格尼丝桥，它将维纳斯神庙框于其中，这是公园内众多新古典主义建筑之一。",
       "copyright": "© Andreas Vitting / Huber / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1cb1cf82-3dfb-5e5b-32c5-99dbc36f3ac7_desktop-b019_ds_venustemplegermany_estockphoto_2500-324180-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/dd85d4e1-0424-1d29-332e-1736ba54e692_desktop-b019_ds_venustemplegermany_estockphoto_2500-324180-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "NO",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/50adc513-282b-1f4a-6186-f23d04a0aae1_desktop-b019_ds_venustemplegermany_estockphoto_2500-324180-01_rm_1080x1920.jpg",
@@ -3611,12 +3622,14 @@
       "title": "瀑布最底层",
       "description": "这个被秋色环绕的阶梯式瀑布由多个层级组成，目前我们看到的是它的最底层。虽然关西瀑布的主瀑不在画面中，但闭上眼睛，仿佛可以听到它从 60 米高出倾泻而下，坠入上方水潭时发出的轰鸣声。在较低的层级，瀑布通常水流平缓，最终汇入宁静的蓝绿色水潭。如果你碰巧在炎热潮湿的夏季来到老挝，那么有个好消息：部分水潭可以游泳，让你在观光之余尽享清凉。",
       "copyright": "© Casanowe / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e5e729f1-c1fe-7d19-283d-67d698befa19_desktop-b019_ds_tatkuangsilaos_gettyimages-485381038_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5eefdd5d-3038-9fe5-af07-8ffa39452e17_desktop-b019_ds_tatkuangsilaos_gettyimages-485381038_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "CH",
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/53c610c6-271e-416f-0124-d73715ae8585_desktop-b019_ds_tatkuangsilaos_gettyimages-485381038_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3740,10 +3753,11 @@
       "title": "Athabasca flow",
       "description": "One of the most important rivers in Alberta, the glacier-fed Athabasca rises in the Columbia Icefield here in Jasper National Park. It snakes amid the park's many peaks—including Mount Kerkeslin, looming large in our photo—before tumbling over Athabasca Falls just a stone's throw from this pebble-strewn spot. The river's cross-province course, flowing generally northeast, covers 765 miles before emptying into Lake Athabasca, the 8th-largest of Canada's estimated 2 million lakes.",
       "copyright": "© Glowing Earth Photography / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9f7fcd94-1bfb-38f8-801e-2f6c735bfdfa_desktop-b026_ds_athabascariverab_gettyimages-984475936_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c17be059-048c-8375-4859-c212f95f6f20_desktop-b026_ds_athabascariverab_gettyimages-984475936_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "NO",
         "US"
       ],
@@ -4700,11 +4714,12 @@
       "title": "Quite the night light",
       "description": "Overlooking majestic columnar rock formations and seasonal daffodil fields, the chalk-white shape of Tsumekizaki Lighthouse is striking against a speckled night sky. This beacon built in 1937 warns ships off the rocky Izu Peninsula southwest of Tokyo, guiding them as they pass between the mainland and the Izu Islands. The Izus, a small archipelago home to about 26,000 people, are part of the broader Tokyo Islands group that stretches a thousand miles into the South Pacific.",
       "copyright": "© d3_plus D.Naruse @ Japan / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/07c4368e-01e1-90f4-dd8d-78848b2697a6_desktop-b018_ds_tsumekizakilighthouse_gettyimages-1617942081_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d7c98aed-d32f-1083-8eca-2c3f5d75811b_desktop-b018_ds_tsumekizakilighthouse_gettyimages-1617942081_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BR",
+        "NO",
         "SE",
         "US"
       ],
@@ -5023,7 +5038,7 @@
       "title": "高耸的角",
       "description": "在这片智利巴塔哥尼亚地区，像角峰（Cuernos del Paine，其中“Cuernos”意为“角”）这样的山峰经常笼罩在薄雾中。不过，当浮云散去，夕阳照射得恰到好处时，便会呈现这幕景象，让我们能够一睹这些山峰独特的地质特征。古老的冰川剥离了这片山脉的大部分山体，留下了其花岗岩骨骼。你可以看到角峰底部遍布宽阔的浅色条纹，裸露出其花岗岩质地。但冰川并没有剥离山峰顶部，留下了一片片深色的沉积岩区域。地质学家将这个特征称为“顶棚下垂体”，而我们称之为巍峨群山上的王冠。",
       "copyright": "© Anton_Petrus / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5ae3f1d6-d70b-c4fb-54b1-297d011207eb_desktop-b019_ds_sunsetcuernosdelpaine_gettyimages-516134610_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e157ba69-ff7c-797c-3ade-1d9428645db7_desktop-b019_ds_sunsetcuernosdelpaine_gettyimages-516134610_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5894,10 +5909,11 @@
       "title": "Cave city",
       "description": "Cappadocia, Türkiye, is famed for its &quot;fairy chimneys,&quot; pillars of soft tuff formed from compacted volcanic ash. Starting with the Hittites about 3,800 years back, people have dug innumerable caves into the tuff. Serving as homes, churches and even entire underground communities, the caves gave protection from frequent raids in this former crossroads of empires. Marked by ancient carvings and wall art, many of Cappadocia's caves are used as dwellings or lodging even today.",
       "copyright": "© boojedsada / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ca4a512b-96ba-fe69-543a-2bba0c8fde8f_desktop-b018_ds_cappadociacavedwelling_gettyimages-515813405_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e7e4dd80-403a-c8d5-8e8c-320b83952976_desktop-b018_ds_cappadociacavedwelling_gettyimages-515813405_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "CA",
         "CN",
         "ES",
@@ -7325,6 +7341,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "CN",
         "IT",
         "KR",
@@ -7689,7 +7706,7 @@
       "title": "Glorious Galicia",
       "description": "Misty and mild in contrast to the semi-arid interior, this section of Spain has a similar climate to Britain, New Zealand, or the Pacific Northwest. Though that means sunbathing isn't often on the bingo card in Galicia, the beach offers beautiful views of the jagged granite coastline and open Atlantic beyond. Indeed, watching the seas is something of an industry here: Galicia's coast boasts 44 lighthouses across its many inlets and islets.",
       "copyright": "© Arctic-Images / Stone / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/196a2eab-83e4-e468-1136-4778065c787d_desktop-b017_ds_valdovinogalicia_gettyimages-681907075_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/fee6a6a5-a0ca-b0a1-88de-a9562c28936a_desktop-b017_ds_valdovinogalicia_gettyimages-681907075_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -7698,6 +7715,7 @@
         "DE",
         "FR",
         "HK",
+        "NO",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/44191262-c755-2375-6480-2fca70e8865a_desktop-b017_ds_valdovinogalicia_gettyimages-681907075_1080x1920.jpg",
