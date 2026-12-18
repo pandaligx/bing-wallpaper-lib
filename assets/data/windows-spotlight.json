@@ -781,6 +781,7 @@
       "markets": [
         "HK",
         "IT",
+        "MX",
         "NL",
         "TW"
       ],
@@ -1435,6 +1436,7 @@
         "AU",
         "BE",
         "CA",
+        "JP",
         "KR"
       ],
       "title": "Un parc au bel équilibre",
@@ -1487,11 +1489,12 @@
       "title": "Windows Spotlight",
       "description": "바탕 화면에서 사진으로 세상을 여행해 보세요. 오늘의 배경 이미지에 대해 자세히 알아보거나 새 배경 이미지를 선택할 수 있습니다.",
       "copyright": "© Lina Badeka / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4bf5da7d-58f8-fabc-1dfd-f1cf3f998ec1_desktop-b025_ds_blackdragonpoolchina_gettyimages-2218567747_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/543e8d7f-8517-358d-08cb-35055217801b_desktop-b025_ds_blackdragonpoolchina_gettyimages-2218567747_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
+        "CN",
         "KR",
         "US"
       ],
@@ -1762,7 +1765,8 @@
       "markets": [
         "BR",
         "CN",
-        "US"
+        "US",
+        "ZA"
       ],
       "title": "航海家的中途停靠点",
       "description": "在距离旧金山约 48 公里的这片区域，德雷克湾 (Drakes Bay) 的波涛拍打着饱经冲刷的德雷克海滩 (Drakes Beach)，德雷克河口 (Drakes Estero) 在我们身后汇入海湾，而弗朗西斯·德雷克爵士大道 (Sir Francis Drake Boulevard) 则源源不断地带来一批又一批游客。为什么这些名称都包含“德雷克”呢？1579 年，英国海船长弗朗西斯·德雷克 (Francis Drake) 在环球航行中途，将船只停靠在这片雷斯岬国家海岸公园 (Point Reyes National Seashore) 进行维修。据说，这些苍白的沙质坡地让德雷克与船员们回忆起了多佛白崖 (Cliffs of Dover)，船员的航海日志表明，海岸米沃克人 (Coast Miwok) 曾在此款待这些思乡的水手长达一个多月。",
@@ -1780,6 +1784,7 @@
       "height": 2160,
       "markets": [
         "BE",
+        "MX",
         "US",
         "ZA"
       ],
@@ -2052,7 +2057,7 @@
       "title": "Un atolón desde arriba",
       "description": "Conocidas como atolones, las distintivas islas en forma de anillo que rodean lagunas poco profundas parecen lunares en toda la región del Pacífico Sur, pero el Archipiélago Tuamotu cuenta con más de ellas que cualquier otra cadena. Parte de la Polinesia francesa, que a su vez es parte de Francia de ultramar, los Tuamotus consisten en alrededor de 78 islas y atolones que suman un total de 527.9 kilómetros cuadrados de tierra, a pesar de que están salpicados a lo largo de aproximadamente mil seiscientos kilómetros de océano. Este atolón, Tikehau, fue seleccionado por el conservacionista Jacques Cousteau como uno de los hábitats marinos más ricos de todo el mundo, hogar de huéspedes de mantarayas, tortugas marinas, delfines, tiburones, atunes y mucho más.",
       "copyright": "© Sven Jakubith / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/80576421-dee1-5ae1-4fec-51cbf07007f5_desktop-b020_ds_tikehauislandfp_shutterstock_2241673279_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/dd986637-c264-f2b6-a3ff-19d8d88222cc_desktop-b020_ds_tikehauislandfp_shutterstock_2241673279_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -2333,6 +2338,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "DE",
         "GB",
         "SE",
@@ -2835,10 +2841,11 @@
       "title": "Iceland's Niagara?",
       "description": "Springing from the massive Vatnajökull ice cap, the 110-mile Skjálfandafljót River tumbles in torrents at several mighty waterfalls. Arguably the most beautiful of these is Goðafoss—meaning either 'waterfall of the gods' or 'waterfall of the chieftain.' Here, the river plunges in a 100-foot-wide horseshoe into aquamarine waters 40 feet below. When they're gushing, the falls make a fine aerial view for fallen warriors being swooped to Valhalla—or for well-piloted drone cams.",
       "copyright": "© cristian negroni / pocstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3af432f4-d9af-b658-ae26-440f9b2aa93a_desktop-b018_ds_godafossaerial_pocstock-0000187348_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d43990b6-a742-3a26-9b23-f6496bf6fc20_desktop-b018_ds_godafossaerial_pocstock-0000187348_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "IT",
         "MX",
         "NL",
         "US"
@@ -3066,6 +3073,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/96dbc533-2ff4-ada7-e3d4-f6004cd8bbfb_desktop-b024_ds_keystonearchbigsur_superstock_7025-69943898_1080x1920.jpg",
@@ -3177,7 +3185,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/50adc513-282b-1f4a-6186-f23d04a0aae1_desktop-b019_ds_venustemplegermany_estockphoto_2500-324180-01_rm_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3235,6 +3244,7 @@
         "BE",
         "CN",
         "GB",
+        "MX",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/a83da9cd-2dc4-514d-1dc8-1146cb3a080b_desktop-b023_ds_greenheadedtanager_superstock_1990-12335279_1080x1920.jpg",
@@ -4892,11 +4902,12 @@
       "title": "Sailing the Spice Islands",
       "description": "Traditional sailboats called dhows ply Zanzibar's azure seas, adding a dash of accent color to this wash of blue-green. The small dhows seen here are for fishing or leisure, but larger ones once shipped goods all over the Indian Ocean—with their sleek, sturdy hulls, shipping heavy goods from fresh fruit to solid gold became a breeze. What coveted commodity made Zanzibar a heavyweight exporter? Spices. Cultivating cloves, cinnamon, and other seasonings, this island group in Tanzania has been a titan of trade for over a millennium.",
       "copyright": "© guvendemir / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b0343de0-2c5f-617a-4409-8dd9f1c46324_desktop-b017_ds_zanzibarbeach_gettyimages-1466695095_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9f202cf3-45df-4d3f-afe5-0bcf4425c4d0_desktop-b017_ds_zanzibarbeach_gettyimages-1466695095_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "IT",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/9fd75e50-26fc-ba9a-6625-a219d98fb30a_desktop-b017_ds_zanzibarbeach_gettyimages-1466695095_1080x1920.jpg",
@@ -4929,12 +4940,13 @@
       "title": "高耸的角",
       "description": "在这片智利巴塔哥尼亚地区，像角峰（Cuernos del Paine，其中“Cuernos”意为“角”）这样的山峰经常笼罩在薄雾中。不过，当浮云散去，夕阳照射得恰到好处时，便会呈现这幕景象，让我们能够一睹这些山峰独特的地质特征。古老的冰川剥离了这片山脉的大部分山体，留下了其花岗岩骨骼。你可以看到角峰底部遍布宽阔的浅色条纹，裸露出其花岗岩质地。但冰川并没有剥离山峰顶部，留下了一片片深色的沉积岩区域。地质学家将这个特征称为“顶棚下垂体”，而我们称之为巍峨群山上的王冠。",
       "copyright": "© Anton_Petrus / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e157ba69-ff7c-797c-3ade-1d9428645db7_desktop-b019_ds_sunsetcuernosdelpaine_gettyimages-516134610_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5ae3f1d6-d70b-c4fb-54b1-297d011207eb_desktop-b019_ds_sunsetcuernosdelpaine_gettyimages-516134610_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BR",
         "CN",
+        "IT",
         "KR"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/746b6c0f-0509-d62f-fac3-d095751db328_desktop-b019_ds_sunsetcuernosdelpaine_gettyimages-516134610_1080x1920.jpg",
@@ -5114,12 +5126,13 @@
       "title": "一位特立独行传奇人物的遗产",
       "description": "建筑师安东尼·高迪在他漫长的职业生涯中，为一座他称之为故乡的西班牙城市增添了充满想象力的建筑点缀。历史上，巴塞罗那曾是航运和重工业的繁忙中心，城市氛围粗犷而务实，而高迪将这座广阔的城市视为画布，尽情施展他非同寻常的建筑设计理念。如今，加泰罗尼亚首府星罗棋布地矗立着 14 座高迪设计的建筑和建筑群，全都采用了标志性的繁复马赛克以及受自然形态启发的波浪形结构。这些建筑中包括绿意盎然的桂尔公园（照片中入口大门处的亭子便位于此），以及他的毕生杰作：瑰丽而奇特的圣家族大教堂。",
       "copyright": "© teresadiemme / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5bde0604-c9f2-1c8b-75af-3a8d5ee3c175_desktop-b021_ds_parkguellbarcelona_gettyimages-177845091_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/31151f68-ff79-3c38-438a-c64d5dbcf5ba_desktop-b021_ds_parkguellbarcelona_gettyimages-177845091_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
-        "SE"
+        "SE",
+        "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b12bfa95-27f6-6955-0683-bc75f5638a0a_desktop-b021_ds_parkguellbarcelona_gettyimages-177845091_1080x1920.jpg",
       "portrait_width": 1080,
@@ -5455,6 +5468,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "JP",
         "TW",
         "US"
       ],
@@ -5601,12 +5615,13 @@
       "title": "A pelican's post",
       "description": "Just around the cape from the famous rock arch punctuating Baja California's southern end, this male brown pelican found a perch bearing its name. Pelican Rock is one of several sea stacks, large and small, that surround the promontory where tourists flock to see the Arch of Cabo San Lucas. Much like a hungry pelican, many of these visitors are also looking for fish: This spot is renowned throughout Mexico and worldwide not only for its iconic above-water scenery, but also as a snorkeling destination.",
       "copyright": "© htrnr / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f62b6182-eeea-7282-773a-162960bdaa2a_desktop-b020_ds_pelicancabosanlucas_gettyimages-627290628_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f8364a5b-eb5d-2443-0709-af330278e97f_desktop-b020_ds_pelicancabosanlucas_gettyimages-627290628_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CH",
         "IT",
+        "JP",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/f8199e8a-b96b-1319-b932-5f7e227ec564_desktop-b020_ds_pelicancabosanlucas_gettyimages-627290628_1080x1920.jpg",
@@ -5793,7 +5808,8 @@
       "markets": [
         "CA",
         "CN",
-        "ES"
+        "ES",
+        "IT"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/ffada2c9-3fb8-f328-f106-6ffadcfe139c_desktop-b018_ds_cappadociacavedwelling_gettyimages-515813405_1080x1920.jpg",
       "portrait_width": 1080,
@@ -6023,7 +6039,8 @@
       "markets": [
         "BR",
         "HK",
-        "MX"
+        "MX",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/d1383f9f-ba33-1bf9-cccf-8c4136d11708_desktop-b026_ds_watthamkhaoprang_superstock_5507-49071153_1080x1920.jpg",
       "portrait_width": 1080,
@@ -6080,6 +6097,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "JP",
         "SE"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/303bfb5d-d552-3a3a-a2bc-4899c0e9d605_desktop-b023_ds_clownfishphilippines_shutterstock_offset_2023788884_1080x1920.jpg",
@@ -7492,13 +7510,14 @@
       "title": "Una costa completamente arida",
       "description": "Il mare e il cielo blu fanno un quadro a due colori con le sabbie dai toni caldi in quello che potrebbe essere il deserto più vecchio del mondo, e non è l'unico contrasto che troverai qui. Le temperature diurne nel Namib superano spesso i 37 °C, mentre di notte possono scendere sotto lo zero. E mentre l'entroterra di questa striscia sabbiosa, che copre l'intera costa della Namibia, è uno dei luoghi più aridi del pianeta, umide nebbie si raccolgono al largo per avvolgere le alte dune costiere, con un totale di ben 180 giorni di nebbia all'anno. Questa parte settentrionale del Namib è soprannominata Skeleton Coast (Costa degli Scheletri) per i numerosi naufragi causati dalle condizioni di scarsa visibilità.",
       "copyright": "© Steve Allen / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4e4d72d8-dc46-e747-d09a-2e1ea63e9f45_desktop-b024_ds_skeletoncoastnamibia_shutterstock_2605476959_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/667381f7-c231-87fb-ed8d-15c2cdb2f62e_desktop-b024_ds_skeletoncoastnamibia_shutterstock_2605476959_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
         "CN",
-        "IT"
+        "IT",
+        "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/372edec8-9702-4d86-add9-2245391d5939_desktop-b024_ds_skeletoncoastnamibia_shutterstock_2605476959_1080x1920.jpg",
       "portrait_width": 1080,
