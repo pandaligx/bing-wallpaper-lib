@@ -144,11 +144,12 @@
     {
       "id": "spotlight-50b6d4d102091f5941f55f12d5cef1402df058ecdd588e2a779fc6670802f7ef",
       "date": "2026-12-17",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/450d078c-78c0-034a-e5e6-4023ba5eed47_desktop-b017_ds_laketreesdalat_gettyimages-1165884492_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d9521d7c-c324-38bd-9e99-6a0e5671ade7_desktop-b017_ds_laketreesdalat_gettyimages-1165884492_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "ES"
       ],
       "title": "高地雾气",
       "description": "越南大叻被誉为“雾城”或“常春城”，因为该地的山谷一年四季都被雾气所笼罩。像图中这样静谧的景观可能是大叻的特征，但与中部高地的大部分地区相比，它已经是一座大城市。作为内陆地区人口最多的地方，大叻是种植粮食作物和花卉并运送到全国各地的主要枢纽 - 甚至还会进行国际贸易，因为这里培育的咖啡豆香气浓郁，在全球市场上越来越受欢迎。",
@@ -587,7 +588,8 @@
       "height": 2160,
       "markets": [
         "BR",
-        "CN"
+        "CN",
+        "HK"
       ],
       "title": "Silhuetas de rochas",
       "description": "Não muito longe do ponto mais ocidental do Oregon, Bandon Beach abriga um dos conjuntos de formações rochosas mais ecléticos da Costa do Oregon, com 583 quilômetros de extensão. Feitas de basalto vulcânico exposto por movimentos geológicos e esculpidas pela erosão das ondas, as formações rochosas aqui aparecem em todas as formas e tamanhos, desde o retorcido Chapéu do Mago (o modelo principal da foto) até a distante Rocha da Gata e seus Gatinhos (parcialmente visível no horizonte) e a imponente Rocha da Face, com 22 metros de altura. Cansou de contar as formas das rochas? Olhe para as areias: de abril a agosto, uma organização sem fins lucrativos local chamada Circles in the Sand desenha labirintos elaborados na praia todas as manhãs.",
@@ -893,12 +895,13 @@
     {
       "id": "spotlight-a4cb4c37380279e51f872d0d36d60c66261a132894b399cd3457f8c27e6ef08e",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d5658b4d-ad5a-13ae-8902-4ca282c818e9_desktop-b023_ds_paintedstorkindia_gettyimages-1368460815_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8e877dd4-b4b4-ade7-ad3c-ebbb932804fb_desktop-b023_ds_paintedstorkindia_gettyimages-1368460815_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CA",
         "CN",
+        "FR",
         "JP",
         "US"
       ],
@@ -1620,12 +1623,13 @@
     {
       "id": "spotlight-8712560dbbd638ae9465e3ff821c2685a340ae191c940d54a7d052afd79ad26b",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/23a63b5d-f325-d331-8f6a-7c06cb86c16a_desktop-b026_ds_emeraldlakesnz_shutterstock_2450449329_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/34d2bb4f-afde-aa33-21c5-cac6f99c3ba2_desktop-b026_ds_emeraldlakesnz_shutterstock_2450449329_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "ES",
+        "FR",
         "NL",
         "US"
       ],
@@ -1901,10 +1905,11 @@
       "title": "A Southwest silhouette",
       "description": "Lending its name to both this national park and an international chart-topper, the Joshua tree is one of the most distinctive plants in the American West. This many-armed monocot grows mainly in the Mojave Desert around the meeting point of Arizona, California and Nevada. The plant typically lives about 150 years, spreading to form Seussian shapes against sci-fi skies. Have you spotted a stand of these strange trees on a Southwest road trip?",
       "copyright": "© Wirestock Creators / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3488d4d0-e9b1-faa5-d4ee-57c22262d2c6_desktop-b017_ds_milkywayjoshuatree_gettyimages-1042751272_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c61215dd-b524-7efd-994f-28b507582743_desktop-b017_ds_milkywayjoshuatree_gettyimages-1042751272_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "ES",
         "NZ"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
@@ -1937,6 +1942,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "HK",
         "MX"
       ],
@@ -2124,6 +2130,7 @@
       "markets": [
         "BE",
         "CH",
+        "ES",
         "KR"
       ],
       "title": "Windows Spotlight",
@@ -2765,7 +2772,7 @@
       "title": "A poetic port",
       "description": "At the end of a rocky spur jutting into the Gulf of La Spezia stands San Pietro church. It's been situated at this scenic spot since at least 1198, and is just one of the many cultural gems of Porto Venere, a northern Italian village of extraordinary beauty. With views like this, we can easily see how Porto Venere inspired poets and artists throughout history—including Lord Byron, who is said to have swum across the gulf to visit fellow poet Percy Bysshe Shelley. For that reason, among others, the Gulf of La Spezia is also known as The Gulf of Poets.",
       "copyright": "© Francesco Russo / Sime / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0c8251fd-88fa-3a08-d322-7339c14e28d3_desktop-b020_ds_sanpietroportovenere_estockphoto_2001-478246-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b64b4fea-ac35-0c50-aed3-3e429674ed92_desktop-b020_ds_sanpietroportovenere_estockphoto_2001-478246-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3172,11 +3179,12 @@
       "title": "Solstice sunbeams",
       "description": "While West Coast Christmases are seldom white with snow, nature finds other ways to get in the holiday spirit here in the Golden State. A landmark of the Big Sur region south of Monterey, California, Keystone Arch puts on a seasonal light show each year. Peaking in late December near the winter solstice, the effect occurs when the setting sun lines up just right with Keystone's through-cut sea cave—as permitted by the persistent NorCal winter fog.",
       "copyright": "© Betty Sederquist / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/76220b82-4ed5-6ede-1169-fcc6e4c59b57_desktop-b024_ds_keystonearchbigsur_superstock_7025-69943898_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/58d69d54-6859-0587-f9db-79b353bb366e_desktop-b024_ds_keystonearchbigsur_superstock_7025-69943898_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "ES",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/96dbc533-2ff4-ada7-e3d4-f6004cd8bbfb_desktop-b024_ds_keystonearchbigsur_superstock_7025-69943898_1080x1920.jpg",
@@ -3745,12 +3753,13 @@
       "title": "轮子？谁还用得上？",
       "description": "天空常年阴霾，山丘光秃秃没有树木，五彩斑斓的滨海小屋错落其间 - 这片岛屿地区明明远在斯堪的纳维亚半岛 (Scandinavia) 以南，却自带浓郁北欧格调。这里是德国赫尔戈兰群岛 (Heligoland)，约 1,300 名居民全都聚居在主岛上。拉远视角，整座岛屿仿佛被劈成两半：镜头下的这一侧是缓坡山丘，而岛屿西侧则是垂直坠入北海的陡峭绝壁。算上东部无人居住但用作机场的迪讷岛 (Düne)，赫尔戈兰总面积仅 4.1 平方公里，是徒步爱好者的天堂：除了少量应急车辆和骑单车巡逻的警察外，全岛禁止一切轮式交通，完全步行化。",
       "copyright": "© Frans Sellies / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/bd8972b1-ff86-e5bd-859c-0cf6de6f1cde_desktop-b027_ds_heligolandgermany_gettyimages-2211326256_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b3591159-b460-4f5a-60f4-672b22f5abe8_desktop-b027_ds_heligolandgermany_gettyimages-2211326256_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CH",
-        "CN"
+        "CN",
+        "HK"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/36f761fb-2e76-886b-8417-375ab940e76e_desktop-b027_ds_heligolandgermany_gettyimages-2211326256_1080x1920.jpg",
       "portrait_width": 1080,
@@ -4389,13 +4398,14 @@
       "title": "作家的仙境",
       "description": "一棵饱经风霜的树，一道斑驳的干石墙，一片雾霭弥漫的无尽远方 - 这幅景象是否在你心中拨动了诗意的琴弦？若是如此，你绝非孤身一人 - 几个世纪以来，英格兰峰区 (Peak District) 始终是文人墨客的灵感源泉。许多学者经考证后，都将亚瑟王传奇中提到的地方与这座国家公园内的实际景点相关联，威廉·华兹华斯 (William Wordsworth) 等诗人及简·奥斯汀 (Jane Austen) 等作家，也在其作品中提及这片地区。近年来，诸如《傲慢与偏见》(Pride and Prejudice) 和《公主新娘》(The Princess Bride) 等文学作品改编的电影，更是在银幕上展现了峰区田园牧歌般的美丽风光。",
       "copyright": "© john finney photography / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/467f9d48-d3a2-b4c2-32e8-48c05ba2ebfa_desktop-b025_ds_winhilluk_gettyimages-852089690_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/cdd4e2d8-cf5a-d2a8-97d2-f288d4764dc2_desktop-b025_ds_winhilluk_gettyimages-852089690_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "KR",
-        "NZ"
+        "NZ",
+        "SE"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b60d898a-3e74-9fe2-2155-ec2ec7eb37cf_desktop-b025_ds_winhilluk_gettyimages-852089690_1080x1920.jpg",
       "portrait_width": 1080,
@@ -4855,6 +4865,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "FR",
         "IT"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/a30aac82-f572-1742-aa9d-3c8d5a27eda4_desktop-b021_ds_llamapairperu_gettyimages-10192716_1080x1920.jpg",
@@ -6056,7 +6067,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/efcb4252-f273-0459-942f-b9c72cc7d322_desktop-b025_ds_auroratreeuk_gettyimages-2207121356_1080x1920.jpg",
       "portrait_width": 1080,
@@ -6393,6 +6405,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/dca574eb-2143-654b-779e-16babfae0a61_desktop-b026_ds_blossomskyushu_gettyimages-1802184649_1080x1920.jpg",
@@ -6506,7 +6519,8 @@
       "height": 2160,
       "markets": [
         "CN",
-        "ES"
+        "ES",
+        "HK"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b58e4d6d-b207-c123-8105-20ed11f70404_desktop-b020_ds_budapestbasilica_gettyimages-558262539_1080x1920.jpg",
       "portrait_width": 1080,
@@ -6579,6 +6593,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "HK",
         "NZ",
         "US"
       ],
@@ -7121,11 +7136,12 @@
       "title": "A petal-topped temple",
       "description": "Elegant building design is a hallmark of the Bahá'í Faith, and this might be the grandest example. The Lotus Temple, located in the Indian capital of New Delhi, shares characteristics with other Bahá'í Houses of Worship, like its nine-sided floor plan and austere interior free of pictures or other likenesses—not to mention its racking up of design awards since its 1986 opening. Its architect Fariborz Sahba modeled the structure after the lotus blossom, a national symbol of India sacred to both Hindus and Buddhists, and the 'petals' are clad in Greek marble quarried from the same source as the Parthenon. The Bahá'í interfaith tradition welcomes all people inside, and up to 5 million admirers and worshippers visit each year.",
       "copyright": "© extradeda / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5145b22c-33b7-678a-b2bb-8e2273c399d1_desktop-b022_ds_lotustempleindia_shutterstock_2519740549_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e68d3564-c5ea-1967-5462-8aadc07fbdea_desktop-b022_ds_lotustempleindia_shutterstock_2519740549_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "FR",
         "JP",
         "US"
       ],
@@ -7166,6 +7182,7 @@
       "markets": [
         "AT",
         "CN",
+        "SE",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/71df31e0-91a2-e46d-b8f6-36575ea64646_desktop-b023_ds_dehaanbelgium_gettyimages-2232218481_1080x1920.jpg",
@@ -7495,7 +7512,7 @@
       "title": "One wild wetland",
       "description": "The Pantanal is a crucial and distinctive South American ecosystem covering a vast territory of around 54,000 to 81,000 square miles, depending on the season. The majority of the wetlands sit in the Brazilian state of Mato Grosso do Sul, but they push beyond the borders into Bolivia and Paraguay. The name for this massive alluvial plain comes from the Portuguese word pântano, which translates roughly to 'swamp.' And boy, they aren't kidding: During the rainy season—November to March—as much as 80% of the Pantanal is submerged. So visit during the 'dry' season, from around April to October, when the lower water levels make visible the vast array of wildlife in the region.",
       "copyright": "© Atlantide Phototravel / Corbis Documentary / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/253db10f-3d5a-0a17-0fe5-63a38183c354_desktop-b022_ds_mutumriverpantanal_gettyimages-541372330_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/447319cc-7200-a272-90ce-7b87b876133f_desktop-b022_ds_mutumriverpantanal_gettyimages-541372330_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -7503,6 +7520,7 @@
         "CN",
         "NO",
         "NZ",
+        "SE",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0283f73a-b393-9bcd-e5b2-774823a6f444_desktop-b022_ds_mutumriverpantanal_gettyimages-541372330_1080x1920.jpg",
