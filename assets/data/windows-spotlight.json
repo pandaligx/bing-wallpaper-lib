@@ -59,7 +59,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "BR"
+        "BR",
+        "CN"
       ],
       "title": "Um pequeno paraíso",
       "description": "Este pode não ser o maior parque nacional deste país da América Central, mas pode ser o mais bonito. Situado em menos de 13 quilômetros quadrados de terra, o Parque Nacional Manuel Antonio, na Costa Rica, é um pedaço do paraíso na costa central do Pacífico. A reserva natural foi criada em 1972 para preservar a área contra o desenvolvimento comercial. Em vez de resorts à beira-mar e lojas de souvenirs, os visitantes vão encontrar quatro praias imaculadas, algumas repletas de rocas com vegetação em cima, e trilhas acessíveis que atravessam as densas florestas tropicais que cobrem as colinas acima da costa. O parque é um exemplo do grande impacto que um pequeno paraíso preservado pode causar.",
@@ -349,11 +350,12 @@
     {
       "id": "spotlight-26a5af7e4a1c403505478ac12faab119d853e95fa55694e453bf5ae3ba30cdd3",
       "date": "2026-12-16",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d4a5e63a-61b5-8ecb-87e0-06e453904f31_2256728678588573196_128000000005893849_assets__landscapeimage_asset_1769765383767.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0f91e412-7e50-5289-7885-6f84fdce88b1_2256728678588573196_128000000005893829_assets__landscapeimage_asset_1769765383767.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "IT"
       ],
       "title": "砂岩尖塔",
       "description": "印度，尤其是其首都德里地区，素以宏伟的砂岩建筑著称，从堡垒、宫殿到寺庙，不一而足，但其中最引人注目的当属古德卜尖塔 (Qutb Minar)。这座高达 73 米的塔楼由古尔王朝建于 12 与 13 世纪之交，那时，这个中亚政权刚刚征服了印度北部，将伊斯兰教习俗引入了这片土地。古德卜尖塔既是他们胜利的象征（尽管这种胜利十分短暂，因为他们的统治在 1215 年就被推翻），也发挥了宣礼塔 (minaret) 的作用 - 宣礼塔是一种高耸的建筑，供穆安津（muezzin，意为“宣礼员”）在塔上呼唤信徒做祷告。如今，塔楼本身已不再开放，但其周边区域却成了一个热门旅游景点，欢迎各种信仰的游客前来游览。",
@@ -471,12 +473,13 @@
     {
       "id": "spotlight-433d795c59c8c50c1eeba2b812fbccc3ef67774b04f2255ad2c467b0999c049a",
       "date": "2026-12-15",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d7bb42b9-bd21-5429-3595-bf5eb0330c69_desktop-b022_ds_florianopolisbrazil_gettyimages-570298545_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/840a523b-77ca-f72f-34af-15e3525b6e84_desktop-b022_ds_florianopolisbrazil_gettyimages-570298545_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "DE",
-        "FR"
+        "FR",
+        "JP"
       ],
       "title": "« L’île magique »",
       "description": "À cheval entre l’île de Santa Catarina et le continent noyé au loin dans les nuages, Florianópolis, dans le sud-est du Brésil, compte plus d’un million d’habitants. Avec plus de 40 plages, cette « île magique » a été une destination touristique populaire pour de nombreuses générations de Sud-Américains. Mais le reste du monde rattrape rapidement son retard : Florianópolis se classe aujourd’hui régulièrement parmi les 5 villes brésiliennes accueillant le plus de visiteurs internationaux. Célèbre centre de surf, la région offre également une multitude d’autres plaisirs sportifs, comme le parapente ou le VTT.",
@@ -894,6 +897,7 @@
       "markets": [
         "CA",
         "CN",
+        "JP",
         "US"
       ],
       "title": "A stork soars",
@@ -1318,10 +1322,11 @@
     {
       "id": "spotlight-d098abb5e9c96dae2e4d734cb951a5cd1f7e3976c8e5c1f6d256d629c5094ffa",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/27bdf11d-d1dc-936e-8a69-d6d06c112558_desktop-b019_ds_portageglacieralaska_designpics-34532178_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/96634096-30eb-4b3d-8d9d-95d7b8cda0d7_desktop-b019_ds_portageglacieralaska_designpics-34532178_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "IT",
         "US"
       ],
       "title": "Warm glow, cold water",
@@ -1593,13 +1598,14 @@
       "title": "Spiaggia, barche e massi",
       "description": "Un pino scarno e legato alla pietra segna l'estremità nord-est di una baia trafficata in Catalogna, Spagna. Tossa de Mar, una comunità di circa 5.500 abitanti situata sulla costa glamour della Costa Brava, è popolare sia tra i bagnanti che tra i diportisti: non è raro vedere dozzine di eleganti moto d'acqua ancorate nella baia o arenate sulla sabbia soffice. All'estremità opposta della spiaggia, un castello medievale si affaccia sul mare, accentuando la moderna località turistica con un tocco di storia. Andando ancora più indietro nel tempo, Tossa de Mar è anche sede di rovine romane risalenti al 1° secolo a.C.",
       "copyright": "© sankai / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5b09215a-a5b5-2d57-4086-96779e61254d_desktop-b021_ds_tossademartree_gettyimages-1051049532_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a741fb19-3405-ed78-8152-35cdbde93f91_desktop-b021_ds_tossademartree_gettyimages-1051049532_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CH",
         "ES",
         "IT",
+        "MX",
         "US"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
@@ -1924,7 +1930,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "HK"
+        "HK",
+        "MX"
       ],
       "title": "Windows 焦點",
       "description": "直接透過桌面上的圖片探索世界。深入了解今天的背景影像，或選擇一張新影像。",
@@ -2352,7 +2359,7 @@
       "title": "干旱而古老",
       "description": "虽然新南威尔士州是澳大利亚人口最多的州，其地域也延伸至一些人烟稀少的区域。蒙哥国家公园到处都是干涸的土地，与向东 800 公里的州首府的绿色海岸形成了鲜明对比。蒙哥是威兰德拉湖区的一部分，尽管该地区的名称中有个“湖”字，但通常都没有水：蒙哥湖和邻近的 16 个河床已经干涸了大约 18,000 年。在殖民者占领之前，此地是澳大利亚土著部族的聚会场所，甚至在更早的时候，这里还是蒙哥男人 (Mungo Man) 和蒙哥女人 (Mungo Lady) 的家园 - 他们被认为是澳大利亚发现的最古老的人类遗骸。",
       "copyright": "© benstevens / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/fb4fc839-6d68-5c45-4169-678370cfdf30_desktop-b017_ds_mungonpaustralia_gettyimages-1145819064_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2b93c6f4-230e-b670-d419-61d1d2fc8686_desktop-b017_ds_mungonpaustralia_gettyimages-1145819064_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3225,13 +3232,15 @@
       "title": "田园诗般与世隔绝的美景",
       "description": "你可能会认为，如此令人惊叹的美景会被游客挤得水泄不通，但拉拉里亚海滩有一道进入壁垒：爱琴海。这个引人瞩目的地方与世隔绝，意味着你需要租船或乘船才能抵达，因此与斯基亚索斯岛上的 60 多个海滩相比，前往拉拉里亚海滩可能颇为麻烦。即便如此，由于拥有著名的岩石拱门和宁静的碧蓝海水，拉拉里亚海滩依然是这个希腊小岛的必游景点之一。",
       "copyright": "© SHansche / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8c023fc5-2618-78a4-482b-1bb301f6ae5e_desktop-b018_ds_lalariabeachgreece_gettyimages-1904348386_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a801311d-f625-d539-8805-c6f0cf6cc5a5_desktop-b018_ds_lalariabeachgreece_gettyimages-1904348386_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "DE",
-        "ES"
+        "ES",
+        "MX",
+        "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/4d327374-4d89-ead0-fbfa-b1e4a9347d50_desktop-b018_ds_lalariabeachgreece_gettyimages-1904348386_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3853,12 +3862,13 @@
       "title": "Extra elevation",
       "description": "As long as you bundle up really, really well, paragliding is an all-season sport. Winters don't get much harsher than up here in the Austrian Alps, but our photo subject proves anything is possible with a few extra layers. They're soaring above Achen Lake, a popular area for aerial sports thanks to its high launching points, gusty winds, and reliable thermals—rising columns of warmer air that paraglider pilots catch to generate lift.",
       "copyright": "© Mario Eder / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6ed83fa2-9c54-021b-2d53-c3ea37c2266d_desktop-b019_ds_austrianalpsparaglider_gettyimages-587035641_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8871b138-3010-4301-8f0f-56a904a01db7_desktop-b019_ds_austrianalpsparaglider_gettyimages-587035641_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
         "BR",
+        "IT",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c7ea5c80-16e0-ee51-869b-aeaaff837b66_desktop-b019_ds_austrianalpsparaglider_gettyimages-587035641_1080x1920.jpg",
@@ -4641,14 +4651,15 @@
       "title": "大自然的砌筑",
       "description": "Cerro Arco 是巴拉圭荒野中一座独特的石拱门，看起来几乎像是用巨石和砂浆砌筑而成。从某种意义上说，的确如此，只不过它并非出自人类工匠之手，而是依靠大自然的鬼斧神工。这道拱门由历经了长期硅化的砂岩构成：富含溶解二氧化硅的水渗入砂岩内部的裂缝和空隙中，最终干燥形成一种胶质物，加固了结构。后来，流水冲走了未被二氧化硅渗透的下层沉积物，留下了这座令人印象深刻的坚固岩拱。",
       "copyright": "© Jan-Schneckenhaus / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/491987d7-b3db-c00a-b94d-71471c223348_desktop-b019_ds_cerroarcoparaguay_gettyimages-1401976466_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/048ea6c8-39de-7ab5-2afd-f08d33bee88b_desktop-b019_ds_cerroarcoparaguay_gettyimages-1401976466_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
         "CN",
         "HK",
-        "US"
+        "US",
+        "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/a7c73c6f-9fb8-bece-9619-f49a33daa7b9_desktop-b019_ds_cerroarcoparaguay_gettyimages-1401976466_1080x1920.jpg",
       "portrait_width": 1080,
@@ -4817,11 +4828,12 @@
       "title": "不同颜色的美洲驼",
       "description": "如果 KISS 乐队需要新的吉祥物，我们已经找到了适合这份工作的动物 - 它还能胜任巡演后勤工作。这只羊驼一家，尤其是羊驼妈妈脸上的“彩妆”，完美展现了这类华丽骆驼科动物毛色的丰富多样。羊驼的毛色大约有 22 种之多，包括白色、黑色以及各种深浅的棕色与灰色，即使是同一家族的羊驼群体中，也能组合出千变万化的外观风格。这使得美洲驼总体上不如其表亲羊驼适合羊毛生产，因为每个羊驼群通常只有一种颜色，但美洲驼的价值在于其多功能性。尽管毛色通常不统一，但美洲驼毛仍能制成优质保暖的衣物。此外，美洲驼体型较大，也是理想的牲畜守卫者和驮兽。",
       "copyright": "© Ed Freeman / Stone / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/de4c4863-0fa1-2e4c-9abf-32b45d7e6b18_desktop-b021_ds_llamapairperu_gettyimages-10192716_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/68ea57d4-3f84-b4d1-a0cf-bdd5a5eb59c9_desktop-b021_ds_llamapairperu_gettyimages-10192716_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "IT"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/a30aac82-f572-1742-aa9d-3c8d5a27eda4_desktop-b021_ds_llamapairperu_gettyimages-10192716_1080x1920.jpg",
       "portrait_width": 1080,
@@ -4857,6 +4869,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "JP",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/92035107-7c5d-25fd-ba70-836f07e82cc0_desktop-b017_ds_borealforestquebec_gettyimages-1171841017_1080x1920.jpg",
@@ -5112,6 +5125,7 @@
         "CN",
         "HK",
         "KR",
+        "MX",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/17d0d052-8775-e567-140b-abc9bc5f6a16_desktop-b022_ds_whiskybayaustralia_superstock_1848-51057239_1080x1920.jpg",
@@ -5144,13 +5158,14 @@
       "title": "凿有隧道的峡湾",
       "description": "无人居住的赫丁斯峡湾 (Héðinsfjörður) 山谷，在不久前还如同这张照片所呈现的那样与世隔绝。与邻近坐落着欧拉夫斯菲厄泽镇 (Ólafsfjörður) 和锡格吕菲厄泽镇 (Siglufjörður) 的峡湾不同，赫丁斯峡湾此前只能通过徒步或乘船抵达，直到两条公路隧道贯通其两侧山体。事实证明，即便是开凿隧道这样稀松平常的工程也难免有波折：这些隧道早在 20 世纪 80 年代就有修建提案，但直到 2010 年才竣工，那时这两个小镇已合并为一个行政区。",
       "copyright": "© Khairil Azhar Junos / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b8307f00-74be-1ac6-2d84-18c310f5018b_desktop-b025_ds_hedinsfjorduriceland_shutterstock_1448551784_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8409803f-4105-4dea-4fbc-eac55cf5ba9a_desktop-b025_ds_hedinsfjorduriceland_shutterstock_1448551784_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "NL",
-        "NO"
+        "NO",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/adf4bd2e-e236-f5af-e149-60f1e9de2a4f_desktop-b025_ds_hedinsfjorduriceland_shutterstock_1448551784_1080x1920.jpg",
       "portrait_width": 1080,
@@ -5715,7 +5730,8 @@
       "markets": [
         "CN",
         "HK",
-        "US"
+        "US",
+        "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/78c1168c-befb-f65a-e222-bc1c89bd1544_desktop-b023_ds_blackwingedstiltpair_gettyimages-1391676950_1080x1920.jpg",
       "portrait_width": 1080,
@@ -6198,7 +6214,8 @@
         "CN",
         "MX",
         "NZ",
-        "US"
+        "US",
+        "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/5cb3a7da-e59a-e5a3-543e-ad13e2ae92aa_desktop-b023_ds_crestaseeswitzerland_gettyimages-1158971467_1080x1920.jpg",
       "portrait_width": 1080,
@@ -6638,6 +6655,7 @@
       "height": 2160,
       "markets": [
         "GB",
+        "JP",
         "TW",
         "US"
       ],
@@ -7560,7 +7578,7 @@
       "title": "Longjing-labyrint",
       "description": "Eeuwen van zorgvuldige theecultivering hebben deze oude stad de titel 'theehoofdstad van China' opgeleverd. Rond Hangzhou liggen steile heuvels bedekt met doolhofachtige terrassen vol frisgroene theestruiken. De blaadjes voor de Longjingthee, die hier wordt geteeld, worden al vroeg in hun groeicyclus geplukt en vervolgens in een wok geroosterd om al het water aan de blaadjes te onttrekken en de complexe smaken naar voren te halen. Volgens een lokale legende wordt het beste kopje Longjingthee gezet met een geheim ingrediënt: water uit de nabijgelegen natuurlijke Hupao-bron.",
       "copyright": "© FanPro / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/fe1bd79d-37c4-c339-bf1f-cfcd8c974787_desktop-b023_ds_teafieldshangzhou_gettyimages-2213437559_3840x2160_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ac2c54e7-ff82-8fc5-321b-d2a7a6d463a3_desktop-b023_ds_teafieldshangzhou_gettyimages-2213437559_3840x2160_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
