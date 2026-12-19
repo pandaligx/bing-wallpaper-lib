@@ -252,7 +252,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "IN"
+        "IN",
+        "KR"
       ],
       "title": "Topographical triplets",
       "description": "Keeping track of names can be tricky in a place where Italian, German, and English are all frequently used. Take this famous alpine trio for example, variously called Drei Zinnen, Tre Cime di Lavaredo, or the Three Peaks of Lavaredo. Steeped in regional history, these sister summits got some modern exposure in 2018 as a snowy shooting location for 'Solo: a Star Wars Story.' So, the real question is: what's their name in Wookiee?",
@@ -350,12 +351,13 @@
     {
       "id": "spotlight-26a5af7e4a1c403505478ac12faab119d853e95fa55694e453bf5ae3ba30cdd3",
       "date": "2026-12-16",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0f91e412-7e50-5289-7885-6f84fdce88b1_2256728678588573196_128000000005893829_assets__landscapeimage_asset_1769765383767.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d4a5e63a-61b5-8ecb-87e0-06e453904f31_2256728678588573196_128000000005893849_assets__landscapeimage_asset_1769765383767.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
-        "IT"
+        "IT",
+        "US"
       ],
       "title": "砂岩尖塔",
       "description": "印度，尤其是其首都德里地区，素以宏伟的砂岩建筑著称，从堡垒、宫殿到寺庙，不一而足，但其中最引人注目的当属古德卜尖塔 (Qutb Minar)。这座高达 73 米的塔楼由古尔王朝建于 12 与 13 世纪之交，那时，这个中亚政权刚刚征服了印度北部，将伊斯兰教习俗引入了这片土地。古德卜尖塔既是他们胜利的象征（尽管这种胜利十分短暂，因为他们的统治在 1215 年就被推翻），也发挥了宣礼塔 (minaret) 的作用 - 宣礼塔是一种高耸的建筑，供穆安津（muezzin，意为“宣礼员”）在塔上呼唤信徒做祷告。如今，塔楼本身已不再开放，但其周边区域却成了一个热门旅游景点，欢迎各种信仰的游客前来游览。",
@@ -1136,6 +1138,7 @@
       "height": 2160,
       "markets": [
         "BR",
+        "GB",
         "JP"
       ],
       "title": "つつく行為と害虫駆除",
@@ -2343,9 +2346,11 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "AU",
         "BR",
         "CN",
+        "GB",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/e22d346c-7c8b-301d-310c-4f1d9330fbdc_desktop-b027_ds_skradinskibukcroatia_adobestock_374971762_1080x1920.jpg",
@@ -2875,6 +2880,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "KR",
         "NZ",
         "US"
       ],
@@ -3435,7 +3441,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "TW"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/7edd68d5-0e89-d832-0a7e-6778c1ac5ec9_desktop-b023_ds_plateliailithuania_gettyimages-2177734780_1080x1920.jpg",
       "portrait_width": 1080,
@@ -4114,6 +4121,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CH",
         "CN",
         "US"
@@ -4262,6 +4270,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "GB",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0944b8bf-b5b6-7184-0fb8-f73e6e9e95b9_desktop-b025_ds_webbhourglass_nasa_52504158265_a309e80827_1080x1920.jpg",
@@ -4334,10 +4343,11 @@
       "title": "Cast away",
       "description": "It looks a bit like this boat is just doodling lines on the sea surface, but there's a little more depth to it than that. That squiggly scribble is actually the outline of a large cast net, an ancient tool used to snare whole schools of fish in shallow water. Below the surface, weights pull the walls of the net toward the sea bottom, trapping fish in a circular 'cage' before the net is closed and pulled up, ideally packed tight with the tasty swimmers. This boat is fishing for anchovies off the coast of Vietnam, but the method is used worldwide to target many types of bite-sized seafood.",
       "copyright": "© HRAUN / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2e4e4796-1920-0c0a-33f5-a29bb71eb0fd_desktop-b021_ds_fishingboatvietnam_gettyimages-1500669620_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0143bc52-6741-5f6c-70ad-0805ce9c838d_desktop-b021_ds_fishingboatvietnam_gettyimages-1500669620_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CN",
         "US"
       ],
@@ -4375,6 +4385,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "KR",
         "NZ"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b60d898a-3e74-9fe2-2155-ec2ec7eb37cf_desktop-b025_ds_winhilluk_gettyimages-852089690_1080x1920.jpg",
@@ -5941,7 +5952,8 @@
         "CA",
         "CN",
         "ES",
-        "IT"
+        "IT",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/ffada2c9-3fb8-f328-f106-6ffadcfe139c_desktop-b018_ds_cappadociacavedwelling_gettyimages-515813405_1080x1920.jpg",
       "portrait_width": 1080,
@@ -6193,6 +6205,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "TW",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/4bc69171-8db5-d1fa-5d9d-688f1545db49_desktop-b023_ds_badwaterbasin_gettyimages-696670398_1080x1920.jpg",
@@ -6714,6 +6727,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "TW",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0a0a41d7-1d7e-22dc-8e23-9549f5800b8d_desktop-b027_ds_myvatniceland_gettyimages-1175510930_1080x1920.jpg",
@@ -6727,10 +6741,11 @@
       "title": "Fowl party",
       "description": "Did you know there's no such thing as a female peacock? What we're seeing here is a trio of peahens—the term for ladies of the peafowl family. Lacking the fancy tail feathers boasted by males, peahens spend plenty of time on the prowl for peacocks' eye-popping posterior plumage, the males' main signal for attracting mates. Why so besotted with bodacious booty feathers? Some biologists say it's just an affinity for pretty colours, while others cite the handicap principle—the idea that toting long trails of feathers is so burdensome, only the fittest birds manage to survive with them. Either way, let's hope this peahen posse knows how to pick 'em.",
       "copyright": "© Safique Hazarika Photography / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d84626be-e2f5-bfb2-53a7-d3e02a7f5311_desktop-b018_ds_peahensricefield_gettyimages-2171530356_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c099a15e-0306-f0bf-cc3d-e99dd9c755ca_desktop-b018_ds_peahensricefield_gettyimages-2171530356_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CA",
         "IN",
         "US"
@@ -7188,13 +7203,14 @@
       "title": "Un haut degré d’ingéniosité",
       "description": "En regardant cet escalier multidirectionnel, on pourrait croire qu’une illusion d’optique de M.C. Escher s’est frayé un chemin jusque dans la réalité, mais ces marches apparemment infinies avaient autrefois un but tout a fait pratique. Connu sous le nom de baori, vav ou puits à degrés, ce type de fosse était creusé assez profondément pour atteindre la nappe phréatique et se remplir comme un puits. Pendant les périodes sèches, lorsque le niveau baissait, les gens pouvaient utiliser les escaliers pour trouver l’eau loin en contrebas. Inventés au VIIe siècle, les puits à degrés sont présents sous différentes formes et tailles dans tout l’ouest de l’Inde et d’autres régions arides de l’Asie du Sud. Cette photo du Panna Meena Ka Kund, un puits à degrés du XVIe siècle situé à Jaipur, est un exemple classique de l’architecture géométrique utilisée dans ces ouvrages d’art publics.",
       "copyright": "© Daniel Osterkamp / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6208892f-816a-5793-44a9-7cf77c0dee44_desktop-b021_ds_pannameenajaipur_gettyimages-1770526714_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b6fcac86-0f64-d92b-252d-fa37a0ba831b_desktop-b021_ds_pannameenajaipur_gettyimages-1770526714_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
         "CA",
         "CN",
+        "GB",
         "HK",
         "TW",
         "US"
@@ -7505,13 +7521,14 @@
       "title": "盐之奇观",
       "description": "当人们凝视博纳维尔盐滩那块广阔而美丽的空白画布时，不同的人会看到不同的事物。对于厨师来说，为这里 90% 的表面都是普通的食用盐，这意味着世界上最重要的调味料供应充足，让他们感到安心。对于电影制作人来说，这里既可以拍摄独具犹特他州特色的定场镜头，也可以拍摄超现实科幻场景。而对于那些喜欢挑战极限的轮上勇士们，这片广袤无垠的土地则是展示惊人特技的最佳场地：陆地速度记录曾在此地被多次刷新。",
       "copyright": "© DonLand / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2f94b5ae-8735-d6a4-f790-3d0e7a7ee121_desktop-b019_ds_bonnevilleflatsutah_gettyimages-179324025_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b15d5730-a5ee-ff7e-f2bc-aa966783efe9_desktop-b019_ds_bonnevilleflatsutah_gettyimages-179324025_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BR",
         "CN",
-        "NO"
+        "NO",
+        "TW"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/3ad3cb6e-464a-511a-21ca-1bf0e69b5bb6_desktop-b019_ds_bonnevilleflatsutah_gettyimages-179324025_1080x1920.jpg",
       "portrait_width": 1080,
@@ -7679,11 +7696,12 @@
       "title": "Fuzz vs. freeze",
       "description": "While many animals migrate or hibernate in response to winter weather, the Arctic fox does neither of these. Instead, its coat transitions from brown and gray to a snowy white every autumn. The fox's pelt acts as camouflage, allowing it to blend in among the rocks and tundra for half of the year and, after turning white, hide in the snow and ice the other half. Note the rounded ears and short muzzle—these protect the fox against frostbite. Even the pads of its paws are covered in fur, protecting it from the cold as it walks atop the snow and ice. This little fox will be able to play, hunt, and wander the snowy tundra all winter, even in temperatures as low as minus 94 degrees Fahrenheit. Stay warm, little buddy.",
       "copyright": "© Tom Walker / Photographer's Choice RF / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8cde0907-cefc-d365-5e26-e3dd75c55a47_desktop-b020_ds_arcticfoxalaska_gettyimages-468029675_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b9f71c0c-d65c-69e7-869b-98777133074a_desktop-b020_ds_arcticfoxalaska_gettyimages-468029675_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
+        "CN",
         "US",
         "ZA"
       ],
