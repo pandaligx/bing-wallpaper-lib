@@ -375,6 +375,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "MX",
         "SE"
       ],
@@ -1248,14 +1249,15 @@
     {
       "id": "spotlight-d7a6384e6e38cf5218df19d13e274f4f98dcea70772b6756dc3602104d3755f9",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b3b0dea9-c3f4-cb40-007f-c2b3b55d1600_desktop-b022_ds_rainbowmountainsperu_gettyimages-1284771550_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2b4e5a49-3c88-fb48-da87-3889a380c146_desktop-b022_ds_rainbowmountainsperu_gettyimages-1284771550_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
         "CN",
         "NL",
-        "TW"
+        "TW",
+        "US"
       ],
       "title": "五彩斑斓的山峰",
       "description": "在秘鲁荒野高处，Vinicunca 山（也称为彩虹山）宛如一幅地质织锦，铺展着绚丽的条纹。这座自然奇观海拔超过 5,000 米，其斑斓色彩得益于丰富的矿物成分：铁锈红的氧化铁、橄榄绿的千枚岩、白垩色的石灰岩、芥末黄的硫磺等等。这片水彩画般的景观曾藏匿于冰层之下，直到 21 世纪 10 年代，随着 Vinicunca 山的冰川完全消融，才显露于世人面前。这对气候来说是个坏兆头，对旅游业来说却是福音 - 这座彩绘般的山峰几乎一夜之间就成了人们梦寐以求的旅游胜地，尽管它地处安第斯山脉深处，交通不便，也打消不了游客的热情。",
@@ -1355,7 +1357,8 @@
       "height": 2160,
       "markets": [
         "BR",
-        "FR"
+        "FR",
+        "US"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/7e36365d-b9de-3bb6-5f72-1f2d479110b8_desktop-b027_ds_pyramidofthemagician_gettyimages-1438637567_1080x1920.jpg",
@@ -1910,6 +1913,7 @@
       "height": 2160,
       "markets": [
         "ES",
+        "NO",
         "NZ"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
@@ -3549,6 +3553,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "CN",
         "US"
       ],
@@ -3739,6 +3744,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "CN",
         "US"
       ],
@@ -3847,12 +3853,13 @@
       "title": "正在消融的奇观",
       "description": "冒险越过一定的海拔高度后，雄伟的阿尔卑斯山宛如永恒的冰雪之境，但别以为这份严寒会永远理所当然地存在。我们正从阿尔卑斯山的某个冰川洞穴内部向外张望，看到一名越野滑雪者在洞口驻足凝视 - 这处入口通往一个正在缓缓消逝的冰雪奇幻世界。自 150 多年前福尔尼冰川 (Forni Glacier) 的位置被以来，这片位于意大利北部的巨大冰体已消退了约 3 公里，体积缩减近半。遗憾的是，这并非阿尔卑斯山冰川独有的困境：几乎所有冰川都在消退。若不采取干预措施减缓气候变化，预计到 2100 年，阿尔卑斯山多达三分之二的冰体将消融殆尽。",
       "copyright": "© Roberto Moiola / Sysaworld / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0a73d70e-03b1-a7a4-3368-e26442afad11_desktop-b026_ds_lombardyskier_gettyimages-2239103279_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/82de7f52-9d15-73ad-b91c-d8231924ff57_desktop-b026_ds_lombardyskier_gettyimages-2239103279_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CA",
         "CN",
+        "NO",
         "US",
         "ZA"
       ],
@@ -4825,6 +4832,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "CN",
         "TW",
         "US"
@@ -4956,6 +4964,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "CN",
         "SE",
         "US"
@@ -5933,6 +5942,7 @@
       "height": 2160,
       "markets": [
         "AT",
+        "BR",
         "GB",
         "US"
       ],
@@ -6769,7 +6779,7 @@
       "title": "Fowl party",
       "description": "Did you know there's no such thing as a female peacock? What we're seeing here is a trio of peahens—the term for ladies of the peafowl family. Lacking the fancy tail feathers boasted by males, peahens spend plenty of time on the prowl for peacocks' eye-popping posterior plumage, the males' main signal for attracting mates. Why so besotted with bodacious booty feathers? Some biologists say it's just an affinity for pretty colours, while others cite the handicap principle—the idea that toting long trails of feathers is so burdensome, only the fittest birds manage to survive with them. Either way, let's hope this peahen posse knows how to pick 'em.",
       "copyright": "© Safique Hazarika Photography / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c099a15e-0306-f0bf-cc3d-e99dd9c755ca_desktop-b018_ds_peahensricefield_gettyimages-2171530356_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d84626be-e2f5-bfb2-53a7-d3e02a7f5311_desktop-b018_ds_peahensricefield_gettyimages-2171530356_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -7176,11 +7186,12 @@
       "title": "Strandleben in Belgien",
       "description": "Ein einsamer Seevogel segelt über den Sand und die Nordseewellen an diesem belgischen Strand. Als Teil der Provinz Westflandern liegt Belgiens Küste etwas entfernt von Ballungszentren im Landesinneren wie Brügge und Antwerpen – trotz der vielen mittelhohen Resorts an den Stränden behält das Meer so ein Gefühl der Abgelegenheit – besonders hier in De Haan, einer Stadt, die für ihre erhaltenen Belle Époque-Villen bekannt ist, die für eine niedrige Skyline sorgen.",
       "copyright": "© Thomas Castelberg / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/689c4665-77c9-c237-1719-190d484905cb_desktop-b023_ds_dehaanbelgium_gettyimages-2232218481_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/bbe5a7bc-406f-873d-1b4f-d2d3138b0482_desktop-b023_ds_dehaanbelgium_gettyimages-2232218481_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
+        "BR",
         "CN",
         "SE",
         "US"
@@ -7380,7 +7391,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "GB"
+        "GB",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/871a0e69-3406-50be-05d1-3a1a01f0ab2d_desktop-b026_ds_courchevelredballoon_gettyimages-2217783492_1080x1920.jpg",
       "portrait_width": 1080,
@@ -7578,6 +7590,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "CN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/5abd456d-8b44-c00d-ea38-83bb08887edf_desktop-b019_ds_bahiablancaargentina_gettyimages-1054780748_1080x1920.jpg",
@@ -7847,11 +7860,12 @@
       "title": "转瞬即逝的绿洲",
       "description": "我们照片中的晴朗天空是在莫哈韦沙漠下了几场大雨后出现的。巴克大坝水库满水的情景并不常见，但如果有幸见到，那么你极有可能偶遇前来喝水的大角羊和其他野生动物。即使在水坑干涸时，大坝周围的小径也会吸引抱石攀岩者前来挑战各种高难度线路 - 约书亚树国家公园中到处都是二长花岗岩，抱石线路是其众多游览热点之一。",
       "copyright": "© Dimitri Tymchenko / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1345e494-3e58-a2af-4ec9-bfa236c556f3_desktop-b017_ds_barkerreservoirca_gettyimages-1087030690_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e97a99d2-0146-216c-aefb-53ec51835641_desktop-b017_ds_barkerreservoirca_gettyimages-1087030690_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "NO",
         "SE",
         "US"
       ],
@@ -7905,12 +7919,13 @@
       "title": "Prospectors' passage",
       "description": "Though built in 1906, some years after the Klondike Gold Rush, the Eldred Rock Lighthouse marks one of the most important waterways used by prospectors of that period. Leading straight to boomtowns like Skagway and Dyea and connected to the capital Juneau via the Gastineau Channel, the 90-mile fjord called Lynn Canal was the go-to route for fortune seekers in the fateful years of 1896-99. Prospect in these parts today and you're facing even longer odds than those grizzled gold diggers – but a mother lode of great views is a sure thing on this passage plied by numerous cruise lines as well as the Alaska Marine Highway.",
       "copyright": "© John Morrison / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5210e067-ba60-2c2d-75a0-a7d1e995c046_desktop-b026_ds_eldredrocklightak_gettyimages-1127471570_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f953403c-d4da-3d8c-f0e1-6fd5835ab497_desktop-b026_ds_eldredrocklightak_gettyimages-1127471570_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "IN",
+        "NO",
         "US",
         "ZA"
       ],
