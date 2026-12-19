@@ -2,6 +2,23 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-b854d3273ce12595a589531e24c34e7b5b5a985c37c3359ff9fc64766248af13",
+      "date": "2026-12-19",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/07b6505c-1e72-ee4f-bd3e-342767dd6610_desktop-b025_ds_archesmilkyway_gettyimages-519651692_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "AU"
+      ],
+      "title": "2,000 arches, infinite sky",
+      "description": "Like giants on guard, scattered stone formations stand in silhouette as darkness falls on Arches National Park. Not a streetlight dulls the piercing stars in this remote region of the US state of Utah, where the mountain-biking hotspot of Moab – population about 5,000 – is the closest thing to a metropolis. Under clear conditions, nightfall reveals the Milky Way in its full, sky-spanning arc, appearing especially sharp when caught on camera. The lucky photographer behind today's shot caught this galactic scene as seen through one of the twin &quot;windows&quot; of Double Arch – one of the park's more than 2,000 natural arches.",
+      "copyright": "© Carlos Fernandez / E+ / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/6fa7f0a1-078c-bb41-b694-1260d816137f_desktop-b025_ds_archesmilkyway_gettyimages-519651692_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "d460bab31325d7fac39870bf50f225b07ac3d307f4760054410d497366445238"
+    },
+    {
       "id": "spotlight-9bf06017f2e91f5aa176c23dfa00b2ce7529667b3bbcee5004e801e539af6b0f",
       "date": "2026-12-18",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/7a0498f6-34fe-6908-ec6f-2efdafbe9f37_desktop-b026_ds_miamiskyline_gettyimages-1023153642_3840x2160.jpg",
@@ -603,12 +620,13 @@
     {
       "id": "spotlight-a962d1222b58a8055c1395f59b88e3ce3f921c14d68606193c694d8bae6e7695",
       "date": "2026-12-14",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/fd3776d2-0406-86cd-b0ae-11dd82e00d5e_desktop-b027_ds_kasprowywierchpoland_gettyimages-2172792677_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/18a95827-249f-bde4-0931-dae021b9c6c2_desktop-b027_ds_kasprowywierchpoland_gettyimages-2172792677_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
         "CH",
+        "CN",
         "US"
       ],
       "title": "Poland panorama",
@@ -1193,10 +1211,11 @@
     {
       "id": "spotlight-fcfd2cf0acb5b72f9855bc544706bd4a25b49b53d66221b35487119ff35514e8",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a73086c0-934f-1e81-83d5-db010e136f5d_desktop-b025_ds_riverabstracticeland_gettyimages-1572517228_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2e3b5489-5d33-ef1c-0036-e006721f5946_desktop-b025_ds_riverabstracticeland_gettyimages-1572517228_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CH",
         "US"
       ],
       "title": "Iceland aswirl",
@@ -1249,7 +1268,7 @@
     {
       "id": "spotlight-d7a6384e6e38cf5218df19d13e274f4f98dcea70772b6756dc3602104d3755f9",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2b4e5a49-3c88-fb48-da87-3889a380c146_desktop-b022_ds_rainbowmountainsperu_gettyimages-1284771550_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b3b0dea9-c3f4-cb40-007f-c2b3b55d1600_desktop-b022_ds_rainbowmountainsperu_gettyimages-1284771550_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -1588,13 +1607,14 @@
       "title": "Windows Spotlight",
       "description": "Utforska världen i bilder på din egen dator. Läs mer om dagens bakgrundsbild eller välj en annan.",
       "copyright": "© ESA/Webb, NASA & CSA, A. Adamo (Stockholm University), G. Bortolini, and the FEAST JWST team",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d8d983ca-de95-c1a2-0324-e1d7c274514d_desktop-b025_ds_dwarfgalaxies_nasa_54960149350_87a438fa86_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/38ea51a3-7f68-f2ec-a179-6bc540029fda_desktop-b025_ds_dwarfgalaxies_nasa_54960149350_87a438fa86_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
         "CN",
         "IT",
+        "NL",
         "SE"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
@@ -1908,13 +1928,15 @@
       "title": "A Southwest silhouette",
       "description": "Lending its name to both this national park and an international chart-topper, the Joshua tree is one of the most distinctive plants in the American West. This many-armed monocot grows mainly in the Mojave Desert around the meeting point of Arizona, California and Nevada. The plant typically lives about 150 years, spreading to form Seussian shapes against sci-fi skies. Have you spotted a stand of these strange trees on a Southwest road trip?",
       "copyright": "© Wirestock Creators / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c61215dd-b524-7efd-994f-28b507582743_desktop-b017_ds_milkywayjoshuatree_gettyimages-1042751272_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3488d4d0-e9b1-faa5-d4ee-57c22262d2c6_desktop-b017_ds_milkywayjoshuatree_gettyimages-1042751272_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "ES",
+        "NL",
         "NO",
-        "NZ"
+        "NZ",
+        "US"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/9aefef62-8dd6-cd1a-0119-0713d4da4667_desktop-b017_ds_milkywayjoshuatree_gettyimages-1042751272_1080x1920.jpg",
@@ -2304,12 +2326,13 @@
       "title": "Negócio de risco",
       "description": "Corral del Risco é uma faixa litorânea selvagem e rochosa perto de Punta de Mita, uma cidade turística na costa do Pacífico mexicano. Esta vista aérea captura a beleza natural do litoral, com as ondas quebrando em pedregulhos moldados por séculos de erosão. A área faz parte da Riviera Nayarit, conhecida pela biodiversidade, resorts de luxo e vilas de pescadores tradicionais. As pilhas de rochas aqui são remanescentes de antigos fluxos de lava, e as águas ao redor são cheias de vida marinha, tornando esta uma área famosa para mergulho com snorkel e cilindro. Se preferir ficar em terra firme, Punta de Mita está localizada em uma península que oferece vistas panorâmicas da Baía de Banderas e das Ilhas Marietas.",
       "copyright": "© Marek Bubenik / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9d384f5f-fe9a-5200-43bc-8126c6a851cd_desktop-b022_ds_corraldelriscomexico_gettyimages-1255943530_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/29fafa48-9ea2-0aaf-cdcb-ee185057fd8d_desktop-b022_ds_corraldelriscomexico_gettyimages-1255943530_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BR",
         "CA",
+        "NL",
         "US"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
@@ -4294,6 +4317,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "GB",
         "US"
       ],
@@ -4312,6 +4336,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CH",
         "CN",
         "NO",
         "US"
@@ -4348,10 +4373,11 @@
       "title": "Of circles and stars",
       "description": "Seeing outer space from this stone circle on the outskirts of Scotland, it's easy to imagine prehistoric people gazing at the same shooting star-filled sky in ages long past—and we're not even sure how long. It's estimated that the standing stones of the Ring of Brodgar were placed between 4,000 and 4,500 years ago, but precisely dating the site has proved difficult even with modern methods. Digs on the Ness of Brodgar—the wider UNESCO site that includes the ring—have revealed dozens of structures as old as 5,500 years, so after decades of study there are still more questions than answers about its age. Not to mention its purpose—though like other stone circles, especially its southerly cousin Stonehenge, it's hypothesized to have been a tool for ancient astronomers.",
       "copyright": "© Amy Sparwasser / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b5e05ac1-ac24-4815-f612-ce452363bd3e_desktop-b024_ds_ringofbrodgar_gettyimages-1412725934_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/637ac95d-093f-943a-ce32-8cdb0a661f8f_desktop-b024_ds_ringofbrodgar_gettyimages-1412725934_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "BE",
         "CN",
         "US"
@@ -4651,6 +4677,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "BE",
         "CN",
         "DE",
@@ -4729,11 +4756,12 @@
       "title": "Sun's out, buttresses out",
       "description": "As Catedrais is one of the most beautiful and mysterious beaches in northern Spain. It's on the famous Camino de Santiago pilgrimage route and its official name is Aguas Santas (Holy Waters) beach. It's also known as As Catedrais because its arches, thought to have been carved by the action of salty water and wind over millions of years, look like the buttresses of a Catholic church. However, some geologists have argued that these arches and caves are not entirely natural but are the remains of an ancient Roman gold mine, and believe certain formations suggest they were created by humans rather than nature.",
       "copyright": "© Marco Bottigelli / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ce0a0df9-90c7-4607-ea6c-005fbffe05c1_desktop-b021_ds_ascatedraisgalicia_gettyimages-1576504959_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/21403791-49ca-e7b1-18f1-ddaa0f12b99c_desktop-b021_ds_ascatedraisgalicia_gettyimages-1576504959_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
+        "CH",
         "CN",
         "GB",
         "SE",
@@ -4868,13 +4896,14 @@
       "title": "不同颜色的美洲驼",
       "description": "如果 KISS 乐队需要新的吉祥物，我们已经找到了适合这份工作的动物 - 它还能胜任巡演后勤工作。这只羊驼一家，尤其是羊驼妈妈脸上的“彩妆”，完美展现了这类华丽骆驼科动物毛色的丰富多样。羊驼的毛色大约有 22 种之多，包括白色、黑色以及各种深浅的棕色与灰色，即使是同一家族的羊驼群体中，也能组合出千变万化的外观风格。这使得美洲驼总体上不如其表亲羊驼适合羊毛生产，因为每个羊驼群通常只有一种颜色，但美洲驼的价值在于其多功能性。尽管毛色通常不统一，但美洲驼毛仍能制成优质保暖的衣物。此外，美洲驼体型较大，也是理想的牲畜守卫者和驮兽。",
       "copyright": "© Ed Freeman / Stone / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/68ea57d4-3f84-b4d1-a0cf-bdd5a5eb59c9_desktop-b021_ds_llamapairperu_gettyimages-10192716_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/de4c4863-0fa1-2e4c-9abf-32b45d7e6b18_desktop-b021_ds_llamapairperu_gettyimages-10192716_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "FR",
-        "IT"
+        "IT",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/a30aac82-f572-1742-aa9d-3c8d5a27eda4_desktop-b021_ds_llamapairperu_gettyimages-10192716_1080x1920.jpg",
       "portrait_width": 1080,
@@ -6688,7 +6717,8 @@
         "DE",
         "FR",
         "MX",
-        "NZ"
+        "NZ",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/13b0512a-7b25-ddda-c65a-48052e4d38ab_desktop-b022_ds_glasshouserocksnsw_gettyimages-178585321_1080x1920.jpg",
       "portrait_width": 1080,
@@ -7823,10 +7853,11 @@
       "title": "It's a tsingy thing",
       "description": "The karst formations known by the Malagasy term 'tsingy' are found in multiple locations in Madagascar. But nowhere except here, near the island's northern tip, will you find them in these Mars-like colors. The Tsingy Rouge, or Red Tsingy, is formed from compressed, clay-rich earth that's been slowly eroded to form strange, shroudlike figures. Remarkable as it is, relatively few tourists visit the Tsingy Rouge—seeing it in person takes a four-wheel-drive vehicle and a penchant for hiking in dry, dusty heat.",
       "copyright": "© Ed Freeman / Stone / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/87774fa5-f82a-262d-c58f-2e6f30794f61_desktop-b017_ds_tsingyfieldmadagascar_gettyimages-1485880268_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ace63696-6cb2-0d3d-cd61-657b73a8dff8_desktop-b017_ds_tsingyfieldmadagascar_gettyimages-1485880268_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CH",
         "CN",
         "US"
       ],
@@ -7841,7 +7872,7 @@
       "title": "熠熠生辉的多伦多",
       "description": "加拿大最大的城市多伦多沿着安大略湖 (Lake Ontario) 西北岸不断延展，临湖远眺对岸，其天际线美不胜收。这座城市拥有近 300 万人口，将现代化摩天大楼、错落有致的住宅塔楼与湖畔绿茵空间完美相融，独具特色。在城市天际线中，最醒目的当属加拿大国家电视塔 (CN Tower)，这座混凝土结构的通信兼观景塔采用独特的锥形设计，旨在增强结构稳定性和抗风能力。塔楼高 553 米，是世界上最高的独立式建筑之一，也是这座湖畔都会的真正地标。",
       "copyright": "© mbbirdy / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4738306b-d919-d333-3c1e-b33464f3bedf_desktop-b023_ds_torontoskyline_gettyimages-165090427_3840x2160_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e51c6048-68e8-06e8-7bb4-ffa36c56c6ff_desktop-b023_ds_torontoskyline_gettyimages-165090427_3840x2160_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
