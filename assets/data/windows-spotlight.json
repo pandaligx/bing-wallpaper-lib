@@ -1138,6 +1138,7 @@
       "height": 2160,
       "markets": [
         "BR",
+        "CN",
         "GB",
         "JP"
       ],
@@ -1398,7 +1399,7 @@
     {
       "id": "spotlight-b73a36e3effc0cec19fafe3f202ddcc1045a59d167d28907b592e5d348315228",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/90eba613-8824-df40-c8b6-40fbdb6ce91e_desktop-b022_ds_peljesacbridgecroatia_shutterstock_2645701581_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/888fb8a5-cafd-a2ba-a082-bb4e672be92a_desktop-b022_ds_peljesacbridgecroatia_shutterstock_2645701581_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -1696,13 +1697,15 @@
     {
       "id": "spotlight-76ebcb648145c7f577b5ad25a586c5a68dd555c9830e0a2b574013e56c827882",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5ee4aaea-9aff-5345-c30f-66d1aac29264_desktop-b019_ds_laspeziavillageitaly_estockphoto_2001-478498-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a92a85f5-5956-215d-7376-79e3b740f3d5_desktop-b019_ds_laspeziavillageitaly_estockphoto_2001-478498-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "CA",
         "ES",
         "FR",
+        "NZ",
         "SE",
         "US"
       ],
@@ -1883,6 +1886,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "IN",
         "US",
         "ZA"
       ],
@@ -2329,7 +2333,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/83ffecb5-1f17-2d9e-2d19-ab024d1733c1_desktop-b023_ds_kosamuirocks_adobestock_178063842_1080x1920.jpg",
       "portrait_width": 1080,
@@ -2545,6 +2550,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "CA",
         "CN",
         "NL",
@@ -3096,6 +3102,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "DE",
         "SE",
         "US"
       ],
@@ -3687,6 +3694,7 @@
       "markets": [
         "CN",
         "ES",
+        "NZ",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/1655ad74-2a18-157f-53dc-de7f01f6dbe8_desktop-b019_ds_acroporacoral_gettyimages-480585433_1080x1920.jpg",
@@ -4343,12 +4351,13 @@
       "title": "Cast away",
       "description": "It looks a bit like this boat is just doodling lines on the sea surface, but there's a little more depth to it than that. That squiggly scribble is actually the outline of a large cast net, an ancient tool used to snare whole schools of fish in shallow water. Below the surface, weights pull the walls of the net toward the sea bottom, trapping fish in a circular 'cage' before the net is closed and pulled up, ideally packed tight with the tasty swimmers. This boat is fishing for anchovies off the coast of Vietnam, but the method is used worldwide to target many types of bite-sized seafood.",
       "copyright": "© HRAUN / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0143bc52-6741-5f6c-70ad-0805ce9c838d_desktop-b021_ds_fishingboatvietnam_gettyimages-1500669620_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2e4e4796-1920-0c0a-33f5-a29bb71eb0fd_desktop-b021_ds_fishingboatvietnam_gettyimages-1500669620_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
         "CN",
+        "NZ",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/ece173cb-60c1-583d-5440-ddee6355cd42_desktop-b021_ds_fishingboatvietnam_gettyimages-1500669620_1080x1920.jpg",
@@ -4625,8 +4634,10 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "CN",
         "DE",
+        "IN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c99e4d01-a8a2-42ea-d17f-5f7562a5f193_desktop-b021_ds_kizimkazizanzibar_gettyimages-2198492251_1080x1920.jpg",
@@ -6278,11 +6289,12 @@
       "title": "A gorge-spanning sanctuary",
       "description": "As breathtaking as any of Europe's grand basilicas, this canyon-crossing landmark lies an ocean away from the 'Old World.' Rising 330 feet above the Guáitara River in the wilds of southwestern Colombia, the Sanctuary of Las Lajas is built against a rock face that serves as the interior's back wall and bears a mural of Mary, which long predates the sanctuary and is claimed by some to be miraculous in origin. While no one knows who painted the mural or exactly how long it's been there, the site has drawn pious South American pilgrims since the 18th century, and was home to a series of small shrines and chapels before the current basilica was finished in 1949.",
       "copyright": "© hector campoy cifuentes / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/986c0dc5-40cb-7c5e-b3ad-9d69dd915334_desktop-b021_ds_laslajassanctuary_gettyimages-1963021782_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/eeac2d35-8bee-0707-5f09-168755653d43_desktop-b021_ds_laslajassanctuary_gettyimages-1963021782_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
+        "DE",
         "NZ",
         "US",
         "ZA"
@@ -6545,10 +6557,11 @@
       "title": "条纹科学",
       "description": "为什么斑马有条纹？科学给出的答案丰富多样。最初人们认为，条纹能让斑马在稀树草原（比如坦桑尼亚的这片草原）高高的草丛中伪装自己。但其他研究表明，条纹还可以迷惑捕食者，减少阳光辐射对斑马的影响，甚至还能驱赶昆虫。可以确定的是：条纹能帮助我们辨别斑马物种（比如腹部条纹是图中格兰特斑马的特点），甚至还能辨别个体，因为每只斑马的条纹图案就像人类指纹一样独一无二。",
       "copyright": "© Gary van Eijk / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a017629f-cae3-372f-61c0-500e4f8860f8_desktop-b023_ds_grantszebra_gettyimages-1475579427_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f9151e49-2105-dc6f-4b76-b51074f33d79_desktop-b023_ds_grantszebra_gettyimages-1475579427_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "CN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/710bfc2e-999d-5163-6b7a-931c5004f222_desktop-b023_ds_grantszebra_gettyimages-1475579427_1080x1920.jpg",
@@ -7048,11 +7061,12 @@
       "title": "A beacon reborn",
       "description": "On this North Carolina island best known for a 16th-century colony that mysteriously vanished, a lost lighthouse lives on in replica. The Roanoke Marshes Lighthouse is a reconstruction of a screw-pile light that stood from 1877 to 1955 in the middle of Croatan Sound, several miles from here on Roanoke Island's opposite side. After its decommissioning, a failed attempt at moving the light sent it sinking to the bottom of the sound. Completed by history-conscious locals in 2004, the reconstructed light now houses a free museum and features a Fresnel lens similar to the original beacon's.",
       "copyright": "© jared lloyd / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c7091e40-80a7-a955-df51-93131a73321a_desktop-b021_ds_roanokemarsheslight_gettyimages-2200984776_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/515c9c5b-d9bc-8da8-c12d-150871154fc9_desktop-b021_ds_roanokemarsheslight_gettyimages-2200984776_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "DE",
         "ES",
         "IN",
         "US"
@@ -7212,6 +7226,7 @@
         "CN",
         "GB",
         "HK",
+        "IN",
         "TW",
         "US"
       ],
@@ -7914,6 +7929,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
+        "IN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/8717df69-3f61-8bb9-39ab-1631793930b1_desktop-b027_ds_krunbavaria_gettyimages-1097816712_1080x1920.jpg",
