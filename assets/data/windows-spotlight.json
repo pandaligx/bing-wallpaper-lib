@@ -2,6 +2,23 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-af1747336ba59636653c2b0ca8c71f3d23a3eef32193a202f4254fabdd95e5e8",
+      "date": "2026-12-20",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/95c66251-f207-32b0-4222-1874a0e5b998_desktop-b024_ds_greysealuk_gettyimages-900224570_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "BE"
+      ],
+      "title": "Adieu, monde cruel ?",
+      "description": "Ici, en Grande-Bretagne, la tradition veut que l’on garde la tête froide en toutes circonstances, mais il nous arrive parfois à tous d’être dépassés. Demandez donc à ce bébé phoque gris, apparemment lassé de l’agitation du monde. Cela dit, il est possible aussi que ce soit la faim qui l’ait rendu irritable. Une fois sevrés du lait de leur mère, riche en matières grasses, les jeunes phoques gris passent plusieurs semaines à jeûner avant de prendre la mer pour chasser leurs propres poissons. Et là, c’est tout une nouvelle série de problèmes qui se pose à ces petits pinnipèdes : menace des prédateurs, concurrence d’autres phoques, obstacles dressés par les humains (filets de pêche…), etc. Tiens bon, petit : les phoques gris vivent plus de 40 ans, prépare-toi donc à un long voyage.",
+      "copyright": "© Kevin Sawford / imageBROKER / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/7fedda6f-04be-0999-8f9b-cf1c0fac2748_desktop-b024_ds_greysealuk_gettyimages-900224570_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "53d010cdb823530c3fff484b2ef06c7499312ce65057690eef7c3c6af818cbfe"
+    },
+    {
       "id": "spotlight-b854d3273ce12595a589531e24c34e7b5b5a985c37c3359ff9fc64766248af13",
       "date": "2026-12-19",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/07b6505c-1e72-ee4f-bd3e-342767dd6610_desktop-b025_ds_archesmilkyway_gettyimages-519651692_3840x2160.jpg",
@@ -390,11 +407,12 @@
     {
       "id": "spotlight-1aaefda455ddb760e8dc01c970182133dd05b2adaccadb0be3d0e2161c320f4a",
       "date": "2026-12-16",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8661b94a-d387-2cc6-e63c-1c2831dcb04c_desktop-b018_ds_mpcgangesdelta_ganges_delta_bangladesh_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/af931af6-8933-835d-3fb3-9c36ff4a932d_desktop-b018_ds_mpcgangesdelta_ganges_delta_bangladesh_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "DE",
         "MX",
         "SE"
       ],
@@ -777,7 +795,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "TW"
+        "TW",
+        "US"
       ],
       "title": "Windows 焦點",
       "description": "直接透過桌面上的圖片探索世界。深入了解今天的背景影像，或換一張新的。",
@@ -828,13 +847,14 @@
     {
       "id": "spotlight-d8ece0604f4bf20b0ca838ed994ae3a040681399ffbdec45c2ce8d6afe863e22",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4bbe3e06-8e5d-8b2b-51a5-b6ebde8b8765_desktop-b020_ds_porlockbayexmoor_estockphoto_2001-469238-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/205d47b0-2ab4-1e34-dc2a-7c9a8c31677b_desktop-b020_ds_porlockbayexmoor_estockphoto_2001-469238-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
         "CN",
-        "GB"
+        "GB",
+        "US"
       ],
       "title": "Moor to love",
       "description": "As you may have guessed from the name, the region of Exmoor in southwest England is known for its expansive moorlands. Besides its signature heaths, Exmoor contains blanket bogs and ancient woodlands within its more than 18,000 acres. And as shown in our image, Exmoor incudes land long settled and cultivated – here we see fields and houses on a ridge overlooking Porlock Bay. This area is part of Exmoor's 267 square miles set aside in 1954 as a national park. Folks have long liked living in the Exmoor area – it's been populated since at least the Mesolithic era.",
@@ -1134,6 +1154,7 @@
       "height": 2160,
       "markets": [
         "BE",
+        "IN",
         "US"
       ],
       "title": "Épingle alpine",
@@ -1365,6 +1386,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "DE",
         "IT",
         "US"
       ],
@@ -2578,10 +2600,11 @@
       "title": "A Caribbean paradise",
       "description": "This overview of Venezuela's Los Roques Archipelago is one of countless finely detailed images available in the Microsoft Planetary Computer. This vast, cloud-powered database lets scientists see a whole timeline of crisp satellite captures and environmental data for any location in the world. By analyzing this data, scientists can explore better ways to manage endangered habitats—for example by observing the health and growth of coral reefs like Los Roques' in near-real time.",
       "copyright": "© Copernicus Sentinel Data 2025",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d2be1169-c3d4-266c-5426-8a70ac4e98a6_desktop-b018_ds_mpclosroques_losroques_sentinel-2_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5b315bcf-86a3-b2d0-e52d-8cac2578c391_desktop-b018_ds_mpclosroques_losroques_sentinel-2_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "CN",
         "US"
       ],
@@ -3083,6 +3106,7 @@
       "markets": [
         "AU",
         "ES",
+        "IN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/77a75026-a8c9-8118-6a62-c6f3de1dec6c_desktop-b026_ds_mountngauruhoe_shutterstock_194321270_1080x1920.jpg",
@@ -3397,7 +3421,7 @@
       "title": "A teal-tinted tweeter",
       "description": "Tanagers are the second-largest bird family in the world, making up about 4% of all bird species, but most types of tanager are endemic to particular regions of Central and South America. The green-headed tanager's only home is here in the Atlantic Forest, a vast bioregion stretching from Brazil into corners of Paraguay and Argentina. Thanks in part to protected reserves and corridors, birdwatchers can spot these dazzling flyers throughout the forest—often even in city parks and gardens.",
       "copyright": "© Glenn Bartley / All Canada Photos / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3e779485-a1f8-ff5e-32b2-65d71d038b9b_desktop-b023_ds_greenheadedtanager_superstock_1990-12335279_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/fb49399c-bb2a-99b6-1e28-c5e710462689_desktop-b023_ds_greenheadedtanager_superstock_1990-12335279_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3785,10 +3809,11 @@
       "title": "逐高之争",
       "description": "图片中的摩天大楼群位于上海陆家嘴商业区的核心，三座超高层建筑几乎毗邻而建，造就了全世界独一无二的景观。金茂大厦（图左，高 420 米）从 1999 年起曾连续数年保持中国大陆最高建筑的记录，直到 2007 年上海环球金融中心（图右，高 492 米）开业，占据了这一头衔。上海中心大厦（图中，高 632 米）于 2013 年封顶，成为世界上最高的摩天大楼之一。从 550 米高的观景台望去，游客可以俯瞰外滩（19 世纪欧洲列强建造的历史性金融区）及更远处的景观，在晴朗的日子里，视野可达近 64 公里。",
       "copyright": "© Jackal Pan / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/62611e39-ddf6-b51d-d2fb-27f3517d3c05_desktop-b022_ds_shanghaiskyscrapers_gettyimages-845885524_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3a610f89-cb81-0370-197c-4ce836005d9b_desktop-b022_ds_shanghaiskyscrapers_gettyimages-845885524_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "BR",
         "CN",
         "US"
@@ -3988,6 +4013,7 @@
         "CN",
         "DE",
         "KR",
+        "NZ",
         "SE",
         "US"
       ],
@@ -4444,6 +4470,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "IN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/3fc975ec-9bd2-0a84-ea21-0a1f73744e05_desktop-b025_ds_losmuertospier_gettyimages-678399005_1080x1920.jpg",
@@ -4484,6 +4511,7 @@
         "CN",
         "KR",
         "MX",
+        "NZ",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/5d63d36d-f010-04f9-2061-067a5883ae63_desktop-b017_ds_rovinjoldtowncroatia_gettyimages-1698558920_1080x1920.jpg",
@@ -4607,10 +4635,11 @@
       "title": "A Terceira aerial",
       "description": "This sweeping shot highlights a patchwork of farmland stitched among small volcanic cones: a quintessential view of Terceira, one of nine major islands in the Azores archipelago. Dormant calderas and craters provide fertile soil throughout the Portuguese island chain, making agriculture a central part of Azorean life. That even includes the twin Cabras Islets in the distance, once home to goatherds who tended livestock there ('cabras' means 'goats' in Portuguese).",
       "copyright": "© Marco Bottigelli / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/be39f23c-e83b-58f2-5395-f269a7a56040_desktop-b023_ds_terceirafarmcraters_gettyimages-1334181266_3840x2160_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d8aabab3-b35d-a2a8-d302-d8838764af62_desktop-b023_ds_terceirafarmcraters_gettyimages-1334181266_3840x2160_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "NZ",
         "SE",
         "US"
       ],
@@ -5057,7 +5086,7 @@
       "title": "没有那么宏伟，但更加绿意盎然",
       "description": "从地质学角度看，可以将苏米德罗峡谷视为美国大峡谷的异卵双胞胎：虽然规模和外观差异很大，但这两个峡谷几乎是在同一时期形成的。大约 3,500 万年前，当科罗拉多河在美国西南部开凿出巨大裂缝时，格里哈尔瓦河也在墨西哥恰帕斯州辛勤工作。虽然最终造就的苏米德罗峡谷比美国大峡谷浅得多，深约 980 米，但该峡谷以更宜人的气候（这里可没有 38 摄氏度的沙漠酷热！）和丰富的绿色植被弥补了这一不足。",
       "copyright": "© ADDICTIVE STOCK / pocstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b743f289-6f48-166a-272c-60c7c88b9e7b_desktop-b018_ds_sumiderocanyonchiapas_pocstock-0000289589_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b9ed51ff-5a50-83d3-e176-1451798e6e76_desktop-b018_ds_sumiderocanyonchiapas_pocstock-0000289589_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5330,10 +5359,11 @@
       "title": "Alberta altitude",
       "description": "From March to October, the Jasper SkyTram takes visitors from lowlands outside the town of Jasper to a 7,500-foot-high station near the top of The Whistlers, an imposing mountain that forms a familiar backdrop to the town. The peak's oddly pluralized name refers to the noise made by a multitude that populates these slopes: hoary marmots. You can count on hearing this Rocky Mountain rodents' shrill serenade if you choose to continue after your excursion on Canada's highest cable car—a handy hiking trail leads from the SkyTram's stopping point to the summit, which stands about 600 feet higher in elevation.",
       "copyright": "© Mekdet / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a91e6297-0ec0-2f01-e561-048df19841e8_desktop-b026_ds_jasperalberta_gettyimages-1207069757_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/44b51bb2-23af-edc4-ba02-8ec5dd8164c7_desktop-b026_ds_jasperalberta_gettyimages-1207069757_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c33fe9b5-9382-00cc-1504-e3c727ad0a71_desktop-b026_ds_jasperalberta_gettyimages-1207069757_1080x1920.jpg",
@@ -5638,6 +5668,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "IN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/e4172a1c-b232-ed57-7a19-345d54d59d7b_desktop-b025_ds_redspidernebula_nasa_54923443801_c28e100e19_1080x1920.jpg",
@@ -5903,11 +5934,12 @@
       "title": "Strähnen von Sargassum",
       "description": "Die meisten Gewässer der Karibik bewegen sich mit dem Nordatlantikstrom. Dieses Strömungssystem umgibt die ruhige, klare Sargassosee – eine Fläche, die nach den enormen Mengen an Sargassum darin benannt ist – obwohl immer mehr davon verschwindet. Steigende Temperaturen in Kombination mit nährstoffreichem Abfluss machen das Meer anfälliger für Algenblüten, die große Massen bilden, wenn sie vom Strom zusammengedrückt werden. Die größte solche Masse, der Große Atlantische Sargassum-Gürtel, erstreckt sich nun 8.000 Kilometer über den Ozean. Der stinkende Seetang wird von Strandbesuchern verschmäht, doch aus der Luft sieht er ziemlich cool aus.",
       "copyright": "© JeffGoulden / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d257e51d-d08a-2cf0-8dd6-a1adc6b1546d_desktop-b017_ds_barbadosseaaerial_gettyimages-1166842396_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c661288b-d420-fa62-0a27-115a875a6ef9_desktop-b017_ds_barbadosseaaerial_gettyimages-1166842396_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
+        "DE",
         "GB",
         "KR",
         "US"
@@ -6281,6 +6313,7 @@
         "CN",
         "HK",
         "MX",
+        "NZ",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/d1383f9f-ba33-1bf9-cccf-8c4136d11708_desktop-b026_ds_watthamkhaoprang_superstock_5507-49071153_1080x1920.jpg",
@@ -6585,11 +6618,12 @@
       "title": "令人目眩神迷的大教堂",
       "description": "这座美丽圣殿始建之时，其位于多瑙河畔的所在城市还只是被称为“佩斯”。在整个 19 世纪下半叶，圣史蒂芬大教堂的建设一直在稳步推进，期间见证了当地政局的变迁：1873 年，佩斯与河对岸的布达和老布达合并，形成了现代大都市布达佩斯。不久后，匈牙利国会大厦以类似的古典风格建成，其 96 米的高度与大教堂持平，象征着世俗与精神的平衡。这两座高耸的双子建筑，内外都装饰华丽，至今仍是匈牙利首都天际线下最高的非摩天大楼建筑。",
       "copyright": "© Jesús M. García / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/303610c2-b401-4a65-c33c-2281d1a4ed35_desktop-b020_ds_budapestbasilica_gettyimages-558262539_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4f6b9e24-136c-31b9-a243-bed6afdaf236_desktop-b020_ds_budapestbasilica_gettyimages-558262539_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "DE",
         "ES",
         "HK"
       ],
