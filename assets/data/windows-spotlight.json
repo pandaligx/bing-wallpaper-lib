@@ -1114,10 +1114,11 @@
     {
       "id": "spotlight-21fb8bdca9a224b033981549f6cd1287709cc3bc31facba0b564ec18f742b265",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/69c36ac0-a4a3-18ef-fd04-39fd8465caff_desktop-b021_ds_redtadrartalgeria_gettyimages-2055688569_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2c1456db-ca10-fa1b-2298-de228589ed10_desktop-b021_ds_redtadrartalgeria_gettyimages-2055688569_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "ES"
       ],
       "title": "Rastros en el Tadrart",
@@ -2102,6 +2103,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "TW",
         "US"
       ],
@@ -2140,6 +2142,7 @@
       "height": 2160,
       "markets": [
         "FR",
+        "NO",
         "US"
       ],
       "title": "A dominant dune",
@@ -2312,6 +2315,7 @@
       "markets": [
         "BR",
         "CA",
+        "CN",
         "IN"
       ],
       "title": "Laços com o céu",
@@ -2948,6 +2952,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "CN",
         "US"
       ],
@@ -3337,6 +3342,7 @@
         "DE",
         "ES",
         "MX",
+        "US",
         "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/4d327374-4d89-ead0-fbfa-b1e4a9347d50_desktop-b018_ds_lalariabeachgreece_gettyimages-1904348386_1080x1920.jpg",
@@ -4223,11 +4229,12 @@
       "title": "水彩般的岩壁",
       "description": "从玛利亚岛海岸公路附近的一条小径出发，徒步片刻即可抵达这片独特的砂岩悬壁，它由汹涌的海浪雕琢而成。彩绘悬崖或许是这座位于塔斯马尼亚主岛东缘外的小岛最令人惊叹的自然奇观。这里呈现的三叠纪地质构造，仅在这段短短的海岸线上才能看到。这些崖壁为何呈现玫瑰红色？答案藏在氧化铁（也就是铁锈）中。远古季风带来的雨水渗入多孔的沉积岩层，将氧化铁带入岩壁内部，逐渐染红了岩层。随后，海洋的侵蚀力量雕刻出崖面，让内部水彩般的暖色调展露无遗。而这种侵蚀至今仍在继续，因此游客在靠近脆弱悬崖的区域探索时，务必注意安全。",
       "copyright": "© Monica Bertolazzi / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/06cb4f8b-5cd7-1732-a4c4-f3d4be118fa6_desktop-b021_ds_paintedcliffstasmania_gettyimages-1194398465_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/15b1418b-25a3-1c81-b6d3-0200a6e1957c_desktop-b021_ds_paintedcliffstasmania_gettyimages-1194398465_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
+        "CA",
         "CH",
         "CN",
         "US"
@@ -5890,6 +5897,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "CH",
         "IT",
         "JP",
@@ -5931,6 +5939,7 @@
       "height": 2160,
       "markets": [
         "BR",
+        "CN",
         "GB",
         "US"
       ],
@@ -6060,13 +6069,14 @@
       "title": "Arvorezinhas resilientes",
       "description": "Montanhas preenchem a metade superior da imagem, enquanto dunas dominam a parte de baixo, mas são estas árvores com raízes na areia que dão nome a ambas as formas de relevo. As Montanhas Mesquite erguem-se atrás de Mesquite Flat, um campo de dunas que, apesar da secura, abriga aglomerados resistentes de (você adivinhou) árvores de mesquite. Acredite ou não, os humanos também prosperaram neste ambiente hostil: o Parque Nacional do Vale da Morte é uma terra tradicional dos Timbisha Shoshone, que antigamente dependiam das vagens de feijão-mesquite como alimento de inverno.",
       "copyright": "© Mimi Ditchie Photography / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4d9d0f44-4fea-ee09-8ed2-ba6f3400f4bb_desktop-b020_ds_mesquitedunesdeathvalley_gettyimages-538297311_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/008d9ef4-1fff-b8a4-c0ff-964451ac4f11_desktop-b020_ds_mesquitedunesdeathvalley_gettyimages-538297311_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BR",
         "CN",
-        "HK"
+        "HK",
+        "NO"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/3ad7e31a-4008-df8f-c313-72ee05077ee7_desktop-b020_ds_mesquitedunesdeathvalley_gettyimages-538297311_1080x1920.jpg",
       "portrait_width": 1080,
@@ -6105,6 +6115,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "US",
         "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/46efa624-52b5-d56f-2d1b-9a7a8cf9b1ac_desktop-b018_ds_sardiniaredrocks_gettyimages-1164144219_1080x1920.jpg",
@@ -6118,14 +6129,15 @@
       "title": "Bequem über das Meer",
       "description": "Bevor die lange, geschwungene Brücke auf unserem Foto im Jahr 2015 eröffnet wurde, mussten die Bewohner des westlichen Teils von Dalian in China mit langen Staus auf dem Weg ins Stadtzentrum kämpfen. Die steile Topografie des Gebiets ließ nur wenige Optionen für eine neue Autobahn an Land zu, also schauten die Ingenieure auf das Meer. Die Xinghai Bay Bridge ist die erste bodenverankerte Hängebrücke, die in China gebaut wurde, und ermöglicht es Reisenden, über mehr als 6 Kilometer Wasser an Südküste der Stadt hinwegzusausen, wobei die doppelstöckigen Autobahnen auf beiden Seiten mit Pendlertunneln verbunden sind.",
       "copyright": "© zhuang wang / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b70a5391-1754-0505-1770-c5ec4587d501_desktop-b021_ds_bridgedalianchina_gettyimages-1143054545_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e613d4ee-c790-ac3a-d4c8-2fa124ab366f_desktop-b021_ds_bridgedalianchina_gettyimages-1143054545_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CA",
         "CH",
         "CN",
-        "HK"
+        "HK",
+        "NO"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/58e7423a-a4eb-29fc-e72d-4ad5d7fdf6f3_desktop-b021_ds_bridgedalianchina_gettyimages-1143054545_1080x1920.jpg",
       "portrait_width": 1080,
@@ -6969,6 +6981,7 @@
       "height": 2160,
       "markets": [
         "AT",
+        "BR",
         "CN",
         "IN",
         "US"
@@ -7198,10 +7211,11 @@
       "title": "A beacon reborn",
       "description": "On this North Carolina island best known for a 16th-century colony that mysteriously vanished, a lost lighthouse lives on in replica. The Roanoke Marshes Lighthouse is a reconstruction of a screw-pile light that stood from 1877 to 1955 in the middle of Croatan Sound, several miles from here on Roanoke Island's opposite side. After its decommissioning, a failed attempt at moving the light sent it sinking to the bottom of the sound. Completed by history-conscious locals in 2004, the reconstructed light now houses a free museum and features a Fresnel lens similar to the original beacon's.",
       "copyright": "© jared lloyd / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/515c9c5b-d9bc-8da8-c12d-150871154fc9_desktop-b021_ds_roanokemarsheslight_gettyimages-2200984776_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c7091e40-80a7-a955-df51-93131a73321a_desktop-b021_ds_roanokemarsheslight_gettyimages-2200984776_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "CN",
         "DE",
         "ES",
@@ -7857,12 +7871,13 @@
       "title": "Fuzz vs. freeze",
       "description": "While many animals migrate or hibernate in response to winter weather, the Arctic fox does neither of these. Instead, its coat transitions from brown and gray to a snowy white every autumn. The fox's pelt acts as camouflage, allowing it to blend in among the rocks and tundra for half of the year and, after turning white, hide in the snow and ice the other half. Note the rounded ears and short muzzle—these protect the fox against frostbite. Even the pads of its paws are covered in fur, protecting it from the cold as it walks atop the snow and ice. This little fox will be able to play, hunt, and wander the snowy tundra all winter, even in temperatures as low as minus 94 degrees Fahrenheit. Stay warm, little buddy.",
       "copyright": "© Tom Walker / Photographer's Choice RF / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b9f71c0c-d65c-69e7-869b-98777133074a_desktop-b020_ds_arcticfoxalaska_gettyimages-468029675_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8cde0907-cefc-d365-5e26-e3dd75c55a47_desktop-b020_ds_arcticfoxalaska_gettyimages-468029675_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
         "CN",
+        "NO",
         "US",
         "ZA"
       ],
@@ -8078,6 +8093,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "CN",
         "IN",
         "US"
