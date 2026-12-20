@@ -681,12 +681,13 @@
     {
       "id": "spotlight-628c48576ba7bfa298149767f53c9348e560a8a244cc7b4c4c23eb776d8a3e7d",
       "date": "2026-12-14",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/be498811-0bd1-16eb-eb4f-3f3607d68cff_desktop-b025_ds_herbertlakebanff_gettyimages-931704252_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/39776397-9ec2-5a49-e548-109d55546ae1_desktop-b025_ds_herbertlakebanff_gettyimages-931704252_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
         "CN",
+        "FR",
         "US"
       ],
       "title": "Light on the lake",
@@ -1350,6 +1351,7 @@
       "height": 2160,
       "markets": [
         "CH",
+        "ES",
         "HK",
         "IT",
         "NL",
@@ -1486,6 +1488,7 @@
         "AT",
         "ES",
         "FR",
+        "HK",
         "IN"
       ],
       "title": "¿El centro del universo?",
@@ -1559,7 +1562,7 @@
     {
       "id": "spotlight-95e846c1ee56be8fde0a1bf4c28230a39834e3adf5843aa90878d3ba183047a3",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/70e50a3d-05fa-8cc2-a847-6ed625e01082_desktop-b021_ds_joshuatreebalancedrock_gettyimages-557771177_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6ebc25b6-3407-621c-6134-61d4daa812d3_desktop-b021_ds_joshuatreebalancedrock_gettyimages-557771177_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -1569,7 +1572,8 @@
         "CA",
         "CN",
         "JP",
-        "KR"
+        "KR",
+        "SE"
       ],
       "title": "Un parc au bel équilibre",
       "description": "Bien que les arbres éponymes de ce parc soient célébrés à juste titre, la géologie de cette région désertique est tout aussi originale que sa flore. Zone écologique sensible, Joshua Tree fut protégé par le titre de monument national dès 1936 avant d’obtenir le statut de parc en 1994. C’est peut-être l’un des plus récents parcs nationaux du pays, mais ses formations originales de monzogranite, avec leurs rochers en équilibre et leurs empilements de pierre craquelée qui créent des motifs géométriques, remontent à une dizaine de millions d’années. Situé à la jonction de la partie haute du désert des Mojaves et de la partie inférieure du désert du Colorado, ce parc se trouve à environ trois heures de route à l’est de Los Angeles et accueille en général plus de 3 millions de visiteurs par an.",
@@ -2585,6 +2589,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "HK",
         "IN",
         "IT",
         "NZ"
@@ -2695,10 +2700,11 @@
       "title": "Not so secret",
       "description": "The fact that it's displayed on your desktop suggests the secret's more than out for Secret Cove. It might have been inevitable: Just a rocky scramble and small patch of foliage sets it apart from the popular (and yes, big) Big Beach in Makena State Park. More traditionally called Pa'ako Beach, this west-facing spot near Maui's southern tip is a great place to watch sunsets sizzle over Kaho'olawe, the smallest main island of Hawaii.",
       "copyright": "© Pol Sole Salles / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1e0b3fbe-fc38-d7b7-6af6-b57da8a54dd0_desktop-b017_ds_makenacovemaui_gettyimages-1502289705_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a38cdc31-e95e-5957-a223-44742e97da5c_desktop-b017_ds_makenacovemaui_gettyimages-1502289705_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "ES",
         "NZ",
         "US"
       ],
@@ -3540,13 +3546,14 @@
       "title": "隐秘的西北部瑰宝",
       "description": "哈里斯海滩州立公园 (Harris Beach State Park) 坐落在俄勒冈州最南端，堪称这片海岸线独特魅力的缩影：广阔的细软沙滩和岩石密布的潮池绵延不绝，物种丰富的野生动植物在此地繁衍生息，壮观的海蚀柱矗立在海浪之中，还有高耸的西岸云杉扎根于悬崖之上。更令人惊喜的是，这座公园不像北部海岸那些游客众多的区域一般拥挤。这里有一种远离喧嚣的静谧氛围，但又并非难以抵达。公园配备现代化设施，露营者通常会提前很久预订房车、帐篷，甚至毡包的营位。",
       "copyright": "© Rob Tilley / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/31c92a23-8269-3560-42f7-f93522cd0814_desktop-b024_ds_harrisbeachoregon_superstock_7105-70371894_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c985e18a-4bc1-e23a-20e6-04018943af91_desktop-b024_ds_harrisbeachoregon_superstock_7105-70371894_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
         "CN",
         "KR",
+        "SE",
         "US",
         "ZA"
       ],
@@ -3931,6 +3938,7 @@
       "markets": [
         "CA",
         "CN",
+        "FR",
         "NO",
         "US",
         "ZA"
@@ -4529,6 +4537,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/858c301a-0ee8-08d6-c5cc-219c3722c442_desktop-b019_ds_stellersseaeagle_gettyimages-2169070192_1080x1920.jpg",
@@ -5418,7 +5427,7 @@
       "title": "Bavarian bliss",
       "description": "Beneath the Wetterstein—a clustered mountain range that includes Germany's highest peak, Zugspitze—thick forests and verdant plains spread through peaceful Bavarian villages. The serene lake seen in this scene goes by two different names: Geroldsee, after a nearby hamlet called Gerold, and Wagenbrüchsee, meaning roughly 'wagon swamp'—perhaps a nod to bygone transit difficulties in the marshy lowland. Today, a well-trod hiking trail encircles the small lake, and in summer months, its dark, clear waters are a popular place to take a cool dip.",
       "copyright": "© Don Donelson / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/21d744f0-5e7e-f4e7-0f99-b7c18a4492e1_desktop-b027_ds_geroldseebavaria_gettyimages-1060377066_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/94c24109-22ad-39b3-a3e8-b4c413f46ff2_desktop-b027_ds_geroldseebavaria_gettyimages-1060377066_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5778,12 +5787,13 @@
       "title": "A trailside wetland",
       "description": "Though small and shallow, the several lakes that dot this patch of Canterbury land share an outsized cultural cachet. Named the Māori Lakes after New Zealand's indigenous peoples, this grouping of South Island sloughs doesn't get any deeper than 3 feet, making for a wetland-like environment frequented by various waterfowl. The Ngāi Tahu—the principal Māori tribe on the South Island—refer to the lake region as Ōtūwharekai, holding it in high importance as an ancient food-gathering stop on routes between the island's east and west coasts.",
       "copyright": "© Stewart Watson / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/afbd4e17-e4cd-8e04-4e43-37437aed0bc3_desktop-b026_ds_maorilakesnz_gettyimages-1412748234_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e7377056-fb98-f9ec-d4fc-6942d88dbaeb_desktop-b026_ds_maorilakesnz_gettyimages-1412748234_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BR",
         "CN",
+        "FR",
         "GB",
         "IN",
         "US"
@@ -5900,6 +5910,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "HK",
         "KR",
         "TW",
         "US"
@@ -6625,7 +6636,8 @@
         "CN",
         "DE",
         "ES",
-        "HK"
+        "HK",
+        "SE"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b58e4d6d-b207-c123-8105-20ed11f70404_desktop-b020_ds_budapestbasilica_gettyimages-558262539_1080x1920.jpg",
       "portrait_width": 1080,
@@ -6978,6 +6990,7 @@
       "markets": [
         "BR",
         "CN",
+        "HK",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c01d74c1-0731-f45a-8bcb-e4d5b7f09864_desktop-b017_ds_tanahlotbali_gettyimages-543943108_1080x1920.jpg",
@@ -7123,11 +7136,12 @@
       "title": "Built for the breeze",
       "description": "Numerous pale-red sandstone structures lend Jaipur its reputation as the 'Pink City,' but none are as large and striking as the Hawa Mahal. We're seeing just one cascading corner of this palace's impressive façade, which forms a huge grid of 953 windows (none pictured here), often likened to a beehive or tiered crown. The latticed openings allow air to pass through, cooling the whole complex via the Venturi effect. This built-in air conditioning is what gave the monument its name: Hawa Mahal means 'Palace of the Breeze'.",
       "copyright": "© Dinodia Photo / Corbis Documentary / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4a7d90dd-a29a-7545-6019-942a1b8c5e51_desktop-b020_ds_hawamahaljaipurindia_gettyimages-520908990_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8894aee4-605a-c6b0-e6a3-ccaa24e77cc4_desktop-b020_ds_hawamahaljaipurindia_gettyimages-520908990_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "ES",
         "GB",
         "NZ"
       ],
@@ -7147,6 +7161,7 @@
       "height": 2160,
       "markets": [
         "BE",
+        "FR",
         "GB",
         "KR",
         "TW"
@@ -7503,13 +7518,14 @@
       "title": "通往天堂的阶梯？",
       "description": "威廉·布莱克曾写道：“若感知之门得以净化，万象将以本真之姿示人，即无穷无限。”图中这扇门实际上只是一个装饰性孔洞，并不通往任何地方，但它属于一套让数代人得以窥见无限的仪器体系。这座位于新德里的简塔·曼塔天文台 (Jantar Mantar) 建于 18 世纪 20 年代，由贾伊·辛格二世下令建造，是一组规模宏大的天文观测仪器群 - 我们眼前的建筑便是其中一部分，毗邻一座高达 21 米、与地轴对齐的日晷。地面上的其他建筑则通过拉紧的金属线投射阴影，或运用小孔追踪日光。这座建筑本身已堪称奇观，但它只是热衷于数学和科学的贾伊·辛格在其王国内下令建造的五座简塔·曼塔天文台之一。其中四座屹立至今，除了新德里的这一座外，还有三座分别位于斋浦尔（规模更大）、乌贾因和瓦拉纳西。",
       "copyright": "© Tuul & Bruno Morandi / Digital Vision / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8bd10f29-9482-9c81-871c-e0a7a6ce3c8f_desktop-b022_ds_jantarmantarnewdelhi_gettyimages-2206615246_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a0c5d5e1-5226-cf2f-e192-4d153f3e4e3c_desktop-b022_ds_jantarmantarnewdelhi_gettyimages-2206615246_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "NL",
         "NZ",
+        "SE",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/8105c90a-747d-28cd-582c-ffb3d54727bc_desktop-b022_ds_jantarmantarnewdelhi_gettyimages-2206615246_1080x1920.jpg",
