@@ -21,11 +21,12 @@
     {
       "id": "spotlight-9bf06017f2e91f5aa176c23dfa00b2ce7529667b3bbcee5004e801e539af6b0f",
       "date": "2026-12-18",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7a0498f6-34fe-6908-ec6f-2efdafbe9f37_desktop-b026_ds_miamiskyline_gettyimages-1023153642_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1f598c96-67a1-7d52-f8a2-c39a35290306_desktop-b026_ds_miamiskyline_gettyimages-1023153642_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "AT"
+        "AT",
+        "US"
       ],
       "title": "Schönes Miami",
       "description": "Diese stimmungsvolle Aufnahme im Abendlicht zeigt nur einen kleinen Ausschnitt der südlichsten Metropole der zusammenhängenden USA: Miami. In puncto Wolkenkratzerdichte kann es die Stadt mühelos mit den größten Metropolregionen des Landes aufnehmen und verfügt nach New York City und Chicago über die drittgrößte Skyline der USA. Neben mehr als 300 Hochhäusern prägt auch die maritime Lage der Metropolregion das Stadtbild: Lange Verkehrsachsen wie der in der Ferne sichtbare Rickenbacker Causeway überspannen Biscayne Bay und verbinden die vorgelagerten Barriereinseln und Keys mit dem Festland.",
@@ -148,6 +149,7 @@
       "height": 2160,
       "markets": [
         "ES",
+        "IT",
         "US"
       ],
       "title": "Any buccaneers here?",
@@ -1064,11 +1066,12 @@
     {
       "id": "spotlight-2ec381f23e8b008c18e46cf5db3737da0d36f01518a68a6ebb1266317dd1c4c6",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4df1bb69-cffb-3d36-e03b-28719337b4ca_desktop-b026_ds_ansesourcedargent_estockphoto_2500-298349-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c847ca4a-ef99-f42e-ae56-275305f2c357_desktop-b026_ds_ansesourcedargent_estockphoto_2500-298349-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CA",
+        "CN",
         "NO",
         "US"
       ],
@@ -1211,12 +1214,13 @@
     {
       "id": "spotlight-fcfd2cf0acb5b72f9855bc544706bd4a25b49b53d66221b35487119ff35514e8",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2e3b5489-5d33-ef1c-0036-e006721f5946_desktop-b025_ds_riverabstracticeland_gettyimages-1572517228_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a73086c0-934f-1e81-83d5-db010e136f5d_desktop-b025_ds_riverabstracticeland_gettyimages-1572517228_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CH",
-        "US"
+        "US",
+        "ZA"
       ],
       "title": "Iceland aswirl",
       "description": "From the right distance, something so simple as silt whirling in water seems straight out of that psychedelic sequence from '2001: A Space Odyssey.' No special effects here, just a bit of real-life future tech: Our shot was snapped by a drone as it buzzed high over Iceland. Since glaciers cover about 10% of the island nation's land area (a figure that's unfortunately shrinking), scenes of bluish glacial flour mixing with muddy rivers and lagoons are common—though you need to zoom out for the full lava lamp effect.",
@@ -2045,6 +2049,7 @@
       "height": 2160,
       "markets": [
         "CA",
+        "JP",
         "US"
       ],
       "title": "Rest stop on the Rio",
@@ -2292,6 +2297,7 @@
         "CH",
         "CN",
         "DE",
+        "JP",
         "SE",
         "US"
       ],
@@ -2635,13 +2641,14 @@
       "title": "谈谈蓝色",
       "description": "就像天空的颜色一样，冰川冰的冷蓝色调也是光的魔法所致。但是，天空呈蓝色是因为瑞利散射 (Rayleigh scattering) 现象 - 微小粒子在人眼察觉之前就偏转了部分可见光谱；与之不同的是，冰川的颜色成因发生在分子层面。水由氧元素和氢元素结合而成，所有化学键都存在一定程度的振动。在高度压缩的冰中，化学键的振动频率会吸收光谱中红色端的光线，使其无法被人眼感知。在暴露于空气的冰体表面附近，会出现较浅甚至灰白色的斑块，这是冰在减压过程中内部形成的微小气泡所产生的效果。",
       "copyright": "© Stolk / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/aac5814e-2cad-3a45-d0ab-0780c813dddb_desktop-b024_ds_franzjosefglaciernz_gettyimages-498111817_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2f3d24e2-14a6-121a-5f3d-ca676b2bf109_desktop-b024_ds_franzjosefglaciernz_gettyimages-498111817_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CH",
         "CN",
-        "FR"
+        "FR",
+        "JP"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/d20bac02-a20f-7817-ed0d-7bf89a0c4ae9_desktop-b024_ds_franzjosefglaciernz_gettyimages-498111817_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3632,6 +3639,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "JP",
         "NO",
         "US"
       ],
@@ -4053,12 +4061,13 @@
       "title": "One jeep if by land…",
       "description": "The choice between 4x4 vehicle and hot-air balloon is only one dilemma facing folks seeking adventure on the savanna. Here's another: Kenya or Tanzania? While much of the unique landscape that hosts the Great Migration—including Serengeti National Park—lies within Tanzania, the similarly safari-suited Maasai Mara reserve pictured here lies just across the Kenyan border. Giraffes, hyenas, bush elephants, and the African big cat trinity—lions, leopards, and cheetahs—make up just a portion of the plentiful wildlife you might spot here from land or air.",
       "copyright": "© WLDavies / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/dfb0f313-1c8d-95cc-47c3-4dbf8fa1c341_desktop-b024_ds_balloonskenya_gettyimages-598530576_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/54e4c336-1bbc-49a7-a208-c950212c7d68_desktop-b024_ds_balloonskenya_gettyimages-598530576_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "NL",
-        "US"
+        "US",
+        "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/56105ec4-3032-2421-073b-16fc5085aa51_desktop-b024_ds_balloonskenya_gettyimages-598530576_1080x1920.jpg",
       "portrait_width": 1080,
@@ -4654,13 +4663,14 @@
       "title": "Staggering crags",
       "description": "Sitting in the cold North Atlantic Ocean between Iceland and Norway, the Faroe Islands are certainly off the beaten path. Indeed, their surreal and colossal landscapes possess a transcendent, dreamlike quality. One of the best places to experience the Faroes' staggering sense of wonder is a spot just off the coast of Vágar, one of the archipelago's 18 islands. The islet of Tindhólmur is indeed spectacular, even by the Faroe's high standards: Its shape appears sculpted by a giant cleaver and it boasts not one, but five serrated peaks. The island is uninhabited and privately owned, so visitors need permission, a hired guide, and a sturdy boat to reach this otherworldly locale.",
       "copyright": "© Roberto Moiola / Sysaworld / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ab3948de-ce2d-5bae-ce14-5262c850e0ea_desktop-b022_ds_tindholmurfaroeislands_gettyimages-1053572802_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/86bb9657-7673-aad9-0746-be6c1c7de3ff_desktop-b022_ds_tindholmurfaroeislands_gettyimages-1053572802_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
         "GB",
-        "US"
+        "US",
+        "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/adb00438-5460-d0b7-ae28-efb5e2bd8721_desktop-b022_ds_tindholmurfaroeislands_gettyimages-1053572802_1080x1920.jpg",
       "portrait_width": 1080,
@@ -4823,6 +4833,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "MX",
         "US",
         "ZA"
       ],
@@ -5128,7 +5139,7 @@
       "title": "高耸的角",
       "description": "在这片智利巴塔哥尼亚地区，像角峰（Cuernos del Paine，其中“Cuernos”意为“角”）这样的山峰经常笼罩在薄雾中。不过，当浮云散去，夕阳照射得恰到好处时，便会呈现这幕景象，让我们能够一睹这些山峰独特的地质特征。古老的冰川剥离了这片山脉的大部分山体，留下了其花岗岩骨骼。你可以看到角峰底部遍布宽阔的浅色条纹，裸露出其花岗岩质地。但冰川并没有剥离山峰顶部，留下了一片片深色的沉积岩区域。地质学家将这个特征称为“顶棚下垂体”，而我们称之为巍峨群山上的王冠。",
       "copyright": "© Anton_Petrus / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e157ba69-ff7c-797c-3ade-1d9428645db7_desktop-b019_ds_sunsetcuernosdelpaine_gettyimages-516134610_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5ae3f1d6-d70b-c4fb-54b1-297d011207eb_desktop-b019_ds_sunsetcuernosdelpaine_gettyimages-516134610_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5899,7 +5910,8 @@
       "markets": [
         "CN",
         "DE",
-        "KR"
+        "KR",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/15c68a41-eaf5-059a-6d1c-aaf1c92474b8_desktop-b024_ds_cannonbeachor_superstock_7008-69764746_1080x1920.jpg",
       "portrait_width": 1080,
@@ -6247,6 +6259,7 @@
       "height": 2160,
       "markets": [
         "BR",
+        "CN",
         "HK",
         "MX",
         "US"
@@ -6668,7 +6681,7 @@
       "title": "Buffalo in Belgium?",
       "description": "It's believed that the city of Ghent got its name from an old Celtic word for 'confluence,' and that description is especially appropriate today. When Stone Age people first settled the area, two rivers met here, now called the Scheldt and the Lys. Millennia of human modification later, Ghent is intercut with an intricate network of countless canals. Of course, with many watercourses comes the need for many bridges—more than 250 of them. This one, the cable-stayed Ottergem Bridge, spans the Ringvaart (a sort of uber-canal connecting most of the city's waterways) next to the home stadium of soccer club K.A.A. Gent. Since the team's nickname is the Buffalos—in homage to an early-1900s visit by Buffalo Bill's Wild West show—the bridge is popularly called the 'Buffalo Bridge.'",
       "copyright": "© kim lequeux / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5a0d06f2-5780-9363-e067-790c94b2ef4b_desktop-b021_ds_ottergembrugbelgium_shutterstock_1231770889_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/616b7dc1-c2bd-3b4b-63a3-f343553ebe31_desktop-b021_ds_ottergembrugbelgium_shutterstock_1231770889_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -6776,6 +6789,7 @@
       "markets": [
         "CN",
         "ES",
+        "MX",
         "NZ",
         "US"
       ],
@@ -7242,6 +7256,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "MX",
         "NO",
         "TW"
       ],
@@ -7691,11 +7706,12 @@
       "title": "Windows 焦點",
       "description": "直接透過桌面上的圖片探索世界。深入了解今天的背景影像，或換一張新的。",
       "copyright": "© Nick Brundle Photography / Moment / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/202815aa-3799-12c2-7697-e612b6dcd405_desktop-b025_ds_hallstattaustria_gettyimages-1339878012_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8c4cb77b-3a4c-2078-f4e2-c24ed4f15112_desktop-b025_ds_hallstattaustria_gettyimages-1339878012_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "HK",
+        "IT",
         "MX",
         "US"
       ],
@@ -7891,7 +7907,7 @@
       "title": "转瞬即逝的绿洲",
       "description": "我们照片中的晴朗天空是在莫哈韦沙漠下了几场大雨后出现的。巴克大坝水库满水的情景并不常见，但如果有幸见到，那么你极有可能偶遇前来喝水的大角羊和其他野生动物。即使在水坑干涸时，大坝周围的小径也会吸引抱石攀岩者前来挑战各种高难度线路 - 约书亚树国家公园中到处都是二长花岗岩，抱石线路是其众多游览热点之一。",
       "copyright": "© Dimitri Tymchenko / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e97a99d2-0146-216c-aefb-53ec51835641_desktop-b017_ds_barkerreservoirca_gettyimages-1087030690_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1345e494-3e58-a2af-4ec9-bfa236c556f3_desktop-b017_ds_barkerreservoirca_gettyimages-1087030690_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -8215,6 +8231,7 @@
         "BE",
         "CN",
         "FR",
+        "IT",
         "US"
       ],
       "card": "45e9fa30d46bd7742ffdb9d80569560f6b21f2a7a6edfc5ef5bfcecbc2888964"
