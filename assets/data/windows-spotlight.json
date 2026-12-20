@@ -144,7 +144,7 @@
     {
       "id": "spotlight-54b03d3e9581d44998037fc57be683ae47b4a60c3e4a0d51ca2ff58ab30f2a90",
       "date": "2026-12-17",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e49e976b-cbe9-5534-5373-3da563deedef_desktop-b019_ds_treasureislandmichigan_gettyimages-1610654171_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d6dd630a-8b52-7e71-4923-665b24608589_desktop-b019_ds_treasureislandmichigan_gettyimages-1610654171_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -430,7 +430,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "GB"
+        "GB",
+        "KR"
       ],
       "title": "Site of a snowy showdown",
       "description": "Lac Blanc shimmers beneath the peaks of the Alps in France's spectacularly scenic Chamonix region. The lakeshore and surrounding hills are popular hiking spots in summer. But it's the chilly season that's truly synonymous with Chamonix: the area hosted the first Winter Olympics far back in 1924. Then branded as 'International Winter Sports Week', the 10-day event drew athletes from only 16 countries, but set the stage for winter sports to scale up and spread across the globe. As of the 2026 games, the participating country count is up to a healthy 93.",
@@ -496,10 +497,11 @@
     {
       "id": "spotlight-433d795c59c8c50c1eeba2b812fbccc3ef67774b04f2255ad2c467b0999c049a",
       "date": "2026-12-15",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/840a523b-77ca-f72f-34af-15e3525b6e84_desktop-b022_ds_florianopolisbrazil_gettyimages-570298545_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d7bb42b9-bd21-5429-3595-bf5eb0330c69_desktop-b022_ds_florianopolisbrazil_gettyimages-570298545_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "DE",
         "FR",
         "JP"
@@ -642,11 +644,12 @@
     {
       "id": "spotlight-7ffb5ade5322eb2681e100431bd1c2de2d646fbe89cd3c4c7b6cd6d3a98adcb0",
       "date": "2026-12-14",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/44204f89-7f05-db37-5091-b433d5a631e2_desktop-b024_ds_fredvangbridgenorway_gettyimages-1154384324_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/381ed7eb-6c3b-64a7-cb43-6f2a013e0ebf_desktop-b024_ds_fredvangbridgenorway_gettyimages-1154384324_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CH",
+        "TW",
         "US"
       ],
       "title": "Concrete connection",
@@ -756,7 +759,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "GB"
+        "GB",
+        "KR"
       ],
       "title": "Get a gander at the goblins",
       "description": "Arches, Canyonlands, Zion – these famous names conjure scenes of monumental rock formations and endless desert vistas. But those top-billed Utah destinations aren't the only 'rock stars' around. In fact, there's a lesser-known (read: less crowded) park chock-full of some of the most breathtaking geological formations in the American Southwest. Within Goblin Valley State Park is one of the highest concentrations of hoodoos on Earth. Around here, hoodoos are known as goblins, and they're the stars of this park, where erosion has worked its natural magic on soft Entrada sandstone over millions of years.",
@@ -791,7 +795,8 @@
       "height": 2160,
       "markets": [
         "CN",
-        "HK"
+        "HK",
+        "TW"
       ],
       "title": "警戒的美洲驼",
       "description": "美洲驼原产于南美洲，但作为忠诚的驮运动物和优质的羊毛来源，它们已经被引进到世界各地。美洲驼也是“活的割草机”，它们积极啃食草地，帮助将草坪修剪得整洁美观。有用吗？当然，但这些毛茸茸的捣蛋鬼也会惹来麻烦。2016 年，在法国比利牛斯山脉的这一带，一群被“雇佣”来帮助维护露营地的美洲驼蜷缩在一条铺设的道路上取暖，恰好挡住了环法自行车赛的道路。（幸运的是，这些特立独行的驼科动物在自行车手到来之前就迅速逃走了，避免了一场连环碰撞。）",
@@ -823,10 +828,11 @@
     {
       "id": "spotlight-d8ece0604f4bf20b0ca838ed994ae3a040681399ffbdec45c2ce8d6afe863e22",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/205d47b0-2ab4-1e34-dc2a-7c9a8c31677b_desktop-b020_ds_porlockbayexmoor_estockphoto_2001-469238-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4bbe3e06-8e5d-8b2b-51a5-b6ebde8b8765_desktop-b020_ds_porlockbayexmoor_estockphoto_2001-469238-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CN",
         "GB"
       ],
@@ -882,10 +888,11 @@
     {
       "id": "spotlight-cb45792ca8d9ba5770efda1a78253d78022c6949e83ac9b959f8194ff96cc90d",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e5e39a0f-6467-1714-8ccb-989f4348c006_desktop-b024_ds_dunlucecastle_gettyimages-659437730_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a40a7bbf-33df-9cdc-d64f-d3e48e46fd2b_desktop-b024_ds_dunlucecastle_gettyimages-659437730_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "US"
       ],
       "title": "The Red Earl's ruin",
@@ -1450,10 +1457,11 @@
     {
       "id": "spotlight-b4b71f2819385029c15f0cd622797c4a00b2faba527678a4d6a200c92e0ee3d5",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b4c06366-a88d-5589-ec3f-1ca8a1bfd2e6_desktop-b020_ds_tiwanakumonolithbolivia_gettyimages-183616570_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5cfbe934-9783-f570-0560-3de570d6f577_desktop-b020_ds_tiwanakumonolithbolivia_gettyimages-183616570_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "ES",
         "FR",
         "IN"
@@ -1850,13 +1858,14 @@
     {
       "id": "spotlight-66561e6fca7f788bc101664cc7bfcb2f7f89a2be9c0a458080b6d52d2cd3427c",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8a290ea0-84db-e5c4-002d-504643ff27a2_desktop-b025_ds_floatplanealaska_superstock_5514-65786210_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/17b683df-7c58-cd61-3cbb-2a6bcf21f2b2_desktop-b025_ds_floatplanealaska_superstock_5514-65786210_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "ES",
-        "FR"
+        "FR",
+        "US"
       ],
       "title": "我们不需要道路",
       "description": "在美国大部分地区，在城镇之间穿行只需驶入州际公路即可。但在阿拉斯加州，情况却并非如此 - 该州的许多社区都地处偏远，根本没有道路相连。那该怎么办呢？飞过去。无论是配备浮筒、滑橇还是坚固轮胎，丛林飞机都是“最后的边疆”(Last Frontier) 各地居民的首选交通工具。技艺高超的飞行员们能在无法修建跑道的地方实现飞行，依靠飞机的短距起降能力，从小湖泊、短促陆地岬角以及其他狭窄区域腾空而起。这里甚至会举办竞赛，让丛林飞行员们角逐最短着陆距离：顶尖高手能在方寸之地精准降落飞机，目前的着陆距离纪录甚至不到 3 米。",
@@ -2297,6 +2306,7 @@
         "CH",
         "CN",
         "DE",
+        "GB",
         "JP",
         "SE",
         "US"
@@ -2628,7 +2638,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "KR"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/7e003164-ad46-f5c4-225b-6386f6541eef_desktop-b019_ds_meknesmorocco_shutterstock_458611105_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3051,6 +3062,7 @@
       "markets": [
         "AT",
         "AU",
+        "CN",
         "GB",
         "US"
       ],
@@ -3328,7 +3340,7 @@
       "title": "宁静的公园",
       "description": "虽然德绍-沃利茨园林王国位于德国，但其 18 世纪的设计借鉴了当时流行的英式风格：自然树木与建筑设计巧妙融合，顺应自然空间的布局，摒弃了法式或意式园林那种精雕细琢的对称美学。英式园林通常规模宏大，这个世界遗产地也不例外，占地 14,600 公顷。园内不仅有一座城堡，还有数十座建筑和桥梁供每年数百万游客探访。画面中展示的是铁艺制成的艾格尼丝桥，它将维纳斯神庙框于其中，这是公园内众多新古典主义建筑之一。",
       "copyright": "© Andreas Vitting / Huber / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/dd85d4e1-0424-1d29-332e-1736ba54e692_desktop-b019_ds_venustemplegermany_estockphoto_2500-324180-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1cb1cf82-3dfb-5e5b-32c5-99dbc36f3ac7_desktop-b019_ds_venustemplegermany_estockphoto_2500-324180-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3510,6 +3522,7 @@
       "markets": [
         "AU",
         "CN",
+        "KR",
         "US",
         "ZA"
       ],
@@ -3701,6 +3714,7 @@
         "CA",
         "CH",
         "CN",
+        "GB",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/53c610c6-271e-416f-0124-d73715ae8585_desktop-b019_ds_tatkuangsilaos_gettyimages-485381038_1080x1920.jpg",
@@ -3796,7 +3810,8 @@
       "markets": [
         "CH",
         "CN",
-        "HK"
+        "HK",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/36f761fb-2e76-886b-8417-375ab940e76e_desktop-b027_ds_heligolandgermany_gettyimages-2211326256_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3852,7 +3867,8 @@
       "height": 2160,
       "markets": [
         "CA",
-        "CN"
+        "CN",
+        "GB"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/beedc7e0-9fe6-5cde-c948-8f6659a50aa8_desktop-b022_ds_crescentcityconnection_superstock_5514-17823061_1080x1920.jpg",
       "portrait_width": 1080,
@@ -4389,6 +4405,7 @@
         "AU",
         "BE",
         "CN",
+        "TW",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/e826ccae-2fd0-8b5b-f398-5ca3b451e265_desktop-b024_ds_ringofbrodgar_gettyimages-1412725934_1080x1920.jpg",
@@ -5357,6 +5374,7 @@
         "BR",
         "JP",
         "NZ",
+        "TW",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/adfe83b2-0540-ccff-6708-a6f563dde4da_desktop-b019_ds_dentdejamanpanorama_pocstock-0000958416_1080x1920.jpg",
@@ -5735,6 +5753,7 @@
       "markets": [
         "BR",
         "CN",
+        "GB",
         "IN",
         "US"
       ],
