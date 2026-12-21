@@ -1332,6 +1332,7 @@
       "markets": [
         "AT",
         "CN",
+        "DE",
         "NL",
         "TW",
         "US"
@@ -1435,7 +1436,9 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "BR",
+        "CN",
         "FR",
         "US"
       ],
@@ -2111,6 +2114,7 @@
       "height": 2160,
       "markets": [
         "CA",
+        "IN",
         "JP",
         "US"
       ],
@@ -2149,6 +2153,7 @@
       "height": 2160,
       "markets": [
         "BR",
+        "IN",
         "NZ",
         "TW"
       ],
@@ -3465,12 +3470,13 @@
       "title": "A teal-tinted tweeter",
       "description": "Tanagers are the second-largest bird family in the world, making up about 4% of all bird species, but most types of tanager are endemic to particular regions of Central and South America. The green-headed tanager's only home is here in the Atlantic Forest, a vast bioregion stretching from Brazil into corners of Paraguay and Argentina. Thanks in part to protected reserves and corridors, birdwatchers can spot these dazzling flyers throughout the forest—often even in city parks and gardens.",
       "copyright": "© Glenn Bartley / All Canada Photos / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/fb49399c-bb2a-99b6-1e28-c5e710462689_desktop-b023_ds_greenheadedtanager_superstock_1990-12335279_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3e779485-a1f8-ff5e-32b2-65d71d038b9b_desktop-b023_ds_greenheadedtanager_superstock_1990-12335279_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
         "CN",
+        "DE",
         "GB",
         "MX",
         "NL",
@@ -4178,6 +4184,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "IN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c7350e9a-c0ae-25cb-1240-af4379b2b148_desktop-b017_ds_valledellalunasardinia_gettyimages-999528326_1080x1920.jpg",
@@ -4191,10 +4198,11 @@
       "title": "Believe the hypostyle",
       "description": "It sounds like the name of some futuristic fashion fad, but the term 'hypostyle' really comes from ancient Greek. It refers to a large hall with a column-supported roof, in this case a ceiling covered in tiny tiles and intricate mosaics. The Hypostyle Room is the apter of two names given to this pavilion in Park Güell, Barcelona, designed by Antoni Gaudí in the early 1900s. Its other name, the Hundred Columns Chamber, is catchy but inaccurate: The always-unorthodox Gaudí removed columns from the regular pattern to create a more open feel, so there's just 86 of them.",
       "copyright": "© LUNAMARINA / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/78dee481-f95c-846e-591b-e4e123d3c094_desktop-b022_ds_hypostyleparkguell_gettyimages-536248491_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/25f09b21-17f0-dc5c-2e2f-4504a20856ae_desktop-b022_ds_hypostyleparkguell_gettyimages-536248491_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "NZ",
         "SE",
         "US"
       ],
@@ -4440,6 +4448,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "CH",
         "CN",
         "NO",
@@ -5220,11 +5229,12 @@
       "title": "寻觅完美星空大片",
       "description": "想看这片著名的星云，你并不一定非得用复消色差折射镜，但有一台当然更好。这只是对一种常用于天文摄影的望远镜的术语描述，普通天文爱好者也能买到（尽管价格不菲），就像那位在意大利自家后院拍摄到这张猎户座星云照片的业余天文爱好者一样。除非你住在市中心，否则你也可以在家观测到这一太空天体：它的视星等为 4.0，亮度偏弱，但除了光污染极其严重的区域外都能肉眼看见，裸眼望去像一颗暗淡的小星星。只要找到猎户座标志性的三星腰带，你就能在邻近星列中发现这片微微发光的星云。",
       "copyright": "© Franco Tognarini / istock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/614c2065-47be-682f-41d4-7966ffe4be06_desktop-b027_ds_orionnebula_gettyimages-1318730621_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3ff6aa33-eb2f-2f65-4920-e7db7cc91b85_desktop-b027_ds_orionnebula_gettyimages-1318730621_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
+        "BE",
         "CN",
         "NO",
         "US"
@@ -5367,6 +5377,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "IN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/e338bef8-9d57-4824-e075-468109b55f4b_desktop-b019_ds_railaybeachthailand_gettyimages-483582293_1080x1920.jpg",
@@ -5575,6 +5586,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "ES",
         "US"
       ],
@@ -6039,11 +6051,12 @@
       "title": "钟顶堡垒",
       "description": "自 13 世纪以来，这座塔楼便一直守护着法国南部的科利乌尔 (Collioure) 港。不过，它早已褪去防御堡垒的身份，此后还历经数次翻新改造。在约 400 年的军事用途后，它于 1693 年被改建为教堂钟楼；而它那独具特色的穹顶，更是直到 1810 年才增建而成。数十年后，这座塔楼因成为保罗·西涅克 (Paul Signac) 1887 年画作的题材而载入了艺术史，他曾与乔治·修拉 (Georges Seurat) 携手，开创了点彩画派这一技法。",
       "copyright": "© Design Pics / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c0daca92-be94-0c7e-4b0a-48f9c20bb851_desktop-b027_ds_colliourebelltower_superstock_1889-49025674_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0b8f683a-61df-2259-53dd-e588fc89a515_desktop-b027_ds_colliourebelltower_superstock_1889-49025674_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "DE",
         "IN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0a2cf889-7b6c-4de0-29df-0c6591aae2ac_desktop-b027_ds_colliourebelltower_superstock_1889-49025674_1080x1920.jpg",
@@ -6080,7 +6093,8 @@
       "height": 2160,
       "markets": [
         "BE",
-        "HK"
+        "HK",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/f75eb50a-b420-0849-aab6-fc9ff6d48031_desktop-b018_ds_woraksannpsouthkorea_gettyimages-1647217941_1080x1920.jpg",
       "portrait_width": 1080,
@@ -6300,6 +6314,7 @@
         "GB",
         "JP",
         "MX",
+        "NZ",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/ae16e281-865d-8a21-d6d7-e35c00637444_desktop-b027_ds_mykonoswindmills_gettyimages-522689660_1080x1920.jpg",
@@ -6599,6 +6614,7 @@
         "AU",
         "CN",
         "NL",
+        "NZ",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/e0098bd7-5956-5cba-5733-f3ac86402250_desktop-b024_ds_beeeatersspain_shutterstock_offset_1877629123.jpg_1080x1920.jpg",
@@ -6711,7 +6727,7 @@
       "title": "色彩斑斓的巴塔哥尼亚",
       "description": "佩霍湖 (Lake Pehoé) 的清冷色调与橙色秋景形成鲜明对比，又与远处百内角峰 (Cuernos del Paine) 的双色山体相映成趣，整片景观美不胜收。该湖通过百内河 (Paine River) 获得冰川融水补给，这条河的名字源于特维尔切语 (Tehuelche) 的“蓝色”一词，而佩霍湖也以明艳的湛蓝湖水闻名。此时在灰云的笼罩下，湖水虽略显柔和，却被巴塔哥尼亚 (Patagonia) 的绚丽秋叶映衬得格外美丽。至于角峰的双色景观，则是冰川侵蚀的杰作 - 那道贯穿山体中部的巨大条纹区域被远古冰川剥离下来，裸露出绵延的浅色花岗岩体。",
       "copyright": "© Raimondo Restelli / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/354a3af7-0c0d-59d4-3530-42f19a48f2f1_desktop-b026_ds_cuernosautumn_gettyimages-2235074936_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4b2e15fa-5d00-aeb8-6e2a-46a9370bcb17_desktop-b026_ds_cuernosautumn_gettyimages-2235074936_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -7635,10 +7651,11 @@
       "title": "Windows-søkelyset",
       "description": "Utforsk verden i bilder direkte fra skrivebordet. Finn ut mer om dagens bakgrunnsbilde, eller velg et nytt.",
       "copyright": "© Samuel Gachet / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a21e4a13-39a6-9d5a-cc67-e90e437e98aa_desktop-b022_ds_ibexfrance_gettyimages-145680106_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/687986f8-f9f2-2181-5c46-07f7af28e2cc_desktop-b022_ds_ibexfrance_gettyimages-145680106_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "DE",
         "NO"
       ],
@@ -7812,11 +7829,12 @@
       "title": "泾渭分明的蜿蜒山路",
       "description": "穿过安尼尔山脊的公路沿着阿尔卑斯山脉的轮廓蜿蜒盘桓，宛如一条铺展在石壁上的丝带。这条高海拔山道是欧洲最高的山道之一，海拔超过 2,700 米，连接着意大利皮埃蒙特大区和法国。清晨时分，阳光洒在崎岖的地形上，在山的一侧投下长长的阴影，同时将另一侧染上金色的光辉。这条山道不仅风景优美，还承载着一段历史：据说，汉尼拔在公元前 218 年率领他的象兵军团翻越阿尔卑斯山进军罗马时，曾途经安尼尔山脊。",
       "copyright": "© Manfred Bortoli / Sime / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f847f315-9a3c-1913-2e27-a26d8c6be98c_desktop-b020_ds_colagnelitaly_estockphoto_2001-478489-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6f54119a-709e-1e87-d4ab-1e7bd8b8f7ce_desktop-b020_ds_colagnelitaly_estockphoto_2001-478489-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "DE",
         "KR"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/a8b04324-24a3-221a-84dd-7ff1f77a5177_desktop-b020_ds_colagnelitaly_estockphoto_2001-478489-01_rm_1080x1920.jpg",
@@ -7837,6 +7855,7 @@
         "CN",
         "FR",
         "NL",
+        "NZ",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c56b13ec-e2c4-c965-371f-aa2856b86cd9_desktop-b023_ds_teafieldshangzhou_gettyimages-2213437559_1080x1920.jpg",
@@ -7959,7 +7978,8 @@
       "markets": [
         "CN",
         "GB",
-        "KR"
+        "KR",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/d873a5c5-ec14-459d-b974-e9a6aace1119_desktop-b027_ds_beavertailcactus_gettyimages-1163612295_1080x1920.jpg",
       "portrait_width": 1080,
