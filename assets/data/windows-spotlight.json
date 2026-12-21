@@ -2,6 +2,23 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-a6a13612f1fe5c50d5c3befd38d11cdcd1690a9cddd8e06deab6db3a452d91b5",
+      "date": "2026-12-21",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2a09a45c-fd55-b121-68e5-2a6ea7e1aad0_desktop-b020_ds_flamingofloreanagnp_alamy-2rteaed-34094615_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "IT"
+      ],
+      "title": "Un paese delle meraviglie",
+      "description": "La parola spagnola o portoghese “flamengo” si traduce grossomodo con “color fiamma”, un riferimento al piumaggio rosa acceso di questo uccello. I fenicotteri nascono in realtà bianchi o grigi, ma con il tempo assumono un colore rosa o rosso grazie al beta-carotene presente nelle alghe, larve e crostacei di cui si nutrono. Il fenicottero americano è una delle sei specie di fenicotteri nel mondo, ed è l’unico autoctono delle Galápagos, un luogo altamente biodiverso. L’isola di floreana, visibile sullo sfondo della nostra immagine, è una Important Bird Area dove è possibile osservare pinguini delle Galápagos, gabbiani fuligginosi e anche petrelli delle Galápagos, ora in pericolo.",
+      "copyright": "© Joel Sartore Photography / Image Source Limited / Alamy Stock Photo",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0da632cb-fa4d-c423-d6fe-1f1264166ed4_desktop-b020_ds_flamingofloreanagnp_alamy-2rteaed-34094615_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "6cdc4d2f4d129e591a2ad026245c10eae89381490e05c9b231cac10b8cb13f82"
+    },
+    {
       "id": "spotlight-af1747336ba59636653c2b0ca8c71f3d23a3eef32193a202f4254fabdd95e5e8",
       "date": "2026-12-20",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/95c66251-f207-32b0-4222-1874a0e5b998_desktop-b024_ds_greysealuk_gettyimages-900224570_3840x2160.jpg",
@@ -180,7 +197,7 @@
     {
       "id": "spotlight-50b6d4d102091f5941f55f12d5cef1402df058ecdd588e2a779fc6670802f7ef",
       "date": "2026-12-17",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d9521d7c-c324-38bd-9e99-6a0e5671ade7_desktop-b017_ds_laketreesdalat_gettyimages-1165884492_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/450d078c-78c0-034a-e5e6-4023ba5eed47_desktop-b017_ds_laketreesdalat_gettyimages-1165884492_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -931,7 +948,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "title": "值得观赏的佛寺",
       "description": "柴瓦塔那兰寺 (Wat Chaiwatthanaram) 并非一直是个供人沉思冥想的宁静之所。这座寺庙曾被世人忽视数百年之久（偶有鬼鬼祟祟的盗宝者光顾），至今仍留有它在 1767 年兼作堡垒时被炮火轰击的弹痕。此役之后，该寺庙几乎销声匿迹，直到 1987 年泰国政府开始对其进行修复 - 这只是 20 世纪 60 年代启动的大规模修缮工程的一部分，该工程最终造就了大城府历史公园 (Ayutthaya Historical Park)。这座公园占地约 2.6 平方公里，保护着被视为现代泰国前身的阿瑜陀耶 (Ayutthaya) 王国的古都遗址。",
@@ -1059,11 +1077,12 @@
     {
       "id": "spotlight-39f5c6b531041f24effffc44d172e564ec132d3b00a07485aacebc6d9acdc764",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/155cc2f6-8826-478b-1f66-ea5128f3fbe9_desktop-b018_ds_safdarjungstombindia_gettyimages-505239248_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/22a7e1b2-5fad-d42b-716d-edf2295e0f27_desktop-b018_ds_safdarjungstombindia_gettyimages-505239248_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "IT",
         "NZ"
       ],
       "title": "Twin to the Taj?",
@@ -1157,7 +1176,8 @@
       "markets": [
         "BE",
         "IN",
-        "US"
+        "US",
+        "ZA"
       ],
       "title": "Épingle alpine",
       "description": "À l’instar de ce tronçon éclairé par des phares, la plupart des routes de montagne forment une succession de lacets qui zigzaguent à l’assaut des pentes au lieu de grimper directement vers le sommet. Cette forme sinueuse présente deux avantages : tout d’abord, elle permet de conserver des pentes suffisamment faibles pour que des voitures ordinaires puissent les gravir et, deuxièmement, une route droite créerait une voie de descente facile pour les eaux de fonte et autres forces érosives, entraînant des inondations et des glissements de terrain. Naturellement, bien que les itinéraires en lacets constituent à l’évidence la méthode la plus sûre pour construire des routes sur des surfaces pentues, ils procurent inévitablement quelques sueurs froides lorsqu’il s’agit de négocier des épingles à cheveux comme celle de notre photo, prise dans les Alpes italiennes.",
@@ -2139,11 +2159,12 @@
     {
       "id": "spotlight-3f322d302977c2481339a7bf9f0e05ec6d5431729723c236dab6a3cce4b8e2ef",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d29570b2-d207-e3af-d84e-03f312817c27_desktop-b018_ds_mpcdunedupilat_dune_du_pilat_france_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6f09eca7-4383-0fb3-acff-6f2cd194e55a_desktop-b018_ds_mpcdunedupilat_dune_du_pilat_france_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "FR",
+        "MX",
         "NO",
         "US"
       ],
@@ -3892,7 +3913,8 @@
       "markets": [
         "CN",
         "NO",
-        "US"
+        "US",
+        "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/329737a0-e3ca-bfbc-a163-03f27bf554b7_desktop-b026_ds_athabascariverab_gettyimages-984475936_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3943,13 +3965,14 @@
       "title": "正在消融的奇观",
       "description": "冒险越过一定的海拔高度后，雄伟的阿尔卑斯山宛如永恒的冰雪之境，但别以为这份严寒会永远理所当然地存在。我们正从阿尔卑斯山的某个冰川洞穴内部向外张望，看到一名越野滑雪者在洞口驻足凝视 - 这处入口通往一个正在缓缓消逝的冰雪奇幻世界。自 150 多年前福尔尼冰川 (Forni Glacier) 的位置被以来，这片位于意大利北部的巨大冰体已消退了约 3 公里，体积缩减近半。遗憾的是，这并非阿尔卑斯山冰川独有的困境：几乎所有冰川都在消退。若不采取干预措施减缓气候变化，预计到 2100 年，阿尔卑斯山多达三分之二的冰体将消融殆尽。",
       "copyright": "© Roberto Moiola / Sysaworld / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/82de7f52-9d15-73ad-b91c-d8231924ff57_desktop-b026_ds_lombardyskier_gettyimages-2239103279_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0a73d70e-03b1-a7a4-3368-e26442afad11_desktop-b026_ds_lombardyskier_gettyimages-2239103279_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CA",
         "CN",
         "FR",
+        "MX",
         "NO",
         "US",
         "ZA"
@@ -4047,7 +4070,7 @@
       "title": "An elevated reservoir",
       "description": "When it's well fed by the surrounding glaciers, Lago Bianco looks like most any other alpine lake, but in drier times, its divided past is revealed. Prior to the 20th century, this stretch of the Bernina Pass hosted a much smaller Lago Bianco alongside its sister lake, Lago della Scala. In 1910, engineers began damming the basin at both ends, soon merging the lakes into one large reservoir to power hydroelectric plants in the valleys below. That year proved formative for this elevated sector of Switzerland, also marking the completion of the Bernina Pass railway—the highest rail crossing in Europe.",
       "copyright": "© Roberto Moiola / Sysaworld / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ad695203-e0bc-7143-cef6-7bd57e20fbd2_desktop-b025_ds_lagobiancoswissalps_gettyimages-1346370959_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/31c31e02-29d1-5d2c-9a56-42a105eac516_desktop-b025_ds_lagobiancoswissalps_gettyimages-1346370959_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -4506,7 +4529,7 @@
       "title": "作家的仙境",
       "description": "一棵饱经风霜的树，一道斑驳的干石墙，一片雾霭弥漫的无尽远方 - 这幅景象是否在你心中拨动了诗意的琴弦？若是如此，你绝非孤身一人 - 几个世纪以来，英格兰峰区 (Peak District) 始终是文人墨客的灵感源泉。许多学者经考证后，都将亚瑟王传奇中提到的地方与这座国家公园内的实际景点相关联，威廉·华兹华斯 (William Wordsworth) 等诗人及简·奥斯汀 (Jane Austen) 等作家，也在其作品中提及这片地区。近年来，诸如《傲慢与偏见》(Pride and Prejudice) 和《公主新娘》(The Princess Bride) 等文学作品改编的电影，更是在银幕上展现了峰区田园牧歌般的美丽风光。",
       "copyright": "© john finney photography / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/cdd4e2d8-cf5a-d2a8-97d2-f288d4764dc2_desktop-b025_ds_winhilluk_gettyimages-852089690_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/467f9d48-d3a2-b4c2-32e8-48c05ba2ebfa_desktop-b025_ds_winhilluk_gettyimages-852089690_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -4882,6 +4905,7 @@
       "height": 2160,
       "markets": [
         "BR",
+        "IT",
         "NO",
         "SE",
         "US"
@@ -5317,7 +5341,8 @@
         "CN",
         "NL",
         "NO",
-        "US"
+        "US",
+        "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/adf4bd2e-e236-f5af-e149-60f1e9de2a4f_desktop-b025_ds_hedinsfjorduriceland_shutterstock_1448551784_1080x1920.jpg",
       "portrait_width": 1080,
@@ -6215,7 +6240,7 @@
       "title": "Un templo emblemático",
       "description": "Angkor ¿Cuál es un símbolo tan firme de Camboya que su forma ha adornado las banderas del país durante más de un siglo, incluso a través de largos periodos de agitación política. Considerado el edificio religioso más grande del mundo, el templo hindú convertido en budista se encuentra en este lugar desde el siglo XII, cuidadosamente alineado de este a oeste para adaptarse al movimiento del sol. Las cinco distintivas torres centrales del templo, dispuestas en un patrón simétrico llamado quincunx, representan , la mítica cima de cinco puntas donde residen los dioses hindúes.",
       "copyright": "© WJHLeonard Photography / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/69604971-a856-36eb-7950-8164807149cc_desktop-b024_ds_angkorwatsunrise_gettyimages-163188137_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/711d7ced-9c1c-8197-4a66-9d88823c38b2_desktop-b024_ds_angkorwatsunrise_gettyimages-163188137_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -6500,13 +6525,14 @@
       "title": "Lake or spelling test?",
       "description": "More than 400 lakes lurk in the rugged folds of Bolivia's stark Andean topography, and if their sheer numbers weren't tough enough to keep track of, their many names are liable to bamboozle the unprepared traveler. This lake's name is variously written as Huayna Khota, Chojña Qota, Ch'uxña Quta, and a variety of spellings in between. For place names in Bolivia, this is a common phenomenon: Officially styled as the Plurinational State of Bolivia, the nation constitutionally enshrines dozens of Indigenous tongues and dialects as languages of the law.",
       "copyright": "© Alfredo Santamaria / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/110a1cf7-6d5a-9aca-e820-69f2f7e8e49d_desktop-b022_ds_huaynakhotabolivia_gettyimages-1506077256_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f1800edf-92f3-fdd5-6562-ec16141bdf05_desktop-b022_ds_huaynakhotabolivia_gettyimages-1506077256_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "ES",
         "IN",
+        "JP",
         "SE",
         "US"
       ],
@@ -6672,12 +6698,13 @@
       "title": "色彩斑斓的巴塔哥尼亚",
       "description": "佩霍湖 (Lake Pehoé) 的清冷色调与橙色秋景形成鲜明对比，又与远处百内角峰 (Cuernos del Paine) 的双色山体相映成趣，整片景观美不胜收。该湖通过百内河 (Paine River) 获得冰川融水补给，这条河的名字源于特维尔切语 (Tehuelche) 的“蓝色”一词，而佩霍湖也以明艳的湛蓝湖水闻名。此时在灰云的笼罩下，湖水虽略显柔和，却被巴塔哥尼亚 (Patagonia) 的绚丽秋叶映衬得格外美丽。至于角峰的双色景观，则是冰川侵蚀的杰作 - 那道贯穿山体中部的巨大条纹区域被远古冰川剥离下来，裸露出绵延的浅色花岗岩体。",
       "copyright": "© Raimondo Restelli / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4b2e15fa-5d00-aeb8-6e2a-46a9370bcb17_desktop-b026_ds_cuernosautumn_gettyimages-2235074936_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/354a3af7-0c0d-59d4-3530-42f19a48f2f1_desktop-b026_ds_cuernosautumn_gettyimages-2235074936_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CA",
         "CN",
+        "IT",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/5a374ae8-22d3-a449-be23-3a034dc2c598_desktop-b026_ds_cuernosautumn_gettyimages-2235074936_1080x1920.jpg",
@@ -6754,6 +6781,7 @@
       "markets": [
         "AU",
         "CN",
+        "JP",
         "KR",
         "MX",
         "TW",
@@ -6839,6 +6867,7 @@
       "markets": [
         "GB",
         "JP",
+        "MX",
         "TW",
         "US"
       ],
@@ -7271,6 +7300,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "JP",
         "TW",
         "US"
       ],
@@ -7514,6 +7544,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "MX",
         "SE",
         "ZA"
       ],
