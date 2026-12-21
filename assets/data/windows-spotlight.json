@@ -423,13 +423,14 @@
     {
       "id": "spotlight-26a5af7e4a1c403505478ac12faab119d853e95fa55694e453bf5ae3ba30cdd3",
       "date": "2026-12-16",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d4a5e63a-61b5-8ecb-87e0-06e453904f31_2256728678588573196_128000000005893849_assets__landscapeimage_asset_1769765383767.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0f91e412-7e50-5289-7885-6f84fdce88b1_2256728678588573196_128000000005893829_assets__landscapeimage_asset_1769765383767.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "HK",
         "IT",
+        "NO",
         "US"
       ],
       "title": "砂岩尖塔",
@@ -1355,6 +1356,7 @@
         "CN",
         "DE",
         "NL",
+        "NO",
         "TW",
         "US"
       ],
@@ -1494,6 +1496,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "CN",
         "US"
       ],
@@ -1835,10 +1838,11 @@
     {
       "id": "spotlight-766ac89a1bca39e14fd16d6621096900ef643d91125ea0188e7ec0d5d8066f5c",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/74a0e2b6-5cfe-3ea1-9386-05555369a2e9_desktop-b019_ds_deadvleinamibia_estockphoto_2001-479597-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6e039da1-b760-7cbc-ed06-72368e9ea6ff_desktop-b019_ds_deadvleinamibia_estockphoto_2001-479597-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "NL",
         "SE"
       ],
@@ -2289,7 +2293,7 @@
     {
       "id": "spotlight-1bebb697874851880cd3af280251640221e454b3d624b248a5694c1f7bd53a09",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/745b34dc-1b94-b306-18a6-b19f46f48652_desktop-b024_ds_rubybeachwa_gettyimages-2171617015_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/88bb0bec-c0ad-2e3b-e5ca-3654b0c9d236_desktop-b024_ds_rubybeachwa_gettyimages-2171617015_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3292,6 +3296,7 @@
         "ES",
         "MX",
         "NL",
+        "NO",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/2d4e7623-cb0e-3c48-7c47-5c68396cc137_desktop-b022_ds_pumachile_gettyimages-520929694_1080x1920.jpg",
@@ -4521,6 +4526,7 @@
       "markets": [
         "AU",
         "BE",
+        "BR",
         "CN",
         "TW",
         "US"
@@ -4847,6 +4853,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "CN",
         "GB",
         "IT",
@@ -4931,6 +4938,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "CN",
         "NO",
         "US",
@@ -5104,7 +5112,7 @@
       "title": "Helping horns?",
       "description": "This gentle, horned giant is just one of the iconic—and endangered—African species protected here at the Ol Pejeta Conservancy in the heart of Kenya. The southern white rhinoceros, once nearly extinct, has made a slow comeback thanks to conservation efforts like those at Ol Pejeta. Sadly, its northern counterpart is in a much tougher spot: Najin and Fatu, a mother-daughter pair of northern white rhinos who also live in Ol Pejeta, are the last of their species on Earth. But they might have a lifeline left: Biologists aim to bring the species back from the brink by implanting northern rhino embryos into southern rhino surrogate mothers.",
       "copyright": "© loveletterfromlizzie / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9982cfeb-6e0b-a420-552b-33eedeef81cc_desktop-b021_ds_southernwhiterhino_shutterstock_2590116857_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b71d1f4e-32f9-24d0-ae31-6415747d5fd4_desktop-b021_ds_southernwhiterhino_shutterstock_2590116857_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5480,6 +5488,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "CN",
         "GB",
         "SE",
@@ -5501,6 +5510,7 @@
       "height": 2160,
       "markets": [
         "BR",
+        "CN",
         "JP",
         "NZ",
         "TW",
@@ -6739,10 +6749,11 @@
       "title": "令人目眩神迷的大教堂",
       "description": "这座美丽圣殿始建之时，其位于多瑙河畔的所在城市还只是被称为“佩斯”。在整个 19 世纪下半叶，圣史蒂芬大教堂的建设一直在稳步推进，期间见证了当地政局的变迁：1873 年，佩斯与河对岸的布达和老布达合并，形成了现代大都市布达佩斯。不久后，匈牙利国会大厦以类似的古典风格建成，其 96 米的高度与大教堂持平，象征着世俗与精神的平衡。这两座高耸的双子建筑，内外都装饰华丽，至今仍是匈牙利首都天际线下最高的非摩天大楼建筑。",
       "copyright": "© Jesús M. García / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4f6b9e24-136c-31b9-a243-bed6afdaf236_desktop-b020_ds_budapestbasilica_gettyimages-558262539_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/303610c2-b401-4a65-c33c-2281d1a4ed35_desktop-b020_ds_budapestbasilica_gettyimages-558262539_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "CN",
         "DE",
         "ES",
@@ -6780,10 +6791,11 @@
       "title": "Here's your bill",
       "description": "Among flying birds, the Australian Pelican definitely punches with the heavyweight class, with the biggest males reaching up to 28 pounds. This Down Under pelican variety also boasts a humongous honker, holding the record among all birds for longest bill—the proboscis that won top prize measured at 20 inches long. The bulky beak is a tool of the bird's trade: Like other pelicans, Aussies use the giant pouch on their bill for fishing, either diving to scoop up prey or using their pouch as a sort of dragnet, trawling for fish and crustaceans while wading the shallows.",
       "copyright": "© Dale Allman Photography / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3df9d281-a91e-7204-a02d-771467757eb2_desktop-b027_ds_australianpelican_gettyimages-91127944_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2d91beb6-863c-82d5-3f2c-f4246706cf93_desktop-b027_ds_australianpelican_gettyimages-91127944_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "CH",
         "CN",
         "IN",
