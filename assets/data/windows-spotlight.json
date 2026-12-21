@@ -19,6 +19,23 @@
       "card": "6cdc4d2f4d129e591a2ad026245c10eae89381490e05c9b231cac10b8cb13f82"
     },
     {
+      "id": "spotlight-5a61223a0daa88da90ed03615dd10497c54c89cb3750a544c57a7daad5c1a876",
+      "date": "2026-12-21",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/84689173-b360-210c-22bc-1d8a82d33a02_desktop-b025_ds_bengkuluindonesia_gettyimages-1474248042_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "title": "美丽的稻田",
+      "description": "大米是全球过半人口的主食，印度尼西亚也不例外。该国不仅是世界人口第四大国，同时也是全球第四大稻米生产国，大规模种植这种微小谷物，年产量高达 5,500 万吨。和许多丘陵稻米产区一样，这里的稻田呈阶梯状分布，依靠雨水流动和重力完成大部分灌溉工作。在苏门答腊岛 (Sumatra) 明古鲁省 (Bengkulu Province)，许多农民采用一种结合牲畜的资源循环利用系统：牛群以水稻植株的草质稻秆为食，而其产生的粪便则成为农田的天然肥料。",
+      "copyright": "© rahmad himawan / iStock / Getty Images Plus",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/6ffdfab5-c825-be90-13cd-c532629f5deb_desktop-b025_ds_bengkuluindonesia_gettyimages-1474248042_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "eb88e40572b6c0d0fdc3173a66bd6bc8db4fcbe5a71272f33c722b797ba25ee4"
+    },
+    {
       "id": "spotlight-af1747336ba59636653c2b0ca8c71f3d23a3eef32193a202f4254fabdd95e5e8",
       "date": "2026-12-20",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/95c66251-f207-32b0-4222-1874a0e5b998_desktop-b024_ds_greysealuk_gettyimages-900224570_3840x2160.jpg",
@@ -125,12 +142,13 @@
     {
       "id": "spotlight-71f531a7abd8803715b8e01728d7c3c9fcfa1524e81933d68afdb329394f5d18",
       "date": "2026-12-17",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/06f34cb8-1228-f206-5dd7-84e0d90e3c3f_desktop-b027_ds_garnigorgearmenia_gettyimages-2264037805_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/af78b1a1-04a7-d8e7-f3da-dfa21114523e_desktop-b027_ds_garnigorgearmenia_gettyimages-2264037805_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "US",
-        "KR"
+        "KR",
+        "SE",
+        "US"
       ],
       "title": "A soaring 'symphony'",
       "description": "The Garni Gorge can be appreciated from both near and far. Get a wide enough perspective and you'll enjoy splendid views of a rugged and green river canyon in central Armenia. Venture into the gorge itself and fantastic geological wonders await—chief among them are cliffs known as the Symphony of the Stones. Massive basalt columns stand out from hill faces in neat, soaring rows, resembling the ranks of pipe organs. The site was formed through a process called columnar jointing. It's easy to get close to this marvel—or even get partway beneath it—as the photographer who captured our image did.",
@@ -410,6 +428,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "HK",
         "IT",
         "US"
       ],
@@ -800,7 +819,8 @@
       "height": 2160,
       "markets": [
         "GB",
-        "KR"
+        "KR",
+        "US"
       ],
       "title": "Get a gander at the goblins",
       "description": "Arches, Canyonlands, Zion – these famous names conjure scenes of monumental rock formations and endless desert vistas. But those top-billed Utah destinations aren't the only 'rock stars' around. In fact, there's a lesser-known (read: less crowded) park chock-full of some of the most breathtaking geological formations in the American Southwest. Within Goblin Valley State Park is one of the highest concentrations of hoodoos on Earth. Around here, hoodoos are known as goblins, and they're the stars of this park, where erosion has worked its natural magic on soft Entrada sandstone over millions of years.",
@@ -948,11 +968,12 @@
     {
       "id": "spotlight-c95bd6382ff0ea36b3d1a6f34fe61219b31bdef96d74d27fb0cd4099e17b829d",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d661f025-ff47-2e71-afe2-d17f4171c2eb_desktop-b025_ds_chaiwatthanaramthai_gettyimages-612270746_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/08a2e767-1a76-6375-bcae-151fe531cbad_desktop-b025_ds_chaiwatthanaramthai_gettyimages-612270746_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "ES",
         "US"
       ],
       "title": "值得观赏的佛寺",
@@ -1921,6 +1942,7 @@
         "CN",
         "ES",
         "FR",
+        "HK",
         "US"
       ],
       "title": "我们不需要道路",
@@ -1934,12 +1956,13 @@
     {
       "id": "spotlight-620e5de017569a598764f1ced5f764a02c1dbcaf63065317d2dacf804292cf17",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6d175af5-5e6e-fdf4-23e3-15e2f267c592_desktop-b024_ds_pointreyesca_superstock_7105-70370823_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/dc49455b-beb8-f1ba-331d-fb6fab9eba37_desktop-b024_ds_pointreyesca_superstock_7105-70370823_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BR",
         "CN",
+        "FR",
         "US",
         "ZA"
       ],
@@ -2080,6 +2103,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US",
         "ZA"
       ],
@@ -2461,7 +2485,7 @@
       "title": "A Dalmatian sweet spot",
       "description": "This Croatian region is best known for a spotty local dog breed, and perhaps second-best known for the aquamarine waters of its long Adriatic coast. What many don't know about Dalmatia: Its inland holds turquoise-tinted treasures too. Krka National Park is one of several national parks packed into Dalmatia, preserving not saltwater shore but the ecosystem and scenery of the river Krka. Next to this crossing over the Krka, a roiling cascade called Skradinski Buk tumbles over 17 travertine terraces. It's the largest of seven stepped waterfalls throughout the park, and an even more impressive spectacle up close than from here on high.",
       "copyright": "© AmazingAerialAgency / Adobe Stock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d8b4af1e-f931-db79-ac17-65bf21e986fa_desktop-b027_ds_skradinskibukcroatia_adobestock_374971762_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1b054f1f-d119-7ba6-7dd5-c39458c1afce_desktop-b027_ds_skradinskibukcroatia_adobestock_374971762_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -2469,6 +2493,7 @@
         "AU",
         "BR",
         "CN",
+        "ES",
         "GB",
         "US"
       ],
@@ -3062,7 +3087,7 @@
       "title": "Iceland's Niagara?",
       "description": "Springing from the massive Vatnajökull ice cap, the 110-mile Skjálfandafljót River tumbles in torrents at several mighty waterfalls. Arguably the most beautiful of these is Goðafoss—meaning either 'waterfall of the gods' or 'waterfall of the chieftain.' Here, the river plunges in a 100-foot-wide horseshoe into aquamarine waters 40 feet below. When they're gushing, the falls make a fine aerial view for fallen warriors being swooped to Valhalla—or for well-piloted drone cams.",
       "copyright": "© cristian negroni / pocstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3af432f4-d9af-b658-ae26-440f9b2aa93a_desktop-b018_ds_godafossaerial_pocstock-0000187348_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d43990b6-a742-3a26-9b23-f6496bf6fc20_desktop-b018_ds_godafossaerial_pocstock-0000187348_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3070,6 +3095,7 @@
         "IT",
         "MX",
         "NL",
+        "SE",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/43fcb7b5-89d7-febe-a960-dba67a9c0c19_desktop-b018_ds_godafossaerial_pocstock-0000187348_1080x1920.jpg",
@@ -3413,12 +3439,13 @@
       "title": "宁静的公园",
       "description": "虽然德绍-沃利茨园林王国位于德国，但其 18 世纪的设计借鉴了当时流行的英式风格：自然树木与建筑设计巧妙融合，顺应自然空间的布局，摒弃了法式或意式园林那种精雕细琢的对称美学。英式园林通常规模宏大，这个世界遗产地也不例外，占地 14,600 公顷。园内不仅有一座城堡，还有数十座建筑和桥梁供每年数百万游客探访。画面中展示的是铁艺制成的艾格尼丝桥，它将维纳斯神庙框于其中，这是公园内众多新古典主义建筑之一。",
       "copyright": "© Andreas Vitting / Huber / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1cb1cf82-3dfb-5e5b-32c5-99dbc36f3ac7_desktop-b019_ds_venustemplegermany_estockphoto_2500-324180-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/dd85d4e1-0424-1d29-332e-1736ba54e692_desktop-b019_ds_venustemplegermany_estockphoto_2500-324180-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "NO",
+        "SE",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/50adc513-282b-1f4a-6186-f23d04a0aae1_desktop-b019_ds_venustemplegermany_estockphoto_2500-324180-01_rm_1080x1920.jpg",
@@ -3709,6 +3736,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "HK",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/9e6bf716-8b38-0f96-9cee-9e4928fe1a90_desktop-b025_ds_hamnoyaharbornorway_gettyimages-997014684_1080x1920.jpg",
@@ -3747,6 +3775,7 @@
       "height": 2160,
       "markets": [
         "CH",
+        "CN",
         "ES",
         "JP",
         "TW",
@@ -3860,7 +3889,7 @@
       "title": "逐高之争",
       "description": "图片中的摩天大楼群位于上海陆家嘴商业区的核心，三座超高层建筑几乎毗邻而建，造就了全世界独一无二的景观。金茂大厦（图左，高 420 米）从 1999 年起曾连续数年保持中国大陆最高建筑的记录，直到 2007 年上海环球金融中心（图右，高 492 米）开业，占据了这一头衔。上海中心大厦（图中，高 632 米）于 2013 年封顶，成为世界上最高的摩天大楼之一。从 550 米高的观景台望去，游客可以俯瞰外滩（19 世纪欧洲列强建造的历史性金融区）及更远处的景观，在晴朗的日子里，视野可达近 64 公里。",
       "copyright": "© Jackal Pan / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3a610f89-cb81-0370-197c-4ce836005d9b_desktop-b022_ds_shanghaiskyscrapers_gettyimages-845885524_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/62611e39-ddf6-b51d-d2fb-27f3517d3c05_desktop-b022_ds_shanghaiskyscrapers_gettyimages-845885524_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -4836,12 +4865,13 @@
       "title": "大自然的砌筑",
       "description": "Cerro Arco 是巴拉圭荒野中一座独特的石拱门，看起来几乎像是用巨石和砂浆砌筑而成。从某种意义上说，的确如此，只不过它并非出自人类工匠之手，而是依靠大自然的鬼斧神工。这道拱门由历经了长期硅化的砂岩构成：富含溶解二氧化硅的水渗入砂岩内部的裂缝和空隙中，最终干燥形成一种胶质物，加固了结构。后来，流水冲走了未被二氧化硅渗透的下层沉积物，留下了这座令人印象深刻的坚固岩拱。",
       "copyright": "© Jan-Schneckenhaus / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/048ea6c8-39de-7ab5-2afd-f08d33bee88b_desktop-b019_ds_cerroarcoparaguay_gettyimages-1401976466_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/491987d7-b3db-c00a-b94d-71471c223348_desktop-b019_ds_cerroarcoparaguay_gettyimages-1401976466_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
         "CN",
+        "FR",
         "HK",
         "US",
         "ZA"
@@ -5659,11 +5689,12 @@
       "title": "Elevated peace",
       "description": "Situated amid imposing Himalayan peaks, Gurudongmar Lake is one of the highest bodies of water in the world, with its surface about 17,000 feet above sea level. Part of the multiethnic Indian state of Sikkim—a rugged patch between Nepal and Bhutan that remained an independent kingdom until 1975—the lake is held sacred by both Buddhists and Sikhs. That this place is good for the spirit is hard to deny: Whether you're here under a clear summer sky and the shade of Khangchengyao's peak, or wandering amid mists that hug Gurudongmar's frozen shores, there's hardly a more solemn place on planet Earth.",
       "copyright": "© Sumit Chakraborty Photography / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4b5050a6-44fd-1c10-941e-d63fdc465c13_desktop-b021_ds_gurudongmarlakesikkim_gettyimages-814162960_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/bc3fd5cb-096a-c31a-7498-25d08712140c_desktop-b021_ds_gurudongmarlakesikkim_gettyimages-814162960_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "ES",
         "IN",
         "SE",
         "US"
@@ -5849,7 +5880,7 @@
       "title": "A trailside wetland",
       "description": "Though small and shallow, the several lakes that dot this patch of Canterbury land share an outsized cultural cachet. Named the Māori Lakes after New Zealand's indigenous peoples, this grouping of South Island sloughs doesn't get any deeper than 3 feet, making for a wetland-like environment frequented by various waterfowl. The Ngāi Tahu—the principal Māori tribe on the South Island—refer to the lake region as Ōtūwharekai, holding it in high importance as an ancient food-gathering stop on routes between the island's east and west coasts.",
       "copyright": "© Stewart Watson / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e7377056-fb98-f9ec-d4fc-6942d88dbaeb_desktop-b026_ds_maorilakesnz_gettyimages-1412748234_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/afbd4e17-e4cd-8e04-4e43-37437aed0bc3_desktop-b026_ds_maorilakesnz_gettyimages-1412748234_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5857,6 +5888,7 @@
         "CN",
         "FR",
         "GB",
+        "HK",
         "IN",
         "US"
       ],
@@ -6057,6 +6089,7 @@
       "markets": [
         "CN",
         "DE",
+        "ES",
         "IN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0a2cf889-7b6c-4de0-29df-0c6591aae2ac_desktop-b027_ds_colliourebelltower_superstock_1889-49025674_1080x1920.jpg",
@@ -7095,6 +7128,7 @@
         "AT",
         "IN",
         "NZ",
+        "SE",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c6e7976e-2480-5ead-352e-c68140dfe843_desktop-b023_ds_saruscranes_gettyimages-2215265931_1080x1920.jpg",
@@ -7470,11 +7504,12 @@
       "title": "Windows Spotlight",
       "description": "바탕 화면에서 사진으로 세상을 여행해 보세요. 오늘의 배경 이미지에 대해 자세히 알아보거나 새 배경 이미지를 선택할 수 있습니다.",
       "copyright": "© pics721 / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9adab7e4-e86e-b794-ae8e-1a7611df8bd4_desktop-b023_ds_bentonitehillsutah_gettyimages-2216525344_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b5d4281f-7ad8-f7ab-4222-8dbd02a212da_desktop-b023_ds_bentonitehillsutah_gettyimages-2216525344_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BR",
+        "FR",
         "KR"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/032e691a-62a1-d1fc-84e2-6208377f6421_desktop-b023_ds_bentonitehillsutah_gettyimages-2216525344_1080x1920.jpg",
@@ -7571,11 +7606,12 @@
       "title": "Windows Spotlight",
       "description": "Utforska världen i bilder på din egen dator. Läs mer om dagens bakgrundsbild eller välj en annan.",
       "copyright": "© Scott Suriano / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6380c140-5966-30aa-587c-6d0fb833f870_desktop-b024_ds_mainemoose_gettyimages-1133037165_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a25dc5e4-46f6-21f0-ca77-2ae254d20d71_desktop-b024_ds_mainemoose_gettyimages-1133037165_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "FR",
         "MX",
         "SE",
         "ZA"
