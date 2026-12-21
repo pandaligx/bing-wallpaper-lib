@@ -424,12 +424,13 @@
     {
       "id": "spotlight-1aaefda455ddb760e8dc01c970182133dd05b2adaccadb0be3d0e2161c320f4a",
       "date": "2026-12-16",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/af931af6-8933-835d-3fb3-9c36ff4a932d_desktop-b018_ds_mpcgangesdelta_ganges_delta_bangladesh_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8661b94a-d387-2cc6-e63c-1c2831dcb04c_desktop-b018_ds_mpcgangesdelta_ganges_delta_bangladesh_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "DE",
+        "KR",
         "MX",
         "SE"
       ],
@@ -444,10 +445,11 @@
     {
       "id": "spotlight-12500f3d64516448f398ffe22f9ee6988d255f39381507520f4cb988692d1269",
       "date": "2026-12-16",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a02e4909-1ee3-8149-da8e-c7dc0f5b4d11_desktop-b025_ds_mtassiniboinebc_gettyimages-451648009_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8432d1f9-952b-a70b-076e-b0305c51aef9_desktop-b025_ds_mtassiniboinebc_gettyimages-451648009_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "HK"
       ],
       "title": "Windows 焦點",
@@ -587,11 +589,12 @@
     {
       "id": "spotlight-fbfc49ae5e673ec0ebc8f1e1edd43a31462277c77361962e580bdfb87ec8722d",
       "date": "2026-12-14",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e4c0b887-6b1d-7c8d-febd-02463a015df8_desktop-b026_ds_rippleaustria_gettyimages-108327817_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d552bd75-c1e3-2292-f09a-831f3e4d8287_desktop-b026_ds_rippleaustria_gettyimages-108327817_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CH"
+        "CH",
+        "KR"
       ],
       "title": "Kräuselwelle in stillem Wasser",
       "description": "In der Wissenschaftssprache werden Kräuselwellen auch Kapillarwellen genannt, und sie sind nur eines von vielen Themen im weiten Feld der Fluiddynamik. Sie sind zart und empfindlich: Wird die Wellenlänge einer Kräuselwelle zu groß, wirken die Kräfte der Schwerkraft stark genug, um die Symmetrie zu stören. Selbst ungestört ist eine Kräuselwelle nie vollkommen kreisrund. Das können wir hier am Plansee sehen, einem kristallklaren Alpensee in Österreich, wo sanfte Winde kurze, subtile Wellen formen und unserer Kräuselwelle eine leicht zitternde Kontur verleihen.",
@@ -737,12 +740,13 @@
     {
       "id": "spotlight-5234bacdc53bfe757fef3f8e25edcb7e2909aebc2f75028fe20d7270adf11192",
       "date": "2026-12-14",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/153d3a59-9367-5d12-9449-cf338090182c_desktop-b026_ds_parinacotabolivia_superstock_1525-26410520_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/15a3a800-b9e1-c5ef-1deb-fd6ed54e1f9e_desktop-b026_ds_parinacotabolivia_superstock_1525-26410520_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "ES",
-        "IN"
+        "IN",
+        "TW"
       ],
       "title": "A cloud-crowned crater",
       "description": "Known for its symmetry and smooth snowcap, the volcanic cone called Parinacota is seen beneath billowy lenticular clouds in this soft-glow shot. Along with its neighbor peak Pomerape, Parinacota is part of the short Nevados de Payachatas chain marking the border of Bolivia and Chile. Volcanoes abound here in the Andes, numbering around 150 and divided into four distinct zones. Along with the Central Volcanic Zone that includes Parinacota, the Northern Zone covers the volcanoes of Ecuador and Colombia, and the Southern and Austral Zones straddle the long, squiggly border of Chile and Argentina.",
@@ -2164,6 +2168,7 @@
       "height": 2160,
       "markets": [
         "FR",
+        "GB",
         "MX",
         "NO",
         "US"
@@ -3309,6 +3314,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CN",
         "NL",
         "NZ"
@@ -4007,12 +4013,13 @@
       "title": "Extra elevation",
       "description": "As long as you bundle up really, really well, paragliding is an all-season sport. Winters don't get much harsher than up here in the Austrian Alps, but our photo subject proves anything is possible with a few extra layers. They're soaring above Achen Lake, a popular area for aerial sports thanks to its high launching points, gusty winds, and reliable thermals—rising columns of warmer air that paraglider pilots catch to generate lift.",
       "copyright": "© Mario Eder / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8871b138-3010-4301-8f0f-56a904a01db7_desktop-b019_ds_austrianalpsparaglider_gettyimages-587035641_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6ed83fa2-9c54-021b-2d53-c3ea37c2266d_desktop-b019_ds_austrianalpsparaglider_gettyimages-587035641_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
         "BR",
+        "GB",
         "IT",
         "US"
       ],
@@ -4150,6 +4157,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "GB",
         "NL",
         "US",
         "ZA"
@@ -5602,11 +5610,12 @@
       "title": "A giant in retreat",
       "description": "Located north of Ilulissat in western Greenland, Eqi Glacier is one of the most active glaciers in the region, frequently calving into the fjord below. These dramatic collapses send thunderous echoes across the water and generate waves that ripple for miles. The glacier's rapid movement and retreat are closely monitored by scientists as indicators of climate change. From above, the fractured surface reveals crevasses and pressure ridges, evidence of the immense forces at work within the ice.",
       "copyright": "© Juan Maria Coy Vergara / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/48a7be7e-4a44-bf85-f6fd-cc50afeaa01e_desktop-b020_ds_eqiglaciergreenland_gettyimages-1461142833_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4db1c46e-eaa2-9941-4979-4fd6d8fb7b15_desktop-b020_ds_eqiglaciergreenland_gettyimages-1461142833_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "SE",
+        "TW",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/822a69e2-0f12-0d5e-1aec-d78fad3acd1b_desktop-b020_ds_eqiglaciergreenland_gettyimages-1461142833_1080x1920.jpg",
@@ -5988,11 +5997,12 @@
       "title": "Strähnen von Sargassum",
       "description": "Die meisten Gewässer der Karibik bewegen sich mit dem Nordatlantikstrom. Dieses Strömungssystem umgibt die ruhige, klare Sargassosee – eine Fläche, die nach den enormen Mengen an Sargassum darin benannt ist – obwohl immer mehr davon verschwindet. Steigende Temperaturen in Kombination mit nährstoffreichem Abfluss machen das Meer anfälliger für Algenblüten, die große Massen bilden, wenn sie vom Strom zusammengedrückt werden. Die größte solche Masse, der Große Atlantische Sargassum-Gürtel, erstreckt sich nun 8.000 Kilometer über den Ozean. Der stinkende Seetang wird von Strandbesuchern verschmäht, doch aus der Luft sieht er ziemlich cool aus.",
       "copyright": "© JeffGoulden / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c661288b-d420-fa62-0a27-115a875a6ef9_desktop-b017_ds_barbadosseaaerial_gettyimages-1166842396_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d257e51d-d08a-2cf0-8dd6-a1adc6b1546d_desktop-b017_ds_barbadosseaaerial_gettyimages-1166842396_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
+        "CN",
         "DE",
         "GB",
         "KR",
@@ -6621,11 +6631,13 @@
       "title": "Alpenlucht",
       "description": "Vlak bij de grens tussen Frankrijk en Italië in het Franse departement Savoie rijst een berggroep op die bekendstaat als het Mont-Cenismassief. Hoewel de bergen in deze groep niet extreem hoog zijn – de hoogste berg is ongeveer 3600 meter – omvat deze lange bergrug met pieken wel een bijzondere bergpas met een lange geschiedenis: de Col du Mont-Cenis. Deze pas vormt de verbinding tussen de Grajische Alpen en de Cottische Alpen – genoemd naar provincies van het Romeinse Rijk die inmiddels al lang niet meer bestaan. Tegenwoordig is de pas nog steeds belangrijk voor zowel regionaal transport als het reisverkeer, want hij bevindt zich tussen Grenoble en de Italiaanse stad Turijn – beide belangrijke stedelijke centra van de Alpencultuur.",
       "copyright": "© Luca Biolcati / Sime / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a1b0a901-52f2-3906-a58d-eb1ede3ff861_desktop-b027_ds_savoiefrance_estockphoto_2001-388353-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/48222ef3-2193-ceeb-157a-39ca83d6d8a2_desktop-b027_ds_savoiefrance_estockphoto_2001-388353-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CN",
+        "GB",
         "NL"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/7d3e7f55-00e0-b2a7-f4be-cfb89988ed5b_desktop-b027_ds_savoiefrance_estockphoto_2001-388353-01_rm_1080x1920.jpg",
@@ -6645,6 +6657,7 @@
       "markets": [
         "CN",
         "ES",
+        "KR",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/071b3abc-b277-b0fa-9183-529ad24940c5_desktop-b017_ds_ospreyflight_gettyimages-128311945_1080x1920.jpg",
@@ -7045,6 +7058,7 @@
         "BR",
         "CN",
         "HK",
+        "TW",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c01d74c1-0731-f45a-8bcb-e4d5b7f09864_desktop-b017_ds_tanahlotbali_gettyimages-543943108_1080x1920.jpg",
@@ -7058,10 +7072,11 @@
       "title": "Extra-large lovebirds",
       "description": "Sarus cranes are the tallest flying birds in the world, often reaching nearly 6 feet in height. Native to the Indian subcontinent, these cranes are known for their elaborate courtship dances and trumpeting mating calls. Sarus pairs mate for life, and in Indian mythology they symbolize love and fidelity, and their presence is considered a sign of good luck and a healthy ecosystem. Despite their cultural importance, sarus cranes are listed as vulnerable due to habitat loss. This crane couple has found a safe haven here in Jim Corbett National Park, India's oldest national park and a refuge for more than 600 animal species.",
       "copyright": "© Abhishek Mittal / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/487858c0-3c11-0050-4aff-079b7dcfdb7e_desktop-b023_ds_saruscranes_gettyimages-2215265931_3840x2160_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ecc9e8c7-7b29-bb3e-1a77-d8b62f161c8b_desktop-b023_ds_saruscranes_gettyimages-2215265931_3840x2160_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "IN",
         "NZ",
         "US"
@@ -7478,13 +7493,14 @@
       "title": "Go with the gusts",
       "description": "Our paragliding pal here is taking advantage of the many winds that zigzag above Lake Garda, the largest lake in Italy. The steep surroundings give rise to so many winds, in fact, that many of these gales have names. Two are especially important to the local gliding and sailing scenes: the Ora and the Pelèr. On most summer mornings, the vigorous Pelèr blows south until around noon, when the Ora picks up and heads back north. Together, the twin winds create a sailor's superhighway at the narrow northern end of the lake.",
       "copyright": "© Viaframe / Corbis / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/66e4755d-40f5-329a-12bf-7995e4c79511_desktop-b018_ds_lakegardaparaglider_gettyimages-2171168134_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/19b01517-c2d2-81ae-6f9d-8add3ab4c446_desktop-b018_ds_lakegardaparaglider_gettyimages-2171168134_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "FR",
         "NL",
+        "TW",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b0a4c10b-a44d-7d89-911c-a08634729e6b_desktop-b018_ds_lakegardaparaglider_gettyimages-2171168134_1080x1920.jpg",
