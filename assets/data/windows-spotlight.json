@@ -179,10 +179,11 @@
     {
       "id": "spotlight-5c86a6b6633ae16606b14b18ca65d22eaee03bb87413aa3d071321119ebc7d9c",
       "date": "2026-12-17",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/eb2f1d2c-c146-84d6-f94b-cd0ab8234f01_desktop-b020_ds_saguarocactusarizona_gettyimages-1914554204_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f90d79fc-cd2a-68b4-737f-968dcd4813e8_desktop-b020_ds_saguarocactusarizona_gettyimages-1914554204_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CH",
         "TW"
       ],
       "title": "Windows 焦點",
@@ -578,8 +579,9 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "US",
-        "ES"
+        "CN",
+        "ES",
+        "US"
       ],
       "title": "Enchantment awaits",
       "description": "Stunning landscapes lit by spectacular sunsets are a signature look in the Land of Enchantment, but few places in New Mexico are quite as magical as the Ah-Shi-Sle-Pah Wilderness. This landscape not far from the Four Corners is full of oddly shaped hoodoos, looking something like castle walls crowded with fantastical creatures and characters. Popular names for the sandstone figures follow this imaginative thread: The section of the wilderness in our photo is called the Valley of Dreams, populated by the Giant Mushroom, the Chocolate Penguin King, and more.",
@@ -596,6 +598,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CH",
         "NL"
       ],
       "title": "Peddelende ijsbreker",
@@ -1316,7 +1319,8 @@
         "AT",
         "CN",
         "IN",
-        "IT"
+        "IT",
+        "US"
       ],
       "title": "古今交融的城市风光",
       "description": "苏州毗邻赫赫有名的上海，在世界地图上很容易被略过，但这座高度现代化的城市实则底蕴深厚、历史悠久。苏州建城已有 2,500 多年，如今整座城市依托精心规划的城建布局，高楼大厦鳞次栉比。它利落现代的城市风貌借鉴了新加坡首创的城市规划理念，上世纪 90 年代，新加坡与中国达成合作协议，参与苏州的城市开发建设。不过与国内许多大都市一样，在钢筋玻璃构筑的现代楼宇之间，苏州仍保留着往昔古韵，例如古色古香的水乡周庄，以及 50 余座古典园林，其中一些更是已有近千年的历史。",
@@ -1614,7 +1618,7 @@
     {
       "id": "spotlight-95e846c1ee56be8fde0a1bf4c28230a39834e3adf5843aa90878d3ba183047a3",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6ebc25b6-3407-621c-6134-61d4daa812d3_desktop-b021_ds_joshuatreebalancedrock_gettyimages-557771177_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/70e50a3d-05fa-8cc2-a847-6ed625e01082_desktop-b021_ds_joshuatreebalancedrock_gettyimages-557771177_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -1625,7 +1629,8 @@
         "CN",
         "JP",
         "KR",
-        "SE"
+        "SE",
+        "US"
       ],
       "title": "Un parc au bel équilibre",
       "description": "Bien que les arbres éponymes de ce parc soient célébrés à juste titre, la géologie de cette région désertique est tout aussi originale que sa flore. Zone écologique sensible, Joshua Tree fut protégé par le titre de monument national dès 1936 avant d’obtenir le statut de parc en 1994. C’est peut-être l’un des plus récents parcs nationaux du pays, mais ses formations originales de monzogranite, avec leurs rochers en équilibre et leurs empilements de pierre craquelée qui créent des motifs géométriques, remontent à une dizaine de millions d’années. Situé à la jonction de la partie haute du désert des Mojaves et de la partie inférieure du désert du Colorado, ce parc se trouve à environ trois heures de route à l’est de Los Angeles et accueille en général plus de 3 millions de visiteurs par an.",
@@ -2103,11 +2108,12 @@
       "title": "Arcade of antiquity",
       "description": "This interior snapshot brings us to an ancient, open-air arcade—but you won't need a fistful of quarters here. In architectural terms, 'arcade' refers to any long row of arches—in this case, the uppermost of three tiered arcades that partly encircle the El Jem Amphitheatre. Built in the 3rd century CE by the Romans, the Amphitheatre seated as many as 35,000 spectators, making it one of the largest arenas in the empire despite its remoteness. Its stacked arcades offered standing room for droves of gladiator fans, as well as walkways to wander and stretch the legs.",
       "copyright": "© SzymonBartosz / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0dd7ea17-fe7c-1feb-0229-2294466f827f_desktop-b023_ds_eljeminterior_gettyimages-2188510312_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/bc6bf7eb-fde7-6957-b883-37d121f796ec_desktop-b023_ds_eljeminterior_gettyimages-2188510312_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "NL",
         "US",
         "ZA"
       ],
@@ -2454,7 +2460,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "DE"
+        "DE",
+        "NL"
       ],
       "title": "Fröhliches Flattern",
       "description": "Obwohl sie genetisch den Stockenten ähneln, die auf der gesamten Nordhalbkugel bekannt sind, haben Indien-Fleckschnabelenten ein kleineres Verbreitungsgebiet. Dennoch kommen diese Schwimmenten auf dem gesamten indischen Subkontinent vor und bevölkern lieber schilfbewachsene Feuchtgebiete als offenes Wasser. Im Gegensatz zu Stockenten weisen Fleckschnabelenten keinen Dimorphismus auf: Sowohl Männchen als auch Weibchen sind am türkisen Flügelakzent und (wenig überraschend) am gefleckten Schnabel zu erkennen.",
@@ -2937,6 +2944,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "CN",
         "US"
       ],
@@ -3012,11 +3020,12 @@
       "title": "胜利纪念碑与交通",
       "description": "凯旋门始建于拿破仑时代，竣工于波旁王朝复辟时期，用于纪念法国自大革命以来取得的胜利。它既是一座纪念碑，也是一段历史。尽管如此，站在这里你会意识到，巴黎确实是一座真正的 21 世纪大都市：游客们操着各种语言熙攘往来，汽车在戴高乐广场这个巨大的环岛上绕行，来自各个方向的喇叭声此起彼伏。以这个环绕凯旋门的交叉路口为中心，巴黎的十几条主干道呈星形向外辐射，其中包括著名的香榭丽舍大道。",
       "copyright": "© Clement LEONARD / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/32e6cfdc-6395-b482-7982-c23abc943509_desktop-b020_ds_arcdetriompheparis_gettyimages-1885049266_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a10ec398-812f-efad-bae6-33511ff5ee75_desktop-b020_ds_arcdetriompheparis_gettyimages-1885049266_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CA",
+        "CH",
         "CN",
         "US"
       ],
@@ -4366,10 +4375,11 @@
       "title": "翡翠海岸上的岬角",
       "description": "位于布列塔尼北海岸、靠近翡翠海岸西部边缘的 Fort-la-Latte 城堡建于 14 世纪，当时是为了抵御入侵者，如今却迎来了大量游客。英吉利海峡的这片区域之所以有着“翡翠”这样富有色彩的昵称，来源于一位法国商人，他希望借此复刻法国地中海沿岸的蓝色海岸（距离此地以南约 1,290 公里）的盛名。Fort-la-Latte 绝非这一带唯一的古迹：附近的弗雷埃勒角拥有两座风格迥异的灯塔，一座启用于 1950 年，另一座由路易十四下令建于 18 世纪。",
       "copyright": "© Cornelia Dörr / Huber / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/907136ca-ec71-60f0-eaad-d733f27c5097_desktop-b020_ds_capfrehelbrittany_estockphoto_2500-317115-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e0918b78-284e-95af-1606-5c27bf252680_desktop-b020_ds_capfrehelbrittany_estockphoto_2500-317115-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "CN",
         "FR",
         "US"
@@ -5429,10 +5439,11 @@
       "title": "什么是 SUP？",
       "description": "现代立式桨板运动（也称为 SUP）于 20 世纪 40 年代由威基基的冲浪教练开创，目的是为了更好地观察学生和涌来的海浪，因此在 21 世纪前，它主要是一项冲浪运动。到了 21 世纪初，SUP 旅游作为一种在水道、湖泊和海洋上旅游的方式变得流行起来，一些坚持不懈的浆板爱好者会完成 1,600 公里或更长距离的旅程。图中这位浆板爱好者正在探索罗旺戈岛的海岸，这座人烟稀少的小岛是美属维尔京群岛的前哨区域，只能通过水运工具抵达。",
       "copyright": "© cdwheatley / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a39d17f3-334c-56c1-c07a-f21853d010a5_desktop-b018_ds_lovangocayusvi_gettyimages-902221008_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/085f95c1-97ec-a229-009d-845d448122cf_desktop-b018_ds_lovangocayusvi_gettyimages-902221008_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CH",
         "CN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/59a8a459-9a7b-a60f-2beb-e708ab8bcbc3_desktop-b018_ds_lovangocayusvi_gettyimages-902221008_1080x1920.jpg",
@@ -7376,6 +7387,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "CN",
         "JP",
         "TW",
@@ -7625,6 +7637,7 @@
         "CN",
         "FR",
         "MX",
+        "NL",
         "SE",
         "ZA"
       ],
@@ -8101,7 +8114,7 @@
       "title": "熠熠生辉的多伦多",
       "description": "加拿大最大的城市多伦多沿着安大略湖 (Lake Ontario) 西北岸不断延展，临湖远眺对岸，其天际线美不胜收。这座城市拥有近 300 万人口，将现代化摩天大楼、错落有致的住宅塔楼与湖畔绿茵空间完美相融，独具特色。在城市天际线中，最醒目的当属加拿大国家电视塔 (CN Tower)，这座混凝土结构的通信兼观景塔采用独特的锥形设计，旨在增强结构稳定性和抗风能力。塔楼高 553 米，是世界上最高的独立式建筑之一，也是这座湖畔都会的真正地标。",
       "copyright": "© mbbirdy / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e51c6048-68e8-06e8-7bb4-ffa36c56c6ff_desktop-b023_ds_torontoskyline_gettyimages-165090427_3840x2160_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4738306b-d919-d333-3c1e-b33464f3bedf_desktop-b023_ds_torontoskyline_gettyimages-165090427_3840x2160_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
