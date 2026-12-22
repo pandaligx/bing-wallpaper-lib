@@ -19,6 +19,40 @@
       "card": "88d45b5a334c14eac04ab39e5d858a5d09eeb82e359ad967eb164f4928f6b22d"
     },
     {
+      "id": "spotlight-aad60c86ff710e13ff841e9f17b429479201d2f36210dd4516b02e63b1577677",
+      "date": "2026-12-22",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/fe430c03-9416-04f1-c931-773d4cf00cc5_desktop-b025_ds_sigylechatelfrance_shutterstock_2626913111_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "NZ"
+      ],
+      "title": "Of ruins and revolution",
+      "description": "A symbol of France's long-crumbled feudal legacy, this castle ruin is all that remains of fortifications that defended this spot beginning in the 10th century. First noted in Roman times by the Latin name 'segiacum castrum', the Château de Sigy-le-Châtel grew over the following millennium as numerous nobles passed its ownership around – until one, a provincial marquis, met the guillotine during the French Revolution. Once the dust had settled, private ownership of the grounds resumed and persists to this day – but most of the neglected complex was demolished around 1850.",
+      "copyright": "© Richard Semik / Shutterstock",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/7363b422-a381-006d-027b-a82bd6ab4334_desktop-b025_ds_sigylechatelfrance_shutterstock_2626913111_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "4f85bb33fc072a7d3a76926117537c851cc492dbb89441e851915ecf33c5143a"
+    },
+    {
+      "id": "spotlight-80188c2f7680a0185d61b2b89db616e7048d40cc2011104fd9a02244d60553bc",
+      "date": "2026-12-22",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/94fc1992-679f-e3fb-cca4-2ecf78fa8a62_desktop-b023_ds_samitilakesikkim_gettyimages-898203888_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "US"
+      ],
+      "title": "Stony shores",
+      "description": "Located within India's Khangchendzonga National Park along the strenuous Goecha La trek, Samiti Lake sits at 13,800 feet above sea level, offering a rest stop with reflective views of the surrounding heights. Khangchendzonga (more often spelled Kangchenjunga) is the third-highest mountain in the world after Mount Everest and K2, and many of the summits that form its impressive massif are visible from Samiti's shores. It may be tough to turn one's gaze downward on this peak-packed route, but it's worth it: Rhododendrons bloom throughout the park in the spring, and wildlife like red pandas and Himalayan black bears roam the forests.",
+      "copyright": "© saptarshi mandal photography / Moment / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0d6472b7-e765-ff0e-902d-cb6b0717e0c8_desktop-b023_ds_samitilakesikkim_gettyimages-898203888_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "4f85bb33fc072a7d3a76926117537c851cc492dbb89441e851915ecf33c5143a"
+    },
+    {
       "id": "spotlight-a6a13612f1fe5c50d5c3befd38d11cdcd1690a9cddd8e06deab6db3a452d91b5",
       "date": "2026-12-21",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/2a09a45c-fd55-b121-68e5-2a6ea7e1aad0_desktop-b020_ds_flamingofloreanagnp_alamy-2rteaed-34094615_3840x2160.jpg",
@@ -268,10 +302,11 @@
     {
       "id": "spotlight-4e03373c91ae17213335298eeeebb526733aad0b702624ec1dcee8f61587d37d",
       "date": "2026-12-17",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/296612fb-0643-eb58-b8a0-9736879e9f13_desktop-b024_ds_picodelazarza_gettyimages-1379132549_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9405d78b-1079-a277-ca55-f9286cfff8de_desktop-b024_ds_picodelazarza_gettyimages-1379132549_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "GB",
         "US"
       ],
@@ -358,11 +393,12 @@
     {
       "id": "spotlight-a50673a4eef9ed2b7da7425bd78c3e2e26c854704a76b144e2164d298d11de9e",
       "date": "2026-12-16",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8a110340-f304-d122-9411-19506f799b1e_desktop-b017_ds_paraglidercomptonuk_gettyimages-122131062_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/446700d5-9e67-db5a-0a78-3753c683d08f_desktop-b017_ds_paraglidercomptonuk_gettyimages-122131062_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "DE"
       ],
       "title": "径直飞过康普顿湾",
       "description": "当西南风吹向海岸时，康普顿湾的气候条件非常适合在英吉利海峡上空进行各种极限运动。帆板冲浪、风筝冲浪以及图中展示的滑翔伞运动在怀特岛的这个角落十分流行。不喜欢高空或海浪？你可以踏上环绕海湾海岸的怀特岛沿海小径，欣赏美丽的风景。这条小径全长 110 公里，环绕整个岛屿，沿途穿过数十个风景秀丽的海滨小镇。",
@@ -526,7 +562,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "title": "无尽的山丘",
       "description": "越南的许多省份都是广受欢迎的旅游胜地，但有些省份仍因地处偏远而相对鲜为人知，高平省 (Cao Bang) 便是这样一处隐秘的瑰宝。该省位于越南东北部的高原地带，与中国广西壮族自治区接壤。据说，高平省大约 90% 的地区由森林茂密的山地组成，大部分都是近乎垂直的陡峭地貌，从这张图片中便可见一斑。稻田通常分布在地势平坦的地方，也点缀着山坡。满目苍翠中还跃动着湛蓝的水花 - 板约瀑布 (Ban Gioc Falls) 便位于该省，它是越南最美丽的瀑布之一。",
@@ -539,10 +576,11 @@
     {
       "id": "spotlight-d5bab228c7d1c243cbe1f4dddfac7386f9560db41a42be515dd4128c9ed9984e",
       "date": "2026-12-15",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c2d111d8-5c74-eb16-d2d0-2b6804cc9a8e_desktop-b021_ds_elpenoncolombia_shutterstock_466223870_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/51f78d1d-fe92-5e50-7334-20ea8d0e17b5_desktop-b021_ds_elpenoncolombia_shutterstock_466223870_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "CN",
         "HK",
         "TW"
@@ -2332,7 +2370,8 @@
         "BR",
         "CH",
         "CN",
-        "IT"
+        "IT",
+        "NZ"
       ],
       "title": "奥林匹克规格的景观",
       "description": "奥林匹克国家公园 (Olympic National Park) 的主体部分保护着华盛顿州西部内陆深处的森林和雨林，一处狭长的公园飞地则沿着该州人烟稀少的太平洋海岸线绵延。这片美国的独特角落常年寒冷多雨，但在温暖的月份里，那些敢于前来探险的人们却能领略到罕见的景观。除了令人惊叹的海蚀柱和岸边的岩石奇观外，游客还能欣赏到种类繁多的野生动物，比如海鸟、水獭以及生活在潮池里的小型海洋生物 - 所有这些都受到奥林匹克海岸国家海洋保护区 (Olympic Coast National Marine Sanctuary) 的庇护，该保护区覆盖了华盛顿州的大部分外海岸地带。",
@@ -2355,7 +2394,8 @@
         "CA",
         "CN",
         "HK",
-        "IT"
+        "IT",
+        "US"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b36f6863-6872-0b16-2e4d-c3739b718249_desktop-b025_ds_catspawnebula_nasa_54644815047_514af7d791_1080x1920.jpg",
@@ -4115,10 +4155,11 @@
       "title": "阿尔卑斯山中的蓝宝石",
       "description": "莫尔韦诺湖 (Lake Molveno) 位于布伦塔多洛米蒂山 (Brenta Dolomites) 的山脚下，宛如一颗未经雕琢的蓝宝石，在粗犷环境的映衬下格外美丽 - 而在蓝色时光（即黎明或黄昏时分的短暂时段）下，整片景观又会笼罩在湛蓝的光晕中，令人迷醉。这个泛着蓝绿色泽的高山湖泊拥有多处“蓝旗”海滩，因其出色的水质和卓越的环境管理而受到表彰，深受注重环保的游客喜爱。坐落于陡峭湖畔的莫尔韦诺镇，是探索附近阿达梅洛布伦塔自然公园 (Adamello Brenta Natural Park) 的理想起点。该公园中生活着棕熊、羱羊和金雕等野生动物。",
       "copyright": "© boerescul / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/54f2f374-18da-6274-1c01-403e3cc6e62c_desktop-b022_ds_molvenolaketrentino_gettyimages-2203104728_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/30aa995a-dafd-29ad-5a9c-2f6e45959f0c_desktop-b022_ds_molvenolaketrentino_gettyimages-2203104728_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "CN",
         "GB",
         "NO",
@@ -4332,10 +4373,11 @@
       "title": "布拉尼克堡垒",
       "description": "这座经过重建的城堡既以其德语旧名“Rihemberk”为人所知，也因其附近的一座斯洛文尼亚现代小镇而被称为“布拉尼克城堡”(Branik Castle)。在众多曾矗立于此山顶的城堡中，它是最晚建成的一座。此地最早由罗马人筑垒设防，之后先后成为多个贵族家族的居所，最早的记录可追溯至 13 世纪。数百年间，随着建筑群几经易主，历任所有者不断对其进行改造和扩建 - 直到二战期间，游击队用炸药重创城堡，这一进程才戛然而止。战后，前南斯拉夫将此地收归国有，但直到 20 世纪 80 年代才启动重建工作 - 尽管如今城堡外观已修缮一新，但部分战前风貌仍未能恢复。",
       "copyright": "© Samo Trebizan / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c835a692-6027-79e7-5425-d0a6207d5f82_desktop-b025_ds_rihemberkslovenia_shutterstock_1166990035_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/86e8ab50-c183-6ec7-6639-9b12394833d6_desktop-b025_ds_rihemberkslovenia_shutterstock_1166990035_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "CN",
         "US"
       ],
@@ -4388,12 +4430,13 @@
       "title": "The Bromo bunch",
       "description": "In the middle of a vast, dry plain dubbed the Sea of Sand, a whole family of volcanoes rises near the eastern end of Earth's most populous island. Mount Bromo sits low and flat as it billows smoke in our photo's center-left, while lofty Mount Semeru (the highest point here on Java) rises in the distance. Rounding out the bunch are the cinder cone Mount Batok, standing just above Bromo in the foreground, and the ridges of Jambangan and Widodaren just behind. Still mostly active, the massif is an important pilgrimage site for Javanese Hindu people, and the area has been a protected wilderness for more than a century.",
       "copyright": "© chain45154 / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e809cb49-9e6c-6759-7f91-6a041ac47a17_desktop-b019_ds_mountbromoindonesia_gettyimages-1676168459_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/43928b55-a2c6-9f33-f772-816da7200a2d_desktop-b019_ds_mountbromoindonesia_gettyimages-1676168459_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
         "CN",
+        "DE",
         "KR",
         "US"
       ],
@@ -4563,7 +4606,7 @@
       "title": "Of circles and stars",
       "description": "Seeing outer space from this stone circle on the outskirts of Scotland, it's easy to imagine prehistoric people gazing at the same shooting star-filled sky in ages long past—and we're not even sure how long. It's estimated that the standing stones of the Ring of Brodgar were placed between 4,000 and 4,500 years ago, but precisely dating the site has proved difficult even with modern methods. Digs on the Ness of Brodgar—the wider UNESCO site that includes the ring—have revealed dozens of structures as old as 5,500 years, so after decades of study there are still more questions than answers about its age. Not to mention its purpose—though like other stone circles, especially its southerly cousin Stonehenge, it's hypothesized to have been a tool for ancient astronomers.",
       "copyright": "© Amy Sparwasser / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/637ac95d-093f-943a-ce32-8cdb0a661f8f_desktop-b024_ds_ringofbrodgar_gettyimages-1412725934_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b5e05ac1-ac24-4815-f612-ce452363bd3e_desktop-b024_ds_ringofbrodgar_gettyimages-1412725934_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -4571,6 +4614,7 @@
         "BE",
         "BR",
         "CN",
+        "DE",
         "TW",
         "US"
       ],
@@ -4687,6 +4731,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "IN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b26a3472-afd7-9a37-565d-f12e57ba5470_desktop-b021_ds_canalofthepiratesmexico_gettyimages-2159747544_1080x1920.jpg",
@@ -5201,6 +5246,7 @@
       "markets": [
         "CA",
         "CN",
+        "NZ",
         "SE",
         "US"
       ],
@@ -5215,12 +5261,13 @@
       "title": "觐见皇帝之地",
       "description": "巍峨的德里红堡矗立在旧德里熙熙攘攘的街道之中，回荡着印度辉煌历史的余韵。这座城堡由莫卧儿皇帝沙·贾汗于 17 世纪中叶下令建造，因其红色砂岩城墙而得名，巧妙融合了波斯、帖木儿和印度建筑风格。从宏伟的拉合尔门，到私人接见厅 Diwan-i-Khas 中精雕细琢的装饰，这里的每一处壁龛都仿佛在诉说着一段尘封的历史。图片展示了公众接见厅 Diwan-i-Am 精雕细琢的柱子和天花板，该接见厅是民众向皇帝呈递诉求和请愿的集会场所。",
       "copyright": "© Arnav Pratap Singh / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5a3d489f-46a8-22bb-d69d-2620d2d032f0_desktop-b021_ds_redfortdelhi_gettyimages-1484320962_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9158c96e-c8d3-62f6-3f95-43c4ca42fbdb_desktop-b021_ds_redfortdelhi_gettyimages-1484320962_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
         "CN",
+        "DE",
         "SE",
         "US"
       ],
@@ -5424,6 +5471,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "IN",
         "IT",
         "US",
         "ZA"
@@ -6135,6 +6183,7 @@
         "CN",
         "DE",
         "KR",
+        "NZ",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/15c68a41-eaf5-059a-6d1c-aaf1c92474b8_desktop-b024_ds_cannonbeachor_superstock_7008-69764746_1080x1920.jpg",
@@ -7097,6 +7146,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "IN",
         "NZ",
         "US"
       ],
