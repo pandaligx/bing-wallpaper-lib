@@ -21,10 +21,11 @@
     {
       "id": "spotlight-aad60c86ff710e13ff841e9f17b429479201d2f36210dd4516b02e63b1577677",
       "date": "2026-12-22",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/fe430c03-9416-04f1-c931-773d4cf00cc5_desktop-b025_ds_sigylechatelfrance_shutterstock_2626913111_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c8c38701-8daa-9ed8-54ea-56bd870ca455_desktop-b025_ds_sigylechatelfrance_shutterstock_2626913111_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "NL",
         "NZ"
       ],
       "title": "Of ruins and revolution",
@@ -464,10 +465,11 @@
     {
       "id": "spotlight-335a8fc839571e354620111b9a7675469759418019ec173d359e8b908f56417c",
       "date": "2026-12-16",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/bf49dc96-ebb6-46fe-ef4b-55741a9d90c8_desktop-b023_ds_lakemisurinaitaly_gettyimages-2178056553_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0236de48-cc8b-3869-d473-7119375c0b9b_desktop-b023_ds_lakemisurinaitaly_gettyimages-2178056553_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "NO"
       ],
       "title": "Windows-søkelyset",
@@ -1254,7 +1256,8 @@
       "markets": [
         "CA",
         "JP",
-        "NO"
+        "NO",
+        "US"
       ],
       "title": "Blazing boulders",
       "description": "The Bay of Fires is named not for its notable ember-coloured granite (whose tint is actually a crust of orange lichen), but for bonfires spied here from the sea by a British ship captain in 1773. Those fires belonged to the Aboriginal Tasmanians, who were first to enjoy the beauty of this wild island, now one of the six states of Australia. The Bay of Fires' wave-washed white sands frequently earn it a ranking on world's-best-beach lists, even beating out mainland mainstays such as Bondi Beach and Surfers Paradise.",
@@ -1713,10 +1716,11 @@
     {
       "id": "spotlight-92d3e04145d252bd51f32a7705a0d6e18e7c1564ab8bd517415d4c02924379f1",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3acc004c-9d0d-8dd0-7ad3-bd2e8ae1677e_desktop-b022_ds_panamacityskyline_gettyimages-1138464620_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/36ad4733-32ba-e376-c1b1-6a4f44483247_desktop-b022_ds_panamacityskyline_gettyimages-1138464620_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "NL",
         "US"
       ],
       "title": "A canal-centered capital",
@@ -2301,6 +2305,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "CH",
         "DE",
         "IN"
@@ -3385,6 +3390,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "ES",
         "MX",
         "NL",
@@ -3726,6 +3732,7 @@
         "AU",
         "CN",
         "KR",
+        "NL",
         "SE",
         "US",
         "ZA"
@@ -3741,10 +3748,11 @@
       "title": "A paddle in the panhandle",
       "description": "On a map, the Alaska Panhandle appears as a tangled maze of straits, inlets, and fjords such as Tracy Arm—peeped here through a rift in the ice as a kayaker plies the cold water. Tracy Arm, like other fjords around the capital city of Juneau, is part of a vast network of navigable waterways that extend a thousand miles: the legendary Inside Passage. Sheltered from the open Pacific, cruise ships, ferries, shipping and fishing vessels, and even recreational craft can sail the passage all the way from Olympia, Washington, to Skagway, Alaska—and everywhere in between.",
       "copyright": "© John Hyde / Alaska Stock - Design Pics / Alaska Stock / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5ff8bc23-a03f-39fc-abe9-b71640f7449b_desktop-b025_ds_kayakertracyarmak_superstock_4289-9478_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/453e20e8-cba6-da51-146b-d64d58ab9e96_desktop-b025_ds_kayakertracyarmak_superstock_4289-9478_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CH",
         "CN",
         "GB",
         "US"
@@ -4133,10 +4141,11 @@
       "title": "Tree hugger in training",
       "description": "Three-toed sloth cubs are born complete with claws and a scratchy fur coat, clinging to their mothers for about 5 months after their birth. While they nurse constantly for about the first month, they also get an early intro to adult sloths' vegetarian diet by licking leftover leaf fragments from their mother's mouth. Sounds a little gross, but this helps the cub learn which leaf varieties are safe to eat—a skill that'll serve it well for a long time to come, since wild sloths can live 30 years or more.",
       "copyright": "© Kevin Schafer / The Image Bank / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3637dc88-c25b-8c47-0c8c-5d95196f76bb_desktop-b025_ds_slothmotherandcub_gettyimages-528127160_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0a4a8f07-ac7c-58db-2d65-eb3ac856caeb_desktop-b025_ds_slothmotherandcub_gettyimages-528127160_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CH",
         "CN",
         "NL",
         "US"
@@ -4194,7 +4203,7 @@
       "title": "通往大海的“窗户”",
       "description": "我们正透过 Portitxol 拱门凝望大海，这座引人注目的岩石构造位于西班牙历史悠久的渔业中心拉埃斯卡拉附近。它由风和海浪侵蚀而成，自古以来便为人类所欣赏。不远处的罗马遗迹表明，早在公元前 575 年，人们就已在地中海的这片水域捕捞和腌制鱼类了。如今，这座天然拱门成为摄影师和游客探索耀眼夺目的布拉瓦海岸时最喜爱的景点之一。",
       "copyright": "© CRISTIAN IONUT ZAHARIA / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/57ea301c-80ff-4e85-7bb9-92cf037ede3e_desktop-b021_ds_portitxolarchspain_shutterstock_614842184_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c9bc3d05-a787-60cf-e925-4a4c38b87cbe_desktop-b021_ds_portitxolarchspain_shutterstock_614842184_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -4202,6 +4211,7 @@
         "CN",
         "DE",
         "KR",
+        "NL",
         "NZ",
         "SE",
         "US"
@@ -5049,6 +5059,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "CA",
         "CN",
         "NO",
@@ -5771,6 +5782,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "BR",
         "CA",
         "CN",
@@ -6647,12 +6659,13 @@
       "title": "渴了吗？",
       "description": "不妨将这张汹涌的阿尔卑斯山急流照片保存下来，每天提醒你补充水分。我们眼前的河流名为 Gelgia，从马尔莫雷拉湖奔涌而下，该湖是位于瑞士格劳宾登州高海拔地区的水库。瑞士素有“欧洲水塔”之称，拥有巨大的淡水储量，占欧洲大陆饮用水供应量的 6%。除此之外，欧洲最重要的两条城市河流 - 莱茵河和罗讷河 - 均发源于瑞士，其源头都是像 Gelgia 河这样的不起眼的山间溪流。",
       "copyright": "© Abstract Aerial Art / Digital Vision / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0c80096d-03ab-7162-8d56-6b1d7cc9355b_desktop-b019_ds_laidamarmorera_gettyimages-1166021145_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/fcb2c947-6dab-8ab1-c50d-a13d30350618_desktop-b019_ds_laidamarmorera_gettyimages-1166021145_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
-        "JP"
+        "JP",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/2b6a9cc4-7d83-c17b-9c89-10e568c743d0_desktop-b019_ds_laidamarmorera_gettyimages-1166021145_1080x1920.jpg",
       "portrait_width": 1080,
@@ -7112,10 +7125,11 @@
       "title": "A Spanish sunset sizzles",
       "description": "As a warm sunset glows up the Ullíbarri-Gamboa Reservoir, the scent of red-hot charcoal grills and the sound of popping wine corks cue the start of dinnertime in nearby&nbsp;Vitoria-Gasteiz—a cultural hub for the Basque Country, a historic region split between Spain and France. The Spanish side—known in Basque as Hegoalde—encompasses most of the population and territory, including Vitoria-Gasteiz and metropolitan Bilbao, comprising an autonomous community of Spain. The northern French side, or Iparralde, is much smaller but packs plenty of culture and scenery, from Biarritz to Bayonne and beyond.",
       "copyright": "© ARUIZHU / istock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f83130f0-0b07-0e75-bb33-2aa1ba959906_desktop-b027_ds_ullibarrireservoirspain_gettyimages-1208097323_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/01d57dc7-f0f0-68c4-4540-1ac3491372b7_desktop-b027_ds_ullibarrireservoirspain_gettyimages-1208097323_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CH",
         "CN",
         "ES",
         "MX",
