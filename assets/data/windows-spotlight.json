@@ -248,7 +248,7 @@
     {
       "id": "spotlight-54b03d3e9581d44998037fc57be683ae47b4a60c3e4a0d51ca2ff58ab30f2a90",
       "date": "2026-12-17",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e49e976b-cbe9-5534-5373-3da563deedef_desktop-b019_ds_treasureislandmichigan_gettyimages-1610654171_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d6dd630a-8b52-7e71-4923-665b24608589_desktop-b019_ds_treasureislandmichigan_gettyimages-1610654171_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -616,11 +616,12 @@
     {
       "id": "spotlight-433d795c59c8c50c1eeba2b812fbccc3ef67774b04f2255ad2c467b0999c049a",
       "date": "2026-12-15",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d7bb42b9-bd21-5429-3595-bf5eb0330c69_desktop-b022_ds_florianopolisbrazil_gettyimages-570298545_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/840a523b-77ca-f72f-34af-15e3525b6e84_desktop-b022_ds_florianopolisbrazil_gettyimages-570298545_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
+        "BR",
         "DE",
         "FR",
         "JP"
@@ -696,6 +697,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "CA",
         "IT"
       ],
@@ -924,7 +926,8 @@
       "markets": [
         "CN",
         "HK",
-        "TW"
+        "TW",
+        "US"
       ],
       "title": "警戒的美洲驼",
       "description": "美洲驼原产于南美洲，但作为忠诚的驮运动物和优质的羊毛来源，它们已经被引进到世界各地。美洲驼也是“活的割草机”，它们积极啃食草地，帮助将草坪修剪得整洁美观。有用吗？当然，但这些毛茸茸的捣蛋鬼也会惹来麻烦。2016 年，在法国比利牛斯山脉的这一带，一群被“雇佣”来帮助维护露营地的美洲驼蜷缩在一条铺设的道路上取暖，恰好挡住了环法自行车赛的道路。（幸运的是，这些特立独行的驼科动物在自行车手到来之前就迅速逃走了，避免了一场连环碰撞。）",
@@ -1289,6 +1292,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "US",
         "ZA"
       ],
       "title": "高地茶园",
@@ -2174,7 +2178,7 @@
       "title": "Arcade of antiquity",
       "description": "This interior snapshot brings us to an ancient, open-air arcade—but you won't need a fistful of quarters here. In architectural terms, 'arcade' refers to any long row of arches—in this case, the uppermost of three tiered arcades that partly encircle the El Jem Amphitheatre. Built in the 3rd century CE by the Romans, the Amphitheatre seated as many as 35,000 spectators, making it one of the largest arenas in the empire despite its remoteness. Its stacked arcades offered standing room for droves of gladiator fans, as well as walkways to wander and stretch the legs.",
       "copyright": "© SzymonBartosz / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/bc6bf7eb-fde7-6957-b883-37d121f796ec_desktop-b023_ds_eljeminterior_gettyimages-2188510312_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0dd7ea17-fe7c-1feb-0229-2294466f827f_desktop-b023_ds_eljeminterior_gettyimages-2188510312_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -2253,6 +2257,7 @@
       "height": 2160,
       "markets": [
         "BR",
+        "CN",
         "IN",
         "NZ",
         "TW"
@@ -2452,7 +2457,8 @@
         "BR",
         "CA",
         "CN",
-        "IN"
+        "IN",
+        "US"
       ],
       "title": "Laços com o céu",
       "description": "Nesta foto nítida tirada da Estação Espacial Internacional, vemos as margens recortadas de um lago salgado do Cazaquistão com uma ligação histórica com a exploração espacial. No inverno de 1976, o Lago Tengiz foi o cenário de uma operação de resgate que mobilizou todos os esforços e equipes disponíveis, quando uma espaçonave soviética Soyuz caiu no gelo em temperaturas abaixo de zero, deixando a tripulação submersa por nove horas até ser resgatada. Uma agitação muito maior do que a habitual para este lago pacífico, que mais parece um banhado: hoje em dia, quem observa os céus de Tengiz tem muito mais chance de ver apenas aves chegando para pousar, com mais de 300 espécies (incluindo 22 ameaçadas de extinção) que consideram este sítio Ramsar seu lar.",
@@ -2922,12 +2928,13 @@
       "title": "苏必利尔湖区胜地",
       "description": "在阿波斯特尔群岛（Apostle Islands 音译，字面意思为“使徒岛”）的 22 座岛屿中，恶魔岛独树一帜，不仅因为它顽劣的名称与所在群岛的虔诚称号形成鲜明对比。岛上的洞穴四周环绕着苏必利尔湖，当湖浪拍打洞穴时，会发出低吟声和轰鸣声，或许就是该岛名称的由来：据说，当地的奥吉布瓦人曾警告称这些石灰岩洞穴中有恶灵出没。如果这没有吓退你，你可以租一艘皮划艇尽情探索这座小岛的里里外外。或者，如果你在冬季前来游览，并且冰层足够坚固，也可以在雪地中徒步，或者穿上雪鞋，近距离观赏此地形成的巨型冰锥。",
       "copyright": "© Ali Majdfar / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/92fa13ce-f8f0-dbf7-9cd2-b0122bc46886_desktop-b020_ds_apostleislandswisconsin_gettyimages-1161872974_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/10c29f55-5258-8488-a79e-62b0dec1ea7a_desktop-b020_ds_apostleislandswisconsin_gettyimages-1161872974_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
-        "MX"
+        "MX",
+        "NO"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/83066bc2-3d3d-b2d9-fb8e-e290048a45c7_desktop-b020_ds_apostleislandswisconsin_gettyimages-1161872974_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3117,6 +3124,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "CN",
         "KR",
         "NZ",
@@ -3221,6 +3229,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "CN",
         "KR",
         "NO",
@@ -3243,6 +3252,7 @@
       "markets": [
         "AT",
         "AU",
+        "CA",
         "CN",
         "GB",
         "US"
@@ -4250,6 +4260,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "CN",
         "TW",
         "US"
@@ -4479,11 +4490,12 @@
       "title": "斯托克斯内斯的日落",
       "description": "西角山 (Vestrahorn) 从冰岛东南部海岸拔地而起，其如角般嶙峋的山峰映衬着斯托克斯内斯海滩 (Stokksnes Beach) 的黑色火山沙，气势恢宏。这座山体由古老的辉长岩和花斑岩构成，是冰岛少数由侵入火成岩而非地表熔岩形成的山脉之一。斯托克斯内斯海岬的天空变幻莫测，海面如镜面般倒映着巍峨山峰，这种神秘氛围深受摄影师喜爱，除此以外，它还承载着重要的文化意义：西角山在当地的民间传说中占据重要地位，其雄伟身姿还被印在了冰岛的邮票上。",
       "copyright": "© Pilat666 / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6c187983-32a3-41c3-0500-ac17dde0dc19_desktop-b023_ds_vestrahornsunset_gettyimages-2226372159_3840x2160_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/01bf9a81-af0b-4e7f-db45-3c0a5eddab76_desktop-b023_ds_vestrahornsunset_gettyimages-2226372159_3840x2160_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "NO",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0281a394-9e06-d42d-a87d-28e6922f012b_desktop-b023_ds_vestrahornsunset_gettyimages-2226372159_1080x1920.jpg",
@@ -4516,7 +4528,7 @@
       "title": "Around the bend",
       "description": "The mirror-calm surface of the Snake River reflects the majesty of the Teton mountain range here at Oxbow Bend, a favorite spot for wilderness photographers. Within the borders of Wyoming's Grand Teton National Park, these mountains are a protected habitat, as are the Snake River and the wetlands it supports. These lush wetlands make up only one of the park's several ecological zones. The different ecosystems range from the high slopes of the treeless alpine tundra, to the densely forested subalpine zone, and finally open out to a vast sweep of sagebrush plains and wetlands.",
       "copyright": "© John Morrison / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c1776e73-d2d1-2885-fabc-d68a8f3c47eb_desktop-b020_ds_oxbowbendgrandteton_gettyimages-1487374229_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ed1b9c94-8db1-4787-e677-758fde07ca6d_desktop-b020_ds_oxbowbendgrandteton_gettyimages-1487374229_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -4854,6 +4866,7 @@
       "markets": [
         "BE",
         "CN",
+        "NO",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/ca480814-6baf-9b47-b3d9-495bdadfe045_desktop-b023_ds_juniperjoshuatree_superstock_1439-67886892_1080x1920.jpg",
@@ -5135,14 +5148,15 @@
       "title": "鱼儿要小心",
       "description": "鲜亮的羽翼和精准的捕猎技巧，使得翠鸟科鸟类成为全球观鸟者的最爱。普通翠鸟遍布欧洲、亚洲和北非，常常如同蓝色电光般一闪而过，俯冲捕捉水中猎物。在静息时 - 比如这只摄于德国的个体 - 翠鸟通常会一动不动地栖于水面上方，耐心地搜寻游鱼踪迹。如果根本看不到翠鸟的身影，可能意味着生态系统出现了问题：翠鸟对水质高度敏感，因此被视为指示物种。",
       "copyright": "© Photo Art / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/33c3ca8c-63b3-f264-5ee9-a34964b39665_desktop-b023_ds_kingfishergermany_gettyimages-1352980505_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/544b22a1-80a4-ee64-0c21-3cc1a9b43740_desktop-b023_ds_kingfishergermany_gettyimages-1352980505_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
         "CN",
         "JP",
-        "NL"
+        "NL",
+        "NO"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/400bcc56-e427-fccd-902f-330e00f6cf41_desktop-b023_ds_kingfishergermany_gettyimages-1352980505_1080x1920.jpg",
       "portrait_width": 1080,
@@ -5757,6 +5771,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "CA",
         "CN",
         "FR",
@@ -5855,6 +5870,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/3f8243a0-ef3b-20cb-88f8-6fe5e3c7da5c_desktop-b026_ds_bormioitaly_gettyimages-2234542218_1080x1920.jpg",
@@ -6789,10 +6805,11 @@
       "title": "Windows-søkelyset",
       "description": "Utforsk verden i bilder direkte fra skrivebordet. Finn ut mer om dagens bakgrunnsbilde, eller velg et nytt.",
       "copyright": "© Marco Bottigelli / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f5c2ada6-74ab-493f-d72d-486ea0b9928b_desktop-b024_ds_whiterhinonamibia_gettyimages-2226254547_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f3b8c032-d74b-72d3-f464-917def1dee0e_desktop-b024_ds_whiterhinonamibia_gettyimages-2226254547_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "FR",
         "NO",
         "US"
