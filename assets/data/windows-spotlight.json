@@ -2,6 +2,23 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-eb49da00152197360c3ea07229b8e3072f617a57eef9fa458a11907063a46e42",
+      "date": "2026-12-22",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d7805153-5f05-a3ae-abfc-2d0763a99502_desktop-b025_ds_avalanchefallsnh_gettyimages-173309641_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CN"
+      ],
+      "title": "让我们登上山峡更高处",
+      "description": "如果你想知道新罕布什尔州为何有着“花岗岩州”的昵称，弗兰科尼亚山峡州立公园 (Franconia Notch State Park) 便是最佳例证。该山峡中遍布康威花岗岩 (Conway granite) 峭壁和山崖，是穿越白山山脉 (White Mountains) 最重要的通道之一，而白山山脉覆盖了新罕布什尔州约四分之一的区域。在这个绿意盎然的夏日，我们正漫步于溪峡 (Flume Gorge) 中的小径，这是一条 3.2 公里的环形步道，沿途可以欣赏到 27 米高的花岗岩峭壁，巍然耸立于湍急的弗卢姆溪 (Flume Brook) 和雪崩瀑布 (Avalanche Falls) 之上。",
+      "copyright": "© Noppawat Tom Charoensinphon / Moment / Getty Images Plus",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/3118c8ed-0dfb-c80b-f1d7-9e4054e80129_desktop-b025_ds_avalanchefallsnh_gettyimages-173309641_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "88d45b5a334c14eac04ab39e5d858a5d09eeb82e359ad967eb164f4928f6b22d"
+    },
+    {
       "id": "spotlight-a6a13612f1fe5c50d5c3befd38d11cdcd1690a9cddd8e06deab6db3a452d91b5",
       "date": "2026-12-21",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/2a09a45c-fd55-b121-68e5-2a6ea7e1aad0_desktop-b020_ds_flamingofloreanagnp_alamy-2rteaed-34094615_3840x2160.jpg",
@@ -303,12 +320,13 @@
     {
       "id": "spotlight-bfa468ca1127108b47f833300ff33dd5246e3736c3b298b72ba37cd89f851ee9",
       "date": "2026-12-16",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c13d9e7a-a08b-4df9-21b5-5c1640ba6773_desktop-b023_ds_sanrafaelglacierchile_gettyimages-1296770879_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/df3a2044-8a16-c1b1-e739-525a7ffb97ee_desktop-b023_ds_sanrafaelglacierchile_gettyimages-1296770879_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
-        "FR"
+        "FR",
+        "US"
       ],
       "title": "A crumbling giant",
       "description": "This sweeping tendril of frosty blue looks impossibly large on its own, but it's just one exit glacier of the enormous Northern Patagonian Ice Field – one of the world's biggest masses of ice. At the point where it meets San Rafael Lake, huge icebergs often crumble off the glacier's edge into the tidal waters below, which connect to the Pacific Ocean via a series of channels and fjords. The thunderous spectacle is popular with tourists, who flock to cruise boats and kayak tours for a closer look at the calving action.",
@@ -1579,11 +1597,12 @@
     {
       "id": "spotlight-b2624a8c91cf2cfcadcb57d4b4692cf01f8c8cc2f115b04cf7a5b56bb0ee4e29",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/df05648b-b88d-b057-a98a-666af56ff2ec_desktop-b019_ds_commonmerganser_gettyimages-2185652772_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/449394f5-f7a8-d8bf-580e-56c9e13d6c0a_desktop-b019_ds_commonmerganser_gettyimages-2185652772_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BR",
+        "IT",
         "JP",
         "KR",
         "US"
@@ -2439,12 +2458,13 @@
       "title": "Negócio de risco",
       "description": "Corral del Risco é uma faixa litorânea selvagem e rochosa perto de Punta de Mita, uma cidade turística na costa do Pacífico mexicano. Esta vista aérea captura a beleza natural do litoral, com as ondas quebrando em pedregulhos moldados por séculos de erosão. A área faz parte da Riviera Nayarit, conhecida pela biodiversidade, resorts de luxo e vilas de pescadores tradicionais. As pilhas de rochas aqui são remanescentes de antigos fluxos de lava, e as águas ao redor são cheias de vida marinha, tornando esta uma área famosa para mergulho com snorkel e cilindro. Se preferir ficar em terra firme, Punta de Mita está localizada em uma península que oferece vistas panorâmicas da Baía de Banderas e das Ilhas Marietas.",
       "copyright": "© Marek Bubenik / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/29fafa48-9ea2-0aaf-cdcb-ee185057fd8d_desktop-b022_ds_corraldelriscomexico_gettyimages-1255943530_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9d384f5f-fe9a-5200-43bc-8126c6a851cd_desktop-b022_ds_corraldelriscomexico_gettyimages-1255943530_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BR",
         "CA",
+        "CN",
         "NL",
         "US"
       ],
@@ -2658,7 +2678,7 @@
       "title": "船只失事与鞋带救援",
       "description": "华盛顿州西北部的沿海水域险象环生，散布着众多海蚀柱，包括图中这座树木丛生、形似搁浅船只船头的岩脊。它是第二海滩 (Second Beach) 上的一个恰如其分的标志：二战期间，这个当地热门的休闲胜地曾上演过一场堪比《百战天龙》(MacGyver) 的大胆而机智的救援。1943 年，一艘俄罗斯货轮在海滩南端的提阿惠特角 (Teahwhit Head) 附近失事，美国海岸警卫队穿过茂密的森林，奔赴现场营救幸存者。他们从悬崖上向船员抛下用鞋带串成的绳子，借此从失事船只取回更粗的绳索，将其固定在陆地上，最终在波涛汹涌的海面上将 50 多名水手安全营救上岸。",
       "copyright": "© darekm101 / RooM / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f2ca66ea-6ccf-6c23-ce61-e4a7bf0c59a6_desktop-b025_ds_secondbeachwa_gettyimages-691043421_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0058a4d8-4846-b7ef-7ffe-8f7467d1ac68_desktop-b025_ds_secondbeachwa_gettyimages-691043421_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -2959,12 +2979,13 @@
       "title": "Wet and wild",
       "description": "The southwesternmost stretch of the Indian subcontinent has been known as the Malabar Coast for more than a millennium. Crossing four modern Indian states (including this one, Kerala), the beachy strip between the Western Ghats mountain range and the frothy Indian Ocean is one of the wettest parts of the country, and the first to receive monsoon rains each year. The extreme seasonal weather powers the Western Ghats' rich rainforests, home to 30% of all plant and animal species found in India—including more than 300 threatened ones. Another regional rarity: a special coffee variety known as Monsooned Malabar. These coffee trees are exposed to heavy rain and winds for months, resulting in a swollen, pale bean with almost no acidity.",
       "copyright": "© Anantha Krishnan / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9c0d65da-7cbd-8311-e491-5b6c627272b2_desktop-b021_ds_keralaindiacoast_gettyimages-1425265015_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c87fe7e5-beb0-1803-7358-1c7ceb8dfebd_desktop-b021_ds_keralaindiacoast_gettyimages-1425265015_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CH",
         "HK",
+        "IT",
         "KR",
         "US"
       ],
@@ -3298,7 +3319,7 @@
       "title": "Puma power",
       "description": "What we call the species Puma concolor depends on where we live. In North America, these cats are usually called cougars or mountain lions. Here in South America's Torres del Paine National Park, they're pumas. This national park stretches across 935 square miles in the southern Patagonia region of Chile and provides a great habitat for pumas, which hunt guanacos and the other deer-like ruminants that munch on the grassy plains of the park. Scientists frequent Torres del Paine to study the pumas, as the large population presents a good opportunity for easy observation.",
       "copyright": "© Jami Tarris / Stone / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ce117e99-ca06-ffea-52d7-ab08fe9792ed_desktop-b022_ds_pumachile_gettyimages-520929694_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/efc8e99e-45b9-4f4e-a84c-77237cddf51f_desktop-b022_ds_pumachile_gettyimages-520929694_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3306,7 +3327,8 @@
         "MX",
         "NL",
         "NO",
-        "US"
+        "US",
+        "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/2d4e7623-cb0e-3c48-7c47-5c68396cc137_desktop-b022_ds_pumachile_gettyimages-520929694_1080x1920.jpg",
       "portrait_width": 1080,
@@ -4260,12 +4282,13 @@
       "title": "Oaxacan wonder",
       "description": "It's hard to tell from this perspective, but this otherwise unassuming dead tree sits right on the edge of a steep precipice. This lake isn't really a lake but one of several pools that emerge here from a mountain spring, trickling down the cliffside to create a permanent, calcified 'waterfall' of mineral deposits. This natural landmark of Oaxaca, Mexico, is called Hierve el Agua, meaning 'the water boils,' but the water here isn't hot—the name just refers to the bubbly action of the cold springs.",
       "copyright": "© Piero Zanetti / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/44fcfa4e-5e7c-bbb4-2f22-098eec00f0bb_desktop-b021_ds_treelakeoaxaca_gettyimages-1211423679_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/dcdfde80-a3ad-e2e5-3c7d-b5103e553815_desktop-b021_ds_treelakeoaxaca_gettyimages-1211423679_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "IT",
+        "JP",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/bbbc4a0c-2de9-df89-cb5e-10a3b1873d6f_desktop-b021_ds_treelakeoaxaca_gettyimages-1211423679_1080x1920.jpg",
@@ -4786,6 +4809,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "MX",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/1778930f-e8d4-f1e7-2acd-7acf30d99818_desktop-b020_ds_bailylighthouseireland_gettyimages-938480474_1080x1920.jpg",
@@ -4823,6 +4847,7 @@
       "markets": [
         "AT",
         "GB",
+        "MX",
         "US",
         "ZA"
       ],
@@ -5032,7 +5057,8 @@
         "CA",
         "CN",
         "TW",
-        "US"
+        "US",
+        "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/e30fd465-1662-393a-e99f-c24b2b06fcda_desktop-b019_ds_surugabayjapan_gettyimages-467729312_1080x1920.jpg",
       "portrait_width": 1080,
@@ -5207,6 +5233,7 @@
         "CN",
         "DE",
         "FR",
+        "JP",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/35fb3986-84b9-c9a4-c12a-2333b7af9bbb_desktop-b018_ds_sumiderocanyonchiapas_pocstock-0000289589_1080x1920.jpg",
@@ -5380,13 +5407,14 @@
       "title": "干旱和水坝",
       "description": "蓄满水时，鲍威尔湖的湖岸线比美国大陆的西海岸还要长，其蜿蜒的形状勾勒出亚利桑那州和犹他州交界处近 3,200 公里的湖岸。不过，对于这个美国第二大水库来说，21 世纪颇为艰难，由于西南部特大干旱的影响，其蓄水量有时降至容量的四分之一以下（图中显露出来的“浴缸环”就是证明）。虽然鲍威尔湖是休闲娱乐的好去处，但这座湖以及造就它的格兰峡谷大坝一直是争论的焦点：许多环保组织表示应该排空鲍威尔湖，以恢复科罗拉多河的自然径流。",
       "copyright": "© Michael Melford / Design Pics",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/eb2a3746-fc9a-e3a0-1811-3a8597d72123_desktop-b019_ds_lakepowellutah_designpics-34531759_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1897b631-2ca0-4a48-f606-a99f173985df_desktop-b019_ds_lakepowellutah_designpics-34531759_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "IT",
-        "US"
+        "US",
+        "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/2ed737c2-57e4-1782-acbb-7802058344a9_desktop-b019_ds_lakepowellutah_designpics-34531759_1080x1920.jpg",
       "portrait_width": 1080,
@@ -5495,13 +5523,14 @@
       "title": "一位特立独行传奇人物的遗产",
       "description": "建筑师安东尼·高迪在他漫长的职业生涯中，为一座他称之为故乡的西班牙城市增添了充满想象力的建筑点缀。历史上，巴塞罗那曾是航运和重工业的繁忙中心，城市氛围粗犷而务实，而高迪将这座广阔的城市视为画布，尽情施展他非同寻常的建筑设计理念。如今，加泰罗尼亚首府星罗棋布地矗立着 14 座高迪设计的建筑和建筑群，全都采用了标志性的繁复马赛克以及受自然形态启发的波浪形结构。这些建筑中包括绿意盎然的桂尔公园（照片中入口大门处的亭子便位于此），以及他的毕生杰作：瑰丽而奇特的圣家族大教堂。",
       "copyright": "© teresadiemme / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/31151f68-ff79-3c38-438a-c64d5dbcf5ba_desktop-b021_ds_parkguellbarcelona_gettyimages-177845091_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5bde0604-c9f2-1c8b-75af-3a8d5ee3c175_desktop-b021_ds_parkguellbarcelona_gettyimages-177845091_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BR",
         "CN",
         "GB",
+        "IT",
         "SE",
         "ZA"
       ],
@@ -5613,13 +5642,14 @@
       "title": "不断变化的海岸",
       "description": "即使你曾幸运地造访过这个偏远之地，你可能也未必能从这张航拍图中立刻认出它，因为索塔文托海滩会在潮汐的作用下不断变化着形态。当海洋潮水达到最高水位时，前景中的平坦沙洲会隐没于波涛之下，但当潮水退至极低时，它们又会“生长”成一条绵延约 10 公里的沙滩海岸。因此，虽然富埃特文图拉岛的西南端到处都是广阔的沙滩和碧蓝的浅海，但你永远也不会看到这座加那利群岛地标呈现出完全相同的模样。",
       "copyright": "© Reinhard Schmid / Huber / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8db29ff0-95df-4d11-b36f-4da194299c42_desktop-b020_ds_sotaventofuerteventura_estockphoto_2500-325114-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2a683369-8925-b06c-ef36-302700532115_desktop-b020_ds_sotaventofuerteventura_estockphoto_2500-325114-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
         "CH",
         "CN",
+        "JP",
         "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/99638130-3ef2-7b79-9a85-2be4f6d4199d_desktop-b020_ds_sotaventofuerteventura_estockphoto_2500-325114-01_rm_1080x1920.jpg",
@@ -5911,6 +5941,7 @@
         "GB",
         "HK",
         "IN",
+        "MX",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0d158786-5f73-1711-6f40-e49030ec1417_desktop-b026_ds_maorilakesnz_gettyimages-1412748234_1080x1920.jpg",
@@ -5968,7 +5999,8 @@
       "height": 2160,
       "markets": [
         "CN",
-        "HK"
+        "HK",
+        "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c9c2fa39-5966-2e13-ce0d-d9c1ac3118b4_desktop-b019_ds_laketahoesunset_designpics-1822030_1080x1920.jpg",
       "portrait_width": 1080,
@@ -6887,6 +6919,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "IN",
         "NO",
         "US",
@@ -7144,12 +7177,13 @@
       "title": "Extra-large lovebirds",
       "description": "Sarus cranes are the tallest flying birds in the world, often reaching nearly 6 feet in height. Native to the Indian subcontinent, these cranes are known for their elaborate courtship dances and trumpeting mating calls. Sarus pairs mate for life, and in Indian mythology they symbolize love and fidelity, and their presence is considered a sign of good luck and a healthy ecosystem. Despite their cultural importance, sarus cranes are listed as vulnerable due to habitat loss. This crane couple has found a safe haven here in Jim Corbett National Park, India's oldest national park and a refuge for more than 600 animal species.",
       "copyright": "© Abhishek Mittal / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ecc9e8c7-7b29-bb3e-1a77-d8b62f161c8b_desktop-b023_ds_saruscranes_gettyimages-2215265931_3840x2160_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/487858c0-3c11-0050-4aff-079b7dcfdb7e_desktop-b023_ds_saruscranes_gettyimages-2215265931_3840x2160_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
         "IN",
+        "MX",
         "NZ",
         "SE",
         "US"
@@ -7574,6 +7608,7 @@
       "markets": [
         "CN",
         "FR",
+        "JP",
         "NL",
         "TW",
         "US"
