@@ -272,6 +272,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "GB",
         "US"
       ],
       "title": "Macaronesia mist",
@@ -484,12 +485,13 @@
     {
       "id": "spotlight-12500f3d64516448f398ffe22f9ee6988d255f39381507520f4cb988692d1269",
       "date": "2026-12-16",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8432d1f9-952b-a70b-076e-b0305c51aef9_desktop-b025_ds_mtassiniboinebc_gettyimages-451648009_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a02e4909-1ee3-8149-da8e-c7dc0f5b4d11_desktop-b025_ds_mtassiniboinebc_gettyimages-451648009_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
-        "HK"
+        "HK",
+        "KR"
       ],
       "title": "Windows 焦點",
       "description": "直接透過桌面上的圖片探索世界。深入了解今天的背景影像，或換一張新的。",
@@ -542,7 +544,8 @@
       "height": 2160,
       "markets": [
         "CN",
-        "HK"
+        "HK",
+        "TW"
       ],
       "title": "这块巨石到底归属于哪个镇？",
       "description": "这座孤零零的巨石历经 6,500 万年的岁月，在最近一个世纪发生了一些变化 - 岩体侧面那条如棒球缝线般向上延伸的阶梯便是变化之一。那些不辞辛苦攀登 700 多级台阶登上瓜塔佩巨岩 (El Peñón de Guatapé) 顶端的游客，将有幸俯瞰下方被水淹没的山谷，这里无数的支流、水道与海湾交织成一幅壮丽画卷。20 世纪 70 年代一座水电站大坝的建成造就了这一独特地貌。附近的瓜塔佩镇 (Guatapé) 和埃尔佩尼奥尔镇 (El Peñol) 被迫迁往高地，很快展开了一场“岩石之争”：在这块巨石的另一侧，至今仍留有一处引人注目的涂鸦痕迹，看起来像是“GI”两个字母。据说，这是一位瓜塔佩镇的居民试图为家乡“标记”巨石时留下的 - 他刚写下“G”和“I”，还没来得及写下“U”，就被埃尔佩尼奥尔镇的居民阻止了。",
@@ -635,6 +638,7 @@
       "height": 2160,
       "markets": [
         "CH",
+        "GB",
         "KR"
       ],
       "title": "Kräuselwelle in stillem Wasser",
@@ -855,10 +859,11 @@
     {
       "id": "spotlight-1ee94a66f2f29105ddcd473c8b8248ebd98b5a408666e35c89fda57da35ddafe",
       "date": "2026-12-14",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/57f2dfb9-9d91-3dcc-1926-9bd59798180b_desktop-b027_ds_mountlokinunavut_gettyimages-1458824610_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4bb4ace8-9df2-c630-22eb-10bebe6e3077_desktop-b027_ds_mountlokinunavut_gettyimages-1458824610_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "TW",
         "US"
       ],
@@ -1093,7 +1098,8 @@
       "height": 2160,
       "markets": [
         "CN",
-        "JP"
+        "JP",
+        "KR"
       ],
       "title": "攀登者的巨大挑战",
       "description": "越过漂浮的冰山与崎岖的安第斯山脉 (Andes Mountains) 坡地远眺，托雷峰 (Cerro Torre) 在巴塔哥尼亚 (Patagonia) 的天际线下勾勒出令人过目难忘的轮廓。近乎垂直的托雷峰曾被视为不可攀登的存在。1970 年，第一支确认登顶的队伍通过凿入一连串锚栓，形成类似梯子的路线，才实现这一壮举。此后多年，无人能在没有这些岩钉辅助的情况下登顶，直至 2012 年一支队伍成功登顶，儿他们在下撤途中拆除了这条锚点路线。尽管此举再次提高了攀登难度，但此后仍有多次成功登顶记录，其中部分程征甚至是通过自由独攀实现的。",
@@ -2307,6 +2313,7 @@
       "height": 2160,
       "markets": [
         "AT",
+        "GB",
         "MX",
         "US"
       ],
@@ -2850,10 +2857,11 @@
       "title": "狂野模式的海滩",
       "description": "哈纳卡皮艾海滩是可爱岛上的一处令人惊叹的僻静之地。该海滩以其恶劣的自然环境和崎岖的风景而闻名，可通过卡拉劳步道抵达 - 这条步道也以危险著称，但沿途可以欣赏纳帕利海岸的壮丽美景。如果你下定决心游览哈纳卡皮艾海滩，请安排好徒步时间，否则可能会面临无法抵达海滩的窘境：冬季，汹涌澎湃的海浪会将沙子冲走，只留下参差不齐的岩石。即使在有沙子的夏季，也应谨慎行事，因为海浪对游泳者甚至靠近海岸的旁观者来说仍然非常危险。",
       "copyright": "© RooM the Agency / Alamy Stock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/24caaa11-1a94-191b-6baf-5059fcd83dd0_desktop-b017_ds_hanakapiaikauai_gettyimages-1142844681_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6a7e0c67-c598-792d-28b4-620d6f1f3382_desktop-b017_ds_hanakapiaikauai_gettyimages-1142844681_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "AU",
         "CN",
         "FR",
@@ -3358,7 +3366,7 @@
       "title": "Solstice sunbeams",
       "description": "While West Coast Christmases are seldom white with snow, nature finds other ways to get in the holiday spirit here in the Golden State. A landmark of the Big Sur region south of Monterey, California, Keystone Arch puts on a seasonal light show each year. Peaking in late December near the winter solstice, the effect occurs when the setting sun lines up just right with Keystone's through-cut sea cave—as permitted by the persistent NorCal winter fog.",
       "copyright": "© Betty Sederquist / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/58d69d54-6859-0587-f9db-79b353bb366e_desktop-b024_ds_keystonearchbigsur_superstock_7025-69943898_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/76220b82-4ed5-6ede-1169-fcc6e4c59b57_desktop-b024_ds_keystonearchbigsur_superstock_7025-69943898_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3576,11 +3584,12 @@
       "title": "A Highland haven",
       "description": "The phrase 'Eigg, Muck, and Rùm' rings a bit like a Scottish delicacy, à la rumbledethumps, cullen skink, or neeps and tatties. Indeed, the trio are a feast for the eyes from this beach in the Highlands. They're the three Small Isles visible from Camusdarach Beach, an outpost of soft, white sand in Scotland's rural Lochaber region. Set several hours' drive from big cities like Glasgow and Edinburgh, the site nonetheless sees plenty of summer visitors seeking vast views and a dip in the crystal-clear waters. A portion of these pilgrims are drawn by film fandom: Scenes from the acclaimed movie 'Local Hero' were shot on location at Camusdarach.",
       "copyright": "© Westend61 / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/25137eb6-48fc-4d35-3ade-e789612cc197_desktop-b024_ds_beachlochaberscotland_gettyimages-1190945841_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/83c49ec6-f372-6b96-28c4-2eb6c0fa2a4c_desktop-b024_ds_beachlochaberscotland_gettyimages-1190945841_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "GB",
         "IN",
         "NO",
         "US"
@@ -3893,6 +3902,7 @@
         "CN",
         "ES",
         "NZ",
+        "TW",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/1655ad74-2a18-157f-53dc-de7f01f6dbe8_desktop-b019_ds_acroporacoral_gettyimages-480585433_1080x1920.jpg",
@@ -5011,10 +5021,11 @@
       "title": "在我们中间潜行？",
       "description": "这种猫科动物行踪隐秘且多在黄昏时分活动，因此难得一见。但你看不到它们，并不意味着它们不存在。短尾猫的栖息地几乎遍及整个美国，加上墨西哥的大部分地区以及加拿大的一大片地区。因此，如果你住在北美洲，短尾猫很可能就在你的后院潜行 - 实际情况可能真的是这样。虽然这种动物大多生活在荒野深处，但越来越多的短尾猫开始在市区郊外的林地安家。",
       "copyright": "© Kevin Schafer / The Image Bank / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9567bf1f-9742-5952-77ac-423d53885529_desktop-b018_ds_bobcatuintanf_gettyimages-128114147_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c842e279-c382-dec0-a0c6-efa13fc9e8b3_desktop-b018_ds_bobcatuintanf_gettyimages-128114147_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CN",
         "MX",
         "US",
@@ -5234,6 +5245,7 @@
         "DE",
         "FR",
         "JP",
+        "KR",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/35fb3986-84b9-c9a4-c12a-2333b7af9bbb_desktop-b018_ds_sumiderocanyonchiapas_pocstock-0000289589_1080x1920.jpg",
@@ -6543,7 +6555,8 @@
       "markets": [
         "CN",
         "JP",
-        "SE"
+        "SE",
+        "TW"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/303bfb5d-d552-3a3a-a2bc-4899c0e9d605_desktop-b023_ds_clownfishphilippines_shutterstock_offset_2023788884_1080x1920.jpg",
       "portrait_width": 1080,
@@ -7143,6 +7156,7 @@
         "BR",
         "CN",
         "IN",
+        "TW",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/9c563846-f5b8-11b3-d539-bc4a8e64e3d9_desktop-b025_ds_sealsiceberg_superstock_6053-18249346_1080x1920.jpg",
@@ -7925,7 +7939,7 @@
       "title": "泾渭分明的蜿蜒山路",
       "description": "穿过安尼尔山脊的公路沿着阿尔卑斯山脉的轮廓蜿蜒盘桓，宛如一条铺展在石壁上的丝带。这条高海拔山道是欧洲最高的山道之一，海拔超过 2,700 米，连接着意大利皮埃蒙特大区和法国。清晨时分，阳光洒在崎岖的地形上，在山的一侧投下长长的阴影，同时将另一侧染上金色的光辉。这条山道不仅风景优美，还承载着一段历史：据说，汉尼拔在公元前 218 年率领他的象兵军团翻越阿尔卑斯山进军罗马时，曾途经安尼尔山脊。",
       "copyright": "© Manfred Bortoli / Sime / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6f54119a-709e-1e87-d4ab-1e7bd8b8f7ce_desktop-b020_ds_colagnelitaly_estockphoto_2001-478489-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f847f315-9a3c-1913-2e27-a26d8c6be98c_desktop-b020_ds_colagnelitaly_estockphoto_2001-478489-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -8107,7 +8121,7 @@
       "title": "Glorious Galicia",
       "description": "Misty and mild in contrast to the semi-arid interior, this section of Spain has a similar climate to Britain, New Zealand, or the Pacific Northwest. Though that means sunbathing isn't often on the bingo card in Galicia, the beach offers beautiful views of the jagged granite coastline and open Atlantic beyond. Indeed, watching the seas is something of an industry here: Galicia's coast boasts 44 lighthouses across its many inlets and islets.",
       "copyright": "© Arctic-Images / Stone / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/fee6a6a5-a0ca-b0a1-88de-a9562c28936a_desktop-b017_ds_valdovinogalicia_gettyimages-681907075_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/196a2eab-83e4-e468-1136-4778065c787d_desktop-b017_ds_valdovinogalicia_gettyimages-681907075_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
