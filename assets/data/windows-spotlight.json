@@ -56,11 +56,12 @@
     {
       "id": "spotlight-a6a13612f1fe5c50d5c3befd38d11cdcd1690a9cddd8e06deab6db3a452d91b5",
       "date": "2026-12-21",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2a09a45c-fd55-b121-68e5-2a6ea7e1aad0_desktop-b020_ds_flamingofloreanagnp_alamy-2rteaed-34094615_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a0a98ed5-2239-ee99-2305-d02d5fa8321b_desktop-b020_ds_flamingofloreanagnp_alamy-2rteaed-34094615_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "IT"
+        "IT",
+        "NZ"
       ],
       "title": "Un paese delle meraviglie",
       "description": "La parola spagnola o portoghese “flamengo” si traduce grossomodo con “color fiamma”, un riferimento al piumaggio rosa acceso di questo uccello. I fenicotteri nascono in realtà bianchi o grigi, ma con il tempo assumono un colore rosa o rosso grazie al beta-carotene presente nelle alghe, larve e crostacei di cui si nutrono. Il fenicottero americano è una delle sei specie di fenicotteri nel mondo, ed è l’unico autoctono delle Galápagos, un luogo altamente biodiverso. L’isola di floreana, visibile sullo sfondo della nostra immagine, è una Important Bird Area dove è possibile osservare pinguini delle Galápagos, gabbiani fuligginosi e anche petrelli delle Galápagos, ora in pericolo.",
@@ -471,6 +472,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "IN",
         "NO"
       ],
       "title": "Windows-søkelyset",
@@ -1044,7 +1046,7 @@
     {
       "id": "spotlight-c95bd6382ff0ea36b3d1a6f34fe61219b31bdef96d74d27fb0cd4099e17b829d",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/08a2e767-1a76-6375-bcae-151fe531cbad_desktop-b025_ds_chaiwatthanaramthai_gettyimages-612270746_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d661f025-ff47-2e71-afe2-d17f4171c2eb_desktop-b025_ds_chaiwatthanaramthai_gettyimages-612270746_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -1701,7 +1703,7 @@
     {
       "id": "spotlight-95e846c1ee56be8fde0a1bf4c28230a39834e3adf5843aa90878d3ba183047a3",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/70e50a3d-05fa-8cc2-a847-6ed625e01082_desktop-b021_ds_joshuatreebalancedrock_gettyimages-557771177_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6ebc25b6-3407-621c-6134-61d4daa812d3_desktop-b021_ds_joshuatreebalancedrock_gettyimages-557771177_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -1870,11 +1872,12 @@
       "title": "Joyous Réunion",
       "description": "Roughly oval in shape, the overseas French territory of Réunion is lapped by the Indian Ocean on all sides. Here near the westernmost edge of this 970-square-mile isle, wide shelves separate the sandy shoreline from the wave break by as much as a quarter mile, leaving a long, calm stretch of shallows that's great for casual swims and dazzling snorkel sessions alike. Along with its fellow islands in the Mascarene chain, Réunion is one of the world's best places to observe marine life, with many biologists ranking it in the top ten biodiversity hotspots on Earth.",
       "copyright": "© Frederique Le Goascoz / Moment Open / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/41a570f6-3f64-16f7-c214-b32383a43fa5_desktop-b022_ds_reunionshore_gettyimages-134045851_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/160471f6-87d6-b5a5-cc15-5bc2a0e84766_desktop-b022_ds_reunionshore_gettyimages-134045851_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "DE",
         "ES",
         "IN",
         "SE"
@@ -2773,7 +2776,7 @@
       "title": "A Caribbean paradise",
       "description": "This overview of Venezuela's Los Roques Archipelago is one of countless finely detailed images available in the Microsoft Planetary Computer. This vast, cloud-powered database lets scientists see a whole timeline of crisp satellite captures and environmental data for any location in the world. By analyzing this data, scientists can explore better ways to manage endangered habitats—for example by observing the health and growth of coral reefs like Los Roques' in near-real time.",
       "copyright": "© Copernicus Sentinel Data 2025",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5b315bcf-86a3-b2d0-e52d-8cac2578c391_desktop-b018_ds_mpclosroques_losroques_sentinel-2_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d2be1169-c3d4-266c-5426-8a70ac4e98a6_desktop-b018_ds_mpclosroques_losroques_sentinel-2_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3467,6 +3470,7 @@
       "markets": [
         "AT",
         "CN",
+        "IN",
         "MX",
         "NL",
         "NZ"
@@ -3620,7 +3624,7 @@
       "title": "A teal-tinted tweeter",
       "description": "Tanagers are the second-largest bird family in the world, making up about 4% of all bird species, but most types of tanager are endemic to particular regions of Central and South America. The green-headed tanager's only home is here in the Atlantic Forest, a vast bioregion stretching from Brazil into corners of Paraguay and Argentina. Thanks in part to protected reserves and corridors, birdwatchers can spot these dazzling flyers throughout the forest—often even in city parks and gardens.",
       "copyright": "© Glenn Bartley / All Canada Photos / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3e779485-a1f8-ff5e-32b2-65d71d038b9b_desktop-b023_ds_greenheadedtanager_superstock_1990-12335279_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/fb49399c-bb2a-99b6-1e28-c5e710462689_desktop-b023_ds_greenheadedtanager_superstock_1990-12335279_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3822,12 +3826,13 @@
       "title": "靴形版图上的堡垒",
       "description": "Le Castella 建在一座古希腊防御工事的废墟之上，数个世纪以来一直是卡拉布里亚 (Calabria) 海岸的防御工事，抵御敌国海军和海盗的侵袭。如今，这片位于意大利“靴子”脚跟地带的海岸早已归于平静，炮火纷飞、弯刀碰撞的战乱岁月已然远去。这里水上水下皆美景如画：这片海域受到意大利最大海洋保护区的庇护，栖息着大量海洋生物，也是水肺潜水和玻璃底船游览的热门之地。",
       "copyright": "© IMAGO / Zoonar / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/398f3d66-54a0-cab1-af7e-2cf9d381cd56_desktop-b027_ds_lecastellarizzuto_superstock_6188-56051066_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8d7e9991-0a66-767e-63b0-2486acbc3201_desktop-b027_ds_lecastellarizzuto_superstock_6188-56051066_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CA",
         "CN",
+        "DE",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/03a7f471-12a7-401f-ba4f-68b7917aa808_desktop-b027_ds_lecastellarizzuto_superstock_6188-56051066_1080x1920.jpg",
@@ -4000,7 +4005,7 @@
       "title": "吹响号角的野兽",
       "description": "每年秋天，科罗拉多州的落基山国家公园中都会响起一种熟悉的声音 - 雄性麋鹿独特的叫声，称为“Bugle”（号角声）。人类游客常常将这种声音描述为怪异且令人毛骨悚然，但如果你是雌性麋鹿，则会产生截然相反的梦幻感受。这种号角般的鸣叫是麋鹿求偶仪式的关键要素，每头雄性麋鹿的叫声各不相同，它们将高亢的哨声与低沉的喉音交织在一起，创造出属于自己的独特作品。求偶的鸣叫声很复杂，能够传达各种信息，但大意通常是：“嘿，女士们，看看我！”",
       "copyright": "© Carlos Carreno / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/801306a5-7b43-85fd-45a4-bb1bc3a75a10_desktop-b018_ds_elkbuglingrmnp_gettyimages-2173003457_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c9bb55a3-e89d-5357-d1d3-522c0fedbbc3_desktop-b018_ds_elkbuglingrmnp_gettyimages-2173003457_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -4254,6 +4259,7 @@
         "AU",
         "CH",
         "JP",
+        "NZ",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/f015c0a0-dc08-9215-cf71-cb175b1c8455_desktop-b025_ds_lagobiancoswissalps_gettyimages-1346370959_1080x1920.jpg",
@@ -6628,6 +6634,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "NZ",
         "TW",
         "US"
       ],
@@ -6725,10 +6732,11 @@
       "title": "Windows Spotlight",
       "description": "Utforska världen i bilder på din egen dator. Läs mer om dagens bakgrundsbild eller välj en annan.",
       "copyright": "© twildlife / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f5efeb86-6015-362b-b3f0-ad48b59b58c4_desktop-b017_ds_horsesiceland_gettyimages-675063615_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/86686e28-9c30-80ff-c5bf-81ace58ba1dc_desktop-b017_ds_horsesiceland_gettyimages-675063615_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "BR",
         "CN",
         "ES",
@@ -6792,6 +6800,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c7ded877-006b-a15e-a7b0-45ac9f88d8b8_desktop-b027_ds_ansepatatesseychelles_estockphoto_2500-270584-01_rm_1080x1920.jpg",
@@ -6810,6 +6819,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "NZ",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/dca574eb-2143-654b-779e-16babfae0a61_desktop-b026_ds_blossomskyushu_gettyimages-1802184649_1080x1920.jpg",
@@ -7470,13 +7480,14 @@
       "title": "Windows 焦點",
       "description": "直接在桌面用圖片探索世界。深入了解今天的背景影像，或選擇一張新影像。",
       "copyright": "© Georgette Douwma / Stone / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c39c6106-289d-f657-4a5b-f59b659228df_desktop-b018_ds_blueparrotfish_gettyimages-82568753_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3bde6608-f120-5064-0213-146a9401ae25_desktop-b018_ds_blueparrotfish_gettyimages-82568753_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
         "FR",
         "GB",
+        "IN",
         "KR",
         "TW"
       ],
@@ -7744,6 +7755,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "CN",
         "FR",
         "JP",
@@ -8007,12 +8019,13 @@
       "title": "盐之奇观",
       "description": "当人们凝视博纳维尔盐滩那块广阔而美丽的空白画布时，不同的人会看到不同的事物。对于厨师来说，为这里 90% 的表面都是普通的食用盐，这意味着世界上最重要的调味料供应充足，让他们感到安心。对于电影制作人来说，这里既可以拍摄独具犹特他州特色的定场镜头，也可以拍摄超现实科幻场景。而对于那些喜欢挑战极限的轮上勇士们，这片广袤无垠的土地则是展示惊人特技的最佳场地：陆地速度记录曾在此地被多次刷新。",
       "copyright": "© DonLand / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b15d5730-a5ee-ff7e-f2bc-aa966783efe9_desktop-b019_ds_bonnevilleflatsutah_gettyimages-179324025_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2f94b5ae-8735-d6a4-f790-3d0e7a7ee121_desktop-b019_ds_bonnevilleflatsutah_gettyimages-179324025_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BR",
         "CN",
+        "DE",
         "NO",
         "TW"
       ],
@@ -8353,6 +8366,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "IN",
         "IT",
         "US"
       ],
