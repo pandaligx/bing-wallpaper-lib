@@ -196,10 +196,11 @@
     {
       "id": "spotlight-71f531a7abd8803715b8e01728d7c3c9fcfa1524e81933d68afdb329394f5d18",
       "date": "2026-12-17",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/af78b1a1-04a7-d8e7-f3da-dfa21114523e_desktop-b027_ds_garnigorgearmenia_gettyimages-2264037805_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/06f34cb8-1228-f206-5dd7-84e0d90e3c3f_desktop-b027_ds_garnigorgearmenia_gettyimages-2264037805_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "KR",
         "SE",
         "US"
@@ -969,13 +970,14 @@
     {
       "id": "spotlight-d8ece0604f4bf20b0ca838ed994ae3a040681399ffbdec45c2ce8d6afe863e22",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/205d47b0-2ab4-1e34-dc2a-7c9a8c31677b_desktop-b020_ds_porlockbayexmoor_estockphoto_2001-469238-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4bbe3e06-8e5d-8b2b-51a5-b6ebde8b8765_desktop-b020_ds_porlockbayexmoor_estockphoto_2001-469238-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
         "CN",
         "GB",
+        "NL",
         "US"
       ],
       "title": "Moor to love",
@@ -1338,11 +1340,12 @@
     {
       "id": "spotlight-030b8243252af3eaf42b568ac1734de1fe97e24b1dd3389e3a04c106ab7a3ba9",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a313e0e8-54d4-d999-16f5-d14fefd41167_desktop-b026_ds_bananabeachprincipe_shutterstock_2571439821_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4817f3b7-2448-c2b2-8059-9ea683b3bf49_desktop-b026_ds_bananabeachprincipe_shutterstock_2571439821_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "NL"
       ],
       "title": "堪称天堂之地",
       "description": "岛国圣多美和普林西比坐落在非洲西海岸附近的几内亚湾 (Gulf of Guinea) 中，由两座主岛以及散布在海湾上的十几个小岛组成。这张航拍图聚焦于香蕉海滩 (Banana Beach)，它是普林西比岛（Príncipe，两座主岛中较小的那个）上的一处热门景点。普林西比岛不仅风景优美，更在科学史上占据重要地位：1919 年日全食期间，天文学家亚瑟·斯坦利·爱丁顿 (Arthur Stanley Eddington) 正是在这座岛上观测了这一奇观，通过拍摄星光的引力偏折，验证了阿尔伯特·爱因斯坦 (Albert Einstein) 的相对论。",
@@ -1644,12 +1647,13 @@
     {
       "id": "spotlight-b3bcc7e3254af3f9b7d603e1b9db783d90ee0eff55783fc6d0ab802f087ffdba",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ef666926-1195-1f42-3de3-a43bcff89a3a_desktop-b025_ds_webbpismis24_nasa_54764951141_b7e2ea6e51_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2650fb5a-b5eb-5e60-27e5-8e51e24c83d2_desktop-b025_ds_webbpismis24_nasa_54764951141_b7e2ea6e51_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
         "BR",
+        "CH",
         "CN",
         "DE",
         "ES",
@@ -1818,6 +1822,7 @@
       "height": 2160,
       "markets": [
         "CH",
+        "CN",
         "ES",
         "IT",
         "MX",
@@ -2441,6 +2446,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "CN",
         "FR",
         "IN"
@@ -4227,6 +4233,7 @@
       "height": 2160,
       "markets": [
         "BE",
+        "CH",
         "CN",
         "GB",
         "NO",
@@ -5828,13 +5835,14 @@
       "title": "Between the tides",
       "description": "On the southern coast of Western Australia, Wylie Bay offers a surreal blend of white sand, turquoise surf, and rugged granite outcrops. This aerial view captures the freedom of beach driving, a popular pastime here in Esperance, where the sand is packed solid enough to support vehicles and the scenery is simply spectacular. Just be sure to check the tides before you go lest you get stuck on a sandbar or swamped in rising seawater. Missed your low-tide time window? Nearby Wylie Bay Rock offers a different angle, rewarding those who hike to the top with an oceanic panorama.",
       "copyright": "© Amazing Aerial Premium / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f0e2db22-54a7-9d08-7296-c8932524b9f3_desktop-b022_ds_wyliebayaustralia_shutterstock_offset_2330508429_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ae740584-b271-0e3f-41da-b3db51844a26_desktop-b022_ds_wyliebayaustralia_shutterstock_offset_2330508429_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
         "BR",
         "CA",
+        "CH",
         "CN",
         "FR",
         "TW",
@@ -5896,6 +5904,7 @@
         "CN",
         "ES",
         "IN",
+        "NL",
         "SE",
         "US"
       ],
@@ -8254,6 +8263,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "CN",
         "GB",
         "KR",
@@ -8537,6 +8547,7 @@
       "description": "If you're moving slow today, that's just fine: You're outpacing our rainforest-dwelling photo subject, which spends 90% of its time scarcely moving a muscle. Sloths (this one's a three-toed sloth-count 'em) move very little to conserve the scant energy gained from their leaves-only diet. They live most of their lives hanging from their hooked claws in trees like this cecropia, whose leaves are a favorite sloth food. Sloths even sleep in a dangling position, and they often snooze away 20 hours of the day. Jealous?",
       "copyright": "c Juan Carlos Vindas / Moment / Getty Images",
       "markets": [
+        "CH",
         "SE",
         "TW",
         "US"
@@ -8598,7 +8609,7 @@
       "date": "2025-06-01",
       "date_kind": "observed",
       "capture": "https://web.archive.org/web/20250601174737id_/https://fd.api.iris.microsoft.com/v4/api/selection?&placement=88000820&bcnt=4&country=US&locale=en-US&fmt=json",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b21d3668-a79d-f34f-2739-1f4559a57001_desktop-b018_ds_aljahilifortuae_gettyimages-1946724177_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1e12c606-02c9-bbb7-14fc-ce73a6908b2d_desktop-b018_ds_aljahilifortuae_gettyimages-1946724177_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "title": "A desert defense",
@@ -8609,6 +8620,7 @@
       "portrait_height": 1920,
       "card": "45e9fa30d46bd7742ffdb9d80569560f6b21f2a7a6edfc5ef5bfcecbc2888964",
       "markets": [
+        "AU",
         "CN",
         "NL"
       ]
