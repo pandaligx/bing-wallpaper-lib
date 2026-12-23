@@ -4,11 +4,12 @@
     {
       "id": "spotlight-eb49da00152197360c3ea07229b8e3072f617a57eef9fa458a11907063a46e42",
       "date": "2026-12-22",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d7805153-5f05-a3ae-abfc-2d0763a99502_desktop-b025_ds_avalanchefallsnh_gettyimages-173309641_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5925d892-ebde-531f-4749-ef54ef44eeb2_desktop-b025_ds_avalanchefallsnh_gettyimages-173309641_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "FR"
       ],
       "title": "让我们登上山峡更高处",
       "description": "如果你想知道新罕布什尔州为何有着“花岗岩州”的昵称，弗兰科尼亚山峡州立公园 (Franconia Notch State Park) 便是最佳例证。该山峡中遍布康威花岗岩 (Conway granite) 峭壁和山崖，是穿越白山山脉 (White Mountains) 最重要的通道之一，而白山山脉覆盖了新罕布什尔州约四分之一的区域。在这个绿意盎然的夏日，我们正漫步于溪峡 (Flume Gorge) 中的小径，这是一条 3.2 公里的环形步道，沿途可以欣赏到 27 米高的花岗岩峭壁，巍然耸立于湍急的弗卢姆溪 (Flume Brook) 和雪崩瀑布 (Avalanche Falls) 之上。",
@@ -507,7 +508,7 @@
     {
       "id": "spotlight-1aaefda455ddb760e8dc01c970182133dd05b2adaccadb0be3d0e2161c320f4a",
       "date": "2026-12-16",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8661b94a-d387-2cc6-e63c-1c2831dcb04c_desktop-b018_ds_mpcgangesdelta_ganges_delta_bangladesh_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/af931af6-8933-835d-3fb3-9c36ff4a932d_desktop-b018_ds_mpcgangesdelta_ganges_delta_bangladesh_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -1604,6 +1605,7 @@
       "markets": [
         "AT",
         "CN",
+        "HK",
         "KR",
         "NZ",
         "SE",
@@ -1828,7 +1830,7 @@
     {
       "id": "spotlight-8712560dbbd638ae9465e3ff821c2685a340ae191c940d54a7d052afd79ad26b",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/34d2bb4f-afde-aa33-21c5-cac6f99c3ba2_desktop-b026_ds_emeraldlakesnz_shutterstock_2450449329_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/23a63b5d-f325-d331-8f6a-7c06cb86c16a_desktop-b026_ds_emeraldlakesnz_shutterstock_2450449329_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -2696,11 +2698,12 @@
       "title": "Where's Fuji?",
       "description": "We wanted to show you a picture of Japan's tallest mountain, but nature had other ideas. While Lake Shōji is one of the Fuji Five Lakes—each renowned for a unique, postcard-perfect view of Mount Fuji—misty conditions like this often obscure the famous peak. Still, the early-morning fog itself makes for a fine photo, and the calm, cool conditions also lend themselves to another popular pastime here: fishing. Lava flows from Fuji formed rocky outcrops that stick out at various spots on Lake Shōji, making fine perches for hopeful anglers.",
       "copyright": "© Cavan Images / Cavan / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/bdc09d4b-8c3c-c921-ac5e-38372af217d6_desktop-b023_ds_lakeshojijapan_gettyimages-1205720591_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a32b9927-d9ce-81be-1214-12ff4b1cfa69_desktop-b023_ds_lakeshojijapan_gettyimages-1205720591_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "FR",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/e1f57c60-cc89-906f-3746-6e490cb0eeba_desktop-b023_ds_lakeshojijapan_gettyimages-1205720591_1080x1920.jpg",
@@ -3008,7 +3011,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/53395453-b78f-f3b5-9e2f-4e03c7b45638_desktop-b017_ds_capybaraspantanal_gettyimages-695134254_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3510,6 +3514,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "HK",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/1cdcd815-2e6a-47b2-5584-b85b8a02f75a_desktop-b021_ds_reedflutecavechina_shutterstock_752725777_1080x1920.jpg",
@@ -3864,11 +3869,12 @@
       "title": "Hamnøya 的避风港",
       "description": "要向家人描述欧洲的这片静谧角落，你可能得把键盘切换为挪威语才行 - 巍峨的 Festhæltinden 峰俯瞰着 Hamnøya 的港口，沿着公路前行便能抵达一座名字极短的村庄，称为“Å”。这个地方位于罗弗敦群岛 (Lofoten)，尽管该群岛以海洋为核心，大大小小的岛屿上点缀着众多渔村和码头，但汽车仍是这里的主要交通工具。2007 年建成的罗弗敦大陆连接线 (Lofoten Mainland Connection) 通过一系列壮观的桥梁和隧道，提供了一条通往 Å 镇的快速通道，其中包括 3.2 公里长的（请允许我们再用一个特殊字符）Sløverfjord 海底隧道。",
       "copyright": "© Damon McDonald / 500px Plus / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b20f5b17-3cf0-f207-3bbb-f21f9af38ac9_desktop-b025_ds_hamnoyaharbornorway_gettyimages-997014684_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/17ffd458-2dff-59e1-8ea8-9198a95a1bdb_desktop-b025_ds_hamnoyaharbornorway_gettyimages-997014684_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "ES",
         "HK",
         "JP",
         "US"
@@ -3926,13 +3932,14 @@
       "title": "临时海滩",
       "description": "看起来一些螃蟹船船长找到了完美的停泊点 - 目前是这样。Lahos 岛中央的一片沙滩会在涨潮时被淹没，但在那之前，这里是放松身心和晒太阳的理想场所。即使水位上升，乐趣也并未结束：这片海域同样非常适合游泳和浮潜。继续探索菲律宾，你会发现 Lahos 岛只是众多沧海遗珠之一，因为这个繁华的群岛拥有 7,500 多个大大小小的岛屿。",
       "copyright": "© Freeartist / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/47d0f99a-81b3-112b-a90f-8157b4d21c20_desktop-b017_ds_lahosislandphilippines_gettyimages-1209062879_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/70199dc9-bf66-07da-fe8a-e7d55a46b071_desktop-b017_ds_lahosislandphilippines_gettyimages-1209062879_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
         "CA",
-        "CN"
+        "CN",
+        "ES"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0c9e7c5a-38c7-0c1c-4156-ba7fef6efa53_desktop-b017_ds_lahosislandphilippines_gettyimages-1209062879_1080x1920.jpg",
       "portrait_width": 1080,
@@ -4013,6 +4020,7 @@
         "CN",
         "GB",
         "JP",
+        "SE",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c6d9bb34-9624-c06f-09a1-18915d716914_desktop-b018_ds_elkbuglingrmnp_gettyimages-2173003457_1080x1920.jpg",
@@ -4228,7 +4236,7 @@
       "title": "通往大海的“窗户”",
       "description": "我们正透过 Portitxol 拱门凝望大海，这座引人注目的岩石构造位于西班牙历史悠久的渔业中心拉埃斯卡拉附近。它由风和海浪侵蚀而成，自古以来便为人类所欣赏。不远处的罗马遗迹表明，早在公元前 575 年，人们就已在地中海的这片水域捕捞和腌制鱼类了。如今，这座天然拱门成为摄影师和游客探索耀眼夺目的布拉瓦海岸时最喜爱的景点之一。",
       "copyright": "© CRISTIAN IONUT ZAHARIA / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c9bc3d05-a787-60cf-e925-4a4c38b87cbe_desktop-b021_ds_portitxolarchspain_shutterstock_614842184_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/57ea301c-80ff-4e85-7bb9-92cf037ede3e_desktop-b021_ds_portitxolarchspain_shutterstock_614842184_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -4904,6 +4912,7 @@
       "markets": [
         "BE",
         "CN",
+        "FR",
         "NO",
         "US"
       ],
@@ -4918,12 +4927,13 @@
       "title": "A longstanding light",
       "description": "The Irish Sea just off of Howth Head in County Dublin has long been notorious for shipwrecks, and a beacon has been planted on this promontory since the 17th century. Charles II commissioned the first, a simple square tower and coal-fired lamp. The next was built in 1814, a bit farther south and set lower to avoid being obscured by fog. This is the lighthouse that still stands today, though with many improvements added over the years—it's especially notable for being the first in Ireland to use a gas-powered beacon in the mid-19th century, and the last in the country to be automated, in 1996.",
       "copyright": "© Roberto Moiola / Sysaworld / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ce09c1c1-25ad-95e7-0b3f-ecf1e55c9924_desktop-b020_ds_bailylighthouseireland_gettyimages-938480474_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0384fd8d-bf35-e940-894d-d4c1b1d3634b_desktop-b020_ds_bailylighthouseireland_gettyimages-938480474_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "MX",
+        "SE",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/1778930f-e8d4-f1e7-2acd-7acf30d99818_desktop-b020_ds_bailylighthouseireland_gettyimages-938480474_1080x1920.jpg",
@@ -5467,11 +5477,12 @@
       "title": "Sailing into sunset",
       "description": "Check out the western coast of Türkiye on a map (or chart, if you happen to be on a boat) and you'll find a long, tangled line defined by countless promontories and peninsulas. Additionally, the adjacent Aegean Sea is specked with numerous islands, making for a mélange of straits, channels, inlets, and bays that's a playground for sailors. Our photo subject, sailing westward into the sunset, is on course for an international journey: Most of the larger islands in these parts belong not to Türkiye but its seaward neighbor Greece.",
       "copyright": "© Anton Petrus / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/56961aa7-2db7-e0e7-83ab-9cea73719c20_desktop-b025_ds_marmaristurkiye_gettyimages-1477994342_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/903d7716-8753-d7a3-2a94-2cf2d76a9da2_desktop-b025_ds_marmaristurkiye_gettyimages-1477994342_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "DE",
+        "HK",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/3858499e-5eff-31c8-672a-052b1aa05d3f_desktop-b025_ds_marmaristurkiye_gettyimages-1477994342_1080x1920.jpg",
@@ -6003,13 +6014,14 @@
       "title": "与托儿所同伴玩耍",
       "description": "在这片荒野热带稀树草原，未来的大型猫科动物懂得运用结对互助制度。幼狮在“托儿所”中长大，这个群体由多个狮子妈妈的 5 到 15 只幼崽组成。在捕猎和玩耍打闹的过程中，它们会与其他幼崽建立关系，并在长大后成为狮群的同伴。虽然这意味着这两只狮子可能不是彼此独一无二的最好朋友，但看起来它们已经在相互支持了。",
       "copyright": "© Anton Petrus / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d11509a9-ecff-9fc6-c3cf-7ba8d13d9c42_desktop-b017_ds_lioncubsmaasaimara_gettyimages-1466355049_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1276c690-41de-0ff1-57b7-036fe1abcc50_desktop-b017_ds_lioncubsmaasaimara_gettyimages-1466355049_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "HK",
         "JP",
+        "SE",
         "TW",
         "US"
       ],
@@ -6732,7 +6744,7 @@
       "title": "Windows Spotlight",
       "description": "Utforska världen i bilder på din egen dator. Läs mer om dagens bakgrundsbild eller välj en annan.",
       "copyright": "© twildlife / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/86686e28-9c30-80ff-c5bf-81ace58ba1dc_desktop-b017_ds_horsesiceland_gettyimages-675063615_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f5efeb86-6015-362b-b3f0-ad48b59b58c4_desktop-b017_ds_horsesiceland_gettyimages-675063615_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -7057,11 +7069,12 @@
       "title": "Buffalo in Belgium?",
       "description": "It's believed that the city of Ghent got its name from an old Celtic word for 'confluence,' and that description is especially appropriate today. When Stone Age people first settled the area, two rivers met here, now called the Scheldt and the Lys. Millennia of human modification later, Ghent is intercut with an intricate network of countless canals. Of course, with many watercourses comes the need for many bridges—more than 250 of them. This one, the cable-stayed Ottergem Bridge, spans the Ringvaart (a sort of uber-canal connecting most of the city's waterways) next to the home stadium of soccer club K.A.A. Gent. Since the team's nickname is the Buffalos—in homage to an early-1900s visit by Buffalo Bill's Wild West show—the bridge is popularly called the 'Buffalo Bridge.'",
       "copyright": "© kim lequeux / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/616b7dc1-c2bd-3b4b-63a3-f343553ebe31_desktop-b021_ds_ottergembrugbelgium_shutterstock_1231770889_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5a0d06f2-5780-9363-e067-790c94b2ef4b_desktop-b021_ds_ottergembrugbelgium_shutterstock_1231770889_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "ES",
         "IN",
         "NO",
         "US",
@@ -7183,11 +7196,12 @@
       "title": "从火山喷发到生态胜景",
       "description": "这片“冰与火之地”同样水意盎然，环绕峡湾海岸的大海只是其中一部分。画面中这片弯钩状沙嘴，从米湖 (Mývatn) 众多形状奇特的湖中小岛之一延伸而出。米湖是冰岛北部的一处浅水湖泊，地处大型火山克拉夫拉 (Krafla) 的荫庇之下，约于 2,300 年前由一次玄武岩喷发形成；湖内与湖畔遍布大小不一的无根火山锥，既有巨大的凹陷坑，也有丘疹状小巧的凸起丘。这里不只是地质爱好者的胜地，观鸟者、垂钓爱好者与运动爱好者同样能在此寻得乐趣：数十种鸭类常年栖息于此，鳟鱼与三文鱼的垂钓体验极佳，每年夏天还会举办环绕米湖岸线的马拉松赛事。",
       "copyright": "© Perszing1982 / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/724125ae-4fcb-6253-8382-a640183e046a_desktop-b027_ds_myvatniceland_gettyimages-1175510930_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0118adef-30cd-ac71-73b8-7d572fdc811d_desktop-b027_ds_myvatniceland_gettyimages-1175510930_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "FR",
         "TW",
         "US"
       ],
@@ -7388,6 +7402,7 @@
       "markets": [
         "CN",
         "GB",
+        "HK",
         "NL",
         "US"
       ],
@@ -8064,6 +8079,7 @@
       "markets": [
         "AT",
         "CN",
+        "ES",
         "GB"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/3371e65d-d678-8cec-a818-bea41b05c6c0_desktop-b021_ds_burrowingowlga_gettyimages-2112141429_1080x1920.jpg",
