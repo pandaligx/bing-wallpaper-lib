@@ -820,6 +820,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "CA",
         "HK",
         "US"
@@ -1916,6 +1917,7 @@
       "markets": [
         "BE",
         "CA",
+        "CN",
         "ES",
         "FR",
         "NZ",
@@ -2521,7 +2523,8 @@
       "height": 2160,
       "markets": [
         "FR",
-        "HK"
+        "HK",
+        "US"
       ],
       "title": "L’hiver sur le Hintersee",
       "description": "En limite du parc national de Berchtesgaden scintille un lac qui inspire explorateurs et artistes en toute saison depuis des siècles. La raison de cette adoration est limpide : le décor du Hintersee, à l’ombre du Reiteralm et du Hochkalter, est à la fois idyllique et stupéfiant. Ce lac appartient à la commune de Ramsau, un coin de Bavière particulièrement pittoresque où se trouve également le Watzmann, la plus haute montagne entièrement située sur le sol allemand.",
@@ -2841,6 +2844,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "CN",
         "KR"
       ],
@@ -3371,10 +3375,11 @@
       "title": "Land ho!",
       "description": "This overview of Australia's Buccaneer Archipelago is one of countless finely detailed images available in the Microsoft Planetary Computer. This vast, cloud-powered database lets scientists see a whole timeline of crisp satellite captures and environmental data for any location in the world. By analyzing this data, scientists can explore better ways to manage resources and combat climate change. Here in northwest Australia, for example, a scientist might use data on coastal changes to help monitor the region's mangrove forests—essential for protecting coastlines from storm surges.",
       "copyright": "© Copernicus Sentinel Data 2025",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f25645f7-f015-167d-690a-a29bf360c055_desktop-b018_ds_mpcderbyaustralia_derby_australia_01_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4add567c-120c-9192-4a93-b4b5b85a0b3a_desktop-b018_ds_mpcderbyaustralia_derby_australia_01_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "DE",
         "SE",
         "US"
@@ -3851,11 +3856,12 @@
       "title": "Silent but lovely",
       "description": "An epic Rocky Mountain setting and status as Alberta's biggest reservoir are only secondary claims to fame for Abraham Lake. Its main attraction? Well, look closely at the iced-over lake: See the bubbles embedded within? They're pockets of methane, a main ingredient in flatulence—in this case, it's gas passed by bacteria feeding from the lake bed. Each winter, a great bounty of these bottom burps are frozen in place by the bitter cold while making their way to the surface. Luckily, methane is odorless—contrary to popular belief—so even come the thaw, what's been dealt here won't be smelt.",
       "copyright": "© Mumemories / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/92995806-9099-766a-4281-952e5336f07d_desktop-b022_ds_abrahamlakealberta_shutterstock_2489228149_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0434d25f-e35a-5bd0-18fb-3d6b8e206c61_desktop-b022_ds_abrahamlakealberta_shutterstock_2489228149_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "ES",
+        "NO",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/f1b20ce9-d97e-d5a2-fcd0-ecc1db579843_desktop-b022_ds_abrahamlakealberta_shutterstock_2489228149_1080x1920.jpg",
@@ -4012,11 +4018,12 @@
       "title": "吹响号角的野兽",
       "description": "每年秋天，科罗拉多州的落基山国家公园中都会响起一种熟悉的声音 - 雄性麋鹿独特的叫声，称为“Bugle”（号角声）。人类游客常常将这种声音描述为怪异且令人毛骨悚然，但如果你是雌性麋鹿，则会产生截然相反的梦幻感受。这种号角般的鸣叫是麋鹿求偶仪式的关键要素，每头雄性麋鹿的叫声各不相同，它们将高亢的哨声与低沉的喉音交织在一起，创造出属于自己的独特作品。求偶的鸣叫声很复杂，能够传达各种信息，但大意通常是：“嘿，女士们，看看我！”",
       "copyright": "© Carlos Carreno / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c9bb55a3-e89d-5357-d1d3-522c0fedbbc3_desktop-b018_ds_elkbuglingrmnp_gettyimages-2173003457_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/801306a5-7b43-85fd-45a4-bb1bc3a75a10_desktop-b018_ds_elkbuglingrmnp_gettyimages-2173003457_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
+        "CA",
         "CN",
         "GB",
         "JP",
@@ -4615,6 +4622,7 @@
       "height": 2160,
       "markets": [
         "AU",
+        "BR",
         "GB",
         "US"
       ],
@@ -4718,6 +4726,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "CN",
         "IN",
         "US"
@@ -5158,10 +5167,11 @@
       "title": "An easygoing isle",
       "description": "Though we're indeed in Spain, we're about a thousand miles from the plains of La Mancha where the fictional Don Quixote tilted at windmills like this one. Fuerteventura is the second largest by area of the Canary Islands, a Spanish overseas holding since 1405 even though it's much closer to Morocco. Despite its size, Fuerteventura is home to less than 1% of the Canaries' population (most reside on Tenerife or Gran Canaria), so breathing room is ample on the windy isle.",
       "copyright": "© Burben / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1b35cf32-0abc-a7db-1f0b-8fdca562015f_desktop-b017_ds_windmillfuerteventura_gettyimages-1135396186_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/40d95491-8647-bc6d-e644-e0fda2f26b07_desktop-b017_ds_windmillfuerteventura_gettyimages-1135396186_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "FR",
         "NL",
         "US"
@@ -6021,6 +6031,7 @@
         "CN",
         "HK",
         "JP",
+        "NO",
         "SE",
         "TW",
         "US"
@@ -6054,10 +6065,11 @@
       "title": "Escaleras al cielo",
       "description": "Grand Staircase-Escalante contiene abundantes formaciones rocosas en el sur de Utah. Este monumento nacional establecido en 1996 abarca más de 7510 km2 y es uno de los diversos parques nacionales y reservas situados a lo largo de la Gran Escalinata. Las capas de sedimento, apiladas como los escalones de una escalera colosal, datan de hace nada menos que 600 millones de años. Gran parte de las capas contienen fósiles de criaturas que se extinguieron hace muchísimo tiempo y la zona es un lugar de gran actividad paleontológica. En 2002, cerca de la frontera del monumento con Arizona se encontró un fósil de griposaurio con una antigüedad aproximada de 75 millones de años.",
       "copyright": "© Galyna Andrushko / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f8a2ee6c-a966-432d-df5a-79afbb0687fd_desktop-b026_ds_gseutah_shutterstock_2721553257_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6efd2f3a-17d9-3edc-d670-5458cf7f8429_desktop-b026_ds_gseutah_shutterstock_2721553257_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "ES",
         "IT",
         "US"
@@ -6579,7 +6591,7 @@
       "title": "A bubbly bevvy's birthplace",
       "description": "The Veneto Region's name relates to its most famous locale, Venice, but we're in quite a different world than that city of canals and islets. Here in the region's uplands, just 30 miles north of Venice, the Prosecco Hills unfurl in a patchwork of vineyards and winding roads. This aerial view captures Val Bona, a prized corridor of the wine country where DOCG-certified Prosecco Superiore is born. The rolling terrain and temperate climate make this UNESCO-listed landscape ideal for cultivating Glera grapes—the sparkling soul of Italy's favorite fizz.",
       "copyright": "© Giovanni Simeone / Sime / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/37876690-9204-195d-5c75-fa8de205c1a5_desktop-b022_ds_valbonavenetoitaly_estockphoto_2001-478256-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/edf2ba91-5f41-7d5d-114e-e31914480ac6_desktop-b022_ds_valbonavenetoitaly_estockphoto_2001-478256-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -7316,13 +7328,14 @@
       "title": "A tide-washed temple",
       "description": "Tanah Lot is one of the seven sea temples of Bali, all built within sight of each other to form a visual 'chain' said to protect the island from evil. Fringed by wave-carved cliffs and caverns, it's only accessible when the tide dips low, but its tricky location hasn't kept it from becoming one of the most visited tourist sites in all of Indonesia. Only members of the Balinese Hindu community are allowed to ascend to the temple itself, but visitors can admire it from below as they wander among the tide pools.",
       "copyright": "© fokkebok / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/82697c6a-81dd-7a52-2c93-eba9b2cae2ec_desktop-b017_ds_tanahlotbali_gettyimages-543943108_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/809afe87-30e5-91ab-425a-1f67e4ed6c3b_desktop-b017_ds_tanahlotbali_gettyimages-543943108_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BR",
         "CN",
         "HK",
+        "NO",
         "TW",
         "US"
       ],
@@ -7460,6 +7473,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "CN",
         "ES",
         "US"
@@ -8304,6 +8318,7 @@
       "markets": [
         "CH",
         "CN",
+        "NO",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/73d753e7-21a0-73dd-52ef-619efa9d1ec7_desktop-b017_ds_tsingyfieldmadagascar_gettyimages-1485880268_1080x1920.jpg",
