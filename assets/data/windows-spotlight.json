@@ -695,7 +695,7 @@
     {
       "id": "spotlight-f641e5319b9926f929abfcf5084c521ee6fe353121510aec51ba7c7f8393c7d9",
       "date": "2026-12-14",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1c1d64ff-11ed-9a38-fa2d-a279e54a684a_desktop-b018_ds_mpcfarewellspitnz_farewell_spit_new_zealand_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7bcf2eab-9bf9-2360-b34b-b1a0943a6ee7_desktop-b018_ds_mpcfarewellspitnz_farewell_spit_new_zealand_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -929,7 +929,8 @@
         "CN",
         "HK",
         "TW",
-        "US"
+        "US",
+        "ZA"
       ],
       "title": "警戒的美洲驼",
       "description": "美洲驼原产于南美洲，但作为忠诚的驮运动物和优质的羊毛来源，它们已经被引进到世界各地。美洲驼也是“活的割草机”，它们积极啃食草地，帮助将草坪修剪得整洁美观。有用吗？当然，但这些毛茸茸的捣蛋鬼也会惹来麻烦。2016 年，在法国比利牛斯山脉的这一带，一群被“雇佣”来帮助维护露营地的美洲驼蜷缩在一条铺设的道路上取暖，恰好挡住了环法自行车赛的道路。（幸运的是，这些特立独行的驼科动物在自行车手到来之前就迅速逃走了，避免了一场连环碰撞。）",
@@ -1408,11 +1409,12 @@
       "title": "Windows 焦點",
       "description": "直接在桌面用圖片探索世界。深入了解今天的背景影像，或選擇一張新影像。",
       "copyright": "© Onfokus / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/86205ca2-f830-ee7b-d8cb-38883d8668ba_desktop-b017_ds_icelandauroraicebergs_shutterstock_191911313_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a101aa74-6f0d-08b6-78d1-7b58cac64d5f_desktop-b017_ds_icelandauroraicebergs_shutterstock_191911313_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "DE",
+        "JP",
         "NO",
         "TW"
       ],
@@ -1568,12 +1570,13 @@
     {
       "id": "spotlight-b7523b4c3540b0c32f63eef22a7e4519bc4904c4c3e8e83b76b23e2af36274f9",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7a9cdfb7-4e44-0fc8-bd90-583392f78913_desktop-b020_ds_reefmiejapan_gettyimages-1677800497_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/25ca78d3-b4c9-3ab6-ce8e-214999279e64_desktop-b020_ds_reefmiejapan_gettyimages-1677800497_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CA",
         "CN",
+        "IT",
         "US"
       ],
       "title": "A cube for coral",
@@ -1630,12 +1633,13 @@
     {
       "id": "spotlight-b3bcc7e3254af3f9b7d603e1b9db783d90ee0eff55783fc6d0ab802f087ffdba",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2650fb5a-b5eb-5e60-27e5-8e51e24c83d2_desktop-b025_ds_webbpismis24_nasa_54764951141_b7e2ea6e51_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ef666926-1195-1f42-3de3-a43bcff89a3a_desktop-b025_ds_webbpismis24_nasa_54764951141_b7e2ea6e51_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
         "BR",
+        "CN",
         "DE",
         "ES",
         "ZA"
@@ -1716,10 +1720,11 @@
     {
       "id": "spotlight-92d3e04145d252bd51f32a7705a0d6e18e7c1564ab8bd517415d4c02924379f1",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/36ad4733-32ba-e376-c1b1-6a4f44483247_desktop-b022_ds_panamacityskyline_gettyimages-1138464620_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3acc004c-9d0d-8dd0-7ad3-bd2e8ae1677e_desktop-b022_ds_panamacityskyline_gettyimages-1138464620_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "MX",
         "NL",
         "US"
       ],
@@ -2307,6 +2312,7 @@
       "markets": [
         "AU",
         "CH",
+        "CN",
         "DE",
         "IN"
       ],
@@ -3446,12 +3452,13 @@
       "title": "神圣的砂岩",
       "description": "羚羊峡谷 (Antelope Canyon) 是占地约 710 万公顷的纳瓦霍族保留地 (Navajo Nation) 内最受欢迎的旅游景点之一，它既是自然奇观，也是当地文化的基石。经过数百万年的侵蚀，玫瑰红色的砂岩壁已被雕琢成宛若流动的空灵形态。羚羊峡谷在纳瓦霍族传统中被奉为圣地，游客只能在部落向导的带领下进入峡谷短途游览 - 这既是为了尊重峡谷的文化属性，也是为了保护游客免受突发洪水的侵袭，因为这片干旱区域容易受到季风降雨的影响，可能会在顷刻间形成洪水。",
       "copyright": "© Martin Ruegner / Photodisc / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6369c1bf-2478-b549-a5cf-01b37cb9689c_desktop-b023_ds_antelopecanyonwalls_gettyimages-2195103777_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e6adafe3-ef4b-0f27-3d6b-02b0a9f25d7b_desktop-b023_ds_antelopecanyonwalls_gettyimages-2195103777_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
         "CN",
+        "MX",
         "NL",
         "NZ"
       ],
@@ -3509,6 +3516,7 @@
         "CN",
         "DE",
         "ES",
+        "JP",
         "MX",
         "US",
         "ZA"
@@ -3847,6 +3855,7 @@
       "markets": [
         "CN",
         "HK",
+        "JP",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/9e6bf716-8b38-0f96-9cee-9e4928fe1a90_desktop-b025_ds_hamnoyaharbornorway_gettyimages-997014684_1080x1920.jpg",
@@ -3988,6 +3997,7 @@
         "BE",
         "CN",
         "GB",
+        "JP",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c6d9bb34-9624-c06f-09a1-18915d716914_desktop-b018_ds_elkbuglingrmnp_gettyimages-2173003457_1080x1920.jpg",
@@ -4389,7 +4399,8 @@
         "CN",
         "FR",
         "NZ",
-        "TW"
+        "TW",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/bc2920ce-1419-7607-075f-b7fa83b60087_desktop-b026_ds_moonscapeoverlookutah_gettyimages-2186988454_1080x1920.jpg",
       "portrait_width": 1080,
@@ -4744,7 +4755,8 @@
       "height": 2160,
       "markets": [
         "CN",
-        "US"
+        "US",
+        "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/858c301a-0ee8-08d6-c5cc-219c3722c442_desktop-b019_ds_stellersseaeagle_gettyimages-2169070192_1080x1920.jpg",
       "portrait_width": 1080,
@@ -6018,6 +6030,7 @@
       "height": 2160,
       "markets": [
         "ES",
+        "IT",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/e9178a8a-b61b-4ffe-541c-e242680b6dae_desktop-b026_ds_gseutah_shutterstock_2721553257_1080x1920.jpg",
@@ -6294,13 +6307,14 @@
       "title": "Dekoration oder Delikatesse?",
       "description": "In vielen asiatischen Kulturen ist die Lotusblume ein Symbol für Frieden und Erleuchtung, und das nicht nur wegen ihrer sanften Schönheit. Die Samen dieser Wasserblume sind scheinbar unsterblich und können jahrhundertelang in schlammigen Sümpfen und Flussbetten schlummern, bevor die Bedingungen es erlauben, dass sie sprießen. Der Lotus ist nicht nur schön anzusehen, sondern der größte Teil der Pflanze ist roh oder gekocht essbar. Die Lotusknolle ist in der Küche besonders auffällig: Das große Rhizom ähnelt einer Kartoffel mit Löchern und wird oft gebraten, eingelegt, gefüllt oder als knusprige Beilage zu Suppen und Eintöpfen serviert.",
       "copyright": "© Geng Kunpeng / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f80e1dea-9bb8-3228-4de5-cd41c0bbda37_desktop-b019_ds_pinklotus_gettyimages-2165577190_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3c0a1078-0ba3-b7ff-053d-298a0ec9b17e_desktop-b019_ds_pinklotus_gettyimages-2165577190_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
         "BR",
         "GB",
+        "IT",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c14c93a2-d645-0761-14ba-79787020ab3d_desktop-b019_ds_pinklotus_gettyimages-2165577190_1080x1920.jpg",
@@ -7720,6 +7734,7 @@
         "CN",
         "FR",
         "JP",
+        "MX",
         "NL",
         "TW",
         "US"
@@ -8299,13 +8314,14 @@
       "title": "Überbleibsel eines Vulkans",
       "description": "Die Gebirgskette entlang des östlichen Rands von Oahu ist alles, was von einem einzigen, riesigen Schildvulkan übrig geblieben ist. Heute bekannt als Ko'olau Range, gehörte dieser 55 Kilometer lange Abschnitt mit steilen Gebirgskämmen einst zum riesigen Rand des Kraters um den Vulkan Ko'olau, bis ein Ausbruch den größten Teil davon vor über 10.000 Jahren in den Pazifischen Ozean stürzte. Heute säumen kleine Strandgemeinden die schmale Luvküste zwischen den Bergen und dem Pazifik und verleihen der Insel im Gegensatz zum geschäftigen Honolulu ein ländliches Flair.",
       "copyright": "© Warren Ishii / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/95f734a5-4cc1-ee9d-21d2-6b3996a0b684_desktop-b018_ds_kaaawahawaii_gettyimages-1419103634_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7d8dc715-8b0b-b63c-f505-e16763db38f2_desktop-b018_ds_kaaawahawaii_gettyimages-1419103634_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CH",
         "CN",
         "ES",
+        "MX",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b60c214e-4ef2-264e-f050-aef4b13b2422_desktop-b018_ds_kaaawahawaii_gettyimages-1419103634_1080x1920.jpg",
