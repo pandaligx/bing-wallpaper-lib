@@ -183,7 +183,8 @@
       "height": 2160,
       "markets": [
         "BR",
-        "CN"
+        "CN",
+        "US"
       ],
       "title": "Um pequeno paraíso",
       "description": "Este pode não ser o maior parque nacional deste país da América Central, mas pode ser o mais bonito. Situado em menos de 13 quilômetros quadrados de terra, o Parque Nacional Manuel Antonio, na Costa Rica, é um pedaço do paraíso na costa central do Pacífico. A reserva natural foi criada em 1972 para preservar a área contra o desenvolvimento comercial. Em vez de resorts à beira-mar e lojas de souvenirs, os visitantes vão encontrar quatro praias imaculadas, algumas repletas de rocas com vegetação em cima, e trilhas acessíveis que atravessam as densas florestas tropicais que cobrem as colinas acima da costa. O parque é um exemplo do grande impacto que um pequeno paraíso preservado pode causar.",
@@ -326,12 +327,13 @@
     {
       "id": "spotlight-0cc6a281ed10aa60a2f48f56b65887bd6bbcedba378a572aa77c60d00d89d009",
       "date": "2026-12-17",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/055af49f-c81b-c10a-1906-400bf220064a_desktop-b018_ds_mpcsantorini_santorini_greece_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/efa012a6-e2c4-d581-68f0-f898c1065464_desktop-b018_ds_mpcsantorini_santorini_greece_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CH",
-        "NL"
+        "NL",
+        "ZA"
       ],
       "title": "Restanten van Atlantis?",
       "description": "Deze foto van Santorini in Griekenland, die is gemaakt vanuit 'Pegasus-perspectief', is een van de talloze uiterst gedetailleerde foto's die beschikbaar zijn in de Microsoft Planetary Computer. In deze enorme cloudgebaseerde database kunnen wetenschappers een complete tijdlijn van haarscherpe satellietfoto's en milieugegevens bekijken van elke locatie op aarde. Door deze gegevens te analyseren, kunnen wetenschappers op zoek gaan naar betere manieren om hulpbronnen te beheren, de klimaatverandering tegen te gaan en voorbereidingen te treffen voor natuurrampen. Dit zijn allemaal actuele thema's hier in de eilandengroep Santorini, die zijn karakteristieke halvemaanvorm te danken heeft aan een vulkaanuitbarsting van ongeveer 3600 jaar geleden. Deze vulkanische gebeurtenis was een ramp voor de Minoïsche beschaving en heeft mogelijk geleid tot het ontstaan van de legende van het mythische eiland Atlantis.",
@@ -387,7 +389,8 @@
       "markets": [
         "GB",
         "IN",
-        "KR"
+        "KR",
+        "US"
       ],
       "title": "Topographical triplets",
       "description": "Keeping track of names can be tricky in a place where Italian, German, and English are all frequently used. Take this famous alpine trio for example, variously called Drei Zinnen, Tre Cime di Lavaredo, or the Three Peaks of Lavaredo. Steeped in regional history, these sister summits got some modern exposure in 2018 as a snowy shooting location for 'Solo: a Star Wars Story.' So, the real question is: what's their name in Wookiee?",
@@ -400,12 +403,13 @@
     {
       "id": "spotlight-a50673a4eef9ed2b7da7425bd78c3e2e26c854704a76b144e2164d298d11de9e",
       "date": "2026-12-16",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/446700d5-9e67-db5a-0a78-3753c683d08f_desktop-b017_ds_paraglidercomptonuk_gettyimages-122131062_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8a110340-f304-d122-9411-19506f799b1e_desktop-b017_ds_paraglidercomptonuk_gettyimages-122131062_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
-        "DE"
+        "DE",
+        "JP"
       ],
       "title": "径直飞过康普顿湾",
       "description": "当西南风吹向海岸时，康普顿湾的气候条件非常适合在英吉利海峡上空进行各种极限运动。帆板冲浪、风筝冲浪以及图中展示的滑翔伞运动在怀特岛的这个角落十分流行。不喜欢高空或海浪？你可以踏上环绕海湾海岸的怀特岛沿海小径，欣赏美丽的风景。这条小径全长 110 公里，环绕整个岛屿，沿途穿过数十个风景秀丽的海滨小镇。",
@@ -687,7 +691,8 @@
       "markets": [
         "CH",
         "GB",
-        "KR"
+        "KR",
+        "MX"
       ],
       "title": "Kräuselwelle in stillem Wasser",
       "description": "In der Wissenschaftssprache werden Kräuselwellen auch Kapillarwellen genannt, und sie sind nur eines von vielen Themen im weiten Feld der Fluiddynamik. Sie sind zart und empfindlich: Wird die Wellenlänge einer Kräuselwelle zu groß, wirken die Kräfte der Schwerkraft stark genug, um die Symmetrie zu stören. Selbst ungestört ist eine Kräuselwelle nie vollkommen kreisrund. Das können wir hier am Plansee sehen, einem kristallklaren Alpensee in Österreich, wo sanfte Winde kurze, subtile Wellen formen und unserer Kräuselwelle eine leicht zitternde Kontur verleihen.",
@@ -3054,12 +3059,13 @@
       "title": "Moose on the loose",
       "description": "Considering its status as the biggest member of the deer family, it's fitting that the moose is Alaska's state mammal. Spend time here in the Last Frontier and you'll find 'big' is a common theme. This portrait of an impressively antlered bull moose was snapped in Chugach State Park, which covers an area equivalent to roughly half of Rhode Island. And it's only the second-largest of Alaska's state parks: Many miles west, the remote Wood-Tikchik State Park covers a rugged patch of wilderness just larger than Delaware.",
       "copyright": "© Ken Marsh / Design Pics / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ddd0cbf3-aed3-ab05-12a6-fe05d9e27673_desktop-b025_ds_bullmoosechugach_superstock_1889-60428656_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/292d9c97-3110-695a-1e12-7b41ae98ac86_desktop-b025_ds_bullmoosechugach_superstock_1889-60428656_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
         "CN",
+        "IT",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/88abbe82-61c4-f561-903c-15f8abeccb08_desktop-b025_ds_bullmoosechugach_superstock_1889-60428656_1080x1920.jpg",
@@ -3381,12 +3387,13 @@
       "title": "Land ho!",
       "description": "This overview of Australia's Buccaneer Archipelago is one of countless finely detailed images available in the Microsoft Planetary Computer. This vast, cloud-powered database lets scientists see a whole timeline of crisp satellite captures and environmental data for any location in the world. By analyzing this data, scientists can explore better ways to manage resources and combat climate change. Here in northwest Australia, for example, a scientist might use data on coastal changes to help monitor the region's mangrove forests—essential for protecting coastlines from storm surges.",
       "copyright": "© Copernicus Sentinel Data 2025",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4add567c-120c-9192-4a93-b4b5b85a0b3a_desktop-b018_ds_mpcderbyaustralia_derby_australia_01_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f25645f7-f015-167d-690a-a29bf360c055_desktop-b018_ds_mpcderbyaustralia_derby_australia_01_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CA",
         "DE",
+        "IT",
         "SE",
         "US"
       ],
@@ -4300,6 +4307,7 @@
       "height": 2160,
       "markets": [
         "JP",
+        "MX",
         "US",
         "ZA"
       ],
@@ -4686,7 +4694,7 @@
       "title": "Of circles and stars",
       "description": "Seeing outer space from this stone circle on the outskirts of Scotland, it's easy to imagine prehistoric people gazing at the same shooting star-filled sky in ages long past—and we're not even sure how long. It's estimated that the standing stones of the Ring of Brodgar were placed between 4,000 and 4,500 years ago, but precisely dating the site has proved difficult even with modern methods. Digs on the Ness of Brodgar—the wider UNESCO site that includes the ring—have revealed dozens of structures as old as 5,500 years, so after decades of study there are still more questions than answers about its age. Not to mention its purpose—though like other stone circles, especially its southerly cousin Stonehenge, it's hypothesized to have been a tool for ancient astronomers.",
       "copyright": "© Amy Sparwasser / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b5e05ac1-ac24-4815-f612-ce452363bd3e_desktop-b024_ds_ringofbrodgar_gettyimages-1412725934_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/637ac95d-093f-943a-ce32-8cdb0a661f8f_desktop-b024_ds_ringofbrodgar_gettyimages-1412725934_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -4695,6 +4703,7 @@
         "BR",
         "CN",
         "DE",
+        "MX",
         "TW",
         "US"
       ],
@@ -4943,7 +4952,7 @@
       "title": "A longstanding light",
       "description": "The Irish Sea just off of Howth Head in County Dublin has long been notorious for shipwrecks, and a beacon has been planted on this promontory since the 17th century. Charles II commissioned the first, a simple square tower and coal-fired lamp. The next was built in 1814, a bit farther south and set lower to avoid being obscured by fog. This is the lighthouse that still stands today, though with many improvements added over the years—it's especially notable for being the first in Ireland to use a gas-powered beacon in the mid-19th century, and the last in the country to be automated, in 1996.",
       "copyright": "© Roberto Moiola / Sysaworld / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0384fd8d-bf35-e940-894d-d4c1b1d3634b_desktop-b020_ds_bailylighthouseireland_gettyimages-938480474_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ce09c1c1-25ad-95e7-0b3f-ecf1e55c9924_desktop-b020_ds_bailylighthouseireland_gettyimages-938480474_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5623,7 +5632,8 @@
       "height": 2160,
       "markets": [
         "CH",
-        "CN"
+        "CN",
+        "IT"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/59a8a459-9a7b-a60f-2beb-e708ab8bcbc3_desktop-b018_ds_lovangocayusvi_gettyimages-902221008_1080x1920.jpg",
       "portrait_width": 1080,
@@ -6081,7 +6091,8 @@
         "BR",
         "ES",
         "IT",
-        "US"
+        "US",
+        "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/e9178a8a-b61b-4ffe-541c-e242680b6dae_desktop-b026_ds_gseutah_shutterstock_2721553257_1080x1920.jpg",
       "portrait_width": 1080,
@@ -6094,7 +6105,7 @@
       "title": "A trailside wetland",
       "description": "Though small and shallow, the several lakes that dot this patch of Canterbury land share an outsized cultural cachet. Named the Māori Lakes after New Zealand's indigenous peoples, this grouping of South Island sloughs doesn't get any deeper than 3 feet, making for a wetland-like environment frequented by various waterfowl. The Ngāi Tahu—the principal Māori tribe on the South Island—refer to the lake region as Ōtūwharekai, holding it in high importance as an ancient food-gathering stop on routes between the island's east and west coasts.",
       "copyright": "© Stewart Watson / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/afbd4e17-e4cd-8e04-4e43-37437aed0bc3_desktop-b026_ds_maorilakesnz_gettyimages-1412748234_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e7377056-fb98-f9ec-d4fc-6942d88dbaeb_desktop-b026_ds_maorilakesnz_gettyimages-1412748234_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -6104,6 +6115,7 @@
         "GB",
         "HK",
         "IN",
+        "IT",
         "MX",
         "US"
       ],
@@ -6378,13 +6390,14 @@
       "title": "Arvorezinhas resilientes",
       "description": "Montanhas preenchem a metade superior da imagem, enquanto dunas dominam a parte de baixo, mas são estas árvores com raízes na areia que dão nome a ambas as formas de relevo. As Montanhas Mesquite erguem-se atrás de Mesquite Flat, um campo de dunas que, apesar da secura, abriga aglomerados resistentes de (você adivinhou) árvores de mesquite. Acredite ou não, os humanos também prosperaram neste ambiente hostil: o Parque Nacional do Vale da Morte é uma terra tradicional dos Timbisha Shoshone, que antigamente dependiam das vagens de feijão-mesquite como alimento de inverno.",
       "copyright": "© Mimi Ditchie Photography / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/008d9ef4-1fff-b8a4-c0ff-964451ac4f11_desktop-b020_ds_mesquitedunesdeathvalley_gettyimages-538297311_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4d9d0f44-4fea-ee09-8ed2-ba6f3400f4bb_desktop-b020_ds_mesquitedunesdeathvalley_gettyimages-538297311_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BR",
         "CN",
         "HK",
+        "JP",
         "NO"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/3ad7e31a-4008-df8f-c313-72ee05077ee7_desktop-b020_ds_mesquitedunesdeathvalley_gettyimages-538297311_1080x1920.jpg",
@@ -6425,6 +6438,7 @@
       "height": 2160,
       "markets": [
         "HK",
+        "JP",
         "US",
         "ZA"
       ],
@@ -6465,6 +6479,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "JP",
         "KR",
         "US"
       ],
@@ -6724,7 +6739,7 @@
       "title": "渴了吗？",
       "description": "不妨将这张汹涌的阿尔卑斯山急流照片保存下来，每天提醒你补充水分。我们眼前的河流名为 Gelgia，从马尔莫雷拉湖奔涌而下，该湖是位于瑞士格劳宾登州高海拔地区的水库。瑞士素有“欧洲水塔”之称，拥有巨大的淡水储量，占欧洲大陆饮用水供应量的 6%。除此之外，欧洲最重要的两条城市河流 - 莱茵河和罗讷河 - 均发源于瑞士，其源头都是像 Gelgia 河这样的不起眼的山间溪流。",
       "copyright": "© Abstract Aerial Art / Digital Vision / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0c80096d-03ab-7162-8d56-6b1d7cc9355b_desktop-b019_ds_laidamarmorera_gettyimages-1166021145_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/fcb2c947-6dab-8ab1-c50d-a13d30350618_desktop-b019_ds_laidamarmorera_gettyimages-1166021145_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -7180,6 +7195,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "GB",
         "TW",
         "US"
@@ -8096,14 +8112,15 @@
       "title": "哇啊！我是说，“谁”在那儿？",
       "description": "想象一下树中的猫头鹰 - 是不是和你脑海中浮现的画面不太一样？在象征着智慧的广阔的猫头鹰世界里，这只探头探脑的小家伙有点特立独行。与它们夜间活动的表亲不同，穴小鸮常常在大白天活动，大部分时间都在地面上度过，比起森林树冠上的高枝，更喜欢舒适的隐蔽洞穴。虽然这种猫头鹰自己不会挖洞，但它们可是循环利用的高手，乐于在草原犬鼠和獾的废弃洞穴、空心的树桩和倒木以及其他临时栖所中筑巢。",
       "copyright": "© Rainard Pearson P / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b92e9bac-60aa-6dbf-0a9d-6ea67daf8a35_desktop-b021_ds_burrowingowlga_gettyimages-2112141429_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5baf91a6-a385-548c-10fa-5b597bb4f6b7_desktop-b021_ds_burrowingowlga_gettyimages-2112141429_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
         "CN",
         "ES",
-        "GB"
+        "GB",
+        "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/3371e65d-d678-8cec-a818-bea41b05c6c0_desktop-b021_ds_burrowingowlga_gettyimages-2112141429_1080x1920.jpg",
       "portrait_width": 1080,
@@ -8527,6 +8544,7 @@
       "copyright": "© Khanh Bui / Moment / Getty Images",
       "markets": [
         "KR",
+        "MX",
         "US",
         "ZA"
       ],
