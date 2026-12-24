@@ -2,6 +2,23 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-c9c75ada32bbdfe32d58dfdb5ad79d7a2b2aefc70ba928fc7d054f1421bb32eb",
+      "date": "2026-12-24",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/39d1e181-4ba5-f264-043f-54ca0b0dfec5_desktop-b023_ds_flamingosizmir_gettyimages-1275764822_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "TW"
+      ],
+      "title": "Windows 焦點",
+      "description": "直接透過桌面上的圖片探索世界。深入了解今天的背景影像，或換一張新的。",
+      "copyright": "© tunart / E+ / Getty Images",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/05a090a0-b271-5685-f2ff-98aaf9227e96_desktop-b023_ds_flamingosizmir_gettyimages-1275764822_1080x1920.jpg",
+      "portrait_width": 1080,
+      "portrait_height": 1920,
+      "card": "0a760955c225ff40b89d70da98ba6dcb4497927d73171a7d6134f1c8863cf202"
+    },
+    {
       "id": "spotlight-eb49da00152197360c3ea07229b8e3072f617a57eef9fa458a11907063a46e42",
       "date": "2026-12-22",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/5925d892-ebde-531f-4749-ef54ef44eeb2_desktop-b025_ds_avalanchefallsnh_gettyimages-173309641_3840x2160.jpg",
@@ -788,6 +805,7 @@
       "height": 2160,
       "markets": [
         "CH",
+        "KR",
         "TW",
         "US"
       ],
@@ -1061,6 +1079,7 @@
       "markets": [
         "CN",
         "ES",
+        "KR",
         "US"
       ],
       "title": "值得观赏的佛寺",
@@ -1311,6 +1330,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "GB",
         "US",
         "ZA"
       ],
@@ -1715,7 +1735,7 @@
     {
       "id": "spotlight-95e846c1ee56be8fde0a1bf4c28230a39834e3adf5843aa90878d3ba183047a3",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6ebc25b6-3407-621c-6134-61d4daa812d3_desktop-b021_ds_joshuatreebalancedrock_gettyimages-557771177_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/70e50a3d-05fa-8cc2-a847-6ed625e01082_desktop-b021_ds_joshuatreebalancedrock_gettyimages-557771177_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -1724,6 +1744,7 @@
         "BE",
         "CA",
         "CN",
+        "GB",
         "JP",
         "KR",
         "SE",
@@ -1889,6 +1910,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CN",
         "DE",
         "ES",
@@ -2799,6 +2821,7 @@
       "markets": [
         "BE",
         "CN",
+        "TW",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/decd0ae9-dff9-afde-f450-cb0a50dc5fca_desktop-b018_ds_mpclosroques_losroques_sentinel-2_1080x1920.jpg",
@@ -3849,7 +3872,7 @@
       "title": "靴形版图上的堡垒",
       "description": "Le Castella 建在一座古希腊防御工事的废墟之上，数个世纪以来一直是卡拉布里亚 (Calabria) 海岸的防御工事，抵御敌国海军和海盗的侵袭。如今，这片位于意大利“靴子”脚跟地带的海岸早已归于平静，炮火纷飞、弯刀碰撞的战乱岁月已然远去。这里水上水下皆美景如画：这片海域受到意大利最大海洋保护区的庇护，栖息着大量海洋生物，也是水肺潜水和玻璃底船游览的热门之地。",
       "copyright": "© IMAGO / Zoonar / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8d7e9991-0a66-767e-63b0-2486acbc3201_desktop-b027_ds_lecastellarizzuto_superstock_6188-56051066_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/398f3d66-54a0-cab1-af7e-2cf9d381cd56_desktop-b027_ds_lecastellarizzuto_superstock_6188-56051066_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5209,6 +5232,7 @@
       "markets": [
         "CA",
         "CN",
+        "GB",
         "TW",
         "US",
         "ZA"
@@ -5360,7 +5384,7 @@
       "title": "觐见皇帝之地",
       "description": "巍峨的德里红堡矗立在旧德里熙熙攘攘的街道之中，回荡着印度辉煌历史的余韵。这座城堡由莫卧儿皇帝沙·贾汗于 17 世纪中叶下令建造，因其红色砂岩城墙而得名，巧妙融合了波斯、帖木儿和印度建筑风格。从宏伟的拉合尔门，到私人接见厅 Diwan-i-Khas 中精雕细琢的装饰，这里的每一处壁龛都仿佛在诉说着一段尘封的历史。图片展示了公众接见厅 Diwan-i-Am 精雕细琢的柱子和天花板，该接见厅是民众向皇帝呈递诉求和请愿的集会场所。",
       "copyright": "© Arnav Pratap Singh / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9158c96e-c8d3-62f6-3f95-43c4ca42fbdb_desktop-b021_ds_redfortdelhi_gettyimages-1484320962_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5a3d489f-46a8-22bb-d69d-2620d2d032f0_desktop-b021_ds_redfortdelhi_gettyimages-1484320962_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5405,12 +5429,13 @@
       "title": "A land of high beauty",
       "description": "Chamonix is a hiker's paradise, with mirror lakes reflecting Alpine peaks, plenty of forested foothills, fields that bloom with wildflowers in the summer, and night skies untouched by light pollution. It's also a popular destination for skiers, and its reputation as one of the world's premier winter playgrounds was cemented when it became the first place to host the Winter Olympic Games in 1924. A glance at our image clearly shows what makes the region such a terrific ski spot—incredible mountains abound here where eastern France borders Switzerland. The star attraction (besides all those star trails, of course)? Mont Blanc rises above Chamonix as the highest mountain in the Alps and the 11th most prominent in the world.",
       "copyright": "© Luca Gino / Sime / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9f59906c-b58c-9694-21a0-b5555c407912_desktop-b027_ds_montblancfrance_estockphoto_2001-393815-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7e18c1cc-ad63-9993-474a-9f666a90df97_desktop-b027_ds_montblancfrance_estockphoto_2001-393815-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
         "NZ",
+        "TW",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b42d664a-fd00-4418-1620-ffbe6a5f7f3e_desktop-b027_ds_montblancfrance_estockphoto_2001-393815-01_rm_1080x1920.jpg",
@@ -5609,10 +5634,11 @@
       "title": "Peninsular paradise",
       "description": "When it comes to road tripping in this part of southern Thailand, the buck stops on the other side of that distant, rocky outcrop jutting into the sea. Thanks to those impassable crags, traffic here on the Railay Peninsula is limited to boats—usually scrappy long-tail boats hired from nearby cities. Though a bit hard to reach, Railay is beloved by beachgoers and enjoys a devoted following among rock climbers, so the peninsula is often abustle despite its isolation.",
       "copyright": "© Tuul & Bruno Morandi / The Image Bank / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3f7f4573-0817-f8cb-be1b-5c14b4443ee6_desktop-b019_ds_railaybeachthailand_gettyimages-483582293_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b2b347c3-ab43-1a22-43cc-7c95ce5e6382_desktop-b019_ds_railaybeachthailand_gettyimages-483582293_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "IN",
         "US"
       ],
@@ -7421,7 +7447,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "GB"
+        "GB",
+        "KR"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/a0e9c402-d4e9-3549-a236-55883e3159f8_desktop-b017_ds_herringgull_gettyimages-1793532035_1080x1920.jpg",
       "portrait_width": 1080,
@@ -7645,6 +7672,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CN",
         "FR",
         "JP",
