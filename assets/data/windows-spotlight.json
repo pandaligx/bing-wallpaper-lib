@@ -766,14 +766,15 @@
     {
       "id": "spotlight-d39ef894c98d55ca46b477eea9839782f3942f497aadd3190997a578c297d84f",
       "date": "2026-12-14",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6c5f5e55-a960-76a4-6a77-39837229cf10_desktop-b024_ds_bandonbeachor_superstock_7053-70058584_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3bc1de02-5128-3482-bd96-7b231f3f16cb_desktop-b024_ds_bandonbeachor_superstock_7053-70058584_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BR",
         "CN",
         "GB",
-        "HK"
+        "HK",
+        "NL"
       ],
       "title": "Silhuetas de rochas",
       "description": "Não muito longe do ponto mais ocidental do Oregon, Bandon Beach abriga um dos conjuntos de formações rochosas mais ecléticos da Costa do Oregon, com 583 quilômetros de extensão. Feitas de basalto vulcânico exposto por movimentos geológicos e esculpidas pela erosão das ondas, as formações rochosas aqui aparecem em todas as formas e tamanhos, desde o retorcido Chapéu do Mago (o modelo principal da foto) até a distante Rocha da Gata e seus Gatinhos (parcialmente visível no horizonte) e a imponente Rocha da Face, com 22 metros de altura. Cansou de contar as formas das rochas? Olhe para as areias: de abril a agosto, uma organização sem fins lucrativos local chamada Circles in the Sand desenha labirintos elaborados na praia todas as manhãs.",
@@ -850,6 +851,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "BR",
         "CA",
         "HK",
@@ -1279,6 +1281,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CH",
         "CN",
         "ES",
         "FR"
@@ -1662,11 +1665,12 @@
     {
       "id": "spotlight-b4b71f2819385029c15f0cd622797c4a00b2faba527678a4d6a200c92e0ee3d5",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5cfbe934-9783-f570-0560-3de570d6f577_desktop-b020_ds_tiwanakumonolithbolivia_gettyimages-183616570_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b4c06366-a88d-5589-ec3f-1ca8a1bfd2e6_desktop-b020_ds_tiwanakumonolithbolivia_gettyimages-183616570_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
+        "CN",
         "ES",
         "FR",
         "HK",
@@ -2342,10 +2346,11 @@
     {
       "id": "spotlight-3f322d302977c2481339a7bf9f0e05ec6d5431729723c236dab6a3cce4b8e2ef",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6f09eca7-4383-0fb3-acff-6f2cd194e55a_desktop-b018_ds_mpcdunedupilat_dune_du_pilat_france_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d29570b2-d207-e3af-d84e-03f312817c27_desktop-b018_ds_mpcdunedupilat_dune_du_pilat_france_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CH",
         "FR",
         "GB",
         "MX",
@@ -3451,12 +3456,13 @@
       "title": "布达佩斯的城堡",
       "description": "尽管匈牙利布达佩斯的历史可追溯至中世纪甚至更早时期，但它如今的城市风貌大多形成于 20 世纪初。照片前景中带塔楼的屏障，是渔人堡的一部分。该城堡建成于 1902 年，用以取代 18 世纪初期在这片多瑙河河畔的山坡上首次修建的城墙。城堡后方耸立着马提亚斯教堂的尖顶，该教堂建于 14 世纪，并在 19 世纪进行了修复（不过，当地传说其原始建筑可追溯至 1015 年）。在同一片步行可达的建筑群内，还有另一座历经多次修缮和扩建的著名建筑：布达城堡。",
       "copyright": "© By Raul_Wong / Moment Open / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6b737b22-e53d-f117-cceb-6e5a1175433e_desktop-b021_ds_matthiaschurchbudapest_gettyimages-154240149_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d38bb944-1b82-91db-748c-ed36712932b1_desktop-b021_ds_matthiaschurchbudapest_gettyimages-154240149_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
-        "IT"
+        "IT",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/aad02665-843b-4fd8-7b25-c9e60cea7344_desktop-b021_ds_matthiaschurchbudapest_gettyimages-154240149_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3721,6 +3727,7 @@
       "markets": [
         "CN",
         "DE",
+        "NL",
         "NZ",
         "US"
       ],
@@ -4679,12 +4686,13 @@
       "title": "Feeding a future sun?",
       "description": "Some say stars are born, not made—and while that may apply to showbiz, in space it's a bit more complicated. Star formation is a long process of accumulating material bit by bit, condensing molecular clouds into extremely dense clumps that finally collapse into a protostar. This near-infrared image from the James Webb Space Telescope is centered on protostar L1527, showing the nebulous matter it's drawing in from multiple directions via gravity—'feeding' on the gases and dust to grow larger. You may need to squint to see it, but that darker line bisecting the brightest point of the protostar is a protoplanetary disk: a ring of orbiting matter that could be the beginnings of a new planetary system.",
       "copyright": "© NASA, ESA, CSA, STScI",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1251603b-4693-5aba-816e-4a87c3c0855b_desktop-b025_ds_webbhourglass_nasa_52504158265_a309e80827_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/968860b4-a1b0-eeff-ad1c-bf6bd9ad4fe2_desktop-b025_ds_webbhourglass_nasa_52504158265_a309e80827_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
         "BR",
+        "CH",
         "GB",
         "US"
       ],
@@ -4964,6 +4972,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "NZ",
         "SE",
         "US"
@@ -6188,11 +6197,12 @@
       "title": "An Arctic archipelago",
       "description": "At any time of the year, the Lofoten archipelago is a fantastic panorama of craggy peaks, steep cliffs, scattered islands, and gem-like water. The scene gets even more unearthly when autumn and the first snows arrive. Cod fishing is still a key industry here in the Lofoten area of northwestern Norway, but tourism is a growing trade, even after the summer crowds have departed. A series of bridges (one of which is seen in our image) connect the area's small, isolated fishing villages, and they also help visitors explore this extraordinary landscape no matter the season.",
       "copyright": "© den-belitsky / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/329994c0-538c-6d6e-d476-a45bf6925dc2_desktop-b023_ds_lofotenmountainbridge_gettyimages-1783928015_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0575e2e5-45dc-dbc8-58e1-6c3b8f52e067_desktop-b023_ds_lofotenmountainbridge_gettyimages-1783928015_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "HK",
+        "NL",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/64f0a3cf-2538-b82d-72d8-5303f09a5e22_desktop-b023_ds_lofotenmountainbridge_gettyimages-1783928015_1080x1920.jpg",
@@ -7491,7 +7501,8 @@
       "markets": [
         "GB",
         "IN",
-        "KR"
+        "KR",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/a0e9c402-d4e9-3549-a236-55883e3159f8_desktop-b017_ds_herringgull_gettyimages-1793532035_1080x1920.jpg",
       "portrait_width": 1080,
@@ -7676,6 +7687,7 @@
       "markets": [
         "BE",
         "CN",
+        "NL",
         "NZ",
         "TW",
         "US"
@@ -8288,10 +8300,11 @@
       "title": "大型のネコ科動物を発見!",
       "description": "ジャガーはかつて米国南西部からパタゴニアまで生息していましたが、現在では半数以上がアマゾン盆地に生息しています。巨大なアマゾン川の流域のすぐ外側には、もうひとつ生息地があります。世界最大の湿地として有名な南米の湿地帯であるパンタナールです。ここは雨季になると、この大型のネコ科動物はお腹まで水に浸かることがあります。この生物多様性の温床では、ジャガーは 150 種以上の現地の哺乳類からなる食物連鎖の頂点に君臨しています。この空腹のネコ科動物に注意しなければならない生き物には、オオアリクイ、カピバラ、バク、ホエザルなどがいます。",
       "copyright": "© Uwe-Bergwitz / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/41b63fce-d1f8-9e5d-18b5-17e57be36be5_desktop-b022_ds_jaguarpantanal_gettyimages-1387029016_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/92ad3ae9-56fc-df7c-a122-12c8718b42ed_desktop-b022_ds_jaguarpantanal_gettyimages-1387029016_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "BE",
         "DE",
         "FR",
