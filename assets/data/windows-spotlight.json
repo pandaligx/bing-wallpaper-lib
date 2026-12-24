@@ -388,6 +388,7 @@
       "height": 2160,
       "markets": [
         "AU",
+        "CN",
         "FR",
         "US"
       ],
@@ -1198,12 +1199,13 @@
     {
       "id": "spotlight-3e103c95b198debf95540b5cf6034dc358bd0641a31bb2c93d1df8e3c3a6f342",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4e3bd5a4-60be-eabf-393b-8ffeff5f258e_desktop-b022_ds_veratrumviride_gettyimages-1395730852_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/95a631ba-2061-1b3c-8278-f59058a1f5da_desktop-b022_ds_veratrumviride_gettyimages-1395730852_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
-        "HK"
+        "HK",
+        "NO"
       ],
       "title": "不要吃！",
       "description": "这种有毒植物的名字可谓五花八门，从好听的到难听的都有，比如假藜芦、熊玉米、魔鬼之噬、可怜安妮、痒痒草等等。这种多年生植物的学名为“美洲藜芦”(Veratrum viride)，其叶片宽大微曲，沿着高达 1.8 米的茎秆排列成规整的螺旋形，生长着大簇吸引人的黄绿色野花。尽管外表赏心悦目，但在美国东部和加拿大，它却是采食者们需要警惕的对象，因为美洲藜芦的幼叶与备受追捧的南欧蒜极为相似，容易误采误食。",
@@ -1353,14 +1355,15 @@
     {
       "id": "spotlight-09bf41aa5ef4e4d00e1e3e29ba42bfd6fde1d03c6364211af3d3ae78b04cc3fe",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5396fdf1-cca5-21c2-0eae-a01b972e166a_desktop-b018_ds_hairywoodpecker_gettyimages-1820622850_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/eeee4b96-093c-89dd-49d9-c39f5bc3c5cf_desktop-b018_ds_hairywoodpecker_gettyimages-1820622850_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BR",
         "CN",
         "GB",
-        "JP"
+        "JP",
+        "NO"
       ],
       "title": "つつく行為と害虫駆除",
       "description": "キツツキは、その名のとおりに木をつつき、穴を開けて枯らそうとしているように見えるかもしれませんが、実は森が存続するのに欠かせない存在です。キツツキがつつくのは、さまざまな昆虫の幼虫や成虫が入っている枯れた部分や腐朽した部分であり、その虫害が木全体に広がることを防いでいます。木はキツツキのくちばしで穴を開けられても枯れることがなく、キツツキは木の健康を害するシロアリなどの虫を大量に食べます。この働き者のセジロアカゲラは、北米全土で林業サービスを提供しており、津々浦々でよく見られます。",
@@ -2082,6 +2085,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "CN",
         "ES",
         "FR",
@@ -2226,6 +2230,7 @@
       "height": 2160,
       "markets": [
         "BE",
+        "BR",
         "CN",
         "KR",
         "MX",
@@ -2943,7 +2948,7 @@
       "title": "Saucer spotted?",
       "description": "Set those phasers back to stun, space cadets—false alarm. Turns out this 'mothership' caught on camera over southern Chile is just a very large lenticular cloud. Often said to look like alien spacecraft, these strangely shaped clouds may have contributed to early reports of UFO sightings. They form as directional winds hit obstacles like mountains or tall buildings, forcing air upward until it cools and its moisture condenses, then sinks back down to its previous level and evaporates. This cycle continues throughout the (usually quite short) life of the cloud, so while lenticulars appear stationary, they're actually in constant flux.",
       "copyright": "© Ignacio Palacios / Stone / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9f9434c3-1391-4954-0e47-d36e2d6a0efa_desktop-b023_ds_torreslenticularcloud_gettyimages-668225805_3840x2160_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b705829d-c02e-733e-ed9d-2662a1304c35_desktop-b023_ds_torreslenticularcloud_gettyimages-668225805_3840x2160_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3075,11 +3080,12 @@
       "title": "A poetic port",
       "description": "At the end of a rocky spur jutting into the Gulf of La Spezia stands San Pietro church. It's been situated at this scenic spot since at least 1198, and is just one of the many cultural gems of Porto Venere, a northern Italian village of extraordinary beauty. With views like this, we can easily see how Porto Venere inspired poets and artists throughout history—including Lord Byron, who is said to have swum across the gulf to visit fellow poet Percy Bysshe Shelley. For that reason, among others, the Gulf of La Spezia is also known as The Gulf of Poets.",
       "copyright": "© Francesco Russo / Sime / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b64b4fea-ac35-0c50-aed3-3e429674ed92_desktop-b020_ds_sanpietroportovenere_estockphoto_2001-478246-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0c8251fd-88fa-3a08-d322-7339c14e28d3_desktop-b020_ds_sanpietroportovenere_estockphoto_2001-478246-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
+        "CA",
         "FR",
         "SE",
         "US"
@@ -4914,10 +4920,11 @@
       "title": "王朝居所",
       "description": "我们眼前的这个静谧角落属于全球最受欢迎的旅游胜地之一：北京故宫。这座位于中国首都的昔日皇宫每年接待超过 1,600 万游客，是游客量最大的联合国教科文组织世界遗产地。故宫建于 15 世纪，曾是 24 位皇帝的居所，包括 1912 年退位的中国末代皇帝。这片巨大的宫殿建筑群是明朝和清朝皇帝的权力中心，宫城内有数百座建筑和近万间房舍，收藏着大量珍贵的艺术品和文物。",
       "copyright": "© Haitong Yu / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/390189fd-78c7-cd5f-f365-847e763b2827_desktop-b026_ds_forbiddencitybeijing_gettyimages-610456038_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b56cc1af-e2f2-34dd-a357-2fb9fc05feef_desktop-b026_ds_forbiddencitybeijing_gettyimages-610456038_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "CN",
         "ES",
         "JP",
@@ -6654,6 +6661,7 @@
       "height": 2160,
       "markets": [
         "AU",
+        "BR",
         "CN",
         "FR",
         "US"
@@ -6877,7 +6885,7 @@
       "title": "Lake or spelling test?",
       "description": "More than 400 lakes lurk in the rugged folds of Bolivia's stark Andean topography, and if their sheer numbers weren't tough enough to keep track of, their many names are liable to bamboozle the unprepared traveler. This lake's name is variously written as Huayna Khota, Chojña Qota, Ch'uxña Quta, and a variety of spellings in between. For place names in Bolivia, this is a common phenomenon: Officially styled as the Plurinational State of Bolivia, the nation constitutionally enshrines dozens of Indigenous tongues and dialects as languages of the law.",
       "copyright": "© Alfredo Santamaria / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f1800edf-92f3-fdd5-6562-ec16141bdf05_desktop-b022_ds_huaynakhotabolivia_gettyimages-1506077256_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/110a1cf7-6d5a-9aca-e820-69f2f7e8e49d_desktop-b022_ds_huaynakhotabolivia_gettyimages-1506077256_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -6885,6 +6893,7 @@
         "ES",
         "IN",
         "JP",
+        "NO",
         "SE",
         "US"
       ],
@@ -6997,10 +7006,11 @@
       "title": "Pescadora de presas",
       "description": "Si los peces sienten miedo, harían bien en asustarse del águila pescadora de la imagen. Para disgusto de sus presas acuáticas, estas aves son una especie cosmopolita que se puede contemplar sobrevolando cualquier continente, salvo la Antártida. Además, estas rapaces son máquinas de pesca bien engrasadas, en términos literales y figurativos. Sus plumas engrasadas y su forma estilizada las ayudan a deslizarse en el agua al zambullirse, y las escamas de sus talones actúan como las púas de los anzuelos para asegurarse de que sus escurridizas presas no se les escapen de las garras.",
       "copyright": "© miroslav_1 / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/23f89e43-1a0f-fc62-b42b-d9959da916ee_desktop-b017_ds_ospreyflight_gettyimages-128311945_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7ad801ba-6b59-2e5d-532c-d60d66890a33_desktop-b017_ds_ospreyflight_gettyimages-128311945_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "CN",
         "DE",
         "ES",
@@ -7437,6 +7447,7 @@
       "height": 2160,
       "markets": [
         "AT",
+        "CN",
         "IN",
         "MX",
         "NZ",
@@ -7701,11 +7712,12 @@
       "title": "A petal-topped temple",
       "description": "Elegant building design is a hallmark of the Bahá'í Faith, and this might be the grandest example. The Lotus Temple, located in the Indian capital of New Delhi, shares characteristics with other Bahá'í Houses of Worship, like its nine-sided floor plan and austere interior free of pictures or other likenesses—not to mention its racking up of design awards since its 1986 opening. Its architect Fariborz Sahba modeled the structure after the lotus blossom, a national symbol of India sacred to both Hindus and Buddhists, and the 'petals' are clad in Greek marble quarried from the same source as the Parthenon. The Bahá'í interfaith tradition welcomes all people inside, and up to 5 million admirers and worshippers visit each year.",
       "copyright": "© extradeda / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e68d3564-c5ea-1967-5462-8aadc07fbdea_desktop-b022_ds_lotustempleindia_shutterstock_2519740549_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5145b22c-33b7-678a-b2bb-8e2273c399d1_desktop-b022_ds_lotustempleindia_shutterstock_2519740549_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
+        "CA",
         "CN",
         "FR",
         "JP",
@@ -8198,6 +8210,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "CN",
         "DE",
         "KR"
@@ -8213,13 +8226,14 @@
       "title": "Longjing-labyrint",
       "description": "Eeuwen van zorgvuldige theecultivering hebben deze oude stad de titel 'theehoofdstad van China' opgeleverd. Rond Hangzhou liggen steile heuvels bedekt met doolhofachtige terrassen vol frisgroene theestruiken. De blaadjes voor de Longjingthee, die hier wordt geteeld, worden al vroeg in hun groeicyclus geplukt en vervolgens in een wok geroosterd om al het water aan de blaadjes te onttrekken en de complexe smaken naar voren te halen. Volgens een lokale legende wordt het beste kopje Longjingthee gezet met een geheim ingrediënt: water uit de nabijgelegen natuurlijke Hupao-bron.",
       "copyright": "© FanPro / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ac2c54e7-ff82-8fc5-321b-d2a7a6d463a3_desktop-b023_ds_teafieldshangzhou_gettyimages-2213437559_3840x2160_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/fe1bd79d-37c4-c339-bf1f-cfcd8c974787_desktop-b023_ds_teafieldshangzhou_gettyimages-2213437559_3840x2160_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "FR",
         "NL",
+        "NO",
         "NZ",
         "US"
       ],
