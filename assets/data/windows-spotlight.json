@@ -126,11 +126,12 @@
     {
       "id": "spotlight-b854d3273ce12595a589531e24c34e7b5b5a985c37c3359ff9fc64766248af13",
       "date": "2026-12-19",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/07b6505c-1e72-ee4f-bd3e-342767dd6610_desktop-b025_ds_archesmilkyway_gettyimages-519651692_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d72d49d1-9cb8-4b16-0ce4-c55f7ca96746_desktop-b025_ds_archesmilkyway_gettyimages-519651692_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "AU"
+        "AU",
+        "SE"
       ],
       "title": "2,000 arches, infinite sky",
       "description": "Like giants on guard, scattered stone formations stand in silhouette as darkness falls on Arches National Park. Not a streetlight dulls the piercing stars in this remote region of the US state of Utah, where the mountain-biking hotspot of Moab – population about 5,000 – is the closest thing to a metropolis. Under clear conditions, nightfall reveals the Milky Way in its full, sky-spanning arc, appearing especially sharp when caught on camera. The lucky photographer behind today's shot caught this galactic scene as seen through one of the twin &quot;windows&quot; of Double Arch – one of the park's more than 2,000 natural arches.",
@@ -440,12 +441,13 @@
     {
       "id": "spotlight-8ef7dacfe437303a655ef7afd2df5f83619f4c2fae318303c7e1c5ef9eae21c4",
       "date": "2026-12-16",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/45d9a433-610c-9ee3-f264-a187cc36c76b_desktop-b026_ds_roselendchapel_gettyimages-1428719583_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f1dd01a6-8daa-f1a5-01ea-e2c9357b3d7d_desktop-b026_ds_roselendchapel_gettyimages-1428719583_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
-        "IN"
+        "IN",
+        "SE"
       ],
       "title": "一座已沉没小镇的遗迹",
       "description": "在淹没其前身的水域之上，罗泽朗教堂 (Roselend Chapel) 在群山中静默守望。尽管看起来饱经风霜，这座小教堂却是在 20 世纪 60 年代初罗泽朗坝（Roselend Dam，照片右边缘仅露出一角）建成后才矗立于此的。随着下方盆地逐渐蓄满水，遭废弃的法国村庄罗泽朗 (Roselend) - 包括一座可追溯至 12 世纪的罗马式小教堂 - 被彻底淹没。如今这座教堂的两口钟简短地诉说着这段往事：右侧的古钟来自已沉入水下的旧教堂，左侧闪亮的新钟则铸造于 2011 年（取代了 20 世纪 80 年代被盗的第二口原钟）。",
@@ -1125,6 +1127,7 @@
         "AT",
         "BE",
         "CN",
+        "ES",
         "JP"
       ],
       "title": "加利福尼亚州农野风光",
@@ -1370,7 +1373,7 @@
     {
       "id": "spotlight-030b8243252af3eaf42b568ac1734de1fe97e24b1dd3389e3a04c106ab7a3ba9",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4817f3b7-2448-c2b2-8059-9ea683b3bf49_desktop-b026_ds_bananabeachprincipe_shutterstock_2571439821_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a313e0e8-54d4-d999-16f5-d14fefd41167_desktop-b026_ds_bananabeachprincipe_shutterstock_2571439821_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -1833,6 +1836,7 @@
       "markets": [
         "AT",
         "CN",
+        "ES",
         "IT",
         "NL",
         "SE"
@@ -2013,7 +2017,7 @@
       "title": "Windows-søkelyset",
       "description": "Utforsk verden i bilder direkte fra skrivebordet. Finn ut mer om dagens bakgrunnsbilde, eller velg et nytt.",
       "copyright": "© I am happy taking photographs. / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/26bb84a6-767c-d142-4721-2567525380aa_desktop-b020_ds_dragonflyloosestrife_gettyimages-1435491821_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e960d752-7dac-eb53-c25a-2758e82db5f1_desktop-b020_ds_dragonflyloosestrife_gettyimages-1435491821_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -2023,6 +2027,7 @@
         "KR",
         "NL",
         "NO",
+        "SE",
         "TW"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
@@ -2718,12 +2723,13 @@
       "title": "Haze on the waves",
       "description": "Home to barely over 100,000 people across 115 small islands, Seychelles is considered the smallest African country by both population and area. About 800 miles of Indian Ocean waves separate Seychelles from the second-largest continent, and the island group's granite bedrock (seen here in the form of protruding coastal boulders) is unusual in a place this far from any mainland—long cited as evidence for continental drift. These particular rocks peek through ocean mists along the coast of Praslin, the country's second-largest island after the main one, Mahé.",
       "copyright": "© Luca Scamporlino / Sime / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ea6419e2-b580-b228-82da-9e8229ae1338_desktop-b026_ds_praslinseychelles_estockphoto_2001-477069-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c73d9904-bb10-e0ef-8c3f-d709f3a69bd4_desktop-b026_ds_praslinseychelles_estockphoto_2001-477069-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "DE",
+        "FR",
         "GB",
         "SE",
         "US"
@@ -2937,11 +2943,12 @@
       "title": "Saucer spotted?",
       "description": "Set those phasers back to stun, space cadets—false alarm. Turns out this 'mothership' caught on camera over southern Chile is just a very large lenticular cloud. Often said to look like alien spacecraft, these strangely shaped clouds may have contributed to early reports of UFO sightings. They form as directional winds hit obstacles like mountains or tall buildings, forcing air upward until it cools and its moisture condenses, then sinks back down to its previous level and evaporates. This cycle continues throughout the (usually quite short) life of the cloud, so while lenticulars appear stationary, they're actually in constant flux.",
       "copyright": "© Ignacio Palacios / Stone / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b705829d-c02e-733e-ed9d-2662a1304c35_desktop-b023_ds_torreslenticularcloud_gettyimages-668225805_3840x2160_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9f9434c3-1391-4954-0e47-d36e2d6a0efa_desktop-b023_ds_torreslenticularcloud_gettyimages-668225805_3840x2160_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BR",
+        "FR",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/279ee127-8bff-9914-02be-08a4bc43e32e_desktop-b023_ds_torreslenticularcloud_gettyimages-668225805_1080x1920.jpg",
@@ -3073,6 +3080,7 @@
       "height": 2160,
       "markets": [
         "AU",
+        "FR",
         "SE",
         "US"
       ],
@@ -3415,12 +3423,13 @@
       "title": "Land ho!",
       "description": "This overview of Australia's Buccaneer Archipelago is one of countless finely detailed images available in the Microsoft Planetary Computer. This vast, cloud-powered database lets scientists see a whole timeline of crisp satellite captures and environmental data for any location in the world. By analyzing this data, scientists can explore better ways to manage resources and combat climate change. Here in northwest Australia, for example, a scientist might use data on coastal changes to help monitor the region's mangrove forests—essential for protecting coastlines from storm surges.",
       "copyright": "© Copernicus Sentinel Data 2025",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f25645f7-f015-167d-690a-a29bf360c055_desktop-b018_ds_mpcderbyaustralia_derby_australia_01_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4add567c-120c-9192-4a93-b4b5b85a0b3a_desktop-b018_ds_mpcderbyaustralia_derby_australia_01_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CA",
         "DE",
+        "HK",
         "IT",
         "SE",
         "US"
@@ -5004,12 +5013,13 @@
       "title": "王朝的黎明",
       "description": "在 1939 年更名为泰国之前，这个东南亚国家一直被外界称为暹罗王国 (Kingdom of Siam) - 从某种意义上说，素可泰 (Sukhothai) 就是这一切的开端。这座古城由高棉帝国 (Khmer Empire) 建立，13 世纪中叶被室利·膺它沙罗铁 (Si Inthrathit) 率领的泰族部落推翻政权。之后，素可泰迅速崛起，成为当时几个被称为“曼荼罗”(mandala) 的区域性泰王国之一，最终被更强大的邻国吞并。但室利·膺它沙罗铁的影响力通过其血脉延续了下来，被视为暹罗第一个王朝的开创者。如今，素可泰已被联合国教科文组织列为世界遗产，以保护其具有深远影响的建筑以及运河、池塘和水坝等市政工程。",
       "copyright": "© Mike Behnken / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/447e092c-5c6f-a8ff-6a76-983a144b0206_desktop-b024_ds_sukhothaithailand_gettyimages-125407609_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/074d8ec3-97da-9e0e-fb6f-941fe21f1bb0_desktop-b024_ds_sukhothaithailand_gettyimages-125407609_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
-        "CN"
+        "CN",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/ec1158e6-f52a-b8a9-baf4-de5453337efd_desktop-b024_ds_sukhothaithailand_gettyimages-125407609_1080x1920.jpg",
       "portrait_width": 1080,
@@ -5200,6 +5210,7 @@
       "markets": [
         "AT",
         "CN",
+        "FR",
         "MX",
         "US",
         "ZA"
@@ -5537,12 +5548,13 @@
       "title": "Sailing into sunset",
       "description": "Check out the western coast of Türkiye on a map (or chart, if you happen to be on a boat) and you'll find a long, tangled line defined by countless promontories and peninsulas. Additionally, the adjacent Aegean Sea is specked with numerous islands, making for a mélange of straits, channels, inlets, and bays that's a playground for sailors. Our photo subject, sailing westward into the sunset, is on course for an international journey: Most of the larger islands in these parts belong not to Türkiye but its seaward neighbor Greece.",
       "copyright": "© Anton Petrus / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/903d7716-8753-d7a3-2a94-2cf2d76a9da2_desktop-b025_ds_marmaristurkiye_gettyimages-1477994342_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/56961aa7-2db7-e0e7-83ab-9cea73719c20_desktop-b025_ds_marmaristurkiye_gettyimages-1477994342_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "DE",
         "HK",
+        "SE",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/3858499e-5eff-31c8-672a-052b1aa05d3f_desktop-b025_ds_marmaristurkiye_gettyimages-1477994342_1080x1920.jpg",
@@ -5562,6 +5574,7 @@
       "markets": [
         "AU",
         "CN",
+        "HK",
         "IN",
         "KR",
         "NO"
@@ -5891,6 +5904,7 @@
         "CA",
         "CH",
         "CN",
+        "ES",
         "FR",
         "TW",
         "US"
@@ -6434,6 +6448,7 @@
         "BR",
         "CN",
         "DE",
+        "ES",
         "HK",
         "JP",
         "NO"
@@ -6533,7 +6548,7 @@
       "title": "重建的堡垒",
       "description": "在近期得到修复之前，博博利采城堡 (Bobolice Castle) 曾是一座被洗劫一空的废墟。它是如今被称为“鹰巢之路”(Trail of the Eagle's Nests) 的防御网络中的 25 座城堡之一。据信，其中大多数城堡建于 14 世纪卡齐米日大帝 (Casimir the Great) 统治时期，当时，这位君主继承了战火纷飞的波兰王国，并将其发展为繁荣强国。鹰巢之路的城堡大多建在高耸的岬角和山坡上，用以巩固波兰多山的西部边境，抵御波西米亚等敌对国家的侵袭。博博利采城堡也始终恪尽职守，直到 1657 年遭瑞典人洗劫，仅余断壁残垣，到 2004 年才开始重建。",
       "copyright": "© Manfred Bortoli / Sime / eStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f94c8f4f-1999-5efb-ba30-2bfe55f2a18d_desktop-b024_ds_bobolicecastlepoland_estockphoto_2001-469668-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/098fe95f-daf4-461c-c3ce-66cead7edf06_desktop-b024_ds_bobolicecastlepoland_estockphoto_2001-469668-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -6846,6 +6861,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "HK",
         "MX",
         "NZ",
         "US"
