@@ -109,11 +109,12 @@
     {
       "id": "spotlight-af1747336ba59636653c2b0ca8c71f3d23a3eef32193a202f4254fabdd95e5e8",
       "date": "2026-12-20",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/95c66251-f207-32b0-4222-1874a0e5b998_desktop-b024_ds_greysealuk_gettyimages-900224570_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3b66afc4-bc65-7166-74ff-59dfa2f8226e_desktop-b024_ds_greysealuk_gettyimages-900224570_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "BE"
+        "BE",
+        "ZA"
       ],
       "title": "Adieu, monde cruel ?",
       "description": "Ici, en Grande-Bretagne, la tradition veut que l’on garde la tête froide en toutes circonstances, mais il nous arrive parfois à tous d’être dépassés. Demandez donc à ce bébé phoque gris, apparemment lassé de l’agitation du monde. Cela dit, il est possible aussi que ce soit la faim qui l’ait rendu irritable. Une fois sevrés du lait de leur mère, riche en matières grasses, les jeunes phoques gris passent plusieurs semaines à jeûner avant de prendre la mer pour chasser leurs propres poissons. Et là, c’est tout une nouvelle série de problèmes qui se pose à ces petits pinnipèdes : menace des prédateurs, concurrence d’autres phoques, obstacles dressés par les humains (filets de pêche…), etc. Tiens bon, petit : les phoques gris vivent plus de 40 ans, prépare-toi donc à un long voyage.",
@@ -216,11 +217,12 @@
     {
       "id": "spotlight-71f531a7abd8803715b8e01728d7c3c9fcfa1524e81933d68afdb329394f5d18",
       "date": "2026-12-17",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/06f34cb8-1228-f206-5dd7-84e0d90e3c3f_desktop-b027_ds_garnigorgearmenia_gettyimages-2264037805_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/af78b1a1-04a7-d8e7-f3da-dfa21114523e_desktop-b027_ds_garnigorgearmenia_gettyimages-2264037805_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
+        "IT",
         "KR",
         "SE",
         "US"
@@ -514,7 +516,7 @@
     {
       "id": "spotlight-26a5af7e4a1c403505478ac12faab119d853e95fa55694e453bf5ae3ba30cdd3",
       "date": "2026-12-16",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0f91e412-7e50-5289-7885-6f84fdce88b1_2256728678588573196_128000000005893829_assets__landscapeimage_asset_1769765383767.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d4a5e63a-61b5-8ecb-87e0-06e453904f31_2256728678588573196_128000000005893849_assets__landscapeimage_asset_1769765383767.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -522,7 +524,8 @@
         "HK",
         "IT",
         "NO",
-        "US"
+        "US",
+        "ZA"
       ],
       "title": "砂岩尖塔",
       "description": "印度，尤其是其首都德里地区，素以宏伟的砂岩建筑著称，从堡垒、宫殿到寺庙，不一而足，但其中最引人注目的当属古德卜尖塔 (Qutb Minar)。这座高达 73 米的塔楼由古尔王朝建于 12 与 13 世纪之交，那时，这个中亚政权刚刚征服了印度北部，将伊斯兰教习俗引入了这片土地。古德卜尖塔既是他们胜利的象征（尽管这种胜利十分短暂，因为他们的统治在 1215 年就被推翻），也发挥了宣礼塔 (minaret) 的作用 - 宣礼塔是一种高耸的建筑，供穆安津（muezzin，意为“宣礼员”）在塔上呼唤信徒做祷告。如今，塔楼本身已不再开放，但其周边区域却成了一个热门旅游景点，欢迎各种信仰的游客前来游览。",
@@ -1048,6 +1051,7 @@
         "DE",
         "HK",
         "IT",
+        "JP",
         "MX",
         "NL",
         "TW",
@@ -2700,6 +2704,7 @@
         "BE",
         "CN",
         "GB",
+        "JP",
         "SE",
         "US"
       ],
@@ -2815,7 +2820,7 @@
       "title": "船只失事与鞋带救援",
       "description": "华盛顿州西北部的沿海水域险象环生，散布着众多海蚀柱，包括图中这座树木丛生、形似搁浅船只船头的岩脊。它是第二海滩 (Second Beach) 上的一个恰如其分的标志：二战期间，这个当地热门的休闲胜地曾上演过一场堪比《百战天龙》(MacGyver) 的大胆而机智的救援。1943 年，一艘俄罗斯货轮在海滩南端的提阿惠特角 (Teahwhit Head) 附近失事，美国海岸警卫队穿过茂密的森林，奔赴现场营救幸存者。他们从悬崖上向船员抛下用鞋带串成的绳子，借此从失事船只取回更粗的绳索，将其固定在陆地上，最终在波涛汹涌的海面上将 50 多名水手安全营救上岸。",
       "copyright": "© darekm101 / RooM / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0058a4d8-4846-b7ef-7ffe-8f7467d1ac68_desktop-b025_ds_secondbeachwa_gettyimages-691043421_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f2ca66ea-6ccf-6c23-ce61-e4a7bf0c59a6_desktop-b025_ds_secondbeachwa_gettyimages-691043421_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -2823,7 +2828,8 @@
         "HK",
         "IN",
         "IT",
-        "NZ"
+        "NZ",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/f808cba1-aef0-c711-c5af-dad2341bac31_desktop-b025_ds_secondbeachwa_gettyimages-691043421_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3012,11 +3018,12 @@
       "title": "苏必利尔湖区胜地",
       "description": "在阿波斯特尔群岛（Apostle Islands 音译，字面意思为“使徒岛”）的 22 座岛屿中，恶魔岛独树一帜，不仅因为它顽劣的名称与所在群岛的虔诚称号形成鲜明对比。岛上的洞穴四周环绕着苏必利尔湖，当湖浪拍打洞穴时，会发出低吟声和轰鸣声，或许就是该岛名称的由来：据说，当地的奥吉布瓦人曾警告称这些石灰岩洞穴中有恶灵出没。如果这没有吓退你，你可以租一艘皮划艇尽情探索这座小岛的里里外外。或者，如果你在冬季前来游览，并且冰层足够坚固，也可以在雪地中徒步，或者穿上雪鞋，近距离观赏此地形成的巨型冰锥。",
       "copyright": "© Ali Majdfar / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/10c29f55-5258-8488-a79e-62b0dec1ea7a_desktop-b020_ds_apostleislandswisconsin_gettyimages-1161872974_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/92fa13ce-f8f0-dbf7-9cd2-b0122bc46886_desktop-b020_ds_apostleislandswisconsin_gettyimages-1161872974_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "JP",
         "MX",
         "NO"
       ],
@@ -3106,13 +3113,14 @@
       "title": "Moose on the loose",
       "description": "Considering its status as the biggest member of the deer family, it's fitting that the moose is Alaska's state mammal. Spend time here in the Last Frontier and you'll find 'big' is a common theme. This portrait of an impressively antlered bull moose was snapped in Chugach State Park, which covers an area equivalent to roughly half of Rhode Island. And it's only the second-largest of Alaska's state parks: Many miles west, the remote Wood-Tikchik State Park covers a rugged patch of wilderness just larger than Delaware.",
       "copyright": "© Ken Marsh / Design Pics / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/292d9c97-3110-695a-1e12-7b41ae98ac86_desktop-b025_ds_bullmoosechugach_superstock_1889-60428656_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ddd0cbf3-aed3-ab05-12a6-fe05d9e27673_desktop-b025_ds_bullmoosechugach_superstock_1889-60428656_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
         "CN",
         "IT",
+        "JP",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/88abbe82-61c4-f561-903c-15f8abeccb08_desktop-b025_ds_bullmoosechugach_superstock_1889-60428656_1080x1920.jpg",
@@ -3255,6 +3263,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "MX",
         "NL",
         "US"
       ],
@@ -5606,7 +5615,7 @@
       "title": "A spiritedly named bay",
       "description": "To prepare for this 'Prom,' you're better off buying a good pair of hiking shoes than booking a limo. 'The Prom' is a local nickname for Wilsons Promontory National Park, which covers 125,000 acres in the southernmost part of Australia's mainland. The ocean-washed mirror in our photo is Whisky Bay, one of many tucked-away beaches on the peninsula, located about 10 miles from South Point (the park's aptly named southern extremity). Reachable by a short yet rugged ramble, the beach is bound by wave-sculpted boulders that frame expansive views of the Bass Strait. The small islands visible from here are part of a protected area for seabirds, and the waters in between make up a large marine reserve.",
       "copyright": "© David & Micha Sheldon / imageBROKER / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/830e72b1-3a17-5716-1f7f-a81362fcafd7_desktop-b022_ds_whiskybayaustralia_superstock_1848-51057239_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/43f13fc3-ef29-85c8-47ed-f48c1d61e5bd_desktop-b022_ds_whiskybayaustralia_superstock_1848-51057239_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5614,6 +5623,7 @@
         "CA",
         "CN",
         "HK",
+        "IT",
         "KR",
         "MX",
         "US"
@@ -6071,12 +6081,13 @@
       "title": "A marina alight",
       "description": "Less than a mile from the oceanic Singapore Strait and framed by glowing skyscrapers, Marina Bay is formed by the meeting of the Singapore, Kallang, Geylang, and Rochor rivers. That means it's full of freshwater that's much gentler on rust-prone boat hulls than the saltwater held at bay by the Marina Barrage dam. Unlike the city-state's busy port system, though, this safe harbor is only accessible from the inland side, with the dam preventing passage to and from the great, salty beyond. Surrounding the bay is Singapore's beating heart: the Downtown Core, which hosts the city-state's famous finance sector and many high-rise hotels, also acting as a mass transit hub and center of government.",
       "copyright": "© Jonathan Chiang / Scintt / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d92f8e7d-47c1-ea30-d8b6-9039c9f2d0c9_desktop-b025_ds_marinasingapore_gettyimages-856424826_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6b75e602-14b3-16e9-3e12-db6dc96ee3a7_desktop-b025_ds_marinasingapore_gettyimages-856424826_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "FR",
+        "MX",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/6c7212d2-46bb-bbd2-5295-694bc023b383_desktop-b025_ds_marinasingapore_gettyimages-856424826_1080x1920.jpg",
@@ -6936,11 +6947,12 @@
       "title": "Sakura season",
       "description": "In springtime each year, people across Japan observe hanami—the treasured tradition of getting outdoors to view nature's breathtaking annual display of cherry blossoms. Japanese cherry trees, known as sakura, reach full bloom in March in the country's south, starting here on the southerly island of Kyushu. Blooms progress northward throughout March and April, passing through Greater Tokyo and ending with the late-thawing northern island of Hokkaido.",
       "copyright": "© twomeows / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ac9712dd-f743-50e2-e454-bf4835339835_desktop-b026_ds_blossomskyushu_gettyimages-1802184649_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4bc83e16-52ff-70ae-0dc4-7e2dcc5b6388_desktop-b026_ds_blossomskyushu_gettyimages-1802184649_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "IT",
         "NZ",
         "US"
       ],
@@ -6983,7 +6995,8 @@
         "CN",
         "FR",
         "NO",
-        "US"
+        "US",
+        "ZA"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/41432127-4a5d-324d-dcd9-fb45a5a916ce_desktop-b024_ds_whiterhinonamibia_gettyimages-2226254547_1080x1920.jpg",
       "portrait_width": 1080,
@@ -7595,14 +7608,15 @@
       "title": "Built for the breeze",
       "description": "Numerous pale-red sandstone structures lend Jaipur its reputation as the 'Pink City,' but none are as large and striking as the Hawa Mahal. We're seeing just one cascading corner of this palace's impressive façade, which forms a huge grid of 953 windows (none pictured here), often likened to a beehive or tiered crown. The latticed openings allow air to pass through, cooling the whole complex via the Venturi effect. This built-in air conditioning is what gave the monument its name: Hawa Mahal means 'Palace of the Breeze'.",
       "copyright": "© Dinodia Photo / Corbis Documentary / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8894aee4-605a-c6b0-e6a3-ccaa24e77cc4_desktop-b020_ds_hawamahaljaipurindia_gettyimages-520908990_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4a7d90dd-a29a-7545-6019-942a1b8c5e51_desktop-b020_ds_hawamahaljaipurindia_gettyimages-520908990_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "ES",
         "GB",
-        "NZ"
+        "NZ",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/15f9c272-72fe-3925-ee2e-6c8a577247b6_desktop-b020_ds_hawamahaljaipurindia_gettyimages-520908990_1080x1920.jpg",
       "portrait_width": 1080,
@@ -7724,7 +7738,7 @@
       "title": "A petal-topped temple",
       "description": "Elegant building design is a hallmark of the Bahá'í Faith, and this might be the grandest example. The Lotus Temple, located in the Indian capital of New Delhi, shares characteristics with other Bahá'í Houses of Worship, like its nine-sided floor plan and austere interior free of pictures or other likenesses—not to mention its racking up of design awards since its 1986 opening. Its architect Fariborz Sahba modeled the structure after the lotus blossom, a national symbol of India sacred to both Hindus and Buddhists, and the 'petals' are clad in Greek marble quarried from the same source as the Parthenon. The Bahá'í interfaith tradition welcomes all people inside, and up to 5 million admirers and worshippers visit each year.",
       "copyright": "© extradeda / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5145b22c-33b7-678a-b2bb-8e2273c399d1_desktop-b022_ds_lotustempleindia_shutterstock_2519740549_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e68d3564-c5ea-1967-5462-8aadc07fbdea_desktop-b022_ds_lotustempleindia_shutterstock_2519740549_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -7732,6 +7746,7 @@
         "CA",
         "CN",
         "FR",
+        "IT",
         "JP",
         "US"
       ],
@@ -7807,11 +7822,12 @@
       "title": "Fields of plenty",
       "description": "This overview of the fields in San Cristobal, Paraguay, is one of countless finely detailed images available in the Microsoft Planetary Computer. This vast, cloud-powered database lets scientists see a whole timeline of crisp satellite captures and environmental data for any location in the world. By analysing this data, scientists can explore better ways to manage natural resources. For example, by comparing images and data with year-over-year crop yields, a scientist could find environmental clues as to why some years are more productive than others.",
       "copyright": "© Copernicus Sentinel Data 2025",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6aa7e150-b44d-6c24-7dd2-cda911718f08_desktop-b018_ds_mpcsancristobal_san_cristobal_paraguay_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d2912c36-a322-5fcb-43ef-3addba0fc44a_desktop-b018_ds_mpcsancristobal_san_cristobal_paraguay_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "IN",
+        "MX",
         "SE",
         "US"
       ],
@@ -7955,7 +7971,7 @@
       "title": "Windows Spotlight",
       "description": "Utforska världen i bilder på din egen dator. Läs mer om dagens bakgrundsbild eller välj en annan.",
       "copyright": "© Scott Suriano / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a25dc5e4-46f6-21f0-ca77-2ae254d20d71_desktop-b024_ds_mainemoose_gettyimages-1133037165_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6380c140-5966-30aa-587c-6d0fb833f870_desktop-b024_ds_mainemoose_gettyimages-1133037165_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
