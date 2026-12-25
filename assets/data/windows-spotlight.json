@@ -185,7 +185,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "HK"
+        "HK",
+        "KR"
       ],
       "title": "Windows 焦點",
       "description": "直接在桌面用圖片探索世界。深入了解今天的背景影像，或選擇一張新影像。",
@@ -315,7 +316,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "KR"
       ],
       "title": "第二海滩的第一美景",
       "description": "在美国本土这片奇特而宁静的西北角，三个海滩从奎鲁特部落所属的华盛顿州拉普什镇向南延伸。它们的名字平平无奇，分别名为第一、第二和第三海滩，但景色却非同寻常：高耸的海蚀柱上树木葱茏，远处的虎鲸和座头鲸跃出水面，优雅舞动。夏季时分（这张日落照片就是在夏季拍摄于第二海滩），海岸上帐篷林立，自然爱好者们从西雅图、斯波坎乃至更远的地方，纷纷踏上旅程，来到奥林匹克国家公园这片非凡的土地朝圣。到了寒冷的月份，华盛顿州规模虽小却意志坚定的冲浪爱好者们会穿上他们最厚的潜水服，来这里追寻汹涌的海浪。",
@@ -1327,6 +1329,7 @@
       "height": 2160,
       "markets": [
         "BE",
+        "GB",
         "IN",
         "US",
         "ZA"
@@ -2383,7 +2386,8 @@
         "CH",
         "CN",
         "DE",
-        "IN"
+        "IN",
+        "KR"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/06d3f018-3af3-4f24-e0e9-cf2adb694fff_desktop-b024_ds_waileabeachmaui_superstock_7008-69764026_1080x1920.jpg",
@@ -2605,6 +2609,7 @@
         "CA",
         "CN",
         "NL",
+        "TW",
         "US"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
@@ -2940,12 +2945,13 @@
       "title": "Not so secret",
       "description": "The fact that it's displayed on your desktop suggests the secret's more than out for Secret Cove. It might have been inevitable: Just a rocky scramble and small patch of foliage sets it apart from the popular (and yes, big) Big Beach in Makena State Park. More traditionally called Pa'ako Beach, this west-facing spot near Maui's southern tip is a great place to watch sunsets sizzle over Kaho'olawe, the smallest main island of Hawaii.",
       "copyright": "© Pol Sole Salles / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a38cdc31-e95e-5957-a223-44742e97da5c_desktop-b017_ds_makenacovemaui_gettyimages-1502289705_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1e0b3fbe-fc38-d7b7-6af6-b57da8a54dd0_desktop-b017_ds_makenacovemaui_gettyimages-1502289705_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "ES",
         "NZ",
+        "TW",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/2220a8c1-6876-d65f-4bce-757bb0fd7f42_desktop-b017_ds_makenacovemaui_gettyimages-1502289705_1080x1920.jpg",
@@ -3196,7 +3202,7 @@
       "title": "胜利纪念碑与交通",
       "description": "凯旋门始建于拿破仑时代，竣工于波旁王朝复辟时期，用于纪念法国自大革命以来取得的胜利。它既是一座纪念碑，也是一段历史。尽管如此，站在这里你会意识到，巴黎确实是一座真正的 21 世纪大都市：游客们操着各种语言熙攘往来，汽车在戴高乐广场这个巨大的环岛上绕行，来自各个方向的喇叭声此起彼伏。以这个环绕凯旋门的交叉路口为中心，巴黎的十几条主干道呈星形向外辐射，其中包括著名的香榭丽舍大道。",
       "copyright": "© Clement LEONARD / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a10ec398-812f-efad-bae6-33511ff5ee75_desktop-b020_ds_arcdetriompheparis_gettyimages-1885049266_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/32e6cfdc-6395-b482-7982-c23abc943509_desktop-b020_ds_arcdetriompheparis_gettyimages-1885049266_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3278,11 +3284,12 @@
       "title": "Iceland's Niagara?",
       "description": "Springing from the massive Vatnajökull ice cap, the 110-mile Skjálfandafljót River tumbles in torrents at several mighty waterfalls. Arguably the most beautiful of these is Goðafoss—meaning either 'waterfall of the gods' or 'waterfall of the chieftain.' Here, the river plunges in a 100-foot-wide horseshoe into aquamarine waters 40 feet below. When they're gushing, the falls make a fine aerial view for fallen warriors being swooped to Valhalla—or for well-piloted drone cams.",
       "copyright": "© cristian negroni / pocstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d43990b6-a742-3a26-9b23-f6496bf6fc20_desktop-b018_ds_godafossaerial_pocstock-0000187348_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3af432f4-d9af-b658-ae26-440f9b2aa93a_desktop-b018_ds_godafossaerial_pocstock-0000187348_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BR",
+        "CN",
         "IT",
         "MX",
         "NL",
@@ -3300,7 +3307,7 @@
       "title": "Briny flats, spiny isle",
       "description": "Isla Incahuasi is one of many 'islands' on the high Andean salt 'sea' called Salar de Uyuni. This unusual landscape in Bolivia is a 4,086-square-mile salt flat, the world's largest, and is covered by a thick salt crust over a brine pool heavy with lithium. Isla Incahuasi is actually the top of an extinct volcano reaching up from the middle of the salt flat and is spiked all over with tall pasacana tree cacti. Far back in its history, Isla Incahuasi was surrounded by water: Roughly 40,000 years ago the area was one gigantic lake, and this ancient volcano was submerged beneath it. That explains the coral-like fossil deposits found scattered on the isle.",
       "copyright": "© Piero Damiani / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7a7f241e-ad4e-febd-f4de-946239eb0d75_desktop-b021_ds_incahuasibolivia_gettyimages-2204249656_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6c3cea76-d2d9-c61a-1d71-92ff5e70c2a1_desktop-b021_ds_incahuasibolivia_gettyimages-2204249656_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3385,13 +3392,14 @@
       "title": "Savanna sprinter",
       "description": "A medium-sized antelope, the springbok is native to the dry savannas of southern Africa, where it once migrated in large numbers. Today, springboks mainly live on wildlife preserves and protected areas, like this one seen at the Madikwe Game Reserve in South Africa. Both males and females of this savannah sprinter species feature distinctive harp-shaped horns: Our photo subject is a lady springbok, as evidenced by its shorter, slenderer headwear compared to the hulking horns seen on males.",
       "copyright": "© Roger De La Harpe / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/73446d07-0757-98de-233e-da02eb9c558a_desktop-b027_ds_springboksouthafrica_superstock_4441-9474_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1ab8494a-f7a3-1fe3-101e-30649bc3d37d_desktop-b027_ds_springboksouthafrica_superstock_4441-9474_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
         "CA",
         "CN",
+        "TW",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c7a49f8f-152c-bb72-8805-95cbf05ea542_desktop-b027_ds_springboksouthafrica_superstock_4441-9474_1080x1920.jpg",
@@ -5848,6 +5856,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "GB",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/184d2cb2-0a70-9061-f91b-7f77e6cd5bd7_desktop-b023_ds_whitesandsnm_shutterstock_529281184_1080x1920.jpg",
@@ -5861,12 +5870,13 @@
       "title": "暮色中的圆顶大教堂",
       "description": "米兰大教堂 (Milan Cathedral) 的建造耗时 600 多年，而正如这张暮色中的意大利第二大城市的照片所示，这里的修缮工作从未真正停止。21 世纪以来，这座被米兰居民亲切称为圆顶大教堂 (Duomo) 的建筑进行了大规模整修，从内部到外部无一不包，而外部修复是在大量脚手架的辅助下完成的。大部分修缮资金来自捐赠，其中一项计划允许当地人、企业甚至痴迷的游客“认领”大教堂 135 座尖塔中的一座。",
       "copyright": "© Simone Simone / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1c2b97b5-8b1b-247e-dd5d-7d1b3f06e383_desktop-b026_ds_duomonightmilan_gettyimages-1159241371_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/92601835-7832-9aee-6134-b4e93c2d20c9_desktop-b026_ds_duomonightmilan_gettyimages-1159241371_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "ES",
+        "GB",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/2275520e-a93c-9a3d-b32c-044ada25620b_desktop-b026_ds_duomonightmilan_gettyimages-1159241371_1080x1920.jpg",
@@ -6871,6 +6881,7 @@
         "BR",
         "CN",
         "ES",
+        "KR",
         "SE",
         "US"
       ],
@@ -7177,6 +7188,7 @@
       "markets": [
         "AU",
         "CN",
+        "GB",
         "JP",
         "KR",
         "MX",
@@ -8178,6 +8190,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "BR",
         "CN",
         "DE",
@@ -8482,10 +8495,11 @@
       "title": "转瞬即逝的绿洲",
       "description": "我们照片中的晴朗天空是在莫哈韦沙漠下了几场大雨后出现的。巴克大坝水库满水的情景并不常见，但如果有幸见到，那么你极有可能偶遇前来喝水的大角羊和其他野生动物。即使在水坑干涸时，大坝周围的小径也会吸引抱石攀岩者前来挑战各种高难度线路 - 约书亚树国家公园中到处都是二长花岗岩，抱石线路是其众多游览热点之一。",
       "copyright": "© Dimitri Tymchenko / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1345e494-3e58-a2af-4ec9-bfa236c556f3_desktop-b017_ds_barkerreservoirca_gettyimages-1087030690_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e97a99d2-0146-216c-aefb-53ec51835641_desktop-b017_ds_barkerreservoirca_gettyimages-1087030690_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CN",
         "NO",
         "SE",
