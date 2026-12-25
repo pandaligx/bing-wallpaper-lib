@@ -275,10 +275,11 @@
     {
       "id": "spotlight-54b03d3e9581d44998037fc57be683ae47b4a60c3e4a0d51ca2ff58ab30f2a90",
       "date": "2026-12-17",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d6dd630a-8b52-7e71-4923-665b24608589_desktop-b019_ds_treasureislandmichigan_gettyimages-1610654171_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e49e976b-cbe9-5534-5373-3da563deedef_desktop-b019_ds_treasureislandmichigan_gettyimages-1610654171_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "DE",
         "ES",
         "IT",
         "US"
@@ -662,7 +663,8 @@
         "BR",
         "DE",
         "FR",
-        "JP"
+        "JP",
+        "US"
       ],
       "title": "« L’île magique »",
       "description": "À cheval entre l’île de Santa Catarina et le continent noyé au loin dans les nuages, Florianópolis, dans le sud-est du Brésil, compte plus d’un million d’habitants. Avec plus de 40 plages, cette « île magique » a été une destination touristique populaire pour de nombreuses générations de Sud-Américains. Mais le reste du monde rattrape rapidement son retard : Florianópolis se classe aujourd’hui régulièrement parmi les 5 villes brésiliennes accueillant le plus de visiteurs internationaux. Célèbre centre de surf, la région offre également une multitude d’autres plaisirs sportifs, comme le parapente ou le VTT.",
@@ -712,10 +714,11 @@
     {
       "id": "spotlight-fbfc49ae5e673ec0ebc8f1e1edd43a31462277c77361962e580bdfb87ec8722d",
       "date": "2026-12-14",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d552bd75-c1e3-2292-f09a-831f3e4d8287_desktop-b026_ds_rippleaustria_gettyimages-108327817_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e4c0b887-6b1d-7c8d-febd-02463a015df8_desktop-b026_ds_rippleaustria_gettyimages-108327817_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "CH",
         "GB",
         "IN",
@@ -757,6 +760,7 @@
       "height": 2160,
       "markets": [
         "GB",
+        "IN",
         "SE",
         "TW"
       ],
@@ -832,13 +836,14 @@
     {
       "id": "spotlight-628c48576ba7bfa298149767f53c9348e560a8a244cc7b4c4c23eb776d8a3e7d",
       "date": "2026-12-14",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/39776397-9ec2-5a49-e548-109d55546ae1_desktop-b025_ds_herbertlakebanff_gettyimages-931704252_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/be498811-0bd1-16eb-eb4f-3f3607d68cff_desktop-b025_ds_herbertlakebanff_gettyimages-931704252_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
         "CN",
         "FR",
+        "IN",
         "US"
       ],
       "title": "Light on the lake",
@@ -952,6 +957,7 @@
       "height": 2160,
       "markets": [
         "AT",
+        "BE",
         "DE",
         "TW",
         "US"
@@ -1226,7 +1232,7 @@
     {
       "id": "spotlight-39f5c6b531041f24effffc44d172e564ec132d3b00a07485aacebc6d9acdc764",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/22a7e1b2-5fad-d42b-716d-edf2295e0f27_desktop-b018_ds_safdarjungstombindia_gettyimages-505239248_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/155cc2f6-8826-478b-1f66-ea5128f3fbe9_desktop-b018_ds_safdarjungstombindia_gettyimages-505239248_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -2199,7 +2205,7 @@
       "title": "玫瑰色巨石",
       "description": "在这片沿着法国西北海岸绵延数公里的区域，花岗岩巨石与峭壁构成了最醒目的地貌特征，勾勒出无数小海湾、水湾和小岛。该地区的许多海滨岩石构造都的得名于其独特的形状：富有想象力的观察者表示，他们能从裸露的岩石轮廓中辨认出兔子、鲨鱼、海龟、女巫以及其他生动形象的轮廓。不过，正是这些巨石所呈现的淡淡粉红色调，让布列塔尼 (Brittany) 的这片区域获得了一个广为人知的名字 - 玫瑰海岸（法语“Côte de Granit Rose”，意为“粉红色花岗岩海岸”）。",
       "copyright": "© imageBROKER / Christian Handl / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/613fff3d-39a1-bd5c-0fd6-b4e958e9f42e_desktop-b023_ds_pinkgranitecoastfrance_gettyimages-1210778054_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/40756716-5d0e-a21f-fceb-eb091eec32ee_desktop-b023_ds_pinkgranitecoastfrance_gettyimages-1210778054_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -2387,7 +2393,8 @@
         "CN",
         "DE",
         "IN",
-        "KR"
+        "KR",
+        "NZ"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/06d3f018-3af3-4f24-e0e9-cf2adb694fff_desktop-b024_ds_waileabeachmaui_superstock_7008-69764026_1080x1920.jpg",
@@ -3067,6 +3074,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "NZ",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/a6f57af4-2e3e-946f-2b21-2bb924e2c976_desktop-b026_ds_angkorwattowers_shutterstock_1930607444_1080x1920.jpg",
@@ -3119,12 +3127,13 @@
       "title": "Moose on the loose",
       "description": "Considering its status as the biggest member of the deer family, it's fitting that the moose is Alaska's state mammal. Spend time here in the Last Frontier and you'll find 'big' is a common theme. This portrait of an impressively antlered bull moose was snapped in Chugach State Park, which covers an area equivalent to roughly half of Rhode Island. And it's only the second-largest of Alaska's state parks: Many miles west, the remote Wood-Tikchik State Park covers a rugged patch of wilderness just larger than Delaware.",
       "copyright": "© Ken Marsh / Design Pics / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ddd0cbf3-aed3-ab05-12a6-fe05d9e27673_desktop-b025_ds_bullmoosechugach_superstock_1889-60428656_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/292d9c97-3110-695a-1e12-7b41ae98ac86_desktop-b025_ds_bullmoosechugach_superstock_1889-60428656_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
         "CN",
+        "DE",
         "IT",
         "JP",
         "US"
@@ -3532,7 +3541,7 @@
       "title": "Solstice sunbeams",
       "description": "While West Coast Christmases are seldom white with snow, nature finds other ways to get in the holiday spirit here in the Golden State. A landmark of the Big Sur region south of Monterey, California, Keystone Arch puts on a seasonal light show each year. Peaking in late December near the winter solstice, the effect occurs when the setting sun lines up just right with Keystone's through-cut sea cave—as permitted by the persistent NorCal winter fog.",
       "copyright": "© Betty Sederquist / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/58d69d54-6859-0587-f9db-79b353bb366e_desktop-b024_ds_keystonearchbigsur_superstock_7025-69943898_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/76220b82-4ed5-6ede-1169-fcc6e4c59b57_desktop-b024_ds_keystonearchbigsur_superstock_7025-69943898_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -4020,14 +4029,15 @@
       "title": "临时海滩",
       "description": "看起来一些螃蟹船船长找到了完美的停泊点 - 目前是这样。Lahos 岛中央的一片沙滩会在涨潮时被淹没，但在那之前，这里是放松身心和晒太阳的理想场所。即使水位上升，乐趣也并未结束：这片海域同样非常适合游泳和浮潜。继续探索菲律宾，你会发现 Lahos 岛只是众多沧海遗珠之一，因为这个繁华的群岛拥有 7,500 多个大大小小的岛屿。",
       "copyright": "© Freeartist / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/70199dc9-bf66-07da-fe8a-e7d55a46b071_desktop-b017_ds_lahosislandphilippines_gettyimages-1209062879_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/47d0f99a-81b3-112b-a90f-8157b4d21c20_desktop-b017_ds_lahosislandphilippines_gettyimages-1209062879_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
         "CA",
         "CN",
-        "ES"
+        "ES",
+        "IN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0c9e7c5a-38c7-0c1c-4156-ba7fef6efa53_desktop-b017_ds_lahosislandphilippines_gettyimages-1209062879_1080x1920.jpg",
       "portrait_width": 1080,
@@ -4164,7 +4174,7 @@
       "title": "被遗弃的传教站",
       "description": "尽管圣米格尔-达斯米松伊斯 (São Miguel das Missões) 的建筑风格具有鲜明的欧洲特色，但透过这座废墟的外门可以看见的棕榈树，却悄然揭示了它坐落于狂野的新大陆之境。它是 17 世纪末耶稣会建立的几座传教站之一，位于巴西、阿根廷和巴拉圭三国交界处附近。这些传教站的使命是什么？是通过将原住民瓜拉尼人引入规划有序的天主教社区来“教化”他们 - 这种教化工作一直持续到 1767 年西班牙将耶稣会驱逐出美洲为止。传教站将天主教与当地原住民信仰相融合，塑造了该地区经久不衰的文化，联合国教科文组织已将包括圣米格尔在内的多处废墟列为世界遗产地。",
       "copyright": "© robertharding / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/db20d18e-e5f9-2229-47c3-0cf4dcfb36a8_desktop-b022_ds_saomiguelruinsbrazil_shutterstock_offset_2456397767_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/79f0c065-031b-2df4-78c2-6164e9b14dd1_desktop-b022_ds_saomiguelruinsbrazil_shutterstock_offset_2456397767_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -4908,7 +4918,7 @@
       "title": "一座高耸的灯塔",
       "description": "放大到这个比例，你可能看不出这张图片展示的是美国最高的灯塔。哈特拉斯角灯塔从基座到顶端高度超过 60 米，拥有独特的双色条纹漆面图案，曾矗立在距离外滩群岛沙滩海岸仅几步之遥的地方。但在 1999 年，由于沙地不稳定，人们不得不将它迁移到距离海岸 457 米的内陆。这座至今仍在运作的北卡罗莱纳州标志性建筑是有史以来被移动过的最高结构之一。",
       "copyright": "© LauraTabor / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/98851fb2-42e0-1a66-caba-66ca52d6760e_desktop-b019_ds_hatteraslightcloseup_gettyimages-804774568_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/267ec167-8550-c70f-fcf8-8a72a82c91cf_desktop-b019_ds_hatteraslightcloseup_gettyimages-804774568_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -4966,11 +4976,12 @@
       "title": "俯瞰穹顶",
       "description": "阿德勒天文馆成立于 1930 年，是当时西半球唯一的天文馆。它三面环绕着辽阔的密歇根湖，是芝加哥博物馆园区著名的三座教育机构之一。另外两座分别是：紧随阿德勒天文馆开馆数周后开放的谢德水族馆，这是最早的内陆水族馆之一；以及为 1893 年世界博览会而建的菲尔德博物馆，这是芝加哥享誉盛名的自然史博物馆。如果坐落在湖滨地带的三大风城瑰宝让你意犹未尽，那么转角处还能看到芝加哥的另一座神圣建筑：军人球场，这里是芝加哥熊队的主场。",
       "copyright": "© Amazing Aerial Premium / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9443fdc8-60b5-1c65-4ed7-658dd19ec156_desktop-b020_ds_adlerplanetariumchicago_shutterstock_offset_1874335291_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2eeefe22-1c8a-7675-299e-ac32decf1650_desktop-b020_ds_adlerplanetariumchicago_shutterstock_offset_1874335291_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "DE",
         "SE",
         "US"
       ],
@@ -5690,7 +5701,7 @@
       "title": "Peninsular paradise",
       "description": "When it comes to road tripping in this part of southern Thailand, the buck stops on the other side of that distant, rocky outcrop jutting into the sea. Thanks to those impassable crags, traffic here on the Railay Peninsula is limited to boats—usually scrappy long-tail boats hired from nearby cities. Though a bit hard to reach, Railay is beloved by beachgoers and enjoys a devoted following among rock climbers, so the peninsula is often abustle despite its isolation.",
       "copyright": "© Tuul & Bruno Morandi / The Image Bank / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b2b347c3-ab43-1a22-43cc-7c95ce5e6382_desktop-b019_ds_railaybeachthailand_gettyimages-483582293_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3f7f4573-0817-f8cb-be1b-5c14b4443ee6_desktop-b019_ds_railaybeachthailand_gettyimages-483582293_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -6566,10 +6577,11 @@
       "title": "奇妙的金刚鹦鹉",
       "description": "图中这只五彩金刚鹦鹉拍摄于伯利兹，其分布范围从墨西哥南部延伸到玻利维亚。虽然由于栖息地破坏或被捕捉用于宠物交易，这种鸟从一些地方消失了，但在其大部分分布区域内，它们仍然较为常见。此外，它们很容易辨认：与普通鹦鹉不同的是，金刚鹦鹉的面部有白色或浅色斑块，如果算上其标志性尾羽，体长可达近 1 米。甚至在佛罗里达州等一些更靠北的地方，也能发现它们的身影 - 一些逃逸的外来宠物物种已经在这些地区形成了野生种群，五彩金刚鹦鹉就是其中之一。",
       "copyright": "© Kevin Schafer / The Image Bank / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0aa0476f-a7ef-9c8c-1cf8-427804648a7f_desktop-b018_ds_scarletmacaw_gettyimages-490367-001_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4c5e916e-94c4-7d07-6e13-e1654b6c96f8_desktop-b018_ds_scarletmacaw_gettyimages-490367-001_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "CN",
         "JP",
         "KR",
@@ -6687,11 +6699,12 @@
       "title": "A SoCal throwback",
       "description": "Home to only about 100,000 people at the turn of the 20th century, Los Angeles was a metropolis of a million and a half by 1940. Since the city's huge growth spurt happened amid the heyday of Art Deco architecture, many of its iconic structures incorporate this lavish, geometric style: City Hall, the Eastern Columbia Building, Griffith Observatory, the gilded movie houses along Broadway, and more. By the postwar period, Art Deco had mostly fallen out of the mainstream. But some modern developments in the ever-growing City of Angels pay homage to the bygone style, like this ornamental arch overlooked by looming palms.",
       "copyright": "© Sandeep Babu / 500px Prime / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/90ba9e50-7c62-6642-02c2-b97b48954434_desktop-b023_ds_palmcourtla_gettyimages-976103606_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a40d78be-9d73-acbe-9065-0295be1d6f8e_desktop-b023_ds_palmcourtla_gettyimages-976103606_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
+        "BE",
         "BR",
         "CN",
         "FR",
@@ -7361,6 +7374,7 @@
         "AT",
         "CA",
         "IN",
+        "NZ",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/d0ada221-1236-b7ef-cc0e-0954bc76d50a_desktop-b018_ds_peahensricefield_gettyimages-2171530356_1080x1920.jpg",
@@ -7374,11 +7388,12 @@
       "title": "令人惊叹的山丘",
       "description": "在这片遥远的红岩天堂中，醒目的沉积岩条纹描绘出一幅幅远古时代的画卷。亚利桑那州的红崖国家保护区占地 113,000 公顷，涵盖众多受保护的荒野地区，包括此处所见的狼丘。从空中俯瞰，这里美不胜收，但最令人称奇的景观深藏于保护区的峡谷和沟壑之中：在布满条纹的石林中沿着一条崎岖小径走到尽头，会发现一处名为“波浪谷”的螺旋状砂岩地貌。不过，出行前记得做好充分准备 - 这条路线几乎没有明显路径，需要携带充足的水和补给品，此外还需要一份徒步许可证（每日仅限量发放，需通过抽签获得）。",
       "copyright": "© JTBaskinphoto / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6db9a20d-5a16-e869-4902-2e28b25ff80c_desktop-b021_ds_coyotebuttesarizona_gettyimages-507916864_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/96460f4e-65fa-f5b0-a32a-bcc13b1ae8c6_desktop-b021_ds_coyotebuttesarizona_gettyimages-507916864_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "DE",
         "IN",
         "KR",
         "NZ",
