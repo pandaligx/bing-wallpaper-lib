@@ -395,6 +395,7 @@
         "AU",
         "CN",
         "FR",
+        "HK",
         "US"
       ],
       "title": "A crumbling giant",
@@ -562,13 +563,14 @@
     {
       "id": "spotlight-12500f3d64516448f398ffe22f9ee6988d255f39381507520f4cb988692d1269",
       "date": "2026-12-16",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a02e4909-1ee3-8149-da8e-c7dc0f5b4d11_desktop-b025_ds_mtassiniboinebc_gettyimages-451648009_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8432d1f9-952b-a70b-076e-b0305c51aef9_desktop-b025_ds_mtassiniboinebc_gettyimages-451648009_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
         "HK",
-        "KR"
+        "KR",
+        "SE"
       ],
       "title": "Windows 焦點",
       "description": "直接透過桌面上的圖片探索世界。深入了解今天的背景影像，或換一張新的。",
@@ -599,11 +601,12 @@
     {
       "id": "spotlight-f7bfe395129fbaea9db38cc4a5305e00c5d429b51e220cbaa2d600eb78d93005",
       "date": "2026-12-15",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a4b88191-c599-a035-183d-f20899ee0f75_desktop-b024_ds_caobangvietnam_gettyimages-1409455439_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f31e8339-4de9-dabb-6439-9214d5795695_desktop-b024_ds_caobangvietnam_gettyimages-1409455439_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "FR",
         "US"
       ],
       "title": "无尽的山丘",
@@ -1289,14 +1292,15 @@
     {
       "id": "spotlight-21fb8bdca9a224b033981549f6cd1287709cc3bc31facba0b564ec18f742b265",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/69c36ac0-a4a3-18ef-fd04-39fd8465caff_desktop-b021_ds_redtadrartalgeria_gettyimages-2055688569_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2c1456db-ca10-fa1b-2298-de228589ed10_desktop-b021_ds_redtadrartalgeria_gettyimages-2055688569_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CH",
         "CN",
         "ES",
-        "FR"
+        "FR",
+        "HK"
       ],
       "title": "Rastros en el Tadrart",
       "description": "Te damos la bienvenida al Tadrart Rojo, una franja del Sáhara argelino famoso por su arena roja rica en hierro. Esta zona remota es una de las favoritas de los entusiastas de la conducción todoterreno. De hecho, a menudo se ven los surcos que dejan los vehículos 4x4 serpenteando a través de las dunas imponentes y las surrealistas formaciones rocosas. Mucho antes de la llegada de estos aventureros, la zona era una especie de distrito artístico: aquí los petroglifos prehistóricos se cuentan por miles, testigos de la civilización que antaño prosperó en esta parte del Sáhara. La mayoría de las pinturas datan de la época del Sáhara Verde y representan animales como jirafas y elefantes que abundaban aquí antes de que los ríos se quedaran secos.",
@@ -2037,7 +2041,7 @@
       "title": "Windows-søkelyset",
       "description": "Utforsk verden i bilder direkte fra skrivebordet. Finn ut mer om dagens bakgrunnsbilde, eller velg et nytt.",
       "copyright": "© I am happy taking photographs. / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e960d752-7dac-eb53-c25a-2758e82db5f1_desktop-b020_ds_dragonflyloosestrife_gettyimages-1435491821_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/26bb84a6-767c-d142-4721-2567525380aa_desktop-b020_ds_dragonflyloosestrife_gettyimages-1435491821_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -2048,7 +2052,8 @@
         "NL",
         "NO",
         "SE",
-        "TW"
+        "TW",
+        "US"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/260d7232-2644-5426-5d1d-154334aacca8_desktop-b020_ds_dragonflyloosestrife_gettyimages-1435491821_1080x1920.jpg",
@@ -2078,10 +2083,11 @@
     {
       "id": "spotlight-6c4a1c7f7d3b81e87864184d2079ca1aed3574d3b57bf3e2e006c47a021c393f",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/057b7057-fb1f-04bc-aa7b-ce3dc2c4be94_desktop-b022_ds_volcanicbeachbali_gettyimages-2218734202_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7246af2c-4131-b7bd-19a1-bcc8f80798dd_desktop-b022_ds_volcanicbeachbali_gettyimages-2218734202_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "DE",
         "IN",
         "MX",
@@ -2504,14 +2510,15 @@
     {
       "id": "spotlight-10412f26756c069aeffdff2b5123410dd823da479a3e761a5dae7e10b60a0c72",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/315d29b8-3970-1173-5223-74314804a2c1_desktop-b020_ds_llamamachupicchu_gettyimages-520467166_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/770a858e-0606-ed94-e729-7c2f0207e5d8_desktop-b020_ds_llamamachupicchu_gettyimages-520467166_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
         "CN",
         "FR",
-        "IN"
+        "IN",
+        "SE"
       ],
       "title": "高耸遗迹中的美洲驼",
       "description": "这只美洲驼正在造访一处其祖先参与建造的世界著名地标。在 15 至 16 世纪印加帝国建造马丘比丘期间，美洲驼是将建筑材料运往 2,350 米高的工地的首选驮畜。尽管看起来笨拙，但凭借惊人的敏捷性和长长的、抓地力强的脚趾，美洲驼轻松胜任了这项艰巨的任务。当这座高耸的城堡建成后，美洲驼依然继续发挥重要作用 - 而且可以说是“实实在在”的贡献：这里种植的玉米作物，曾推动印加帝国黄金时代的农业革命，而这些作物的肥料在很大程度上就来自美洲驼的粪便。",
@@ -2586,10 +2593,11 @@
     {
       "id": "spotlight-037dd817baa90dbe707c67b9990d1d5174bb63197fda28beb70d061a633ef224",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f1545bdf-0356-7ae9-08fc-37331ec75d21_desktop-b026_ds_hinterseegermany_gettyimages-1293712951_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/28e5e89c-f673-b1b9-cfae-e855f7e37b75_desktop-b026_ds_hinterseegermany_gettyimages-1293712951_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "ES",
         "FR",
         "HK",
         "US"
@@ -2874,7 +2882,7 @@
       "title": "Get your steppes in",
       "description": "Twice the size of Texas but with less than an eighth of its population, Mongolia is the world's most sparsely populated country. Mostly defined by the wide, flat steppes that top the Mongolian Plateau, its 604,000 square miles are home to just 3.5 million people, about half of whom live in the capital city Ulaanbaatar. Here in Bayan-Ölgii, the westernmost of Mongolia's 21 aimags, we're about as far from the capital as you can get while remaining in the country. Mongolia, China, Russia, and Kazakhstan form a near-quadripoint in this region where the Altai Mountains rise and chilly, clear mountain lakes—like Tolbo Lake here—fill pockets between peaks and foothills.",
       "copyright": "© Danita Delimont / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a4b8e80f-f099-a065-b98a-de99a9a4d42a_desktop-b026_ds_laketolbomongolia_shutterstock_2565745853_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a36b1876-fdf9-e87d-ea3c-d9a5d1b4f7a7_desktop-b026_ds_laketolbomongolia_shutterstock_2565745853_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3009,7 +3017,7 @@
       "title": "狂野模式的海滩",
       "description": "哈纳卡皮艾海滩是可爱岛上的一处令人惊叹的僻静之地。该海滩以其恶劣的自然环境和崎岖的风景而闻名，可通过卡拉劳步道抵达 - 这条步道也以危险著称，但沿途可以欣赏纳帕利海岸的壮丽美景。如果你下定决心游览哈纳卡皮艾海滩，请安排好徒步时间，否则可能会面临无法抵达海滩的窘境：冬季，汹涌澎湃的海浪会将沙子冲走，只留下参差不齐的岩石。即使在有沙子的夏季，也应谨慎行事，因为海浪对游泳者甚至靠近海岸的旁观者来说仍然非常危险。",
       "copyright": "© RooM the Agency / Alamy Stock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/24caaa11-1a94-191b-6baf-5059fcd83dd0_desktop-b017_ds_hanakapiaikauai_gettyimages-1142844681_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6a7e0c67-c598-792d-28b4-620d6f1f3382_desktop-b017_ds_hanakapiaikauai_gettyimages-1142844681_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3987,11 +3995,12 @@
       "title": "辫状水域上的桥梁",
       "description": "Markarfljót 河蜿蜒流经冰岛南部高地，在火山平原上冲刷出一条辫状河道。这张鸟瞰图捕捉到了这条河的众多汊道，以及横跨在其上的桥梁，桥址靠近名为索斯莫克 (Þórsmörk) 的偏远山谷 - 此地以北欧神话中的雷神托尔 (Thor) 命名。Markarfljót 河由冰川融水供水，两侧是崎岖的地形，既是自然奇观，也是串联起冰岛壮丽地貌的至关重要的纽带。穿过这座桥的游客通常会前往塞里雅兰瀑布 (Seljalandsfoss)，该瀑布从一个洞穴口倾泻而下，那些敢于冒险进入洞内的人将欣赏到令人惊叹的壮丽美景。",
       "copyright": "© HRAUN / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3c56362b-a3cd-0e55-fc00-fd474c4c201a_desktop-b022_ds_markarfljotriveraerial_gettyimages-1071052284_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0dd24dc0-6ed9-1697-e511-b942fa698051_desktop-b022_ds_markarfljotriveraerial_gettyimages-1071052284_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "ES",
         "JP",
         "NO",
         "US"
@@ -4408,6 +4417,7 @@
       "markets": [
         "CA",
         "CN",
+        "HK",
         "TW",
         "US"
       ],
@@ -5427,12 +5437,13 @@
       "title": "从灭绝边缘复苏",
       "description": "数以百万计的大角羊曾经漫步于美国西部：美洲原住民留下的岩画描绘了绵延不绝的大角羊群，刘易斯与克拉克在太平洋开拓之路上也常常能见到它们的踪影。过度捕猎和栖息地丧失使美国大角羊的数量一度锐减至 15,000 只，但如今已回升至约 70,000 只。最早开展的大角羊拯救工作就发生在亚利桑那州（图中这只大角羊拍摄于巨人柱国家公园）。1936 年，当地童子军发起了亚利桑那州首次大角羊保护行动，当时该州仅存约 150 只大角羊，如今已恢复到 6,000 只。",
       "copyright": "© Jason Savelsberg / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7f3a698b-cae4-0250-3513-088b79b36b1c_desktop-b021_ds_bighornsaguaronp_gettyimages-1307968914_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6eba27e3-b961-de41-0953-0d7626d64002_desktop-b021_ds_bighornsaguaronp_gettyimages-1307968914_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CA",
         "CN",
+        "FR",
         "NZ",
         "SE",
         "US"
@@ -6288,12 +6299,13 @@
       "title": "Windows 焦點",
       "description": "直接透過桌面上的圖片探索世界。深入了解今天的背景影像，或換一張新的。",
       "copyright": "© Antonio Sementa / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1783d8bc-3eed-cfbe-c80f-079188855cb8_desktop-b023_ds_blackwingedstiltpair_gettyimages-1391676950_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/835f79c1-e7cb-bbd6-278a-f007981e8425_desktop-b023_ds_blackwingedstiltpair_gettyimages-1391676950_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "HK",
+        "SE",
         "US",
         "ZA"
       ],
@@ -6419,6 +6431,7 @@
         "CN",
         "DE",
         "ES",
+        "FR",
         "IN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0a2cf889-7b6c-4de0-29df-0c6591aae2ac_desktop-b027_ds_colliourebelltower_superstock_1889-49025674_1080x1920.jpg",
@@ -6865,7 +6878,7 @@
       "title": "A gorge-spanning sanctuary",
       "description": "As breathtaking as any of Europe's grand basilicas, this canyon-crossing landmark lies an ocean away from the 'Old World.' Rising 330 feet above the Guáitara River in the wilds of southwestern Colombia, the Sanctuary of Las Lajas is built against a rock face that serves as the interior's back wall and bears a mural of Mary, which long predates the sanctuary and is claimed by some to be miraculous in origin. While no one knows who painted the mural or exactly how long it's been there, the site has drawn pious South American pilgrims since the 18th century, and was home to a series of small shrines and chapels before the current basilica was finished in 1949.",
       "copyright": "© hector campoy cifuentes / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/eeac2d35-8bee-0707-5f09-168755653d43_desktop-b021_ds_laslajassanctuary_gettyimages-1963021782_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/986c0dc5-40cb-7c5e-b3ad-9d69dd915334_desktop-b021_ds_laslajassanctuary_gettyimages-1963021782_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -7075,12 +7088,13 @@
       "title": "Harmoniser le trafic",
       "description": "Avec ses formes simples et ses lignes épurées, ce pont jeté sur la rivière Liffey porte justement le nom d’un écrivain qui s’exprimait dans une langue minimaliste pour produire un effet maximal. Le pont Samuel Beckett, un pont tournant à haubans, est l’un des plus de 20 ouvrages d’art reliant les parties nord et sud de Dublin. Son immense pilier en forme de harpe a été livré sur le chantier par barge en une seule pièce, « cordes » comprises. Cette forme aussi pratique qu’élégante est également un clin d’œil à un instrument qui est un symbole national de l’Irlande depuis plus de 800 ans.",
       "copyright": "© Norbert Tuzimek / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6eab4d62-fd4e-22a6-13a0-aff0acff7f56_desktop-b025_ds_samuelbeckettbridge_shutterstock_625919843_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5f9ac303-e958-58e3-8b24-6d7b90f7b693_desktop-b025_ds_samuelbeckettbridge_shutterstock_625919843_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "FR",
+        "SE",
         "US",
         "ZA"
       ],
@@ -7765,7 +7779,7 @@
       "title": "A petal-topped temple",
       "description": "Elegant building design is a hallmark of the Bahá'í Faith, and this might be the grandest example. The Lotus Temple, located in the Indian capital of New Delhi, shares characteristics with other Bahá'í Houses of Worship, like its nine-sided floor plan and austere interior free of pictures or other likenesses—not to mention its racking up of design awards since its 1986 opening. Its architect Fariborz Sahba modeled the structure after the lotus blossom, a national symbol of India sacred to both Hindus and Buddhists, and the 'petals' are clad in Greek marble quarried from the same source as the Parthenon. The Bahá'í interfaith tradition welcomes all people inside, and up to 5 million admirers and worshippers visit each year.",
       "copyright": "© extradeda / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e68d3564-c5ea-1967-5462-8aadc07fbdea_desktop-b022_ds_lotustempleindia_shutterstock_2519740549_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5145b22c-33b7-678a-b2bb-8e2273c399d1_desktop-b022_ds_lotustempleindia_shutterstock_2519740549_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -7773,6 +7787,7 @@
         "CA",
         "CN",
         "FR",
+        "HK",
         "IT",
         "JP",
         "US"
@@ -8241,7 +8256,7 @@
       "title": "哇啊！我是说，“谁”在那儿？",
       "description": "想象一下树中的猫头鹰 - 是不是和你脑海中浮现的画面不太一样？在象征着智慧的广阔的猫头鹰世界里，这只探头探脑的小家伙有点特立独行。与它们夜间活动的表亲不同，穴小鸮常常在大白天活动，大部分时间都在地面上度过，比起森林树冠上的高枝，更喜欢舒适的隐蔽洞穴。虽然这种猫头鹰自己不会挖洞，但它们可是循环利用的高手，乐于在草原犬鼠和獾的废弃洞穴、空心的树桩和倒木以及其他临时栖所中筑巢。",
       "copyright": "© Rainard Pearson P / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5baf91a6-a385-548c-10fa-5b597bb4f6b7_desktop-b021_ds_burrowingowlga_gettyimages-2112141429_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b92e9bac-60aa-6dbf-0a9d-6ea67daf8a35_desktop-b021_ds_burrowingowlga_gettyimages-2112141429_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -8841,6 +8856,7 @@
       "markets": [
         "BE",
         "CN",
+        "ES",
         "FR",
         "IT",
         "US"
