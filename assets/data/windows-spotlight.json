@@ -257,10 +257,11 @@
     {
       "id": "spotlight-5c86a6b6633ae16606b14b18ca65d22eaee03bb87413aa3d071321119ebc7d9c",
       "date": "2026-12-17",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f90d79fc-cd2a-68b4-737f-968dcd4813e8_desktop-b020_ds_saguarocactusarizona_gettyimages-1914554204_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/eb2f1d2c-c146-84d6-f94b-cd0ab8234f01_desktop-b020_ds_saguarocactusarizona_gettyimages-1914554204_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "CH",
         "TW"
       ],
@@ -900,12 +901,13 @@
     {
       "id": "spotlight-4c735eb0a6da95f0bd32ccbf6075db450645b203771088d8966e9eb9cc3665a6",
       "date": "2026-12-14",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8a289840-ff2d-c298-fbb1-c7a0dc96ff8a_desktop-b026_ds_dahliasoregon_superstock_7120-70419834_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/188a4edb-1b2d-61c0-d9ed-1c9d89805385_desktop-b026_ds_dahliasoregon_superstock_7120-70419834_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
-        "IT"
+        "IT",
+        "US"
       ],
       "title": "花团锦簇的盛景",
       "description": "这簇花蕾与花朵的缤纷组合，展示了这种适应性极强的花卉属蕴含的无限可能。大丽花属拥有超过 40 个官方认可品种，通过杂交和选育，其繁复花瓣可呈现数百种颜色和形态。其花朵犹如星爆般绽放，这种特质体现在其科名中：菊科（学名：Asteraceae，其中“Aster”意为“星状体”，后缀“aceae”表示科级单位）。这一庞大的分类还涵盖向日葵、雏菊、菊花等诸多品种。大丽花原产于墨西哥，几乎能在任何霜冻稀少的地方繁茂生长 - 照片中的这片花团锦簇的彩虹，就拍摄于俄勒冈州波特兰 (Portland) 附近的一个大型农场。",
@@ -1482,6 +1484,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "DE",
         "JP",
         "NO",
@@ -2451,13 +2454,14 @@
       "title": "Un atolón desde arriba",
       "description": "Conocidas como atolones, las distintivas islas en forma de anillo que rodean lagunas poco profundas parecen lunares en toda la región del Pacífico Sur, pero el Archipiélago Tuamotu cuenta con más de ellas que cualquier otra cadena. Parte de la Polinesia francesa, que a su vez es parte de Francia de ultramar, los Tuamotus consisten en alrededor de 78 islas y atolones que suman un total de 527.9 kilómetros cuadrados de tierra, a pesar de que están salpicados a lo largo de aproximadamente mil seiscientos kilómetros de océano. Este atolón, Tikehau, fue seleccionado por el conservacionista Jacques Cousteau como uno de los hábitats marinos más ricos de todo el mundo, hogar de huéspedes de mantarayas, tortugas marinas, delfines, tiburones, atunes y mucho más.",
       "copyright": "© Sven Jakubith / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/dd986637-c264-f2b6-a3ff-19d8d88222cc_desktop-b020_ds_tikehauislandfp_shutterstock_2241673279_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/80576421-dee1-5ae1-4fec-51cbf07007f5_desktop-b020_ds_tikehauislandfp_shutterstock_2241673279_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
         "GB",
         "MX",
+        "NO",
         "US"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
@@ -3718,6 +3722,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/250c3088-9340-3203-5a31-e9e0a0f2369f_desktop-b022_ds_carachipampaargentina_shutterstock_offset_2636566861_1080x1920.jpg",
@@ -3755,7 +3760,7 @@
       "title": "伊帕内玛的美丽风光",
       "description": "伊帕内玛 (Ipanema) 这个名字源自图皮语 (Tupi)，意为“臭水”，但这并未妨碍它成为美丽的代名词。这片风景迷人的街区位于里约热内卢东南部，坐落在开阔的大西洋沿岸，正是它启发了那首风情万种的巴萨诺瓦歌曲《伊帕内玛女孩》(The Girl from Ipanema) - 这首歌是有史以来被录制次数最多的流行金曲之一。伊帕内玛并非当地唯一与歌名有关联的海滨：相邻的便是著名的科帕卡巴纳海滩 (Copacabana)，它与巴瑞·曼尼洛 (Barry Manilow) 经典歌曲中讲述的那家著名夜总会同名。",
       "copyright": "© Donatas Dabravolskas / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/006cee5d-adcc-870a-eb38-e215ad039118_desktop-b024_ds_ipanemabeachrio_shutterstock_230870884_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5e7a9c81-4bb8-02ce-ba8c-b8a28727165f_desktop-b024_ds_ipanemabeachrio_shutterstock_230870884_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -4102,6 +4107,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "CN",
         "ES",
         "NZ",
@@ -4395,6 +4401,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "JP",
         "MX",
         "US",
@@ -5322,11 +5329,12 @@
       "title": "鱼儿要小心",
       "description": "鲜亮的羽翼和精准的捕猎技巧，使得翠鸟科鸟类成为全球观鸟者的最爱。普通翠鸟遍布欧洲、亚洲和北非，常常如同蓝色电光般一闪而过，俯冲捕捉水中猎物。在静息时 - 比如这只摄于德国的个体 - 翠鸟通常会一动不动地栖于水面上方，耐心地搜寻游鱼踪迹。如果根本看不到翠鸟的身影，可能意味着生态系统出现了问题：翠鸟对水质高度敏感，因此被视为指示物种。",
       "copyright": "© Photo Art / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/544b22a1-80a4-ee64-0c21-3cc1a9b43740_desktop-b023_ds_kingfishergermany_gettyimages-1352980505_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/33c3ca8c-63b3-f264-5ee9-a34964b39665_desktop-b023_ds_kingfishergermany_gettyimages-1352980505_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
+        "CA",
         "CN",
         "JP",
         "NL",
@@ -5603,10 +5611,11 @@
       "title": "Sailing into sunset",
       "description": "Check out the western coast of Türkiye on a map (or chart, if you happen to be on a boat) and you'll find a long, tangled line defined by countless promontories and peninsulas. Additionally, the adjacent Aegean Sea is specked with numerous islands, making for a mélange of straits, channels, inlets, and bays that's a playground for sailors. Our photo subject, sailing westward into the sunset, is on course for an international journey: Most of the larger islands in these parts belong not to Türkiye but its seaward neighbor Greece.",
       "copyright": "© Anton Petrus / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/56961aa7-2db7-e0e7-83ab-9cea73719c20_desktop-b025_ds_marmaristurkiye_gettyimages-1477994342_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/903d7716-8753-d7a3-2a94-2cf2d76a9da2_desktop-b025_ds_marmaristurkiye_gettyimages-1477994342_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "DE",
         "HK",
         "SE",
@@ -5772,11 +5781,12 @@
       "title": "Alberta altitude",
       "description": "From March to October, the Jasper SkyTram takes visitors from lowlands outside the town of Jasper to a 7,500-foot-high station near the top of The Whistlers, an imposing mountain that forms a familiar backdrop to the town. The peak's oddly pluralized name refers to the noise made by a multitude that populates these slopes: hoary marmots. You can count on hearing this Rocky Mountain rodents' shrill serenade if you choose to continue after your excursion on Canada's highest cable car—a handy hiking trail leads from the SkyTram's stopping point to the summit, which stands about 600 feet higher in elevation.",
       "copyright": "© Mekdet / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/44b51bb2-23af-edc4-ba02-8ec5dd8164c7_desktop-b026_ds_jasperalberta_gettyimages-1207069757_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a91e6297-0ec0-2f01-e561-048df19841e8_desktop-b026_ds_jasperalberta_gettyimages-1207069757_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
+        "BR",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c33fe9b5-9382-00cc-1504-e3c727ad0a71_desktop-b026_ds_jasperalberta_gettyimages-1207069757_1080x1920.jpg",
@@ -5798,6 +5808,7 @@
         "CN",
         "GB",
         "IT",
+        "NO",
         "SE",
         "ZA"
       ],
@@ -6042,6 +6053,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "TW",
         "US"
       ],
@@ -6180,6 +6192,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "CN",
         "US"
       ],
@@ -6305,6 +6318,7 @@
       "markets": [
         "CN",
         "HK",
+        "NO",
         "SE",
         "US",
         "ZA"
@@ -6381,7 +6395,7 @@
       "title": "Strähnen von Sargassum",
       "description": "Die meisten Gewässer der Karibik bewegen sich mit dem Nordatlantikstrom. Dieses Strömungssystem umgibt die ruhige, klare Sargassosee – eine Fläche, die nach den enormen Mengen an Sargassum darin benannt ist – obwohl immer mehr davon verschwindet. Steigende Temperaturen in Kombination mit nährstoffreichem Abfluss machen das Meer anfälliger für Algenblüten, die große Massen bilden, wenn sie vom Strom zusammengedrückt werden. Die größte solche Masse, der Große Atlantische Sargassum-Gürtel, erstreckt sich nun 8.000 Kilometer über den Ozean. Der stinkende Seetang wird von Strandbesuchern verschmäht, doch aus der Luft sieht er ziemlich cool aus.",
       "copyright": "© JeffGoulden / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d257e51d-d08a-2cf0-8dd6-a1adc6b1546d_desktop-b017_ds_barbadosseaaerial_gettyimages-1166842396_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c661288b-d420-fa62-0a27-115a875a6ef9_desktop-b017_ds_barbadosseaaerial_gettyimages-1166842396_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -6390,6 +6404,7 @@
         "DE",
         "GB",
         "KR",
+        "NO",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0441af40-d66b-d17f-a567-4444f44774c6_desktop-b017_ds_barbadosseaaerial_gettyimages-1166842396_1080x1920.jpg",
@@ -7255,14 +7270,15 @@
       "title": "Ein Turm auf zwei Beinen",
       "description": "Die tosenden Wellen des weiten Atlantiks formen kontinuierlich die Sandsteinküste der Orkneys, einer kleinen Inselkette vor der Nordspitze Schottlands. Die freigelegten Streifen hier in Yesnaby, am westlichen Rand der Hauptinsel von Orkney, zeigen, wie sich die Sedimentschichten aus dem Devon in seltsamen, oft zickzackförmigen Winkeln aufbauten und verdichteten, bevor sie durch Erosion freigelegt wurden. Besonders gut sichtbar ist dieser Effekt am Yesnaby Castle, dem hoch aufragenden Brandungspfeiler in der Mitte unseres Fotos. Das etwa 35 Meter hohe, schiefe „Schloss” ist trotz seiner scheinbar prekären Haltung auf zwei Beinen ein beliebtes Ziel für unerschrockene Kletterer.",
       "copyright": "© Paulien Dam / iStock / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7188a916-8f9e-2831-a057-c24165e7ced0_desktop-b024_ds_yesnabycliffsorkney_gettyimages-1089423660_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b0bc0e62-5c18-2457-e883-86034ce3f460_desktop-b024_ds_yesnabycliffsorkney_gettyimages-1089423660_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
         "CH",
         "FR",
-        "TW"
+        "TW",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/6b87aec0-33a9-6b69-783a-34ed17774f85_desktop-b024_ds_yesnabycliffsorkney_gettyimages-1089423660_1080x1920.jpg",
       "portrait_width": 1080,
