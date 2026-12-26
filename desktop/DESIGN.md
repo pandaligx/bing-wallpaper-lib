@@ -31,6 +31,17 @@
 
 退出确认使用应用图标与简短问句。键盘焦点落在取消，可用托盘时提供最小化入口。[Apple Alerts](https://developer.apple.com/design/human-interface-guidelines/alerts)
 
+## 下载命名
+
+用户可在设置的存储组内为新下载选择自动命名，或输入日期、标题、来源和分辨率组合。两类图库复用同一个输入框和实时文件名样例。由 Rust 格式化实际记录。目录和命名规则使用独立的保存与恢复操作。横向空间不足时只截短样例，字段保留编辑空间。保存失败保留草稿，错误文字和可聚焦的输入框配合使用。用户已有原图始终保留原名。
+
+| 操作 | 可见反馈 | 键盘和减少动态效果 |
+| --- | --- | --- |
+| 编辑规则 | 在固定高度内立即更新文件名或校验结果 | 输入框保留焦点，Enter 提交。结果直接替换，避免逐键过渡 |
+| 插入变量 | 使用现有 Select 菜单，显示变量名和对应语义 | Tab、方向键、Enter 和 Esc。沿用原生菜单过渡与系统动效设置 |
+| 保存或恢复 | 沿用玻璃工具栏图标的悬停、按压、焦点和禁用态 | Tab、空格或 Enter。成功后更新样例，无循环动画 |
+| 选择目录 | NSH 打开系统目录选择器，取消后原值不变 | 焦点和转场由系统管理 |
+
 ## 动效与输入
 
 鼠标进入哪一侧的模糊图，哪一侧才显示玻璃箭头。指针离开后隐藏，侧图本身仍接受点击和键盘操作。主图底边的两像素进度线按四秒匀速填充，交接前淡出，手动切换重新计时。系统减少动态效果时保留这条计时线的连续变化。首图只露出一部分时仍播放，完全滚出、打开预览或隐藏窗口时暂停。主题和语言菜单使用工具栏统一的悬浮提示。
@@ -72,6 +83,6 @@
 
 下载任务与更新窗共用 6 像素进度条。文件大小已知时，填充段在 200 毫秒内过渡到接收比例；未知时，40% 宽的指示段按 1.4 秒周期移动。开启系统减少动态效果后，未知进度使用两秒的透明度渐变。确认删除的弹窗向读屏软件报出操作对象和数量。[Glisse 组件样式](https://github.com/0kzh/glisse/blob/91ea5e93786588b57c952ba28add1a4192caecc0/src/styles.css)
 
-图标工具栏参考 NSH Gallery 的 Toolbar 示例，设置分组参考 Tasks 的工具区，窗口和菜单参考 Desktop 的原生示例。交互和密度使用与运行时一致的 0.9.0 版本核对。[Gallery 工具栏](https://github.com/longbridge/nsh/blob/v0.9.0/examples/gallery/demos/ToolbarDemo.tsx) · [Tasks](https://github.com/longbridge/nsh/tree/v0.9.0/examples/tasks) · [Desktop](https://github.com/longbridge/nsh/tree/v0.9.0/examples/desktop) · [NSH 设计指南](https://nsh.dev/docs/design-guides/)
+图标工具栏参考 NSH Gallery 的 Toolbar 示例，设置分组参考 Tasks 的工具区，窗口和菜单参考 Desktop 的原生示例。交互和密度使用与运行时一致的 0.11.1 版本核对。[Gallery 工具栏](https://github.com/longbridge/nsh/blob/v0.11.1/examples/gallery/demos/ToolbarDemo.tsx) · [Tasks](https://github.com/longbridge/nsh/tree/v0.11.1/examples/tasks) · [Desktop](https://github.com/longbridge/nsh/tree/v0.11.1/examples/desktop) · [NSH 设计指南](https://nsh.dev/docs/design-guides/)
 
 浮动控件的半透明材质参考 [Apple Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass)。参考 [shadcn/ui Sidebar](https://ui.shadcn.com/docs/components/base/sidebar) 设计可折叠图标栏，按 [Ant Design Upload](https://ant.design/components/upload/) 将暂停、取消和重试放在对应任务行。确认框按内容限定宽度，参照 [Material UI Dialog](https://mui.com/material-ui/react-dialog/)。

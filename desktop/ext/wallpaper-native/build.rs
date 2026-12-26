@@ -8,7 +8,17 @@ use std::{
 // Flatten the archive's immutable WebP pages once at build time. A sorted
 // directory makes every poster available without opening a file or expanding
 // the entire catalogue into memory during a fling.
-fn bundle_posters(out: &Path, pages: BTreeSet<String>) {
+fn digest(hex: &str) -> [u8; 32] {
+    assert_eq!(hex.len(), 64);
+    assert!(
+        hex.bytes()
+            .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+    );
+    std::array::from_fn(|i| u8::from_str_radix(&hex[2 * i..2 * i + 2], 16).unwrap())
+}
+
+fn bundle_posters(out: &Path, index: &BTreeMap<[u8; 32], String>) {
+    let pages: BTreeSet<_> = index.values().collect();
     let mut tiles = BTreeMap::new();
     for key in pages {
         let path = format!("../../../assets/data/spotlight-cards/{key}.tiny");
@@ -17,15 +27,12 @@ fn bundle_posters(out: &Path, pages: BTreeSet<String>) {
             fs::read(&path).expect("missing Spotlight posters, run scripts/spotlight_cards.py");
         assert!(page.len() > 36 && page.starts_with(b"SPT1"), "{path}");
         let mut hash = Sha256::new();
-        let key_bytes: Vec<_> = (0..64)
-            .step_by(2)
-            .map(|i| u8::from_str_radix(&key[i..i + 2], 16).unwrap())
-            .collect();
-        hash.update(key_bytes);
+        hash.update(digest(key));
         hash.update(&page[36..]);
         assert_eq!(hash.finalize()[..], page[4..36], "{path}");
         let mut tail = &page[36..];
         while !tail.is_empty() {
+            assert!(tail.len() >= 36, "truncated poster: {path}");
             let id: [u8; 32] = tail[..32].try_into().unwrap();
             let len = u32::from_le_bytes(tail[32..36].try_into().unwrap()) as usize;
             assert!(
@@ -37,7 +44,15 @@ fn bundle_posters(out: &Path, pages: BTreeSet<String>) {
                 tile.starts_with(b"RIFF") && &tile[8..12] == b"WEBP",
                 "{path}"
             );
-            tiles.insert(id, tile.to_vec());
+            assert_eq!(
+                index.get(&id),
+                Some(key),
+                "stale or misplaced poster: {path}"
+            );
+            assert!(
+                tiles.insert(id, tile.to_vec()).is_none(),
+                "repeated poster: {path}"
+            );
             tail = &tail[36 + len..];
         }
     }
@@ -46,21 +61,23 @@ fn bundle_posters(out: &Path, pages: BTreeSet<String>) {
     let mut lengths = BTreeMap::new();
     for line in include_str!("spotlight-bytes.tsv").lines() {
         let (hex, length) = line.split_once('\t').expect("Spotlight digest and length");
-        assert_eq!(hex.len(), 64);
-        let id: [u8; 32] = std::array::from_fn(|n| {
-            u8::from_str_radix(&hex[2 * n..2 * n + 2], 16).expect("JPEG SHA-256")
-        });
+        let id = digest(hex);
         let size: u32 = length.parse().expect("JPEG byte length");
         assert!((1..=(32 << 20)).contains(&size));
         assert!(lengths.insert(id, size).is_none(), "duplicate JPEG length");
     }
+    assert!(index.keys().eq(tiles.keys()), "missing Spotlight poster");
+    assert!(
+        index.keys().eq(lengths.keys()),
+        "incomplete or stale spotlight-bytes.tsv"
+    );
     let mut directory = Vec::with_capacity(tiles.len() * 44);
     let mut payload = Vec::new();
     for (id, bytes) in tiles {
         directory.extend(id);
         directory.extend(u32::try_from(payload.len()).unwrap().to_le_bytes());
         directory.extend(u32::try_from(bytes.len()).unwrap().to_le_bytes());
-        directory.extend(lengths.get(&id).copied().unwrap_or_default().to_le_bytes());
+        directory.extend(lengths[&id].to_le_bytes());
         payload.extend(bytes);
     }
     fs::write(out.join("spotlight-posters.idx"), directory).unwrap();
@@ -70,13 +87,11 @@ fn bundle_posters(out: &Path, pages: BTreeSet<String>) {
 fn main() {
     let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
     let mut front_page = Vec::new();
-    let mut pages = BTreeSet::new();
+    let mut index = BTreeMap::new();
     for file in [
         "zxyongyo-bing-wallpaper.json",
         "windows-spotlight.json",
         "windows-spotlight-history.json",
-        "windows-spotlight-history-2024.json",
-        "windows-spotlight-supplement.json",
     ] {
         let path = format!("../../../assets/data/{file}");
         println!("cargo:rerun-if-changed={path}");
@@ -87,26 +102,28 @@ fn main() {
             "{file}"
         );
         assert!(bytes.len() <= 32 * 1024 * 1024);
-        if file == "windows-spotlight-supplement.json" {
-            let mut links = BTreeSet::<[u8; 32]>::new();
-            for row in data["images"].as_array().unwrap() {
-                for field in ["url", "capture"] {
-                    let url = row[field].as_str().expect("missing source");
-                    assert!(url.starts_with("https://") && url.is_ascii());
-                    links.insert(Sha256::digest(url.as_bytes()).into());
-                }
-            }
-            fs::write(
-                out.join("spotlight-links.idx"),
-                links.into_iter().flatten().collect::<Vec<u8>>(),
-            )
-            .unwrap();
-        }
         if file.starts_with("windows-spotlight") {
             for row in data["images"].as_array().unwrap() {
-                if let Some(key) = row["card"].as_str() {
-                    assert!(key.len() == 64 && key.bytes().all(|b| b.is_ascii_hexdigit()));
-                    pages.insert(key.to_owned());
+                let w = row["width"].as_u64().expect("Spotlight width");
+                let h = row["height"].as_u64().expect("Spotlight height");
+                assert!(
+                    w >= 3840 && h >= 2160 && w > h && w.saturating_mul(h) <= 64_000_000,
+                    "{file}"
+                );
+                let id = digest(
+                    row["id"]
+                        .as_str()
+                        .and_then(|v| v.strip_prefix("spotlight-"))
+                        .expect("Spotlight image ID"),
+                );
+                let key = row["card"]
+                    .as_str()
+                    .expect("missing Spotlight thumbnail reference");
+                digest(key);
+                // The same photograph can be rediscovered in a second source.
+                // Two distinct images on one day must always retain separate IDs.
+                if let Some(previous) = index.insert(id, key.to_owned()) {
+                    assert_eq!(previous, key, "inconsistent poster for duplicate photo");
                 }
             }
         }
@@ -127,6 +144,6 @@ fn main() {
         let compressed = miniz_oxide::deflate::compress_to_vec_zlib(&bytes, 9);
         fs::write(out.join(format!("{file}.z")), compressed).unwrap();
     }
-    bundle_posters(&out, pages);
+    bundle_posters(&out, &index);
     fs::write(out.join("spotlight-cover.bin"), front_page).unwrap();
 }

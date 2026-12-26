@@ -11,11 +11,13 @@ export function FieldLabel(props: { label: string }) {
   return <Text class="min-w-0 flex-1 text-xs text-foreground">{props.label}</Text>;
 }
 
-export function GlassInput(props: Pick<InputProps, "value" | "onChange" | "accessibilityLabel" | "testID"> & { grow?: boolean }) {
+export function GlassInput(props: Pick<InputProps, "value" | "onChange" | "accessibilityLabel" | "testID" | "placeholder" | "maxLength" | "onSubmit"> & { grow?: boolean }) {
   return (
     <View class={props.grow ? "h-7 min-w-20 flex-1" : "h-7"} style={props.grow ? undefined : { width: 84 }}>
       <GlassFace finish="field" radius={14} />
-      <Input testID={props.testID} accessibilityLabel={props.accessibilityLabel} value={props.value} onChange={props.onChange}
+      <Input testID={props.testID} autoCorrect={false} autoCapitalize="none"
+        placeholder={props.placeholder} maxLength={props.maxLength} onSubmit={props.onSubmit}
+        accessibilityLabel={props.accessibilityLabel} value={props.value} onChange={props.onChange}
         class="h-full w-full rounded-full bg-transparent px-2 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-ring"
         style={{ fontSize: uiFontSize() }} />
     </View>

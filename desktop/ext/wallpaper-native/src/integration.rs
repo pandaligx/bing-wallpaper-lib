@@ -5,60 +5,12 @@ use std::path::PathBuf;
 use std::process::Command;
 
 #[cfg(windows)]
-#[path = "../../../../src/folder_picker.rs"]
-mod folder_picker;
-#[cfg(windows)]
 #[path = "../../../../src/startup.rs"]
 mod startup;
 
 #[cfg(windows)]
 pub(crate) fn has_startup_entry() -> bool {
     startup::is_enabled()
-}
-
-pub fn choose_folder() -> Result<String> {
-    #[cfg(windows)]
-    let path = folder_picker::pick_folder()?;
-    #[cfg(target_os = "linux")]
-    let path = {
-        let kde = std::env::var("XDG_CURRENT_DESKTOP")
-            .unwrap_or_default()
-            .to_ascii_lowercase()
-            .contains("kde");
-        let (first, second) = if kde {
-            ("kdialog", "zenity")
-        } else {
-            ("zenity", "kdialog")
-        };
-        let pick = |tool: &str| {
-            let mut cmd = Command::new(tool);
-            if tool == "kdialog" {
-                cmd.arg("--getexistingdirectory");
-            } else {
-                cmd.args(["--file-selection", "--directory"]);
-            }
-            picked(&mut cmd)
-        };
-        pick(first)
-            .or_else(|_| pick(second))
-            .context("请输入文件夹的绝对路径")?
-    };
-    Ok(path.map_or_else(String::new, |p| p.to_string_lossy().into_owned()))
-}
-
-#[cfg(not(windows))]
-fn picked(command: &mut Command) -> Result<Option<PathBuf>> {
-    let result = command.output()?;
-    if result.status.code() == Some(1) {
-        return Ok(None);
-    }
-    ensure!(
-        result.status.success(),
-        "{}",
-        String::from_utf8_lossy(&result.stderr)
-    );
-    let value = String::from_utf8(result.stdout)?;
-    Ok((!value.trim().is_empty()).then(|| PathBuf::from(value.trim_end())))
 }
 
 pub fn open_location(kind: &str) -> Result<()> {

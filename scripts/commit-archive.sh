@@ -10,8 +10,6 @@ case "$1" in
     message="sync Windows Spotlight gallery ($1)"
     git add -- assets/data/windows-spotlight.json \
       assets/data/windows-spotlight-history.json \
-      assets/data/windows-spotlight-history-2024.json \
-      assets/data/windows-spotlight-supplement.json \
       ':(glob)assets/data/spotlight-cards/*.bin' \
       ':(glob)assets/data/spotlight-cards/*.tiny' \
       desktop/ext/wallpaper-native/spotlight-bytes.tsv

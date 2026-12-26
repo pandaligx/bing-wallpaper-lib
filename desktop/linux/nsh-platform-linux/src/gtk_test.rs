@@ -30,8 +30,9 @@ thread_local! {
 }
 
 /// Runs `f` on the tests' GTK thread and returns what it returns; `None`
-/// where no display can be opened (it does not run). A display that is set
-/// but does not open fails the test.
+/// where no display is set (it does not run). A display that is set but
+/// gives GTK no X11 display, a Wayland session without Xwayland included,
+/// fails the test.
 ///
 /// A panic in `f` fails the calling test with its message and location.
 /// The GTK thread's own panic output cannot show them: a thread takes its
@@ -56,10 +57,10 @@ pub(crate) fn run<R: Send + 'static>(f: impl FnOnce() -> R + Send + 'static) -> 
                 // input goes through XTest, and on a Wayland session GTK
                 // blocks in a popup's configure and has crashed in a removed
                 // field's teardown (#2628). Xwayland gives a desktop session
-                // the same backend.
-                if std::env::var_os("DISPLAY").is_some() {
-                    gtk::gdk::set_allowed_backends("x11");
-                }
+                // the same backend; a Wayland session without it has no X11
+                // display, so GTK does not start and the tests fail below
+                // instead of hanging in that configure.
+                gtk::gdk::set_allowed_backends("x11");
                 let initialized = gtk::init().is_ok();
                 let _ = ready.send(initialized);
                 if initialized {
@@ -72,8 +73,17 @@ pub(crate) fn run<R: Send + 'static>(f: impl FnOnce() -> R + Send + 'static) -> 
         started.recv().unwrap_or(false).then_some(jobs)
     });
     let Some(jobs) = jobs else {
-        let display = std::env::var_os("DISPLAY").or_else(|| std::env::var_os("WAYLAND_DISPLAY"));
-        assert!(display.is_none(), "GTK cannot open the display {display:?}");
+        let display = std::env::var_os("DISPLAY");
+        assert!(
+            display.is_none(),
+            "GTK cannot open the X11 display {display:?}"
+        );
+        let wayland = std::env::var_os("WAYLAND_DISPLAY");
+        assert!(
+            wayland.is_none(),
+            "the GTK tests run on X11, and the Wayland display {wayland:?} has no Xwayland: \
+             run them under `xvfb-run -a`"
+        );
         return None;
     };
     let (done, result) = mpsc::channel();
@@ -131,6 +141,54 @@ pub(crate) fn show(surface: &Surface) -> gtk::Window {
     window.set_child(Some(&surface.root));
     window.present();
     window
+}
+
+/// A theme in the user's `~/.config/gtk-4.0/gtk.css`, at the priority GTK
+/// loads that file with, until it is dropped.
+pub(crate) struct UserTheme(gtk::CssProvider);
+
+impl UserTheme {
+    pub(crate) fn new(css: &str) -> Self {
+        let provider = gtk::CssProvider::new();
+        provider.load_from_string(css);
+        gtk::style_context_add_provider_for_display(
+            &gtk::gdk::Display::default().expect("a display"),
+            &provider,
+            gtk::STYLE_PROVIDER_PRIORITY_USER,
+        );
+        Self(provider)
+    }
+}
+
+impl Drop for UserTheme {
+    fn drop(&mut self) {
+        if let Some(display) = gtk::gdk::Display::default() {
+            gtk::style_context_remove_provider_for_display(&display, &self.0);
+        }
+    }
+}
+
+/// What `widget`, in a shown window, draws: its pixels in rows, red, green,
+/// blue and (premultiplied) alpha.
+pub(crate) fn pixels(widget: &impl IsA<gtk::Widget>) -> Vec<[u8; 4]> {
+    let (w, h) = (widget.width() as f32, widget.height() as f32);
+    let snapshot = gtk::Snapshot::new();
+    gtk::WidgetPaintable::new(Some(widget)).snapshot(&snapshot, f64::from(w), f64::from(h));
+    let Some(node) = snapshot.to_node() else {
+        return Vec::new();
+    };
+    let texture = widget
+        .native()
+        .and_then(|n| n.renderer())
+        .expect("a shown window has a renderer")
+        .render_texture(&node, Some(&gtk::graphene::Rect::new(0.0, 0.0, w, h)));
+    let mut downloader = gtk::gdk::TextureDownloader::new(&texture);
+    downloader.set_format(gtk::gdk::MemoryFormat::R8g8b8a8Premultiplied);
+    let (bytes, stride) = downloader.download_bytes();
+    bytes
+        .chunks(stride)
+        .flat_map(|row| row[..w as usize * 4].as_chunks::<4>().0.to_vec())
+        .collect()
 }
 
 /// Runs the GTK thread's main loop until `done`, for five seconds at most:

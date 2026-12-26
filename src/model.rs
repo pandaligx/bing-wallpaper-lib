@@ -155,7 +155,7 @@ fn join_filename_parts<const N: usize>(parts: [&str; N]) -> String {
     result.join("_")
 }
 
-fn filename_title_part(title: &str) -> String {
+pub(crate) fn filename_title_part(title: &str) -> String {
     const MAX_TITLE_CHARS: usize = 120;
 
     let prefix = trim_empty_trailing_brackets(copyright_prefix(title).trim());

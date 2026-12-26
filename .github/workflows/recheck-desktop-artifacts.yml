@@ -45,14 +45,14 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             target/nsh-cargo
-          key: win-legacy-nsh-072-${{ hashFiles('desktop/windows/Cargo.lock', 'desktop/ext/wallpaper-native/Cargo.lock', 'rust-toolchain.toml') }}
+          key: win-legacy-nsh-0111-${{ hashFiles('desktop/windows/Cargo.lock', 'desktop/ext/wallpaper-native/Cargo.lock', 'rust-toolchain.toml') }}
       - name: Install the checked NSH CLI
         shell: pwsh
         run: |
           $ErrorActionPreference='Stop'
           Set-Location $env:RUNNER_TEMP
           $name='nsh-windows-x86_64.zip'
-          gh release download v0.9.0 --repo longbridge/nsh --pattern $name --pattern "$name.sha256"
+          gh release download v0.11.1 --repo longbridge/nsh --pattern $name --pattern "$name.sha256"
           if ($LASTEXITCODE -or (Get-FileHash $name).Hash -ine ((Get-Content "$name.sha256" -Raw).Trim() -split '\s+')[0]) {throw 'NSH archive mismatch'}
           Expand-Archive $name -DestinationPath .
           (Resolve-Path nsh/bin).Path >> $env:GITHUB_PATH

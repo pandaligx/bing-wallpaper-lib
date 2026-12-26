@@ -245,6 +245,35 @@ fn url_follows_the_cores_address_and_reads_back_what_set_url_set() {
     );
 }
 
+/// Listens from its first render, as an app that opens the link it was
+/// launched with; says the link and what `url()` reads once it heard it.
+const LISTENING_APP: &str = r#"
+import { mount, UrlScheme, signal, Text } from "nsh";
+function App() {
+  const said = signal("");
+  UrlScheme.on("open", ({ url }) => said.set(`${said()} ${url} url:${UrlScheme.url()} done`));
+  return <Text>{`links: ${said()}`}</Text>;
+}
+mount(App);
+"#;
+
+#[test]
+fn a_launch_link_after_the_first_render_reaches_the_listener() {
+    // macOS starts the engine before `NSApplication` finishes launching
+    // (#7342): the link that launched the app comes after the app's code
+    // ran and rendered, as one opened while it runs.
+    let text = run_app(
+        bundle_of(LISTENING_APP, "nsh-late-launch-link"),
+        &["myapp"],
+        &[],
+        |control| open(control, "myapp://launch?ref=mail"),
+    );
+    assert_eq!(
+        text,
+        "links:  myapp://launch?ref=mail url:myapp://launch?ref=mail done"
+    );
+}
+
 /// Reads `url()` for the first time only later, in a timer, after a link
 /// came while the app ran.
 const LATE_APP: &str = r#"
@@ -465,4 +494,56 @@ fn an_app_that_declares_no_file_types_hears_no_file() {
         |control| open(control, "file:///home/u/d.mp4"),
     );
     assert_eq!(text, "opened: later: done");
+}
+
+#[test]
+fn startup_url_scheme_is_counted_in_events_handled() {
+    use std::sync::{
+        Arc,
+        atomic::{AtomicU64, Ordering},
+    };
+
+    struct HandledSink {
+        handled: Arc<AtomicU64>,
+    }
+
+    impl nsh_engine::MountSink for HandledSink {
+        fn submit(&self, _batch: nsh_core::MountBatch) {}
+        fn handled(&self, events: u64) {
+            self.handled.store(events, Ordering::SeqCst);
+        }
+    }
+
+    let handled = Arc::new(AtomicU64::new(0));
+    let config = EngineConfig {
+        viewport: Size::new(px(400.0), px(600.0)),
+        ui_sets: vec![nsh_base::registry()],
+        ..EngineConfig::new(bundle().with_url_schemes(["myapp"]))
+    };
+    let mut engine = nsh_engine::LocalEngine::start_with(
+        config,
+        ApproxTextEngine,
+        HandledSink {
+            handled: handled.clone(),
+        },
+        |control| {
+            open(control, "myapp://first");
+            open(control, "myapp://second");
+        },
+    )
+    .unwrap();
+
+    assert_eq!(
+        handled.load(Ordering::SeqCst),
+        2,
+        "early startup UrlScheme events must be acknowledged via MountSink::handled"
+    );
+
+    open(&engine.control(), "myapp://third");
+    let _ = engine.pump();
+    assert_eq!(
+        handled.load(Ordering::SeqCst),
+        3,
+        "subsequent events must stay aligned with total dispatched events"
+    );
 }

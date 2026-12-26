@@ -33,6 +33,7 @@ pub fn update(patch: &str) -> Result<String> {
             matches!(
                 key.as_str(),
                 "download_resolution"
+                    | "download_filename"
                     | "wallpaper_target"
                     | "download_dir"
                     | "theme_preference"
@@ -66,6 +67,9 @@ pub(crate) fn edit(dir: &Path, changes: &serde_json::Map<String, Value>) -> Resu
         object.insert(key.clone(), v.clone());
     }
     let settings: AppSettings = serde_json::from_value(value.clone())?;
+    if changes.contains_key("download_filename") {
+        crate::naming::validate(&settings.download_filename)?;
+    }
     if changes.contains_key("ui_font_size") {
         ensure!(
             (10..=20).contains(&settings.ui_font_size),

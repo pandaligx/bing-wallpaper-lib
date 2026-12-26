@@ -13,10 +13,10 @@ from PIL import Image, ImageChops, ImageOps, ImageStat
 
 evidence = Path(sys.argv[1])
 window = subprocess.check_output(["xdotool", "search", "--onlyvisible", "--name", "必应每日壁纸库"], text=True).splitlines()[-1]
-records = [row for name in ("windows-spotlight.json", "windows-spotlight-history.json", "windows-spotlight-history-2024.json",
-                               "windows-spotlight-supplement.json")
+records = [row for name in ("windows-spotlight.json", "windows-spotlight-history.json")
            for row in json.loads((Path("assets/data") / name).read_text())["images"]]
 count = len({row["id"] for row in records})
+assert count >= 447 and all(row["width"] >= 3840 and row["height"] >= 2160 for row in records)
 oldest = min(row["date"] for row in records)
 
 
@@ -97,8 +97,8 @@ scrolled = find("03-scrolled", tab_box, lambda w: "spotlight" in w)
 assert abs(scrolled["spotlight"][1] - tabs["spotlight"][1]) <= 2, "Source selector moved with the gallery"
 click(sidebar[year])
 month = calendar.month_name[int(oldest[5:7])].lower()
-# The current year stays expanded. Its February can be visible before the
-# oldest year's February scrolls into view. The oldest group has no successor.
+# The current year stays expanded. Its March can be visible before the
+# oldest year's March scrolls into view. The oldest group has no successor.
 def oldest_month_visible(words):
     return year in words and month in words and words[month][1] > words[year][1]
 

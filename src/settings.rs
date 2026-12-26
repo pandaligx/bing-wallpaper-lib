@@ -191,6 +191,9 @@ pub struct AppSettings {
     pub wallpaper_target: WallpaperTarget,
     #[serde(default)]
     pub download_resolution: DownloadResolution,
+    /// Empty keeps the established automatic name. Applies to new downloads only.
+    #[serde(default)]
+    pub download_filename: String,
     /// 是否创建系统托盘图标并保持后台能力；默认关闭。
     #[serde(default = "default_background_resident_enabled")]
     pub background_resident_enabled: bool,
@@ -261,6 +264,7 @@ impl Default for AppSettings {
             language: LanguagePreference::default(),
             wallpaper_target: WallpaperTarget::default(),
             download_resolution: DownloadResolution::default(),
+            download_filename: String::new(),
             background_resident_enabled: true,
             startup_enabled: false,
             auto_wallpaper_enabled: false,

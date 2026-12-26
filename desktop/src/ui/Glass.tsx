@@ -41,15 +41,25 @@ export const opaqueMaterials = signal(false);
 // it and retain the strongest remaining blur when stacked dialogs close.
 const gtkBackdrops = new Map<symbol, number>();
 export const windowBlurRadius = signal(0);
+let blurQueued = false;
+function refreshBackdrop() {
+  // A nested dialog may replace another in the same render. Commit only the
+  // final maximum to GTK so it never paints the background clear in between.
+  if (blurQueued) return;
+  blurQueued = true;
+  void Promise.resolve().then(() => {
+    blurQueued = false;
+    windowBlurRadius.set(Math.max(0, ...gtkBackdrops.values()));
+  });
+}
 export function useDialogBackdrop(radius: number, open: () => boolean = () => true) {
   if (platform.os !== "linux") return;
   const owner = Symbol();
-  const refresh = () => windowBlurRadius.set(Math.max(0, ...gtkBackdrops.values()));
   effect(() => {
     if (!open() || opaqueMaterials()) return;
     gtkBackdrops.set(owner, radius);
-    refresh();
-    return () => { gtkBackdrops.delete(owner); refresh(); };
+    refreshBackdrop();
+    return () => { gtkBackdrops.delete(owner); refreshBackdrop(); };
   });
 }
 

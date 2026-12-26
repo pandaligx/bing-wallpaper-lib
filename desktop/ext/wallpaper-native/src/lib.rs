@@ -2,21 +2,22 @@
 #[path = "../../../../src/archive.rs"]
 pub mod archive;
 mod catalog;
-mod spotlight;
-mod spotlight_media;
-mod spotlight_origin;
-mod spotlight_pack;
 mod diagnostics;
 #[path = "../../../../src/i18n.rs"]
 pub mod i18n;
 mod installer;
 mod integration;
+mod spotlight;
+mod spotlight_media;
+mod spotlight_origin;
+mod spotlight_pack;
 pub use installer::supervise as install_update;
 mod local;
 #[path = "../../../../src/local_thumbnails.rs"]
 pub mod local_thumbnails;
 #[path = "../../../../src/model.rs"]
 pub mod model;
+mod naming;
 pub mod paths;
 mod platform;
 mod preferences;
@@ -78,7 +79,17 @@ pub fn repair_update_paths() -> AppResult<()> {
 fn runtime() -> AppResult<&'static Runtime> {
     static RUNTIME: OnceLock<Result<Runtime, String>> = OnceLock::new();
     RUNTIME
-        .get_or_init(|| Runtime::new().map_err(|e| e.to_string()))
+        .get_or_init(|| {
+            // JPEG work and disk operations run in the blocking pool. Extra
+            // network reactor threads only add wakeups on high-core desktops.
+            let workers = std::thread::available_parallelism().map_or(2, |n| n.get().clamp(2, 6));
+            tokio::runtime::Builder::new_multi_thread()
+                .worker_threads(workers)
+                .thread_name("wallpaper-io")
+                .enable_all()
+                .build()
+                .map_err(|e| e.to_string())
+        })
         .as_ref()
         .map_err(|e| anyhow::anyhow!(e.clone()))
 }
@@ -124,12 +135,18 @@ impl WallpaperDestination {
     }
 }
 
-async fn download_image(date: String, destination: Option<WallpaperDestination>) -> Result<String, String> {
-    let entry = transfer::ImageSource::lookup(&date).map_err(message)?;
+async fn download_image(
+    date: String,
+    destination: Option<WallpaperDestination>,
+) -> Result<String, String> {
     runtime()
         .map_err(message)?
         .spawn(async move {
-            let settings = crate::preferences::load()?;
+            let key = date.clone();
+            let (entry, settings) = tokio::task::spawn_blocking(move || {
+                Ok::<_, anyhow::Error>((transfer::ImageSource::lookup(&key)?, preferences::load()?))
+            })
+            .await??;
             let target = settings.wallpaper_target.clone();
             let result =
                 transfer::controlled_download(entry, settings, queue::control(&date)).await;
@@ -157,6 +174,28 @@ fn favorites() -> AppResult<BTreeSet<chrono::NaiveDate>> {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(BTreeSet::new()),
         Err(e) => Err(e.into()),
     }
+}
+
+fn saved_keys() -> AppResult<String> {
+    let mut keys = spotlight::favorites()?;
+    keys.extend(favorites()?.into_iter().map(|date| date.to_string()));
+    Ok(serde_json::to_string(&keys)?)
+}
+
+fn toggle_favorite(key: String) -> AppResult<String> {
+    static LOCK: Mutex<()> = Mutex::new(());
+    let _guard = LOCK.lock().map_err(|_| anyhow::anyhow!("收藏不可用"))?;
+    if spotlight::valid_id(&key) {
+        spotlight::toggle(key)?;
+    } else {
+        let entry = catalog::entry(&key)?;
+        let mut dates = favorites()?;
+        if !dates.insert(entry.date) {
+            dates.remove(&entry.date);
+        }
+        paths::write_atomic(&paths::favorites_file()?, &serde_json::to_vec(&dates)?)?;
+    }
+    saved_keys()
 }
 
 #[native_module("wallpaper-native")]
@@ -218,7 +257,10 @@ impl Library {
     pub async fn repair_tasks() -> Result<(), String> {
         #[cfg(windows)]
         if PORTABLE.load(std::sync::atomic::Ordering::Acquire) {
-            return disk("修复自启和壁纸任务", || registration::repair_portable_tasks(false)).await;
+            return disk("修复自启和壁纸任务", || {
+                registration::repair_portable_tasks(false)
+            })
+            .await;
         }
         Ok(())
     }
@@ -282,15 +324,30 @@ impl Library {
     }
     /// Configure login startup for the installed portable application.
     pub async fn configure_startup(enabled: bool) -> Result<(), String> {
-        disk("设置登录启动", move || integration::startup_enabled(enabled)).await
+        disk("设置登录启动", move || {
+            integration::startup_enabled(enabled)
+        })
+        .await
     }
     /// Open a project location or the configured download directory.
     pub async fn open_location(kind: String) -> Result<(), String> {
-        disk("打开项目位置", move || integration::open_location(&kind)).await
+        disk("打开项目位置", move || {
+            integration::open_location(&kind)
+        })
+        .await
     }
-    /// Show the desktop folder chooser and return an absolute path.
-    pub async fn choose_folder() -> Result<String, String> {
-        disk("选择下载目录", integration::choose_folder).await
+    /// Preview the exact export name, without opening a file or creating a job.
+    /// The gallery has loaded the selected record before settings is opened.
+    pub fn filename_example(key: String, template: String, resolution: String) -> String {
+        let Ok(entry) = transfer::ImageSource::lookup(&key) else {
+            return String::new();
+        };
+        let Ok(quality) = serde_json::from_value(serde_json::Value::String(resolution)) else {
+            return String::new();
+        };
+        naming::validate(&template)
+            .and_then(|()| naming::filename(&entry, &template, quality))
+            .unwrap_or_default()
     }
     /// Return the effective wallpaper download directory.
     pub async fn download_folder() -> Result<String, String> {
@@ -335,8 +392,12 @@ impl Library {
 
     /// Pixel dimensions of the original served by Bing, independent of its preview.
     pub async fn bing_original_size(date: String) -> Result<String, String> {
-        runtime().map_err(message)?.spawn(transfer::bing_original_size(date)).await
-            .map_err(|e| e.to_string())?.map_err(message)
+        runtime()
+            .map_err(message)?
+            .spawn(transfer::bing_original_size(date))
+            .await
+            .map_err(|e| e.to_string())?
+            .map_err(message)
     }
 
     /// Resolve the first frame synchronously from the embedded WebP index.
@@ -346,8 +407,12 @@ impl Library {
 
     /// Upgrade a visible tile to the regional high-resolution gallery image.
     pub async fn spotlight_thumbnail(id: String) -> Result<String, String> {
-        runtime().map_err(message)?.spawn(spotlight_media::show(id, false)).await
-            .map_err(|e| e.to_string())?.map_err(message)
+        runtime()
+            .map_err(message)?
+            .spawn(spotlight_media::show(id, false))
+            .await
+            .map_err(|e| e.to_string())?
+            .map_err(message)
     }
 
     /// Cancel superseded full-screen requests without cancelling user downloads.
@@ -362,8 +427,12 @@ impl Library {
 
     /// Reuse the same SHA-256 verified file as the grid and the download queue.
     pub async fn spotlight_preview(id: String) -> Result<String, String> {
-        runtime().map_err(message)?.spawn(spotlight_media::preview(id)).await
-            .map_err(|e| e.to_string())?.map_err(message)
+        runtime()
+            .map_err(message)?
+            .spawn(spotlight_media::preview(id))
+            .await
+            .map_err(|e| e.to_string())?
+            .map_err(message)
     }
 
     /// Changes when a refresh changes the rows or their metadata.
@@ -416,30 +485,14 @@ impl Library {
         region::select(&value).map_err(message)
     }
 
-    /// List the user's saved dates, including dates stored by earlier releases.
-    pub fn favorites() -> Result<String, String> {
-        let mut keys = spotlight::favorites().map_err(message)?;
-        keys.extend(favorites().map_err(message)?.into_iter().map(|date| date.to_string()));
-        serde_json::to_string(&keys).map_err(|e| e.to_string())
+    /// List saved Bing dates and Spotlight IDs after the archive has loaded.
+    pub async fn favorites() -> Result<String, String> {
+        disk("读取收藏", saved_keys).await
     }
 
-    /// Toggle one date and return the persisted list.
-    pub fn favorite(date: String) -> Result<String, String> {
-        static LOCK: Mutex<()> = Mutex::new(());
-        let _guard = LOCK.lock().map_err(|_| "收藏不可用".to_owned())?;
-        if spotlight::valid_id(&date) {
-            spotlight::toggle(date).map_err(message)?;
-            return Self::favorites();
-        }
-        let entry = catalog::entry(&date).map_err(message)?;
-        let mut dates = favorites().map_err(message)?;
-        if !dates.insert(entry.date) {
-            dates.remove(&entry.date);
-        }
-        let text = serde_json::to_string(&dates).map_err(|e| e.to_string())?;
-        paths::write_atomic(&paths::favorites_file().map_err(message)?, text.as_bytes())
-            .map_err(message)?;
-        Self::favorites()
+    /// Toggle one item, preserving earlier favorites outside the active gallery.
+    pub async fn favorite(date: String) -> Result<String, String> {
+        disk("更新收藏", move || toggle_favorite(date)).await
     }
 
     /// Download and validate the selected resolution, optionally setting it as the desktop.
@@ -459,7 +512,10 @@ impl Library {
 
     /// Whether the current desktop has a separate lock-screen image provider.
     pub async fn can_apply_lock_screen() -> Result<bool, String> {
-        disk("检查锁屏壁纸支持", || Ok(platform::lock_screen_available())).await
+        disk("检查锁屏壁纸支持", || {
+            Ok(platform::lock_screen_available())
+        })
+        .await
     }
 
     /// Reserve a date before the asynchronous download starts, including its metadata probe.
@@ -501,13 +557,16 @@ impl Library {
     }
 
     /// Enumerate monitor IDs supported by the desktop wallpaper provider.
-    pub fn monitors() -> Result<String, String> {
-        platform::monitors().map_err(message)
+    pub async fn monitors() -> Result<String, String> {
+        disk("读取显示器", platform::monitors).await
     }
 
     /// Whether native accessibility or appearance settings request solid surfaces.
     pub async fn opaque_materials() -> Result<bool, String> {
-        disk("读取系统透明度设置", || Ok(platform::opaque_materials())).await
+        disk("读取系统透明度设置", || {
+            Ok(platform::opaque_materials())
+        })
+        .await
     }
 
     /// Return the effective preferences, including values used by the legacy Windows app.
@@ -522,7 +581,10 @@ impl Library {
 
     /// Install or remove one user-level daily or repeating task and save its preferences.
     pub async fn configure_schedule(patch: String) -> Result<String, String> {
-        disk("保存自动壁纸计划", move || registration::configure(&patch)).await
+        disk("保存自动壁纸计划", move || {
+            registration::configure(&patch)
+        })
+        .await
     }
 
     /// List completed images in the user's existing download folder.
@@ -535,29 +597,49 @@ impl Library {
     }
 
     /// Read a cached thumbnail or a preview bounded to 1080p.
-    pub async fn local_image(name: String, preview: bool, folder: String) -> Result<Option<String>, String> {
+    pub async fn local_image(
+        name: String,
+        preview: bool,
+        folder: String,
+    ) -> Result<Option<String>, String> {
         static THUMBNAILS: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(2);
         let _permit = if preview {
             None
         } else {
             Some(THUMBNAILS.acquire().await.map_err(|e| e.to_string())?)
         };
-        disk("加载本地图片", move || local::image(&folder, &name, preview)).await
+        disk("加载本地图片", move || {
+            local::image(&folder, &name, preview)
+        })
+        .await
     }
 
     /// Apply a completed local image without contacting a remote server.
     pub async fn apply_local(name: String, folder: String) -> Result<(), String> {
-        disk("设置本地壁纸", move || local::apply(&folder, &name, WallpaperDestination::Desktop(None))).await
+        disk("设置本地壁纸", move || {
+            local::apply(&folder, &name, WallpaperDestination::Desktop(None))
+        })
+        .await
     }
 
     /// Apply an existing image to a one-time display selection.
-    pub async fn apply_local_to_monitor(name: String, monitor: String, folder: String) -> Result<(), String> {
-        disk("设置显示器壁纸", move || local::apply(&folder, &name, WallpaperDestination::Desktop(Some(monitor)))).await
+    pub async fn apply_local_to_monitor(
+        name: String,
+        monitor: String,
+        folder: String,
+    ) -> Result<(), String> {
+        disk("设置显示器壁纸", move || {
+            local::apply(&folder, &name, WallpaperDestination::Desktop(Some(monitor)))
+        })
+        .await
     }
 
     /// Apply a validated original from the current local gallery to the lock screen.
     pub async fn apply_local_lock_screen(name: String, folder: String) -> Result<(), String> {
-        disk("设置本地锁屏壁纸", move || local::apply(&folder, &name, WallpaperDestination::LockScreen)).await
+        disk("设置本地锁屏壁纸", move || {
+            local::apply(&folder, &name, WallpaperDestination::LockScreen)
+        })
+        .await
     }
 
     /// Read signed release notes after a supervised update launches its new window.

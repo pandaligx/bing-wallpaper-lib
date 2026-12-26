@@ -1,5 +1,5 @@
 import { TransferProgress } from "./TransferProgress";
-import { computed, createMotion, effect, Image, keymap, List, signal, Text as NativeText, View, windowSize } from "nsh";
+import { computed, createMotion, effect, Image, keymap, linkedSignal, List, signal, Text as NativeText, View, windowSize } from "nsh";
 import { currentWindow } from "nsh/desktop";
 import { Text } from "./Text";
 import type { ListRef, ReadonlyListSource, ViewRef } from "nsh";
@@ -145,10 +145,8 @@ function Featured(props: { available: number; viewportHeight: number; visible: b
       countdown.stop();
     };
   });
-  const hoveredSide = signal(0);
-  effect(() => {
-    if (!props.visible || selected()) hoveredSide.set(0);
-  });
+  const hoverable = computed(() => props.visible && !selected());
+  const hoveredSide = linkedSignal<number>(() => { void hoverable(); return 0; });
   function side(delta: number) {
     const shown = signal<Photo | null>(null);
     const lens = glassPress();
@@ -236,7 +234,7 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
     scrolled.set(y > 12);
     heroVisible.set(!heroHeight || y < heroHeight);
   }
-  // NSH 0.9 reads only mounted rows. Do not build keys for the entire archive
+  // NSH reads only mounted rows. Do not build keys for the entire archive
   // when the periodic refresh replaces a snapshot or the user changes gallery.
   const rows = computed<ReadonlyListSource<Photo>>(() => {
     const snapshot = entries();
@@ -263,13 +261,14 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
     // The native list retains its pixel offset across layout. An index of
     // zero also covers a partially scrolled hero or first row.
     if (sameSection && !index) return;
-    scrolled.set(index > 0);
-    setTimeout(() => {
+    const timer = setTimeout(() => {
       if (turn !== version || previousSection !== key || !grid) return;
+      scrolled.set(restore !== undefined ? restore > 12 : index > 0);
       if (restore !== undefined) grid.scrollToOffset({ offset: restore, animated: false });
       else if (index && entries().length) grid.scrollToIndex({ index: Math.min(index, entries().length - 1), animated: false });
       else grid.scrollToOffset({ offset: 0, animated: false });
     }, 0);
+    return () => clearTimeout(timer);
   });
   return (
     <View class="flex-1 gap-2">
@@ -412,18 +411,21 @@ type PreviewAsset = {
 };
 
 export function Preview(props: { photo: Photo }) {
-  const assets = signal<PreviewAsset[]>([]);
-  const placeholder = signal("");
-  const state = signal<"pending" | "loading" | "ready" | "error">("pending");
   const attempt = signal(0);
-  const label = signal("0%");
+  const request = computed(() => ({ photo: props.photo, attempt: attempt() }));
+  const assets = linkedSignal<PreviewAsset[]>(() => { void request(); return []; });
+  const placeholder = linkedSignal(() => {
+    const { id, preview, thumbnail } = request().photo;
+    return id ? Library.spotlightPoster(id) : thumbnail === preview ? "" : thumbnail;
+  });
+  const state = linkedSignal<"pending" | "loading" | "ready" | "error">(() => {
+    void request();
+    return "pending";
+  });
+  const label = linkedSignal<string>(() => { void request(); return "0%"; });
   effect(() => {
-    attempt();
-    const { id, preview: url, thumbnail } = props.photo;
+    const { id, preview: url } = request().photo;
     let current = true, settled = false, displayed = "";
-    assets.set([]);
-    state.set("pending");
-    label.set("0%");
     const progress = (received: number, total: number) => {
       if (current && !settled) label.set(loadingLabel(received, total));
     };
@@ -455,14 +457,13 @@ export function Preview(props: { photo: Photo }) {
       if (id && src.startsWith("file:")) label.set("99%");
       assets.set([{ url: src, progress, loaded: () => finish(true), failed: (message) => finish(false, message) }]);
     }
-    placeholder.set(id ? Library.spotlightPoster(id) : thumbnail === url ? "" : thumbnail);
     if (id) {
       Library.focusSpotlight(id);
       void Library.spotlightThumbnail(id).then((value) => {
         if (current && !settled && !displayed && value) placeholder.set(value);
       }).catch(() => {});
       void Library.spotlightPreview(id).then(display).catch((error) => finish(false, error));
-    } else display(url);
+    } else void Promise.resolve(url).then(display);
     return () => {
       current = false;
       clearTimeout(timer);

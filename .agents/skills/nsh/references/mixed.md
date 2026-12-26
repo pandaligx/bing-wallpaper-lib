@@ -307,10 +307,11 @@ into background work if needed.
 | `bool`, `String`, `SharedString` | `boolean`, `string` |
 | `Option<T>` | `T \| null`; a trailing one is also optional (`opening?: number \| null`) |
 | `Vec<T>` | `T[]` |
+| `BTreeMap<String, V>`, `HashMap<String, V>` | `Record<string, V>`, a plain object. A returned `HashMap`'s key order is unspecified; `BTreeMap` gives sorted keys, except that JS always lists integer-like keys (`"2"`, `"10"`) first in numeric order |
 | `Vec<u8>` | `Uint8Array`, copied. A `Buffer` is accepted |
 | `SystemTime` | `Date` |
 | `JsonValue` | Any JSON value |
-| `#[derive(JsObject)] struct` | `interface`: fields in camelCase, doc comments kept, an `Option` field optional |
+| `#[derive(JsObject)] struct` / `enum` | `interface` (struct) or discriminated union (`enum` with `#[prop(tag = "…")]`, or `#[prop(tag = "…", content = "…")]` for adjacently tagged unit/newtype/tuple/named variants). Fields are camelCase with doc comments kept; `Option` fields are optional (`#[prop(rename = "…")]` sets the TS type name; `#[prop(ts = "…")]` overrides a field's TS type; `#[prop(nullable)]` on an `Option` field emits `field: T \| null` without `?`) |
 | `#[derive(PropEnum)] enum` of unit variants | String union: `SellShort` is `"sellShort"` |
 | `Callback<f64>` | `(value: number) => void` |
 | `#[args(value, index)] Callback<(f64, u32), bool>` | `(value: number, index: number) => boolean` |
@@ -429,6 +430,10 @@ See `examples/rust-exports/native/tests/rust_exports/`. Dev-dependencies: `nsh-c
 
 To test TSX without the crate's side effects (a keychain, a device), give `open` stand-ins for the exports it imports: `open("./App.tsx", { modules: { "rust-exports/native": { "Ledger.format": "$9.99", "Ledger.fetchRate": async () => 0.25 } } })`. A value replaces the export (a function's stand-in returns it at once). A function answers each call with its arguments, and the app's call returns a promise of the answer. Headless runs only.
 
+Requests the crate makes with `nsh_core::fetch` use the engine's network, the one TS's `fetch` uses, so `open`'s `network` routes answer them while the real crate runs: `open("./App.tsx", { network: { "GET https://api.example.com/note": { body: "hi" } } })`. Stub the request, not the export, when the export's own parsing is worth testing.
+
+A stand-in cannot be an accessor: a value or a function's answer crosses as plain JSON, so an export returning `Promise<Accessor<T>>` (`Ledger.copies`) gives the app an object, and calling it throws `not a function`. Leave such exports to the real crate and change their state through the functions Rust offers for it (`Ledger.copy` updates `copies()`), as `examples/rust-exports/App.test.tsx` does.
+
 Test on a platform (`nsh test --target macos`) only what needs real input or a native component. Headless runs have no platform views, so a `#[native_components]` view is empty there.
 
 ## Signed packages
@@ -439,7 +444,7 @@ A package holds **TSX only**: JS source, bytecode, a source map and assets. It h
 - `nsh publish` does not deliver or update Rust. A change to a Rust signature needs a new host release.
 - A package importing a specifier its host does not register fails to load: `could not load module '...' (only registered native modules and bundle chunks can be imported at run time)`.
 - Treat exports as a public API between host and packages. Add; do not rename or change types. Old packages keep running against new hosts, so a renamed member breaks them when called.
-- Gate a package on the host with `--min-runtime` (or `nsh.json` `minRuntime`). That covers NSH's runtime version, not your crate's. Version your crate's API yourself, for example with an exported `Version` function.
+- Gate a package on NSH's runtime with `--min-runtime` (or `nsh.json` `minRuntime`). `nsh publish` also lists the Rust nshm of `nsh.lock` the package imports, at the locked versions (`requires`; one it loads only with `import()` is optional), and the runtime parts it imports (`parts`), and hosts that lack them refuse it. The app's own crate (`nsh.json` `"rust"`) is not listed: it ships with the app build. If packages outlive builds, version its API yourself, for example with an exported `Version` function.
 - A package also runs under the host's capability grants, and in hardened mode (no `eval`, frozen prototypes).
 
 Details are in [tooling.md](tooling.md#signed-packages).

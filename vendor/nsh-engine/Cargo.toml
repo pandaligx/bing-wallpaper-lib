@@ -13,7 +13,7 @@
 edition = "2024"
 rust-version = "1.97"
 name = "nsh-engine"
-version = "0.9.0"
+version = "0.11.1"
 build = false
 autolib = false
 autobins = false
@@ -81,19 +81,19 @@ version = "0.5"
 version = "0.4"
 
 [dependencies.nsh-core]
-version = "0.9.0"
+version = "=0.11.1"
 
 [dependencies.nsh-gpu]
-version = "0.9.0"
+version = "=0.11.1"
 optional = true
 
 [dependencies.nsh-js]
-version = "0.9.0"
+version = "=0.11.1"
 optional = true
 default-features = false
 
 [dependencies.nsh-package]
-version = "0.9.0"
+version = "=0.11.1"
 optional = true
 
 [dependencies.oxc_sourcemap]
@@ -127,7 +127,7 @@ features = [
 optional = true
 
 [dependencies.wgpu]
-version = "29"
+version = "30"
 features = [
     "std",
     "parking_lot",
@@ -144,9 +144,10 @@ default-features = false
 version = "0.5"
 
 [dev-dependencies.nsh-base]
-version = "0.9.0"
+version = "=0.11.1"
 features = [
     "editor",
+    "emoji-picker",
     "highlight",
     "plot",
     "rich-editor",
@@ -155,19 +156,19 @@ features = [
 default-features = false
 
 [dev-dependencies.nsh-bundler]
-version = "0.9.0"
+version = "=0.11.1"
 features = ["bundle"]
 default-features = false
 
 [dev-dependencies.nsh-core]
-version = "0.9.0"
+version = "=0.11.1"
 features = ["shader"]
 
 [dev-dependencies.nsh-i18n]
-version = "0.9.0"
+version = "=0.11.1"
 
 [dev-dependencies.nsh-js]
-version = "0.9.0"
+version = "=0.11.1"
 features = ["websocket"]
 default-features = false
 
@@ -196,7 +197,7 @@ version = "2"
 default-features = false
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies.nsh-updater]
-version = "0.9.0"
+version = "=0.11.1"
 optional = true
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies.tokio]
@@ -258,6 +259,26 @@ features = [
 optional = true
 default-features = false
 
+[target.'cfg(target_vendor = "apple")'.dev-dependencies.objc2-quartz-core]
+version = "0.3.2"
+features = [
+    "std",
+    "objc2-core-foundation",
+    "objc2-core-graphics",
+    "CADisplayLink",
+    "CAFrameRateRange",
+    "CALayer",
+    "CATransform3D",
+    "CAAnimation",
+    "CAMediaTiming",
+    "CAShapeLayer",
+    "CATransaction",
+    "CAGradientLayer",
+    "CAMediaTimingFunction",
+    "CABase",
+]
+default-features = false
+
 [target."cfg(unix)".dependencies.libc]
 version = "0.2"
 
@@ -266,7 +287,11 @@ version = "0.62"
 features = [
     "std",
     "Data_Xml_Dom",
+    "Foundation",
     "Foundation_Numerics",
+    "Graphics",
+    "Media",
+    "Networking_Connectivity",
     "System",
     "UI_Composition",
     "UI_Composition_Desktop",
@@ -305,6 +330,7 @@ features = [
     "Win32_System_Variant",
     "Win32_System_WinRT",
     "Win32_System_WinRT_Composition",
+    "Win32_System_WinRT_Graphics_Direct2D",
     "Win32_UI_Accessibility",
     "Win32_UI_Controls",
     "Win32_UI_Controls_RichEdit",

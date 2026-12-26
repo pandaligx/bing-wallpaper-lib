@@ -1,4 +1,4 @@
-import { createMotion, effect, reduceMotion, signal, View } from "nsh";
+import { createMotion, effect, linkedSignal, reduceMotion, View } from "nsh";
 import type { Bounds, ViewRef } from "nsh";
 import { Radio, RadioGroup } from "nsh/base";
 import { glass, GlassFace } from "./Glass";
@@ -9,17 +9,16 @@ export function GlassSegments<T extends string>(props: {
   itemId: (option: T) => string; floating?: boolean;
 }) {
   const layout = new Map<T, Bounds>();
-  const selection = signal<Bounds | null>(null);
+  const selection = linkedSignal(() => layout.get(props.value) ?? null);
   const motion = createMotion({ initial: { translateX: 0, translateY: 0 } });
   let current: T | undefined;
 
   function place(value: T) {
-    const next = layout.get(value);
+    const next = selection();
     if (!next) return;
     const { x, y } = next.origin;
     const animate = current !== undefined && current !== value && !reduceMotion();
     current = value;
-    selection.set(next);
     if (animate) {
       void motion.translateX.spring(x, { stiffness: 480, damping: 34 });
       void motion.translateY.spring(y, { stiffness: 480, damping: 34 });
@@ -52,7 +51,7 @@ export function GlassSegments<T extends string>(props: {
           }}
           onLayout={({ bounds }) => {
             layout.set(option(), bounds);
-            if (props.value === option()) place(option());
+            if (props.value === option()) selection.set(bounds);
           }}
           class="min-h-7 min-w-0 items-center justify-center rounded-full px-2 hover:bg-accent/40 active:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring">
           <Text class="text-xs text-foreground">{props.title(option())}</Text>

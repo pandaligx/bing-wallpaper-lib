@@ -23,6 +23,8 @@
 
 0.3.4 通过 GitCode 和 GitHub 分发。[更新日志](docs/releases/0.3.4.md#简体中文) · [GitCode 发行页](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/v0.3.4) · [GitHub 发行页](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.4)
 
+**0.3.5 开发版** · [聚焦图库](docs/windows-spotlight.md)仅收录 4K 及以上原图，保留同日多图。在「设置 → 下载与存储 → 文件名」输入 `{date}-{title}` 即可按日期和官方标题命名新下载。上方按钮仍指向已签名的公开版本。
+
 ## 首页图库
 
 **白天模式。** 最新的必应壁纸居中展示。点左右箭头翻看最近两周的照片，也可以从左侧选一个月份，直接回到那段时间。以下画面取自 Windows 0.3.1 正式构建。

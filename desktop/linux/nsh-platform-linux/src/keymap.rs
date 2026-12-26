@@ -179,6 +179,42 @@ pub(crate) fn attach(surface: &Rc<Surface>, root: &NshView) {
     }
     root.add_controller(controller.clone());
     controllers.push((root.downgrade(), controller));
+    // The window runs global shortcuts from its own controllers once the
+    // root is in it.
+    match root.root().and_downcast::<gtk::Window>() {
+        Some(window) => no_mnemonics(&window),
+        None => {
+            root.connect_realize(|root| {
+                if let Some(window) = root.root().and_downcast::<gtk::Window>() {
+                    no_mnemonics(&window);
+                }
+            });
+        }
+    }
+}
+
+/// Stops `window`'s shortcut manager from treating Alt presses as
+/// mnemonics. GTK runs the global controllers' shortcuts (the app's
+/// bindings, a focused RichEditor's own) through the window's
+/// `gtk-shortcut-manager-*` controllers; while their mnemonics modifier
+/// (Alt) is the only one held, they go round the matching shortcuts, one
+/// per press, instead of trying them in order, so an app binding of
+/// Alt+Right that shares its key with a focused editor's ran at every
+/// other press (#7329). NSH labels have no mnemonics: no press carries
+/// Hyper, so none enables them.
+fn no_mnemonics(window: &gtk::Window) {
+    let controllers = window.observe_controllers();
+    for i in 0..controllers.n_items() {
+        if let Some(controller) = controllers
+            .item(i)
+            .and_downcast::<gtk::ShortcutController>()
+            && controller
+                .name()
+                .is_some_and(|n| n.starts_with("gtk-shortcut-manager-"))
+        {
+            controller.set_mnemonics_modifiers(gtk::gdk::ModifierType::HYPER_MASK);
+        }
+    }
 }
 
 /// Removes the surface's shortcuts (the app stopped).
@@ -270,6 +306,12 @@ pub(crate) fn claims(surface: &Surface, event: &gtk::gdk::Event) -> bool {
     })
 }
 
+/// The binding whose key is held down.
+#[cfg(all(test, feature = "dev"))]
+pub(crate) fn held_binding(surface: &Surface) -> Option<u32> {
+    surface.keymap.held.get()
+}
+
 /// Listens to the releases of `window` (once per window), so that a held
 /// key's binding fires again after it is released.
 fn watch_releases(surface: &Surface, window: &gtk::Window) {
@@ -355,8 +397,9 @@ pub(crate) fn raw(surface: &Surface, event: &gtk::gdk::Event, repeat: bool) -> R
 /// their triggers matches, a passing one's either): its text is the
 /// character of the event's keyval (Shift's capital, a French layout's
 /// `é`, a Russian one's `ж`). An input method composes only in a text
-/// input, whose focus is editing: no binding takes typed text there.
-/// Reports the binding it fires; whether one took the key.
+/// input, whose focus is editing: while it composes, the key is the input
+/// method's, even for a binding that fires in text. Reports the binding
+/// it fires; whether one took the key.
 pub(crate) fn typed(surface: &Surface, event: &gtk::gdk::Event, repeat: bool) -> bool {
     let keymap = surface.keymap.keymap.borrow().clone();
     let Some(keymap) = keymap.filter(|k| k.takes_typed()) else {
@@ -380,11 +423,18 @@ pub(crate) fn typed(surface: &Surface, event: &gtk::gdk::Event, repeat: bool) ->
     if bound {
         return false;
     }
+    let focused = root.root().and_then(|r| r.focus());
+    let composing = crate::keyboard::ime_composing(surface)
+        || focused
+            .as_ref()
+            .and_then(|focus| focus.ancestor(NshView::static_type()))
+            .and_downcast::<NshView>()
+            .is_some_and(|view| crate::text_input::is_composing(&view));
+    if composing {
+        return false;
+    }
     let mut focus = KeyFocus::default();
-    focus.editing = root
-        .root()
-        .and_then(|r| r.focus())
-        .is_some_and(|focus| !focus.is::<NshView>());
+    focus.editing = is_editing(focused.as_ref());
     let modifiers = typed_modifiers(key.modifier_state(), key.consumed_modifiers());
     match keymap.find_typed(root.id(), &text, modifiers, focus, repeat, false) {
         KeyMatch::Fire(id) => {
@@ -498,7 +548,7 @@ fn fires<'a>(surface: &'a Surface, root: &NshView) -> impl Fn(&KeyBinding) -> bo
     let in_window = focus
         .as_ref()
         .is_none_or(|focus| focus.is_ancestor(root) || focus == root.upcast_ref::<gtk::Widget>());
-    let editing = focus.as_ref().is_some_and(|focus| !focus.is::<NshView>());
+    let editing = is_editing(focus.as_ref());
     let control = in_window
         && !editing
         && focus
@@ -506,6 +556,9 @@ fn fires<'a>(surface: &'a Surface, root: &NshView) -> impl Fn(&KeyBinding) -> bo
             .is_some_and(|focus| crate::key_focus::is_control(surface, focus));
     let window = root.id();
     move |binding| {
+        if crate::keyboard::ime_composing(surface) {
+            return false;
+        }
         let eligible =
             |b: &KeyBinding| b.window.is_none_or(|w| w == window) && (b.in_text || !editing);
         in_window
@@ -520,20 +573,101 @@ fn fires<'a>(surface: &'a Surface, root: &NshView) -> impl Fn(&KeyBinding) -> bo
     }
 }
 
+/// Whether `focus` is in a text input, hosted native widget, or a custom view
+/// listening with `onTextInput`.
+fn is_editing(focus: Option<&gtk::Widget>) -> bool {
+    focus.is_some_and(|focus| {
+        focus
+            .downcast_ref::<NshView>()
+            .is_none_or(crate::keyboard::custom_ime_listening)
+    })
+}
+
+/// How a shifted non-letter key resolves for a GTK shortcut trigger.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct ShiftedKey {
+    key: gtk::gdk::Key,
+    /// Whether the GTK trigger keeps `<Shift>` (false when the US fallback
+    /// keyval is already typed without Shift at level 0 on the active layout,
+    /// such as `+` on German QWERTZ for `mod+shift+=`).
+    keep_shift: bool,
+}
+
+/// The keyval that `key` types with Shift on the US layout, for when the
+/// active layout does not place `key` at level 0 (for example `/` is
+/// `Shift+7` on German QWERTZ, so `shift+/` resolves to `question` instead
+/// of `<Shift>slash`, which would collide with `/` and miss `?`).
+///
+/// Digits are excluded: on layouts like French AZERTY digits live at level 1,
+/// where `mod+shift+1` still means Shift with the `1` key rather than `!`.
+fn us_shifted(key: gtk::gdk::Key) -> Option<gtk::gdk::Key> {
+    use gtk::gdk::Key as K;
+    Some(match key {
+        K::slash => K::question,
+        K::equal => K::plus,
+        K::minus => K::underscore,
+        K::bracketleft => K::braceleft,
+        K::bracketright => K::braceright,
+        K::backslash => K::bar,
+        K::semicolon => K::colon,
+        K::apostrophe => K::quotedbl,
+        K::comma => K::less,
+        K::period => K::greater,
+        K::grave => K::asciitilde,
+        K::Tab => K::ISO_Left_Tab,
+        _ => return None,
+    })
+}
+
+/// Resolves the shifted keyval for `key` given what the active layout types
+/// with Shift on `key`'s level-0 key (`layout_shifted`) and whether a keyval
+/// exists at level 0 on that layout (`has_level0`).
+fn resolve_shifted(
+    key: gtk::gdk::Key,
+    layout_shifted: impl Fn(gtk::gdk::Key) -> Option<gtk::gdk::Key>,
+    has_level0: impl Fn(gtk::gdk::Key) -> bool,
+) -> Option<ShiftedKey> {
+    if has_level0(key) {
+        return layout_shifted(key).map(|key| ShiftedKey {
+            key,
+            keep_shift: true,
+        });
+    }
+    let fallback = us_shifted(key)?;
+    Some(ShiftedKey {
+        key: fallback,
+        keep_shift: !has_level0(fallback),
+    })
+}
+
+/// Whether `key` has a level-0 (unshifted) mapping on `display`.
+fn has_level0(display: &gtk::gdk::Display, key: gtk::gdk::Key) -> bool {
+    display
+        .map_keyval(key)
+        .is_some_and(|keys| keys.iter().any(|k| k.level() == 0))
+}
+
 /// The keyval that `key` types with Shift on the display's layout (`slash`
-/// → `question`, `Tab` → `ISO_Left_Tab`), if it differs.
-fn shifted(display: &gtk::gdk::Display, key: gtk::gdk::Key) -> Option<gtk::gdk::Key> {
-    let keys = display.map_keyval(key)?;
-    let base = keys
-        .iter()
-        .filter(|k| k.level() == 0)
-        .min_by_key(|k| k.group())?;
-    let (shifted, ..) = display.translate_key(
-        base.keycode(),
-        gtk::gdk::ModifierType::SHIFT_MASK,
-        base.group(),
-    )?;
-    (shifted != key && shifted != gtk::gdk::Key::VoidSymbol).then_some(shifted)
+/// → `question`, `Tab` → `ISO_Left_Tab`), if it differs, falling back to
+/// [`us_shifted`] when the layout does not place `key` at level 0.
+fn shifted(display: &gtk::gdk::Display, key: gtk::gdk::Key) -> Option<ShiftedKey> {
+    resolve_shifted(
+        key,
+        |key| {
+            let keys = display.map_keyval(key)?;
+            let base = keys
+                .iter()
+                .filter(|k| k.level() == 0)
+                .min_by_key(|k| k.group())?;
+            let (shifted, ..) = display.translate_key(
+                base.keycode(),
+                gtk::gdk::ModifierType::SHIFT_MASK,
+                base.group(),
+            )?;
+            (shifted != key && shifted != gtk::gdk::Key::VoidSymbol).then_some(shifted)
+        },
+        |key| has_level0(display, key),
+    )
 }
 
 /// The GTK trigger of `keystroke` (`<Control><Shift>p`). A key event
@@ -543,20 +677,9 @@ fn shifted(display: &gtk::gdk::Display, key: gtk::gdk::Key) -> Option<gtk::gdk::
 /// `ISO_Left_Tab`), as GTK's own bindings name it.
 fn trigger(
     keystroke: &Keystroke,
-    shifted: impl Fn(gtk::gdk::Key) -> Option<gtk::gdk::Key>,
+    shifted: impl Fn(gtk::gdk::Key) -> Option<ShiftedKey>,
 ) -> Option<String> {
     let m = keystroke.modifiers;
-    let mut out = String::new();
-    for (on, name) in [
-        (m.ctrl, "<Control>"),
-        (m.alt, "<Alt>"),
-        (m.shift, "<Shift>"),
-        (m.cmd, "<Super>"),
-    ] {
-        if on {
-            out.push_str(name);
-        }
-    }
     let name = match keystroke.key {
         Key::Char(c) if c.is_ascii_alphanumeric() => c.to_string(),
         Key::Char(c) => match c {
@@ -592,18 +715,94 @@ fn trigger(
         Key::F(n) => format!("F{n}"),
     };
     let letter = matches!(keystroke.key, Key::Char(c) if c.is_ascii_alphabetic());
-    let name = match gtk::gdk::Key::from_name(&name) {
-        Some(key) if m.shift && !letter => shifted(key)
-            .and_then(|k| k.name())
-            .map_or(name, |n| n.to_string()),
-        _ => name,
+    let (name, shift) = match gtk::gdk::Key::from_name(&name) {
+        Some(key) if m.shift && !letter => match shifted(key) {
+            Some(resolved) => match resolved.key.name() {
+                Some(n) => (n.to_string(), resolved.keep_shift),
+                None => (name, m.shift),
+            },
+            None => (name, m.shift),
+        },
+        _ => (name, m.shift),
     };
+    let mut out = String::new();
+    for (on, modifier) in [
+        (m.ctrl, "<Control>"),
+        (m.alt, "<Alt>"),
+        (shift, "<Shift>"),
+        (m.cmd, "<Super>"),
+    ] {
+        if on {
+            out.push_str(modifier);
+        }
+    }
     out.push_str(&name);
     Some(out)
 }
 
 #[cfg(test)]
 mod tests {
+
+    /// Two global shortcuts of Alt+Right (an app's binding, the newest,
+    /// and a focused RichEditor's): GTK tries them in order at every
+    /// press, as it does other keys, instead of going round them one per
+    /// press as it does mnemonics (#7329).
+    // XTest drives the keys (dev builds, as CI tests them).
+    #[cfg(feature = "dev")]
+    #[test]
+    fn alt_shortcuts_run_in_order_not_round_robin() {
+        use std::{cell::Cell, rc::Rc};
+
+        use gtk4::{self as gtk, prelude::*};
+
+        use crate::{
+            gtk_test::{run, wait_until},
+            xtest::{ALT_L, Xtest, key_keysym},
+        };
+        run(|| {
+            if gtk::gdk::Display::default().unwrap().type_().name() != "GdkX11Display" {
+                return;
+            }
+            Xtest::with(|x| {
+                let field = gtk::Text::new();
+                let window = gtk::Window::new();
+                window.set_child(Some(&field));
+                let counts = [Rc::new(Cell::new(0)), Rc::new(Cell::new(0))];
+                for count in &counts {
+                    let count = count.clone();
+                    let controller = gtk::ShortcutController::new();
+                    controller.set_scope(gtk::ShortcutScope::Global);
+                    controller.set_propagation_phase(gtk::PropagationPhase::Capture);
+                    controller.add_shortcut(gtk::Shortcut::new(
+                        gtk::ShortcutTrigger::parse_string("<Alt>Right"),
+                        Some(gtk::CallbackAction::new(move |_, _| {
+                            count.set(count.get() + 1);
+                            gtk::glib::Propagation::Stop
+                        })),
+                    ));
+                    field.add_controller(controller);
+                }
+                super::no_mnemonics(&window);
+                window.present();
+                assert!(wait_until(|| window.is_mapped()));
+                x.focus(&window);
+                field.grab_focus_without_selecting();
+                assert!(wait_until(|| window.is_active()));
+                let right = key_keysym(nsh_core::keymap::Key::Right);
+                for press in 1..=4 {
+                    assert!(x.stroke(&[ALT_L], right));
+                    assert!(wait_until(|| counts[0].get() + counts[1].get() == press));
+                }
+                let counts = counts.each_ref().map(|c| c.get());
+                window.close();
+                assert!(
+                    counts == [4, 0] || counts == [0, 4],
+                    "one shortcut takes every press: {counts:?}"
+                );
+            })
+            .expect("X11 tests require the XTest extension and libXtst");
+        });
+    }
 
     /// An Edit menu command runs the bindings of the key an app writes for
     /// it (`mod+c` for Copy, #4177).
@@ -946,12 +1145,18 @@ mod tests {
     fn triggers() {
         use gtk4::gdk::Key;
         // The US layout's shifted keys.
-        let us = |key| match key {
-            Key::slash => Some(Key::question),
-            Key::equal => Some(Key::plus),
-            Key::_1 => Some(Key::exclam),
-            Key::Tab => Some(Key::ISO_Left_Tab),
-            _ => None,
+        let us = |key| {
+            super::resolve_shifted(
+                key,
+                |k| match k {
+                    Key::slash => Some(Key::question),
+                    Key::equal => Some(Key::plus),
+                    Key::_1 => Some(Key::exclam),
+                    Key::Tab => Some(Key::ISO_Left_Tab),
+                    _ => None,
+                },
+                |k| matches!(k, Key::slash | Key::equal | Key::_1 | Key::Tab),
+            )
         };
         let t = |s| super::trigger(&Keystroke::parse(s, Os::Linux).unwrap(), us).unwrap();
         assert_eq!(t("mod+shift+p"), "<Control><Shift>p");
@@ -963,5 +1168,41 @@ mod tests {
         assert_eq!(t("mod+shift+1"), "<Control><Shift>exclam");
         assert_eq!(t("shift+tab"), "<Shift>ISO_Left_Tab");
         assert_eq!(t("mod+="), "<Control>equal");
+    }
+
+    #[test]
+    fn triggers_fall_back_when_base_punctuation_is_not_level_0() {
+        use gtk4::gdk::Key;
+        // German QWERTZ: `/` (Shift+7) and `=` (Shift+0) are at level 1, `?`
+        // (Shift+ß) is at level 1, `+` is unshifted at level 0, `.` shifts to `:`.
+        let de = |key| {
+            super::resolve_shifted(
+                key,
+                |k| match k {
+                    Key::period => Some(Key::colon),
+                    Key::_1 => Some(Key::exclam),
+                    Key::Tab => Some(Key::ISO_Left_Tab),
+                    _ => None,
+                },
+                |k| matches!(k, Key::plus | Key::period | Key::_1 | Key::Tab),
+            )
+        };
+        let t_de = |s| super::trigger(&Keystroke::parse(s, Os::Linux).unwrap(), de).unwrap();
+        // `shift+/` (`?`) must become `<Shift>question`, not `<Shift>slash`
+        // (which would steal Shift+7 `/` from the `/` binding and miss `?`).
+        assert_eq!(t_de("/"), "slash");
+        assert_eq!(t_de("shift+/"), "<Shift>question");
+        // `mod+shift+=` (`+`): `+` is unshifted at level 0 on German QWERTZ.
+        assert_eq!(t_de("mod+shift+="), "<Control>plus");
+        // A level-0 key still follows the active layout's shifted keyval.
+        assert_eq!(t_de("mod+shift+."), "<Control><Shift>colon");
+
+        // French AZERTY: digits are at level 1, so `mod+shift+1` keeps `1`
+        // rather than falling back to `exclam`.
+        let fr = |key| super::resolve_shifted(key, |_| None, |_| false);
+        let t_fr = |s| super::trigger(&Keystroke::parse(s, Os::Linux).unwrap(), fr).unwrap();
+        assert_eq!(t_fr("mod+shift+1"), "<Control><Shift>1");
+        assert_eq!(t_fr("shift+/"), "<Shift>question");
+        assert_eq!(t_fr("shift+tab"), "<Shift>ISO_Left_Tab");
     }
 }

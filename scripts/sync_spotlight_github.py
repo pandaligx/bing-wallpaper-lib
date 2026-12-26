@@ -1,4 +1,4 @@
-"""Index original Windows Spotlight files at immutable commits in three public archives."""
+"""Index original Windows Spotlight files at immutable commits in the dated UHD archive."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
@@ -9,22 +9,53 @@ from pathlib import Path
 import re
 import subprocess
 from time import sleep
+from urllib.parse import quote, unquote, urlsplit
 
 from PIL import Image
 import sync_spotlight as sync
 
 
 SOURCES = {
-    "liuyal/SpotLightSaver": r"(\d{4}/\d{2}/\d{2})/[0-9a-f]{64}\.png",
-    "OsaPL/SpotlightWallpapers": r"Spotlight/Landscape/[0-9a-f]{64}\.jpg",
-    "leijiancd/spotlight": r"Assets/[0-9a-f]{64}\.jpg",
+    "GYGKHD/WinWall-Archiver": r"img/(?:[0-9]{4}-[0-9]{2}-[0-9]{2}|[0-9]{4}年[0-9]{1,2}月[0-9]{1,2}日)\.jpg",
 }
 DEFAULT_INDEX = sync.INDEX.with_name("windows-spotlight-history.json")
 
 
 def git(repo, *args):
     return subprocess.check_output(["git", "-c", "safe.directory=" + repo.resolve().as_posix(),
-                                    "-C", str(repo), *args], encoding="utf-8", timeout=180)
+                                    "-c", "core.quotePath=false", "-C", str(repo), *args], encoding="utf-8", timeout=180)
+
+
+def blob_bytes(repo, blob):
+    """Read the object pinned by ls-tree, independent of GitHub's raw CDN."""
+    if not re.fullmatch("[0-9a-f]{40}", blob):
+        raise ValueError("Invalid blob ID")
+    size = int(git(repo, "cat-file", "-s", blob))
+    if not 0 < size <= sync.MAX_IMAGE:
+        raise ValueError("Unexpected blob size")
+    data = subprocess.check_output(
+        ["git", "-c", "safe.directory=" + repo.resolve().as_posix(),
+         "-C", str(repo), "cat-file", "blob", blob], timeout=120)
+    if len(data) != size:
+        raise ValueError("Incomplete Git object")
+    return data
+
+
+def file_day(path):
+    year, month, day = map(int, re.findall(r"[0-9]+", path))
+    return date(year, month, day).isoformat()
+
+
+def original_url(url):
+    parts = urlsplit(sync.check_url(url, {"raw.githubusercontent.com"}))
+    path = unquote(parts.path)
+    if not (parts.query or parts.fragment) and quote(path) == parts.path:
+        for repo, pattern in SOURCES.items():
+            match = re.fullmatch("/" + re.escape(repo) + "/[0-9a-f]{40}/(" + pattern + ")", path)
+            if match:
+                file_day(match[1])
+                return url
+    raise ValueError("Unrecognized historical repository or file")
 
 
 def candidates(repo, name, revision):
@@ -46,9 +77,7 @@ def candidates(repo, name, revision):
             blob = meta.split()[3]
             key = blob, path
             if key in files and files[key] is None:
-                day = stamp
-                if name == "liuyal/SpotLightSaver":
-                    day = date.fromisoformat(path[:10].replace("/", "-")).isoformat()
+                day = file_day(path)
                 if day > stamp:
                     raise ValueError(f"Observation postdates its commit: {name}/{path}")
                 files[key] = (name, commit, path, day, blob)
@@ -63,8 +92,7 @@ def inspect(data, blob):
         raise ValueError(f"Git blob mismatch: {blob}")
     with Image.open(BytesIO(data)) as image:
         width, height = image.size
-        if (image.format != "JPEG" or width < 1920 or height < 1080
-                or width <= height or width * height > 64_000_000):
+        if image.format != "JPEG" or not sync.is_uhd(width, height):
             return None
         image.load()
         exif = image.getexif()
@@ -98,7 +126,11 @@ def sync_archives(checkouts, index, *, originals=None):
     rows = {r["id"]: r for r in previous["images"]}
     if len(rows) != len(previous["images"]):
         raise ValueError("Duplicate ID in Spotlight history")
-    revisions = previous.get("revisions", {}).copy()
+    for photo in rows.values():
+        if not sync.is_uhd(photo["width"], photo["height"]):
+            raise ValueError("Non-4K record in history")
+        original_url(photo["url"])
+    revisions = {k: v for k, v in previous.get("revisions", {}).items() if k in SOURCES}
     reachable = 0
     work = []
     for name in SOURCES:
@@ -120,7 +152,7 @@ def sync_archives(checkouts, index, *, originals=None):
             revision = git(repo, "rev-parse", "FETCH_HEAD").strip()
         else:
             subprocess.run(["git", "clone", "--quiet", "--bare", "--single-branch", "--no-tags",
-                            "--filter=blob:none", remote, str(repo)], check=True, timeout=180)
+                            f"--filter=blob:limit={sync.MAX_IMAGE + 1}", remote, str(repo)], check=True, timeout=180)
             revision = git(repo, "rev-parse", "HEAD").strip()
         revisions[name] = revision
         if previous.get("revisions", {}).get(name) != revision:
@@ -139,7 +171,8 @@ def sync_archives(checkouts, index, *, originals=None):
 
     def verify(item):
         name, commit, path, day, blob = item
-        url = f"https://raw.githubusercontent.com/{name}/{commit}/{path}"
+        path = quote(path)
+        url = original_url(f"https://raw.githubusercontent.com/{name}/{commit}/{path}")
         receipt = receipts / blob
         saved = known.get(blob)
         if saved:
@@ -150,13 +183,13 @@ def sync_archives(checkouts, index, *, originals=None):
         elif receipt.exists():
             meta = json.loads(receipt.read_bytes())
         else:
-            data = sync.fetch(url, {"raw.githubusercontent.com"}, sync.MAX_IMAGE)
+            data = blob_bytes(checkouts / name.split("/")[1], blob)
             meta = inspect(data, blob)
             if meta is not None:
                 sync.remember_original(originals, meta["id"][10:], data)
             receipt.write_text(json.dumps(meta), encoding="utf-8")
-        if meta is not None:
-            return dict(meta, url=url, date=day, date_kind="observed", git_blob=blob,
+        if meta is not None and sync.is_uhd(meta["width"], meta["height"]):
+            return dict(meta, url=url, date=day, date_kind="file", git_blob=blob,
                         capture=f"https://github.com/{name}/blob/{commit}/{path}")
         return None
 

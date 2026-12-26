@@ -1,18 +1,18 @@
-import { computed, effect, signal } from "nsh";
+import { computed, effect, linkedSignal, signal } from "nsh";
 import { catalog, entries, localFiles, page, type Photo } from "./library";
 
 export const searchOpen = signal(false);
 export const searchDraft = signal("");
 export const bothGalleries = signal(false);
-export const localDialog = signal(false);
-const query = signal("");
+const committed = linkedSignal<string>(() => { void searchOpen(); return ""; });
+const query = computed(() => searchDraft().trim() ? committed() : "");
 export const searching = () => query() !== "";
 export const searchBoth = () => page() === "home" && bothGalleries();
 export const searchSection = () => searching() && searchBoth() ? "both/" + query() : query();
 
 export function clearSearch() {
   searchDraft.set("");
-  query.set("");
+  committed.set("");
 }
 
 export function closeSearch() {
@@ -93,13 +93,12 @@ const snapshot = computed(() => {
   if (page() === "local") return localFiles();
   return searchBoth() ? [...catalog()].sort((a, b) => b.date.localeCompare(a.date)) : entries();
 });
-const index = signal<TextIndex | null>(null);
+const index = linkedSignal<TextIndex | null>(() => { void snapshot(); return null; });
 export function watchSearch() {
   // Construct only while open. Typing does not restart the build. An archive
   // refresh, folder rescan or navigation cancels work on the obsolete snapshot.
   effect(() => {
     const items = snapshot();
-    index.set(null);
     if (!items) return;
     const next = new TextIndex(items);
     const build = () => {
@@ -111,8 +110,8 @@ export function watchSearch() {
   });
   effect(() => {
     const value = searchDraft().trim();
-    if (!value) { query.set(""); return; }
-    const timer = setTimeout(() => query.set(value), 75);
+    if (!value) return;
+    const timer = setTimeout(() => committed.set(value), 75);
     return () => clearTimeout(timer);
   });
 }

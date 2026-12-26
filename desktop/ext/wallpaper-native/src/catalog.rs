@@ -26,20 +26,36 @@ pub fn entry(date: &str) -> Result<WallpaperEntry> {
     Ok(entries[index].clone())
 }
 
+/// Encode the native-to-TSX payload once, borrowing titles from the index.
+/// Avoid allocating a JSON object and a map of owned keys per photograph.
 pub fn list() -> Result<String> {
+    use serde::{Serialize, Serializer, ser::SerializeSeq};
+
+    #[derive(Serialize)]
+    struct Card<'a> {
+        date: chrono::NaiveDate,
+        headline: Option<&'a str>,
+        description: &'a str,
+        thumbnail: String,
+        preview: String,
+    }
     let entries = CATALOG.read().map_err(|_| anyhow!("壁纸库不可用"))?;
-    let mut data: Vec<_> = entries
-        .iter()
-        .map(|e| {
-            serde_json::json!({
-                "date":e.date, "headline":e.headline, "description":e.title,
-                "thumbnail":e.thumbnail_url(),"preview":e.preview_url()
-            })
-        })
-        .collect();
+    let mut bytes = Vec::with_capacity(entries.len().saturating_mul(512));
+    let mut writer = serde_json::Serializer::new(&mut bytes);
+    let mut items = writer.serialize_seq(None)?;
+    for entry in entries.iter() {
+        items.serialize_element(&Card {
+            date: entry.date,
+            headline: entry.headline.as_deref(),
+            description: &entry.title,
+            thumbnail: entry.thumbnail_url(),
+            preview: entry.preview_url(),
+        })?;
+    }
     drop(entries);
-    crate::spotlight::append(&mut data)?;
-    Ok(serde_json::to_string(&data)?)
+    crate::spotlight::append(&mut items)?;
+    items.end()?;
+    Ok(String::from_utf8(bytes)?)
 }
 
 pub(crate) async fn text(client: &reqwest::Client, url: &str) -> Result<String> {
@@ -102,7 +118,13 @@ pub async fn refresh(source: Source) -> Result<String> {
     let last = crate::regional_http::timestamp(&timestamp)?;
     let due = !cache.is_file() || last > now || now.saturating_sub(last) >= 4 * 3600;
     let (remote, spotlight) = tokio::join!(
-        async { if due { Some(text(&client, source.archive()).await) } else { None } },
+        async {
+            if due {
+                Some(text(&client, source.archive()).await)
+            } else {
+                None
+            }
+        },
         crate::spotlight::refresh(&client, source),
     );
     let mut entries = archive::local_entries();
@@ -190,6 +212,83 @@ fn save_cache(path: &Path, entries: &[WallpaperEntry]) -> Result<Option<String>>
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn direct_catalog_encoding_preserves_bing_and_independent_same_day_photos() {
+        let list: Vec<serde_json::Value> = serde_json::from_str(&list().unwrap()).unwrap();
+        let bing = CATALOG.read().unwrap();
+        for (card, p) in list.iter().zip(bing.iter()) {
+            assert_eq!(
+                card,
+                &serde_json::json!({
+                    "date":p.date,"headline":p.headline,"description":p.title,
+                    "thumbnail":p.thumbnail_url(),"preview":p.preview_url()
+                })
+            );
+        }
+        let photos = &list[bing.len()..];
+        assert!(photos.len() >= 447);
+        let ids: std::collections::BTreeSet<_> =
+            photos.iter().map(|p| p["id"].as_str().unwrap()).collect();
+        assert_eq!(ids.len(), photos.len());
+        assert!(photos.iter().any(|p| p["date"] == "2026-12-11"));
+        assert!(
+            photos
+                .windows(2)
+                .any(|pair| pair[0]["date"] == pair[1]["date"])
+        );
+        assert!(
+            photos
+                .windows(2)
+                .all(|pair| pair[0]["date"].as_str() >= pair[1]["date"].as_str())
+        );
+        for card in photos {
+            let p = crate::spotlight::entry(card["id"].as_str().unwrap()).unwrap();
+            assert!(crate::spotlight::is_uhd(p.width, p.height));
+            assert_eq!(card, &crate::spotlight::legacy_card(&p));
+        }
+    }
+
+    #[test]
+    #[ignore = "wall clock timings with a fixed local catalogue in a disposable profile"]
+    fn catalog_encode_comparison() {
+        use std::{hint::black_box, time::Instant};
+        fn old() -> String {
+            let table = CATALOG.read().unwrap();
+            let mut rows: Vec<_> = table
+                .iter()
+                .map(|p| {
+                    serde_json::json!({
+                        "date":p.date,"headline":p.headline,"description":p.title,
+                        "thumbnail":p.thumbnail_url(),"preview":p.preview_url()
+                    })
+                })
+                .collect();
+            drop(table);
+            crate::spotlight::legacy_append(&mut rows);
+            serde_json::to_string(&rows).unwrap()
+        }
+        let new = || list().unwrap();
+        let parse = |s: String| serde_json::from_str::<Vec<serde_json::Value>>(&s).unwrap();
+        assert_eq!(parse(old()), parse(new()));
+        let mut samples = [Vec::new(), Vec::new()];
+        for round in 0..25 {
+            for step in [round % 2, 1 - round % 2] {
+                let start = Instant::now();
+                black_box(if step == 0 { old() } else { new() });
+                samples[step].push(start.elapsed().as_micros());
+            }
+        }
+        for (label, mut times) in ["previous", "direct"].into_iter().zip(samples) {
+            times.sort_unstable();
+            println!(
+                "{label} us: median={} p95={} n={}",
+                times[12],
+                times[23],
+                times.len()
+            );
+        }
+    }
 
     #[test]
     fn repaired_archive_retains_exact_damaged_bytes_across_refreshes() {

@@ -1,16 +1,18 @@
 //! Scroll views: the GTK side of [`nsh_core::scroll`], which holds
 //! their offsets, wheel / touchpad / touch / keyboard scrolling with
-//! momentum, snapping, the core's scroll requests and scroll events.
+//! momentum, snapping, zooming, the core's scroll requests and scroll
+//! events.
 //!
-//! [`NshView`]'s `size_allocate` places the children by the offset. Every
-//! change of the offset reaches [`Host::moved`], which re-places the
-//! children, pins the sticky cells and feeds the native scroll value in
-//! the same frame. Reports are coalesced to one per frame by the view's
-//! frame callback on its surface ([`Surface::add_frame_callback`]), which
-//! also runs glides, animated scrolls, the indicator's fade and the
-//! refresh spinner, stops when none of them is left, and tells when the
-//! motion next ends ([`shared::deadline`]), so a scroll ends and reports
-//! it on time while the window draws no frames.
+//! [`NshView`]'s `size_allocate` places the children by the offset and,
+//! in a zoomable view, scales them by the zoom. Every change of the offset
+//! or zoom reaches [`Host::moved`], which re-places the children, pins the
+//! sticky cells and feeds the native scroll value in the same frame.
+//! Reports are coalesced to one per frame by the view's frame callback on
+//! its surface ([`Surface::add_frame_callback`]), which also runs glides,
+//! animated scrolls, the indicator's fade and the refresh spinner, stops
+//! when none of them is left, and tells when the motion next ends
+//! ([`shared::deadline`]), so a scroll ends and reports it on time while
+//! the window draws no frames.
 //!
 //! Here are what GTK does: drawing the indicator and the refresh spinner,
 //! the sticky cells' widgets, the keys the window gets, and finding the
@@ -20,12 +22,14 @@
 
 use std::rc::Rc;
 
-use gtk4::{self as gtk, gdk, glib, graphene, prelude::*};
+use gtk4::{self as gtk, gdk, glib, graphene, gsk, prelude::*};
 use nsh_core::{
-    Command, EventKind, EventPayload, Point, Points, ScrollBehavior, Size, StickyCell, ViewKind,
+    Command, EventKind, EventPayload, NodeId, Point, Points, ScrollBehavior, Size, StickyCell,
+    ViewKind,
     geometry::{Percentage, Radians, point},
-    scroll::{self as shared, INDICATOR_THICK, KeyMove, ScrollHost, ScrollState},
+    scroll::{self as shared, EdgeFade, INDICATOR_THICK, KeyMove, ScrollHost, ScrollState},
 };
+use rustc_hash::FxHashSet;
 
 use crate::{
     surface::{Next, Surface},
@@ -74,6 +78,11 @@ impl ScrollHost for Host<'_> {
         self.surface.control(|c| c.scroll(id, offset, applied));
     }
 
+    fn report_zoom(&self, scale: f32) {
+        let id = self.view.id();
+        self.surface.control(|c| c.zoom(id, scale));
+    }
+
     fn key_scrolled(&self, key_move: KeyMove) {
         let id = self.view.id();
         self.surface.control(|c| c.key_scrolled(id, key_move));
@@ -84,6 +93,7 @@ impl ScrollHost for Host<'_> {
         self.view.queue_allocate();
         self.view.queue_draw();
         pin_sticky(self.surface, self.view);
+        pin_descendant_bars(self.surface, self.view);
         let scrolled =
             self.surface
                 .anim
@@ -109,6 +119,9 @@ impl ScrollHost for Host<'_> {
     fn relayout(&self) {
         self.view.invalidate_culled();
         self.view.queue_allocate();
+        self.view.queue_draw();
+        pin_sticky(self.surface, self.view);
+        pin_descendant_bars(self.surface, self.view);
     }
 
     fn redraw(&self) {
@@ -202,18 +215,37 @@ fn with_cell(surface: &Surface, view: &NshView, id: nsh_core::NodeId, f: impl Fn
 
 /// Translates the sticky cells to the offset.
 fn pin_sticky(surface: &Surface, view: &NshView) {
+    let bar_shift = {
+        let state = view.state();
+        let Some(s) = &state.scroll else { return };
+        if s.sticky.is_empty() {
+            return;
+        }
+        if s.sticky.iter().any(|c| c.pinned) {
+            let frame_size = state.frame.size;
+            let horizontal = s.horizontal;
+            drop(state);
+            shared::visible_bar_shift(frame_size, view.visible_bounds(), horizontal)
+        } else {
+            Point::default()
+        }
+    };
     let state = view.state();
     let Some(s) = &state.scroll else { return };
-    if s.sticky.is_empty() {
-        return;
-    }
     // An animated offset is the graph's (pinned again with its frames,
     // `pin_animated_sticky`, when it is being written).
     let anim = surface.anim.try_borrow().ok();
     let value = |n| anim.as_ref().map_or(0.0, |a| a.value(n));
-    for (cell, shift) in s.sticky_shifts_with(value) {
+    let origin = s.origin();
+    for c in &s.sticky {
+        let extra = c.offset.map_or(0.0, value);
+        let mut shift = c.shift(origin, s.horizontal, Points(extra));
+        if c.pinned {
+            shift.x += bar_shift.x;
+            shift.y += bar_shift.y;
+        }
         let shift = (shift.x.0, shift.y.0);
-        with_cell(surface, view, cell, |cell| {
+        with_cell(surface, view, c.cell, |cell| {
             let mut cs = cell.state_mut();
             if cs.shift != shift {
                 cs.shift = shift;
@@ -221,6 +253,38 @@ fn pin_sticky(surface: &Surface, view: &NshView) {
                 cell.moved();
             }
         });
+    }
+}
+
+/// Nested built-in bars follow a parent that scrolled or resized: only
+/// branches holding a scroll view (`scroll_count`) are walked.
+fn pin_descendant_bars(surface: &Surface, view: &NshView) {
+    if view.scroll_count() <= u32::from(view.state().scroll.is_some()) {
+        return;
+    }
+    visit_nested_scrolls(view, &mut |child| {
+        pin_sticky(surface, child);
+    });
+}
+
+fn visit_nested_scrolls(view: &NshView, f: &mut impl FnMut(&NshView)) {
+    let mut child = view.first_child();
+    while let Some(widget) = child {
+        child = widget.next_sibling();
+        let Ok(view) = widget.downcast::<NshView>() else {
+            continue;
+        };
+        let nested = view.scroll_count();
+        if nested == 0 {
+            continue;
+        }
+        let itself = u32::from(view.state().scroll.is_some());
+        if itself != 0 {
+            f(&view);
+        }
+        if nested > itself {
+            visit_nested_scrolls(&view, f);
+        }
     }
 }
 
@@ -240,35 +304,51 @@ pub(crate) fn pin_animated_sticky(surface: &Surface) {
     }
 }
 
+/// Whether scroll view `view` currently has any sticky cells.
+pub(crate) fn has_sticky(view: &NshView) -> bool {
+    view.state()
+        .scroll
+        .as_ref()
+        .is_some_and(|s| !s.sticky.is_empty())
+}
+
 /// Keeps the sticky cells last among `view`'s children, so they draw (and
 /// take pointers) above the other cells.
-fn front_sticky(view: &NshView) {
+pub(crate) fn front_sticky(view: &NshView) {
     let cells = {
         let state = view.state();
         let Some(s) = &state.scroll else { return };
         if s.sticky.is_empty() {
             return;
         }
+        let sticky_set = (s.sticky.len() > 8).then(|| {
+            s.sticky
+                .iter()
+                .map(|c| c.cell)
+                .collect::<FxHashSet<NodeId>>()
+        });
         let is_sticky = |w: &gtk::Widget| {
-            w.downcast_ref::<NshView>()
-                .is_some_and(|v| s.sticky.iter().any(|c| c.cell == v.id()))
+            w.downcast_ref::<NshView>().is_some_and(|v| {
+                let id = v.id();
+                match &sticky_set {
+                    Some(set) => set.contains(&id),
+                    None => s.sticky.iter().any(|c| c.cell == id),
+                }
+            })
         };
-        // Reorder only when a sticky cell is not among the last children.
-        let mut at_end = 0;
-        let mut child = view.last_child();
-        while let Some(w) = child.filter(is_sticky) {
-            at_end += 1;
-            child = w.prev_sibling();
-        }
+        // Reorder only when a non-sticky child follows a sticky cell.
         let mut cells = Vec::new();
+        let mut needs_reorder = false;
         let mut child = view.first_child();
         while let Some(w) = child {
             child = w.next_sibling();
             if is_sticky(&w) {
                 cells.push(w);
+            } else if !cells.is_empty() {
+                needs_reorder = true;
             }
         }
-        if at_end == cells.len() {
+        if !needs_reorder {
             return;
         }
         cells
@@ -276,12 +356,6 @@ fn front_sticky(view: &NshView) {
     for cell in cells {
         cell.insert_before(view, None::<&gtk::Widget>);
     }
-}
-
-/// A child was inserted into scroll view `view` (mounting): new cells must
-/// not cover the pinned ones.
-pub(crate) fn child_inserted(view: &NshView) {
-    front_sticky(view);
 }
 
 // Mount items.
@@ -309,17 +383,29 @@ pub(crate) fn content(surface: &Rc<Surface>, view: &NshView, size: Size<Points>)
     shared::content(&Host::new(surface, view), size);
 }
 
+/// The scroll view's frame changed size (nothing for other views).
+pub(crate) fn resized(surface: &Rc<Surface>, view: &NshView) {
+    shared::resized(&Host::new(surface, view));
+    // Nested bars sit on the visible part of a taller view: a clipping
+    // ancestor that changed size moves that part.
+    if view.state().clips() {
+        pin_descendant_bars(surface, view);
+    }
+}
+
 /// `ScrollBy`.
 pub(crate) fn scroll_by(surface: &Rc<Surface>, view: &NshView, dx: f32, dy: f32) {
     shared::scroll_by(&Host::new(surface, view), point(Points(dx), Points(dy)));
 }
 
-/// `StickyCells`.
-pub(crate) fn sticky(surface: &Rc<Surface>, view: &NshView, cells: Vec<StickyCell>) {
+/// `StickyCells`. Returns whether `view` now has any sticky cells (caller
+/// defers [`front_sticky`] to the end of the batch).
+pub(crate) fn sticky(surface: &Rc<Surface>, view: &NshView, cells: Vec<StickyCell>) -> bool {
+    let has_sticky = !cells.is_empty();
     let old = {
         let mut state = view.state_mut();
         let Some(s) = state.scroll.as_mut() else {
-            return;
+            return false;
         };
         std::mem::replace(&mut s.sticky, cells)
     };
@@ -337,13 +423,19 @@ pub(crate) fn sticky(surface: &Rc<Surface>, view: &NshView, cells: Vec<StickyCel
             });
         }
     }
-    front_sticky(view);
     pin_sticky(surface, view);
+    has_sticky
 }
 
 /// `ScrollBehavior`.
 pub(crate) fn behavior(surface: &Rc<Surface>, view: &NshView, behavior: &ScrollBehavior) {
+    let fade = view.state().scroll.as_ref().map(|s| s.behavior.fading_edge);
     shared::behavior(&Host::new(surface, view), behavior);
+    // The fade is drawn from the behavior alone: the shared logic has
+    // nothing to move or lay out for it, so it is redrawn here.
+    if fade.is_some_and(|f| f != behavior.fading_edge) {
+        view.queue_draw();
+    }
 }
 
 /// `Refreshing`.
@@ -351,12 +443,48 @@ pub(crate) fn refreshing(surface: &Rc<Surface>, view: &NshView, refreshing: bool
     shared::refreshing(&Host::new(surface, view), refreshing);
 }
 
-/// `scrollTo` and `scrollToEnd`.
+/// `scrollTo`, `scrollToEnd` and `zoomTo`.
 pub(crate) fn command(surface: &Rc<Surface>, view: &NshView, command: &Command) {
     shared::command(&Host::new(surface, view), command);
 }
 
 // Input.
+
+/// Whether a pinch over `view` zooms it: a scroll view the app lets zoom.
+pub(crate) fn pinches(view: &NshView) -> bool {
+    view.state()
+        .scroll
+        .as_ref()
+        .is_some_and(|s| s.zooms() && s.behavior.pinch)
+}
+
+/// A pinch (two fingers, a touchpad's or Ctrl + wheel's) over `view`
+/// ([`pinches`]) began: what moves stops.
+pub(crate) fn pinch_begin(surface: &Rc<Surface>, view: &NshView) {
+    shared::pinch_begin(&Host::new(surface, view));
+}
+
+/// The pinch is at `scale` times the zoom it began at, around `(x, y)`
+/// (`view`'s coordinates); past the limits it rubber-bands.
+pub(crate) fn pinch(surface: &Rc<Surface>, view: &NshView, scale: f32, x: f32, y: f32) {
+    shared::pinch(
+        &Host::new(surface, view),
+        scale,
+        point(Points(x), Points(y)),
+    );
+}
+
+/// The pinch around `(x, y)` ended: past the limits it springs back.
+pub(crate) fn pinch_end(surface: &Rc<Surface>, view: &NshView, x: f32, y: f32) {
+    shared::pinch_end(&Host::new(surface, view), point(Points(x), Points(y)));
+}
+
+/// The scroll view left the tree: cancels an active drag, thumb, wheel or
+/// pinch without firing release actions, clamping rubber-banded zoom and
+/// offset back to rest limits.
+pub(crate) fn cancel_input(surface: &Rc<Surface>, view: &NshView) {
+    shared::cancel_input(&Host::new(surface, view));
+}
 
 /// A touchscreen drag on `view` began (the mouse never drags content).
 pub(crate) fn drag_begin(surface: &Rc<Surface>, view: &NshView) {
@@ -377,10 +505,13 @@ pub(crate) fn drag_end(surface: &Rc<Surface>, view: &NshView, vx: f32, vy: f32) 
 /// indicator, faded out or not: on the desktop it is a scroll bar.
 pub(crate) fn grabs_thumb(view: &NshView, x: f32, y: f32) -> bool {
     let state = view.state();
-    state
-        .scroll
-        .as_ref()
-        .is_some_and(|s| s.grabs_thumb(state.frame.size, point(Points(x), Points(y))))
+    state.scroll.as_ref().is_some_and(|s| {
+        s.grabs_thumb_within(
+            state.frame.size,
+            view.visible_bounds(),
+            point(Points(x), Points(y)),
+        )
+    })
 }
 
 /// Reveal the indicator when the pointer reaches its draggable thumb.
@@ -408,9 +539,95 @@ pub(crate) fn thumb_end(surface: &Rc<Surface>, view: &NshView) {
     shared::thumb_end(&Host::new(surface, view));
 }
 
+/// Gradient stops of an edge fade: `(opacity, position)` pairs ([`fade_stops`]).
+pub(crate) type FadeStops = [(f32, f32); 4];
+
+/// A content fade: whether it runs horizontally, its length and its stops.
+pub(crate) type ContentFade = (bool, f32, FadeStops);
+
+/// The `(opacity, position)` stops of the mask that fades a scroll view's
+/// content at the ends of its axis (`fadingEdgeLength`), as it is
+/// scrolled now, with the axis (`true` along x) and the viewport's length
+/// along it: positions run over the viewport from the view's own edges
+/// (not the content inset). `None` when neither end fades, so nothing is
+/// pushed.
+pub(crate) fn content_fade(state: &ViewState) -> Option<ContentFade> {
+    let s = state.scroll.as_ref()?;
+    let fade = s.behavior.fading_edge;
+    if fade.is_none() {
+        return None;
+    }
+    let size = state.frame.size;
+    let max = s.max(size);
+    let (viewport, max, offset) = if s.horizontal {
+        (size.width, max.x, s.x)
+    } else {
+        (size.height, max.y, s.y)
+    };
+    let (start, end) = shared::fading_edges(fade, viewport, viewport + max, offset);
+    Some((
+        s.horizontal,
+        viewport.0,
+        fade_stops(start, end, viewport.0)?,
+    ))
+}
+
+/// The mask's `(opacity, position)` stops over a viewport `viewport` long:
+/// the edge's opacity at each end, full opacity `length` points in. `None`
+/// when neither end shows a fade.
+pub(crate) fn fade_stops(start: EdgeFade, end: EdgeFade, viewport: f32) -> Option<FadeStops> {
+    if !(start.is_visible() || end.is_visible()) || viewport <= 0.0 {
+        return None;
+    }
+    // Each length is at most half the viewport, so the stops stay in order.
+    let at = |length: Points| (length.0 / viewport).clamp(0.0, 0.5);
+    Some([
+        (start.edge_opacity(), 0.0),
+        (1.0, at(start.length)),
+        (1.0, 1.0 - at(end.length)),
+        (end.edge_opacity(), 1.0),
+    ])
+}
+
+/// Whether `child` of scroll view `state` is chrome over its viewport, not
+/// content: the built-in scroll bar the core places last in the view,
+/// which it pins to the viewport on both axes (the only cells pinned so).
+/// The fade leaves it alone, as it does the indicator.
+pub(crate) fn pinned_to_viewport(state: &ViewState, child: NodeId) -> bool {
+    state
+        .scroll
+        .as_ref()
+        .is_some_and(|s| s.sticky.iter().any(|c| c.pinned && c.cell == child))
+}
+
+/// Masks what follows with `fade` ([`content_fade`]) over a view `size`
+/// large, until the matching pop.
+pub(crate) fn push_fade(
+    snapshot: &gtk::Snapshot,
+    (horizontal, length, stops): ContentFade,
+    size: (f32, f32),
+) {
+    let end = if horizontal {
+        graphene::Point::new(length, 0.0)
+    } else {
+        graphene::Point::new(0.0, length)
+    };
+    let stops =
+        stops.map(|(opacity, at)| gsk::ColorStop::new(at, gdk::RGBA::new(0.0, 0.0, 0.0, opacity)));
+    snapshot.push_mask(gsk::MaskMode::Alpha);
+    snapshot.append_linear_gradient(
+        &graphene::Rect::new(0.0, 0.0, size.0, size.1),
+        &graphene::Point::new(0.0, 0.0),
+        &end,
+        &stops,
+    );
+    snapshot.pop();
+}
+
 /// Draws a scroll view's indicator, over its content (inside its clip),
-/// and the refresh spinner.
-pub(crate) fn draw_indicator(snapshot: &gtk::Snapshot, state: &ViewState) {
+/// and the refresh spinner. The indicator runs along what the views
+/// around `view` leave in sight of it ([`NshView::visible_bounds`]).
+pub(crate) fn draw_indicator(snapshot: &gtk::Snapshot, view: &NshView, state: &ViewState) {
     let Some(s) = &state.scroll else { return };
     let size = state.frame.size;
     if let Some((center, progress)) =
@@ -429,7 +646,7 @@ pub(crate) fn draw_indicator(snapshot: &gtk::Snapshot, state: &ViewState) {
     if !s.indicator || s.live.alpha <= 0.0 {
         return;
     }
-    let Some((thumb, _)) = s.thumb(size) else {
+    let Some((thumb, _)) = s.thumb_within(size, view.visible_bounds()) else {
         return;
     };
     let rect = graphene::Rect::new(
@@ -539,8 +756,8 @@ fn key_move(key: gdk::Key, modifiers: gdk::ModifierType) -> Option<(bool, KeyMov
         Key::Right | Key::KP_Right => (true, KeyMove::Points(KEY_LINE)),
         Key::Page_Up | Key::KP_Page_Up => (false, KeyMove::Pages(-1.0)),
         Key::Page_Down | Key::KP_Page_Down => (false, KeyMove::Pages(1.0)),
-        Key::space if shift => (false, KeyMove::Pages(-1.0)),
-        Key::space => (false, KeyMove::Pages(1.0)),
+        Key::space | Key::KP_Space if shift => (false, KeyMove::Pages(-1.0)),
+        Key::space | Key::KP_Space => (false, KeyMove::Pages(1.0)),
         Key::Home | Key::KP_Home => (false, KeyMove::Start),
         Key::End | Key::KP_End => (false, KeyMove::End),
         _ => return None,
@@ -591,10 +808,25 @@ pub(crate) fn watch_keys(surface: &Rc<Surface>, window: &gtk::Window, root: &Nsh
     window.connect_focus_widget_notify(move |window| {
         if let (Some(surface), Some(root), Some(focus)) =
             (weak.upgrade(), on.upgrade(), GtkWindowExt::focus(window))
+            && !IN_PLACE.get()
         {
             reveal(&surface, &root, &focus);
         }
     });
+}
+
+thread_local! {
+    /// A focus moving without scrolling its widget into view ([`in_place`]).
+    static IN_PLACE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Runs `focus`, which moves the focus, leaving the scroll views where they
+/// are (`Command::FocusInPlace`, the pointer's focus: the view is where the
+/// pointer is). The window tells its new focus widget while `focus` runs.
+pub(crate) fn in_place(focus: impl FnOnce()) {
+    let before = IN_PLACE.replace(true);
+    focus();
+    IN_PLACE.set(before);
 }
 
 /// Scrolls the scroll views around the newly focused `focus` (animated)
@@ -681,7 +913,7 @@ fn key_pressed(
     let Some(view) = target else {
         return false;
     };
-    shared::key_scroll(&Host::new(surface, &view), m, false);
+    shared::desktop_key_scroll(&Host::new(surface, &view), m, false);
     true
 }
 
@@ -736,6 +968,78 @@ mod tests {
     use nsh_core::scroll::KEY_LINE;
 
     use super::*;
+
+    #[test]
+    fn fade_stops_run_from_each_edge_opacity_to_full_over_its_length() {
+        let edge = |length: f32, strength: f32| EdgeFade {
+            length: Points(length),
+            strength,
+        };
+        assert_eq!(fade_stops(edge(0.0, 0.0), edge(0.0, 0.0), 100.0), None);
+        // Grown in at the start only: the end stays opaque.
+        assert_eq!(
+            fade_stops(edge(20.0, 0.5), edge(10.0, 0.0), 100.0),
+            Some([(0.5, 0.0), (1.0, 0.2), (1.0, 0.9), (1.0, 1.0)])
+        );
+        assert_eq!(
+            fade_stops(edge(20.0, 1.0), edge(10.0, 1.0), 100.0),
+            Some([(0.0, 0.0), (1.0, 0.2), (1.0, 0.9), (0.0, 1.0)])
+        );
+        assert_eq!(fade_stops(edge(20.0, 1.0), edge(0.0, 0.0), 0.0), None);
+    }
+
+    #[test]
+    fn the_content_fade_follows_the_offset_and_leaves_the_pinned_bar_out() {
+        crate::gtk_test::run(|| {
+            let view = NshView::new(2, ViewKind::Scroll);
+            {
+                let mut state = view.state_mut();
+                state.frame = crate::gtk_test::frame(0.0, 0.0, 200.0, 100.0);
+                let s = state.scroll.as_mut().unwrap();
+                s.content = nsh_core::geometry::size(Points(200.0), Points(300.0));
+            }
+            assert_eq!(content_fade(&view.state()), None, "no fade set");
+            view.state_mut()
+                .scroll
+                .as_mut()
+                .unwrap()
+                .behavior
+                .fading_edge = nsh_core::FadingEdge::both(Points(20.0));
+            // At the top: only the bottom fades, over the view's height.
+            assert_eq!(
+                content_fade(&view.state()),
+                Some((
+                    false,
+                    100.0,
+                    [(1.0, 0.0), (1.0, 0.2), (1.0, 0.8), (0.0, 1.0)]
+                ))
+            );
+            // Half the length down: the top fade is half grown in.
+            view.state_mut().scroll.as_mut().unwrap().y = Points(10.0);
+            assert_eq!(content_fade(&view.state()).unwrap().2[0], (0.5, 0.0));
+
+            let mut bar = StickyCell::default();
+            bar.cell = 6;
+            bar.pinned = true;
+            view.state_mut().scroll.as_mut().unwrap().sticky = vec![sticky_cell(4, 0.0, 50.0), bar];
+            assert!(
+                !pinned_to_viewport(&view.state(), 4),
+                "a sticky header is content"
+            );
+            assert!(pinned_to_viewport(&view.state(), 6), "the built-in bar");
+        });
+    }
+
+    #[test]
+    fn keypad_space_scrolls_like_space() {
+        use gdk::{Key, ModifierType as M};
+        for modifiers in [M::empty(), M::SHIFT_MASK, M::CONTROL_MASK] {
+            assert_eq!(
+                key_move(Key::KP_Space, modifiers),
+                key_move(Key::space, modifiers)
+            );
+        }
+    }
 
     #[test]
     fn scroll_keys() {
@@ -828,5 +1132,263 @@ mod tests {
                 Some((0.0, 50.0))
             );
         });
+    }
+
+    fn sticky_cell(cell: nsh_core::NodeId, start: f32, end: f32) -> StickyCell {
+        let mut s = StickyCell::default();
+        s.cell = cell;
+        s.start = Points(start);
+        s.end = Points(end);
+        s
+    }
+
+    #[test]
+    fn sticky_cells_stay_on_top_after_batch_inserts() {
+        use nsh_core::{MountItem, NodeId, ROOT_ID};
+
+        use crate::gtk_test::{run, surface, view};
+
+        run(|| {
+            let surface = surface();
+            let apply_batch = |items: &[MountItem]| {
+                let mut mounter = surface.mounter.borrow_mut();
+                for item in items {
+                    mounter.apply(&surface, item);
+                }
+                mounter.end_batch(&surface);
+            };
+            let child_ids = |scroll: &NshView| -> Vec<NodeId> {
+                let mut ids = Vec::new();
+                let mut cur = scroll.first_child();
+                while let Some(w) = cur {
+                    if let Some(v) = w.downcast_ref::<NshView>() {
+                        ids.push(v.id());
+                    }
+                    cur = w.next_sibling();
+                }
+                ids
+            };
+
+            // Mount scroll view 2 with sticky header 10, normal row 11, and built-in bar 12.
+            apply_batch(&[
+                MountItem::Create {
+                    id: 2,
+                    kind: ViewKind::Scroll,
+                },
+                MountItem::Insert {
+                    parent: ROOT_ID,
+                    child: 2,
+                    before: None,
+                },
+                MountItem::Create {
+                    id: 10,
+                    kind: ViewKind::View,
+                },
+                MountItem::Insert {
+                    parent: 2,
+                    child: 10,
+                    before: None,
+                },
+                MountItem::Create {
+                    id: 11,
+                    kind: ViewKind::View,
+                },
+                MountItem::Insert {
+                    parent: 2,
+                    child: 11,
+                    before: None,
+                },
+                MountItem::Create {
+                    id: 12,
+                    kind: ViewKind::View,
+                },
+                MountItem::Insert {
+                    parent: 2,
+                    child: 12,
+                    before: None,
+                },
+                MountItem::StickyCells {
+                    id: 2,
+                    cells: vec![sticky_cell(10, 0.0, 200.0), sticky_cell(12, 0.0, 1000.0)],
+                },
+            ]);
+            let scroll = view(&surface, 2);
+            assert_eq!(child_ids(&scroll), vec![11, 10, 12]);
+
+            // Insert new rows before the bar and at the end in one batch: sticky cells stay on
+            // top in their relative order, with the bar last.
+            apply_batch(&[
+                MountItem::Create {
+                    id: 13,
+                    kind: ViewKind::View,
+                },
+                MountItem::Insert {
+                    parent: 2,
+                    child: 13,
+                    before: Some(12),
+                },
+                MountItem::Create {
+                    id: 14,
+                    kind: ViewKind::View,
+                },
+                MountItem::Insert {
+                    parent: 2,
+                    child: 14,
+                    before: None,
+                },
+                MountItem::Create {
+                    id: 15,
+                    kind: ViewKind::View,
+                },
+                MountItem::Insert {
+                    parent: 2,
+                    child: 15,
+                    before: None,
+                },
+            ]);
+            assert_eq!(child_ids(&scroll), vec![11, 13, 14, 15, 10, 12]);
+
+            // Clearing StickyCells leaves future inserts in normal order.
+            apply_batch(&[
+                MountItem::StickyCells {
+                    id: 2,
+                    cells: Vec::new(),
+                },
+                MountItem::Create {
+                    id: 16,
+                    kind: ViewKind::View,
+                },
+                MountItem::Insert {
+                    parent: 2,
+                    child: 16,
+                    before: None,
+                },
+            ]);
+            assert_eq!(child_ids(&scroll), vec![11, 13, 14, 15, 10, 12, 16]);
+        });
+    }
+
+    #[test]
+    #[ignore = "benchmark: sticky scroll batch inserts"]
+    fn bench_sticky_insert_batch() {
+        use std::time::Instant;
+
+        use nsh_core::{MountItem, NodeId, ROOT_ID};
+
+        use crate::gtk_test::{run, surface, view};
+
+        let ran = run(|| {
+            let apply_batch = |surface: &Rc<Surface>, items: &[MountItem]| {
+                let mut mounter = surface.mounter.borrow_mut();
+                for item in items {
+                    mounter.apply(surface, item);
+                }
+                mounter.end_batch(surface);
+            };
+            let run_case = |rows: usize, stickies: usize, append_rows: usize, warm: bool| {
+                let surface = surface();
+                let mut init = vec![
+                    MountItem::Create {
+                        id: 2,
+                        kind: ViewKind::Scroll,
+                    },
+                    MountItem::Insert {
+                        parent: ROOT_ID,
+                        child: 2,
+                        before: None,
+                    },
+                ];
+                let mut cells = Vec::with_capacity(stickies);
+                for s in 0..stickies {
+                    let id = 10 + s as NodeId;
+                    init.push(MountItem::Create {
+                        id,
+                        kind: ViewKind::View,
+                    });
+                    init.push(MountItem::Insert {
+                        parent: 2,
+                        child: id,
+                        before: None,
+                    });
+                    cells.push(sticky_cell(id, (s * 200) as f32, ((s + 1) * 200) as f32));
+                }
+                init.push(MountItem::StickyCells { id: 2, cells });
+                apply_batch(&surface, &init);
+
+                let base = 10 + stickies as NodeId;
+                let mut batch = Vec::with_capacity(rows * 2);
+                for i in 0..rows {
+                    let id = base + i as NodeId;
+                    batch.push(MountItem::Create {
+                        id,
+                        kind: ViewKind::View,
+                    });
+                    batch.push(MountItem::Insert {
+                        parent: 2,
+                        child: id,
+                        before: None,
+                    });
+                }
+                // Cold: no spare widgets, as when a batch comes before the
+                // main thread was idle. Warm: the spares made while idle.
+                if warm {
+                    crate::view::fill_spares();
+                } else {
+                    crate::view::drop_spares();
+                }
+                let t0 = Instant::now();
+                apply_batch(&surface, &batch);
+                let mount_ms = t0.elapsed().as_secs_f64() * 1000.0;
+
+                let scroll = view(&surface, 2);
+                let mut last = scroll.last_child();
+                for expected in (10..10 + stickies as NodeId).rev() {
+                    let got = last
+                        .as_ref()
+                        .and_then(|w| w.downcast_ref::<NshView>())
+                        .map(NshView::id);
+                    assert_eq!(got, Some(expected));
+                    last = last.and_then(|w| w.prev_sibling());
+                }
+
+                let mut append = Vec::with_capacity(append_rows * 2);
+                let append_base = base + rows as NodeId;
+                for i in 0..append_rows {
+                    let id = append_base + i as NodeId;
+                    append.push(MountItem::Create {
+                        id,
+                        kind: ViewKind::View,
+                    });
+                    append.push(MountItem::Insert {
+                        parent: 2,
+                        child: id,
+                        before: None,
+                    });
+                }
+                if !warm {
+                    crate::view::drop_spares();
+                }
+                let t1 = Instant::now();
+                apply_batch(&surface, &append);
+                let append_ms = t1.elapsed().as_secs_f64() * 1000.0;
+                (mount_ms, append_ms)
+            };
+
+            // Warm up GTK types once.
+            let _ = run_case(20, 4, 10, false);
+            for warm in [false, true] {
+                for (rows, stickies, append_rows) in [(1_000, 20, 200), (2_000, 20, 200)] {
+                    let (mount_ms, append_ms) = run_case(rows, stickies, append_rows, warm);
+                    let spares = if warm { "warm" } else { "cold" };
+                    println!(
+                        "linux_gtk rows={rows} sticky={stickies} spares={spares} mount_ms={mount_ms:.3} append_{append_rows}_ms={append_ms:.3}"
+                    );
+                }
+            }
+        });
+        assert!(
+            ran.is_some(),
+            "GTK display required (run under xvfb-run -a)"
+        );
     }
 }

@@ -41,8 +41,12 @@ use crate::{
 
 /// What the engine thread sends the main thread.
 enum Message {
-    Batch(MountBatch),
-    Error(String),
+    // The app's text size travels with the batch that uses it. Never
+    // write it into the environment reported back to the engine.
+    Batch(MountBatch, Option<f32>),
+    /// An app error, as text, and whether the app did not start
+    /// ([`nsh_engine::AppErrorKind::Load`]).
+    Error(String, bool),
     Frame,
     HotUpdateFailed,
     /// The engine laid a root out at this size ([`MountSink::resized`],
@@ -104,12 +108,31 @@ impl Sink {
 }
 
 impl MountSink for Sink {
+    /// Tab follows the tree, not the paint order `zIndex` changes (#6276).
+    fn needs_tree_order_on_restack(&self) -> bool {
+        true
+    }
+
     fn submit(&self, batch: MountBatch) {
-        self.send(Message::Batch(batch));
+        self.send(Message::Batch(batch, None));
+    }
+
+    fn submit_with_app_environment(
+        &self,
+        batch: MountBatch,
+        app: &nsh_engine::HostEnvironment,
+        _height: Option<Option<Points>>,
+    ) {
+        self.send(Message::Batch(batch, app.font_scale));
     }
 
     fn report_error(&self, message: &str) {
-        self.send(Message::Error(message.to_owned()));
+        self.send(Message::Error(message.to_owned(), false));
+    }
+
+    fn report(&self, error: &nsh_engine::AppError) {
+        let load = error.kind == nsh_engine::AppErrorKind::Load;
+        self.send(Message::Error(error.to_string(), load));
     }
 
     fn request_frame(&self) {
@@ -167,6 +190,148 @@ pub(crate) type ShortcutHandler = Box<dyn Fn(&crate::input::KeyEvent) -> bool>;
 /// Called when the app reports a fatal error (development hosts show it).
 pub(crate) type ErrorHandler = Box<dyn Fn(&str)>;
 
+/// `WM_TIMER` identifier for bounded swap-chain setup/draw retries on a window
+/// HWND (matches `chrome::RECHECK_TIMER` convention).
+pub(crate) const RETRY_TIMER: usize = 0x4e53_4852;
+
+/// Bounded retry delays (ms) after recoverable swap-chain setup/draw failures.
+/// The first retry is posted immediately (`0` ms) so invalid `Present1` dirty
+/// rectangles recover on the next turn; subsequent retries use `SetTimer`
+/// backoff totalling ~2.9 s to span a typical Windows GPU TDR (~2 s).
+pub(crate) const RETRY_DELAYS_MS: &[u32] = &[0, 50, 100, 250, 500, 1_000, 1_000];
+
+/// Schedules the next bounded retry on `hwnd` via immediate `WM_NSH_PAINT`
+/// (`delay == 0`) or `SetTimer(hwnd, RETRY_TIMER, delay)`. Returns `false` once
+/// the retry budget is exhausted or the OS cannot arm the timer.
+pub(crate) fn schedule_retry(
+    hwnd: HWND,
+    attempts: &Cell<u8>,
+    armed: &Cell<bool>,
+    invalid: &Cell<bool>,
+) -> bool {
+    if hwnd.is_invalid() {
+        armed.set(false);
+        invalid.set(false);
+        return false;
+    }
+    let attempt = attempts.get() as usize;
+    let Some(&delay) = RETRY_DELAYS_MS.get(attempt) else {
+        armed.set(false);
+        invalid.set(false);
+        return false;
+    };
+    attempts.set(attempts.get().saturating_add(1));
+    if delay == 0 {
+        // SAFETY: posting a custom wake message to a live window of this thread.
+        let posted = unsafe {
+            windows::Win32::UI::WindowsAndMessaging::PostMessageW(
+                Some(hwnd),
+                crate::window::WM_NSH_PAINT,
+                windows::Win32::Foundation::WPARAM(0),
+                windows::Win32::Foundation::LPARAM(0),
+            )
+            .is_ok()
+        };
+        if posted {
+            armed.set(true);
+            invalid.set(true);
+            return true;
+        }
+    }
+    let timer_ms = delay.max(50);
+    // SAFETY: arming a timer on a live window of this thread.
+    let id = unsafe {
+        windows::Win32::UI::WindowsAndMessaging::SetTimer(Some(hwnd), RETRY_TIMER, timer_ms, None)
+    };
+    if id != 0 {
+        armed.set(true);
+        invalid.set(true);
+        true
+    } else {
+        armed.set(false);
+        invalid.set(false);
+        false
+    }
+}
+
+/// True once `attempts` used the whole retry budget. Another window's device
+/// loss neither refills it nor asks an exhausted window to paint again.
+pub(crate) fn retry_exhausted(attempts: &Cell<u8>) -> bool {
+    attempts.get() as usize >= RETRY_DELAYS_MS.len()
+}
+
+/// New damage: a window not waiting on a retry gets its whole budget again.
+/// Device loss on another window does not come this way
+/// ([`Surface::invalidate_after_device_lost`], `app_window::device_lost`), or
+/// windows invalidating each other would refill each other's budget forever.
+pub(crate) fn refill_retry_budget(attempts: &Cell<u8>, armed: &Cell<bool>) {
+    if armed.get() {
+        return;
+    }
+    #[cfg(test)]
+    if attempts.get() > 0 {
+        BUDGETS_REFILLED.with(|n| n.set(n.get() + 1));
+        if HANDLING_DEVICE_LOSS.with(Cell::get) > 0 {
+            REFILLED_BY_DEVICE_LOSS.with(|n| n.set(n.get() + 1));
+        }
+    }
+    attempts.set(0);
+}
+
+#[cfg(test)]
+thread_local! {
+    /// Spent retry budgets [`refill_retry_budget`] gave back on this thread.
+    static BUDGETS_REFILLED: Cell<u32> = const { Cell::new(0) };
+    /// Those of them given back while a device loss was handled.
+    static REFILLED_BY_DEVICE_LOSS: Cell<u32> = const { Cell::new(0) };
+    /// How many device losses this thread is handling ([`HandlingDeviceLoss`]).
+    static HANDLING_DEVICE_LOSS: Cell<u32> = const { Cell::new(0) };
+}
+
+/// The spent retry budgets given back on this thread so far, and how many of
+/// them while a device loss was handled.
+#[cfg(test)]
+pub(crate) fn budgets_refilled() -> (u32, u32) {
+    (
+        BUDGETS_REFILLED.with(Cell::get),
+        REFILLED_BY_DEVICE_LOSS.with(Cell::get),
+    )
+}
+
+/// A device loss is being handled on this thread until it is dropped.
+#[cfg(test)]
+pub(crate) struct HandlingDeviceLoss(());
+
+#[cfg(test)]
+impl HandlingDeviceLoss {
+    pub(crate) fn enter() -> Self {
+        HANDLING_DEVICE_LOSS.with(|n| n.set(n.get() + 1));
+        Self(())
+    }
+}
+
+#[cfg(test)]
+impl Drop for HandlingDeviceLoss {
+    fn drop(&mut self) {
+        HANDLING_DEVICE_LOSS.with(|n| n.set(n.get() - 1));
+    }
+}
+
+/// Kills any armed [`RETRY_TIMER`] on `hwnd` without resetting the retry counter.
+pub(crate) fn disarm_retry(hwnd: HWND, armed: &Cell<bool>) {
+    if armed.replace(false) && !hwnd.is_invalid() {
+        // SAFETY: cancelling a timer on this window if armed.
+        let _ =
+            unsafe { windows::Win32::UI::WindowsAndMessaging::KillTimer(Some(hwnd), RETRY_TIMER) };
+    }
+}
+
+/// Cancels any armed [`RETRY_TIMER`] on `hwnd` and resets the retry counter.
+pub(crate) fn cancel_retry(hwnd: HWND, attempts: &Cell<u8>, armed: &Cell<bool>) {
+    disarm_retry(hwnd, armed);
+    attempts.set(0);
+}
+
 /// One engine and its views.
 pub(crate) struct Surface {
     key: u64,
@@ -195,6 +360,8 @@ pub(crate) struct Surface {
     control: RefCell<Option<EngineControl>>,
     #[cfg(test)]
     recorded_events: RefCell<Option<Vec<(NodeId, EventKind, EventPayload)>>>,
+    #[cfg(test)]
+    recorded_environments: RefCell<Option<Vec<Environment>>>,
     /// The URLs the app was launched with, for the next engine to start
     /// ([`Surface::set_launch_links`]).
     launch_links: RefCell<Vec<String>>,
@@ -229,6 +396,10 @@ pub(crate) struct Surface {
     /// once it is done (the request made inside `WM_PAINT` does not come
     /// back as another `WM_PAINT`).
     repaint: Cell<bool>,
+    /// Consecutive recoverable swap-chain/draw retry attempts for this window.
+    retry_count: Cell<u8>,
+    /// True while a retry (`WM_NSH_PAINT` or `RETRY_TIMER`) is armed.
+    retry_armed: Cell<bool>,
     /// What changed since the last frame ([`Damage`]).
     damage: Damage,
     /// The change stamp of the last request to draw the whole window
@@ -236,9 +407,15 @@ pub(crate) struct Surface {
     whole_change: Cell<u64>,
     /// The environment the engine was last told about.
     pub(crate) environment: Cell<Environment>,
+    /// The app's override for platform-drawn labels in this batch.
+    app_font_scale: Cell<Option<f32>>,
     /// The app's appearance (`nsh.json`, `setColorScheme`): the color
     /// scheme is the system's resolved with it ([`crate::system`]).
     pub(crate) appearance: Cell<nsh_core::platform::Appearance>,
+    /// The embedding app's light or dark mode
+    /// ([`crate::AppView::set_appearance`]), which stands in for the
+    /// system's (`None`: the system's).
+    pub(crate) host_dark: Cell<Option<bool>>,
     /// The embedding app's locale and text size, standing in for the
     /// system's ([`crate::AppView::set_locale`], `set_font_scale`).
     pub(crate) host_environment: Cell<nsh_core::platform::HostEnvironment>,
@@ -250,6 +427,12 @@ pub(crate) struct Surface {
     js_frame: Cell<bool>,
     /// The performance monitor, while it measures ([`crate::fps`]).
     fps: RefCell<Option<Rc<crate::fps::Fps>>>,
+    /// How the performance monitor shows (`setFpsMode`), now and whenever
+    /// it shows later.
+    fps_mode: Cell<nsh_core::FpsMode>,
+    /// The left button went down on the monitor's panel: its release is
+    /// the panel's too.
+    fps_pressed: Cell<bool>,
     /// Paces animation frames while something animates.
     ticker: RefCell<Option<crate::window::Ticker>>,
     /// The main swap chain's most recent animation tick. The DWM clock
@@ -260,6 +443,9 @@ pub(crate) struct Surface {
     /// frame until they are done, each with its deadline ([`Next::At`]; a
     /// new one's is when it was added).
     frame_clients: RefCell<Vec<(FrameClient, Option<f64>)>>,
+    /// Number of clients asking for a lower rate this frame and their
+    /// highest rate. A single other client needs the display's full rate.
+    capped_frames: Cell<(usize, f32)>,
     /// The deadline the scheduled timer waits for
     /// ([`Surface::keep_deadline`]).
     keeper: Cell<Option<f64>>,
@@ -279,26 +465,41 @@ pub(crate) struct Surface {
     /// The time of the current (last) frame (seconds since the surface was
     /// made).
     now: Cell<f64>,
+    /// The frame running now is a display frame, not a deadline's step
+    /// without one ([`Surface::display_frame`]).
+    drawn: Cell<bool>,
     /// The last key's time ([`Surface::event_time`]): keys never go back.
     key_time: Cell<f64>,
     epoch: std::time::Instant,
     on_error: RefCell<Option<ErrorHandler>>,
+    /// What a packaged app does when its bundle fails to load
+    /// ([`Surface::set_load_failed`]).
+    on_load_failed: RefCell<Option<ErrorHandler>>,
     on_hot_update_failed: RefCell<Option<Box<dyn Fn()>>>,
     /// The GPU device shader views render with, opened when the first
     /// shader is mounted. Only the current request's receiver can deliver.
     shader_device: RefCell<ShaderDevice>,
+    /// The GPU views' renderers and their frame client ([`crate::gpu_view`]).
+    pub(crate) gpu: RefCell<crate::gpu_view::SurfaceGpu>,
     /// A one-shot retry of a published open that found a busy view.
     shader_retry: Cell<bool>,
     shaders_before_software: Cell<Option<bool>>,
+    /// A one-shot retry of [`crate::gpu_view::ready`] when `gpu` was borrowed.
+    pub(crate) gpu_ready_retry: Cell<bool>,
     /// The views whose shader or backdrop filter reads what is behind them
     /// (`sample_backdrop` / `backdropFilter`), stored as weak view handles so
     /// per-root queries prune dead readers without depending on `NodeId` reuse
     /// ([`crate::shader::backdrop_areas_in`]).
     pub(crate) backdrop_readers: RefCell<Vec<WeakView>>,
+    /// The buffer a see-through window's frame collects its backdrops'
+    /// placements in, kept between frames ([`Surface::keep_backdrops`]).
+    backdrop_places: RefCell<Vec<crate::compose::Placement>>,
     /// Where `asset:/` image URIs resolve ([`crate::image::set_asset_base`]).
     pub(crate) asset_base: RefCell<Option<crate::image::AssetBase>>,
     /// The engine's sounds and players ([`crate::audio`]).
     pub(crate) audio: crate::audio::Speaker,
+    /// System Media Transport Controls ([`crate::media_session`]).
+    pub(crate) media_session: crate::media_session::Session,
     /// The disk cache of downloaded images ([`crate::image::set_disk_cache`]).
     pub(crate) image_cache: RefCell<Option<nsh_core::image::DiskCache>>,
     /// The roots the app's `<Image>` files are read under
@@ -370,6 +571,8 @@ impl Surface {
             control: RefCell::new(None),
             #[cfg(test)]
             recorded_events: RefCell::new(None),
+            #[cfg(test)]
+            recorded_environments: RefCell::new(None),
             launch_links: RefCell::new(Vec::new()),
             rx: RefCell::new(None),
             pending: RefCell::new(Arc::new(AtomicBool::new(false))),
@@ -381,16 +584,22 @@ impl Surface {
             pixels: Cell::new((0, 0)),
             swap: RefCell::new(None),
             fps: RefCell::new(None),
+            fps_pressed: Cell::new(false),
+            fps_mode: Cell::new(nsh_engine::perf::mode_by_env().unwrap_or_default()),
             target_scale: Cell::new(0.0),
             invalid: Cell::new(false),
             painting: Cell::new(false),
             pending_release: Cell::new(false),
             repaint: Cell::new(false),
+            retry_count: Cell::new(0),
+            retry_armed: Cell::new(false),
             // The first frame draws everything.
             damage: Damage::new_full(ROOT_ID),
             whole_change: Cell::new(0),
             environment: Cell::new(environment),
+            app_font_scale: Cell::default(),
             appearance: Cell::default(),
+            host_dark: Cell::new(None),
             host_environment: Cell::default(),
             host_tokens: RefCell::new(None),
             js_frame: Cell::new(false),
@@ -398,6 +607,7 @@ impl Surface {
             last_present_tick: Cell::new(None),
             continuous_present: Cell::new(false),
             frame_clients: RefCell::default(),
+            capped_frames: Cell::default(),
             keeper: Cell::new(None),
             #[cfg(feature = "dev")]
             test_model: RefCell::default(),
@@ -406,16 +616,22 @@ impl Surface {
             #[cfg(feature = "dev")]
             held_by: Cell::new(0.0),
             now: Cell::new(0.0),
+            drawn: Cell::new(false),
             key_time: Cell::new(f64::MIN),
             epoch: std::time::Instant::now(),
             on_error: RefCell::new(None),
+            on_load_failed: RefCell::new(None),
             on_hot_update_failed: RefCell::new(None),
             shader_device: RefCell::default(),
+            gpu: RefCell::default(),
             shader_retry: Cell::new(false),
             shaders_before_software: Cell::new(None),
+            gpu_ready_retry: Cell::new(false),
             backdrop_readers: RefCell::default(),
+            backdrop_places: RefCell::default(),
             asset_base: RefCell::new(None),
             audio: Default::default(),
+            media_session: Default::default(),
             image_cache: RefCell::new(None),
             media_files: RefCell::default(),
             native: Default::default(),
@@ -441,7 +657,7 @@ impl Surface {
         root.set_invalidate(Rc::new(move |target| {
             if let Some(surface) = weak.upgrade() {
                 match target {
-                    InvalidateTarget::All => surface.invalidate_self(),
+                    InvalidateTarget::All => surface.invalidate_main(),
                     InvalidateTarget::View(view) => surface.invalidate_view(view),
                     InvalidateTarget::ViewRect(view, rect) => {
                         surface.invalidate_view_rect(view, rect)
@@ -542,6 +758,14 @@ impl Surface {
         }
     }
 
+    /// Wakes the window from any thread (`WM_NSH_SHADER_READY`): the GPU
+    /// views' render thread has events or frames for it
+    /// ([`crate::gpu_view::ready`]).
+    pub(crate) fn gpu_waker(&self) -> impl Fn() + Send + Sync + 'static {
+        let hwnd = self.hwnd.clone();
+        move || crate::window::wake_shader(hwnd.load(Ordering::Acquire))
+    }
+
     /// A worker wake never changes the engine's wake flag. A nested message
     /// during a batch or resize drain leaves delivery to its outer drain.
     pub(crate) fn shader_ready(&self) {
@@ -605,12 +829,26 @@ impl Surface {
 
     /// The surface with `key`, if it is alive.
     pub(crate) fn by_key(key: u64) -> Option<Rc<Surface>> {
-        SURFACES.with(|s| s.borrow().get(&key).and_then(Weak::upgrade))
+        SURFACES
+            .try_with(|s| s.try_borrow().ok()?.get(&key).and_then(Weak::upgrade))
+            .ok()
+            .flatten()
     }
 
     /// The live surfaces of this thread.
     pub(crate) fn all() -> Vec<Rc<Surface>> {
-        SURFACES.with(|s| s.borrow().values().filter_map(Weak::upgrade).collect())
+        // `try_with` / `try_borrow`: a system event hook (`presence::cloak_event`)
+        // or late callback may call in while the thread is ending (after its
+        // surfaces thread-local was destroyed) or while `SURFACES` is mutably
+        // borrowed; a panic across an `extern "system"` callback aborts the
+        // process.
+        SURFACES
+            .try_with(|s| {
+                s.try_borrow()
+                    .map(|map| map.values().filter_map(Weak::upgrade).collect())
+                    .unwrap_or_default()
+            })
+            .unwrap_or_default()
     }
 
     /// The UI thread it lives on ([`crate::window::UiThread::invoke`] runs closures there).
@@ -621,6 +859,19 @@ impl Surface {
     /// Its key ([`Surface::by_key`]).
     pub(crate) fn key(&self) -> u64 {
         self.key
+    }
+
+    /// The empty buffer for the next see-through frame's backdrop
+    /// placements.
+    pub(crate) fn take_backdrops(&self) -> Vec<crate::compose::Placement> {
+        std::mem::take(&mut *self.backdrop_places.borrow_mut())
+    }
+
+    /// Keeps the buffer of a frame's backdrop placements, emptied, so the
+    /// next frame fills it again without allocating.
+    pub(crate) fn keep_backdrops(&self, mut placed: Vec<crate::compose::Placement>) {
+        placed.clear();
+        *self.backdrop_places.borrow_mut() = placed;
     }
 
     /// The window it draws into (invalid before it has one).
@@ -653,6 +904,20 @@ impl Surface {
     /// The current frame's time (seconds, the animation clock).
     pub(crate) fn now(&self) -> f64 {
         self.now.get()
+    }
+
+    /// Monotonic wall-clock time since the surface was made (milliseconds),
+    /// unaffected by manual test-clock pauses (for wall-clock timers such as
+    /// hover repick debouncing).
+    pub(crate) fn real_now_ms(&self) -> f64 {
+        self.epoch.elapsed().as_secs_f64() * 1000.0
+    }
+
+    /// True while a display frame runs, false while a deadline steps
+    /// without one: what a frame callback starting an animation's clock
+    /// counts as its first frame (`transition::Live::step_frame`).
+    pub(crate) fn display_frame(&self) -> bool {
+        self.drawn.get()
     }
 
     /// Seconds since the surface was made (the animation clock). While a test
@@ -735,13 +1000,92 @@ impl Surface {
         let fps = Rc::new(crate::fps::Fps::new());
         self.control(|c| c.set_perf_monitor(Some(fps.monitor.clone())));
         *self.fps.borrow_mut() = Some(fps);
+        self.invalidate_fps_panel(None);
+        self.uncap();
         self.ensure_ticking();
     }
 
-    /// Stops measuring ([`Surface::enable_fps`]).
+    /// Stops measuring ([`Surface::enable_fps`]), taking its panel off.
     pub(crate) fn disable_fps(&self) {
-        if self.fps.take().is_some() {
+        if let Some(fps) = self.fps.take() {
             self.control(|c| c.set_perf_monitor(None));
+            self.invalidate_fps_panel(fps.shown.get());
+        }
+    }
+
+    /// How the performance monitor's panel shows (`setFpsMode`).
+    pub(crate) fn set_fps_mode(&self, mode: nsh_core::FpsMode) {
+        if self.fps_mode.replace(mode) != mode {
+            let shown = self.fps().and_then(|f| f.shown.get());
+            self.invalidate_fps_panel(shown);
+        }
+    }
+
+    /// The window the monitor's panel shows in: the main window while it
+    /// shows, else the first window of the app's own (with the app's
+    /// `<Window>`s the main window stays hidden).
+    fn fps_panel_window(&self) -> Option<NodeId> {
+        if crate::window::is_paintable(self.hwnd()) {
+            return None;
+        }
+        crate::app_window::ids(self).first().copied()
+    }
+
+    /// The width (DIPs) of the window the panel shows in.
+    fn fps_panel_width(&self, window: Option<NodeId>) -> f32 {
+        match window.and_then(|id| crate::app_window::root_view(self, id)) {
+            Some(root) => root.state().frame.size.width.0,
+            None => self.size().0,
+        }
+    }
+
+    /// Draws the monitor's panel last in a frame of `window` (`None`: the
+    /// main window), `width` DIPs wide, when the panel shows there
+    /// ([`crate::fps::draw`]).
+    pub(crate) fn draw_fps_panel(&self, gfx: &crate::gfx::Gfx, window: Option<NodeId>, width: f32) {
+        if let Some(fps) = self.fps()
+            && self.fps_mode.get() != nsh_core::FpsMode::Hidden
+            && window == self.fps_panel_window()
+        {
+            crate::fps::draw(gfx, &fps, self.fps_mode.get(), width);
+        }
+    }
+
+    /// A press at DIP point `(x, y)` of `window` (`None`: the main
+    /// window): on the monitor's panel it collapses or expands it and is
+    /// taken (`true`).
+    pub(crate) fn press_fps_panel(&self, window: Option<NodeId>, x: f32, y: f32) -> bool {
+        let Some(rect) = self.fps().and_then(|f| f.shown.get()) else {
+            return false;
+        };
+        if window != self.fps_panel_window() || !crate::fps::contains(rect, x, y) {
+            return false;
+        }
+        self.set_fps_mode(crate::fps::toggled(self.fps_mode.get()));
+        self.fps_pressed.set(true);
+        true
+    }
+
+    /// The left button's release: `true` when its press was on the
+    /// monitor's panel ([`Surface::press_fps_panel`]), so not the app's.
+    pub(crate) fn release_fps_panel(&self) -> bool {
+        self.fps_pressed.replace(false)
+    }
+
+    /// Asks for the monitor's panel to be drawn again: where it was
+    /// (`shown`) and where it shows now.
+    fn invalidate_fps_panel(&self, shown: Option<crate::view::WindowRect>) {
+        let window = self.fps_panel_window();
+        let now = self.fps.borrow().as_ref().and_then(|_| {
+            crate::fps::panel_rect(self.fps_mode.get(), self.fps_panel_width(window))
+        });
+        for rect in [shown, now].into_iter().flatten() {
+            match window.and_then(|id| crate::app_window::hwnd_of(self, id)) {
+                Some(hwnd) => {
+                    crate::app_window::invalidate_area(self, hwnd, rect);
+                }
+                None => self.invalidate_area(rect),
+            }
         }
     }
 
@@ -843,7 +1187,9 @@ impl Surface {
         self.rx.borrow_mut().take();
         self.mounter.borrow_mut().clear();
         self.native.clear();
+        crate::gpu_view::clear(self);
         crate::system::clear(self);
+        self.media_session.clear();
         *self.anim.borrow_mut() = UiAnimation::default();
         self.nav.borrow_mut().reset();
         crate::canvas::cancel_offscreen(self.key);
@@ -928,6 +1274,27 @@ impl Surface {
             .unwrap_or_default()
     }
 
+    /// Records environments passed to [`Surface::set_environment`] when they change.
+    #[cfg(test)]
+    pub(crate) fn record_environments(&self) {
+        *self.recorded_environments.borrow_mut() = Some(Vec::new());
+    }
+
+    /// Drains environments recorded since [`Surface::record_environments`] or the last call.
+    #[cfg(test)]
+    pub(crate) fn take_environments(&self) -> Vec<Environment> {
+        self.recorded_environments
+            .borrow_mut()
+            .as_mut()
+            .map(std::mem::take)
+            .unwrap_or_default()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn retry_state_for_test(&self) -> (u8, bool) {
+        (self.retry_count.get(), self.retry_armed.get())
+    }
+
     /// The view of node `id`.
     pub(crate) fn view(&self, id: NodeId) -> Option<NshView> {
         self.views.get(id)
@@ -939,10 +1306,24 @@ impl Surface {
         *self.on_error.borrow_mut() = Some(f);
     }
 
+    /// Runs `f` when the app's bundle fails to load: no JS of it runs, so
+    /// nothing will open its windows ([`crate::app::run_app`] reports it and
+    /// quits rather than leave a process with no window).
+    pub(crate) fn set_load_failed(&self, f: ErrorHandler) {
+        *self.on_load_failed.borrow_mut() = Some(f);
+    }
+
     /// Runs `f` when a hot update could not be applied in place.
     #[cfg(feature = "dev")]
     pub(crate) fn set_hot_update_failed(&self, f: impl Fn() + 'static) {
         *self.on_hot_update_failed.borrow_mut() = Some(Box::new(f));
+    }
+
+    /// The text size the app is showing, including its own override.
+    pub(crate) fn font_scale(&self) -> f32 {
+        self.app_font_scale
+            .get()
+            .unwrap_or_else(|| self.environment.get().font_scale)
     }
 
     /// Updates the environment and tells the engine.
@@ -953,9 +1334,41 @@ impl Surface {
             environment.shaders = false;
         }
         if self.environment.replace(environment) != environment {
+            #[cfg(test)]
+            if let Some(log) = self.recorded_environments.borrow_mut().as_mut() {
+                log.push(environment);
+            }
             self.control(|c| c.set_environment(environment));
             crate::system::environment_applied(self);
         }
+    }
+
+    /// Updates the environment's network reachability without re-applying
+    /// appearance chrome.
+    pub(crate) fn set_network(&self, network: nsh_core::platform::Network) {
+        let mut env = self.environment.get();
+        if env.network == network {
+            return;
+        }
+        env.network = network;
+        self.environment.set(env);
+        self.control(|c| c.set_environment(env));
+    }
+
+    /// The size and scale of the window the app shows: its primary window's,
+    /// else this surface's ([`Self::window_environment`]).
+    fn app_window(&self) -> (Size<Points>, f32) {
+        crate::app_window::primary(self).unwrap_or_else(|| {
+            let s = self.root.state();
+            (s.frame.size, self.scale.get())
+        })
+    }
+
+    /// The scale the app sees as `pixelRatio()`: its primary window's, not
+    /// the hidden host window's, which sits on whichever monitor it was
+    /// made on.
+    pub(crate) fn app_scale(&self) -> f32 {
+        self.app_window().1
     }
 
     /// Tells the engine the window size and scale the app sees
@@ -967,10 +1380,7 @@ impl Surface {
     /// the app's layout at the host's size whatever the user does with the
     /// window they see.
     pub(crate) fn window_environment(&self) {
-        let (size, scale) = crate::app_window::primary(self).unwrap_or_else(|| {
-            let s = self.root.state();
-            (s.frame.size, self.scale.get())
-        });
+        let (size, scale) = self.app_window();
         let mut env = self.environment.get();
         if env.window == size && env.pixel_ratio == scale {
             return;
@@ -987,9 +1397,9 @@ impl Surface {
     /// The window's client area is `pixels` big at `scale` pixels per point.
     pub(crate) fn resized(self: &Rc<Self>, pixels: (u32, u32), scale: f32) {
         self.pixels.set(pixels);
-        // No area (a minimized window's client area is empty): nothing is
-        // drawn, and the app keeps its size, as in a minimized window of its
-        // own (`app_window::resized`) and on the other platforms. Laid out
+        // No area (an embedding app gave the view none; a minimized window
+        // does not come here, `window::sync_size`): nothing is drawn, and the
+        // app keeps its size, as on the other platforms. Laid out
         // at 0 x 0 it would see `windowSize` collapse and lay itself out
         // twice, there and back, for a size nobody sees.
         if pixels.0 == 0 || pixels.1 == 0 {
@@ -1006,7 +1416,12 @@ impl Surface {
             s.frame.size.width.0 = width;
             s.frame.size.height.0 = height;
         }
-        crate::shader::resized(&self.root);
+        if scale_changed {
+            crate::shader::scale_changed(&self.root);
+            crate::gpu_view::scale_changed(self);
+        } else {
+            crate::shader::resized(&self.root);
+        }
         let size = Size::new(Points(width), Points(height));
         self.expect_resize(self.hwnd(), size);
         self.control(|c| c.resize(size));
@@ -1019,6 +1434,9 @@ impl Surface {
         if !self.live_geometry(self.hwnd()) {
             self.await_layout(ROOT_ID, Size::new(Points(width), Points(height)));
         }
+        if scale_changed {
+            self.scale_changed_in(&self.root, scale);
+        }
         self.invalidate();
     }
 
@@ -1030,6 +1448,22 @@ impl Surface {
         if let Some(shell) = crate::window::shell(hwnd) {
             let pending = self.live_geometry(hwnd) && self.control.borrow().is_some();
             shell.pending_layout.set(pending.then_some(size));
+        }
+    }
+
+    /// Notifies views in `root`'s tree that their window's display scale
+    /// changed (`WM_DPICHANGED`, moving between monitors, or restoring after a
+    /// DPI change) so images and canvas SVG bitmaps re-rasterize for `scale`.
+    pub(crate) fn scale_changed_in(self: &Rc<Self>, root: &NshView, scale: f32) {
+        let mut stack = vec![root.clone()];
+        while let Some(view) = stack.pop() {
+            let kind = view.state().kind;
+            match kind {
+                nsh_core::ViewKind::Image => crate::image::scale_changed(self, &view),
+                nsh_core::ViewKind::Canvas => crate::canvas::scale_changed(self, &view, scale),
+                _ => {}
+            }
+            stack.extend(view.child_views());
         }
     }
 
@@ -1082,26 +1516,40 @@ impl Surface {
         }
     }
 
-    /// Asks for the main window alone to be drawn whole (used when a cross-root
-    /// view move or detached native subtree invalidates only the main root).
-    fn invalidate_self(&self) {
+    /// Marks the entire main window damaged without scheduling a repaint (used
+    /// when the current frame already returns `FrameResult::Retry`/`Failed`).
+    pub(crate) fn invalidate_damage(&self) {
         self.damage.whole();
         self.whole_change.set(crate::view::next_change_stamp());
+    }
+
+    /// Marks the main window damaged and requests a repaint, without touching
+    /// secondary app windows.
+    pub(crate) fn invalidate_main(&self) {
+        self.invalidate_damage();
         self.request_paint();
+    }
+
+    /// Device loss on another window: the main window is drawn whole, and
+    /// asked to paint again only while it has retry budget left.
+    pub(crate) fn invalidate_after_device_lost(&self) {
+        self.invalidate_damage();
+        if !retry_exhausted(&self.retry_count) {
+            self.request_paint_keep_budget();
+        }
     }
 
     /// Asks for the whole window to be drawn again (once, however often
     /// asked before it is).
     pub(crate) fn invalidate(&self) {
-        self.invalidate_self();
+        self.invalidate_main();
         crate::app_window::invalidate_all(self);
     }
 
     /// The change stamp of the last request to draw the whole window
     /// ([`Surface::invalidate`]). What such a request redraws may have
-    /// changed without a view saying so (a video's frame, a native
-    /// component, the theme): a shader's picture of its children taken
-    /// before it is taken again.
+    /// changed without a view saying so (the theme, say): a shader's
+    /// picture of its children taken before it is taken again.
     pub(crate) fn whole_change(&self) -> u64 {
         self.whole_change.get()
     }
@@ -1143,6 +1591,19 @@ impl Surface {
         if !crate::window::is_paintable(hwnd) {
             return;
         }
+        refill_retry_budget(&self.retry_count, &self.retry_armed);
+        self.request_paint_keep_budget();
+    }
+
+    fn request_paint_keep_budget(&self) {
+        if self.painting.get() {
+            self.repaint.set(true);
+            return;
+        }
+        let hwnd = self.hwnd();
+        if !crate::window::is_paintable(hwnd) {
+            return;
+        }
         if !self.invalid.replace(true) {
             crate::window::invalidate(hwnd);
         }
@@ -1169,6 +1630,7 @@ impl Surface {
         if let Some(c) = self.composition() {
             c.release_surfaces();
         }
+        cancel_retry(self.hwnd(), &self.retry_count, &self.retry_armed);
         crate::render::clear_surface_motion_caches(self.key());
         self.damage.whole();
         self.invalid.set(false);
@@ -1201,8 +1663,9 @@ impl Surface {
         // Treat an actively borrowed/painting swap as resident so a hide
         // arriving mid-frame still queues `pending_release` instead of leaking
         // the swap chain once the frame exits.
-        let may_have_swap =
-            self.painting.get() || self.swap.try_borrow().map_or(true, |s| s.is_some());
+        let may_have_swap = self.painting.get()
+            || self.retry_armed.get()
+            || self.swap.try_borrow().map_or(true, |s| s.is_some());
         if !paintable && may_have_swap {
             self.release_surface();
         } else if paintable && !may_have_swap {
@@ -1215,6 +1678,7 @@ impl Surface {
         // swap chain and may receive no `WM_PAINT` from DWM.
         if !self.is_painting() {
             crate::shader::reveal();
+            crate::gpu_view::reveal();
         }
         if self.composing() {
             self.ensure_ticking();
@@ -1246,6 +1710,12 @@ impl Surface {
             .unwrap_or_else(|| self.root.clone())
     }
 
+    /// True when the main window has pending damage waiting for a paint.
+    #[cfg(test)]
+    pub(crate) fn has_damage(&self) -> bool {
+        self.damage.has_pending()
+    }
+
     /// What changed since the last frame, in the window's DIPs: where the
     /// changed views were painted and where they draw now. `None`: the
     /// whole window (asked for, or a change whose area is not known).
@@ -1266,7 +1736,25 @@ impl Surface {
         self.paint_scene(true);
     }
 
-    /// Draws the window (WM_PAINT).
+    /// Fires when [`RETRY_TIMER`] elapses on the main window.
+    pub(crate) fn retry_timer_fired(self: &Rc<Self>) {
+        let hwnd = self.hwnd();
+        if !hwnd.is_invalid() {
+            // SAFETY: one-shot retry timer on this live window.
+            let _ = unsafe {
+                windows::Win32::UI::WindowsAndMessaging::KillTimer(Some(hwnd), RETRY_TIMER)
+            };
+        }
+        self.retry_armed.set(false);
+        if crate::window::is_paintable(hwnd) {
+            self.paint();
+        } else {
+            self.retry_count.set(0);
+            self.invalid.set(false);
+        }
+    }
+
+    /// Draws the window (`WM_PAINT`).
     pub(crate) fn paint(self: &Rc<Self>) {
         self.paint_scene(false);
     }
@@ -1283,41 +1771,63 @@ impl Surface {
             }
         }
         self.invalid.set(false);
-        let deferred = {
+        disarm_retry(self.hwnd(), &self.retry_armed);
+        let result = {
             self.painting.set(true);
             let _guard = PaintingGuard(&self.painting);
-            // Deferred: the swap chain posts `WM_NSH_PAINT` when it has room, so
-            // `invalid` stays set (no second `WM_PAINT` meanwhile).
-            let deferred = crate::render::frame(self, same_scene);
+            let mut result = crate::render::frame(self, same_scene);
             // Lifted overlays that changed with the rest of the tree: their
             // popup windows draw them (each deferred on its own).
-            crate::popup::paint(self);
-            deferred
+            if result != crate::render::FrameResult::Retry
+                && crate::popup::paint(self, Some(self.hwnd()))
+            {
+                result = crate::render::FrameResult::Retry;
+            }
+            result
         };
-        if self.pending_release.replace(false) && !crate::window::is_paintable(self.hwnd()) {
+        let hwnd = self.hwnd();
+        if self.pending_release.replace(false) && !crate::window::is_paintable(hwnd) {
             self.release_surface();
             self.visibility_changed();
             return;
         }
-        if deferred {
-            if crate::window::is_paintable(self.hwnd()) && self.swap.borrow().is_some() {
-                self.invalid.set(true);
+        match result {
+            crate::render::FrameResult::Done => {
+                cancel_retry(hwnd, &self.retry_count, &self.retry_armed);
+                if self.repaint.replace(false) && crate::window::is_paintable(hwnd) {
+                    // What changed while the frame was drawn (a text field's text
+                    // services laying out as they draw) is drawn by the next one.
+                    self.invalid.set(true);
+                    if !hwnd.is_invalid() {
+                        // SAFETY: a plain call on a window of this thread.
+                        let _ = unsafe {
+                            windows::Win32::UI::WindowsAndMessaging::PostMessageW(
+                                Some(hwnd),
+                                crate::window::WM_NSH_PAINT,
+                                windows::Win32::Foundation::WPARAM(0),
+                                windows::Win32::Foundation::LPARAM(0),
+                            )
+                        };
+                    }
+                }
             }
-        } else if self.repaint.replace(false) && crate::window::is_paintable(self.hwnd()) {
-            // What changed while the frame was drawn (a text field's text
-            // services laying out as they draw) is drawn by the next one.
-            self.invalid.set(true);
-            let hwnd = self.hwnd();
-            if !hwnd.is_invalid() {
-                // SAFETY: a plain call on a window of this thread.
-                let _ = unsafe {
-                    windows::Win32::UI::WindowsAndMessaging::PostMessageW(
-                        Some(hwnd),
-                        crate::window::WM_NSH_PAINT,
-                        windows::Win32::Foundation::WPARAM(0),
-                        windows::Win32::Foundation::LPARAM(0),
-                    )
-                };
+            crate::render::FrameResult::Deferred => {
+                cancel_retry(hwnd, &self.retry_count, &self.retry_armed);
+                if crate::window::is_paintable(hwnd) && self.swap.borrow().is_some() {
+                    self.invalid.set(true);
+                }
+            }
+            crate::render::FrameResult::Retry => {
+                if crate::window::is_paintable(hwnd)
+                    && !schedule_retry(hwnd, &self.retry_count, &self.retry_armed, &self.invalid)
+                {
+                    log::warn!("swap-chain retry budget exhausted for main window");
+                    self.repaint.set(false);
+                }
+            }
+            crate::render::FrameResult::Failed => {
+                cancel_retry(hwnd, &self.retry_count, &self.retry_armed);
+                self.repaint.set(false);
             }
         }
     }
@@ -1456,11 +1966,12 @@ impl Surface {
     /// Handles what the engine sent; true when it applied a batch.
     fn handle(self: &Rc<Self>, message: Message) -> bool {
         match message {
-            Message::Batch(batch) => {
+            Message::Batch(batch, scale) => {
+                self.app_font_scale.set(scale);
                 self.apply(&batch);
                 return true;
             }
-            Message::Error(message) => {
+            Message::Error(message, load) => {
                 log::error!("{message}");
                 #[cfg(feature = "dev")]
                 if let Some(model) = &*self.test_model.borrow() {
@@ -1469,15 +1980,23 @@ impl Surface {
                 if let Some(f) = &*self.on_error.borrow() {
                     f(&message);
                 }
+                if load && let Some(f) = &*self.on_load_failed.borrow() {
+                    f(&message);
+                }
             }
-            Message::Frame => self.js_frame.set(true),
+            Message::Frame => {
+                self.js_frame.set(true);
+                self.uncap();
+            }
             Message::HotUpdateFailed => {
                 if let Some(f) = &*self.on_hot_update_failed.borrow() {
                     f();
                 }
             }
             Message::Resized(id, size) => {
-                self.resize_late.set(false);
+                if self.resize_late.replace(false) {
+                    self.invalidate();
+                }
                 let hwnd = if id == ROOT_ID {
                     Some(self.hwnd())
                 } else {
@@ -1512,13 +2031,27 @@ impl Surface {
         false
     }
 
-    fn apply(self: &Rc<Self>, batch: &MountBatch) {
+    pub(crate) fn apply(self: &Rc<Self>, batch: &MountBatch) {
+        let now = self.clock();
+        let was_suppressed = self.anim.borrow().animating() && !self.anim_wants_frames();
+        let has_anim_ops = batch
+            .items
+            .iter()
+            .any(|item| matches!(item, MountItem::Animation(_)));
+        if has_anim_ops {
+            self.uncap();
+        }
+        if was_suppressed && has_anim_ops {
+            self.anim.borrow_mut().tick(now);
+        }
         crate::access::prepare(batch);
-        // The toasts' and the badge's COM calls to the shell may pump the
-        // thread's messages (a tick, a deadline's timer, which write the
-        // animated values): they run once the batch is applied, the mounter
-        // free.
+        // The toasts', the badge's and SMTC's COM / WinRT calls to the shell
+        // may pump the thread's messages (a tick, a deadline's timer, which
+        // write the animated values): they run once the batch is applied, the
+        // mounter free.
         let mut notifications = Vec::new();
+        let mut media_sessions = Vec::new();
+        self.mounter.borrow_mut().begin_batch();
         for item in &batch.items {
             self.anim.borrow_mut().apply(item);
             if let MountItem::Command {
@@ -1527,6 +2060,14 @@ impl Surface {
             } = item
             {
                 notifications.push(command);
+                continue;
+            }
+            if let MountItem::Command {
+                command: Command::MediaSession(command),
+                ..
+            } = item
+            {
+                media_sessions.push(command);
                 continue;
             }
             if !matches!(
@@ -1545,12 +2086,20 @@ impl Surface {
                         ..
                     }
                 ) {
+                    self.mounter.borrow_mut().flush_unparents();
                     self.anim.borrow_mut().write(&self.mounter.borrow());
                 }
                 self.mounter.borrow_mut().apply(self, item);
             }
         }
         self.mounter.borrow_mut().end_batch(self);
+        self.anim.borrow().invalidate_visibility();
+        if was_suppressed && self.anim_wants_frames() {
+            self.anim.borrow_mut().mark_bound_dirty();
+            if !has_anim_ops {
+                self.anim.borrow_mut().tick(now);
+            }
+        }
         #[cfg(feature = "dev")]
         if let Some(model) = &*self.test_model.borrow() {
             model.apply(batch);
@@ -1561,27 +2110,46 @@ impl Surface {
         for command in notifications {
             crate::notifications::command(self, command);
         }
+        for command in media_sessions {
+            crate::media_session::command(self, command);
+        }
     }
 
     /// Writes the animated values to the views and reports finished
     /// animations.
     pub(crate) fn write_animations(&self) {
-        let (finished, moved) = {
+        let (geom_changed, finished, mut moved, repick) = {
             let mut anim = self.anim.borrow_mut();
-            anim.write(&self.mounter.borrow());
+            let geom_changed = anim.write(&self.mounter.borrow());
             let mut moved = Vec::new();
             anim.write_components(
-                |id| crate::native::has_component(self, id),
+                |id| crate::native::has_component(self, id) || crate::gpu_view::has(self, id),
                 |id, name, value| moved.push((id, std::sync::Arc::<str>::from(name), value)),
             );
-            (std::mem::take(&mut anim.finished), moved)
+            let finished = std::mem::take(&mut anim.finished);
+            let instant = anim.take_instant_moved();
+            let driver = !finished.is_empty() && anim.take_moved();
+            (geom_changed, finished, moved, instant || driver)
         };
+        if geom_changed {
+            crate::selectable_view::invalidate_cache(self.key());
+        }
         // Shader views whose uniforms moved start rendering now that the
         // graph is not borrowed.
         crate::shader::start_pending();
+        // GPU views' renderers take theirs on the render thread.
+        crate::gpu_view::animated(self, &mut moved);
         // No surface state borrowed while the app's components run.
         crate::native::component_animated(self, moved);
         crate::scroll::pin_animated_sticky(self);
+        if geom_changed {
+            // An animated transform moves the scroll views in it within the
+            // views clipping them.
+            crate::scroll::pin_all_bars(self);
+        }
+        if repick {
+            crate::input::content_moved(self, None);
+        }
         if !finished.is_empty() {
             if !self.anim.borrow().animating() {
                 crate::render::drop_anim_motion_caches(self.key());
@@ -1609,6 +2177,7 @@ impl Surface {
         self.frame_clients
             .borrow_mut()
             .push((Box::new(f), deadline));
+        self.uncap();
         self.ensure_ticking();
     }
 
@@ -1651,11 +2220,94 @@ impl Surface {
         *self.test_model.borrow_mut() = model;
     }
 
+    /// Whether mounted view `id` is effectively visible in the live tree.
+    /// The walk happens only when animation frame demand is recomputed;
+    /// borrow-blocked trees stay conservatively visible.
+    fn view_visible(&self, id: NodeId) -> bool {
+        let Ok(mounter) = self.mounter.try_borrow() else {
+            return true;
+        };
+        let Some(found) = mounter.views.try_get(id) else {
+            return true;
+        };
+        let Some(mut cur) = found else {
+            return false;
+        };
+        for _ in 0..256 {
+            {
+                let state = cur.state();
+                if state.style.hidden {
+                    return false;
+                }
+                if state.props.beyond_root && state.props.overlay_anchor.is_some() {
+                    return true;
+                }
+            }
+            if cur.id() == ROOT_ID || crate::app_window::is_window(self, cur.id()) {
+                return true;
+            }
+            let Some(parent) = cur.parent_view() else {
+                return false;
+            };
+            cur = parent;
+        }
+        false
+    }
+
+    /// Frame demand of the animation graph, using the live mounter tree
+    /// only when the epoch-keyed cache misses.
+    fn anim_wants_frames(&self) -> bool {
+        let Ok(anim) = self.anim.try_borrow() else {
+            return true;
+        };
+        if !anim.animating() {
+            return false;
+        }
+        if let Some(cached) = anim.cached_wants_frames() {
+            return cached;
+        }
+        anim.wants_frames(|id| self.view_visible(id))
+    }
+
     fn wants_frames(&self) -> bool {
         self.fps.borrow().is_some()
             || self.js_frame.get()
-            || self.anim.borrow().animating()
+            || self.anim_wants_frames()
             || !self.frame_clients.borrow().is_empty()
+    }
+
+    /// A new animation or frame client gets the next display frame.
+    pub(crate) fn uncap(&self) {
+        if let Some(t) = &*self.ticker.borrow() {
+            t.uncap();
+        }
+    }
+
+    /// Called once by each surviving keyframe-only client.
+    pub(crate) fn cap_frame(&self, hz: f32) {
+        let (n, highest) = self.capped_frames.get();
+        self.capped_frames.set((n + 1, highest.max(hz)));
+    }
+
+    /// Fold the graph's request with those of the frame clients. Scroll,
+    /// transitions, JS frame requests and the FPS monitor all run full speed.
+    fn frame_rate(&self) -> Option<f32> {
+        let (capped, highest) = self.capped_frames.get();
+        if self.js_frame.get()
+            || self.fps.borrow().is_some()
+            || self.frame_clients.borrow().len() != capped
+        {
+            return None;
+        }
+        let clients = (capped > 0).then_some(highest);
+        if !self.anim_wants_frames() {
+            return clients;
+        }
+        let graph = self.anim.borrow().frame_rate();
+        match clients {
+            Some(_) => nsh_core::animation::highest_frame_rate(graph, clients),
+            None => graph,
+        }
     }
 
     /// Runs the frame ticker while animations run or JS wants a frame and at
@@ -1663,6 +2315,12 @@ impl Surface {
     /// ([`Surface::keep_deadline`]).
     pub(crate) fn ensure_ticking(self: &Rc<Self>) {
         if !self.wants_frames() {
+            if self.anim.borrow().animating() {
+                self.keep_deadline();
+            }
+            if let Some(t) = &*self.ticker.borrow() {
+                t.pause();
+            }
             return;
         }
         self.keep_deadline();
@@ -1691,18 +2349,13 @@ impl Surface {
     #[cfg(test)]
     pub(crate) fn step_frame_clients_at(self: &Rc<Self>, now: f64) {
         self.now.set(now);
-        let mut clients = std::mem::take(&mut *self.frame_clients.borrow_mut());
-        clients.retain_mut(|(f, deadline)| {
-            *deadline = match f(self, now) {
-                Next::Done => return false,
-                Next::Frame => None,
-                Next::At(at) => Some(at),
-            };
-            true
-        });
-        let mut added = std::mem::take(&mut *self.frame_clients.borrow_mut());
-        clients.append(&mut added);
-        *self.frame_clients.borrow_mut() = clients;
+        self.step_frame_clients(now);
+    }
+
+    /// Applies `batch` directly on the main thread, for unit tests.
+    #[cfg(test)]
+    pub(crate) fn apply_for_test(self: &Rc<Self>, batch: &MountBatch) {
+        self.apply(batch);
     }
 
     /// When the next thing that changes the app's state comes due without
@@ -1777,7 +2430,9 @@ impl Surface {
                 return;
             }
             surface.keeper.set(None);
-            if surface.now.get() < at {
+            if surface.now.get() < at
+                && (!testing || surface.ticker.borrow().as_ref().is_none_or(|t| t.due()))
+            {
                 surface.frame(false);
                 // Nothing composes, so no tick of the ticker's would pause
                 // it: this frame does when it leaves nothing to do.
@@ -1811,7 +2466,10 @@ impl Surface {
         }
         if let Some(t) = &*self.ticker.borrow() {
             if self.wants_frames() && self.composing() {
-                t.ticked();
+                t.ticked(self.frame_rate().map(|hz| {
+                    let now = self.clock();
+                    (hz, self.deadline(now).map(|at| at - now))
+                }));
             } else {
                 t.pause();
             }
@@ -1841,6 +2499,7 @@ impl Surface {
             || !self.frame_clients.borrow().is_empty();
         let now = self.clock();
         self.now.set(now);
+        self.drawn.set(drawn);
         if self.anim.borrow().animating() {
             if drawn {
                 self.anim.borrow_mut().tick_frame(now);
@@ -1852,7 +2511,22 @@ impl Surface {
         if self.js_frame.replace(false) {
             self.control(|c| c.frame());
         }
+        self.capped_frames.set((0, 0.0));
+        self.step_frame_clients(now);
+        if let (Some(started), Some(fps)) = (started, self.fps()) {
+            fps.ticked(started.elapsed(), moved);
+            if fps.refresh_due() {
+                self.invalidate_fps_panel(fps.shown.get());
+            }
+        }
+    }
+
+    /// Runs every frame client once at `now`, keeping the ones not done.
+    fn step_frame_clients(self: &Rc<Self>, now: f64) {
         let mut clients = std::mem::take(&mut *self.frame_clients.borrow_mut());
+        // Before the ones done are dropped: a transition's last frame moves
+        // views too.
+        let stepped = !clients.is_empty();
         clients.retain_mut(|(f, deadline)| {
             *deadline = match f(self, now) {
                 Next::Done => return false,
@@ -1865,8 +2539,11 @@ impl Surface {
         let mut added = std::mem::take(&mut *self.frame_clients.borrow_mut());
         clients.append(&mut added);
         *self.frame_clients.borrow_mut() = clients;
-        if let (Some(started), Some(fps)) = (started, self.fps()) {
-            fps.ticked(started.elapsed(), moved);
+        if stepped {
+            // Navigation and layout transitions move views by their shift
+            // and frame, and scroll glides move nested scroll views: the
+            // bars follow where those ended this frame.
+            crate::scroll::pin_all_bars(self);
         }
     }
 }
@@ -1874,6 +2551,7 @@ impl Surface {
 impl Drop for Surface {
     fn drop(&mut self) {
         let key = self.key;
+        crate::network::unwatch(key);
         crate::render::clear_surface_motion_caches(key);
         crate::canvas::cancel_offscreen(key);
         crate::text::clear_selected_for(key);
@@ -2062,6 +2740,15 @@ impl Damage {
         self.area(rect);
     }
 
+    /// True when any whole-window, view, view-rect, or area damage is queued.
+    #[cfg(test)]
+    pub(crate) fn has_pending(&self) -> bool {
+        self.full.get()
+            || !self.dirty.borrow().is_empty()
+            || !self.partial.borrow().is_empty()
+            || !self.areas.borrow().is_empty()
+    }
+
     /// What changed, in the window's DIPs: where the changed views were
     /// painted and where they draw now. `None`: the whole window (asked
     /// for, or a change whose area is not known). Falls back to a full redraw
@@ -2238,12 +2925,117 @@ mod tests {
     use super::*;
 
     #[test]
+    fn capped_frames_yield_to_faster_animations_and_other_clients() {
+        use nsh_core::{
+            KeyframeAnimation, Keyframes, ViewKind, ViewStyle,
+            animation::{AnimationOp, AnimationProp, Driver, Easing},
+        };
+
+        let surface = Surface::new(Environment::default());
+        let timing = |frame_rate| {
+            MountItem::Animation(AnimationOp::Start {
+                node: 2,
+                driver: Driver::Timing {
+                    to: 1.0,
+                    duration_ms: 1000.0,
+                    easing: Easing::Linear,
+                    delay_ms: 0.0,
+                    frame_rate,
+                },
+                animation: 2,
+            })
+        };
+        surface.apply(&MountBatch {
+            items: vec![
+                MountItem::Animation(AnimationOp::CreateValue {
+                    node: 2,
+                    value: 0.0,
+                }),
+                MountItem::Create {
+                    id: 2,
+                    kind: ViewKind::View,
+                },
+                MountItem::Insert {
+                    parent: ROOT_ID,
+                    child: 2,
+                    before: None,
+                },
+                MountItem::AnimationBindings {
+                    id: 2,
+                    bindings: vec![(AnimationProp::Opacity, 2)],
+                },
+                timing(Some(10.0)),
+            ],
+        });
+        surface.frame(true);
+        assert_eq!(surface.frame_rate(), Some(10.0));
+        let view = surface.mounter.borrow().views.get(2).unwrap();
+        view.state_mut().style.animation =
+            Some(KeyframeAnimation::new(Keyframes::Spin).frame_rate(24.0));
+        crate::transition::style_changed(&surface, &view, &ViewStyle::default());
+        surface.frame(true);
+        assert_eq!(surface.frame_rate(), Some(24.0));
+        surface.js_frame.set(true);
+        assert_eq!(surface.frame_rate(), None);
+        surface.frame(true);
+        assert_eq!(surface.frame_rate(), Some(24.0));
+        surface.on_draw_frame(|_, _| false);
+        assert_eq!(surface.frame_rate(), None);
+        surface.frame(true);
+        assert_eq!(surface.frame_rate(), Some(24.0));
+        surface.anim.borrow_mut().apply(&timing(Some(60.0)));
+        assert_eq!(surface.frame_rate(), Some(60.0));
+        surface.anim.borrow_mut().apply(&timing(None));
+        assert_eq!(surface.frame_rate(), None);
+    }
+
+    #[test]
+    fn a_js_frame_request_does_not_wait_for_a_slow_ticker() {
+        let surface = Surface::new(Environment::default());
+        let window = TestWindow(
+            crate::window::create(&surface, "NSH frame request", (320, 240), None, false).unwrap(),
+        );
+        let ticker = crate::window::Ticker::start(window.0).unwrap();
+        ticker.pause();
+        // Keep the thread parked. Only the main thread's schedule matters.
+        ticker.ticked(Some((0.1, None)));
+        assert!(!ticker.due());
+        *surface.ticker.borrow_mut() = Some(ticker);
+        surface.handle(Message::Frame);
+        assert!(surface.ticker.borrow().as_ref().unwrap().due());
+    }
+
+    #[test]
     fn a_message_age_counts_across_the_tick_wrap() {
         assert_eq!(message_age(1_000, 990), 10.0);
         // The tick count started over after 49.7 days.
         assert_eq!(message_age(5, u32::MAX - 4), 10.0);
         // A message stamped a tick after the count was read is not weeks old.
         assert_eq!(message_age(1_000, 1_002), 0.0);
+    }
+
+    /// Only an app that did not start ([`nsh_engine::AppErrorKind::Load`])
+    /// runs the load-failure handler: an exception in a callback leaves the
+    /// app running.
+    #[test]
+    fn only_a_load_error_runs_the_load_failure_handler() {
+        let surface = Surface::new(Environment::default());
+        let failed = Rc::new(RefCell::new(Vec::<String>::new()));
+        let seen = failed.clone();
+        surface.set_load_failed(Box::new(move |message| {
+            seen.borrow_mut().push(message.to_owned())
+        }));
+        surface.handle(Message::Error("in a callback".into(), false));
+        assert!(failed.borrow().is_empty());
+        surface.handle(Message::Error(
+            "Could not find export 'clone' in module 'nsh:rt'".into(),
+            true,
+        ));
+        assert_eq!(
+            *failed.borrow(),
+            ["Could not find export 'clone' in module 'nsh:rt'"]
+        );
+        surface.stop();
     }
 
     /// A key message's time lands on the clock the touches use
@@ -2834,8 +3626,8 @@ mod tests {
         assert_eq!(surface.root.state().style.cursor, Cursor::Pointer);
     }
 
-    /// A minimized window's client area is empty: the app keeps the size it
-    /// had, and nothing is drawn meanwhile.
+    /// With an empty client area the app keeps the size it had, and nothing
+    /// is drawn meanwhile.
     #[test]
     fn an_empty_client_area_keeps_the_apps_size() {
         let surface = Surface::new(Default::default());
@@ -3395,6 +4187,44 @@ mod tests {
         );
     }
 
+    /// The main window hidden and shown again is drawn before it is visible,
+    /// as the app's own windows are (#7442).
+    #[test]
+    fn a_hidden_main_window_is_drawn_before_it_shows_again() {
+        use nsh_core::desktop::{DesktopCommand, WindowRequest};
+
+        let surface = Surface::new(Environment::default());
+        let window = TestWindow(
+            crate::window::create(&surface, "NSH shown again", (320, 240), None, false).unwrap(),
+        );
+        let hwnd = window.0;
+        surface.main_unshown.set(false);
+        let request = |request| {
+            crate::chrome::command(&surface, &DesktopCommand::Request(request));
+        };
+        let drawn = || {
+            surface
+                .swap
+                .borrow()
+                .as_ref()
+                .filter(|chain| chain.shows_a_frame())
+                .map(|chain| chain.raw_ptr())
+        };
+        request(WindowRequest::Show);
+        pump();
+        assert!(drawn().is_some(), "shown at first");
+        for reveal in [WindowRequest::Show, WindowRequest::Focus] {
+            request(WindowRequest::Hide);
+            pump();
+            assert!(surface.swap.borrow().is_none(), "hidden, it keeps none");
+            let name = format!("{reveal:?}");
+            let seen = crate::app_window::tests::as_it_shows(hwnd, drawn, || request(reveal));
+            assert_eq!(seen.len(), 1, "{name}");
+            assert!(seen[0].is_some(), "{name}: it shows with no frame");
+            assert_eq!(drawn(), seen[0], "{name}: the frame drawn first stays");
+        }
+    }
+
     #[test]
     fn first_show_preserves_pre_painted_swap_chain() {
         use windows::Win32::UI::WindowsAndMessaging::{SW_SHOWNOACTIVATE, ShowWindow};
@@ -3782,6 +4612,10 @@ mod tests {
             };
             let gen_before = crate::gfx::generation();
             assert_eq!(weak_gfx.strong_count(), 1);
+            let backdrops = crate::backdrop::supported();
+            if backdrops {
+                crate::backdrop::compositor().expect("make the thread's compositor");
+            }
 
             // Dropping one surface while another remains alive keeps the cached
             // device intact.
@@ -3792,6 +4626,11 @@ mod tests {
                 "thread Gfx must stay cached while another Surface is live"
             );
             assert_eq!(crate::gfx::generation(), gen_before);
+            assert_eq!(
+                crate::backdrop::is_cached(),
+                backdrops,
+                "the backdrops' compositor must stay cached while another Surface is live"
+            );
 
             // Dropping the last surface on this thread releases the cached
             // device and bumps the generation so stale caches cannot reuse it.
@@ -3802,9 +4641,13 @@ mod tests {
                 "dropping the last Surface must release thread-local Gfx"
             );
             assert_ne!(crate::gfx::generation(), gen_before);
+            assert!(
+                !crate::backdrop::is_cached(),
+                "dropping the last Surface must release the backdrops' compositor"
+            );
 
             // A subsequent surface / gfx lookup on the same thread re-creates
-            // a working device cleanly, and the process-wide DirectWrite
+            // a working device and compositor cleanly, and the process-wide DirectWrite
             // factory remains usable.
             let _dwrite = crate::gfx::dwrite();
             let s3 = Surface::new(Environment::default());
@@ -3812,11 +4655,255 @@ mod tests {
             let weak_recreated = Rc::downgrade(&recreated);
             drop(recreated);
             assert_eq!(weak_recreated.strong_count(), 1);
+            if backdrops {
+                crate::backdrop::compositor()
+                    .and_then(|compositor| compositor.CreateSpriteVisual())
+                    .expect("recreate the compositor after release");
+            }
             drop(s3);
             assert_eq!(weak_recreated.strong_count(), 0);
+            assert!(!crate::backdrop::is_cached());
         })
         .join()
         .expect("isolated surface lifecycle thread panicked");
+    }
+
+    #[test]
+    fn transient_errors_present1_invalidarg_and_defer_failure_recover() {
+        use windows::Win32::{
+            Foundation::E_INVALIDARG,
+            Graphics::Dxgi::{
+                DXGI_ERROR_MODE_CHANGE_IN_PROGRESS, DXGI_ERROR_NOT_CURRENTLY_AVAILABLE,
+            },
+        };
+
+        if crate::gfx::get().is_err() {
+            return;
+        }
+        let surface = Surface::new(Environment::default());
+        let window = TestWindow(
+            crate::window::create(&surface, "NSH retry recovery", (240, 160), None, false).unwrap(),
+        );
+        // SAFETY: showing our test window without stealing focus.
+        unsafe {
+            let _ = windows::Win32::UI::WindowsAndMessaging::ShowWindow(
+                window.0,
+                windows::Win32::UI::WindowsAndMessaging::SW_SHOWNOACTIVATE,
+            );
+        }
+        pump();
+        surface.release_surface();
+        assert!(surface.swap.borrow().is_none());
+
+        // 1. Transient `SwapChain::new` error retries via WM_NSH_PAINT and recovers.
+        crate::gfx::fail_next_swap_create(DXGI_ERROR_NOT_CURRENTLY_AVAILABLE);
+        surface.paint();
+        assert!(surface.swap.borrow().is_none());
+        assert!(surface.retry_armed.get());
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
+        while surface.swap.borrow().is_none() && std::time::Instant::now() < deadline {
+            pump();
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        assert!(surface.swap.borrow().is_some());
+        assert_eq!(surface.retry_count.get(), 0);
+
+        // Wait until the swap chain has a free latency token before injecting
+        // synchronous faults.
+        let wait_ready = |surface: &Rc<Surface>| {
+            let dl = std::time::Instant::now() + std::time::Duration::from_secs(2);
+            while std::time::Instant::now() < dl {
+                if surface
+                    .swap
+                    .borrow()
+                    .as_ref()
+                    .is_some_and(|s| s.wait_ready())
+                {
+                    return;
+                }
+                pump();
+                std::thread::sleep(std::time::Duration::from_millis(5));
+            }
+        };
+
+        // 2. Partial `Present1` `E_INVALIDARG` recovers via full redraw.
+        let child = NshView::new(901, nsh_core::ViewKind::View);
+        child.insert_before(&surface.root, None);
+        child.state_mut().frame = Bounds::new(
+            nsh_core::Point::new(Points(10.0), Points(10.0)),
+            Size::new(Points(40.0), Points(30.0)),
+        );
+        wait_ready(&surface);
+        surface.invalidate_view(&child);
+        crate::gfx::fail_next_present(E_INVALIDARG);
+        surface.paint();
+        assert!(surface.retry_armed.get());
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
+        while (!surface
+            .swap
+            .borrow()
+            .as_ref()
+            .is_some_and(|s| s.shows_a_frame())
+            || surface.retry_armed.get())
+            && std::time::Instant::now() < deadline
+        {
+            pump();
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        assert!(
+            surface
+                .swap
+                .borrow()
+                .as_ref()
+                .is_some_and(|s| s.shows_a_frame())
+        );
+        assert_eq!(surface.retry_count.get(), 0);
+
+        // 3. Transient `ResizeBuffers` error drops the broken chain and recovers.
+        wait_ready(&surface);
+        surface.pixels.set((260, 170));
+        crate::gfx::fail_next_resize(DXGI_ERROR_MODE_CHANGE_IN_PROGRESS);
+        surface.paint();
+        assert!(surface.swap.borrow().is_none());
+        assert!(surface.retry_armed.get());
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
+        while surface
+            .swap
+            .borrow()
+            .as_ref()
+            .is_none_or(|s| s.size != (260, 170) || !s.shows_a_frame())
+            && std::time::Instant::now() < deadline
+        {
+            pump();
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        assert_eq!(surface.swap.borrow().as_ref().unwrap().size, (260, 170));
+
+        // 4. `RegisterWaitForSingleObject` failure falls back to drawing instead
+        // of wedging `ready()`.
+        crate::gfx::fail_next_register_wait();
+        let ready = surface.swap.borrow().as_ref().unwrap().ready();
+        assert!(
+            ready,
+            "defer() registration failure must fall back to ready=true"
+        );
+        let _ = window;
+    }
+
+    #[test]
+    fn permanent_error_retry_cap_and_hide_cancel_timer() {
+        use windows::Win32::{
+            Foundation::E_FAIL, Graphics::Dxgi::DXGI_ERROR_NOT_CURRENTLY_AVAILABLE,
+        };
+
+        if crate::gfx::get().is_err() {
+            return;
+        }
+        let surface = Surface::new(Environment::default());
+        let window = TestWindow(
+            crate::window::create(&surface, "NSH retry cap", (220, 140), None, false).unwrap(),
+        );
+        // SAFETY: showing our test window without stealing focus.
+        unsafe {
+            let _ = windows::Win32::UI::WindowsAndMessaging::ShowWindow(
+                window.0,
+                windows::Win32::UI::WindowsAndMessaging::SW_SHOWNOACTIVATE,
+            );
+        }
+        pump();
+        surface.release_surface();
+
+        // Permanent error stops immediately without arming a retry.
+        crate::gfx::fail_next_swap_create(E_FAIL);
+        surface.paint();
+        assert!(!surface.retry_armed.get());
+        assert_eq!(surface.retry_count.get(), 0);
+        assert!(!surface.invalid.get());
+
+        // Attempt 0 (0 ms WM_NSH_PAINT) and attempt 1 (50 ms RETRY_TIMER) arm
+        // cleanly, and `RETRY_TIMER` fires on the window's own HWND to recover.
+        crate::gfx::fail_next_swap_create(DXGI_ERROR_NOT_CURRENTLY_AVAILABLE);
+        surface.paint();
+        assert_eq!(surface.retry_count.get(), 1);
+        assert!(surface.retry_armed.get());
+
+        crate::gfx::fail_next_swap_create(DXGI_ERROR_NOT_CURRENTLY_AVAILABLE);
+        surface.paint(); // attempt 1 -> arms 50 ms RETRY_TIMER on hwnd
+        assert_eq!(surface.retry_count.get(), 2);
+        assert!(surface.retry_armed.get());
+
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
+        while surface.swap.borrow().is_none() && std::time::Instant::now() < deadline {
+            pump();
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        assert!(
+            surface.swap.borrow().is_some(),
+            "RETRY_TIMER on the window HWND must recover after backoff"
+        );
+        assert_eq!(surface.retry_count.get(), 0);
+
+        // Exhausting all retry slots stops spinning cleanly.
+        surface.release_surface();
+        for _ in 0..=RETRY_DELAYS_MS.len() {
+            crate::gfx::fail_next_swap_create(DXGI_ERROR_NOT_CURRENTLY_AVAILABLE);
+            surface.paint();
+        }
+        assert!(!surface.retry_armed.get());
+        assert!(!surface.invalid.get());
+
+        // Hiding the window while a retry timer is armed cancels the timer.
+        surface.invalidate();
+        crate::gfx::fail_next_swap_create(DXGI_ERROR_NOT_CURRENTLY_AVAILABLE);
+        surface.paint();
+        crate::gfx::fail_next_swap_create(DXGI_ERROR_NOT_CURRENTLY_AVAILABLE);
+        surface.paint();
+        assert!(surface.retry_armed.get());
+        // SAFETY: hiding our own test window.
+        unsafe {
+            let _ = windows::Win32::UI::WindowsAndMessaging::ShowWindow(
+                window.0,
+                windows::Win32::UI::WindowsAndMessaging::SW_HIDE,
+            );
+        }
+        surface.visibility_changed();
+        assert!(!surface.retry_armed.get());
+        assert_eq!(surface.retry_count.get(), 0);
+        let _ = window;
+    }
+
+    #[test]
+    fn select_highlight_updates_the_trigger_without_repainting_it() {
+        let surface = Surface::new(Default::default());
+        surface.without_shader_renderer();
+        let apply = |item| surface.mounter.borrow_mut().apply(&surface, &item);
+        apply(MountItem::Create {
+            id: 2,
+            kind: nsh_core::ViewKind::View,
+        });
+        apply(MountItem::Insert {
+            parent: ROOT_ID,
+            child: 2,
+            before: None,
+        });
+        let trigger = surface.view(2).expect("mounted trigger");
+        let before = trigger.changes();
+        let mut props = trigger.state().props.clone();
+        for row in [Some(4), Some(6), None] {
+            props.accessibility.active_descendant = row;
+            apply(MountItem::ViewProps {
+                id: 2,
+                props: props.clone(),
+            });
+            assert_eq!(trigger.state().props.accessibility.active_descendant, row);
+            assert_eq!(trigger.changes(), before);
+        }
+
+        // A visual change in the same batch must still invalidate the view.
+        props.accessibility.active_descendant = Some(4);
+        props.beyond_root = true;
+        apply(MountItem::ViewProps { id: 2, props });
+        assert_ne!(trigger.changes(), before);
     }
 
     #[test]
@@ -4518,5 +5605,89 @@ mod tests {
         })
         .join()
         .expect("isolated surface image trim thread panicked");
+    }
+
+    #[test]
+    fn surface_lookup_returns_empty_during_tls_teardown_and_reentrant_borrow() {
+        // 1. Real TLS teardown order: register one probe before `SURFACES` is
+        //    initialized and one after so that regardless of LIFO/FIFO TLS
+        //    destructor order, at least one probe drops after `SURFACES` has
+        //    already been destroyed.
+        struct TlsExitProbe {
+            key: u64,
+            saw_destroyed_tls: Arc<AtomicBool>,
+        }
+
+        impl Drop for TlsExitProbe {
+            fn drop(&mut self) {
+                if SURFACES.try_with(|_| ()).is_err() {
+                    assert!(Surface::all().is_empty());
+                    assert!(Surface::by_key(self.key).is_none());
+                    self.saw_destroyed_tls.store(true, Ordering::Release);
+                }
+            }
+        }
+
+        thread_local! {
+            static BEFORE_PROBE: RefCell<Option<TlsExitProbe>> = const { RefCell::new(None) };
+            static AFTER_PROBE: RefCell<Option<TlsExitProbe>> = const { RefCell::new(None) };
+        }
+
+        let saw_destroyed_tls = Arc::new(AtomicBool::new(false));
+        let flag = Arc::clone(&saw_destroyed_tls);
+        std::thread::spawn(move || {
+            BEFORE_PROBE.with(|slot| {
+                *slot.borrow_mut() = Some(TlsExitProbe {
+                    key: 0,
+                    saw_destroyed_tls: Arc::clone(&flag),
+                });
+            });
+
+            let surface = Surface::new(Environment::default());
+            let key = surface.key();
+            assert_eq!(Surface::all().len(), 1);
+            assert!(Surface::by_key(key).is_some());
+
+            BEFORE_PROBE.with(|slot| {
+                if let Some(probe) = slot.borrow_mut().as_mut() {
+                    probe.key = key;
+                }
+            });
+            AFTER_PROBE.with(|slot| {
+                *slot.borrow_mut() = Some(TlsExitProbe {
+                    key,
+                    saw_destroyed_tls: flag,
+                });
+            });
+
+            drop(surface);
+        })
+        .join()
+        .expect("TLS teardown thread panicked");
+
+        assert!(
+            saw_destroyed_tls.load(Ordering::Acquire),
+            "at least one TLS exit probe must run after SURFACES is destroyed"
+        );
+
+        // 2. Re-entrant mutable borrow of `SURFACES` while a surface is live.
+        std::thread::spawn(|| {
+            let surface = Surface::new(Environment::default());
+            let key = surface.key();
+            assert_eq!(Surface::all().len(), 1);
+            assert!(Surface::by_key(key).is_some());
+
+            SURFACES.with(|s| {
+                let _guard = s.borrow_mut();
+                assert!(Surface::all().is_empty());
+                assert!(Surface::by_key(key).is_none());
+            });
+
+            assert_eq!(Surface::all().len(), 1);
+            assert!(Surface::by_key(key).is_some());
+            drop(surface);
+        })
+        .join()
+        .expect("re-entrant borrow thread panicked");
     }
 }

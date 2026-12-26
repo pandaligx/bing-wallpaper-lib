@@ -134,7 +134,7 @@ pub(crate) fn cached(id: &str) -> Option<Vec<u8>> {
 
 fn local(photo: &Photo) -> Option<Vec<u8>> {
     let root = AppSettings::load().effective_download_dir().ok()?;
-    let path = root.join(format!("{}_{}.jpg", photo.date, photo.id));
+    let path = crate::naming::local_original(&root, photo);
     if crate::local_thumbnails::is_downloading(&path) {
         return None;
     }
@@ -278,22 +278,33 @@ pub async fn preview(id: String) -> Result<String> {
     }
 }
 
-pub async fn show(id: String, preview: bool) -> Result<String> {
-    let card = location(CARD, &id)?;
-    // Cache hits never wait for network or for another full-resolution decode.
-    if !preview && card_ready(&card) {
-        return image_uri(&card);
-    }
-    let photo = spotlight::entry(&id)?;
-    if !preview {
-        if HOST_CACHE.get().is_some() {
-            let legacy = paths::cache_file()?
-                .with_file_name(CARD)
-                .join(format!("{id}.jpg"));
+// Keep metadata, short reads, and migration of older caches off the runtime
+// workers that deliver progress and finish HTTP requests.
+async fn cached_card(path: &Path, migrate: bool) -> Result<Option<String>> {
+    let card = path.to_owned();
+    tokio::task::spawn_blocking(move || {
+        if card_ready(&card) {
+            return image_uri(&card).map(Some);
+        }
+        if migrate && HOST_CACHE.get().is_some() {
+            let name = card.file_name().context("Missing card name")?;
+            let legacy = paths::cache_file()?.with_file_name(CARD).join(name);
             if let Some(bytes) = read_limited(&legacy, 512 * 1024).filter(|b| is_card(b)) {
                 save(&card, &bytes)?;
-                return image_uri(&card);
+                return image_uri(&card).map(Some);
             }
+        }
+        Ok(None)
+    })
+    .await?
+}
+
+pub async fn show(id: String, preview: bool) -> Result<String> {
+    let photo = spotlight::entry(&id)?;
+    let card = location(CARD, &id)?;
+    if !preview {
+        if let Some(uri) = cached_card(&card, true).await? {
+            return Ok(uri);
         }
         match try_page(&photo, &card).await {
             Ok(true) => return image_uri(&card),
@@ -302,8 +313,8 @@ pub async fn show(id: String, preview: bool) -> Result<String> {
         }
     }
     let _guard = acquire(&id).await?;
-    if !preview && card_ready(&card) {
-        return image_uri(&card);
+    if !preview && let Some(uri) = cached_card(&card, false).await? {
+        return Ok(uri);
     }
     let original = location(ORIGINAL, &id)?;
     let inspect = photo.clone();
@@ -335,7 +346,13 @@ pub async fn show(id: String, preview: bool) -> Result<String> {
     } else {
         (fetch(&photo).await?, true)
     };
-    let permit = DECODE.acquire().await?;
+    // A validated original only needs its header and an atomic disk write.
+    // Give the foreground viewer priority over queued thumbnail decodes.
+    let permit = if preview {
+        None
+    } else {
+        Some(DECODE.acquire().await?)
+    };
     tokio::task::spawn_blocking(move || {
         let _slot = permit;
         let dimensions = imagesize::blob_size(&bytes)?;
@@ -358,9 +375,16 @@ pub async fn show(id: String, preview: bool) -> Result<String> {
             // The card remains usable on a volume with too little space for the optional original.
             match save(&original, &bytes) {
                 Ok(()) => {
-                    if let Err(e) = prune(original.parent().unwrap(), Some(&original), BUDGET) {
-                        log::debug!("Spotlight cache: {e}");
-                    }
+                    // The file is ready. Directory enumeration can take much longer
+                    // than this write on systems scanning new images at open time.
+                    let keep = original.clone();
+                    tokio::task::spawn_blocking(move || {
+                        if let Some(dir) = keep.parent()
+                            && let Err(e) = prune(dir, Some(&keep), BUDGET)
+                        {
+                            log::debug!("Spotlight cache: {e}");
+                        }
+                    });
                 }
                 Err(e) if preview => return Err(e),
                 Err(e) => log::debug!("Spotlight cache: {e}"),
@@ -531,8 +555,6 @@ mod tests {
         for data in [
             include_str!("../../../../assets/data/windows-spotlight.json"),
             include_str!("../../../../assets/data/windows-spotlight-history.json"),
-            include_str!("../../../../assets/data/windows-spotlight-history-2024.json"),
-            include_str!("../../../../assets/data/windows-spotlight-supplement.json"),
         ] {
             let doc: serde_json::Value = serde_json::from_str(data).unwrap();
             for row in doc["images"].as_array().unwrap() {
@@ -541,7 +563,12 @@ mod tests {
                 }
             }
         }
-        assert!(ids.len() > 1800);
+        assert!(ids.len() >= 447);
+        assert_eq!(
+            ids.len() * 44,
+            POSTER_INDEX.len(),
+            "retired HD posters were bundled"
+        );
         let start = std::time::Instant::now();
         for id in &ids {
             let tile = poster_bytes(id).unwrap_or_else(|| panic!("no poster for {id}"));

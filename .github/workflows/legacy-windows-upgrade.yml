@@ -21,7 +21,7 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             target/nsh-cargo
-          key: win-legacy-nsh-072-${{ hashFiles('desktop/windows/Cargo.lock', 'desktop/ext/wallpaper-native/Cargo.lock', 'rust-toolchain.toml') }}
+          key: win-legacy-nsh-0111-${{ hashFiles('desktop/windows/Cargo.lock', 'desktop/ext/wallpaper-native/Cargo.lock', 'rust-toolchain.toml') }}
       - name: Download pinned NSH and the original Windows release
         shell: pwsh
         env:
@@ -29,7 +29,7 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           Push-Location $env:RUNNER_TEMP
-          gh release download v0.9.0 --repo longbridge/nsh --pattern nsh-windows-x86_64.zip --pattern nsh-windows-x86_64.zip.sha256
+          gh release download v0.11.1 --repo longbridge/nsh --pattern nsh-windows-x86_64.zip --pattern nsh-windows-x86_64.zip.sha256
           if ($LASTEXITCODE) { throw 'NSH download failed' }
           $want=((Get-Content -Raw nsh-windows-x86_64.zip.sha256).Trim() -split '\s+')[0]
           if ((Get-FileHash nsh-windows-x86_64.zip).Hash -ne $want) {throw 'NSH checksum mismatch'}

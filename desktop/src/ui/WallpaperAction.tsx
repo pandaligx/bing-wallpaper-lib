@@ -1,4 +1,4 @@
-import { effect, signal, View } from "nsh";
+import { computed, signal, View } from "nsh";
 import { displays } from "nsh/desktop";
 import { HoverCard } from "nsh/base";
 import { Library } from "wallpaper-native";
@@ -12,23 +12,17 @@ interface Display {
   width?: number;
   height?: number;
 }
-const screens = signal<Display[]>([]);
+// Both the menu and Settings use the same enumeration. NSH cancels stale
+// results when the desktop display list changes during a slow native call.
+export const screens = computed(async (): Promise<Display[]> => {
+  void displays();
+  return JSON.parse(await Library.monitors());
+}, { initialValue: [] as Display[] });
 export function LockScreenAction(props: { id: string; disabled?: boolean; press: () => void }) {
   return <If when={canSetLockScreen()}>
     <Action id={props.id} icon="lock" label={t("Set as lock screen")} disabled={props.disabled} press={props.press} />
   </If>;
 }
-export function observeMonitors() {
-  effect(() => {
-    void displays();
-    try {
-      screens.set(JSON.parse(Library.monitors()));
-    } catch {
-      screens.set([]);
-    }
-  });
-}
-
 export function WallpaperAction(props: {
   id?: string;
   disabled?: boolean;

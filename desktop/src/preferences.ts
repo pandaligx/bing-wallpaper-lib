@@ -1,4 +1,4 @@
-import { computed, effect, locale, localeSettings, reduceMotion, setColorScheme, setTheme, signal } from "nsh";
+import { computed, locale, localeSettings, reduceMotion, setColorScheme, setTheme, signal } from "nsh";
 import { setLocale } from "nsh/i18n";
 import { Library } from "wallpaper-native";
 
@@ -12,6 +12,7 @@ export interface Preferences {
   theme_preference: "system" | "light" | "dark";
   download_dir: string | null;
   download_resolution: string;
+  download_filename?: string;
   wallpaper_target: { type: string; monitor_id?: string };
   startup_enabled: boolean;
   background_resident_enabled: boolean;
@@ -64,7 +65,6 @@ export function reportError(error: unknown, retry?: () => void) {
 export const applied = signal(false);
 export const canApply = signal(false);
 export const canSetLockScreen = signal(false);
-const labels = signal<Record<string, string>>({});
 const keys =
   "Home|Settings|Wallpaper library|Downloaded wallpapers|Favorites|Download center|Archive|Navigation|Appearance|Language|Follow system|Light|Dark|System|Default|Original|Wallpaper download folder|Choose and save|Open folder|Global resolution|Multi-monitor wallpaper|Sync all displays|No display detected|Automatic wallpaper|Startup|Run in background / show tray icon|Change wallpaper daily|Exit after automatic wallpaper|Wallpaper source|Latest daily wallpaper|Random from all history|Random from favorites|Execution time|Change once now|Enable periodic task scheduler|Use latest Bing wallpaper for the first run each day|Later wallpaper source|Repeat interval|Periodic interval range hint|Maintenance|Clear wallpaper cache|Check for updates|View release notes|About|Version|Copyright|Project home|Download|Set as wallpaper|Preview|Favorite|Cancel favorite|Refresh|Loading wallpaper list...|No favorite wallpapers yet|No downloaded wallpapers yet|Delete selected|Delete|Select all|Clear selection|Refresh wallpaper list|Back to top|Download by date range|Download date range|All history|Current month|Select a date range|Download progress|Failed|Skipped|Update now|Already up to date|Update available|Later|Open main window|Exit|Exit application|Minimize to tray|Exit app prompt".split(
     "|",
@@ -215,6 +215,13 @@ const extras: Record<string, string[]> = {
   Pause: ["暂停", "一時停止", "일시 정지", "Пауза", "Pause"],
   Retry: ["重试", "再試行", "재시도", "Повторить", "Réessayer"],
   "Retry after": ["可重试时间", "再試行可能時刻", "다시 시도 가능 시간", "Повторите после", "Réessayer après"],
+  "Insert field": ["插入字段", "項目を挿入", "필드 삽입", "Вставить поле", "Insérer un champ"],
+  "Date and title": ["日期和标题", "日付とタイトル", "날짜 및 제목", "Дата и название", "Date et titre"],
+  "Image title": ["图片标题", "画像のタイトル", "이미지 제목", "Название", "Titre de l’image"],
+  "Image date": ["收录日期", "日付", "날짜", "Дата", "Date"],
+  "Image source": ["图片来源", "画像の提供元", "이미지 출처", "Источник", "Source"],
+  Resolution: ["分辨率", "解像度", "해상도", "Разрешение", "Résolution"],
+  "Invalid file name or field": ["文件名或字段无效", "ファイル名または項目が無効です", "파일 이름 또는 필드가 잘못되었습니다", "Неверное имя файла или поле", "Nom ou champ invalide"],
   Save: ["保存", "保存", "저장", "Сохранить", "Enregistrer"],
   Cancel: ["取消", "キャンセル", "취소", "Отмена", "Annuler"],
   Region: ["更新地区", "更新地域", "업데이트 지역", "Регион обновлений", "Région des mises à jour"],
@@ -240,29 +247,20 @@ const extras: Record<string, string[]> = {
   Select: ["选择", "選択", "선택", "Выбрать", "Sélectionner"],
 };
 export function t(key: string) {
-  return labels()[key] ?? key;
+  return translations().labels[key] ?? key;
 }
-export function syncLanguage() {
-  const preference = computed(() => preferences()?.language);
-  let appliedOverride: string | null | undefined;
-  effect(() => {
-    const choice = preference();
-    if (!choice) return;
-    // Clearing NSH's override is asynchronous. Stay subscribed to the host's
-    // preferred languages so its restored value also updates the app's labels.
-    const systemTag = choice === "system" ? (localeSettings().languages[0] || locale()) : "";
-    const translated = JSON.parse(Library.labels(choice, systemTag, JSON.stringify(keys)));
-    const ix = ["zh", "ja", "ko", "ru", "fr"].indexOf(translated.locale.split("-")[0]);
-    for (const [key, variants] of Object.entries(extras))
-      translated.labels[key] = ix < 0 ? key : variants[ix];
-    labels.set(translated.labels);
-    const override = choice === "system" ? null : translated.locale;
-    if (override !== appliedOverride) {
-      appliedOverride = override;
-      setLocale(override);
-    }
-  });
-}
+const languageChoice = computed(() => preferences()?.language);
+const translations = computed(() => {
+  const choice = languageChoice();
+  if (!choice) return { locale: "", labels: {} as Record<string, string> };
+  // The host can restore the system locale asynchronously after an override.
+  const systemTag = choice === "system" ? (localeSettings().languages[0] || locale()) : "";
+  const translated = JSON.parse(Library.labels(choice, systemTag, JSON.stringify(keys)));
+  const ix = ["zh", "ja", "ko", "ru", "fr"].indexOf(translated.locale.split("-")[0]);
+  for (const [key, variants] of Object.entries(extras))
+    translated.labels[key] = ix < 0 ? key : variants[ix];
+  return translated as { locale: string; labels: Record<string, string> };
+});
 
 let themeApplied = false;
 function accept(raw: string) {
@@ -318,7 +316,9 @@ function accept(raw: string) {
     themeApplied = true;
   }
   if (preferences()?.theme_preference !== value.theme_preference) setColorScheme(value.theme_preference);
+  const languageChanged = preferences()?.language !== value.language;
   preferences.set(value);
+  if (languageChanged) setLocale(value.language === "system" ? null : translations().locale);
 }
 // Apply disk operations in input order, including a change made during startup.
 let pendingPreference = Promise.resolve();

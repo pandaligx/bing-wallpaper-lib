@@ -10,10 +10,12 @@
 
 mod screens;
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 
 use nsh_core::{
-    desktop::{Display, DisplayId, WindowFrame, WindowMode, WindowPlacement, WindowState},
+    desktop::{
+        Display, DisplayId, WindowFrame, WindowLevel, WindowMode, WindowPlacement, WindowState,
+    },
     geometry::{Bounds, Points, point},
 };
 pub(crate) use screens::{Screen, Screens};
@@ -30,6 +32,17 @@ use crate::{surface::Surface, window};
 thread_local! {
     /// The monitors, read once and again when they change ([`refresh`]).
     static SCREENS: RefCell<Option<Screens>> = const { RefCell::new(None) };
+    /// The window being placed. Its `WM_DPICHANGED` keeps the
+    /// size it was given instead of taking the suggested one.
+    static PLACING: Cell<isize> = const { Cell::new(0) };
+}
+
+/// The app is placing `hwnd`. Moved onto a monitor of another scale,
+/// the window gets `WM_DPICHANGED` during the move, with a rectangle that is
+/// the size it was just given scaled once more by the change of scale: that
+/// size is already in the new monitor's pixels, so it is kept.
+pub(crate) fn placing(hwnd: HWND) -> bool {
+    hwnd.0 as isize != 0 && PLACING.with(Cell::get) == hwnd.0 as isize
 }
 
 /// Runs `f` with the monitors.
@@ -149,10 +162,19 @@ fn monitor_work_area(monitor: HMONITOR) -> Option<RECT> {
 }
 
 /// What `rect` takes beyond the frame the desktop compositor shows of
-/// `hwnd`: `None` without its answer, or with one that is not of this
-/// rectangle (a frame not inside it, or past a frame's width from it).
+/// `hwnd`: `None` without its answer, with one that is not of this
+/// rectangle (a frame not inside it, or past a frame's width from it), or
+/// before the window shows (the compositor's frame is its whole rectangle
+/// then, which would read as no invisible border).
 fn frame_margins(hwnd: HWND, rect: RECT) -> Option<Margins> {
-    use windows::Win32::Graphics::Dwm::{DWMWA_EXTENDED_FRAME_BOUNDS, DwmGetWindowAttribute};
+    use windows::Win32::{
+        Graphics::Dwm::{DWMWA_EXTENDED_FRAME_BOUNDS, DwmGetWindowAttribute},
+        UI::WindowsAndMessaging::IsWindowVisible,
+    };
+    // SAFETY: a plain query of a window handle.
+    if !unsafe { IsWindowVisible(hwnd) }.as_bool() {
+        return None;
+    }
     let mut frame = RECT::default();
     // SAFETY: a RECT out value, as the attribute is.
     let ok = unsafe {
@@ -183,10 +205,16 @@ fn frame_margins(hwnd: HWND, rect: RECT) -> Option<Margins> {
 /// rectangle) gives and takes. A maximized or full screen window's frame
 /// is not its normal one; what it was the last time the window was in
 /// the normal mode is ([`crate::window::normal_margins`]), else what the
-/// system's frame leaves invisible.
+/// system's frame leaves invisible. A window not shown yet has no frame
+/// in the compositor (its extended frame bounds are its whole rectangle),
+/// so its answer is not asked for; nor is a minimized window's, whose
+/// frame is its icon's (no bottom border), not its normal one.
 fn normal_margins(hwnd: HWND) -> Margins {
     let dpi = window::dpi(hwnd);
+    // SAFETY: a plain query.
+    let minimized = unsafe { IsIconic(hwnd) }.as_bool();
     if !zoomed(hwnd)
+        && !minimized
         && !window::is_full_screen(hwnd)
         && let Some(m) = window_rect(hwnd).and_then(|rect| frame_margins(hwnd, rect))
     {
@@ -340,13 +368,19 @@ pub(crate) fn report_main(surface: &Surface) {
     }
 }
 
-/// The displays changed (or may have): tells the engine, and reports the
-/// main window again.
-pub(crate) fn displays_changed(surface: &Surface) {
+/// Re-reads the monitors and sends any display change to the engine without
+/// reporting the main window's state yet.
+pub(crate) fn refresh_displays(surface: &Surface) {
     if refresh() {
         let displays = displays();
         surface.control(|c| c.set_displays(displays));
     }
+}
+
+/// The displays changed (or may have): tells the engine, and reports the
+/// main window again.
+pub(crate) fn displays_changed(surface: &Surface) {
+    refresh_displays(surface);
     report_main(surface);
 }
 
@@ -393,6 +427,9 @@ pub(crate) fn set_mode(hwnd: HWND, mode: WindowMode) {
         return;
     }
     if hidden(hwnd) {
+        if let Some(placement) = window::held_placement(hwnd) {
+            window::hold_placement(hwnd, Some(WindowPlacement::new(mode, placement.bounds)));
+        }
         hold_mode(hwnd, mode);
         return;
     }
@@ -458,32 +495,99 @@ pub(crate) fn set_bounds(hwnd: HWND, frame: &WindowFrame) {
             return;
         }
     }
-    window::set_full_screen(hwnd, false);
-    // SAFETY: plain calls on a live window.
-    unsafe {
-        if zoomed(hwnd) || IsIconic(hwnd).as_bool() {
-            let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
-            let _ = ShowWindow(hwnd, SW_RESTORE);
-        }
-    }
+    restore_normal(hwnd);
     let Some(rect) = window_rect(hwnd) else {
         return;
     };
     let margins = margins(hwnd, rect);
     let visible = inset(rect, margins);
-    let target = with_screens(|screens| {
+    let native = with_screens(|screens| {
         let current = screen_of(screens, hwnd, visible)?;
         let bounds = moved(current.bounds(visible), frame);
         let target = screens.logical_screen(bounds).unwrap_or(&current);
-        Some(outset(target.native_bounds(bounds), margins))
+        Some(target.native_bounds(bounds))
     });
-    let Some(target) = target else {
+    let Some(native) = native else {
         return;
     };
     let mut flags = SWP_NOZORDER | SWP_NOACTIVATE;
     if frame.x.is_none() && frame.y.is_none() {
         flags |= SWP_NOMOVE;
     }
+    place_across_dpi(hwnd, native, margins, flags);
+    if hidden(hwnd)
+        && let Some(placement) = window::held_placement(hwnd)
+    {
+        window::hold_placement(
+            hwnd,
+            Some(WindowPlacement::new(
+                placement.mode,
+                moved(placement.bounds, frame),
+            )),
+        );
+    }
+}
+
+/// Restores a visible `hwnd` out of full screen, maximized, or minimized mode
+/// into normal mode without activating it (including a minimized window with
+/// `WPF_RESTORETOMAXIMIZED`, which needs a second non-activating restore after
+/// leaving minimized state).
+fn restore_normal(hwnd: HWND) {
+    window::set_full_screen(hwnd, false);
+    // SAFETY: plain calls on a live window.
+    unsafe {
+        if zoomed(hwnd) || IsIconic(hwnd).as_bool() {
+            let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
+            if zoomed(hwnd) {
+                let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
+            }
+        }
+    }
+}
+
+/// Places `hwnd` at `native` (visible bounds in physical pixels) with frame
+/// `margins`, keeping that size through a DPI change (`PLACING` guard) and
+/// re-placing with scaled margins if `hwnd` landed on another DPI scale.
+fn place_across_dpi(hwnd: HWND, native: RECT, margins: Margins, flags: SET_WINDOW_POS_FLAGS) {
+    let dpi = window::dpi(hwnd);
+    place_at(hwnd, outset(native, margins), flags);
+    // Moved onto a monitor of another scale: the frame around the content
+    // is drawn at the new scale, so it is placed again with its margins
+    // scaled (the compositor's frame bounds follow a moment later).
+    let now = window::dpi(hwnd);
+    if now != dpi
+        && let Some(rect) = window_rect(hwnd)
+    {
+        let scale = |v: i32| (v as f32 * now as f32 / dpi as f32).round() as i32;
+        let (l, t, r, b) = margins;
+        let target = outset(native, (scale(l), scale(t), scale(r), scale(b)));
+        if target != rect {
+            place_at(hwnd, target, flags);
+        }
+    }
+}
+
+/// The visible rectangle `hwnd` would take after `frame` (native pixels),
+/// without moving it: what [`set_bounds`] is about to apply.
+pub(crate) fn target_visible_rect(hwnd: HWND, frame: &WindowFrame) -> Option<RECT> {
+    if !top_level(hwnd) {
+        return None;
+    }
+    let rect = window_rect(hwnd)?;
+    let margins = margins(hwnd, rect);
+    let visible = inset(rect, margins);
+    with_screens(|screens| {
+        let current = screen_of(screens, hwnd, visible)?;
+        let bounds = moved(current.bounds(visible), frame);
+        let target = screens.logical_screen(bounds).unwrap_or(&current);
+        Some(target.native_bounds(bounds))
+    })
+}
+
+/// `SetWindowPos` to `target`, keeping that size through a change of scale
+/// ([`placing`]).
+fn place_at(hwnd: HWND, target: RECT, flags: SET_WINDOW_POS_FLAGS) {
+    let previous = PLACING.with(|p| p.replace(hwnd.0 as isize));
     // SAFETY: a plain call on a live window; SWP_NOZORDER keeps its level.
     let _ = unsafe {
         SetWindowPos(
@@ -496,6 +600,7 @@ pub(crate) fn set_bounds(hwnd: HWND, frame: &WindowFrame) {
             flags,
         )
     };
+    PLACING.with(|p| p.set(previous));
 }
 
 /// `bounds` with what `frame` gives.
@@ -524,6 +629,17 @@ pub(crate) fn set_placement(hwnd: HWND, placement: WindowPlacement) {
     if !top_level(hwnd) {
         return;
     }
+    // Moved to a monitor of another scale, Windows rescales it
+    // (`WM_DPICHANGED`), even hidden: place it again at the new scale.
+    let dpi = window::dpi(hwnd);
+    place(hwnd, placement);
+    if window::dpi(hwnd) != dpi {
+        place(hwnd, placement);
+    }
+    window::hold_placement(hwnd, hidden(hwnd).then_some(placement));
+}
+
+fn place(hwnd: HWND, placement: WindowPlacement) {
     let Some(mut native) = placement_of(hwnd) else {
         return;
     };
@@ -581,47 +697,53 @@ pub(crate) fn set_placement(hwnd: HWND, placement: WindowPlacement) {
     }
 }
 
-/// Centers `hwnd` on display `display`'s work area (the one it is on
-/// without it).
+/// Centers the window at its normal size on the requested or current display.
 pub(crate) fn center(hwnd: HWND, display: Option<DisplayId>) {
-    if !top_level(hwnd) {
-        return;
-    }
-    let Some(rect) = window_rect(hwnd) else {
+    let Some(state) = state(hwnd) else {
         return;
     };
-    let margins = margins(hwnd, rect);
-    let rect = inset(rect, margins);
+    let size = state.placement.bounds.size;
     let target = with_screens(|screens| {
-        let current = screen_of(screens, hwnd, rect)?;
-        let target = display
-            .and_then(|id| screens.by_id(id).cloned())
-            .unwrap_or(current.clone());
-        // Its size in points stays as it moves to another scale.
-        let bounds = current.bounds(rect);
-        let area = target.display.visible_bounds;
+        let screen = display
+            .and_then(|id| screens.by_id(id))
+            .or_else(|| state.display.and_then(|id| screens.by_id(id)))
+            .cloned()
+            .or_else(|| visible_rect(hwnd).and_then(|rect| screen_of(screens, hwnd, rect)))?;
+        let area = screen.display.visible_bounds;
         let centered = Bounds::new(
             point(
-                area.origin.x + (area.size.width - bounds.size.width) / 2.0,
-                area.origin.y + (area.size.height - bounds.size.height) / 2.0,
+                area.origin.x + (area.size.width - size.width) / 2.0,
+                area.origin.y + (area.size.height - size.height) / 2.0,
             ),
-            bounds.size,
+            size,
         );
-        Some(outset(target.native_bounds(centered), margins))
+        Some((centered, screen.native_bounds(centered)))
     });
-    if let Some(r) = target {
-        // SAFETY: a plain call on a live window.
-        let _ = unsafe {
-            SetWindowPos(
-                hwnd,
-                None,
-                r.left,
-                r.top,
-                r.right - r.left,
-                r.bottom - r.top,
-                SWP_NOZORDER | SWP_NOACTIVATE,
-            )
-        };
+    let Some((centered, native)) = target else {
+        return;
+    };
+    if hidden(hwnd) {
+        // Restoring a hidden window with ShowWindow would make it visible.
+        set_placement(hwnd, WindowPlacement::new(WindowMode::Normal, centered));
+    } else {
+        restore_normal(hwnd);
+        place_across_dpi(
+            hwnd,
+            native,
+            normal_margins(hwnd),
+            SWP_NOZORDER | SWP_NOACTIVATE,
+        );
+    }
+}
+
+fn opening_level(hwnd: HWND) -> WindowLevel {
+    window::shell(hwnd).map_or(WindowLevel::Normal, |shell| shell.attrs().level)
+}
+
+fn opening_area(display: &Display, level: WindowLevel) -> Bounds<Points> {
+    match level {
+        WindowLevel::AboveDock | WindowLevel::ScreenSaver => display.bounds,
+        _ => display.visible_bounds,
     }
 }
 
@@ -691,6 +813,7 @@ pub(crate) fn opening_rect(
     origin: Option<nsh_core::geometry::Point<Points>>,
     center_on: Option<Bounds<Points>>,
     display: Option<DisplayId>,
+    level: WindowLevel,
     frame: impl Fn(f32) -> (Margins, Margins),
 ) -> Option<RECT> {
     with_screens(|screens| {
@@ -707,12 +830,12 @@ pub(crate) fn opening_rect(
         let shown = |a: i32, b: i32| Points((a - b).max(0) as f32 / screen.scale);
         let (l, t) = (shown(extents.0, hidden.0), shown(extents.1, hidden.1));
         let (r, b) = (shown(extents.2, hidden.2), shown(extents.3, hidden.3));
-        // An opening window stays inside its display's work area: one
+        // An opening window stays inside its available area: one
         // larger than it is shrunk ([`fit_size`]) and an origin that would
         // put an edge off it moved in (the first window comes at the hidden
         // host's size and origin, which a small or scaled display has no
         // room for).
-        let work = screen.display.visible_bounds;
+        let work = opening_area(&screen.display, level);
         let content = fit_size(content, work.size, (l, t, r, b));
         let (outer_w, outer_h) = (l + content.width + r, t + content.height + b);
         let area = center_on.unwrap_or(work);
@@ -766,7 +889,7 @@ pub(crate) fn open_in_work_area(hwnd: HWND, content: nsh_core::geometry::Size<Po
     let fits = with_screens(|screens| {
         let screen = screen_of(screens, hwnd, rect)?;
         let shown = screen.bounds(rect);
-        let area = screen.display.visible_bounds;
+        let area = opening_area(&screen.display, opening_level(hwnd));
         let inside = shown.origin.x >= area.origin.x
             && shown.origin.y >= area.origin.y
             && shown.origin.x + shown.size.width <= area.origin.x + area.size.width
@@ -789,6 +912,7 @@ pub(crate) fn open_at(
     center_on: Option<Bounds<Points>>,
     display: Option<DisplayId>,
 ) {
+    let level = opening_level(hwnd);
     // Twice: moved to a monitor of another scale, the window is scaled
     // with it (`WM_DPICHANGED`); the second time it is at the scale its
     // size is reckoned in.
@@ -804,7 +928,7 @@ pub(crate) fn open_at(
             };
             (e(extents), e(hidden))
         };
-        let Some(rect) = opening_rect(content, origin, center_on, display, frame) else {
+        let Some(rect) = opening_rect(content, origin, center_on, display, level, frame) else {
             return;
         };
         // SAFETY: a plain call on a live window.
@@ -952,7 +1076,7 @@ mod tests {
                     };
                     screen.display.visible_bounds = screen.bounds(work);
                     SCREENS.with(|screens| screens.replace(Some(Screens(vec![screen]))));
-                    let frame = opening_rect(size(px(1160.), px(780.)), None, None, None, |_| {
+                    let frame = opening_rect(size(px(1160.), px(780.)), None, None, None, WindowLevel::Normal, |_| {
                         ((8, 2, 8, 8), (7, 0, 7, 7))
                     })
                     .unwrap();
@@ -991,6 +1115,18 @@ mod tests {
         // SAFETY: the test's own window.
         unsafe { DestroyWindow(hwnd) }.unwrap();
         SCREENS.with(|screens| screens.replace(None));
+    }
+
+    #[test]
+    fn windows_above_the_taskbar_can_open_across_the_whole_display() {
+        let origin = point(px(0.0), px(0.0));
+        let full = Bounds::new(origin, size(px(1920.0), px(1080.0)));
+        let work = Bounds::new(origin, size(px(1920.0), px(1040.0)));
+        let display = Display::new(DisplayId(1), full, work, true);
+
+        assert_eq!(opening_area(&display, WindowLevel::Normal), work);
+        assert_eq!(opening_area(&display, WindowLevel::AboveDock), full);
+        assert_eq!(opening_area(&display, WindowLevel::ScreenSaver), full);
     }
 
     #[test]
@@ -1033,6 +1169,180 @@ mod tests {
         assert_eq!(moved(start, &frame).size.width, px(300.0));
     }
 
+    /// While `set_bounds` places a window, the rectangle `WM_DPICHANGED`
+    /// suggests (the size it was given, scaled once more) is not taken
+    /// (#5850); a change of scale of the system's own keeps taking it.
+    #[test]
+    fn a_window_being_placed_keeps_its_size_through_a_change_of_scale() {
+        if crate::gfx::get().is_err() {
+            return;
+        }
+        let surface = Surface::new(Default::default());
+        let hwnd =
+            window::create(&surface, "NSH dpi change test", (300, 200), None, false).unwrap();
+        let before = window_rect(hwnd).unwrap();
+        let suggested = RECT {
+            left: before.left,
+            top: before.top,
+            right: before.left + (before.right - before.left) * 3 / 2,
+            bottom: before.top + (before.bottom - before.top) * 3 / 2,
+        };
+        let send = || {
+            // SAFETY: the test's own window; `lparam` points at a live RECT.
+            unsafe {
+                SendMessageW(
+                    hwnd,
+                    WM_DPICHANGED,
+                    Some(windows::Win32::Foundation::WPARAM(144 | (144 << 16))),
+                    Some(windows::Win32::Foundation::LPARAM(
+                        &suggested as *const RECT as isize,
+                    )),
+                )
+            };
+        };
+        PLACING.with(|p| p.set(hwnd.0 as isize));
+        send();
+        PLACING.with(|p| p.set(0));
+        let placed = window_rect(hwnd).unwrap();
+        send();
+        let system = window_rect(hwnd).unwrap();
+        // SAFETY: the test's own window.
+        let _ = unsafe { DestroyWindow(hwnd) };
+        assert_eq!(placed, before, "kept the size it was placed at");
+        assert_eq!(
+            system, suggested,
+            "a move of the system's takes the suggestion"
+        );
+    }
+
+    #[test]
+    fn dpi_changed_reports_main_window_state_once_after_resize() {
+        if crate::gfx::get().is_err() {
+            return;
+        }
+        let surface = Surface::new(Default::default());
+        let hwnd =
+            window::create(&surface, "NSH dpi report test", (400, 300), None, false).unwrap();
+        let before = window_rect(hwnd).unwrap();
+        let real = Screens::read();
+        let seed_stale = || {
+            let mut stale = real.clone();
+            for screen in &mut stale.0 {
+                screen.scale *= 1.5;
+            }
+            SCREENS.with(|s| *s.borrow_mut() = Some(stale));
+            report_main(&surface);
+        };
+        let suggested = RECT {
+            left: before.left,
+            top: before.top,
+            right: before.left + (before.right - before.left) * 3 / 2,
+            bottom: before.top + (before.bottom - before.top) * 3 / 2,
+        };
+        let send = |rect: &RECT| {
+            // SAFETY: the test's own window; lparam points at a live RECT.
+            unsafe {
+                SendMessageW(
+                    hwnd,
+                    WM_DPICHANGED,
+                    Some(windows::Win32::Foundation::WPARAM(96 | (96 << 16))),
+                    Some(windows::Win32::Foundation::LPARAM(
+                        rect as *const RECT as isize,
+                    )),
+                )
+            };
+        };
+
+        // Moving to a new scale with SetWindowPos must report once, at the new
+        // rectangle and refreshed scale (never an intermediate old-rect report).
+        seed_stale();
+        surface.record_environments();
+        send(&suggested);
+        let reports = surface.take_environments();
+        let expected_after_resize = state(hwnd);
+        assert_eq!(reports.len(), 1, "expected one report, got {reports:?}");
+        assert_eq!(reports[0].window_state, expected_after_resize);
+
+        // When SetWindowPos is skipped (PLACING), WM_DPICHANGED still reports once.
+        seed_stale();
+        surface.take_environments();
+        PLACING.with(|p| p.set(hwnd.0 as isize));
+        send(&before);
+        PLACING.with(|p| p.set(0));
+        let skipped_reports = surface.take_environments();
+        let expected_skipped = state(hwnd);
+        assert_eq!(
+            skipped_reports.len(),
+            1,
+            "expected one report when resize is skipped, got {skipped_reports:?}"
+        );
+        assert_eq!(skipped_reports[0].window_state, expected_skipped);
+
+        // SAFETY: the test's own window.
+        let _ = unsafe { DestroyWindow(hwnd) };
+        refresh();
+    }
+
+    /// An unshown window's compositor frame is its whole rectangle, not
+    /// evidence that it has no invisible border.
+    #[test]
+    fn an_unshown_window_does_not_use_the_compositors_empty_frame() {
+        if crate::gfx::get().is_err() {
+            return;
+        }
+        let surface = Surface::new(Default::default());
+        let hwnd =
+            window::create(&surface, "NSH unshown frame test", (300, 200), None, false).unwrap();
+        assert!(hidden(hwnd), "the window was shown");
+        let rect = window_rect(hwnd).unwrap();
+        assert_eq!(frame_margins(hwnd, rect), None);
+        let visible = visible_rect(hwnd).unwrap();
+        let expected = crate::chrome::invisible_frame(hwnd);
+        assert_eq!(
+            (
+                visible.left - rect.left,
+                visible.top - rect.top,
+                rect.right - visible.right,
+                rect.bottom - visible.bottom,
+            ),
+            expected
+        );
+        // SAFETY: the test's own window.
+        let _ = unsafe { DestroyWindow(hwnd) };
+    }
+
+    /// A placement given before the first show is the one the shown window
+    /// has, visible borders included.
+    #[test]
+    fn a_window_placed_while_hidden_shows_at_the_bounds_asked_for() {
+        if crate::gfx::get().is_err() {
+            return;
+        }
+        let surface = Surface::new(Default::default());
+        let hwnd = window::create(
+            &surface,
+            "NSH hidden placement test",
+            (300, 200),
+            None,
+            false,
+        )
+        .unwrap();
+        let bounds = Bounds::new(point(px(120.0), px(90.0)), size(px(360.0), px(240.0)));
+        set_placement(hwnd, WindowPlacement::new(WindowMode::Normal, bounds));
+        assert!(hidden(hwnd), "the window was shown");
+        window::show(hwnd);
+        let got = state(hwnd).unwrap().placement.bounds;
+        assert!(
+            (got.size.width.0 - bounds.size.width.0).abs() < 1.0
+                && (got.size.height.0 - bounds.size.height.0).abs() < 1.0
+                && (got.origin.x.0 - bounds.origin.x.0).abs() < 1.0
+                && (got.origin.y.0 - bounds.origin.y.0).abs() < 1.0,
+            "shown at {got:?}, asked for {bounds:?}"
+        );
+        // SAFETY: the test's own window.
+        let _ = unsafe { DestroyWindow(hwnd) };
+    }
+
     /// Windows changes a window's mode by showing it: a hidden window keeps
     /// hidden, reads the mode asked for and takes it when it shows.
     #[test]
@@ -1073,5 +1383,243 @@ mod tests {
         assert!((state.placement.bounds.origin.x.0 - 120.0).abs() < 1.0);
         // SAFETY: the test's own window.
         let _ = unsafe { DestroyWindow(hwnd) };
+    }
+
+    #[test]
+    fn centering_a_hidden_maximized_window_updates_its_normal_placement() {
+        if crate::gfx::get().is_err() {
+            return;
+        }
+        let surface = Surface::new(Default::default());
+        let hwnd = window::create(&surface, "NSH center test", (360, 240), None, false).unwrap();
+        let display = displays()
+            .into_iter()
+            .find(|display| display.primary)
+            .unwrap();
+        let area = display.visible_bounds;
+        let initial = Bounds::new(area.origin, size(px(360.0), px(240.0)));
+        set_placement(hwnd, WindowPlacement::new(WindowMode::Maximized, initial));
+        assert_eq!(state(hwnd).unwrap().mode, WindowMode::Maximized);
+        center(hwnd, Some(display.id));
+        assert!(hidden(hwnd));
+        let placed = state(hwnd).unwrap().placement;
+        assert_eq!(placed.mode, WindowMode::Normal);
+        let bounds = placed.bounds;
+        assert!((bounds.size.width.0 - 360.0).abs() < 1.0);
+        assert!((bounds.size.height.0 - 240.0).abs() < 1.0);
+        let x = area.origin.x.0 + (area.size.width.0 - 360.0) / 2.0;
+        let y = area.origin.y.0 + (area.size.height.0 - 240.0) / 2.0;
+        assert!((bounds.origin.x.0 - x).abs() < 1.0);
+        assert!((bounds.origin.y.0 - y).abs() < 1.0);
+        // SAFETY: the test's own window.
+        let _ = unsafe { DestroyWindow(hwnd) };
+    }
+
+    #[test]
+    fn centering_a_minimized_maximized_window_restores_normal_mode() {
+        if crate::gfx::get().is_err() {
+            return;
+        }
+        let surface = Surface::new(Default::default());
+        let hwnd = window::create(
+            &surface,
+            "NSH center minimized maximized test",
+            (360, 240),
+            None,
+            false,
+        )
+        .unwrap();
+        let display = displays()
+            .into_iter()
+            .find(|display| display.primary)
+            .unwrap();
+        let area = display.visible_bounds;
+        let initial = Bounds::new(area.origin, size(px(360.0), px(240.0)));
+        set_placement(hwnd, WindowPlacement::new(WindowMode::Normal, initial));
+        // SAFETY: the test's own window.
+        unsafe {
+            let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
+        }
+        set_mode(hwnd, WindowMode::Maximized);
+        assert!(zoomed(hwnd));
+        // SAFETY: the test's own window.
+        unsafe {
+            let _ = ShowWindow(hwnd, SW_SHOWMINNOACTIVE);
+        }
+        let before = state(hwnd).unwrap();
+        assert!(before.minimized);
+        assert_eq!(before.mode, WindowMode::Maximized);
+
+        center(hwnd, None);
+
+        assert!(!zoomed(hwnd));
+        let after = state(hwnd).unwrap();
+        assert!(!after.minimized);
+        assert_eq!(after.mode, WindowMode::Normal);
+        assert_eq!(after.placement.mode, WindowMode::Normal);
+        let bounds = after.bounds;
+        let x = area.origin.x.0 + (area.size.width.0 - 360.0) / 2.0;
+        let y = area.origin.y.0 + (area.size.height.0 - 240.0) / 2.0;
+        let near = |a: f32, b: f32| (a - b).abs() < 1.0;
+        assert!(
+            near(bounds.size.width.0, 360.0)
+                && near(bounds.size.height.0, 240.0)
+                && near(bounds.origin.x.0, x)
+                && near(bounds.origin.y.0, y),
+            "centered at {bounds:?}, not 360x240 at ({x}, {y}); before: {:?}, after: {:?}",
+            before.placement.bounds,
+            after.placement.bounds,
+        );
+        // SAFETY: the test's own window.
+        let _ = unsafe { DestroyWindow(hwnd) };
+    }
+
+    #[test]
+    fn a_window_placed_on_a_monitor_of_another_scale_keeps_its_size() {
+        if crate::gfx::get().is_err() {
+            return;
+        }
+        use windows::Win32::UI::HiDpi::{
+            DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, SetThreadDpiAwarenessContext,
+        };
+        // Per-monitor aware, as the app is (`app.rs`).
+        // SAFETY: a plain call; the context is put back below.
+        let previous =
+            unsafe { SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2) };
+        refresh();
+        let surface = Surface::new(Default::default());
+        let hwnd = window::create(
+            &surface,
+            "NSH placement scale test",
+            (300, 200),
+            None,
+            false,
+        )
+        .unwrap();
+        let start = window::dpi(hwnd);
+        let other = displays().into_iter().find(|display| {
+            let at = display.visible_bounds;
+            let probe = Bounds::new(at.origin, size(px(1.0), px(1.0)));
+            with_screens(|screens| screens.logical_screen(probe).map(|s| s.scale))
+                .is_some_and(|scale| (scale * 96.0).round() as u32 != start)
+        });
+        if let Some(display) = other {
+            let area = display.visible_bounds;
+            let bounds = Bounds::new(
+                point(area.origin.x + px(40.0), area.origin.y + px(40.0)),
+                size(px(434.0), px(287.0)),
+            );
+            let placed = |label: &str| {
+                let state = state(hwnd).unwrap();
+                assert_ne!(window::dpi(hwnd), start, "{label}: the window did not move");
+                let got = state.placement.bounds;
+                assert!(
+                    (got.size.width.0 - bounds.size.width.0).abs() < 1.0
+                        && (got.size.height.0 - bounds.size.height.0).abs() < 1.0
+                        && (got.origin.x.0 - bounds.origin.x.0).abs() < 1.0
+                        && (got.origin.y.0 - bounds.origin.y.0).abs() < 1.0,
+                    "{label}: placed at {got:?}, asked for {bounds:?}"
+                );
+            };
+            set_placement(hwnd, WindowPlacement::new(WindowMode::Normal, bounds));
+            assert!(hidden(hwnd), "the window was shown");
+            placed("hidden");
+            // SAFETY: the test's own window.
+            unsafe {
+                let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
+            }
+            placed("shown");
+            let home = Bounds::new(point(px(40.0), px(40.0)), size(px(434.0), px(287.0)));
+            set_placement(hwnd, WindowPlacement::new(WindowMode::Normal, home));
+            assert_eq!(window::dpi(hwnd), start);
+            let got = state(hwnd).unwrap().placement.bounds;
+            assert!(
+                (got.size.width.0 - 434.0).abs() < 1.0 && (got.size.height.0 - 287.0).abs() < 1.0,
+                "back: placed at {got:?}"
+            );
+
+            center(hwnd, Some(display.id));
+            let centered = state(hwnd).unwrap();
+            assert_eq!(centered.display, Some(display.id));
+            let got = centered.placement.bounds;
+            assert!((got.size.width.0 - 434.0).abs() < 1.0);
+            assert!((got.size.height.0 - 287.0).abs() < 1.0);
+            let x = area.origin.x.0 + (area.size.width.0 - 434.0) / 2.0;
+            let y = area.origin.y.0 + (area.size.height.0 - 287.0) / 2.0;
+            assert!((got.origin.x.0 - x).abs() < 1.0);
+            assert!((got.origin.y.0 - y).abs() < 1.0);
+        }
+        // SAFETY: the test's own window.
+        unsafe {
+            let _ = DestroyWindow(hwnd);
+            SetThreadDpiAwarenessContext(previous);
+        }
+        refresh();
+    }
+
+    #[test]
+    fn restore_normal_restores_maximized_and_minimized_from_maximized_without_activating() {
+        use windows::Win32::UI::Input::KeyboardAndMouse::{GetActiveWindow, SetActiveWindow};
+
+        let surface = Surface::new(Default::default());
+        let other = window::create(
+            &surface,
+            "NSH restore_normal active",
+            (240, 180),
+            None,
+            false,
+        )
+        .unwrap();
+        let hwnd =
+            window::create(&surface, "NSH restore_normal test", (320, 240), None, false).unwrap();
+        // SAFETY: plain Win32 window state transitions on this test's own windows.
+        unsafe {
+            let _ = ShowWindow(other, SW_SHOW);
+            let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
+            let _ = ShowWindow(hwnd, SW_MAXIMIZE);
+            assert!(zoomed(hwnd));
+            let _ = SetActiveWindow(other);
+            let active_before = GetActiveWindow();
+            assert_eq!(
+                active_before, other,
+                "control window must be active before restoring maximized window"
+            );
+            restore_normal(hwnd);
+            assert!(!zoomed(hwnd), "maximized window must return to normal");
+            assert!(!IsIconic(hwnd).as_bool());
+            assert_eq!(
+                GetActiveWindow(),
+                active_before,
+                "restoring maximized window must not steal active window"
+            );
+
+            // Minimize from maximized (sets WPF_RESTORETOMAXIMIZED).
+            let _ = ShowWindow(hwnd, SW_MAXIMIZE);
+            let _ = ShowWindow(hwnd, SW_MINIMIZE);
+            assert!(IsIconic(hwnd).as_bool());
+            let _ = SetActiveWindow(other);
+            let active_before = GetActiveWindow();
+            assert_eq!(
+                active_before, other,
+                "control window must be active before restoring minimized window"
+            );
+            restore_normal(hwnd);
+            assert!(
+                !IsIconic(hwnd).as_bool(),
+                "minimized window must leave minimized state"
+            );
+            assert!(
+                !zoomed(hwnd),
+                "minimized-from-maximized window must also leave maximized state"
+            );
+            assert_eq!(
+                GetActiveWindow(),
+                active_before,
+                "restoring minimized-from-maximized window must not steal active window"
+            );
+
+            let _ = DestroyWindow(hwnd);
+            let _ = DestroyWindow(other);
+        }
     }
 }

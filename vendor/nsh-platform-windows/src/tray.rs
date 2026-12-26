@@ -24,7 +24,7 @@
 use std::{
     cell::{Cell, RefCell},
     rc::{Rc, Weak},
-    sync::OnceLock,
+    sync::{Arc, OnceLock},
 };
 
 use nsh_core::{
@@ -37,14 +37,15 @@ use windows::{
         Foundation::{HWND, LPARAM, POINT, WPARAM},
         Graphics::Gdi::{
             BI_RGB, BITMAPINFO, BITMAPINFOHEADER, CreateBitmap, CreateDIBSection, DIB_RGB_COLORS,
-            DeleteObject, HGDIOBJ, ScreenToClient,
+            DeleteObject, HGDIOBJ,
         },
         UI::{
             HiDpi::GetSystemMetricsForDpi,
             Shell::{
-                NIF_ICON, NIF_MESSAGE, NIF_SHOWTIP, NIF_TIP, NIM_ADD, NIM_DELETE, NIM_MODIFY,
-                NIM_SETVERSION, NIN_SELECT, NOTIFY_ICON_MESSAGE, NOTIFYICON_VERSION_4,
-                NOTIFYICONDATAW, NOTIFYICONIDENTIFIER, Shell_NotifyIconGetRect, Shell_NotifyIconW,
+                NIF_ICON, NIF_MESSAGE, NIF_SHOWTIP, NIF_STATE, NIF_TIP, NIM_ADD, NIM_DELETE,
+                NIM_MODIFY, NIM_SETVERSION, NIN_SELECT, NIS_HIDDEN, NOTIFY_ICON_MESSAGE,
+                NOTIFYICON_VERSION_4, NOTIFYICONDATAW, NOTIFYICONIDENTIFIER,
+                Shell_NotifyIconGetRect, Shell_NotifyIconW,
             },
             WindowsAndMessaging::{
                 CreateIconIndirect, DestroyIcon, GA_ROOT, GetAncestor, GetWindowTextW, HICON,
@@ -74,6 +75,9 @@ struct Item {
     /// The surface whose app set it, which its reports go to.
     surface: Weak<Surface>,
     tray: Tray,
+    /// The pending opening owns its anchor until the app has answered.
+    /// Dropping the engine's reply also releases it, allowing another click.
+    opening: std::sync::Weak<POINT>,
     /// The icon shown; destroyed with the item unless it is the app's.
     icon: Icon,
     /// The icon source shown or loading, kept to see whether it changed.
@@ -118,6 +122,7 @@ thread_local! {
 pub(crate) fn set(surface: &Rc<Surface>, tray: Option<&Tray>) {
     let Some(tray) = tray else {
         ITEM.with(|item| item.borrow_mut().take());
+        crate::chrome::tray_removed(surface);
         return;
     };
     // SAFETY: a plain call; a destroyed window gives a null one.
@@ -137,16 +142,23 @@ pub(crate) fn set(surface: &Rc<Surface>, tray: Option<&Tray>) {
             hwnd,
             surface: Rc::downgrade(surface),
             tray: tray.clone(),
+            opening: Default::default(),
             icon: app_icon(hwnd),
             source: None,
             loaded: None,
             load: None,
             added: Cell::new(false),
         });
-        item.surface = Rc::downgrade(surface);
+        if !item.surface.ptr_eq(&Rc::downgrade(surface)) {
+            item.opening = Default::default();
+            item.surface = Rc::downgrade(surface);
+        }
         item.tray = tray.clone();
         item.source != new_source
     });
+    // A menu of the icon's that is waiting to show or open shows the new
+    // items, and its choices carry their ids.
+    crate::chrome::tray_changed(surface, &tray.menu);
     if icon_changed {
         load_icon(surface, hwnd, tray.icon.clone());
     }
@@ -238,31 +250,49 @@ impl Item {
         let mut data = self.data();
         data.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP | NIF_SHOWTIP;
         data.uCallbackMessage = WM_NSH_TRAY;
+        if crate::headless::is_enabled() {
+            data.uFlags |= NIF_STATE;
+            data.dwState = NIS_HIDDEN;
+            data.dwStateMask = NIS_HIDDEN;
+        }
         data.hIcon = self.icon.handle;
         let tip = if self.tray.tooltip.is_empty() {
             app_name(self.hwnd)
         } else {
             self.tray.tooltip.clone()
         };
-        for (to, from) in data
-            .szTip
-            .iter_mut()
-            .zip(tip.encode_utf16().take(MAX_TIP - 1))
-        {
+        for (to, from) in data.szTip.iter_mut().zip(tip_units(&tip)) {
             *to = from;
         }
-        if self.added.get() && notify(NIM_MODIFY, &data) {
-            return;
-        }
-        if notify(NIM_ADD, &data) {
-            self.added.set(true);
-            data.Anonymous.uVersion = NOTIFYICON_VERSION_4;
-            notify(NIM_SETVERSION, &data);
-        } else {
-            // The taskbar is not there yet; `TaskbarCreated` adds it.
-            self.added.set(false);
-        }
+        let added = place(self.added.get(), |message| {
+            if message == NIM_SETVERSION {
+                data.Anonymous.uVersion = NOTIFYICON_VERSION_4;
+            }
+            notify(message, &data)
+        });
+        self.added.set(added);
     }
+}
+
+/// Puts the icon on the taskbar through `notify` and returns whether it is
+/// there. `added` is whether it was added before.
+///
+/// `NIM_MODIFY` can fail now and then while the icon stays (Explorer is busy
+/// rearranging the taskbar, say on a scale change), and `NIM_ADD` then fails
+/// too, since the icon exists. So a failed add tries `NIM_MODIFY` once more
+/// before taking the icon as gone; otherwise every later call would only try
+/// `NIM_ADD` and the icon would never change again.
+fn place(added: bool, mut notify: impl FnMut(NOTIFY_ICON_MESSAGE) -> bool) -> bool {
+    if added && notify(NIM_MODIFY) {
+        return true;
+    }
+    if notify(NIM_ADD) {
+        notify(NIM_SETVERSION);
+        return true;
+    }
+    // Still there from before, or the taskbar is not there yet; in that
+    // case `TaskbarCreated` adds it.
+    notify(NIM_MODIFY)
 }
 
 fn notify(message: NOTIFY_ICON_MESSAGE, data: &NOTIFYICONDATAW) -> bool {
@@ -274,12 +304,18 @@ fn notify(message: NOTIFY_ICON_MESSAGE, data: &NOTIFYICONDATAW) -> bool {
 pub(crate) fn message(surface: &Rc<Surface>, hwnd: HWND, wparam: WPARAM, lparam: LPARAM) {
     let event = (lparam.0 as u32) & 0xFFFF;
     let found = ITEM.with(|item| {
-        item.borrow()
-            .as_ref()
-            .filter(|i| i.hwnd == hwnd)
-            .map(|i| (i.tray.click, i.tray.menu.clone()))
+        item.borrow().as_ref().filter(|i| i.hwnd == hwnd).map(|i| {
+            (
+                i.tray.click,
+                i.tray.menu_open,
+                i.tray.menu.clone(),
+                i.opening.strong_count() != 0,
+            )
+        })
     });
-    let Some((click, menu)) = found else { return };
+    let Some((click, menu_open, menu, opening)) = found else {
+        return;
+    };
     // The icon's position, in screen pixels.
     let anchor = POINT {
         x: i32::from(wparam.0 as u16 as i16),
@@ -292,12 +328,45 @@ pub(crate) fn message(surface: &Rc<Surface>, hwnd: HWND, wparam: WPARAM, lparam:
             payload.push(("bounds", PayloadValue::Bounds(bounds)));
         }
         surface.event(ROOT_ID, EventKind::Menu, EventPayload::Map(payload));
-    } else if (primary || event == WM_CONTEXTMENU) && !menu.is_empty() {
-        let mut p = anchor;
-        // SAFETY: a plain call with a local point.
-        let _ = unsafe { ScreenToClient(surface.hwnd(), &mut p) };
-        let scale = surface.scale();
-        crate::chrome::popup_tray(surface, menu, (p.x as f32 / scale, p.y as f32 / scale));
+    } else if (primary || event == WM_CONTEXTMENU)
+        && !menu.is_empty()
+        && !opening
+        && !crate::chrome::tray_menu_active(surface)
+    {
+        if menu_open != 0 {
+            // Let the engine update the menu before we load its icons or
+            // enter TrackPopupMenuEx's message loop. Keep pumping meanwhile.
+            surface.chrome.context_area.take();
+            let request = Arc::new(anchor);
+            ITEM.with_borrow_mut(|item| {
+                if let Some(i) = item {
+                    i.opening = Arc::downgrade(&request);
+                }
+            });
+            let mut sent = false;
+            surface.control(|c| {
+                sent = c.prepare_tray_menu(menu_open, move || menu_ready(request));
+            });
+            if sent {
+                return;
+            }
+        }
+        crate::chrome::popup_tray(surface, menu, anchor);
+    }
+}
+
+/// Back on the UI thread, after the handler's SetTray commands. A removed
+/// or replaced icon no longer owns this opening, even on the same window.
+fn menu_ready(request: Arc<POINT>) {
+    let current = ITEM.with_borrow(|item| {
+        let i = item.as_ref()?;
+        if !i.opening.ptr_eq(&Arc::downgrade(&request)) || i.tray.menu.is_empty() {
+            return None;
+        }
+        Some((i.surface.upgrade()?, i.tray.menu.clone()))
+    });
+    if let Some((surface, menu)) = current {
+        crate::chrome::popup_tray(&surface, menu, *request);
     }
 }
 
@@ -336,16 +405,30 @@ pub(crate) fn readd(hwnd: HWND) {
 }
 
 /// The window moved to a screen of another DPI, or the taskbar's colors
-/// changed: the icon is made again.
+/// changed: the icon is made again (reloading an SVG or smaller source when
+/// the target pixel size changed).
 pub(crate) fn refresh(hwnd: HWND) {
-    ITEM.with(|item| {
-        if let Some(item) = item.borrow_mut().as_mut()
-            && item.hwnd == hwnd
+    let reload = ITEM.with(|item| {
+        let mut item = item.borrow_mut();
+        let item = item.as_mut().filter(|i| i.hwnd == hwnd)?;
+        let (side, _) = icon_size(hwnd);
+        let needs_reload = item.loaded.as_ref().is_some_and(|loaded| {
+            let (w, h) = loaded.frame.size();
+            let current = w.max(h);
+            (loaded.template && current != side) || current < side
+        });
+        if needs_reload
+            && let Some(Some(source)) = item.source.clone()
+            && let Some(surface) = item.surface.upgrade()
         {
-            let (side, _) = icon_size(hwnd);
-            item.repaint(side);
+            return Some((surface, source));
         }
+        item.repaint(side);
+        None
     });
+    if let Some((surface, source)) = reload {
+        load_icon(&surface, hwnd, Some(source));
+    }
 }
 
 /// `hwnd` is being destroyed: its icon goes.
@@ -384,6 +467,21 @@ fn app_icon(hwnd: HWND) -> Icon {
         handle,
         owned: false,
     }
+}
+
+/// `tip` in UTF-16 units, cut to fit [`MAX_TIP`] with its NUL: whole
+/// characters only, as a pair of surrogates cut in two shows as garbage.
+fn tip_units(tip: &str) -> Vec<u16> {
+    let mut units = Vec::new();
+    let mut buffer = [0u16; 2];
+    for c in tip.chars() {
+        let encoded = c.encode_utf16(&mut buffer);
+        if units.len() + encoded.len() > MAX_TIP - 1 {
+            break;
+        }
+        units.extend_from_slice(encoded);
+    }
+    units
 }
 
 /// The tooltip when the app gives none: the app's name, else the window's
@@ -471,9 +569,92 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_long_tooltip_is_cut_between_characters() {
+        let short = "a".repeat(MAX_TIP - 1);
+        assert_eq!(tip_units(&short), short.encode_utf16().collect::<Vec<_>>());
+        assert_eq!(tip_units(&"a".repeat(300)).len(), MAX_TIP - 1);
+        // The emoji is two units; the one at the limit would be cut in two.
+        let tip = format!("{}\u{1F600}b", "a".repeat(MAX_TIP - 2));
+        let units = tip_units(&tip);
+        assert_eq!(units.len(), MAX_TIP - 2);
+        assert!(String::from_utf16(&units).is_ok());
+    }
+
+    #[test]
     fn unpremultiplies() {
         let mut px = [64, 32, 0, 128, 10, 20, 30, 255, 0, 0, 0, 0];
         unpremultiply(&mut px);
         assert_eq!(px, [128, 64, 0, 128, 10, 20, 30, 255, 0, 0, 0, 0]);
+    }
+
+    /// Runs `place` against a fake shell; returns the result and the calls.
+    fn run(
+        added: bool,
+        mut answer: impl FnMut(NOTIFY_ICON_MESSAGE) -> bool,
+    ) -> (bool, Vec<NOTIFY_ICON_MESSAGE>) {
+        let mut calls = Vec::new();
+        let result = place(added, |m| {
+            calls.push(m);
+            answer(m)
+        });
+        (result, calls)
+    }
+
+    #[test]
+    fn first_show_adds() {
+        let (added, calls) = run(false, |_| true);
+        assert!(added);
+        assert_eq!(calls, [NIM_ADD, NIM_SETVERSION]);
+    }
+
+    #[test]
+    fn later_shows_modify() {
+        let (added, calls) = run(true, |_| true);
+        assert!(added);
+        assert_eq!(calls, [NIM_MODIFY]);
+    }
+
+    #[test]
+    fn one_failed_modify_recovers() {
+        // The icon exists: NIM_ADD fails; NIM_MODIFY fails once only.
+        let mut modify_fails = 1;
+        let mut shell = |m: NOTIFY_ICON_MESSAGE| {
+            if m == NIM_MODIFY && modify_fails > 0 {
+                modify_fails -= 1;
+                return false;
+            }
+            m != NIM_ADD
+        };
+        let (added, calls) = run(true, &mut shell);
+        assert!(added, "the icon is still there and updated");
+        assert_eq!(calls, [NIM_MODIFY, NIM_ADD, NIM_MODIFY]);
+        // The next update goes through NIM_MODIFY as before.
+        let (added, calls) = run(added, &mut shell);
+        assert!(added);
+        assert_eq!(calls, [NIM_MODIFY]);
+    }
+
+    #[test]
+    fn modify_failing_twice_still_recovers_next_time() {
+        let mut modify_fails = 2;
+        let mut shell = |m: NOTIFY_ICON_MESSAGE| {
+            if m == NIM_MODIFY && modify_fails > 0 {
+                modify_fails -= 1;
+                return false;
+            }
+            m != NIM_ADD
+        };
+        let (added, _) = run(true, &mut shell);
+        assert!(!added);
+        let (added, calls) = run(added, &mut shell);
+        assert!(added, "the next show updates the existing icon");
+        assert_eq!(calls, [NIM_ADD, NIM_MODIFY]);
+    }
+
+    #[test]
+    fn no_taskbar_is_not_added() {
+        let (added, calls) = run(false, |_| false);
+        assert!(!added);
+        assert_eq!(calls, [NIM_ADD, NIM_MODIFY]);
     }
 }

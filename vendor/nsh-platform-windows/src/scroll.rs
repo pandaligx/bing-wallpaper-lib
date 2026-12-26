@@ -20,11 +20,12 @@
 use std::rc::Rc;
 
 use nsh_core::{
-    Color, Command, EventKind, EventPayload, Point, Points, ScrollBehavior, Size, StickyCell,
-    ViewKind,
+    Color, Command, EventKind, EventPayload, NodeId, Point, Points, ScrollBehavior, Size,
+    StickyCell, ViewKind,
     geometry::{Percentage, Radians, point},
-    scroll::{self as shared, INDICATOR_THICK, KeyMove, ScrollHost, ScrollState},
+    scroll::{self as shared, EdgeFade, INDICATOR_THICK, KeyMove, ScrollHost, ScrollState},
 };
+use rustc_hash::FxHashSet;
 use windows::Win32::Graphics::Direct2D::D2D1_ROUNDED_RECT;
 
 use crate::{
@@ -90,6 +91,9 @@ impl ScrollHost for Host<'_> {
     fn moved(&self, offset: Point<Points>) {
         self.view.moved();
         pin_sticky(self.surface, self.view);
+        pin_descendant_bars(self.surface, self.view);
+        crate::selectable_view::invalidate_cache(self.surface.key());
+        crate::input::content_moved(self.surface, Some(self.view));
         crate::text_input::focused_scrolled(self.surface);
         let scrolled =
             self.surface
@@ -115,6 +119,10 @@ impl ScrollHost for Host<'_> {
 
     fn relayout(&self) {
         self.view.moved();
+        pin_sticky(self.surface, self.view);
+        pin_descendant_bars(self.surface, self.view);
+        crate::selectable_view::invalidate_cache(self.surface.key());
+        crate::input::content_moved(self.surface, None);
     }
 
     fn redraw(&self) {
@@ -202,26 +210,124 @@ fn with_cell(surface: &Surface, view: &NshView, id: nsh_core::NodeId, f: impl Fn
 
 /// Translates the sticky cells to the offset.
 fn pin_sticky(surface: &Surface, view: &NshView) {
+    let bar_shift = {
+        let state = view.state();
+        let Some(s) = &state.scroll else { return };
+        if s.sticky.is_empty() {
+            return;
+        }
+        if s.sticky.iter().any(|c| c.pinned) {
+            let frame_size = state.frame.size;
+            let horizontal = s.horizontal;
+            drop(state);
+            shared::visible_bar_shift(frame_size, view.visible_bounds(), horizontal)
+        } else {
+            Point::default()
+        }
+    };
     let state = view.state();
     let Some(s) = &state.scroll else { return };
-    if s.sticky.is_empty() {
-        return;
-    }
     // An animated offset is the graph's (pinned again with its frames,
     // `pin_animated_sticky`, when it is being written).
     let anim = surface.anim.try_borrow().ok();
     let value = |n| anim.as_ref().map_or(0.0, |a| a.value(n));
-    for (cell, shift) in s.sticky_shifts_with(value) {
+    let origin = s.origin();
+    for c in &s.sticky {
+        let extra = c.offset.map_or(0.0, value);
+        let mut shift = c.shift(origin, s.horizontal, Points(extra));
+        if c.pinned {
+            shift.x += bar_shift.x;
+            shift.y += bar_shift.y;
+        }
         let shift = (shift.x.0, shift.y.0);
-        with_cell(surface, view, cell, |cell| {
+        with_cell(surface, view, c.cell, |cell| {
             let mut cs = cell.state_mut();
             if cs.shift != shift {
                 cs.shift = shift;
                 drop(cs);
                 cell.moved();
+                crate::selectable_view::invalidate_cache(surface.key());
             }
         });
     }
+}
+
+/// Nested built-in bars follow a parent that scrolled or resized: only
+/// branches holding a scroll view (`scroll_count`) are walked.
+fn pin_descendant_bars(surface: &Surface, view: &NshView) {
+    if view.scroll_count() <= u32::from(view.state().scroll.is_some()) {
+        return;
+    }
+    visit_nested_scrolls(view, &mut |child| {
+        pin_sticky(surface, child);
+    });
+}
+
+fn visit_nested_scrolls(view: &NshView, f: &mut impl FnMut(&NshView)) {
+    view.with_children(|children| {
+        for child in children {
+            let nested = child.scroll_count();
+            if nested == 0 {
+                continue;
+            }
+            let itself = u32::from(child.state().scroll.is_some());
+            if itself != 0 {
+                f(child);
+            }
+            if nested > itself {
+                visit_nested_scrolls(child, f);
+            }
+        }
+    });
+}
+
+/// Whether scroll view `view` pins a built-in bar (a cell kept on the part
+/// of the view in sight, [`StickyCell::pinned`]).
+fn has_bar(view: &NshView) -> bool {
+    view.state()
+        .scroll
+        .as_ref()
+        .is_some_and(|s| s.sticky.iter().any(|c| c.pinned))
+}
+
+/// Pins every built-in bar in the trees of `roots` again. Where a scroll
+/// view is in sight also follows its ancestors' frames, shifts and
+/// transforms, which move it without a call to its own host: the batch
+/// that changed them, an animation frame or a navigation or layout
+/// transition's frame calls this once it is done. Only branches holding a
+/// scroll view are walked (`scroll_count`).
+pub(crate) fn pin_bars(surface: &Surface, roots: impl IntoIterator<Item = NshView>) {
+    for root in roots {
+        if root.scroll_count() == 0 {
+            continue;
+        }
+        if has_bar(&root) {
+            pin_sticky(surface, &root);
+        }
+        visit_nested_scrolls(&root, &mut |view| {
+            if has_bar(view) {
+                pin_sticky(surface, view);
+            }
+        });
+    }
+}
+
+/// [`pin_bars`] for the surface's root and its windows' roots, outside a
+/// batch.
+pub(crate) fn pin_all_bars(surface: &Surface) {
+    let roots: Vec<NshView> = {
+        let Ok(mounter) = surface.mounter.try_borrow() else {
+            return;
+        };
+        std::iter::once(mounter.root.clone())
+            .chain(
+                crate::app_window::ids(surface)
+                    .into_iter()
+                    .filter_map(|id| mounter.views.get(id)),
+            )
+            .collect()
+    };
+    pin_bars(surface, roots);
 }
 
 /// Pins again the sticky cells of the scroll views whose cells stick an
@@ -240,36 +346,44 @@ pub(crate) fn pin_animated_sticky(surface: &Surface) {
     }
 }
 
+/// Whether scroll view `view` currently has any sticky cells.
+pub(crate) fn has_sticky(view: &NshView) -> bool {
+    view.state()
+        .scroll
+        .as_ref()
+        .is_some_and(|s| !s.sticky.is_empty())
+}
+
 /// Keeps the sticky cells last among `view`'s children, so they draw (and
 /// take pointers) above the other cells.
-fn front_sticky(view: &NshView) {
-    let cells = {
+pub(crate) fn front_sticky(view: &NshView) {
+    enum StickyIds {
+        Small([NodeId; 8], usize),
+        Set(FxHashSet<NodeId>),
+    }
+    let sticky = {
         let state = view.state();
         let Some(s) = &state.scroll else { return };
         if s.sticky.is_empty() {
             return;
         }
-        view.with_children(|children| {
-            let is_sticky = |v: &NshView| s.sticky.iter().any(|c| c.cell == v.id());
-            // Reorder only when a sticky cell is not among the last children.
-            let at_end = children.iter().rev().take_while(|c| is_sticky(c)).count();
-            let cells: Vec<NshView> = children.iter().filter(|c| is_sticky(c)).cloned().collect();
-            if at_end == cells.len() {
-                Vec::new()
-            } else {
-                cells
+        if s.sticky.len() > 8 {
+            StickyIds::Set(s.sticky.iter().map(|c| c.cell).collect())
+        } else {
+            let mut ids = [0; 8];
+            for (dst, c) in ids.iter_mut().zip(&s.sticky) {
+                *dst = c.cell;
             }
-        })
+            StickyIds::Small(ids, s.sticky.len())
+        }
     };
-    for cell in cells {
-        cell.insert_before(view, None);
-    }
-}
-
-/// A child was inserted into scroll view `view` (mounting): new cells must
-/// not cover the pinned ones.
-pub(crate) fn child_inserted(view: &NshView) {
-    front_sticky(view);
+    view.move_children_to_end(|v| {
+        let id = v.id();
+        match &sticky {
+            StickyIds::Small(ids, len) => ids[..*len].contains(&id),
+            StickyIds::Set(set) => set.contains(&id),
+        }
+    });
 }
 
 // Mount items.
@@ -297,17 +411,34 @@ pub(crate) fn content(surface: &Rc<Surface>, view: &NshView, size: Size<Points>)
     shared::content(&Host::new(surface, view), size);
 }
 
+/// The scroll view's frame changed size (nothing for other views).
+pub(crate) fn resized(surface: &Rc<Surface>, view: &NshView) {
+    shared::resized(&Host::new(surface, view));
+    // Its own bar sits on its visible part, which its size changes too (the
+    // shared logic only pins it again when the offset moves).
+    if has_bar(view) {
+        pin_sticky(surface, view);
+    }
+    // Nested bars sit on the visible part of a taller view: a clipping
+    // ancestor that changed size moves that part.
+    if view.state().clips() {
+        pin_descendant_bars(surface, view);
+    }
+}
+
 /// `ScrollBy`.
 pub(crate) fn scroll_by(surface: &Rc<Surface>, view: &NshView, dx: f32, dy: f32) {
     shared::scroll_by(&Host::new(surface, view), point(Points(dx), Points(dy)));
 }
 
-/// `StickyCells`.
-pub(crate) fn sticky(surface: &Rc<Surface>, view: &NshView, cells: Vec<StickyCell>) {
+/// `StickyCells`. Returns whether `view` now has any sticky cells (caller
+/// defers [`front_sticky`] to the end of the batch).
+pub(crate) fn sticky(surface: &Rc<Surface>, view: &NshView, cells: Vec<StickyCell>) -> bool {
+    let has_sticky = !cells.is_empty();
     let old = {
         let mut state = view.state_mut();
         let Some(s) = state.scroll.as_mut() else {
-            return;
+            return false;
         };
         std::mem::replace(&mut s.sticky, cells)
     };
@@ -325,13 +456,19 @@ pub(crate) fn sticky(surface: &Rc<Surface>, view: &NshView, cells: Vec<StickyCel
             });
         }
     }
-    front_sticky(view);
     pin_sticky(surface, view);
+    has_sticky
 }
 
 /// `ScrollBehavior`.
 pub(crate) fn behavior(surface: &Rc<Surface>, view: &NshView, behavior: &ScrollBehavior) {
+    let fade = view.state().scroll.as_ref().map(|s| s.behavior.fading_edge);
     shared::behavior(&Host::new(surface, view), behavior);
+    // The fade is drawn from the behavior alone: the shared logic has
+    // nothing to move or lay out for it, so it is redrawn here.
+    if fade.is_some_and(|f| f != behavior.fading_edge) {
+        view.changed();
+    }
 }
 
 /// `Refreshing`.
@@ -372,6 +509,12 @@ pub(crate) fn pinch_end(surface: &Rc<Surface>, view: &NshView, x: f32, y: f32) {
     shared::pinch_end(&Host::new(surface, view), point(Points(x), Points(y)));
 }
 
+/// A pointer went down in `view`: a running glide or snap after a fling stops
+/// where it is, as a finger catches one on iOS. Whether it caught one.
+pub(crate) fn catch(surface: &Rc<Surface>, view: &NshView) -> bool {
+    shared::catch(&Host::new(surface, view))
+}
+
 /// A finger or pen drag starts scrolling `view` (the mouse never drags
 /// content).
 pub(crate) fn drag_begin(surface: &Rc<Surface>, view: &NshView) {
@@ -400,6 +543,75 @@ pub(crate) fn cancel_input(surface: &Rc<Surface>, view: &NshView) {
 /// indicator shows, or it is pulled down).
 pub(crate) fn indicates(state: &ViewState) -> bool {
     state.scroll.as_ref().is_some_and(ScrollState::indicates)
+}
+
+/// The opacity mask that fades a scroll view's content at the ends of its
+/// axis (`fadingEdgeLength`), as it is scrolled now: `None` when neither
+/// end fades, so nothing is pushed.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct ContentFade {
+    /// Along the x axis (else the y axis).
+    pub(crate) horizontal: bool,
+    /// The viewport's length along the axis: the stops run over it, from
+    /// the view's own edges (not the content inset).
+    pub(crate) length: f32,
+    /// `(opacity, position)` stops, positions in `0..=1` along the axis.
+    pub(crate) stops: [(f32, f32); 4],
+}
+
+/// `state`'s [`ContentFade`], from its offset, viewport and content now.
+///
+/// A mirrored horizontal scroll view counts its offset from the right:
+/// what lies past its left edge is the content past its far end.
+pub(crate) fn content_fade(state: &ViewState) -> Option<ContentFade> {
+    let s = state.scroll.as_ref()?;
+    let fade = s.behavior.fading_edge;
+    if fade.is_none() {
+        return None;
+    }
+    let size = state.frame.size;
+    let max = s.max(size);
+    let (viewport, max, offset) = if s.horizontal {
+        let offset = if s.mirrored { max.x - s.x } else { s.x };
+        (size.width, max.x, offset)
+    } else {
+        (size.height, max.y, s.y)
+    };
+    let (start, end) = shared::fading_edges(fade, viewport, viewport + max, offset);
+    let stops = fade_stops(start, end, viewport.0)?;
+    Some(ContentFade {
+        horizontal: s.horizontal,
+        length: viewport.0,
+        stops,
+    })
+}
+
+/// The mask's `(opacity, position)` stops over a viewport `viewport` long:
+/// the edge's opacity at each end, full opacity `length` points in. `None`
+/// when neither end shows a fade.
+pub(crate) fn fade_stops(start: EdgeFade, end: EdgeFade, viewport: f32) -> Option<[(f32, f32); 4]> {
+    if !(start.is_visible() || end.is_visible()) || viewport <= 0.0 {
+        return None;
+    }
+    // Each length is at most half the viewport, so the stops stay in order.
+    let at = |length: Points| (length.0 / viewport).clamp(0.0, 0.5);
+    Some([
+        (start.edge_opacity(), 0.0),
+        (1.0, at(start.length)),
+        (1.0, 1.0 - at(end.length)),
+        (end.edge_opacity(), 1.0),
+    ])
+}
+
+/// Whether `child` of scroll view `state` is chrome over its viewport, not
+/// content: the built-in scroll bar the core places last in the view,
+/// which it pins to the viewport on both axes (the only cells pinned so).
+/// The fade leaves it alone, as it does the platform's indicator.
+pub(crate) fn pinned_to_viewport(state: &ViewState, child: NodeId) -> bool {
+    state
+        .scroll
+        .as_ref()
+        .is_some_and(|s| s.sticky.iter().any(|c| c.pinned && c.cell == child))
 }
 
 /// Whether a mouse press at `(x, y)` (view coordinates) grabs `view`'s
@@ -674,13 +886,13 @@ pub(crate) fn key(surface: &Rc<Surface>, event: &KeyEvent, x: f32, y: f32) -> bo
     let Some((horizontal, m)) = key_move(event) else {
         return false;
     };
-    if crate::text_input::focused(surface).is_some() {
-        return false;
-    }
     // The root of the window the key came to, as for the pointer's input:
     // in a window of the app's own (`<Window>`, the main one included) a
     // pick from the surface's root stops at the window's node.
     let root = surface.input_root();
+    if crate::text_input::focused_in(surface, root.id()).is_some() {
+        return false;
+    }
     let (w, h) = {
         let size = root.state().frame.size;
         (size.width.0, size.height.0)
@@ -695,7 +907,7 @@ pub(crate) fn key(surface: &Rc<Surface>, event: &KeyEvent, x: f32, y: f32) -> bo
         return false;
     };
     // Left and Right follow what they show in a right-to-left list.
-    shared::key_scroll(&Host::new(surface, &view), m, horizontal);
+    shared::desktop_key_scroll(&Host::new(surface, &view), m, horizontal);
     true
 }
 
@@ -815,6 +1027,205 @@ mod tests {
         let host = Host::new(&surface, &view);
         shared::frame(&host, host.now() + 12.0);
         assert!(view.state().scroll.as_ref().unwrap().y < visible);
+    }
+
+    #[test]
+    fn fade_stops_run_from_each_edge_opacity_to_full_over_its_length() {
+        let edge = |length: f32, strength: f32| EdgeFade {
+            length: Points(length),
+            strength,
+        };
+        assert_eq!(fade_stops(edge(0.0, 0.0), edge(0.0, 0.0), 100.0), None);
+        // Grown in at the start only: the end stays opaque.
+        assert_eq!(
+            fade_stops(edge(20.0, 0.5), edge(10.0, 0.0), 100.0),
+            Some([(0.5, 0.0), (1.0, 0.2), (1.0, 0.9), (1.0, 1.0)])
+        );
+        assert_eq!(
+            fade_stops(edge(20.0, 1.0), edge(10.0, 1.0), 100.0),
+            Some([(0.0, 0.0), (1.0, 0.2), (1.0, 0.9), (0.0, 1.0)])
+        );
+        assert_eq!(fade_stops(edge(20.0, 1.0), edge(0.0, 0.0), 0.0), None);
+    }
+
+    #[test]
+    fn the_content_fade_follows_the_offset_along_the_axis() {
+        let view = scroll_view(200.0, 100.0, (200.0, 300.0), false);
+        assert_eq!(content_fade(&view.state()), None, "no fade set");
+        view.state_mut()
+            .scroll
+            .as_mut()
+            .unwrap()
+            .behavior
+            .fading_edge = nsh_core::FadingEdge::both(Points(20.0));
+        // At the top: only the bottom fades, over the view's height.
+        let fade = content_fade(&view.state()).unwrap();
+        assert!(!fade.horizontal);
+        assert_eq!(fade.length, 100.0);
+        assert_eq!(fade.stops, [(1.0, 0.0), (1.0, 0.2), (1.0, 0.8), (0.0, 1.0)]);
+        // Half the length down: the top fade is half grown in.
+        view.state_mut().scroll.as_mut().unwrap().y = Points(10.0);
+        assert_eq!(content_fade(&view.state()).unwrap().stops[0], (0.5, 0.0));
+        // At the end: only the top fades.
+        view.state_mut().scroll.as_mut().unwrap().y = Points(200.0);
+        let stops = content_fade(&view.state()).unwrap().stops;
+        assert_eq!((stops[0], stops[3]), ((0.0, 0.0), (1.0, 1.0)));
+
+        // A row fades along its width; content that fits does not fade.
+        let row = scroll_view(100.0, 40.0, (400.0, 40.0), true);
+        row.state_mut()
+            .scroll
+            .as_mut()
+            .unwrap()
+            .behavior
+            .fading_edge = nsh_core::FadingEdge {
+            start: Points(0.0),
+            end: Points(30.0),
+        };
+        let fade = content_fade(&row.state()).unwrap();
+        assert!(fade.horizontal);
+        assert_eq!(fade.stops[2], (1.0, 0.7));
+        row.state_mut().scroll.as_mut().unwrap().content =
+            nsh_core::geometry::size(Points(80.0), Points(40.0));
+        assert_eq!(content_fade(&row.state()), None);
+    }
+
+    #[test]
+    fn horizontal_fading_edges_follow_the_mirroring() {
+        let assert_stops = |got: Option<ContentFade>, want: [(f32, f32); 4]| {
+            let fade = got.expect("a fade");
+            assert!(fade.horizontal);
+            assert_eq!(fade.length, 200.0);
+            for (g, w) in fade.stops.iter().zip(want.iter()) {
+                assert!(
+                    (g.0 - w.0).abs() < 1e-5 && (g.1 - w.1).abs() < 1e-5,
+                    "{:?} != {want:?}",
+                    fade.stops
+                );
+            }
+        };
+
+        let row = scroll_view(200.0, 50.0, (400.0, 50.0), true);
+        row.state_mut()
+            .scroll
+            .as_mut()
+            .unwrap()
+            .behavior
+            .fading_edge = nsh_core::FadingEdge {
+            start: Points(10.0),
+            end: Points(40.0),
+        };
+
+        // LTR: offset 0 is at the left, so only the right edge fades.
+        assert_stops(
+            content_fade(&row.state()),
+            [(1.0, 0.0), (1.0, 0.05), (1.0, 0.8), (0.0, 1.0)],
+        );
+        row.state_mut().scroll.as_mut().unwrap().x = Points(5.0);
+        assert_stops(
+            content_fade(&row.state()),
+            [(0.5, 0.0), (1.0, 0.05), (1.0, 0.8), (0.0, 1.0)],
+        );
+        row.state_mut().scroll.as_mut().unwrap().x = Points(200.0);
+        assert_stops(
+            content_fade(&row.state()),
+            [(0.0, 0.0), (1.0, 0.05), (1.0, 0.8), (1.0, 1.0)],
+        );
+
+        // Mirrored (RTL): offset 0 starts at the right, so content overflows
+        // past the left edge (`start`) and nothing lies past the right (`end`).
+        {
+            let mut state = row.state_mut();
+            let s = state.scroll.as_mut().unwrap();
+            s.mirrored = true;
+            s.x = Points(0.0);
+        }
+        assert_stops(
+            content_fade(&row.state()),
+            [(0.0, 0.0), (1.0, 0.05), (1.0, 0.8), (1.0, 1.0)],
+        );
+        // Scrolled 20 pt toward the left: 180 pt past the left, 20 pt past the
+        // right (half of the 40 pt right fade).
+        row.state_mut().scroll.as_mut().unwrap().x = Points(20.0);
+        assert_stops(
+            content_fade(&row.state()),
+            [(0.0, 0.0), (1.0, 0.05), (1.0, 0.8), (0.5, 1.0)],
+        );
+        // Near the end (5 pt left to scroll): half of the 10 pt left fade,
+        // full right fade.
+        row.state_mut().scroll.as_mut().unwrap().x = Points(195.0);
+        assert_stops(
+            content_fade(&row.state()),
+            [(0.5, 0.0), (1.0, 0.05), (1.0, 0.8), (0.0, 1.0)],
+        );
+        // At the end: only the right edge fades.
+        row.state_mut().scroll.as_mut().unwrap().x = Points(200.0);
+        assert_stops(
+            content_fade(&row.state()),
+            [(1.0, 0.0), (1.0, 0.05), (1.0, 0.8), (0.0, 1.0)],
+        );
+        // Overscrolling past either edge clamps to that edge's fade.
+        row.state_mut().scroll.as_mut().unwrap().x = Points(-15.0);
+        assert_stops(
+            content_fade(&row.state()),
+            [(0.0, 0.0), (1.0, 0.05), (1.0, 0.8), (1.0, 1.0)],
+        );
+        row.state_mut().scroll.as_mut().unwrap().x = Points(215.0);
+        assert_stops(
+            content_fade(&row.state()),
+            [(1.0, 0.0), (1.0, 0.05), (1.0, 0.8), (0.0, 1.0)],
+        );
+
+        // Edge lengths larger than half the viewport clamp so stops stay ordered.
+        {
+            let mut state = row.state_mut();
+            let s = state.scroll.as_mut().unwrap();
+            s.behavior.fading_edge = nsh_core::FadingEdge::both(Points(150.0));
+            s.x = Points(100.0);
+        }
+        assert_stops(
+            content_fade(&row.state()),
+            [(0.0, 0.0), (1.0, 0.5), (1.0, 0.5), (0.0, 1.0)],
+        );
+
+        // Content that fits does not fade when mirrored either.
+        {
+            let mut state = row.state_mut();
+            let s = state.scroll.as_mut().unwrap();
+            s.content = nsh_core::geometry::size(Points(150.0), Points(50.0));
+            s.x = Points(0.0);
+        }
+        assert_eq!(content_fade(&row.state()), None);
+
+        // Vertical views ignore `mirrored`.
+        let col = scroll_view(50.0, 100.0, (50.0, 300.0), false);
+        {
+            let mut state = col.state_mut();
+            let s = state.scroll.as_mut().unwrap();
+            s.mirrored = true;
+            s.behavior.fading_edge = nsh_core::FadingEdge::both(Points(20.0));
+        }
+        let fade = content_fade(&col.state()).unwrap();
+        assert!(!fade.horizontal);
+        assert_eq!(fade.stops, [(1.0, 0.0), (1.0, 0.2), (1.0, 0.8), (0.0, 1.0)]);
+    }
+
+    #[test]
+    fn only_cells_pinned_to_the_viewport_are_left_unfaded() {
+        let view = scroll_view(200.0, 100.0, (200.0, 300.0), false);
+        let cell = |id, pinned| {
+            let mut c = StickyCell::default();
+            c.cell = id;
+            c.pinned = pinned;
+            c
+        };
+        view.state_mut().scroll.as_mut().unwrap().sticky = vec![cell(4, false), cell(6, true)];
+        assert!(
+            !pinned_to_viewport(&view.state(), 4),
+            "a sticky header is content"
+        );
+        assert!(pinned_to_viewport(&view.state(), 6), "the built-in bar");
+        assert!(!pinned_to_viewport(&view.state(), 8));
     }
 
     #[test]

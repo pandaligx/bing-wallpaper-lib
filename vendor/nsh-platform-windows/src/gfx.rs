@@ -60,6 +60,7 @@ use windows::{
                 IDXGIDevice1, IDXGIDevice3, IDXGIFactory2, IDXGISurface, IDXGISwapChain1,
                 IDXGISwapChain2,
             },
+            Gdi::InvalidateRect,
         },
         System::Threading::{
             RegisterWaitForSingleObject, UnregisterWait, UnregisterWaitEx, WT_EXECUTEINWAITTHREAD,
@@ -103,6 +104,51 @@ fn forced_warp() -> bool {
     std::env::var_os("NSH_WINDOWS_FORCE_WARP").is_some_and(|v| v == "1")
 }
 
+#[cfg(test)]
+static BUDGET_CLEAR_GATE: std::sync::RwLock<()> = std::sync::RwLock::new(());
+
+#[cfg(test)]
+thread_local! {
+    static FAIL_NEXT_SWAP_CREATE: Cell<Option<windows::core::HRESULT>> = const { Cell::new(None) };
+    static FAIL_NEXT_RESIZE: Cell<Option<windows::core::HRESULT>> = const { Cell::new(None) };
+    static FAIL_NEXT_TARGET: Cell<Option<windows::core::HRESULT>> = const { Cell::new(None) };
+    static FAIL_EVERY_TARGET: Cell<Option<windows::core::HRESULT>> = const { Cell::new(None) };
+    static FAIL_NEXT_PRESENT: Cell<Option<windows::core::HRESULT>> = const { Cell::new(None) };
+    static FAIL_NEXT_REGISTER_WAIT: Cell<bool> = const { Cell::new(false) };
+    static OWNS_BUDGET_CLEAR_GATE: Cell<bool> = const { Cell::new(false) };
+}
+
+#[cfg(test)]
+pub(crate) fn fail_next_swap_create(hr: windows::core::HRESULT) {
+    FAIL_NEXT_SWAP_CREATE.with(|f| f.set(Some(hr)));
+}
+
+#[cfg(test)]
+pub(crate) fn fail_next_resize(hr: windows::core::HRESULT) {
+    FAIL_NEXT_RESIZE.with(|f| f.set(Some(hr)));
+}
+
+/// Every `target()` fails with `hr` until called again with `None`.
+#[cfg(test)]
+pub(crate) fn fail_every_target(hr: Option<windows::core::HRESULT>) {
+    FAIL_EVERY_TARGET.with(|f| f.set(hr));
+}
+
+#[cfg(test)]
+pub(crate) fn fail_next_target(hr: windows::core::HRESULT) {
+    FAIL_NEXT_TARGET.with(|f| f.set(Some(hr)));
+}
+
+#[cfg(test)]
+pub(crate) fn fail_next_present(hr: windows::core::HRESULT) {
+    FAIL_NEXT_PRESENT.with(|f| f.set(Some(hr)));
+}
+
+#[cfg(test)]
+pub(crate) fn fail_next_register_wait() {
+    FAIL_NEXT_REGISTER_WAIT.with(|f| f.set(true));
+}
+
 /// The thread's devices, made on first use.
 pub(crate) fn get() -> Result<std::rc::Rc<Gfx>> {
     TRIMMED.with(|t| t.set(false));
@@ -124,8 +170,9 @@ pub(crate) fn get() -> Result<std::rc::Rc<Gfx>> {
     Ok(g)
 }
 
-/// Releases transient Direct2D/Direct3D caches and cached image GPU bitmaps,
-/// and trims driver-managed GPU memory when no window on this thread is visible
+/// Releases transient Direct2D/Direct3D caches, cached image GPU bitmaps, and
+/// unleased decoded images from the core image budget, trims driver-managed GPU
+/// memory, and releases process memory when no window on this thread is visible
 /// and unminimized.
 pub(crate) fn trim() {
     if TRIMMED.with(|t| t.replace(true)) {
@@ -133,21 +180,30 @@ pub(crate) fn trim() {
     }
     crate::render::clear_motion_caches();
     crate::decor::clear_caches();
+    crate::canvas::clear_spare_tiles();
     crate::image::clear_bitmaps();
-    let gfx = GFX.with(|g| g.borrow().clone());
-    let Some(gfx) = gfx else { return };
-    // SAFETY: COM calls on the live single-threaded graphics devices; flushing
-    // the immediate context drops deferred references to released swap chains
-    // and bitmaps before Direct2D/DXGI trim their internal pools.
-    unsafe {
-        gfx.dc.SetTarget(None);
-        if let Ok(ctx) = gfx.d3d.GetImmediateContext() {
-            ctx.ClearState();
-            ctx.Flush();
-        }
-        gfx.device.ClearResources(0);
-        if let Ok(dxgi3) = gfx.d3d.cast::<IDXGIDevice3>() {
-            dxgi3.Trim();
+    // Drop unleased decoded CPU images after releasing GPU bitmaps so both
+    // driver pools and process heaps can reclaim the freed buffers below.
+    #[cfg(test)]
+    let _budget_guard = (!OWNS_BUDGET_CLEAR_GATE.with(Cell::get))
+        .then(|| BUDGET_CLEAR_GATE.read().unwrap_or_else(|e| e.into_inner()));
+    nsh_core::image::budget().clear();
+    #[cfg(test)]
+    drop(_budget_guard);
+    if let Some(gfx) = GFX.with(|g| g.borrow().clone()) {
+        // SAFETY: COM calls on the live single-threaded graphics devices; flushing
+        // the immediate context drops deferred references to released swap chains
+        // and bitmaps before Direct2D/DXGI trim their internal pools.
+        unsafe {
+            gfx.dc.SetTarget(None);
+            if let Ok(ctx) = gfx.d3d.GetImmediateContext() {
+                ctx.ClearState();
+                ctx.Flush();
+            }
+            gfx.device.ClearResources(0);
+            if let Ok(dxgi3) = gfx.d3d.cast::<IDXGIDevice3>() {
+                dxgi3.Trim();
+            }
         }
     }
     crate::app::release_process_memory();
@@ -183,12 +239,14 @@ pub(crate) fn lost() {
     let _ = TRIMMED.try_with(|t| t.set(false));
 }
 
-/// Drops this UI thread's cached Direct2D / Direct3D resources once its last
-/// surface closes, so main-thread callers never release COM devices inside
-/// `ExitProcess` TLS destructors or after `OleUninitialize`.
+/// Drops this UI thread's cached Direct2D / Direct3D resources and its
+/// backdrops' compositor once its last surface closes, so main-thread callers
+/// never release COM objects inside `ExitProcess` TLS destructors or after
+/// `OleUninitialize`.
 pub(crate) fn release_thread_resources() {
     clear_device_caches();
     crate::native::clear_thread_cache();
+    crate::backdrop::clear_thread_cache();
     let _ = GFX.try_with(|g| g.borrow_mut().take());
     let _ = GENERATION.try_with(|g| g.set(g.get() + 1));
     let _ = TRIMMED.try_with(|t| t.set(false));
@@ -467,7 +525,7 @@ pub(crate) struct SwapChain {
     generation: u64,
     history: FlipHistory,
     shown: bool,
-    /// A transparent window's: composed, premultiplied alpha.
+    /// A composition swap chain uses premultiplied alpha even for opaque content.
     premultiplied: bool,
     /// Per-window pacing on the DXGI frame latency object.
     latency: Latency,
@@ -546,18 +604,26 @@ unsafe extern "system" fn latency_signaled(context: *mut std::ffi::c_void, timeo
         (crate::window::WM_NSH_PAINT, 0)
     };
     wake.armed.store(false, Ordering::Release);
+    let hwnd = HWND(wake.hwnd as *mut _);
     // SAFETY: posting to a window of another thread is allowed; a destroyed
     // window just fails. A posted message comes before `WM_PAINT`, which waits
     // for every other message of the thread (and, with several windows
-    // drawing, for their paints in turn).
-    let _ = unsafe {
+    // drawing, for their paints in turn). If posting fails (e.g. queue
+    // exhaustion), fall back to thread-safe `InvalidateRect` so the window
+    // still wakes.
+    if unsafe {
         PostMessageW(
-            Some(HWND(wake.hwnd as *mut _)),
+            Some(hwnd),
             message,
             WPARAM(wake.generation as usize),
             LPARAM(count as isize),
         )
-    };
+    }
+    .is_err()
+    {
+        // SAFETY: `InvalidateRect` is safe from any thread; invalid HWND fails.
+        let _ = unsafe { InvalidateRect(Some(hwnd), None, false) };
+    }
 }
 
 impl Latency {
@@ -639,16 +705,17 @@ impl Latency {
         }
     }
 
-    /// Asks for `WM_NSH_PAINT` when a token is free (once).
-    fn defer(&self) {
+    /// Asks for `WM_NSH_PAINT` when a token is free (once). Returns `false` if
+    /// wait registration failed and the caller should fall back to drawing now.
+    fn defer(&self) -> bool {
         if self.wake.armed.swap(true, Ordering::AcqRel) {
-            return;
+            return true;
         }
         // A callback can finish between ready() and this registration. Its
         // paint message is already on the way and owns the held token.
         if self.wake.holding.load(Ordering::Acquire) {
             self.wake.armed.store(false, Ordering::Release);
-            return;
+            return true;
         }
         let prev = self.wait.replace(HANDLE::default());
         if !prev.is_invalid() {
@@ -657,25 +724,38 @@ impl Latency {
         }
         let context = Arc::into_raw(self.wake.clone());
         let mut wait = HANDLE::default();
-        // SAFETY: the callback only touches the `Arc<Wake>` leaked here; the
-        // handle lives until `Drop`, which unregisters first.
-        let registered = unsafe {
-            RegisterWaitForSingleObject(
-                &mut wait,
-                self.handle,
-                Some(latency_signaled),
-                Some(context as *const _),
-                1000,
-                WT_EXECUTEONLYONCE | WT_EXECUTEINWAITTHREAD,
-            )
+        #[cfg(test)]
+        let force_fail = FAIL_NEXT_REGISTER_WAIT.with(|f| f.replace(false));
+        #[cfg(not(test))]
+        let force_fail = false;
+        let registered = if force_fail {
+            Err(windows::core::Error::from_hresult(
+                windows::Win32::Foundation::E_OUTOFMEMORY,
+            ))
+        } else {
+            // SAFETY: the callback only touches the `Arc<Wake>` leaked here;
+            // the handle lives until `Drop`, which unregisters first.
+            unsafe {
+                RegisterWaitForSingleObject(
+                    &mut wait,
+                    self.handle,
+                    Some(latency_signaled),
+                    Some(context as *const _),
+                    1000,
+                    WT_EXECUTEONLYONCE | WT_EXECUTEINWAITTHREAD,
+                )
+            }
         };
         if registered.is_ok() {
             self.wait.set(wait);
+            true
         } else {
             // SAFETY: not registered: the leaked clone is ours again.
             drop(unsafe { Arc::from_raw(context) });
             self.wake.armed.store(false, Ordering::Release);
-            crate::window::retry_graphics(HWND(self.wake.hwnd as *mut _));
+            // Fall back to drawing: the queue is then bounded by the device.
+            self.wake.holding.store(true, Ordering::Release);
+            false
         }
     }
 }
@@ -751,6 +831,10 @@ impl SwapChain {
         composition: Option<&crate::compose::Composition>,
         continuous: bool,
     ) -> Result<SwapChain> {
+        #[cfg(test)]
+        if let Some(hr) = FAIL_NEXT_SWAP_CREATE.with(|f| f.take()) {
+            return Err(windows::core::Error::from_hresult(hr));
+        }
         if let Some(composition) = composition {
             let size = (size.0.max(1), size.1.max(1));
             let swap = crate::compose::composition_swap_chain(gfx, size, SWAP_CHAIN_FLAGS)?;
@@ -829,9 +913,7 @@ impl SwapChain {
         })
     }
 
-
-    /// A transparent window's (composed, premultiplied alpha).
-    #[cfg(test)]
+    /// Whether this swap chain uses premultiplied alpha for composition.
     pub(crate) fn premultiplied(&self) -> bool {
         self.premultiplied
     }
@@ -856,10 +938,25 @@ impl SwapChain {
     }
 
     /// Underlying swap-chain COM pointer identity, for tests verifying that a
-    /// pre-painted swap chain is preserved across first show.
+    /// pre-painted swap chain is preserved across first show. It tells only
+    /// swap chains alive at the same time apart: a new one can get the address
+    /// of one released before it.
     #[cfg(test)]
     pub(crate) fn raw_ptr(&self) -> usize {
         self.swap.as_raw() as usize
+    }
+
+    #[cfg(test)]
+    pub(crate) fn alpha_mode(&self) -> windows::Win32::Graphics::Dxgi::Common::DXGI_ALPHA_MODE {
+        // SAFETY: the swap chain is live for the duration of the query.
+        unsafe { self.swap.GetDesc1() }.unwrap().AlphaMode
+    }
+
+    /// The generation of the device it was made on: tests tell a swap chain
+    /// made again after a device loss by it.
+    #[cfg(test)]
+    pub(crate) fn generation(&self) -> u64 {
+        self.generation
     }
 
     /// True when it was made on a device that is gone.
@@ -869,6 +966,10 @@ impl SwapChain {
 
     /// Resizes the buffers to `size` pixels.
     pub(crate) fn resize(&mut self, gfx: &Gfx, hwnd: HWND, size: (u32, u32)) -> Result<()> {
+        #[cfg(test)]
+        if let Some(hr) = FAIL_NEXT_RESIZE.with(|f| f.take()) {
+            return Err(windows::core::Error::from_hresult(hr));
+        }
         let size = (size.0.max(1), size.1.max(1));
         let dragging = self.continuous_hwnd.is_some() && !gfx.software
             && crate::window::shell(hwnd).is_some_and(|s| s.sizing.get());
@@ -908,6 +1009,13 @@ impl SwapChain {
 
     /// The bitmap of the back buffer, for the device context to draw into.
     pub(crate) fn target(&mut self, gfx: &Gfx, scale: f32) -> Result<ID2D1Bitmap1> {
+        #[cfg(test)]
+        if let Some(hr) = FAIL_NEXT_TARGET
+            .with(|f| f.take())
+            .or_else(|| FAIL_EVERY_TARGET.with(|f| f.get()))
+        {
+            return Err(windows::core::Error::from_hresult(hr));
+        }
         if self.continuous_hwnd.is_some() && self.repeat_idle {
             if let Some(image) = &self.scene {
                 // SAFETY: this window owns the bitmap on the render thread.
@@ -946,7 +1054,9 @@ impl SwapChain {
     }
 
     pub(crate) fn await_next_present(&self) {
-        self.latency.defer();
+        if !self.latency.defer() {
+            crate::window::retry_graphics(HWND(self.latency.wake.hwnd as *mut _));
+        }
     }
 
     /// Drops the target (a new scale: the bitmap carries its DPI).
@@ -972,8 +1082,7 @@ impl SwapChain {
         if self.latency.ready() {
             true
         } else {
-            self.latency.defer();
-            false
+            !self.latency.defer()
         }
     }
 
@@ -1019,6 +1128,12 @@ impl SwapChain {
     /// Queues the frame drawn for the next vertical blank; `changed`:
     /// the rectangles that differ from the last frame (`None`: all).
     pub(crate) fn present(&mut self, changed: Option<Vec<RECT>>, same_scene: bool) -> Result<()> {
+        #[cfg(test)]
+        if let Some(hr) = FAIL_NEXT_PRESENT.with(|f| f.take()) {
+            self.shown = false;
+            self.history = FlipHistory::new(self.history.buffers);
+            return Err(windows::core::Error::from_hresult(hr));
+        }
         self.copy_scene_to_back_buffer()?;
         if self.continuous_hwnd.is_some() && self.repeat_idle {
             // Follow the ordinary D3D11 window contract at Present. External
@@ -1063,8 +1178,10 @@ impl SwapChain {
             // SAFETY: a COM call on a live swap chain.
             _ => unsafe { self.swap.Present(1, DXGI_PRESENT(0)).ok() },
         };
-        // The token went with the frame.
-        self.latency.wake.holding.store(false, Ordering::Release);
+        if result.is_ok() {
+            // The token went with the presented frame.
+            self.latency.wake.holding.store(false, Ordering::Release);
+        }
         self.shown = result.is_ok();
         if self.shown {
             self.scene_current = self.scene.is_some();
@@ -1200,7 +1317,7 @@ mod flip_history_tests {
         assert_ne!(generation(), old);
         assert!(surface.swap.borrow().is_none());
         RETRY_AFTER.set(Some(std::time::Instant::now() + std::time::Duration::from_secs(1)));
-        assert!(crate::render::frame(surface, false));
+        assert_eq!(crate::render::frame(surface, false), crate::render::FrameResult::Retry);
         assert!(surface.swap.borrow().is_none());
         RETRY_AFTER.set(None);
         crate::render::frame(surface, false);
@@ -1301,5 +1418,124 @@ mod flip_history_tests {
             history.record(None, false);
             assert!(history.to_draw(Some(&[c])).is_none());
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::RwLockWriteGuard;
+
+    use nsh_core::image::{MemoryCache, budget};
+
+    use super::*;
+
+    struct BudgetClearGuard(Option<RwLockWriteGuard<'static, ()>>);
+
+    impl Drop for BudgetClearGuard {
+        fn drop(&mut self) {
+            OWNS_BUDGET_CLEAR_GATE.with(|owns| owns.set(false));
+            drop(self.0.take());
+        }
+    }
+
+    fn lock_budget_clear() -> BudgetClearGuard {
+        let guard = BUDGET_CLEAR_GATE.write().unwrap_or_else(|e| e.into_inner());
+        OWNS_BUDGET_CLEAR_GATE.with(|owns| owns.set(true));
+        BudgetClearGuard(Some(guard))
+    }
+
+    #[test]
+    fn trim_clears_unleased_image_budget_entries_and_preserves_leased_ones() {
+        std::thread::spawn(|| {
+            let _guard = lock_budget_clear();
+            let cache = MemoryCache::new(budget());
+
+            // 1. Before `GFX` is initialized (`GFX` is `None`).
+            assert!(!is_cached());
+            assert!(!is_trimmed());
+
+            let leased = cache.insert("win-gfx-trim-leased", 1_u8, 4096);
+            drop(cache.insert("win-gfx-trim-unleased-no-gfx", 2_u8, 4096));
+            assert!(cache.contains(&"win-gfx-trim-leased"));
+            assert!(cache.contains(&"win-gfx-trim-unleased-no-gfx"));
+
+            trim();
+            assert!(is_trimmed());
+            assert!(
+                cache.contains(&"win-gfx-trim-leased"),
+                "gfx::trim() without initialized Gfx must keep leased decoded images"
+            );
+            assert!(
+                !cache.contains(&"win-gfx-trim-unleased-no-gfx"),
+                "gfx::trim() without initialized Gfx must evict unleased decoded images"
+            );
+
+            // 2. After `GFX` is initialized (`get()` also clears `TRIMMED`).
+            let gfx = get().expect("initialize thread gfx");
+            assert!(is_cached());
+            assert!(!is_trimmed());
+            drop(gfx);
+
+            drop(cache.insert("win-gfx-trim-unleased-with-gfx", 3_u8, 4096));
+            assert!(cache.contains(&"win-gfx-trim-unleased-with-gfx"));
+
+            trim();
+            assert!(is_trimmed());
+            assert!(
+                cache.contains(&"win-gfx-trim-leased"),
+                "gfx::trim() with initialized Gfx must keep leased decoded images"
+            );
+            assert!(
+                !cache.contains(&"win-gfx-trim-unleased-with-gfx"),
+                "gfx::trim() with initialized Gfx must evict unleased decoded images"
+            );
+
+            drop(leased);
+            cache.clear();
+            release_thread_resources();
+        })
+        .join()
+        .expect("isolated gfx trim budget test thread panicked");
+    }
+
+    #[test]
+    fn consecutive_trim_is_noop_until_get_resets_trimmed() {
+        std::thread::spawn(|| {
+            let _guard = lock_budget_clear();
+            let cache = MemoryCache::new(budget());
+
+            drop(cache.insert("win-gfx-trim-first", 1_u8, 4096));
+            trim();
+            assert!(is_trimmed());
+            assert!(!cache.contains(&"win-gfx-trim-first"));
+
+            // A second consecutive trim while already trimmed must be a no-op
+            // and leave entries inserted while trimmed untouched.
+            drop(cache.insert("win-gfx-trim-while-trimmed", 2_u8, 4096));
+            assert!(cache.contains(&"win-gfx-trim-while-trimmed"));
+            trim();
+            assert!(is_trimmed());
+            assert!(
+                cache.contains(&"win-gfx-trim-while-trimmed"),
+                "consecutive gfx::trim() while already trimmed must not re-clear the image budget"
+            );
+
+            // Re-acquiring Gfx resets `TRIMMED`, so the next trim evicts it.
+            let gfx = get().expect("initialize thread gfx");
+            assert!(!is_trimmed());
+            drop(gfx);
+
+            trim();
+            assert!(is_trimmed());
+            assert!(
+                !cache.contains(&"win-gfx-trim-while-trimmed"),
+                "gfx::trim() after gfx::get() must clear the image budget again"
+            );
+
+            cache.clear();
+            release_thread_resources();
+        })
+        .join()
+        .expect("isolated consecutive gfx trim test thread panicked");
     }
 }

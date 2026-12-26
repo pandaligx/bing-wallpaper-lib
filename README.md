@@ -23,6 +23,8 @@ On Windows and Linux, update from 0.3.3 in the app. When the download finishes, 
 
 Version 0.3.4 is distributed through GitHub and GitCode. [Release notes](docs/releases/0.3.4.md#english) · [GitHub Releases](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.4) · [GitCode Releases](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/v0.3.4)
 
+**0.3.5 development build** · Browse [4K and higher Spotlight originals](docs/windows-spotlight.md) and use **Settings → Storage → File name** to customize new downloads, for example `{date}-{title}`. Different pictures from the same day stay separate. The buttons above still point to the signed public release.
+
 ## The home gallery
 
 **Light mode.** The latest Bing photo takes the center of the home page. Use the arrows to explore the past two weeks or pick a month in the sidebar. The screenshots show the Windows 0.3.1 app.

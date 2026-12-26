@@ -27,6 +27,39 @@ test("finishing the last of 29 monthly downloads clears its last progress sample
   await app.waitFor("label:Download progress", { state: "gone", timeout: 1200 });
 });
 
+test("downloads each distinct Spotlight image from the same day exactly once", async () => {
+  const date = "2026-12-11";
+  const ids = ["a", "b", "c"].map(letter => "spotlight-" + letter.repeat(64));
+  const item = { date, description: "", preview: "", thumbnail: "", headline: "Same name" };
+  const pictures = [item, ...ids.map(id => ({ ...item, id, width: 3840, height: 2160 }))];
+  const calls: string[] = [];
+  const app = await open("./App.tsx", {
+    width: 1050, height: 740, locale: "en-US",
+    modules: { "wallpaper-native": {
+      "Library.source": "", "Library.downloadHistory": "[]",
+      "Library.favorites": JSON.stringify(ids.slice(1)),
+      "Library.catalog": JSON.stringify(pictures),
+      "Library.spotlightPoster": "", "Library.spotlightThumbnail": () => "",
+      "Library.beginDownload": null, "Library.finishDownload": null,
+      "Library.progress": "[]", "Library.saveDownloadHistory": null,
+      "Library.download": (key: string) => {
+        calls.push(key);
+        return JSON.stringify({ path: "fixture/" + key + ".jpg", reused: false });
+      },
+    } },
+  });
+  await app.waitFor("latest-photo");
+  await app.press("collection-spotlight");
+  await app.waitFor("photo-" + ids[0]);
+  await app.press("nav-downloads");
+  await app.press("batch-month");
+  await app.press("start-batch");
+  await app.waitUntil(() => app.accessibility("filter-Finished")?.name === "Finished · 3");
+  expect(calls.slice().sort()).toEqual(ids);
+  expect(app.accessibility("filter-Queued")?.name).toBe("Queued · 0");
+  for (const id of ids) await app.waitFor("details-" + id);
+});
+
 test("every day of a six-row month takes a pointer selection in a short download window", async () => {
   const today = new Date();
   const end = new Date(Date.UTC(today.getFullYear(), today.getMonth() + 1, 0));

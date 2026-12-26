@@ -103,8 +103,11 @@ export function CarouselImage(props: { photo: Photo; side?: boolean; shown?: (ph
   }
 
   effect(() => {
-    wanted = props.photo;
-    advance();
+    const next = props.photo;
+    wanted = next;
+    // Start a single transition for the latest request after the row settles.
+    // The slot reads in advance() must not subscribe this effect to its own writes.
+    void Promise.resolve().then(() => { if (mounted && next === wanted) advance(); });
   });
   effect(() => () => {
     mounted = false;

@@ -16,9 +16,10 @@
 // UIA's constants (`UIA_NamePropertyId`, ...) are matched as patterns.
 #![allow(non_upper_case_globals)]
 
-use std::{mem::ManuallyDrop, rc::Rc};
+use std::{cell::RefCell, mem::ManuallyDrop, rc::Rc};
 
 use nsh_core::{AccessibilityCurrent, Checked, Command, NodeId, Points, ROOT_ID, ViewKind};
+use rustc_hash::FxHashMap;
 use windows::{
     Win32::{
         Foundation::{
@@ -32,19 +33,24 @@ use windows::{
                 VARIANT, VT_ARRAY, VT_BOOL, VT_BSTR, VT_I4, VT_R8, VT_UNKNOWN, VariantClear,
             },
         },
-        UI::Accessibility::*,
+        UI::{
+            Accessibility::*,
+            WindowsAndMessaging::{KillTimer, OBJID_CLIENT, SetTimer, USER_TIMER_MINIMUM},
+        },
     },
     core::{
         BOOL, BSTR, Error, HRESULT, IUnknown, IUnknownImpl, Interface, PCWSTR, Result, implement,
     },
 };
 
-use super::{Control, Exposed, Part, part, toggled};
+use super::{Control, Exposed, Part, is_selected, part, toggled_as};
 use crate::{
     geom::Mat4,
     surface::Surface,
-    view::{NshView, ViewState},
+    view::{NshView, ViewState, WeakView},
 };
+
+mod text;
 
 // --- VARIANTs --------------------------------------------------------------
 
@@ -131,6 +137,18 @@ impl Var {
         Ok(var)
     }
 
+    /// A COM object (`VT_UNKNOWN`, AddRef'd).
+    fn unknown(v: &IUnknown) -> Var {
+        let mut var = Var::empty();
+        // SAFETY: a fresh VARIANT takes its own reference.
+        unsafe {
+            let inner = &mut *var.0.Anonymous.Anonymous;
+            inner.vt = VT_UNKNOWN;
+            inner.Anonymous.punkVal = ManuallyDrop::new(Some(v.clone()));
+        }
+        var
+    }
+
     /// Hands the value over (UIA frees it).
     fn into_raw(self) -> VARIANT {
         let this = ManuallyDrop::new(self);
@@ -183,6 +201,10 @@ fn target(key: u64, id: NodeId) -> Result<Target> {
         .ok()
         .and_then(|m| m.views.get(id))
         .ok_or_else(not_available)?;
+    let window = window_of(&surface, &view);
+    if crate::system::dialog_shown_in(&surface, window) {
+        return Err(not_available());
+    }
     match super::exposed(&view) {
         Ok(Some(e)) if e == view => Ok(Target { surface, view }),
         _ => Err(not_available()),
@@ -244,21 +266,151 @@ fn tree_of(surface: &Surface, view: &NshView) -> NodeId {
     }
 }
 
+/// Cache key for ordered accessible children during UIA tree navigation.
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+enum SiblingKey {
+    Parent(usize),
+    Top(u64, NodeId),
+}
+
+struct CachedSiblings {
+    views: Vec<WeakView>,
+    positions: FxHashMap<usize, usize>,
+}
+
+impl CachedSiblings {
+    fn from_views(views: Vec<NshView>) -> Self {
+        let mut positions = FxHashMap::with_capacity_and_hasher(views.len(), Default::default());
+        let mut weak = Vec::with_capacity(views.len());
+        for (i, view) in views.into_iter().enumerate() {
+            positions.insert(view.ptr_id(), i);
+            weak.push(view.downgrade());
+        }
+        Self {
+            views: weak,
+            positions,
+        }
+    }
+
+    fn first(&self) -> Option<NshView> {
+        self.views.first().and_then(WeakView::upgrade)
+    }
+
+    fn last(&self) -> Option<NshView> {
+        self.views.last().and_then(WeakView::upgrade)
+    }
+
+    fn is_last(&self, view: &NshView) -> bool {
+        self.positions
+            .get(&view.ptr_id())
+            .is_some_and(|&i| i + 1 == self.views.len())
+    }
+
+    fn step(&self, view: &NshView, next: bool) -> Option<NshView> {
+        let i = *self.positions.get(&view.ptr_id())?;
+        let target = if next { i + 1 } else { i.checked_sub(1)? };
+        self.views.get(target).and_then(WeakView::upgrade)
+    }
+}
+
+#[derive(Default)]
+struct SiblingCache {
+    stamp: (u64, u64),
+    entries: FxHashMap<SiblingKey, CachedSiblings>,
+}
+
+thread_local! {
+    /// Ordered accessible children cached across consecutive UIA `Navigate`
+    /// calls on the same unchanged view tree, avoiding $O(N^2 \log N)$ sorts
+    /// and linear sibling scans during full-tree traversal.
+    static SIBLING_CACHE: RefCell<SiblingCache> = RefCell::default();
+}
+
+/// Drops cached sibling lists (e.g. after a mount batch or structural change).
+pub(super) fn clear_sibling_cache() {
+    SIBLING_CACHE.with(|c| c.borrow_mut().entries.clear());
+}
+
+fn with_cached_siblings<R>(
+    key: SiblingKey,
+    build: impl FnOnce() -> Vec<NshView>,
+    f: impl FnOnce(&CachedSiblings) -> R,
+) -> R {
+    let now = (crate::view::change_stamp(), crate::view::state_stamp());
+    let mut f = Some(f);
+    let hit = SIBLING_CACHE.with(|c| {
+        let cache = c.borrow();
+        if cache.stamp == now {
+            cache
+                .entries
+                .get(&key)
+                .map(|entry| f.take().expect("closure called once")(entry))
+        } else {
+            None
+        }
+    });
+    if let Some(res) = hit {
+        return res;
+    }
+    let entry = CachedSiblings::from_views(build());
+    let res = f.take().expect("closure called once")(&entry);
+    SIBLING_CACHE.with(|c| {
+        let mut cache = c.borrow_mut();
+        if cache.stamp != now {
+            cache.entries.clear();
+            cache.stamp = now;
+        }
+        cache.entries.insert(key, entry);
+    });
+    res
+}
+
 /// The elements at the top of tree `tree`: a window's root view's, but those
 /// an open popup exposes; an open popup's overlay, or the elements in it.
 fn top_elements(surface: &Surface, tree: NodeId) -> Vec<NshView> {
     if let Some(popup) = crate::popup::exposed(surface, tree) {
+        if crate::system::dialog_shown_in(surface, popup.host_root) {
+            return Vec::new();
+        }
         return match control_of(&popup.view) {
             Some(_) => vec![popup.view],
             None => super::element_children(&popup.view, true),
         };
     }
+    if crate::system::dialog_shown_in(surface, tree) {
+        return Vec::new();
+    }
     let Some((root, _)) = window(surface, tree) else {
         return Vec::new();
     };
+    // A modal open in the window leaves the views behind it out, as it
+    // keeps the keyboard from them.
+    let (root, root_is_modal) = match crate::navigation::modal_of(surface, tree) {
+        Some(modal) => (modal, true),
+        None => (root, false),
+    };
+    if root_is_modal && matches!(super::exposed(&root), Ok(Some(e)) if e == root) {
+        return vec![root];
+    }
     let mut kids = super::element_children(&root, true);
     kids.retain(|v| tree_of(surface, v) == tree);
     kids
+}
+
+/// Whether `view` is left out of its tree by a modal open over it.
+fn behind_modal(surface: &Surface, tree: NodeId, view: &NshView) -> bool {
+    crate::navigation::modal_of(surface, tree).is_some_and(|m| !is_within(&m, view))
+}
+
+fn is_within(ancestor: &NshView, view: &NshView) -> bool {
+    let mut at = Some(view.clone());
+    while let Some(v) = at {
+        if &v == ancestor {
+            return true;
+        }
+        at = v.parent_view();
+    }
+    false
 }
 
 /// Pixels per point in window `window`: a window of the app's own has the
@@ -295,9 +447,15 @@ fn intersect(a: Area, b: Area) -> Area {
     (x, y, (r - x).max(0.0), (bottom - y).max(0.0))
 }
 
-/// The view's bounds in root points, and whether any of it shows (inside
-/// the window and the views that clip it).
-fn placement(view: &NshView) -> Option<(Area, bool)> {
+/// View coordinates to root points, with the clip applied by the window
+/// and ancestors. Text providers also need the actual visible portion.
+struct Placement {
+    to_root: Mat4,
+    bounds: Area,
+    visible: Option<Area>,
+}
+
+fn placement(view: &NshView) -> Option<Placement> {
     let mut chain = vec![view.clone()];
     while let Some(p) = chain.last().and_then(NshView::parent_view) {
         chain.push(p);
@@ -331,7 +489,11 @@ fn placement(view: &NshView) -> Option<(Area, bool)> {
     let s = view.try_state()?;
     let bounds = m.bounds(0.0, 0.0, s.frame.size.width.0, s.frame.size.height.0)?;
     let shown = intersect(bounds, clip);
-    Some((bounds, shown.2 > 0.0 && shown.3 > 0.0 && s.opacity() > 0.0))
+    Some(Placement {
+        to_root: m,
+        bounds,
+        visible: (shown.2 > 0.0 && shown.3 > 0.0 && s.opacity() > 0.0).then_some(shown),
+    })
 }
 
 /// The client area's origin on the screen (pixels).
@@ -370,11 +532,19 @@ fn hit(view: &NshView, m: &Mat4, x: f32, y: f32) -> Option<NshView> {
 
 // --- Events ----------------------------------------------------------------
 
-/// Views came or went: the tree under the root is read again.
+/// Every UIA tree root of `surface` that receives `ChildrenInvalidated`:
+/// the main window, each app window, and each open popup overlay.
+fn structure_roots(surface: &Surface) -> Vec<NodeId> {
+    let mut roots = vec![ROOT_ID];
+    roots.extend(crate::app_window::ids(surface));
+    roots.extend(crate::popup::exposed_ids(surface));
+    roots
+}
+
+/// Views came or went: the tree under each root is read again.
 pub(super) fn structure_changed(surface: &Rc<Surface>) {
-    let mut windows = vec![ROOT_ID];
-    windows.extend(crate::app_window::ids(surface));
-    for window in windows {
+    clear_sibling_cache();
+    for window in structure_roots(surface) {
         let root: IRawElementProviderSimple = Root {
             key: surface.key(),
             window,
@@ -414,6 +584,124 @@ fn expand_state(e: Option<bool>) -> ExpandCollapseState {
     }
 }
 
+fn diff_properties(old: &Exposed, new: &Exposed, mut emit: impl FnMut(UIA_PROPERTY_ID, Var, Var)) {
+    if old.help != new.help {
+        emit(
+            UIA_HelpTextPropertyId,
+            Var::opt_str(old.help.as_deref()),
+            Var::opt_str(new.help.as_deref()),
+        );
+    }
+    if old.description != new.description {
+        emit(
+            UIA_FullDescriptionPropertyId,
+            Var::opt_str(old.description.as_deref()),
+            Var::opt_str(new.description.as_deref()),
+        );
+    }
+    if old.enabled != new.enabled {
+        emit(
+            UIA_IsEnabledPropertyId,
+            Var::bool(old.enabled),
+            Var::bool(new.enabled),
+        );
+    }
+    if old.checked != new.checked {
+        emit(
+            UIA_ToggleToggleStatePropertyId,
+            Var::i32(toggle_state(old.checked).0),
+            Var::i32(toggle_state(new.checked).0),
+        );
+    }
+    if old.expanded != new.expanded {
+        emit(
+            UIA_ExpandCollapseExpandCollapseStatePropertyId,
+            Var::i32(expand_state(old.expanded).0),
+            Var::i32(expand_state(new.expanded).0),
+        );
+    }
+    if old.selected != new.selected {
+        emit(
+            UIA_SelectionItemIsSelectedPropertyId,
+            Var::bool(old.selected),
+            Var::bool(new.selected),
+        );
+    }
+    if old.busy != new.busy {
+        emit(
+            UIA_ItemStatusPropertyId,
+            Var::str(if old.busy { "busy" } else { "" }),
+            Var::str(if new.busy { "busy" } else { "" }),
+        );
+    }
+    if old.invalid != new.invalid {
+        emit(
+            UIA_IsDataValidForFormPropertyId,
+            Var::bool(!old.invalid),
+            Var::bool(!new.invalid),
+        );
+    }
+    if old.current != new.current || old.invalid != new.invalid {
+        emit(
+            UIA_AriaPropertiesPropertyId,
+            Var::opt_str(aria_properties_from(old.current, old.invalid).as_deref()),
+            Var::opt_str(aria_properties_from(new.current, new.invalid).as_deref()),
+        );
+    }
+    if old.level != new.level && old.control == new.control {
+        match new.control {
+            Some(Control::Heading) => {
+                let old_id = heading_level_id(old.level);
+                let new_id = heading_level_id(new.level);
+                if old_id != new_id {
+                    emit(
+                        UIA_HeadingLevelPropertyId,
+                        Var::i32(old_id),
+                        Var::i32(new_id),
+                    );
+                }
+            }
+            Some(Control::TreeItem) => {
+                emit(
+                    UIA_LevelPropertyId,
+                    tree_level_var(old.level),
+                    tree_level_var(new.level),
+                );
+            }
+            _ => {}
+        }
+    }
+    if old.range != new.range
+        && let Some((new_min, new_max, new_now)) = new.range
+    {
+        let (old_min, old_max, old_now) = match old.range {
+            Some((min, max, now)) => (Some(min), Some(max), Some(now)),
+            None => (None, None, None),
+        };
+        if old_min != Some(new_min) {
+            emit(
+                UIA_RangeValueMinimumPropertyId,
+                old_min.map_or_else(Var::empty, Var::f64),
+                Var::f64(new_min),
+            );
+        }
+        if old_max != Some(new_max) {
+            emit(
+                UIA_RangeValueMaximumPropertyId,
+                old_max.map_or_else(Var::empty, Var::f64),
+                Var::f64(new_max),
+            );
+        }
+        if old_now != Some(new_now) {
+            emit(
+                UIA_RangeValueValuePropertyId,
+                old_now.map_or_else(Var::empty, Var::f64),
+                Var::f64(new_now),
+            );
+        }
+    }
+}
+
 /// The element `view` exposes other states than before.
 pub(super) fn changed(surface: &Rc<Surface>, view: &NshView, old: &Exposed, new: &Exposed) {
     let p = simple(surface.key(), Some(view));
@@ -427,84 +715,12 @@ pub(super) fn changed(surface: &Rc<Surface>, view: &NshView, old: &Exposed, new:
             Var::opt_str(name.as_deref()),
         );
     }
-    if old.help != new.help {
-        property_changed(
-            &p,
-            UIA_HelpTextPropertyId,
-            Var::opt_str(old.help.as_deref()),
-            Var::opt_str(new.help.as_deref()),
-        );
-    }
-    if old.description != new.description {
-        property_changed(
-            &p,
-            UIA_FullDescriptionPropertyId,
-            Var::opt_str(old.description.as_deref()),
-            Var::opt_str(new.description.as_deref()),
-        );
-    }
-    if old.enabled != new.enabled {
-        property_changed(
-            &p,
-            UIA_IsEnabledPropertyId,
-            Var::bool(old.enabled),
-            Var::bool(new.enabled),
-        );
-    }
-    if old.checked != new.checked {
-        property_changed(
-            &p,
-            UIA_ToggleToggleStatePropertyId,
-            Var::i32(toggle_state(old.checked).0),
-            Var::i32(toggle_state(new.checked).0),
-        );
-    }
-    if old.expanded != new.expanded {
-        property_changed(
-            &p,
-            UIA_ExpandCollapseExpandCollapseStatePropertyId,
-            Var::i32(expand_state(old.expanded).0),
-            Var::i32(expand_state(new.expanded).0),
-        );
-    }
-    if old.selected != new.selected {
-        property_changed(
-            &p,
-            UIA_SelectionItemIsSelectedPropertyId,
-            Var::bool(old.selected),
-            Var::bool(new.selected),
-        );
-        if new.selected {
-            // SAFETY: plain call.
-            let _ =
-                unsafe { UiaRaiseAutomationEvent(&p, UIA_SelectionItem_ElementSelectedEventId) };
-        }
-    }
-    if old.busy != new.busy {
-        property_changed(
-            &p,
-            UIA_ItemStatusPropertyId,
-            Var::str(if old.busy { "busy" } else { "" }),
-            Var::str(if new.busy { "busy" } else { "" }),
-        );
-    }
-    if old.invalid != new.invalid {
-        property_changed(
-            &p,
-            UIA_IsDataValidForFormPropertyId,
-            Var::bool(!old.invalid),
-            Var::bool(!new.invalid),
-        );
-    }
-    if old.now != new.now
-        && let Some(now) = new.now
-    {
-        property_changed(
-            &p,
-            UIA_RangeValueValuePropertyId,
-            old.now.map_or_else(Var::empty, |v| Var::f64(v as f64)),
-            Var::f64(now as f64),
-        );
+    diff_properties(old, new, |id, old_val, new_val| {
+        property_changed(&p, id, old_val, new_val);
+    });
+    if old.selected != new.selected && new.selected {
+        // SAFETY: plain call.
+        let _ = unsafe { UiaRaiseAutomationEvent(&p, UIA_SelectionItem_ElementSelectedEventId) };
     }
     if old.controls != new.controls
         && let Ok(val) = controller_for(surface.key(), &new.controls)
@@ -524,11 +740,23 @@ fn controller_for(key: u64, controls: &[NodeId]) -> Result<Var> {
     Var::providers(&providers)
 }
 
+fn heading_level_id(level: Option<u32>) -> i32 {
+    // `HeadingLevel1` to `HeadingLevel9`; level 1 without one.
+    HeadingLevel1.0 + level.unwrap_or(1).clamp(1, 9) as i32 - 1
+}
+
+fn tree_level_var(level: Option<u32>) -> Var {
+    match level {
+        Some(level) => Var::i32(level.min(i32::MAX as u32) as i32),
+        None => Var::empty(),
+    }
+}
+
 /// ARIA's `aria-current` and `aria-invalid` as browsers expose them
 /// (`AriaProperties`: `name=value` pairs split by `;`); `None` without
 /// either.
-fn aria_properties(s: &nsh_core::AccessibilityState) -> Option<String> {
-    let current = s.current.map(|current| match current {
+fn aria_properties_from(current: Option<AccessibilityCurrent>, invalid: bool) -> Option<String> {
+    let current = current.map(|current| match current {
         AccessibilityCurrent::True => "current=true",
         AccessibilityCurrent::Page => "current=page",
         AccessibilityCurrent::Step => "current=step",
@@ -538,9 +766,13 @@ fn aria_properties(s: &nsh_core::AccessibilityState) -> Option<String> {
     });
     let parts: Vec<&str> = current
         .into_iter()
-        .chain(s.invalid.then_some("invalid=true"))
+        .chain(invalid.then_some("invalid=true"))
         .collect();
     (!parts.is_empty()).then(|| parts.join(";"))
+}
+
+fn aria_properties(s: &nsh_core::AccessibilityState) -> Option<String> {
+    aria_properties_from(s.current, s.invalid)
 }
 
 /// The name of `view` (an element that groups its content) changed with
@@ -581,15 +813,176 @@ pub(super) fn notify(surface: &Rc<Surface>, view: Option<&NshView>, text: &str, 
     };
 }
 
-/// The focus moved to `view`.
-pub(super) fn focus_changed(surface: &Rc<Surface>, view: &NshView) {
+/// An input's text changed: its value and its Text pattern.
+pub(super) fn field_text_changed(surface: &Rc<Surface>, view: &NshView, value: &str) {
     let p = simple(surface.key(), Some(view));
+    property_changed(&p, UIA_ValueValuePropertyId, Var::empty(), Var::str(value));
+    // SAFETY: plain call.
+    let _ = unsafe { UiaRaiseAutomationEvent(&p, UIA_Text_TextChangedEventId) };
+}
+
+/// An input's caret or selection moved.
+pub(super) fn field_selection_changed(surface: &Rc<Surface>, view: &NshView) {
+    let p = simple(surface.key(), Some(view));
+    // SAFETY: plain call.
+    let _ = unsafe { UiaRaiseAutomationEvent(&p, UIA_Text_TextSelectionChangedEventId) };
+}
+
+/// A live region's content changed.
+pub(super) fn live_region_changed(surface: &Rc<Surface>, view: &NshView) {
+    let p = simple(surface.key(), Some(view));
+    // SAFETY: plain call.
+    let _ = unsafe { UiaRaiseAutomationEvent(&p, UIA_LiveRegionChangedEventId) };
+}
+
+#[derive(Clone, Copy)]
+enum FocusTarget {
+    Element(u64, NodeId),
+    SystemDialog(u64, u64, Option<crate::system::DialogFocus>),
+}
+
+thread_local! {
+    /// The element whose focus event waits for the next turn of the
+    /// message loop, by surface key.
+    static FOCUS_EVENT: std::cell::Cell<Option<FocusTarget>> = const { std::cell::Cell::new(None) };
+}
+
+fn schedule_focus(focus: FocusTarget) {
+    let pending = FOCUS_EVENT.replace(Some(focus)).is_some();
+    if !pending {
+        // SAFETY: a thread timer with a plain callback; failing, the event
+        // is raised at once.
+        let timer = unsafe { SetTimer(None, 0, USER_TIMER_MINIMUM, Some(raise_focus_changed)) };
+        if timer == 0 {
+            FOCUS_EVENT.set(None);
+            raise_focus_target(focus);
+        }
+    }
+}
+
+/// The focus moved to `view`. Raised on the next turn of the message loop:
+/// UI Automation drops a focus event raised while the change that moved it
+/// is still being applied (a menu opening or closing, a dialog presented),
+/// and only the last element of a run of moves (the button that opens a
+/// dialog, then the dialog's field) is read.
+pub(super) fn focus_changed(surface: &Rc<Surface>, view: &NshView) {
+    schedule_focus(FocusTarget::Element(surface.key(), view.id()));
+}
+
+/// The focus moved into or within an active drawn dialog.
+pub(super) fn system_dialog_focus_changed(
+    surface: &Rc<Surface>,
+    serial: u64,
+    focus: Option<crate::system::DialogFocus>,
+) {
+    schedule_focus(FocusTarget::SystemDialog(surface.key(), serial, focus));
+}
+
+/// The text, selection, or required-button enabled state of an active drawn
+/// dialog's input changed.
+pub(super) fn system_dialog_input_changed(
+    surface: &Rc<Surface>,
+    serial: u64,
+    value: Option<&str>,
+    selection_changed: bool,
+    enabled_changes: &[(usize, bool)],
+) {
+    let key = surface.key();
+    if value.is_some() || selection_changed {
+        let p: IRawElementProviderSimple = SystemDialogPart {
+            key,
+            serial,
+            part: DialogPart::Input,
+        }
+        .into();
+        if let Some(value) = value {
+            property_changed(&p, UIA_ValueValuePropertyId, Var::empty(), Var::str(value));
+            // SAFETY: plain call.
+            let _ = unsafe { UiaRaiseAutomationEvent(&p, UIA_Text_TextChangedEventId) };
+        }
+        if selection_changed {
+            // SAFETY: plain call.
+            let _ = unsafe { UiaRaiseAutomationEvent(&p, UIA_Text_TextSelectionChangedEventId) };
+        }
+    }
+    for &(index, enabled) in enabled_changes {
+        let p: IRawElementProviderSimple = SystemDialogPart {
+            key,
+            serial,
+            part: DialogPart::Button(index),
+        }
+        .into();
+        property_changed(
+            &p,
+            UIA_IsEnabledPropertyId,
+            Var::bool(!enabled),
+            Var::bool(enabled),
+        );
+        property_changed(
+            &p,
+            UIA_IsKeyboardFocusablePropertyId,
+            Var::bool(!enabled),
+            Var::bool(enabled),
+        );
+    }
+}
+
+unsafe extern "system" fn raise_focus_changed(_: HWND, _: u32, id: usize, _: u32) {
+    // SAFETY: the thread timer `schedule_focus` set.
+    let _ = unsafe { KillTimer(None, id) };
+    if let Some(focus) = FOCUS_EVENT.take() {
+        raise_focus_target(focus);
+    }
+}
+
+fn raise_focus_target(focus: FocusTarget) {
+    let p: IRawElementProviderSimple = match focus {
+        FocusTarget::Element(key, id) => {
+            // The surface or the element may be gone by now.
+            if target(key, id).is_err() {
+                return;
+            }
+            Element { key, id }.into()
+        }
+        FocusTarget::SystemDialog(key, serial, focus) => {
+            let Ok(surface) = surface_of(key) else {
+                return;
+            };
+            let Some(dialog) = crate::system::dialog_access(&surface, serial) else {
+                return;
+            };
+            match focus {
+                Some(crate::system::DialogFocus::Input) if dialog.input.is_some() => {
+                    SystemDialogPart {
+                        key,
+                        serial,
+                        part: DialogPart::Input,
+                    }
+                    .into()
+                }
+                Some(crate::system::DialogFocus::Button(index)) if index < dialog.labels.len() => {
+                    SystemDialogPart {
+                        key,
+                        serial,
+                        part: DialogPart::Button(index),
+                    }
+                    .into()
+                }
+                _ => SystemDialog { key, serial }.into(),
+            }
+        }
+    };
     // SAFETY: plain call.
     let _ = unsafe { UiaRaiseAutomationEvent(&p, UIA_AutomationFocusChangedEventId) };
 }
 
-/// `WM_GETOBJECT`: answers UI Automation's request with the root provider
-/// of window `window`.
+/// `WM_GETOBJECT`: answers a request for window `window` with its root
+/// provider. UI Automation asks for the root itself; Microsoft Active
+/// Accessibility for the window's client area, or for the element of an event
+/// (UI Automation numbers those from 1), which it makes an `IAccessible` for.
+/// The touch keyboard asks the second way: it opens for a tapped field, and
+/// stays, only when the focus is on one there. The window's own parts (title
+/// bar, caret, ...) are left to `DefWindowProc`.
 pub(super) fn get_object(
     surface: &Rc<Surface>,
     window: NodeId,
@@ -597,7 +990,8 @@ pub(super) fn get_object(
     wparam: WPARAM,
     lparam: LPARAM,
 ) -> Option<LRESULT> {
-    if lparam.0 as i32 != UiaRootObjectId {
+    let object = lparam.0 as i32;
+    if object != UiaRootObjectId && object != OBJID_CLIENT.0 && object <= 0 {
         return None;
     }
     let root: IRawElementProviderSimple = Root {
@@ -606,7 +1000,8 @@ pub(super) fn get_object(
     }
     .into();
     // SAFETY: the window's own message, answered with a live provider.
-    Some(unsafe { UiaReturnRawElementProvider(hwnd, wparam, lparam, &root) })
+    let result = unsafe { UiaReturnRawElementProvider(hwnd, wparam, lparam, &root) };
+    (result.0 != 0).then_some(result)
 }
 
 // --- The root --------------------------------------------------------------
@@ -668,21 +1063,33 @@ impl IRawElementProviderSimple_Impl for Root_Impl {
 impl IRawElementProviderFragment_Impl for Root_Impl {
     fn Navigate(&self, direction: NavigateDirection) -> Result<IRawElementProviderFragment> {
         let (surface, _, _) = self.window()?;
-        let pick = match direction {
-            NavigateDirection_FirstChild => <[NshView]>::first,
-            NavigateDirection_LastChild => <[NshView]>::last,
-            _ => return none(),
-        };
-        let kids = top_elements(&surface, self.window);
-        // The dev host's update prompt comes after the app's elements.
+        if direction != NavigateDirection_FirstChild && direction != NavigateDirection_LastChild {
+            return none();
+        }
+        // The dev host's update prompt comes after the app's elements (and any
+        // active drawn dialog).
         let prompt = prompt_fragment(self.key, self.window);
         if direction == NavigateDirection_LastChild
             && let Some(prompt) = prompt
         {
             return Ok(prompt);
         }
-        match pick(&kids) {
-            Some(v) => Ok(element(self.key, v)),
+        if let Some(dialog) = system_dialog_fragment(&surface, self.key, self.window) {
+            return Ok(dialog);
+        }
+        let found = with_cached_siblings(
+            SiblingKey::Top(self.key, self.window),
+            || top_elements(&surface, self.window),
+            |kids| {
+                if direction == NavigateDirection_FirstChild {
+                    kids.first()
+                } else {
+                    kids.last()
+                }
+            },
+        );
+        match found {
+            Some(v) => Ok(element(self.key, &v)),
             None => prompt.map_or_else(none, Ok),
         }
     }
@@ -744,11 +1151,19 @@ impl IRawElementProviderFragmentRoot_Impl for Root_Impl {
         }
         let scale = scale.max(0.01);
         let (px, py) = (p.x as f32 / scale, p.y as f32 / scale);
+        if let Some(popup) = &popup {
+            if crate::system::dialog_shown_in(&surface, popup.host_root) {
+                return Ok(self.this());
+            }
+        } else if let Some(dialog) = crate::system::active_dialog(&surface, self.window) {
+            return Ok(system_dialog_hit(self.key, &dialog, px, py).unwrap_or_else(|| self.this()));
+        }
         let found = hit(&start, &m, px, py)
             .and_then(|v| super::exposed(&v).ok().flatten())
             // What an open popup exposes is its tree's: over the window it
             // is the popup that is asked.
-            .filter(|v| tree_of(&surface, v) == self.window);
+            .filter(|v| tree_of(&surface, v) == self.window)
+            .filter(|v| !behind_modal(&surface, self.window, v));
         Ok(match found {
             Some(v) => element(self.key, &v),
             None => self.this(),
@@ -760,13 +1175,26 @@ impl IRawElementProviderFragmentRoot_Impl for Root_Impl {
         if let Some(prompt) = prompt_focus(self.key, self.window) {
             return Ok(prompt);
         }
-        // Each window keeps its own keyboard focus; a field's is shared. An
-        // open popup's views share their window's.
+        if let Some(popup) = crate::popup::exposed(&surface, self.window) {
+            if crate::system::dialog_shown_in(&surface, popup.host_root) {
+                return none();
+            }
+        } else if let Some(focus) = system_dialog_focus(&surface, self.key, self.window) {
+            return Ok(focus);
+        }
+        // Each window keeps its own keyboard and accessibility focus; an open
+        // popup's views share their host window's.
         let keys =
             crate::popup::exposed(&surface, self.window).map_or(self.window, |p| p.host_root);
-        let focused =
-            crate::keyboard::focused_in(&surface, keys).or_else(|| super::focused(&surface));
-        match focused.filter(|v| tree_of(&surface, v) == self.window) {
+        let focused = super::focused_in(&surface, keys);
+        // A popup (a menu) has no native focus of its own: the keys stay
+        // with the window it opened over, whose focus is in the popup.
+        let mine = |v: &NshView| {
+            let tree = tree_of(&surface, v);
+            tree == self.window
+                || crate::popup::exposed(&surface, tree).is_some_and(|p| p.host_root == self.window)
+        };
+        match focused.filter(mine) {
             Some(v) => Ok(element(self.key, &v)),
             None => none(),
         }
@@ -889,14 +1317,15 @@ fn supports_pattern(s: &ViewState, pattern: UIA_PATTERN_ID) -> bool {
             // Checkable menu items keep Invoke beside Toggle, per Microsoft's
             // MenuItem control-type guidance, so UIA clients and the
             // LegacyIAccessible bridge can invoke every enabled item.
-            (toggled(a).is_none() || control == Control::MenuItem)
+            (toggled_as(a, Some(control)).is_none() || control == Control::MenuItem)
                 && (s.events.contains(nsh_core::EventKind::Press)
+                    || s.props.window_control.is_some()
                     || a.actions.iter().any(|x| &*x.name == "activate"))
         }
-        UIA_TogglePatternId => toggled(a).is_some(),
+        UIA_TogglePatternId => toggled_as(a, Some(control)).is_some(),
         UIA_ExpandCollapsePatternId => a.state.expanded.is_some(),
         UIA_SelectionItemPatternId => {
-            a.state.selected
+            is_selected(a, Some(control))
                 || matches!(
                     control,
                     Control::TabItem | Control::RadioButton | Control::ListItem | Control::TreeItem
@@ -909,6 +1338,13 @@ fn supports_pattern(s: &ViewState, pattern: UIA_PATTERN_ID) -> bool {
     }
 }
 
+/// Whether `s` can receive keyboard focus in UI Automation, honoring
+/// explicit `focusable` overrides and disabled state.
+fn is_keyboard_focusable(s: &ViewState, control: Control) -> bool {
+    s.props
+        .focus_stop(control.focusable() || s.events.contains(nsh_core::EventKind::Press))
+}
+
 impl IRawElementProviderSimple_Impl for Element_Impl {
     fn ProviderOptions(&self) -> Result<ProviderOptions> {
         Ok(ProviderOptions_ServerSideProvider | ProviderOptions_UseComThreading)
@@ -916,6 +1352,17 @@ impl IRawElementProviderSimple_Impl for Element_Impl {
 
     fn GetPatternProvider(&self, pattern: UIA_PATTERN_ID) -> Result<IUnknown> {
         let t = self.target()?;
+        if pattern == UIA_TextPatternId {
+            return if t.view.state().kind == ViewKind::Input {
+                Ok(text::Text {
+                    key: self.key,
+                    source: text::Source::View(self.id),
+                }
+                .into())
+            } else {
+                none()
+            };
+        }
         let supported = supports_pattern(&t.view.state(), pattern);
         if supported {
             Ok(self.to_object().to_interface())
@@ -956,38 +1403,36 @@ impl IRawElementProviderSimple_Impl for Element_Impl {
                 Var::opt_str(view.state().props.accessibility.description.as_deref())
             }
             UIA_IsEnabledPropertyId => Var::bool(!view.state().props.accessibility.state.disabled),
-            UIA_IsKeyboardFocusablePropertyId => Var::bool(
-                control.focusable() || view.state().events.contains(nsh_core::EventKind::Press),
-            ),
+            UIA_IsKeyboardFocusablePropertyId => {
+                Var::bool(is_keyboard_focusable(&view.state(), control))
+            }
             UIA_HasKeyboardFocusPropertyId => {
-                let focused = crate::keyboard::focused_in(&t.surface, window_of(&t.surface, view))
-                    .or_else(|| crate::text_input::focused(&t.surface));
+                let window = window_of(&t.surface, view);
+                let focused = crate::keyboard::focused_in(&t.surface, window)
+                    .or_else(|| crate::text_input::focused_in(&t.surface, window));
                 Var::bool(focused.is_some_and(|f| f == *view))
             }
             UIA_IsOffscreenPropertyId => {
-                Var::bool(!placement(view).is_some_and(|(_, shown)| shown))
+                Var::bool(placement(view).and_then(|p| p.visible).is_none())
             }
-            UIA_IsPasswordPropertyId => {
-                Var::bool(crate::text_input::accessible_value(view).is_some_and(|v| v.password))
-            }
+            UIA_IsPasswordPropertyId => Var::bool(
+                crate::text_input::accessible_flags(view).is_some_and(|(_, password)| password),
+            ),
             UIA_ItemStatusPropertyId if view.state().props.accessibility.state.busy => {
                 Var::str("busy")
             }
-            UIA_LiveSettingPropertyId => match view.state().props.accessibility.live_region {
+            // An element in a live region is live too (the region may be a
+            // plain view, which exposes no element).
+            UIA_LiveSettingPropertyId => match super::live_region(view) {
                 nsh_core::LiveRegion::None => Var::empty(),
                 nsh_core::LiveRegion::Polite => Var::i32(Polite.0),
                 nsh_core::LiveRegion::Assertive => Var::i32(Assertive.0),
             },
             UIA_HeadingLevelPropertyId if control == Control::Heading => {
-                // `HeadingLevel1` to `HeadingLevel9`; level 1 without one.
-                let level = view.state().props.accessibility.level.unwrap_or(1);
-                Var::i32(HeadingLevel1.0 + level.clamp(1, 9) as i32 - 1)
+                Var::i32(heading_level_id(view.state().props.accessibility.level))
             }
             UIA_LevelPropertyId if control == Control::TreeItem => {
-                match view.state().props.accessibility.level {
-                    Some(level) => Var::i32(level.min(i32::MAX as u32) as i32),
-                    None => Var::empty(),
-                }
+                tree_level_var(view.state().props.accessibility.level)
             }
             UIA_LandmarkTypePropertyId => match control {
                 Control::Navigation => Var::i32(UIA_NavigationLandmarkTypeId.0),
@@ -1029,7 +1474,12 @@ impl IRawElementProviderFragment_Impl for Element_Impl {
                 // children, not their window's.
                 let tree = tree_of(&t.surface, view);
                 return Ok(match super::parent_element(view) {
-                    Some(p) if tree_of(&t.surface, &p) == tree => element(self.key, &p),
+                    Some(p)
+                        if tree_of(&t.surface, &p) == tree
+                            && !behind_modal(&t.surface, tree, &p) =>
+                    {
+                        element(self.key, &p)
+                    }
                     _ => Root {
                         key: self.key,
                         window: tree,
@@ -1037,34 +1487,41 @@ impl IRawElementProviderFragment_Impl for Element_Impl {
                     .into(),
                 });
             }
-            NavigateDirection_FirstChild => super::element_children(view, false).first().cloned(),
-            NavigateDirection_LastChild => super::element_children(view, false).last().cloned(),
+            NavigateDirection_FirstChild => with_cached_siblings(
+                SiblingKey::Parent(view.ptr_id()),
+                || super::element_children(view, false),
+                CachedSiblings::first,
+            ),
+            NavigateDirection_LastChild => with_cached_siblings(
+                SiblingKey::Parent(view.ptr_id()),
+                || super::element_children(view, false),
+                CachedSiblings::last,
+            ),
             NavigateDirection_NextSibling | NavigateDirection_PreviousSibling => {
                 let tree = tree_of(&t.surface, view);
-                let siblings = match super::parent_element(view) {
-                    Some(p) if tree_of(&t.surface, &p) == tree => {
-                        super::element_children(&p, false)
-                    }
-                    _ => top_elements(&t.surface, tree),
+                let inner = |p: &NshView| {
+                    tree_of(&t.surface, p) == tree && !behind_modal(&t.surface, tree, p)
                 };
-                let top =
-                    !super::parent_element(view).is_some_and(|p| tree_of(&t.surface, &p) == tree);
+                let parent = super::parent_element(view).filter(inner);
+                let next = direction == NavigateDirection_NextSibling;
+                let (is_last, sibling) = match parent {
+                    Some(p) => with_cached_siblings(
+                        SiblingKey::Parent(p.ptr_id()),
+                        || super::element_children(&p, false),
+                        |kids| (false, kids.step(view, next)),
+                    ),
+                    None => with_cached_siblings(
+                        SiblingKey::Top(self.key, tree),
+                        || top_elements(&t.surface, tree),
+                        |kids| (next && kids.is_last(view), kids.step(view, next)),
+                    ),
+                };
                 // The dev host's update prompt follows the last top
                 // element.
-                if top
-                    && direction == NavigateDirection_NextSibling
-                    && siblings.last() == Some(view)
-                    && let Some(prompt) = prompt_fragment(self.key, tree)
-                {
+                if is_last && let Some(prompt) = prompt_fragment(self.key, tree) {
                     return Ok(prompt);
                 }
-                siblings.iter().position(|v| v == view).and_then(|i| {
-                    if direction == NavigateDirection_NextSibling {
-                        siblings.get(i + 1).cloned()
-                    } else {
-                        i.checked_sub(1).and_then(|i| siblings.get(i).cloned())
-                    }
-                })
+                sibling
             }
             _ => None,
         };
@@ -1095,7 +1552,18 @@ impl IRawElementProviderFragment_Impl for Element_Impl {
 
     fn BoundingRectangle(&self) -> Result<UiaRect> {
         let t = self.target()?;
-        let Some(((x, y, w, h), _)) = placement(&t.view) else {
+        // An editor's keyboard sink is a 1-point field at the caret: it
+        // stands for the editor, whose box is its parent's.
+        let framed = if super::is_editor_sink(&t.view.state()) {
+            t.view.parent_view().unwrap_or_else(|| t.view.clone())
+        } else {
+            t.view.clone()
+        };
+        let Some(Placement {
+            bounds: (x, y, w, h),
+            ..
+        }) = placement(&framed)
+        else {
             return Ok(UiaRect::default());
         };
         let id = window_of(&t.surface, &t.view);
@@ -1178,14 +1646,17 @@ impl IValueProvider_Impl for Element_Impl {
 
     fn Value(&self) -> Result<BSTR> {
         let t = self.target()?;
-        let v = crate::text_input::accessible_value(&t.view).unwrap_or_default();
-        Ok(BSTR::from(v.text))
+        let text = crate::text_input::accessible_utf16(&t.view)
+            .map(|(w, _)| BSTR::from_wide(&w))
+            .unwrap_or_default();
+        Ok(text)
     }
 
     fn IsReadOnly(&self) -> Result<BOOL> {
         let t = self.target()?;
-        let v = crate::text_input::accessible_value(&t.view);
-        Ok(v.is_none_or(|v| v.read_only).into())
+        let read_only =
+            crate::text_input::accessible_flags(&t.view).is_none_or(|(read_only, _)| read_only);
+        Ok(read_only.into())
     }
 }
 
@@ -1257,7 +1728,11 @@ impl IToggleProvider_Impl for Element_Impl {
 
     fn ToggleState(&self) -> Result<ToggleState> {
         let t = self.target()?;
-        Ok(toggle_state(toggled(&t.view.state().props.accessibility)))
+        let s = t.view.state();
+        Ok(toggle_state(toggled_as(
+            &s.props.accessibility,
+            control_of(&t.view),
+        )))
     }
 }
 
@@ -1283,7 +1758,7 @@ impl Element_Impl {
     /// Selects (or deselects) as a tap would.
     fn select(&self, select: bool) -> Result<()> {
         let t = self.enabled()?;
-        if t.view.state().props.accessibility.state.selected == select {
+        if is_selected(&t.view.state().props.accessibility, control_of(&t.view)) == select {
             return Ok(());
         }
         if super::activate(&t.surface, &t.view) {
@@ -1326,7 +1801,7 @@ impl ISelectionItemProvider_Impl for Element_Impl {
 
     fn IsSelected(&self) -> Result<BOOL> {
         let t = self.target()?;
-        Ok(t.view.state().props.accessibility.state.selected.into())
+        Ok(is_selected(&t.view.state().props.accessibility, control_of(&t.view)).into())
     }
 
     fn SelectionContainer(&self) -> Result<IRawElementProviderSimple> {
@@ -1543,10 +2018,19 @@ impl IRawElementProviderFragment_Impl for Prompt_Impl {
                 window: e.window,
             }
             .into()),
-            NavigateDirection_PreviousSibling => match top_elements(&surface, e.window).last() {
-                Some(v) => Ok(element(self.key, v)),
-                None => none(),
-            },
+            NavigateDirection_PreviousSibling => {
+                if let Some(dialog) = system_dialog_fragment(&surface, self.key, e.window) {
+                    return Ok(dialog);
+                }
+                match with_cached_siblings(
+                    SiblingKey::Top(self.key, e.window),
+                    || top_elements(&surface, e.window),
+                    CachedSiblings::last,
+                ) {
+                    Some(v) => Ok(element(self.key, &v)),
+                    None => none(),
+                }
+            }
             _ => none(),
         }
     }
@@ -1617,6 +2101,629 @@ impl IInvokeProvider_Impl for Prompt_Impl {
     }
 }
 
+// --- Drawn alert dialogs and action sheets ---------------------------------
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum DialogPart {
+    Title,
+    Message,
+    Input,
+    Button(usize),
+}
+
+fn dialog_children(dialog: &crate::system::DialogAccess) -> Vec<DialogPart> {
+    let mut children = Vec::with_capacity(dialog.order.len() + 3);
+    if dialog.title.as_deref().is_some_and(|t| !t.is_empty()) {
+        children.push(DialogPart::Title);
+    }
+    if dialog.message.as_deref().is_some_and(|m| !m.is_empty()) {
+        children.push(DialogPart::Message);
+    }
+    if dialog.input.is_some() {
+        children.push(DialogPart::Input);
+    }
+    for &index in &dialog.order {
+        if index < dialog.labels.len() {
+            children.push(DialogPart::Button(index));
+        }
+    }
+    children
+}
+
+fn system_dialog_fragment(
+    surface: &Surface,
+    key: u64,
+    window: NodeId,
+) -> Option<IRawElementProviderFragment> {
+    let dialog = crate::system::active_dialog(surface, window)?;
+    Some(
+        SystemDialog {
+            key,
+            serial: dialog.serial,
+        }
+        .into(),
+    )
+}
+
+fn system_dialog_focus(
+    surface: &Surface,
+    key: u64,
+    window: NodeId,
+) -> Option<IRawElementProviderFragment> {
+    let dialog = crate::system::active_dialog(surface, window)?;
+    Some(match dialog.focus {
+        Some(crate::system::DialogFocus::Input) if dialog.input.is_some() => SystemDialogPart {
+            key,
+            serial: dialog.serial,
+            part: DialogPart::Input,
+        }
+        .into(),
+        Some(crate::system::DialogFocus::Button(index)) if index < dialog.labels.len() => {
+            SystemDialogPart {
+                key,
+                serial: dialog.serial,
+                part: DialogPart::Button(index),
+            }
+            .into()
+        }
+        _ => SystemDialog {
+            key,
+            serial: dialog.serial,
+        }
+        .into(),
+    })
+}
+
+fn contains_point(r: &nsh_core::Bounds<Points>, x: f32, y: f32) -> bool {
+    x >= r.origin.x.0
+        && y >= r.origin.y.0
+        && x < r.origin.x.0 + r.size.width.0
+        && y < r.origin.y.0 + r.size.height.0
+}
+
+fn system_dialog_hit(
+    key: u64,
+    dialog: &crate::system::DialogAccess,
+    px: f32,
+    py: f32,
+) -> Option<IRawElementProviderFragment> {
+    if dialog
+        .input
+        .as_ref()
+        .and_then(|i| i.rect.as_ref())
+        .is_some_and(|r| contains_point(r, px, py))
+    {
+        return Some(
+            SystemDialogPart {
+                key,
+                serial: dialog.serial,
+                part: DialogPart::Input,
+            }
+            .into(),
+        );
+    }
+    if let Some(index) = dialog
+        .buttons
+        .iter()
+        .position(|r| contains_point(r, px, py))
+        && index < dialog.labels.len()
+    {
+        return Some(
+            SystemDialogPart {
+                key,
+                serial: dialog.serial,
+                part: DialogPart::Button(index),
+            }
+            .into(),
+        );
+    }
+    if dialog.title.as_deref().is_some_and(|t| !t.is_empty())
+        && dialog
+            .title_rect
+            .as_ref()
+            .is_some_and(|r| contains_point(r, px, py))
+    {
+        return Some(
+            SystemDialogPart {
+                key,
+                serial: dialog.serial,
+                part: DialogPart::Title,
+            }
+            .into(),
+        );
+    }
+    if dialog.message.as_deref().is_some_and(|m| !m.is_empty())
+        && dialog
+            .message_rect
+            .as_ref()
+            .is_some_and(|r| contains_point(r, px, py))
+    {
+        return Some(
+            SystemDialogPart {
+                key,
+                serial: dialog.serial,
+                part: DialogPart::Message,
+            }
+            .into(),
+        );
+    }
+    dialog
+        .cards
+        .iter()
+        .any(|r| contains_point(r, px, py))
+        .then(|| {
+            SystemDialog {
+                key,
+                serial: dialog.serial,
+            }
+            .into()
+        })
+}
+
+fn bounds_to_uia_rect(surface: &Surface, id: NodeId, bounds: nsh_core::Bounds<Points>) -> UiaRect {
+    let Some((_, hwnd)) = window(surface, id) else {
+        return UiaRect::default();
+    };
+    let scale = scale_in(surface, id, hwnd) as f64;
+    let (ox, oy) = client_origin(hwnd);
+    UiaRect {
+        left: ox + bounds.origin.x.0 as f64 * scale,
+        top: oy + bounds.origin.y.0 as f64 * scale,
+        width: bounds.size.width.0 as f64 * scale,
+        height: bounds.size.height.0 as f64 * scale,
+    }
+}
+
+fn cards_union(cards: &[nsh_core::Bounds<Points>]) -> Option<nsh_core::Bounds<Points>> {
+    let first = *cards.first()?;
+    let mut left = first.origin.x.0;
+    let mut top = first.origin.y.0;
+    let mut right = left + first.size.width.0;
+    let mut bottom = top + first.size.height.0;
+    for c in &cards[1..] {
+        left = left.min(c.origin.x.0);
+        top = top.min(c.origin.y.0);
+        right = right.max(c.origin.x.0 + c.size.width.0);
+        bottom = bottom.max(c.origin.y.0 + c.size.height.0);
+    }
+    Some(crate::geom::rect(
+        left,
+        top,
+        (right - left).max(0.0),
+        (bottom - top).max(0.0),
+    ))
+}
+
+fn dialog_part_rect(
+    dialog: &crate::system::DialogAccess,
+    part: DialogPart,
+) -> Option<nsh_core::Bounds<Points>> {
+    match part {
+        DialogPart::Title => dialog.title_rect,
+        DialogPart::Message => dialog.message_rect,
+        DialogPart::Input => dialog.input.as_ref().and_then(|i| i.rect),
+        DialogPart::Button(i) => dialog.buttons.get(i).copied(),
+    }
+}
+
+fn dialog_input_provider(key: u64, serial: u64) -> IRawElementProviderSimple {
+    SystemDialogPart {
+        key,
+        serial,
+        part: DialogPart::Input,
+    }
+    .into()
+}
+
+fn make_runtime_id_array(id: &[i32]) -> Result<*mut SAFEARRAY> {
+    // SAFETY: a new array of VT_I4 elements, filled in place and handed over
+    // to the caller.
+    unsafe {
+        let array = SafeArrayCreateVector(VT_I4, 0, id.len() as u32);
+        if array.is_null() {
+            return Err(Error::from_hresult(E_OUTOFMEMORY));
+        }
+        for (i, v) in id.iter().enumerate() {
+            let index = i as i32;
+            SafeArrayPutElement(array, &index, (v as *const i32).cast())?;
+        }
+        Ok(array)
+    }
+}
+
+/// An active NSH-drawn alert dialog or action sheet hosted over a window.
+#[implement(IRawElementProviderSimple, IRawElementProviderFragment)]
+struct SystemDialog {
+    key: u64,
+    serial: u64,
+}
+
+impl SystemDialog_Impl {
+    fn active(&self) -> Result<(Rc<Surface>, crate::system::DialogAccess)> {
+        let surface = surface_of(self.key)?;
+        let dialog =
+            crate::system::dialog_access(&surface, self.serial).ok_or_else(not_available)?;
+        Ok((surface, dialog))
+    }
+}
+
+impl IRawElementProviderSimple_Impl for SystemDialog_Impl {
+    fn ProviderOptions(&self) -> Result<ProviderOptions> {
+        Ok(ProviderOptions_ServerSideProvider | ProviderOptions_UseComThreading)
+    }
+
+    fn GetPatternProvider(&self, _pattern: UIA_PATTERN_ID) -> Result<IUnknown> {
+        self.active()?;
+        none()
+    }
+
+    fn GetPropertyValue(&self, property: UIA_PROPERTY_ID) -> Result<VARIANT> {
+        let (_, d) = self.active()?;
+        let title = d.title.as_deref().filter(|s| !s.is_empty());
+        let message = d.message.as_deref().filter(|s| !s.is_empty());
+        Ok(match property {
+            UIA_ControlTypePropertyId => Var::i32(UIA_PaneControlTypeId.0),
+            UIA_IsDialogPropertyId => Var::bool(true),
+            UIA_LocalizedControlTypePropertyId => {
+                Var::str(if d.sheet { "dialog" } else { "alert dialog" })
+            }
+            UIA_NamePropertyId => Var::opt_str(title.or(message)),
+            UIA_FullDescriptionPropertyId => {
+                if title.is_some() {
+                    Var::opt_str(message)
+                } else {
+                    Var::empty()
+                }
+            }
+            UIA_IsEnabledPropertyId
+            | UIA_IsControlElementPropertyId
+            | UIA_IsContentElementPropertyId => Var::bool(true),
+            UIA_IsKeyboardFocusablePropertyId => {
+                Var::bool(d.input.is_none() && d.enabled.iter().all(|&e| !e))
+            }
+            UIA_HasKeyboardFocusPropertyId => Var::bool(match d.focus {
+                Some(crate::system::DialogFocus::Input) => d.input.is_none(),
+                Some(crate::system::DialogFocus::Button(i)) => i >= d.labels.len(),
+                None => true,
+            }),
+            UIA_IsOffscreenPropertyId => Var::bool(cards_union(&d.cards).is_none()),
+            UIA_FrameworkIdPropertyId | UIA_ProviderDescriptionPropertyId => Var::str("nsh"),
+            _ => Var::empty(),
+        }
+        .into_raw())
+    }
+
+    fn HostRawElementProvider(&self) -> Result<IRawElementProviderSimple> {
+        none()
+    }
+}
+
+impl IRawElementProviderFragment_Impl for SystemDialog_Impl {
+    fn Navigate(&self, direction: NavigateDirection) -> Result<IRawElementProviderFragment> {
+        let (_, d) = self.active()?;
+        match direction {
+            NavigateDirection_Parent => Ok(Root {
+                key: self.key,
+                window: d.window,
+            }
+            .into()),
+            NavigateDirection_FirstChild => match dialog_children(&d).first().copied() {
+                Some(part) => Ok(SystemDialogPart {
+                    key: self.key,
+                    serial: self.serial,
+                    part,
+                }
+                .into()),
+                None => none(),
+            },
+            NavigateDirection_LastChild => match dialog_children(&d).last().copied() {
+                Some(part) => Ok(SystemDialogPart {
+                    key: self.key,
+                    serial: self.serial,
+                    part,
+                }
+                .into()),
+                None => none(),
+            },
+            NavigateDirection_NextSibling => {
+                prompt_fragment(self.key, d.window).map_or_else(none, Ok)
+            }
+            _ => none(),
+        }
+    }
+
+    fn GetRuntimeId(&self) -> Result<*mut SAFEARRAY> {
+        // Four parts: disjoint from views (2 parts) and dev prompt (3 parts).
+        make_runtime_id_array(&[
+            UiaAppendRuntimeId as i32,
+            -2,
+            self.serial as i32,
+            (self.serial >> 32) as i32,
+        ])
+    }
+
+    fn BoundingRectangle(&self) -> Result<UiaRect> {
+        let (surface, d) = self.active()?;
+        let Some(bounds) = cards_union(&d.cards) else {
+            return Ok(UiaRect::default());
+        };
+        Ok(bounds_to_uia_rect(&surface, d.window, bounds))
+    }
+
+    fn GetEmbeddedFragmentRoots(&self) -> Result<*mut SAFEARRAY> {
+        Ok(std::ptr::null_mut())
+    }
+
+    fn SetFocus(&self) -> Result<()> {
+        let (surface, d) = self.active()?;
+        match d.focus {
+            Some(crate::system::DialogFocus::Input) if d.input.is_some() => {
+                let _ = crate::system::focus_dialog_input(&surface, self.serial);
+            }
+            Some(crate::system::DialogFocus::Button(index)) if d.button_enabled(index) => {
+                let _ = crate::system::focus_dialog_button(&surface, self.serial, index);
+            }
+            _ if d.input.is_some() => {
+                let _ = crate::system::focus_dialog_input(&surface, self.serial);
+            }
+            _ => {
+                if let Some(index) = d.order.iter().copied().find(|&i| d.button_enabled(i)) {
+                    let _ = crate::system::focus_dialog_button(&surface, self.serial, index);
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn FragmentRoot(&self) -> Result<IRawElementProviderFragmentRoot> {
+        let (_, d) = self.active()?;
+        Ok(Root {
+            key: self.key,
+            window: d.window,
+        }
+        .into())
+    }
+}
+
+/// One child part (title text, message text, input field, or button) of a
+/// [`SystemDialog`].
+#[implement(
+    IRawElementProviderSimple,
+    IRawElementProviderFragment,
+    IInvokeProvider,
+    IValueProvider
+)]
+struct SystemDialogPart {
+    key: u64,
+    serial: u64,
+    part: DialogPart,
+}
+
+impl SystemDialogPart_Impl {
+    fn active(&self) -> Result<(Rc<Surface>, crate::system::DialogAccess)> {
+        let surface = surface_of(self.key)?;
+        let dialog =
+            crate::system::dialog_access(&surface, self.serial).ok_or_else(not_available)?;
+        let exists = match self.part {
+            DialogPart::Title => dialog.title.as_deref().is_some_and(|t| !t.is_empty()),
+            DialogPart::Message => dialog.message.as_deref().is_some_and(|m| !m.is_empty()),
+            DialogPart::Input => dialog.input.is_some(),
+            DialogPart::Button(i) => i < dialog.labels.len(),
+        };
+        if !exists {
+            return Err(not_available());
+        }
+        Ok((surface, dialog))
+    }
+}
+
+impl IRawElementProviderSimple_Impl for SystemDialogPart_Impl {
+    fn ProviderOptions(&self) -> Result<ProviderOptions> {
+        Ok(ProviderOptions_ServerSideProvider | ProviderOptions_UseComThreading)
+    }
+
+    fn GetPatternProvider(&self, pattern: UIA_PATTERN_ID) -> Result<IUnknown> {
+        self.active()?;
+        match (self.part, pattern) {
+            (DialogPart::Button(_), UIA_InvokePatternId) => Ok(self.to_object().to_interface()),
+            (DialogPart::Input, UIA_ValuePatternId) => Ok(self.to_object().to_interface()),
+            (DialogPart::Input, UIA_TextPatternId) => Ok(text::Text {
+                key: self.key,
+                source: text::Source::DialogInput(self.serial),
+            }
+            .into()),
+            _ => none(),
+        }
+    }
+
+    fn GetPropertyValue(&self, property: UIA_PROPERTY_ID) -> Result<VARIANT> {
+        let (_, d) = self.active()?;
+        Ok(match property {
+            UIA_ControlTypePropertyId => Var::i32(match self.part {
+                DialogPart::Button(_) => UIA_ButtonControlTypeId.0,
+                DialogPart::Input => UIA_EditControlTypeId.0,
+                DialogPart::Title | DialogPart::Message => UIA_TextControlTypeId.0,
+            }),
+            UIA_NamePropertyId => match self.part {
+                DialogPart::Title => Var::opt_str(d.title.as_deref()),
+                DialogPart::Message => Var::opt_str(d.message.as_deref()),
+                DialogPart::Input => Var::opt_str(d.input.as_ref().and_then(|i| i.name.as_deref())),
+                DialogPart::Button(i) => Var::opt_str(d.labels.get(i).map(String::as_str)),
+            },
+            UIA_IsEnabledPropertyId => Var::bool(match self.part {
+                DialogPart::Button(i) => d.button_enabled(i),
+                _ => true,
+            }),
+            UIA_IsControlElementPropertyId | UIA_IsContentElementPropertyId => Var::bool(true),
+            UIA_IsKeyboardFocusablePropertyId => Var::bool(match self.part {
+                DialogPart::Input => true,
+                DialogPart::Button(i) => d.button_enabled(i),
+                DialogPart::Title | DialogPart::Message => false,
+            }),
+            UIA_HasKeyboardFocusPropertyId => Var::bool(match self.part {
+                DialogPart::Input => d.focus == Some(crate::system::DialogFocus::Input),
+                DialogPart::Button(i) => d.focus == Some(crate::system::DialogFocus::Button(i)),
+                DialogPart::Title | DialogPart::Message => false,
+            }),
+            UIA_IsPasswordPropertyId if self.part == DialogPart::Input => Var::bool(false),
+            UIA_IsRequiredForFormPropertyId if self.part == DialogPart::Input => {
+                Var::bool(d.input.as_ref().is_some_and(|i| i.required))
+            }
+            UIA_IsOffscreenPropertyId => Var::bool(dialog_part_rect(&d, self.part).is_none()),
+            UIA_FrameworkIdPropertyId | UIA_ProviderDescriptionPropertyId => Var::str("nsh"),
+            _ => Var::empty(),
+        }
+        .into_raw())
+    }
+
+    fn HostRawElementProvider(&self) -> Result<IRawElementProviderSimple> {
+        none()
+    }
+}
+
+impl IRawElementProviderFragment_Impl for SystemDialogPart_Impl {
+    fn Navigate(&self, direction: NavigateDirection) -> Result<IRawElementProviderFragment> {
+        let (_, d) = self.active()?;
+        match direction {
+            NavigateDirection_Parent => Ok(SystemDialog {
+                key: self.key,
+                serial: self.serial,
+            }
+            .into()),
+            NavigateDirection_NextSibling | NavigateDirection_PreviousSibling => {
+                let children = dialog_children(&d);
+                let pos = children
+                    .iter()
+                    .position(|&p| p == self.part)
+                    .ok_or_else(not_available)?;
+                let target = if direction == NavigateDirection_NextSibling {
+                    children.get(pos + 1).copied()
+                } else {
+                    pos.checked_sub(1).and_then(|i| children.get(i).copied())
+                };
+                match target {
+                    Some(part) => Ok(SystemDialogPart {
+                        key: self.key,
+                        serial: self.serial,
+                        part,
+                    }
+                    .into()),
+                    None => none(),
+                }
+            }
+            _ => none(),
+        }
+    }
+
+    fn GetRuntimeId(&self) -> Result<*mut SAFEARRAY> {
+        let tag = match self.part {
+            DialogPart::Title => 0,
+            DialogPart::Message => 1,
+            DialogPart::Input => 2,
+            DialogPart::Button(i) => 3 + i as i32,
+        };
+        // Five parts: disjoint from views (2), dev prompt (3), and dialog (4).
+        make_runtime_id_array(&[
+            UiaAppendRuntimeId as i32,
+            -3,
+            self.serial as i32,
+            (self.serial >> 32) as i32,
+            tag,
+        ])
+    }
+
+    fn BoundingRectangle(&self) -> Result<UiaRect> {
+        let (surface, d) = self.active()?;
+        let Some(bounds) = dialog_part_rect(&d, self.part) else {
+            return Ok(UiaRect::default());
+        };
+        Ok(bounds_to_uia_rect(&surface, d.window, bounds))
+    }
+
+    fn GetEmbeddedFragmentRoots(&self) -> Result<*mut SAFEARRAY> {
+        Ok(std::ptr::null_mut())
+    }
+
+    fn SetFocus(&self) -> Result<()> {
+        let (surface, d) = self.active()?;
+        match self.part {
+            DialogPart::Input => {
+                let _ = crate::system::focus_dialog_input(&surface, self.serial);
+                Ok(())
+            }
+            DialogPart::Button(index) => {
+                if !d.button_enabled(index) {
+                    return Err(not_enabled());
+                }
+                let _ = crate::system::focus_dialog_button(&surface, self.serial, index);
+                Ok(())
+            }
+            DialogPart::Title | DialogPart::Message => Ok(()),
+        }
+    }
+
+    fn FragmentRoot(&self) -> Result<IRawElementProviderFragmentRoot> {
+        let (_, d) = self.active()?;
+        Ok(Root {
+            key: self.key,
+            window: d.window,
+        }
+        .into())
+    }
+}
+
+impl IInvokeProvider_Impl for SystemDialogPart_Impl {
+    fn Invoke(&self) -> Result<()> {
+        let (surface, d) = self.active()?;
+        let DialogPart::Button(index) = self.part else {
+            return Err(not_supported());
+        };
+        if !d.button_enabled(index) {
+            return Err(not_enabled());
+        }
+        if !crate::system::invoke_dialog_button(&surface, self.serial, index) {
+            return Err(not_available());
+        }
+        let p: IRawElementProviderSimple = self.to_object().to_interface();
+        // SAFETY: plain call.
+        let _ = unsafe { UiaRaiseAutomationEvent(&p, UIA_Invoke_InvokedEventId) };
+        Ok(())
+    }
+}
+
+impl IValueProvider_Impl for SystemDialogPart_Impl {
+    fn SetValue(&self, value: &PCWSTR) -> Result<()> {
+        let (surface, _) = self.active()?;
+        if self.part != DialogPart::Input {
+            return Err(not_supported());
+        }
+        // SAFETY: UIA passes a NUL-terminated string.
+        let text = unsafe { value.to_string() }.map_err(|_| not_supported())?;
+        if crate::system::set_dialog_input_value(&surface, self.serial, &text) {
+            Ok(())
+        } else {
+            Err(not_available())
+        }
+    }
+
+    fn Value(&self) -> Result<BSTR> {
+        let (_, d) = self.active()?;
+        if self.part != DialogPart::Input {
+            return Err(not_supported());
+        }
+        let input = d.input.as_ref().ok_or_else(not_available)?;
+        Ok(BSTR::from_wide(&input.utf16))
+    }
+
+    fn IsReadOnly(&self) -> Result<BOOL> {
+        self.active()?;
+        if self.part != DialogPart::Input {
+            return Err(not_supported());
+        }
+        Ok(BOOL(0))
+    }
+}
+
 /// The UIA control type of `c`.
 fn control_type(c: Control) -> UIA_CONTROLTYPE_ID {
     match c {
@@ -1658,6 +2765,69 @@ fn control_type(c: Control) -> UIA_CONTROLTYPE_ID {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The touch keyboard finds the focus through Microsoft Active
+    /// Accessibility, and opens only for an editable text there.
+    #[test]
+    fn active_accessibility_finds_the_focused_field() {
+        use windows::Win32::{
+            System::Variant::VT_DISPATCH,
+            UI::{
+                Accessibility::{AccessibleObjectFromWindow, IAccessible, ROLE_SYSTEM_TEXT},
+                WindowsAndMessaging::{OBJID_CARET, OBJID_WINDOW},
+            },
+        };
+        let app = crate::AppView::new(None, Default::default()).unwrap();
+        let (surface, hwnd) = (app.surface(), app.hwnd());
+        for item in [
+            nsh_core::MountItem::Create {
+                id: 2,
+                kind: ViewKind::Input,
+            },
+            nsh_core::MountItem::Insert {
+                parent: ROOT_ID,
+                child: 2,
+                before: None,
+            },
+        ] {
+            surface.mounter.borrow_mut().apply(surface, &item);
+        }
+        let field = surface.view(2).unwrap();
+        field.state_mut().frame.size =
+            nsh_core::geometry::size(nsh_core::Points(200.0), nsh_core::Points(40.0));
+        crate::text_input::focus(&field);
+        assert_eq!(crate::text_input::focused(surface), Some(field.clone()));
+
+        // SAFETY: the test's own live window; the call fills the pointer
+        // with an owned interface, and the variants are initialized.
+        let role = unsafe {
+            let mut client = std::ptr::null_mut();
+            AccessibleObjectFromWindow(hwnd, OBJID_CLIENT.0 as u32, &IAccessible::IID, &mut client)
+                .unwrap();
+            let client = IAccessible::from_raw(client);
+            let focus = Var(client.accFocus().unwrap());
+            let inner = &*focus.0.Anonymous.Anonymous;
+            assert_eq!(inner.vt, VT_DISPATCH, "an element of its own");
+            let element: IAccessible = (*inner.Anonymous.pdispVal)
+                .as_ref()
+                .unwrap()
+                .cast()
+                .unwrap();
+            let role = Var(element.get_accRole(&Var::i32(0).0).unwrap());
+            (*role.0.Anonymous.Anonymous).Anonymous.lVal
+        };
+        assert_eq!(role, ROLE_SYSTEM_TEXT as i32);
+
+        for part in [OBJID_WINDOW, OBJID_CARET] {
+            let asked = LPARAM(part.0 as isize);
+            assert_eq!(
+                get_object(surface, ROOT_ID, hwnd, WPARAM(0), asked),
+                None,
+                "the window's own part {part:?}"
+            );
+        }
+        crate::text_input::destroyed(surface);
+    }
 
     #[test]
     fn controller_for_returns_the_direct_row_providers() {
@@ -1901,6 +3071,64 @@ mod tests {
         }
     }
 
+    /// A radio button reports its `checked` through SelectionItem alone, as
+    /// UI Automation's RadioButton type has it, whether or not it is
+    /// selected too; a toggle button keeps Toggle while selected (#5896).
+    #[test]
+    fn radios_select_and_toggle_buttons_toggle() {
+        use nsh_core::{
+            Accessibility, AccessibilityRole as Role, AccessibilityState, EventKind, ViewProps,
+        };
+        let make = |role, state| {
+            let v = NshView::new(2, ViewKind::View);
+            {
+                let mut s = v.state_mut();
+                *s.props = ViewProps {
+                    accessibility: Accessibility {
+                        role,
+                        state,
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                };
+                s.events.set(EventKind::Press, true);
+            }
+            v
+        };
+        for checked in [Checked::False, Checked::True] {
+            let radio = make(
+                Role::Radio,
+                AccessibilityState {
+                    checked: Some(checked),
+                    ..Default::default()
+                },
+            );
+            let s = radio.state();
+            assert!(supports_pattern(&s, UIA_SelectionItemPatternId));
+            assert!(!supports_pattern(&s, UIA_TogglePatternId));
+            assert!(supports_pattern(&s, UIA_InvokePatternId));
+            assert_eq!(
+                is_selected(&s.props.accessibility, Some(Control::RadioButton)),
+                checked == Checked::True
+            );
+        }
+        for selected in [false, true] {
+            let toggle = make(
+                Role::Button,
+                AccessibilityState {
+                    selected,
+                    pressed: Some(if selected {
+                        Checked::True
+                    } else {
+                        Checked::False
+                    }),
+                    ..Default::default()
+                },
+            );
+            assert!(supports_pattern(&toggle.state(), UIA_TogglePatternId));
+        }
+    }
+
     #[test]
     fn areas() {
         assert_eq!(
@@ -1911,5 +3139,1317 @@ mod tests {
             intersect((0.0, 0.0, 10.0, 10.0), (20.0, 0.0, 5.0, 5.0)).2,
             0.0
         );
+    }
+
+    #[test]
+    fn sibling_cache_reuses_order_and_invalidates_on_mutation() {
+        use nsh_core::{
+            Accessibility, AccessibilityRole as Role, Bounds, ViewProps,
+            geometry::{Point, Size},
+        };
+
+        let frame = |y: f32| {
+            Bounds::new(
+                Point::new(Points(0.0), Points(y)),
+                Size::new(Points(100.0), Points(24.0)),
+            )
+        };
+        let scroll = NshView::new(1, ViewKind::Scroll);
+        let mut items = Vec::new();
+        for i in 0..5u32 {
+            let child = NshView::new(10 + i, ViewKind::View);
+            {
+                let mut s = child.state_mut();
+                *s.props = ViewProps {
+                    accessibility: Accessibility {
+                        role: Role::Button,
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                };
+                // Place out of tree order so reading_order sorts them.
+                s.frame = frame(((4 - i) * 30) as f32);
+            }
+            child.insert_before(&scroll, None);
+            items.push(child);
+        }
+
+        let mut builds = 0usize;
+        let key = SiblingKey::Parent(scroll.ptr_id());
+        let first = with_cached_siblings(
+            key,
+            || {
+                builds += 1;
+                crate::access::element_children(&scroll, false)
+            },
+            CachedSiblings::first,
+        )
+        .expect("first child");
+        assert_eq!(first.id(), 14);
+        assert_eq!(builds, 1);
+
+        // Full sibling walk reuses the cached sorted list without rebuilding.
+        let mut walked = vec![first.id()];
+        let mut cur = first;
+        while let Some(next) = with_cached_siblings(
+            key,
+            || {
+                builds += 1;
+                crate::access::element_children(&scroll, false)
+            },
+            |kids| kids.step(&cur, true),
+        ) {
+            walked.push(next.id());
+            cur = next;
+        }
+        assert_eq!(walked, vec![14, 13, 12, 11, 10]);
+        assert_eq!(builds, 1);
+
+        // Mutating a child's frame invalidates the cache immediately.
+        items[0].state_mut().frame = frame(0.0);
+        items[4].state_mut().frame = frame(200.0);
+        let new_first = with_cached_siblings(
+            key,
+            || {
+                builds += 1;
+                crate::access::element_children(&scroll, false)
+            },
+            CachedSiblings::first,
+        )
+        .expect("rebuilt first child");
+        assert_eq!(new_first.id(), 10);
+        assert_eq!(builds, 2);
+    }
+
+    #[test]
+    fn get_focus_and_has_keyboard_focus_are_scoped_per_window() {
+        use nsh_core::{
+            Accessibility, AccessibilityRole as Role, Bounds, MountItem, Point, Points, Size,
+            ViewProps,
+        };
+
+        let app = crate::app::AppView::new(None, Default::default()).unwrap();
+        let surface = app.surface();
+        let _ = crate::app_window::tests::open_test_window(surface, 7, None);
+        let _ = crate::app_window::tests::open_test_window(surface, 8, None);
+
+        {
+            let mut m = surface.mounter.borrow_mut();
+            let add = |m: &mut crate::mount::Mounter,
+                       parent: NodeId,
+                       id: NodeId,
+                       kind: ViewKind,
+                       name: &str,
+                       role: Role,
+                       focusable: Option<bool>| {
+                let props = ViewProps {
+                    test_id: Some(name.into()),
+                    focusable,
+                    accessibility: Accessibility {
+                        role,
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                };
+                for item in [
+                    MountItem::Create { id, kind },
+                    MountItem::Insert {
+                        parent,
+                        child: id,
+                        before: None,
+                    },
+                    MountItem::ViewProps {
+                        id,
+                        props: Box::new(props),
+                    },
+                ] {
+                    m.apply(surface, &item);
+                }
+            };
+            add(&mut m, 7, 70, ViewKind::Input, "field7", Role::None, None);
+            add(
+                &mut m,
+                8,
+                80,
+                ViewKind::View,
+                "heading8",
+                Role::Header,
+                None,
+            );
+            add(
+                &mut m,
+                8,
+                81,
+                ViewKind::View,
+                "button8",
+                Role::Button,
+                Some(true),
+            );
+        }
+
+        let field7 = surface.view(70).unwrap();
+        let heading8 = surface.view(80).unwrap();
+        let button8 = surface.view(81).unwrap();
+        for v in [&field7, &heading8, &button8] {
+            v.state_mut().frame = Bounds {
+                origin: Point::new(Points(0.0), Points(0.0)),
+                size: Size::new(Points(120.0), Points(32.0)),
+            };
+        }
+        crate::text_input::create(surface, &field7);
+        crate::text_input::config(surface, &field7, &nsh_core::InputConfig::default());
+
+        // Place explicit accessibility focus on heading8 in window 8 FIRST,
+        // then focus text input field7 in window 7. Window 7's focus change
+        // must neither erase window 8's explicit accessibility focus nor
+        // shadow it in root8.GetFocus().
+        crate::access::focus(surface, &heading8);
+        crate::text_input::focus(&field7);
+
+        let automation_id = |frag: IRawElementProviderFragment| -> String {
+            let simple: IRawElementProviderSimple = frag.cast().unwrap();
+            // SAFETY: GetPropertyValue initializes an owned VARIANT.
+            unsafe {
+                let p = Var(simple.GetPropertyValue(UIA_AutomationIdPropertyId).unwrap());
+                let inner = &*p.0.Anonymous.Anonymous;
+                assert_eq!(inner.vt, VT_BSTR);
+                inner.Anonymous.bstrVal.to_string()
+            }
+        };
+        let has_focus = |view: &NshView| -> bool {
+            let provider = simple(surface.key(), Some(view));
+            // SAFETY: GetPropertyValue initializes an owned VARIANT.
+            unsafe {
+                let p = Var(provider
+                    .GetPropertyValue(UIA_HasKeyboardFocusPropertyId)
+                    .unwrap());
+                let inner = &*p.0.Anonymous.Anonymous;
+                assert_eq!(inner.vt, VT_BOOL);
+                inner.Anonymous.boolVal.as_bool()
+            }
+        };
+
+        let root7: IRawElementProviderFragmentRoot = Root {
+            key: surface.key(),
+            window: 7,
+        }
+        .into();
+        let root8: IRawElementProviderFragmentRoot = Root {
+            key: surface.key(),
+            window: 8,
+        }
+        .into();
+
+        // SAFETY: GetFocus returns an owned COM interface on the test thread.
+        let focus7 = unsafe { root7.GetFocus() }.expect("window 7 should report field7");
+        assert_eq!(automation_id(focus7), "field7");
+        // SAFETY: GetFocus returns an owned COM interface on the test thread.
+        let focus8 = unsafe { root8.GetFocus() }.expect("window 8 should report heading8");
+        assert_eq!(automation_id(focus8), "heading8");
+
+        assert!(has_focus(&field7));
+        assert!(!has_focus(&heading8));
+        assert!(!has_focus(&button8));
+
+        // Focusing button8 in window 8 gives each window its own keyboard focus.
+        assert!(crate::keyboard::focus_control(surface, &button8));
+        // SAFETY: GetFocus returns an owned COM interface on the test thread.
+        let focus7 = unsafe { root7.GetFocus() }.expect("window 7 still reports field7");
+        assert_eq!(automation_id(focus7), "field7");
+        // SAFETY: GetFocus returns an owned COM interface on the test thread.
+        let focus8 = unsafe { root8.GetFocus() }.expect("window 8 reports button8");
+        assert_eq!(automation_id(focus8), "button8");
+        assert!(has_focus(&field7));
+        assert!(has_focus(&button8));
+
+        // Blurring button8 leaves window 8 with no focus (heading8's explicit
+        // accessibility focus was cleared when button8 took focus in window 8),
+        // while window 7 still reports field7.
+        crate::keyboard::blur(surface, &button8);
+        // SAFETY: GetFocus returns an owned COM interface (or empty HRESULT(0)) on the test thread.
+        assert!(unsafe { root8.GetFocus() }.is_err());
+        // SAFETY: GetFocus returns an owned COM interface on the test thread.
+        let focus7 = unsafe { root7.GetFocus() }.expect("window 7 still reports field7");
+        assert_eq!(automation_id(focus7), "field7");
+
+        crate::access::clear_focus(surface, 7);
+        crate::access::clear_focus(surface, 8);
+        crate::text_input::destroyed(surface);
+        crate::app_window::close_all(surface);
+        // SAFETY: test app host window.
+        let _ = unsafe { windows::Win32::UI::WindowsAndMessaging::DestroyWindow(app.hwnd()) };
+    }
+
+    #[derive(Debug, PartialEq)]
+    enum VarVal {
+        Empty,
+        I32(i32),
+        F64(f64),
+        Bool(bool),
+        Str(String),
+    }
+
+    fn read_var(v: &Var) -> VarVal {
+        // SAFETY: reads initialized VARIANT fields matching `vt`.
+        unsafe {
+            let inner = &*v.0.Anonymous.Anonymous;
+            match inner.vt {
+                x if x == windows::Win32::System::Variant::VT_EMPTY => VarVal::Empty,
+                VT_I4 => VarVal::I32(inner.Anonymous.lVal),
+                VT_R8 => VarVal::F64(inner.Anonymous.dblVal),
+                VT_BOOL => VarVal::Bool(inner.Anonymous.boolVal.as_bool()),
+                VT_BSTR => VarVal::Str(inner.Anonymous.bstrVal.to_string()),
+                other => panic!("unexpected vt: {other:?}"),
+            }
+        }
+    }
+
+    fn collect_diff(old: &Exposed, new: &Exposed) -> Vec<(UIA_PROPERTY_ID, VarVal, VarVal)> {
+        let mut out = Vec::new();
+        diff_properties(old, new, |id, old_v, new_v| {
+            out.push((id, read_var(&old_v), read_var(&new_v)));
+        });
+        out
+    }
+
+    fn base_exposed(control: Control) -> Exposed {
+        Exposed {
+            control: Some(control),
+            name: None,
+            help: None,
+            description: None,
+            enabled: true,
+            selected: false,
+            checked: None,
+            expanded: None,
+            busy: false,
+            invalid: false,
+            current: None,
+            level: None,
+            range: None,
+            controls: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn diff_properties_reports_level_current_invalid_and_range_bounds() {
+        // Heading: None and Some(1) share HeadingLevel1; 1 -> 3 emits HeadingLevel3.
+        let mut h_old = base_exposed(Control::Heading);
+        let mut h_new = h_old.clone();
+        h_new.level = Some(1);
+        assert!(collect_diff(&h_old, &h_new).is_empty());
+
+        h_old.level = Some(1);
+        h_new.level = Some(3);
+        assert_eq!(
+            collect_diff(&h_old, &h_new),
+            vec![(
+                UIA_HeadingLevelPropertyId,
+                VarVal::I32(HeadingLevel1.0),
+                VarVal::I32(HeadingLevel3.0),
+            )]
+        );
+
+        // TreeItem: level updates and clearing back to None.
+        let mut t_old = base_exposed(Control::TreeItem);
+        t_old.level = Some(1);
+        let mut t_new = t_old.clone();
+        t_new.level = Some(2);
+        assert_eq!(
+            collect_diff(&t_old, &t_new),
+            vec![(UIA_LevelPropertyId, VarVal::I32(1), VarVal::I32(2))]
+        );
+        t_old.level = Some(2);
+        t_new.level = None;
+        assert_eq!(
+            collect_diff(&t_old, &t_new),
+            vec![(UIA_LevelPropertyId, VarVal::I32(2), VarVal::Empty)]
+        );
+
+        // current alone updates AriaProperties.
+        let c_old = base_exposed(Control::Hyperlink);
+        let mut c_new = c_old.clone();
+        c_new.current = Some(AccessibilityCurrent::Page);
+        assert_eq!(
+            collect_diff(&c_old, &c_new),
+            vec![(
+                UIA_AriaPropertiesPropertyId,
+                VarVal::Empty,
+                VarVal::Str("current=page".to_owned()),
+            )]
+        );
+
+        // invalid updates both IsDataValidForForm and AriaProperties (preserving current).
+        let mut i_old = base_exposed(Control::Edit);
+        i_old.current = Some(AccessibilityCurrent::Step);
+        let mut i_new = i_old.clone();
+        i_new.invalid = true;
+        assert_eq!(
+            collect_diff(&i_old, &i_new),
+            vec![
+                (
+                    UIA_IsDataValidForFormPropertyId,
+                    VarVal::Bool(true),
+                    VarVal::Bool(false),
+                ),
+                (
+                    UIA_AriaPropertiesPropertyId,
+                    VarVal::Str("current=step".to_owned()),
+                    VarVal::Str("current=step;invalid=true".to_owned()),
+                ),
+            ]
+        );
+
+        // Range: changing bounds emits only min/max; changing value emits only value.
+        let mut r_old = base_exposed(Control::Slider);
+        r_old.range = Some((0.0, 100.0, 50.0));
+        let mut r_new = r_old.clone();
+        r_new.range = Some((10.0, 200.0, 50.0));
+        assert_eq!(
+            collect_diff(&r_old, &r_new),
+            vec![
+                (
+                    UIA_RangeValueMinimumPropertyId,
+                    VarVal::F64(0.0),
+                    VarVal::F64(10.0),
+                ),
+                (
+                    UIA_RangeValueMaximumPropertyId,
+                    VarVal::F64(100.0),
+                    VarVal::F64(200.0),
+                ),
+            ]
+        );
+
+        r_old.range = Some((10.0, 200.0, 50.0));
+        r_new.range = Some((10.0, 200.0, 75.0));
+        assert_eq!(
+            collect_diff(&r_old, &r_new),
+            vec![(
+                UIA_RangeValueValuePropertyId,
+                VarVal::F64(50.0),
+                VarVal::F64(75.0),
+            )]
+        );
+    }
+
+    #[test]
+    fn structure_roots_include_open_popup_overlays() {
+        use windows::Win32::UI::WindowsAndMessaging::{SW_HIDE, SW_SHOWNOACTIVATE, ShowWindow};
+
+        let app = crate::app::AppView::new(None, Default::default()).unwrap();
+        let surface = app.surface();
+        // SAFETY: shows the host window without stealing focus so `popup::sync` opens popups.
+        unsafe {
+            let _ = ShowWindow(app.hwnd(), SW_SHOWNOACTIVATE);
+        }
+        let _ = crate::app_window::tests::open_test_window(surface, 7, None);
+
+        let overlay = NshView::new(42, ViewKind::View);
+        overlay.state_mut().frame = crate::geom::rect(10.0, 10.0, 80.0, 40.0);
+        overlay.state_mut().props.beyond_root = true;
+        overlay.insert_before(&surface.root, None);
+
+        crate::popup::sync(surface);
+        let roots = structure_roots(surface);
+        assert!(roots.contains(&ROOT_ID));
+        assert!(roots.contains(&7));
+        assert!(roots.contains(&42));
+
+        // `popup::clear` runs on the host's `WM_DESTROY`, once it no longer
+        // shows: hide it first so a batch run while the popup window goes
+        // (activation returning to the host) cannot open the popup again.
+        // SAFETY: hides the test's own host window.
+        unsafe {
+            let _ = ShowWindow(app.hwnd(), SW_HIDE);
+        }
+        crate::popup::clear(surface, app.hwnd());
+        let roots_after = structure_roots(surface);
+        assert!(roots_after.contains(&ROOT_ID));
+        assert!(roots_after.contains(&7));
+        assert!(!roots_after.contains(&42));
+
+        crate::app_window::close_all(surface);
+        // SAFETY: test app host window.
+        let _ = unsafe { windows::Win32::UI::WindowsAndMessaging::DestroyWindow(app.hwnd()) };
+    }
+
+    #[test]
+    fn is_keyboard_focusable_respects_disabled_and_focusable_prop() {
+        use nsh_core::{
+            Accessibility, AccessibilityRole as Role, AccessibilityState, EventKind, EventMask,
+            MountItem, ViewProps,
+        };
+
+        let app = crate::app::AppView::new(None, Default::default()).unwrap();
+        let surface = app.surface();
+
+        let mount = |id: NodeId,
+                     kind: ViewKind,
+                     role: Role,
+                     focusable: Option<bool>,
+                     disabled: bool,
+                     pressable: bool| {
+            let mut m = surface.mounter.borrow_mut();
+            let props = ViewProps {
+                focusable,
+                accessibility: Accessibility {
+                    role,
+                    state: AccessibilityState {
+                        disabled,
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                },
+                ..Default::default()
+            };
+            let mut events = EventMask::default();
+            if pressable {
+                events.set(EventKind::Press, true);
+            }
+            for item in [
+                MountItem::Create { id, kind },
+                MountItem::Insert {
+                    parent: ROOT_ID,
+                    child: id,
+                    before: None,
+                },
+                MountItem::ViewProps {
+                    id,
+                    props: Box::new(props),
+                },
+                MountItem::Events { id, events },
+            ] {
+                m.apply(surface, &item);
+            }
+        };
+
+        mount(10, ViewKind::View, Role::Button, None, false, false);
+        mount(11, ViewKind::View, Role::Button, None, true, true);
+        mount(12, ViewKind::View, Role::Button, Some(false), false, true);
+        mount(13, ViewKind::View, Role::Region, Some(true), false, false);
+        mount(14, ViewKind::View, Role::Region, Some(true), true, false);
+        mount(15, ViewKind::Input, Role::None, None, false, false);
+        mount(16, ViewKind::Input, Role::None, None, true, false);
+        mount(17, ViewKind::Input, Role::None, Some(false), false, false);
+        mount(18, ViewKind::Text, Role::None, None, false, false);
+
+        let query = |id: NodeId| -> bool {
+            let view = surface.view(id).unwrap();
+            let provider = simple(surface.key(), Some(&view));
+            // SAFETY: GetPropertyValue initializes an owned VARIANT.
+            unsafe {
+                let p = Var(provider
+                    .GetPropertyValue(UIA_IsKeyboardFocusablePropertyId)
+                    .unwrap());
+                let inner = &*p.0.Anonymous.Anonymous;
+                assert_eq!(inner.vt, VT_BOOL);
+                inner.Anonymous.boolVal.as_bool()
+            }
+        };
+
+        assert!(query(10), "enabled button");
+        assert!(!query(11), "disabled pressable button");
+        assert!(!query(12), "button with focusable=false");
+        assert!(query(13), "region with focusable=true");
+        assert!(!query(14), "disabled region with focusable=true");
+        assert!(query(15), "enabled input");
+        assert!(!query(16), "disabled input");
+        assert!(!query(17), "input with focusable=false");
+        assert!(!query(18), "plain text");
+
+        crate::text_input::destroyed(surface);
+        // SAFETY: test app host window.
+        let _ = unsafe { windows::Win32::UI::WindowsAndMessaging::DestroyWindow(app.hwnd()) };
+    }
+
+    #[test]
+    fn window_control_without_press_exposes_invoke_pattern() {
+        let view = NshView::new(40, ViewKind::View);
+        view.state_mut().props.window_control = Some(nsh_core::desktop::WindowControl::Close);
+        assert!(supports_pattern(&view.state(), UIA_InvokePatternId));
+
+        view.state_mut().props.window_control = None;
+        assert!(!supports_pattern(&view.state(), UIA_InvokePatternId));
+    }
+
+    fn read_prop(frag: &IRawElementProviderFragment, id: UIA_PROPERTY_ID) -> VarVal {
+        let simple: IRawElementProviderSimple = frag.cast().unwrap();
+        // SAFETY: GetPropertyValue initializes an owned VARIANT.
+        let v = Var(unsafe { simple.GetPropertyValue(id) }.unwrap());
+        read_var(&v)
+    }
+
+    fn read_runtime_id(frag: &IRawElementProviderFragment) -> Vec<i32> {
+        use windows::Win32::System::Ole::{
+            SafeArrayDestroy, SafeArrayGetElement, SafeArrayGetUBound,
+        };
+        // SAFETY: GetRuntimeId allocates a 1D VT_I4 SAFEARRAY owned by caller.
+        unsafe {
+            let arr = frag.GetRuntimeId().unwrap();
+            assert!(!arr.is_null());
+            let ub = SafeArrayGetUBound(arr, 1).unwrap();
+            let mut out = Vec::with_capacity((ub + 1) as usize);
+            for i in 0..=ub {
+                let mut val = 0i32;
+                SafeArrayGetElement(arr, &i, (&raw mut val).cast()).unwrap();
+                out.push(val);
+            }
+            let _ = SafeArrayDestroy(arr);
+            out
+        }
+    }
+
+    fn walk_children(parent: &IRawElementProviderFragment) -> Vec<IRawElementProviderFragment> {
+        let mut out = Vec::new();
+        // SAFETY: Navigate returns owned COM interfaces on the test thread.
+        let mut cur = unsafe { parent.Navigate(NavigateDirection_FirstChild) }.ok();
+        while let Some(child) = cur {
+            let next = unsafe { child.Navigate(NavigateDirection_NextSibling) }.ok();
+            out.push(child);
+            cur = next;
+        }
+        out
+    }
+
+    #[test]
+    fn drawn_alert_dialog_exposes_uia_tree_focus_hittest_invoke_and_modal_isolation() {
+        use nsh_core::{
+            Accessibility, AccessibilityRole as Role, AlertDialogRequest, Bounds, DialogButton,
+            DialogButtonStyle, EventKind, EventMask, MountItem, Point, Size, ViewProps,
+        };
+
+        let app = crate::app::AppView::new(None, Default::default()).unwrap();
+        let surface = app.surface().clone();
+        let mut env = surface.environment.get();
+        env.reduce_motion = true;
+        env.window = Size::new(Points(640.0), Points(400.0));
+        surface.environment.set(env);
+        surface.root.state_mut().frame = Bounds::new(
+            Point::new(Points(0.0), Points(0.0)),
+            Size::new(Points(640.0), Points(400.0)),
+        );
+
+        let _ = crate::app_window::tests::open_test_window(&surface, 8, None);
+        {
+            let mut m = surface.mounter.borrow_mut();
+            for (parent, id, label) in [(ROOT_ID, 20, "Background Action"), (8, 80, "Other Window")]
+            {
+                let props = ViewProps {
+                    test_id: Some(label.into()),
+                    accessibility: Accessibility {
+                        role: Role::Button,
+                        label: Some(label.into()),
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                };
+                let mut events = EventMask::default();
+                events.set(EventKind::Press, true);
+                for item in [
+                    MountItem::Create {
+                        id,
+                        kind: ViewKind::View,
+                    },
+                    MountItem::Insert {
+                        parent,
+                        child: id,
+                        before: None,
+                    },
+                    MountItem::ViewProps {
+                        id,
+                        props: Box::new(props),
+                    },
+                    MountItem::Events { id, events },
+                ] {
+                    m.apply(&surface, &item);
+                }
+            }
+        }
+        let bg_btn = surface.view(20).unwrap();
+        bg_btn.state_mut().frame = crate::geom::rect(0.0, 0.0, 200.0, 80.0);
+        let cached_bg: IRawElementProviderSimple = simple(surface.key(), Some(&bg_btn));
+        let cached_bg_invoke: IInvokeProvider = cached_bg.cast().unwrap();
+        let other_btn = surface.view(80).unwrap();
+        other_btn.state_mut().frame = crate::geom::rect(0.0, 0.0, 120.0, 40.0);
+
+        let req = AlertDialogRequest {
+            id: 7,
+            title: Some("Delete draft?".into()),
+            message: Some("This action cannot be undone.".into()),
+            buttons: vec![
+                DialogButton {
+                    text: "Cancel".into(),
+                    style: DialogButtonStyle::Cancel,
+                },
+                DialogButton {
+                    text: "Delete".into(),
+                    style: DialogButtonStyle::Destructive,
+                },
+            ],
+            cancelable: true,
+            sheet: false,
+            input: None,
+        };
+        crate::system::show_dialog(&surface, ROOT_ID, &req);
+
+        let root_frag: IRawElementProviderFragment = Root {
+            key: surface.key(),
+            window: ROOT_ID,
+        }
+        .into();
+        let root: IRawElementProviderFragmentRoot = root_frag.cast().unwrap();
+
+        // Root exposes only the modal dialog (not occluded background views).
+        let top = walk_children(&root_frag);
+        assert_eq!(top.len(), 1);
+        let dialog = &top[0];
+        assert_eq!(
+            read_prop(dialog, UIA_ControlTypePropertyId),
+            VarVal::I32(UIA_PaneControlTypeId.0)
+        );
+        assert_eq!(
+            read_prop(dialog, UIA_IsDialogPropertyId),
+            VarVal::Bool(true)
+        );
+        assert_eq!(
+            read_prop(dialog, UIA_LocalizedControlTypePropertyId),
+            VarVal::Str("alert dialog".to_owned())
+        );
+        assert_eq!(
+            read_prop(dialog, UIA_NamePropertyId),
+            VarVal::Str("Delete draft?".to_owned())
+        );
+        assert_eq!(
+            read_prop(dialog, UIA_FullDescriptionPropertyId),
+            VarVal::Str("This action cannot be undone.".to_owned())
+        );
+        let dialog_rid = read_runtime_id(dialog);
+        assert_eq!(dialog_rid.len(), 4);
+
+        // Dialog children: Title, Message, Cancel, Delete.
+        let kids = walk_children(dialog);
+        assert_eq!(kids.len(), 4);
+        assert_eq!(
+            read_prop(&kids[0], UIA_ControlTypePropertyId),
+            VarVal::I32(UIA_TextControlTypeId.0)
+        );
+        assert_eq!(
+            read_prop(&kids[0], UIA_NamePropertyId),
+            VarVal::Str("Delete draft?".to_owned())
+        );
+        assert_eq!(
+            read_prop(&kids[1], UIA_NamePropertyId),
+            VarVal::Str("This action cannot be undone.".to_owned())
+        );
+        assert_eq!(
+            read_prop(&kids[2], UIA_ControlTypePropertyId),
+            VarVal::I32(UIA_ButtonControlTypeId.0)
+        );
+        assert_eq!(
+            read_prop(&kids[2], UIA_NamePropertyId),
+            VarVal::Str("Cancel".to_owned())
+        );
+        assert_eq!(
+            read_prop(&kids[3], UIA_NamePropertyId),
+            VarVal::Str("Delete".to_owned())
+        );
+
+        // Distinct 5-part runtime IDs for dialog parts, bidirectional links.
+        let rids: Vec<Vec<i32>> = kids.iter().map(read_runtime_id).collect();
+        for rid in &rids {
+            assert_eq!(rid.len(), 5);
+            assert_ne!(rid, &dialog_rid);
+        }
+        assert_ne!(rids[2], rids[3]);
+        // SAFETY: Navigate on live providers.
+        unsafe {
+            let prev = kids[3].Navigate(NavigateDirection_PreviousSibling).unwrap();
+            assert_eq!(read_runtime_id(&prev), rids[2]);
+            let parent = kids[3].Navigate(NavigateDirection_Parent).unwrap();
+            assert_eq!(read_runtime_id(&parent), dialog_rid);
+        }
+
+        // Initial focus is on Cancel (index 0); SetFocus moves it to Delete (index 1).
+        // SAFETY: GetFocus & SetFocus on live providers.
+        unsafe {
+            let focused = root.GetFocus().expect("dialog button focused");
+            assert_eq!(
+                read_prop(&focused, UIA_NamePropertyId),
+                VarVal::Str("Cancel".to_owned())
+            );
+            assert_eq!(
+                read_prop(&kids[2], UIA_HasKeyboardFocusPropertyId),
+                VarVal::Bool(true)
+            );
+            assert_eq!(
+                read_prop(&kids[3], UIA_HasKeyboardFocusPropertyId),
+                VarVal::Bool(false)
+            );
+
+            kids[3].SetFocus().unwrap();
+            let focused2 = root.GetFocus().expect("Delete focused");
+            assert_eq!(
+                read_prop(&focused2, UIA_NamePropertyId),
+                VarVal::Str("Delete".to_owned())
+            );
+            assert_eq!(
+                read_prop(&kids[3], UIA_HasKeyboardFocusPropertyId),
+                VarVal::Bool(true)
+            );
+        }
+
+        // Hit-testing: button center returns Delete; scrim at (1, 1) where bg_btn sits
+        // returns Root rather than leaking the occluded background button.
+        // SAFETY: BoundingRectangle & ElementProviderFromPoint on live providers.
+        unsafe {
+            let del_rect = kids[3].BoundingRectangle().unwrap();
+            assert!(del_rect.width > 0.0 && del_rect.height > 0.0);
+            let hit_del = root
+                .ElementProviderFromPoint(
+                    del_rect.left + del_rect.width / 2.0,
+                    del_rect.top + del_rect.height / 2.0,
+                )
+                .unwrap();
+            assert_eq!(read_runtime_id(&hit_del), rids[3]);
+
+            let (ox, oy) = client_origin(surface.hwnd());
+            let hit_scrim = root.ElementProviderFromPoint(ox + 2.0, oy + 2.0).unwrap();
+            let scrim_rid = hit_scrim.GetRuntimeId().unwrap();
+            assert!(
+                scrim_rid.is_null(),
+                "scrim hit must return Root, not occluded view"
+            );
+        }
+
+        // Modal isolation: cached background provider in ROOT_ID is unavailable,
+        // while window 8's provider remains unaffected.
+        // SAFETY: COM calls checking UIA_E_ELEMENTNOTAVAILABLE vs S_OK.
+        unsafe {
+            let err = cached_bg.GetPropertyValue(UIA_NamePropertyId).unwrap_err();
+            assert_eq!(err.code(), HRESULT(UIA_E_ELEMENTNOTAVAILABLE as i32));
+            let invoke_err = cached_bg_invoke.Invoke().unwrap_err();
+            assert_eq!(invoke_err.code(), HRESULT(UIA_E_ELEMENTNOTAVAILABLE as i32));
+
+            let other_simple = simple(surface.key(), Some(&other_btn));
+            let other_name = Var(other_simple.GetPropertyValue(UIA_NamePropertyId).unwrap());
+            assert_eq!(
+                read_var(&other_name),
+                VarVal::Str("Other Window".to_owned())
+            );
+        }
+
+        // Invoking Delete answers the dialog, invalidates dialog providers, and
+        // immediately restores access to the background view tree.
+        let delete_simple: IRawElementProviderSimple = kids[3].cast().unwrap();
+        // SAFETY: GetPatternProvider & Invoke on live provider.
+        unsafe {
+            let pat = delete_simple
+                .GetPatternProvider(UIA_InvokePatternId)
+                .unwrap();
+            let invoke: IInvokeProvider = pat.cast().unwrap();
+            invoke.Invoke().unwrap();
+
+            let stale = delete_simple
+                .GetPropertyValue(UIA_NamePropertyId)
+                .unwrap_err();
+            assert_eq!(stale.code(), HRESULT(UIA_E_ELEMENTNOTAVAILABLE as i32));
+
+            let restored = Var(cached_bg.GetPropertyValue(UIA_NamePropertyId).unwrap());
+            assert_eq!(
+                read_var(&restored),
+                VarVal::Str("Background Action".to_owned())
+            );
+        }
+
+        crate::system::clear(&surface);
+        crate::app_window::close_all(&surface);
+        // SAFETY: test app host window.
+        let _ = unsafe { windows::Win32::UI::WindowsAndMessaging::DestroyWindow(app.hwnd()) };
+    }
+
+    #[test]
+    fn drawn_alert_dialog_with_input_exposes_edit_value_text_and_required_disabled_buttons() {
+        use nsh_core::{
+            AlertDialogRequest, Bounds, DialogButton, DialogButtonStyle, DialogInput, Point, Size,
+        };
+        use windows::Win32::System::Ole::{SafeArrayGetElement, SafeArrayGetUBound};
+
+        let app = crate::app::AppView::new(None, Default::default()).unwrap();
+        let surface = app.surface().clone();
+        let mut env = surface.environment.get();
+        env.reduce_motion = true;
+        env.window = Size::new(Points(640.0), Points(480.0));
+        surface.environment.set(env);
+        surface.root.state_mut().frame = Bounds::new(
+            Point::new(Points(0.0), Points(0.0)),
+            Size::new(Points(640.0), Points(480.0)),
+        );
+
+        let req = AlertDialogRequest {
+            id: 9,
+            title: Some("Rename item".into()),
+            message: Some("Enter a new name.".into()),
+            buttons: vec![
+                DialogButton {
+                    text: "Cancel".into(),
+                    style: DialogButtonStyle::Cancel,
+                },
+                DialogButton {
+                    text: "Rename".into(),
+                    style: DialogButtonStyle::Default,
+                },
+            ],
+            cancelable: true,
+            sheet: false,
+            input: Some(DialogInput::new("").placeholder("Item name").required(true)),
+        };
+        crate::system::show_dialog(&surface, ROOT_ID, &req);
+
+        let root_frag: IRawElementProviderFragment = Root {
+            key: surface.key(),
+            window: ROOT_ID,
+        }
+        .into();
+        let root: IRawElementProviderFragmentRoot = root_frag.cast().unwrap();
+
+        let top = walk_children(&root_frag);
+        assert_eq!(top.len(), 1);
+        let dialog = &top[0];
+        let kids = walk_children(dialog);
+        // Title, Message, Input, Cancel, Rename.
+        assert_eq!(kids.len(), 5);
+        let input = &kids[2];
+        let cancel = &kids[3];
+        let rename = &kids[4];
+
+        assert_eq!(
+            read_prop(input, UIA_ControlTypePropertyId),
+            VarVal::I32(UIA_EditControlTypeId.0)
+        );
+        assert_eq!(
+            read_prop(input, UIA_NamePropertyId),
+            VarVal::Str("Item name".to_owned())
+        );
+        assert_eq!(
+            read_prop(input, UIA_IsRequiredForFormPropertyId),
+            VarVal::Bool(true)
+        );
+        assert_eq!(
+            read_prop(input, UIA_IsPasswordPropertyId),
+            VarVal::Bool(false)
+        );
+        assert_eq!(
+            read_prop(input, UIA_IsEnabledPropertyId),
+            VarVal::Bool(true)
+        );
+        assert_eq!(
+            read_prop(input, UIA_IsKeyboardFocusablePropertyId),
+            VarVal::Bool(true)
+        );
+        assert_eq!(
+            read_prop(input, UIA_HasKeyboardFocusPropertyId),
+            VarVal::Bool(true)
+        );
+
+        let input_rid = read_runtime_id(input);
+        let cancel_rid = read_runtime_id(cancel);
+        let rename_rid = read_runtime_id(rename);
+        assert_eq!(input_rid.len(), 5);
+        assert_ne!(input_rid, cancel_rid);
+        assert_ne!(input_rid, rename_rid);
+
+        // Initial UIA focus is the input field; hit-testing its center returns it.
+        // SAFETY: COM calls on live UIA providers.
+        unsafe {
+            let focused = root.GetFocus().expect("input focused");
+            assert_eq!(read_runtime_id(&focused), input_rid);
+
+            let input_rect = input.BoundingRectangle().unwrap();
+            assert!(input_rect.width > 0.0 && input_rect.height > 0.0);
+            let hit = root
+                .ElementProviderFromPoint(
+                    input_rect.left + input_rect.width / 2.0,
+                    input_rect.top + input_rect.height / 2.0,
+                )
+                .unwrap();
+            assert_eq!(read_runtime_id(&hit), input_rid);
+        }
+
+        // While required input is empty, Cancel is enabled and Rename is disabled.
+        assert_eq!(
+            read_prop(cancel, UIA_IsEnabledPropertyId),
+            VarVal::Bool(true)
+        );
+        assert_eq!(
+            read_prop(cancel, UIA_IsKeyboardFocusablePropertyId),
+            VarVal::Bool(true)
+        );
+        assert_eq!(
+            read_prop(rename, UIA_IsEnabledPropertyId),
+            VarVal::Bool(false)
+        );
+        assert_eq!(
+            read_prop(rename, UIA_IsKeyboardFocusablePropertyId),
+            VarVal::Bool(false)
+        );
+
+        let rename_simple: IRawElementProviderSimple = rename.cast().unwrap();
+        let input_simple: IRawElementProviderSimple = input.cast().unwrap();
+        // SAFETY: COM pattern and focus calls on live providers.
+        unsafe {
+            let focus_err = rename.SetFocus().unwrap_err();
+            assert_eq!(focus_err.code(), HRESULT(UIA_E_ELEMENTNOTENABLED as i32));
+            let rename_invoke: IInvokeProvider = rename_simple
+                .GetPatternProvider(UIA_InvokePatternId)
+                .unwrap()
+                .cast()
+                .unwrap();
+            let invoke_err = rename_invoke.Invoke().unwrap_err();
+            assert_eq!(invoke_err.code(), HRESULT(UIA_E_ELEMENTNOTENABLED as i32));
+            assert!(crate::system::dialog_shown(&surface));
+
+            // Value pattern sets text and enables Rename.
+            let value_pat: IValueProvider = input_simple
+                .GetPatternProvider(UIA_ValuePatternId)
+                .unwrap()
+                .cast()
+                .unwrap();
+            assert!(!value_pat.IsReadOnly().unwrap().as_bool());
+            assert_eq!(value_pat.Value().unwrap().to_string(), "");
+            value_pat.SetValue(&BSTR::from("Quarterly Report")).unwrap();
+            assert_eq!(value_pat.Value().unwrap().to_string(), "Quarterly Report");
+
+            assert_eq!(
+                read_prop(rename, UIA_IsEnabledPropertyId),
+                VarVal::Bool(true)
+            );
+            assert_eq!(
+                read_prop(rename, UIA_IsKeyboardFocusablePropertyId),
+                VarVal::Bool(true)
+            );
+
+            // Text pattern reads document text, enclosing element, and updates selection.
+            let text_pat: ITextProvider = input_simple
+                .GetPatternProvider(UIA_TextPatternId)
+                .unwrap()
+                .cast()
+                .unwrap();
+            let doc = text_pat.DocumentRange().unwrap();
+            assert_eq!(doc.GetText(-1).unwrap().to_string(), "Quarterly Report");
+            let enclosing: IRawElementProviderFragment =
+                doc.GetEnclosingElement().unwrap().cast().unwrap();
+            assert_eq!(read_runtime_id(&enclosing), input_rid);
+
+            let sub = doc.Clone().unwrap();
+            sub.MoveEndpointByUnit(TextPatternRangeEndpoint_Start, TextUnit_Character, 10)
+                .unwrap();
+            assert_eq!(sub.GetText(-1).unwrap().to_string(), "Report");
+            sub.Select().unwrap();
+            let sel_arr = text_pat.GetSelection().unwrap();
+            assert!(!sel_arr.is_null());
+            assert_eq!(SafeArrayGetUBound(sel_arr, 1).unwrap(), 0);
+            let mut sel_unk: Option<IUnknown> = None;
+            SafeArrayGetElement(sel_arr, &0, (&raw mut sel_unk).cast()).unwrap();
+            let sel_range: ITextRangeProvider = sel_unk.unwrap().cast().unwrap();
+            assert_eq!(sel_range.GetText(-1).unwrap().to_string(), "Report");
+            let _ = windows::Win32::System::Ole::SafeArrayDestroy(sel_arr);
+
+            // Clearing the required input while Rename has focus disables Rename
+            // and moves UIA focus back to the input.
+            rename.SetFocus().unwrap();
+            assert_eq!(
+                read_prop(rename, UIA_HasKeyboardFocusPropertyId),
+                VarVal::Bool(true)
+            );
+            value_pat.SetValue(&BSTR::from("")).unwrap();
+            assert_eq!(
+                read_prop(rename, UIA_IsEnabledPropertyId),
+                VarVal::Bool(false)
+            );
+            assert_eq!(read_runtime_id(&root.GetFocus().unwrap()), input_rid);
+
+            // Filling again and invoking Rename closes the dialog and invalidates providers.
+            value_pat.SetValue(&BSTR::from("Final Report")).unwrap();
+            rename_invoke.Invoke().unwrap();
+            let stale_input = input_simple
+                .GetPropertyValue(UIA_NamePropertyId)
+                .unwrap_err();
+            assert_eq!(
+                stale_input.code(),
+                HRESULT(UIA_E_ELEMENTNOTAVAILABLE as i32)
+            );
+        }
+
+        // Without a placeholder, the input falls back to the dialog title as its Name.
+        crate::system::clear(&surface);
+        let fallback_req = AlertDialogRequest {
+            id: 10,
+            title: Some("New Folder".into()),
+            message: None,
+            buttons: vec![DialogButton {
+                text: "Create".into(),
+                style: DialogButtonStyle::Default,
+            }],
+            cancelable: true,
+            sheet: false,
+            input: Some(DialogInput::new("Untitled").select_all(true)),
+        };
+        crate::system::show_dialog(&surface, ROOT_ID, &fallback_req);
+        let dialog2 = &walk_children(&root_frag)[0];
+        let kids2 = walk_children(dialog2);
+        assert_eq!(
+            read_prop(&kids2[1], UIA_NamePropertyId),
+            VarVal::Str("New Folder".to_owned())
+        );
+
+        crate::system::clear(&surface);
+        // SAFETY: test app host window.
+        let _ = unsafe { windows::Win32::UI::WindowsAndMessaging::DestroyWindow(app.hwnd()) };
+    }
+
+    #[test]
+    fn drawn_action_sheet_focus_order_and_stacked_dialogs_expose_topmost_only() {
+        use nsh_core::{AlertDialogRequest, Bounds, DialogButton, DialogButtonStyle, Point, Size};
+
+        let app = crate::app::AppView::new(None, Default::default()).unwrap();
+        let surface = app.surface().clone();
+        let mut env = surface.environment.get();
+        env.reduce_motion = true;
+        env.window = Size::new(Points(640.0), Points(480.0));
+        surface.environment.set(env);
+        surface.root.state_mut().frame = Bounds::new(
+            Point::new(Points(0.0), Points(0.0)),
+            Size::new(Points(640.0), Points(480.0)),
+        );
+
+        let sheet = AlertDialogRequest {
+            id: 1,
+            title: Some("Export options".into()),
+            message: None,
+            buttons: vec![
+                DialogButton {
+                    text: "Cancel".into(),
+                    style: DialogButtonStyle::Cancel,
+                },
+                DialogButton {
+                    text: "Copy Link".into(),
+                    style: DialogButtonStyle::Default,
+                },
+                DialogButton {
+                    text: "Remove".into(),
+                    style: DialogButtonStyle::Destructive,
+                },
+            ],
+            cancelable: true,
+            sheet: true,
+            input: None,
+        };
+        crate::system::show_dialog(&surface, ROOT_ID, &sheet);
+
+        let root_frag: IRawElementProviderFragment = Root {
+            key: surface.key(),
+            window: ROOT_ID,
+        }
+        .into();
+
+        let top = walk_children(&root_frag);
+        assert_eq!(top.len(), 1);
+        let sheet_frag = &top[0];
+        assert_eq!(
+            read_prop(sheet_frag, UIA_LocalizedControlTypePropertyId),
+            VarVal::Str("dialog".to_owned())
+        );
+        let sheet_kids = walk_children(sheet_frag);
+        let names: Vec<VarVal> = sheet_kids
+            .iter()
+            .map(|c| read_prop(c, UIA_NamePropertyId))
+            .collect();
+        // Action sheet puts options before Cancel regardless of declaration order.
+        assert_eq!(
+            names,
+            vec![
+                VarVal::Str("Export options".to_owned()),
+                VarVal::Str("Copy Link".to_owned()),
+                VarVal::Str("Remove".to_owned()),
+                VarVal::Str("Cancel".to_owned()),
+            ]
+        );
+
+        // Stacking a second alert on top exposes only the topmost alert,
+        // and invalidates the covered sheet's provider until the top closes.
+        let top_alert = AlertDialogRequest {
+            id: 2,
+            title: Some("Confirm remove?".into()),
+            message: None,
+            buttons: vec![DialogButton {
+                text: "OK".into(),
+                style: DialogButtonStyle::Default,
+            }],
+            cancelable: false,
+            sheet: false,
+            input: None,
+        };
+        crate::system::show_dialog(&surface, ROOT_ID, &top_alert);
+
+        let top2 = walk_children(&root_frag);
+        assert_eq!(top2.len(), 1);
+        assert_eq!(
+            read_prop(&top2[0], UIA_NamePropertyId),
+            VarVal::Str("Confirm remove?".to_owned())
+        );
+        let covered_simple: IRawElementProviderSimple = sheet_frag.cast().unwrap();
+        // SAFETY: checking UIA_E_ELEMENTNOTAVAILABLE on covered dialog.
+        unsafe {
+            let err = covered_simple
+                .GetPropertyValue(UIA_NamePropertyId)
+                .unwrap_err();
+            assert_eq!(err.code(), HRESULT(UIA_E_ELEMENTNOTAVAILABLE as i32));
+        }
+
+        // Invoking OK on the top alert exposes the underlying sheet again.
+        let top_kids = walk_children(&top2[0]);
+        let ok_simple: IRawElementProviderSimple = top_kids[1].cast().unwrap();
+        // SAFETY: invoking top alert's OK button.
+        unsafe {
+            let invoke: IInvokeProvider = ok_simple
+                .GetPatternProvider(UIA_InvokePatternId)
+                .unwrap()
+                .cast()
+                .unwrap();
+            invoke.Invoke().unwrap();
+        }
+        let restored_top = walk_children(&root_frag);
+        assert_eq!(restored_top.len(), 1);
+        assert_eq!(
+            read_prop(&restored_top[0], UIA_NamePropertyId),
+            VarVal::Str("Export options".to_owned())
+        );
+
+        crate::system::clear(&surface);
+        // SAFETY: test app host window.
+        let _ = unsafe { windows::Win32::UI::WindowsAndMessaging::DestroyWindow(app.hwnd()) };
+    }
+
+    #[test]
+    fn drawn_dialog_blocks_hosted_popup_uia_tree_focus_and_hit_test() {
+        use nsh_core::{
+            Accessibility, AccessibilityRole as Role, AlertDialogRequest, Bounds, DialogButton,
+            DialogButtonStyle, EventKind, EventMask, MountItem, Point, Size, ViewProps,
+        };
+        use windows::Win32::UI::WindowsAndMessaging::{SW_HIDE, SW_SHOWNOACTIVATE, ShowWindow};
+
+        let app = crate::app::AppView::new(None, Default::default()).unwrap();
+        let surface = app.surface().clone();
+        // SAFETY: shows the host window without stealing focus so `popup::sync` opens popups.
+        unsafe {
+            let _ = ShowWindow(app.hwnd(), SW_SHOWNOACTIVATE);
+        }
+        let mut env = surface.environment.get();
+        env.reduce_motion = true;
+        env.window = Size::new(Points(640.0), Points(400.0));
+        surface.environment.set(env);
+        surface.root.state_mut().frame = Bounds::new(
+            Point::new(Points(0.0), Points(0.0)),
+            Size::new(Points(640.0), Points(400.0)),
+        );
+
+        {
+            let mut m = surface.mounter.borrow_mut();
+            let mut events = EventMask::default();
+            events.set(EventKind::Press, true);
+            let item_props = ViewProps {
+                test_id: Some("menu-item".into()),
+                accessibility: Accessibility {
+                    role: Role::Menuitem,
+                    label: Some("Menu Item".into()),
+                    ..Default::default()
+                },
+                ..Default::default()
+            };
+            for item in [
+                MountItem::Create {
+                    id: 42,
+                    kind: ViewKind::View,
+                },
+                MountItem::Insert {
+                    parent: ROOT_ID,
+                    child: 42,
+                    before: None,
+                },
+                MountItem::Create {
+                    id: 43,
+                    kind: ViewKind::View,
+                },
+                MountItem::Insert {
+                    parent: 42,
+                    child: 43,
+                    before: None,
+                },
+                MountItem::ViewProps {
+                    id: 43,
+                    props: Box::new(item_props),
+                },
+                MountItem::Events { id: 43, events },
+            ] {
+                m.apply(&surface, &item);
+            }
+        }
+        let overlay = surface.view(42).unwrap();
+        overlay.state_mut().frame = crate::geom::rect(10.0, 10.0, 120.0, 48.0);
+        overlay.state_mut().props.beyond_root = true;
+        let menu_item = surface.view(43).unwrap();
+        menu_item.state_mut().frame = crate::geom::rect(0.0, 0.0, 120.0, 48.0);
+        crate::popup::sync(&surface);
+        crate::access::focus(&surface, &menu_item);
+
+        let popup_root_frag: IRawElementProviderFragment = Root {
+            key: surface.key(),
+            window: 42,
+        }
+        .into();
+        let popup_root: IRawElementProviderFragmentRoot = popup_root_frag.cast().unwrap();
+        assert_eq!(walk_children(&popup_root_frag).len(), 1);
+
+        let req = AlertDialogRequest {
+            id: 9,
+            title: Some("Modal over popup".into()),
+            message: None,
+            buttons: vec![DialogButton {
+                text: "OK".into(),
+                style: DialogButtonStyle::Default,
+            }],
+            cancelable: false,
+            sheet: false,
+            input: None,
+        };
+        crate::system::show_dialog(&surface, ROOT_ID, &req);
+
+        // Popup hosted over ROOT_ID exposes no elements, no focus, and no hits while modal is open.
+        assert!(walk_children(&popup_root_frag).is_empty());
+        // SAFETY: COM calls on live popup root provider.
+        unsafe {
+            assert!(popup_root.GetFocus().is_err());
+            let (ox, oy) = client_origin(surface.hwnd());
+            let hit = popup_root
+                .ElementProviderFromPoint(ox + 30.0, oy + 30.0)
+                .unwrap();
+            assert!(
+                hit.GetRuntimeId().unwrap().is_null(),
+                "popup hit must return Root while host window has modal dialog"
+            );
+        }
+
+        crate::system::clear(&surface);
+        // Hide the host before clearing popups so activation returning to the
+        // host cannot re-open the popup while it closes.
+        // SAFETY: hides this test's own host window.
+        unsafe {
+            let _ = ShowWindow(app.hwnd(), SW_HIDE);
+        }
+        crate::popup::clear(&surface, app.hwnd());
+        crate::access::clear_focus(&surface, ROOT_ID);
+        // SAFETY: test app host window.
+        let _ = unsafe { windows::Win32::UI::WindowsAndMessaging::DestroyWindow(app.hwnd()) };
     }
 }

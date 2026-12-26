@@ -1,4 +1,4 @@
-import { computed, signal } from "nsh";
+import { computed, linkedSignal, signal } from "nsh";
 import { Library } from "wallpaper-native";
 import { Application } from "nsh/desktop";
 import { applied, isError, notify, reportError, t } from "./preferences";
@@ -143,6 +143,7 @@ export async function installUpdate() {
     checking.set(false);
   }
 }
+export const active = signal<string[]>([]);
 interface Transfer {
   id: string;
   update?: boolean;
@@ -152,15 +153,16 @@ interface Transfer {
   speed: number;
   state: string;
 }
-export const transfers = signal<Transfer[]>([]);
+export const transfers = linkedSignal<Transfer[]>(() => {
+  void active();
+  void downloadingUpdate();
+  return [];
+});
 
 export function pollTransfers() {
   const dates = active();
   const updating = downloadingUpdate();
-  if (!dates.length && !updating) {
-    transfers.set([]);
-    return;
-  }
+  if (!dates.length && !updating) return;
   try {
     const samples: Transfer[] = JSON.parse(Library.progress());
     transfers.set(samples.filter((row) => row.update ? updating : dates.includes(row.date)));
@@ -178,13 +180,19 @@ async function loadCatalog() {
     catalog.set(next);
   }
 }
+// Serialize both reads and toggles. A slow disk must neither stall scrolling
+// nor let an earlier load replace a later favorite or a rapid second press.
+let favoriteQueue = Promise.resolve();
+function syncFavorites(key?: string) {
+  favoriteQueue = favoriteQueue.then(async () => {
+    const raw = key ? await Library.favorite(key) : await Library.favorites();
+    saved.set(JSON.parse(raw));
+  }).catch((error) => reportError(error));
+  return favoriteQueue;
+}
 export async function load() {
   await loadCatalog();
-  try {
-    saved.set(JSON.parse(Library.favorites()));
-  } catch (error) {
-    reportError(error);
-  }
+  await syncFavorites();
   source.set(Library.source());
   sourcePreference.set(Library.regionPreference());
 }
@@ -217,11 +225,7 @@ export function setSource(value: string) {
   }
 }
 export function favorite(photo: Photo) {
-  try {
-    saved.set(JSON.parse(Library.favorite(photoKey(photo))));
-  } catch (error) {
-    reportError(error);
-  }
+  void syncFavorites(photoKey(photo));
 }
 
 export interface Job {
@@ -233,7 +237,6 @@ export interface Job {
   path?: string;
 }
 export const jobs = signal<Job[]>([]);
-export const active = signal<string[]>([]);
 let workers = 0;
 const pending: Job[] = [];
 let saveTimer: ReturnType<typeof setTimeout> | undefined;

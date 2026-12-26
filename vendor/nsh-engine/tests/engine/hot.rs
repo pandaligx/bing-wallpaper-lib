@@ -671,3 +671,267 @@ fn modules_awaiting_at_the_top_level_start_and_update() {
     assert!(errors.try_recv().is_err(), "no errors");
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// A cycle through a module that waits for a top-level `await`: `a` waits
+/// for `store` (which awaits) and `b`, and `b` imports `a` back.
+const CYCLE_FILES: [(&str, &str); 4] = [
+    (
+        "App.tsx",
+        r#"
+import { mount, Text, View } from "nsh";
+import { A } from "./a";
+function App() {
+  return <View><A /></View>;
+}
+mount(App);
+"#,
+    ),
+    (
+        "a.tsx",
+        r#"
+import { Text } from "nsh";
+import { value } from "./store";
+import { B } from "./b";
+export const label = "A";
+export function A() {
+  return <Text>{`${label} ${value} `}<B /></Text>;
+}
+"#,
+    ),
+    (
+        "b.tsx",
+        r#"
+import { Text } from "nsh";
+import { label } from "./a";
+export function B() {
+  return <Text>{`B after ${label}`}</Text>;
+}
+"#,
+    ),
+    (
+        "store.ts",
+        r#"export const value: string = await Promise.resolve("ready");"#,
+    ),
+];
+
+/// The engine running a hot bundle of `files`, as `nsh dev` compiles and
+/// starts it, with what it mounted and the errors it reported.
+fn start_hot(
+    name: &str,
+    files: &[(&str, &str)],
+) -> (Engine, Screen, crossbeam_channel::Receiver<String>) {
+    let dir = std::env::temp_dir().join(format!("nsh-hot-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    for (file, source) in files {
+        std::fs::write(dir.join(file), source).unwrap();
+    }
+    let bundle =
+        nsh_bundler::bundle_hot(&dir.join("App.tsx"), &[nsh_base::registry().into()]).unwrap();
+    let (code, map) = bundle.script();
+    let bytecode =
+        nsh_js::compile_bytecode_with(&code, nsh_js::Strip::Source, &[nsh_base::registry().into()])
+            .unwrap();
+    let (tx, rx) = crossbeam_channel::unbounded();
+    let (failed_tx, _failed) = crossbeam_channel::unbounded();
+    let (errors_tx, errors) = crossbeam_channel::unbounded();
+    let config = EngineConfig {
+        viewport: Size::new(px(390.0), px(844.0)),
+        // SAFETY: compiled just now by this runtime.
+        ..EngineConfig::new(nsh_engine::App::Js(
+            unsafe { Bundle::bytecode(bytecode) }.with_source_map(map.unwrap()),
+        ))
+    };
+    let engine = Engine::start(
+        config,
+        || ApproxTextEngine,
+        ChannelSink(tx, failed_tx, errors_tx),
+    )
+    .unwrap();
+    let mut screen = Screen::default();
+    drain(&rx, &mut screen);
+    let _ = std::fs::remove_dir_all(&dir);
+    (engine, screen, errors)
+}
+
+/// An import cycle through a module that awaits at its top level starts,
+/// as an ES module graph does: the member still evaluating its imports
+/// counts as evaluated for the one importing it back, which waits for
+/// nothing more.
+#[test]
+fn an_import_cycle_through_a_module_that_awaits_starts() {
+    let (_engine, screen, errors) = start_hot("await-cycle", &CYCLE_FILES);
+    assert_eq!(screen.texts(), ["A ready B after A"]);
+    assert!(errors.try_recv().is_err(), "no errors");
+}
+
+/// A helper with a component's name called directly gets all its arguments,
+/// as in a release build (#7706).
+#[test]
+fn a_direct_call_of_a_component_keeps_its_other_arguments() {
+    let (_engine, screen, errors) = start_hot(
+        "direct-call",
+        &[(
+            "App.tsx",
+            r#"
+import { mount, Text } from "nsh";
+function Greeting(props: { name: string }, labels: { hello: string }) {
+  return <Text>{labels.hello + " " + props.name}</Text>;
+}
+mount(() => Greeting({ name: "Ada" }, { hello: "Hello" }));
+"#,
+        )],
+    );
+    assert_eq!(errors.try_iter().collect::<Vec<_>>(), Vec::<String>::new());
+    assert_eq!(screen.texts(), ["Hello Ada"]);
+}
+
+/// Top-level capitalized functions returning components (factories and
+/// higher-order components) return the component itself rather than a hot
+/// memo accessor, and edits to the factory rerun its callers in place.
+#[test]
+fn component_factories_render_and_hot_update() {
+    let speaker = r#"
+import { Text } from "nsh";
+export function Speaker(name: string) {
+  return (props: { line: string }) => <Text>{`${name}: ${props.line}`}</Text>;
+}
+export const Whisper = (name: string) => (props: { line: string }) =>
+  <Text>{`whisper ${name}: ${props.line}`}</Text>;
+"#;
+    let app = r#"
+import { mount, signal, Text, View } from "nsh";
+import { Speaker, Whisper } from "./Speaker";
+
+function Note(tag: string) {
+  return (props: { line: string }) => <Text>{`note ${tag}: ${props.line}`}</Text>;
+}
+
+const Mio = Speaker("Mio");
+const Rin = Whisper("Rin");
+const Dawn = Note("dawn");
+const taps = signal(0);
+
+mount(() => (
+  <View>
+    <Mio line="hello" />
+    <Dawn line="quiet" />
+    <Text onPress={() => taps.set(taps() + 1)}>taps {taps()}</Text>
+    <Rin line="psst" />
+  </View>
+));
+"#;
+    let dir = std::env::temp_dir().join(format!("nsh-hot-factory-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("Speaker.tsx"), speaker).unwrap();
+    std::fs::write(dir.join("App.tsx"), app).unwrap();
+
+    let mut bundle =
+        nsh_bundler::bundle_hot(&dir.join("App.tsx"), &[nsh_base::registry().into()]).unwrap();
+    let (code, map) = bundle.script();
+    let bytecode =
+        nsh_js::compile_bytecode_with(&code, nsh_js::Strip::Source, &[nsh_base::registry().into()])
+            .unwrap();
+    let (tx, rx) = crossbeam_channel::unbounded();
+    let (failed_tx, failed) = crossbeam_channel::unbounded();
+    let (errors_tx, errors) = crossbeam_channel::unbounded();
+    let config = EngineConfig {
+        viewport: Size::new(px(390.0), px(844.0)),
+        // SAFETY: compiled just now by this runtime.
+        ..EngineConfig::new(nsh_engine::App::Js(
+            unsafe { Bundle::bytecode(bytecode) }.with_source_map(map.unwrap()),
+        ))
+    };
+    let engine = Engine::start(
+        config,
+        || ApproxTextEngine,
+        ChannelSink(tx, failed_tx, errors_tx),
+    )
+    .unwrap();
+    crate::wait_until(|| !rx.is_empty() || !errors.is_empty());
+    let control = engine.control();
+    let mut screen = Screen::default();
+    drain(&rx, &mut screen);
+    assert_eq!(errors.try_iter().collect::<Vec<_>>(), Vec::<String>::new());
+    assert_eq!(
+        screen.texts(),
+        [
+            "Mio: hello",
+            "note dawn: quiet",
+            "taps 0",
+            "whisper Rin: psst",
+        ]
+    );
+
+    control.dispatch_event(
+        screen.find("taps").unwrap(),
+        EventKind::Press,
+        EventPayload::None,
+    );
+    drain(&rx, &mut screen);
+    assert_eq!(
+        screen.texts(),
+        [
+            "Mio: hello",
+            "note dawn: quiet",
+            "taps 1",
+            "whisper Rin: psst",
+        ]
+    );
+
+    // Editing the exported factory module reruns its importer in place so
+    // `Mio` and `Rin` are recreated with the updated implementations while
+    // kept state (`taps`) stays.
+    std::fs::write(
+        dir.join("Speaker.tsx"),
+        speaker
+            .replace("whisper ${name}:", "whisper ${name} -")
+            .replace("${name}: ${props.line}", "${name} says ${props.line}"),
+    )
+    .unwrap();
+    control.hot_update(update(&dir, &mut bundle, 1).unwrap());
+    drain(&rx, &mut screen);
+    assert_eq!(
+        screen.texts(),
+        [
+            "Mio says hello",
+            "note dawn: quiet",
+            "taps 1",
+            "whisper Rin - psst",
+        ]
+    );
+
+    // Editing a factory in the entry module updates the component it makes too.
+    std::fs::write(
+        dir.join("App.tsx"),
+        app.replace("note ${tag}:", "note ${tag}!"),
+    )
+    .unwrap();
+    control.hot_update(update(&dir, &mut bundle, 2).unwrap());
+    drain(&rx, &mut screen);
+    assert_eq!(
+        screen.texts(),
+        [
+            "Mio says hello",
+            "note dawn! quiet",
+            "taps 1",
+            "whisper Rin - psst",
+        ]
+    );
+    assert!(failed.try_recv().is_err(), "no update needed a reload");
+    assert_eq!(errors.try_iter().collect::<Vec<_>>(), Vec::<String>::new());
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// An import that fails after its `await` fails the cycle's run: the
+/// failure is reported, and nothing waits for it forever.
+#[test]
+fn a_failing_import_in_a_cycle_reports_its_failure() {
+    let mut files = CYCLE_FILES;
+    files[3].1 = "await Promise.resolve();\nthrow new Error(\"store failed\");\nexport const value = \"never\";";
+    let (_engine, screen, errors) = start_hot("await-cycle-failed", &files);
+    assert!(screen.texts().is_empty(), "{:?}", screen.texts());
+    let error = errors.try_recv().expect("the failure is reported");
+    assert!(error.contains("store failed"), "{error}");
+}

@@ -8,7 +8,7 @@ function fixture() {
     auto_wallpaper_exit_after_done: false, auto_wallpaper_source: "latest", auto_update_enabled: false,
     last_daily_wallpaper_completion: "", last_auto_wallpaper_date: "", periodic_daily_first_latest: true,
     periodic_interval_minutes: 60, periodic_wallpaper_source: "random_all", download_resolution: "original",
-    download_dir: null as string | null, smooth_wheel: true,
+    download_filename: "", download_dir: null as string | null, smooth_wheel: true,
   };
   const get = () => JSON.stringify(state);
   const writes: Record<string, unknown>[] = [];
@@ -213,14 +213,13 @@ test("routes storage, cache, region, update and project actions, including folde
   let folder: string | null = null, region = "international", reads = 0, clears = 0, checks = 0;
   const opened: string[] = [];
   const app = await open("./App.tsx", { ...options, modules: { "wallpaper-native": { ...f.modules,
-    "Library.chooseFolder": () => folder,
     "Library.openLocation": (where: string) => { opened.push(where); },
     "Library.setSource": (value: string) => { region = value; },
     "Library.regionPreference": "international", "Library.source": "GitHub",
     "Library.refresh": () => { reads++; return ""; },
     "Library.clearThumbnailCache": () => { clears++; },
     "Library.checkUpdate": () => { checks++; return JSON.stringify({ state: "current" }); },
-  } } });
+  }, "nsh/desktop": { "FileDialog.openFolder": () => folder } } });
   await app.press("nav-settings");
   await app.press("choose-folder");
   expect(f.state.download_dir).toBe(null);
@@ -251,4 +250,40 @@ test("routes storage, cache, region, update and project actions, including folde
   await app.press("label:View release notes");
   await app.press("label:Project home");
   expect(opened).toEqual(["folder","releases","project"]);
+});
+
+test("previews the real issue 6 name, keeps drafts through resolution changes, saves and resets", async () => {
+  const f = fixture();
+  const id = "spotlight-384f93c3ebc5af6be92140684793bdc8b7c30cb89a52923f4fd170f11bfbbcdf";
+  const row = { date:"2026-12-11", headline:"Get your steppes in", description:"", thumbnail:"", preview:"" };
+  const app = await open("./App.tsx", { ...options, modules: { "wallpaper-native": { ...f.modules,
+    "Library.catalog": JSON.stringify([row, { ...row, id, width:3840, height:2160 }]),
+    "Library.spotlightPreview": () => "", "Library.spotlightThumbnail":() => "", "Library.spotlightPoster":"",
+  } } });
+  await app.waitFor("collection-spotlight");
+  await app.press("collection-spotlight");
+  await app.press("nav-settings");
+  await app.waitFor("filename-template");
+  await app.waitUntil(() => app.texts().includes("2026-12-11_Get your steppes in.uhd.jpg"));
+  await app.press("toolbar-filename-fields");
+  await app.press("Date and title  {date}-{title}");
+  await app.waitUntil(() => app.texts().includes("2026-12-11-Get your steppes in.jpg"));
+  await app.press("resolution");
+  await app.press("2K · 2560×1440");
+  await app.press("save-filename");
+  await app.waitUntil(() => f.state.download_filename === "{date}-{title}");
+  await app.clear("filename-template");
+  await app.type("filename-template", "../unsafe");
+  await app.waitUntil(() => app.texts().includes("Invalid file name or field"));
+  expect(app.accessibility("save-filename")?.disabled).toBe(true);
+  expect(f.state.download_filename).toBe("{date}-{title}");
+  await app.clear("filename-template");
+  await app.type("filename-template", "{source}-{date}-{resolution}");
+  await app.waitUntil(() => app.texts().includes("Windows Spotlight-2026-12-11-2K.jpg"));
+  await app.keyboard.press("enter");
+  await app.waitUntil(() => f.state.download_filename === "{source}-{date}-{resolution}");
+  await app.press("default-filename");
+  await app.waitUntil(() => f.state.download_filename === "");
+  await app.waitUntil(() => app.texts().includes("2026-12-11_Get your steppes in.jpg"));
+  expect(f.writes.filter(change => "download_filename" in change).length).toBe(3);
 });

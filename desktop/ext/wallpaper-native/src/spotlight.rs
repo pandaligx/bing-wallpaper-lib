@@ -10,27 +10,12 @@ const HISTORY: &[u8] = include_bytes!(concat!(
     env!("OUT_DIR"),
     "/windows-spotlight-history.json.z"
 ));
-// Older clients allow only the first three repositories in the network history.
-const HISTORY_2024: &[u8] = include_bytes!(concat!(
-    env!("OUT_DIR"),
-    "/windows-spotlight-history-2024.json.z"
-));
-
-// Keep the original three-repository feed readable by older clients.
-const SUPPLEMENT: &[u8] = include_bytes!(concat!(
-    env!("OUT_DIR"),
-    "/windows-spotlight-supplement.json.z"
-));
-const DATED_COLLECTION: &str = "win-10-spotlight-2016-to-6-1-2025";
-const DATED_ZIP: &str = "Win10_Spotlight 2016 to 6-1-2025.zip";
-
-// Only additional links that were checked and pinned when building the
-// supplemental archive may be used. A remote feed cannot expand this list.
-fn pinned_url(url: &url::Url) -> bool {
-    use sha2::{Digest, Sha256};
-    let hashes = include_bytes!(concat!(env!("OUT_DIR"), "/spotlight-links.idx"));
-    let digest: [u8; 32] = Sha256::digest(url.as_str().as_bytes()).into();
-    hashes.as_chunks::<32>().0.binary_search(&digest).is_ok()
+/// Source eligibility is independent of the user's export size.
+pub(crate) fn is_uhd(width: u32, height: u32) -> bool {
+    width >= 3840
+        && height >= 2160
+        && width > height
+        && u64::from(width) * u64::from(height) <= 64_000_000
 }
 
 fn embedded(bytes: &[u8]) -> Result<BTreeMap<String, Photo>> {
@@ -47,7 +32,7 @@ fn bundled(bytes: &[u8]) -> BTreeMap<String, Photo> {
 #[cfg(test)]
 pub(crate) fn test_archive() -> BTreeMap<String, Photo> {
     let mut rows = BTreeMap::new();
-    for data in [SEED, HISTORY, HISTORY_2024, SUPPLEMENT] {
+    for data in [SEED, HISTORY] {
         for (id, photo) in embedded(data).unwrap() {
             rows.entry(id).or_insert(photo);
         }
@@ -84,12 +69,7 @@ fn local_index() -> BTreeMap<String, Photo> {
     merge_rows(&mut live, cached_rows(LIVE_NAME));
     let mut history = bundled(HISTORY);
     merge_rows(&mut history, cached_rows(HISTORY_NAME));
-    let captures = bundled(HISTORY_2024);
-    for (id, earlier) in history
-        .into_iter()
-        .chain(captures)
-        .chain(bundled(SUPPLEMENT))
-    {
+    for (id, earlier) in history {
         match live.entry(id) {
             std::collections::btree_map::Entry::Vacant(slot) => {
                 slot.insert(earlier);
@@ -120,7 +100,7 @@ fn local_index() -> BTreeMap<String, Photo> {
 pub struct Photo {
     pub id: String,
     pub date: NaiveDate,
-    title: String,
+    pub(crate) title: String,
     description: String,
     copyright: String,
     pub url: String,
@@ -134,9 +114,6 @@ pub struct Photo {
     date_kind: Option<String>,
     #[serde(default)]
     capture: Option<String>,
-    portrait: Option<String>,
-    portrait_width: Option<u32>,
-    portrait_height: Option<u32>,
     #[serde(default)]
     markets: Vec<String>,
 }
@@ -168,8 +145,7 @@ pub fn allowed(url: &url::Url) -> bool {
                     | "img-prod-cms-rt-microsoft-com.akamaized.net"
                     | "cdn-dynmedia-1.microsoft.com"
             )
-        ) || allowed_archive_file(url)
-            || allowed_github_file(url))
+        ) || allowed_github_file(url))
 }
 
 fn hex_id(value: &str, len: usize) -> bool {
@@ -186,96 +162,28 @@ fn allowed_github_file(url: &url::Url) -> bool {
     {
         return false;
     }
-    let parts: Vec<_> = url.path().trim_start_matches('/').split('/').collect();
-    match parts.as_slice() {
-        [
-            "leeskyler-top",
-            "win-spotlight-wallpaper",
-            "9262cf1e839d7f65bb38237923958e7b484d47b2",
-            "imgs",
-            file,
-        ] => file
-            .strip_suffix(".jpeg.jpeg")
-            .is_some_and(|id| hex_id(id, 64)),
-        ["liuyal", "SpotLightSaver", rev, y, m, d, file] => {
-            hex_id(rev, 40)
-                && NaiveDate::parse_from_str(&format!("{y}-{m}-{d}"), "%Y-%m-%d").is_ok()
-                && file.strip_suffix(".png").is_some_and(|id| hex_id(id, 64))
-        }
-        [
-            "OsaPL",
-            "SpotlightWallpapers",
-            rev,
-            "Spotlight",
-            "Landscape",
-            file,
-        ]
-        | ["leijiancd", "spotlight", rev, "Assets", file] => {
-            hex_id(rev, 40) && file.strip_suffix(".jpg").is_some_and(|id| hex_id(id, 64))
-        }
-        _ => pinned_url(url),
-    }
-}
-
-fn allowed_archive_file(url: &url::Url) -> bool {
-    let Some(host) = url.host_str() else {
+    let Some(rest) = url.path().strip_prefix("/GYGKHD/WinWall-Archiver/") else {
         return false;
     };
-    if url.fragment().is_some() {
+    let Some((rev, name)) = rest.split_once("/img/") else {
+        return false;
+    };
+    if !hex_id(rev, 40) || name.len() > 64 || name.contains('/') {
         return false;
     }
-    // The archive redirects direct JPEG links to its per-file extraction
-    // service. Accept exactly the selected ZIP and a single hash-named JPEG.
-    if host.ends_with(".archive.org") && url.path() == "/view_archive.php" {
-        let mut archive = false;
-        let mut image = false;
-        for (key, value) in url.query_pairs() {
-            match key.as_ref() {
-                "archive" if !archive => {
-                    let Some((prefix, rest)) = value.split_once("/items/") else {
-                        return false;
-                    };
-                    if !prefix
-                        .trim_start_matches('/')
-                        .bytes()
-                        .all(|c| c.is_ascii_digit())
-                        || rest != format!("{DATED_COLLECTION}/{DATED_ZIP}")
-                    {
-                        return false;
-                    }
-                    archive = true;
-                }
-                "file" if !image && value.strip_suffix(".jpg").is_some_and(|s| hex_id(s, 32)) => {
-                    image = true
-                }
-                _ => return false,
-            }
-        }
-        return archive && image;
-    }
-    if host == "archive.org"
-        && url
-            .path()
-            .starts_with("/download/win-10-spotlight-2016-to-6-1-2025/")
-    {
-        return pinned_url(url);
-    }
-    let collections = [
-        "1496e-9c-1-8f-1b-dcf-4-4f-34-c-39f-6b-843a-36",
-        "153-dcjoz-uw",
-        "z-save-windows-spotlight-images-as-wallpapers-windows-central",
-    ];
-    let path = url.path();
-    path.to_ascii_lowercase().ends_with(".jpg")
-        && collections.iter().any(|item| {
-            (host == "archive.org" && path.starts_with(&format!("/download/{item}/")))
-                || (host.ends_with(".archive.org") && path.contains(&format!("/items/{item}/")))
-        })
+    let Some(day) = name.strip_suffix(".jpg") else {
+        return false;
+    };
+    let iso = day
+        .replace("%E5%B9%B4", "-")
+        .replace("%E6%9C%88", "-")
+        .replace("%E6%97%A5", "");
+    iso.bytes().all(|c| c.is_ascii_digit() || c == b'-')
+        && NaiveDate::parse_from_str(&iso, "%Y-%m-%d").is_ok()
 }
 
 fn is_microsoft(url: &str) -> bool {
-    url::Url::parse(url)
-        .is_ok_and(|u| allowed(&u) && !allowed_github_file(&u) && !allowed_archive_file(&u))
+    url::Url::parse(url).is_ok_and(|u| allowed(&u) && !allowed_github_file(&u))
 }
 
 // Preserve the earliest evidence, even when a stale mirror follows a fresh bundle.
@@ -290,8 +198,12 @@ fn merge_rows(target: &mut BTreeMap<String, Photo>, incoming: BTreeMap<String, P
             if row.url == old.url && row.git_blob.is_none() {
                 row.git_blob.clone_from(&old.git_blob);
             }
-            if row.card.is_none() {
+            // A lagging mirror can point at an obsolete page containing HD images.
+            if old.card.is_some() {
                 row.card.clone_from(&old.card);
+            }
+            if row.title.trim().is_empty() {
+                row.title.clone_from(&old.title);
             }
             if old.date < row.date {
                 row.date = old.date;
@@ -315,14 +227,17 @@ fn parse(text: &str) -> Result<BTreeMap<String, Photo>> {
     );
     let mut rows = BTreeMap::new();
     for photo in data.images {
+        // A pre-0.3.5 cache or a lagging mirror can contain mostly HD
+        // entries. Discard those before resolving retired origins. Do not
+        // invalidate the remaining 4K records or rewrite the user's files.
+        if photo.width < 3840 || photo.height < 2160 {
+            continue;
+        }
         ensure!(
             valid_id(&photo.id)
                 && photo.git_blob.as_deref().is_none_or(|s| hex_id(s, 40))
                 && photo.card.as_deref().is_none_or(|s| hex_id(s, 64))
-                && photo.width >= 1920
-                && photo.height >= 1080
-                && photo.width > photo.height
-                && u64::from(photo.width) * u64::from(photo.height) <= 64_000_000
+                && is_uhd(photo.width, photo.height)
                 && photo.title.len() <= 16384
                 && photo.description.len() <= 16384
                 && photo.copyright.len() <= 16384
@@ -330,9 +245,6 @@ fn parse(text: &str) -> Result<BTreeMap<String, Photo>> {
                 && allowed(&url::Url::parse(&photo.url)?),
             "无效的聚焦原图"
         );
-        if let Some(url) = &photo.portrait {
-            ensure!(allowed(&url::Url::parse(url)?), "无效的聚焦竖图");
-        }
         ensure!(
             rows.insert(photo.id.clone(), photo).is_none(),
             "聚焦归档含有重复标识"
@@ -355,23 +267,16 @@ pub fn source_page(id: &str) -> Result<String> {
     let link = photo.capture.context("没有历史来源链接")?;
     let url = url::Url::parse(&link)?;
     ensure!(
-        url.scheme() == "https"
+        url.scheme() == "https" && url.username().is_empty() && url.password().is_none()
+            && url.port_or_known_default() == Some(443)
             && match url.host_str() {
-                Some("archive.org") => url.path().starts_with("/details/"),
                 Some("web.archive.org") => url.path().starts_with("/web/"),
                 Some("github.com") => [
-                    "/leeskyler-top/win-spotlight-wallpaper/blob/9262cf1e839d7f65bb38237923958e7b484d47b2/imgs/",
-                    "/liuyal/SpotLightSaver/blob/",
-                    "/OsaPL/SpotlightWallpapers/blob/",
-                    "/leijiancd/spotlight/blob/",
-                    "/tugudush/windows-spotlight/blob/",
-                    "/ttom921/WindowsSpotlight/blob/",
+                    "/GYGKHD/WinWall-Archiver/blob/",
+                    "/brianmwhite/daily-wallpaper/blob/fbf6a924ab5ff786f71d440209a76e242b4b88ea/docs/spotlight-sample.json",
                     "/ORelio/Spotlight-Downloader/blob/40943d253fef905662c975e3454c2356e08f1b3f/SpotlightDownloader/Tests/v4.json",
                     "/yell0wsuit/pyspotlightarchiver/blob/c07a75c4052a5e849661dbe67149eafaefa00ab2/src/pyspotlightarchiver/tests/v4_api.json",
-                ]
-                .iter()
-                .any(|prefix| url.path().starts_with(prefix)) || pinned_url(&url),
-                Some("windows10spotlight.com") => pinned_url(&url),
+                ].iter().any(|prefix| url.path().starts_with(prefix)),
                 _ => false,
             },
         "无效的历史来源链接"
@@ -379,18 +284,59 @@ pub fn source_page(id: &str) -> Result<String> {
     Ok(link)
 }
 
-pub fn append(rows: &mut Vec<serde_json::Value>) -> Result<()> {
+fn sorted(index: &BTreeMap<String, Photo>) -> Vec<&Photo> {
+    let mut rows: Vec<_> = index.values().collect();
+    rows.sort_unstable_by_key(|p| std::cmp::Reverse((p.date, &p.id)));
+    rows
+}
+
+pub fn append(items: &mut impl serde::ser::SerializeSeq<Error = serde_json::Error>) -> Result<()> {
+    #[derive(Serialize)]
+    #[serde(rename_all = "camelCase")]
+    struct Card<'a> {
+        id: &'a str,
+        date: NaiveDate,
+        headline: &'a str,
+        description: &'a str,
+        credit: &'a str,
+        thumbnail: &'static str,
+        preview: &'static str,
+        date_kind: Option<&'a str>,
+        capture: Option<&'a str>,
+        width: u32,
+        height: u32,
+    }
     let index = INDEX.read().map_err(|_| anyhow!("聚焦图库不可用"))?;
-    let mut sorted: Vec<_> = index.values().collect();
-    sorted.sort_by_key(|p| std::cmp::Reverse((p.date, &p.id)));
-    rows.extend(sorted.into_iter().map(|p| {
-        serde_json::json!({
-            "id":p.id, "date":p.date, "headline":p.title, "description":p.description,
-            "credit":p.copyright, "thumbnail":"", "preview":"",
-            "dateKind":p.date_kind, "capture":p.capture, "width":p.width, "height":p.height
-        })
-    }));
+    for photo in sorted(&index) {
+        items.serialize_element(&Card {
+            id: &photo.id,
+            date: photo.date,
+            headline: &photo.title,
+            description: &photo.description,
+            credit: &photo.copyright,
+            thumbnail: "",
+            preview: "",
+            date_kind: photo.date_kind.as_deref(),
+            capture: photo.capture.as_deref(),
+            width: photo.width,
+            height: photo.height,
+        })?;
+    }
     Ok(())
+}
+
+#[cfg(test)]
+pub(crate) fn legacy_card(p: &Photo) -> serde_json::Value {
+    serde_json::json!({
+        "id":p.id, "date":p.date, "headline":p.title, "description":p.description,
+        "credit":p.copyright, "thumbnail":"", "preview":"",
+        "dateKind":p.date_kind, "capture":p.capture, "width":p.width, "height":p.height
+    })
+}
+
+#[cfg(test)]
+pub(crate) fn legacy_append(rows: &mut Vec<serde_json::Value>) {
+    rows.extend(sorted(&INDEX.read().unwrap()).into_iter().map(legacy_card));
 }
 
 pub async fn refresh(client: &reqwest::Client, source: Source) -> Result<bool> {
@@ -434,7 +380,7 @@ fn fresh(now: i64, last: i64) -> bool {
 async fn refresh_file(
     client: &reqwest::Client,
     source: Source,
-    filename: &str,
+    filename: &'static str,
     key: &str,
 ) -> Result<bool> {
     if crate::region::selected()? != Some(source) {
@@ -451,27 +397,30 @@ async fn refresh_file(
         .archive()
         .replace("zxyongyo-bing-wallpaper.json", filename);
     let response = catalog::text(client, &url).await?;
-    let incoming = tokio::task::spawn_blocking(move || parse(&response)).await??;
-    if crate::region::selected()? != Some(source) {
-        return Ok(false);
-    }
-    let mut merged = cached_rows(filename);
-    let changed = merge_rows(&mut merged, incoming);
-    if changed {
-        let data = Index {
-            version: 1,
-            images: merged.into_values().collect(),
-        };
-        paths::write_atomic(&cache, &serde_json::to_vec(&data)?)?;
-    }
-    // Failure to record the throttle must not hide a successfully committed index.
-    if let Err(error) = paths::write_atomic(&stamp, now.to_string().as_bytes()) {
-        crate::diagnostics::record(&format!("Spotlight {key}: {error:#}"));
-    }
-    Ok(changed)
+    tokio::task::spawn_blocking(move || {
+        let incoming = parse(&response)?;
+        if crate::region::selected()? != Some(source) {
+            return Ok(false);
+        }
+        let mut merged = cached_rows(filename);
+        let changed = merge_rows(&mut merged, incoming);
+        if changed {
+            let data = Index {
+                version: 1,
+                images: merged.into_values().collect(),
+            };
+            paths::write_atomic(&cache, &serde_json::to_vec(&data)?)?;
+        }
+        // Failure to record the throttle must not hide a committed index.
+        if let Err(error) = paths::write_atomic(&stamp, now.to_string().as_bytes()) {
+            crate::diagnostics::record(&format!("Spotlight {filename}: {error:#}"));
+        }
+        Ok(changed)
+    })
+    .await?
 }
 
-pub fn favorites() -> Result<BTreeSet<String>> {
+fn stored_favorites() -> Result<BTreeSet<String>> {
     let file = paths::favorites_file()?.with_file_name("spotlight-favorites.json");
     match std::fs::read(file) {
         Ok(bytes) => Ok(serde_json::from_slice(&bytes)?),
@@ -480,9 +429,16 @@ pub fn favorites() -> Result<BTreeSet<String>> {
     }
 }
 
+pub fn favorites() -> Result<BTreeSet<String>> {
+    let mut saved = stored_favorites()?;
+    let index = INDEX.read().map_err(|_| anyhow!("聚焦图库不可用"))?;
+    saved.retain(|id| index.contains_key(id));
+    Ok(saved)
+}
+
 pub fn toggle(id: String) -> Result<()> {
     entry(&id)?;
-    let mut saved = favorites()?;
+    let mut saved = stored_favorites()?;
     if !saved.insert(id.clone()) {
         saved.remove(&id);
     }
@@ -527,35 +483,46 @@ mod tests {
     }
 
     #[test]
-    fn july_2024_captures_survive_legacy_history_and_use_immutable_cache_files() {
-        let rows = local_index();
-        let uhd_count = rows
-            .values()
-            .filter(|photo| photo.width >= 3840 && photo.height >= 2160)
-            .count();
-        assert!(uhd_count >= 121);
-        let captures = embedded(HISTORY_2024).unwrap();
-        assert_eq!(captures.len(), 6);
-        for (id, photo) in captures {
-            assert_eq!(
-                rows[&id].date,
-                NaiveDate::from_ymd_opt(2024, 7, 30).unwrap()
-            );
-            assert_eq!((photo.width, photo.height), (1920, 1080));
-            let url = url::Url::parse(&photo.url).unwrap();
-            assert!(allowed_github_file(&url));
-            let mutable = photo
-                .url
-                .replace("9262cf1e839d7f65bb38237923958e7b484d47b2", "main");
-            assert!(!allowed_github_file(&url::Url::parse(&mutable).unwrap()));
-            assert_eq!(source_page(&id).unwrap(), photo.capture.unwrap());
+    fn old_caches_and_mixed_feeds_only_admit_uhd_landscapes() {
+        let high = embedded(SEED).unwrap().into_values().next().unwrap();
+        let mut hd = high.clone();
+        hd.width = 1920;
+        hd.height = 1080;
+        hd.url = "https://archive.org/download/153-dcjoz-uw/a.jpg".into();
+        let mixed = serde_json::json!({"version":1,"images":[hd,high]});
+        assert_eq!(
+            parse(&mixed.to_string())
+                .unwrap()
+                .into_values()
+                .collect::<Vec<_>>(),
+            [high]
+        );
+        let stale = serde_json::json!({"version":1,"images":[hd]});
+        assert!(parse(&stale.to_string()).unwrap().is_empty());
+        assert!(is_uhd(7680, 4320));
+        for (w, h) in [
+            (1920, 1080),
+            (2560, 1440),
+            (3840, 1600),
+            (2160, 3840),
+            (u32::MAX, u32::MAX - 1),
+        ] {
+            assert!(!is_uhd(w, h));
+        }
+        for p in test_archive().values() {
+            assert!(is_uhd(p.width, p.height));
+            assert!(p.card.is_some());
+            if p.capture.is_some() {
+                assert_eq!(source_page(&p.id).unwrap(), p.capture.clone().unwrap());
+            }
         }
     }
+
     #[test]
     fn seed_has_independent_ids_and_verified_originals() {
         let rows = embedded(SEED).unwrap();
         assert!(rows.len() > 1);
-        assert!(rows.values().all(|r| r.width >= 1920 && r.height >= 1080));
+        assert!(rows.values().all(|r| is_uhd(r.width, r.height)));
         assert!(!valid_id("../../2026-12-03"));
         assert!(!allowed(
             &url::Url::parse("https://example.com/img.jpg").unwrap()
@@ -564,7 +531,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "downloads originals from Microsoft, Internet Archive and a pinned GitHub file"]
+    #[ignore = "downloads verified UHD originals from Microsoft and a pinned GitHub commit"]
     fn downloads_and_reuses_a_verified_original() {
         let dir = tempfile::tempdir().unwrap();
         let items = embedded(SEED).unwrap();
@@ -574,21 +541,9 @@ mod tests {
         };
         crate::runtime().unwrap().block_on(async {
             let history = embedded(HISTORY).unwrap();
-            let july = embedded(HISTORY_2024).unwrap();
             for entry in [
-                items
-                    .values()
-                    .find(|p| p.url.contains("microsoft"))
-                    .unwrap(),
-                items
-                    .values()
-                    .find(|p| p.url.starts_with("https://archive.org/"))
-                    .unwrap(),
-                history
-                    .values()
-                    .find(|p| p.url.contains("/liuyal/") && !items.contains_key(&p.id))
-                    .unwrap(),
-                july.values().next().unwrap(),
+                items.values().next().unwrap(),
+                history.values().next().unwrap(),
             ] {
                 let id = &entry.id;
                 let get = || {
@@ -599,7 +554,7 @@ mod tests {
                     )
                 };
                 let (path, reused) = get().await.unwrap();
-                assert!(!reused && path.file_name().unwrap().to_string_lossy().contains(id));
+                assert!(!reused && !path.file_name().unwrap().to_string_lossy().contains(id));
                 assert_eq!(
                     crate::transfer::validate_image(&path).unwrap(),
                     (entry.width, entry.height)
@@ -621,82 +576,9 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "checks public JPEG redirects and a pinned 4K download with a disposable profile"]
-    fn downloads_archived_and_uhd_supplement() {
-        let output = tempfile::tempdir().unwrap();
-        let settings = crate::settings::AppSettings {
-            download_dir: Some(output.path().to_owned()),
-            ..Default::default()
-        };
-        let index = embedded(SUPPLEMENT).unwrap();
-        crate::runtime().unwrap().block_on(async {
-            for pattern in [
-                DATED_COLLECTION,
-                "1496e-9c-1-8f",
-                "GYGKHD",
-                "enderson1941",
-                "microsoft",
-            ] {
-                let photo = index.values().find(|p| p.url.contains(pattern)).unwrap();
-                println!(
-                    "checking {pattern} {} {}x{}",
-                    photo.date, photo.width, photo.height
-                );
-                let (path, reused) = crate::transfer::controlled_download(
-                    crate::transfer::ImageSource::Spotlight(photo.clone()),
-                    settings.clone(),
-                    tokio::sync::watch::channel(crate::queue::State::Running).0,
-                )
-                .await
-                .unwrap();
-                assert!(!reused);
-                assert_eq!(
-                    crate::transfer::validate_image(&path).unwrap(),
-                    (photo.width, photo.height)
-                );
-                assert_eq!(
-                    format!(
-                        "spotlight-{:x}",
-                        <sha2::Sha256 as sha2::Digest>::digest(std::fs::read(&path).unwrap())
-                    ),
-                    photo.id
-                );
-            }
-        });
-    }
-
-    #[test]
-    fn collection_redirects_are_limited_to_verified_jpegs() {
-        let file = format!("{}.jpg", "2".repeat(32));
-        let uri = format!(
-            "https://ia803203.us.archive.org/view_archive.php?archive=/28/items/{DATED_COLLECTION}/Win10_Spotlight%202016%20to%206-1-2025.zip&file={file}"
-        );
-        assert!(allowed(&url::Url::parse(&uri).unwrap()));
-        for other in [
-            uri.replace(DATED_COLLECTION, "other"),
-            uri.replace(&file, "../image.jpg"),
-            uri.replace("ia803203.us.archive.org", "untrusted.example"),
-            format!("{uri}&file={file}"),
-        ] {
-            assert!(!allowed(&url::Url::parse(&other).unwrap()), "{other}");
-        }
-    }
-
-    #[test]
-    fn supplemental_archive_has_visible_cards_and_matching_source_pages() {
-        let rows = embedded(SUPPLEMENT).unwrap();
-        assert!(rows.len() >= 500);
-        for photo in rows.values() {
-            assert!(photo.card.is_some());
-            assert!(photo.capture.is_some());
-            assert!(source_page(&photo.id).is_ok(), "{}", photo.url);
-        }
-    }
-
-    #[test]
     fn history_uses_immutable_originals_with_dated_evidence() {
         let history = embedded(HISTORY).unwrap();
-        assert!(history.len() >= 1425);
+        assert!(history.len() >= 6);
         for photo in history.values() {
             let url = url::Url::parse(&photo.url).unwrap();
             assert!(allowed_github_file(&url));
@@ -708,7 +590,7 @@ mod tests {
             );
             let proof = format!("https://github.com/{owner}/{repo}/blob/{original}");
             assert_eq!(photo.capture.as_deref(), Some(proof.as_str()));
-            assert_eq!(photo.date_kind.as_deref(), Some("observed"));
+            assert_eq!(photo.date_kind.as_deref(), Some("file"));
         }
         let example = history.values().next().unwrap();
         let url = url::Url::parse(&example.url).unwrap();

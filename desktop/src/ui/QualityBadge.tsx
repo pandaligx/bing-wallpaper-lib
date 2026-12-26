@@ -1,4 +1,4 @@
-import { effect, signal, View } from "nsh";
+import { effect, linkedSignal, View } from "nsh";
 import { Library } from "wallpaper-native";
 import type { Photo } from "../library";
 import { preferences } from "../preferences";
@@ -45,10 +45,12 @@ function quality(w: number, h: number, mode: string): {label: string; icon?: Ico
 }
 
 export function QualityBadge(props: {photo: Photo; id: string}) {
-  const pixels = signal<Pixels | null>(null);
+  const pixels = linkedSignal<Pixels | null>(() => {
+    const p = props.photo;
+    return p.width && p.height ? [p.width, p.height] : null;
+  });
   effect(() => {
     const p = props.photo;
-    pixels.set(p.width && p.height ? [p.width, p.height] : null);
     if (p.id || (p.width && p.height)) return;
     let mounted = true;
     const timer = setTimeout(() => {

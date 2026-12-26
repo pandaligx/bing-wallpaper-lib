@@ -32,7 +32,6 @@ EXTRA_MARKETS = (
     ("NO", "nb-NO"), ("CH", "de-CH"), ("ZA", "en-ZA"), ("AT", "de-AT"),
     ("BE", "fr-BE"), ("HK", "zh-HK"),
 )
-HISTORY_COLLECTIONS = ("153-dcjoz-uw", "z-save-windows-spotlight-images-as-wallpapers-windows-central")
 INDEX = Path(__file__).resolve().parents[1] / "assets/data/windows-spotlight.json"
 MAX_IMAGE = 32 * 1024 * 1024
 
@@ -77,17 +76,26 @@ def remember_original(directory, digest, data):
         (directory / digest).write_bytes(data)
 
 
-def read_image(url, portrait=False, *, originals=None):
+class BelowUhd(ValueError):
+    """A real HD photo is an out-of-scope observation, not a failed sync."""
+
+
+def is_uhd(width, height):
+    return (type(width) is int and type(height) is int and width >= 3840
+            and height >= 2160 and width > height and width * height <= 64_000_000)
+
+
+def read_image(url, *, originals=None):
     data = fetch(url, ASSETS, MAX_IMAGE)
     with Image.open(BytesIO(data)) as image:
         w, h = image.size
-        if (image.format != "JPEG" or w * h > 64_000_000
-                or min(w, h) < 1080 or max(w, h) < 1920 or h == w or (h > w) != portrait):
+        if image.format != "JPEG" or w * h > 64_000_000 or w <= h or w < 1920 or h < 1080:
             raise ValueError(f"Unexpected original image: {image.format} {w}x{h}")
         image.load()
+        if not is_uhd(w, h):
+            raise BelowUhd(f"Skipping {w}x{h} original")
     digest = sha256(data).hexdigest()
-    if not portrait:
-        remember_original(originals, digest, data)
+    remember_original(originals, digest, data)
     return digest, w, h
 
 
@@ -131,7 +139,13 @@ def collect(today, markets=MARKETS, *, originals=None):
                 if not isinstance(url, str) or not url:
                     continue
                 if url not in verified:
-                    verified[url] = read_image(url, originals=originals)
+                    try:
+                        verified[url] = read_image(url, originals=originals)
+                    except BelowUhd:
+                        verified[url] = None
+                if verified[url] is None:
+                    usable += 1
+                    continue
                 key, w, h = verified[url]
                 if key in found:
                     if country not in found[key]["markets"]:
@@ -146,18 +160,11 @@ def collect(today, markets=MARKETS, *, originals=None):
             except SOURCE_ERRORS as error:
                 warning(f"{country} item {index}", error)
                 continue
-            portrait = asset(ad, "portraitImage")
-            if isinstance(portrait, str) and portrait:
-                try:
-                    _, pw, ph = read_image(portrait, portrait=True)
-                    row.update(portrait=portrait, portrait_width=pw, portrait_height=ph)
-                except SOURCE_ERRORS as error:
-                    warning(f"{country} optional portrait {index}", error)
             found[key] = row
             usable += 1
         if not usable:
             warning(f"{country} no valid originals", ValueError())
-    if not found:
+    if not found and not any(result is None for result in verified.values()):
         raise ValueError("No verified Spotlight originals from any market. Keeping the previous index.")
     return list(found.values())
 
@@ -166,21 +173,9 @@ def validate(row):
     if not re.fullmatch(r"spotlight-[0-9a-f]{64}", row["id"]):
         raise ValueError("Invalid Spotlight identifier")
     date.fromisoformat(row["date"])
-    if urlsplit(row["url"]).hostname == "archive.org":
-        check_url(row["url"], {"archive.org"})
-        path = urlsplit(row["url"]).path
-        if not any(path.startswith(f"/download/{item}/") for item in HISTORY_COLLECTIONS):
-            raise ValueError("Unknown historical wallpaper collection")
-        if row.get("date_kind") not in ("collection", "observed") or not row.get("capture"):
-            raise ValueError("Archived wallpaper lacks dated provenance")
-    else:
-        check_url(row["url"], ASSETS)
-    if row["width"] < 1920 or row["height"] < 1080 or row["width"] <= row["height"]:
-        raise ValueError("Invalid landscape dimensions")
-    if row.get("portrait"):
-        check_url(row["portrait"], ASSETS)
-        if row["portrait_width"] < 1080 or row["portrait_height"] <= row["portrait_width"]:
-            raise ValueError("Invalid portrait dimensions")
+    check_url(row["url"], ASSETS)
+    if not is_uhd(row["width"], row["height"]):
+        raise ValueError("Invalid 4K landscape dimensions")
 
 
 def merge(path, incoming):
@@ -210,7 +205,7 @@ def merge(path, incoming):
             if urlsplit(row["url"]).hostname in ASSETS and row["url"] != saved["url"]:
                 saved["url"] = row["url"]
                 changed = True
-            for field in ("portrait", "portrait_width", "portrait_height", "title", "description", "copyright"):
+            for field in ("title", "description", "copyright"):
                 if row.get(field) and not saved.get(field):
                     saved[field] = row[field]
                     changed = True
@@ -251,4 +246,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     now = datetime.now(timezone.utc)
     records = collect(now.date().isoformat(), scheduled_markets(now.hour), originals=args.originals)
-    print(f"Validated {len(records)} distinct originals, added {merge(args.index, records)}.")
+    if records:
+        print(f"Validated {len(records)} distinct UHD originals, added {merge(args.index, records)}.")
+    else:
+        print("No qualifying 4K observations. Previous index retained.")

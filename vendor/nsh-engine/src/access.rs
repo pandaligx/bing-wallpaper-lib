@@ -31,7 +31,15 @@ pub(crate) fn refused(method: &str, url: &str) -> Refused {
     // `nsh_core::access`'s advice for the core's refusals.
     let advice = nsh_core::access::parse_url(url).map_or_else(
         || "it names no host a grant could add: write it as an http(s) URL with a host, a backslash as `%5C` and no control characters".to_owned(),
-        |u| format!("add `{}` to capabilities.network in nsh.json", u.host),
+        |u| match u.scheme.as_str() {
+            "http" | "https" | "ws" | "wss" => {
+                format!("add `{}` to capabilities.network in nsh.json", u.host)
+            }
+            // No host grant covers it.
+            scheme => format!(
+                "capabilities.network grants http(s) and ws(s) URLs only, not `{scheme}:` ones"
+            ),
+        },
     );
     Refused {
         message: format!("fetch {method} {url} is not granted: {advice}"),
@@ -81,8 +89,10 @@ pub(crate) fn next(access: &Access, followed: &mut Followed, mut response: HttpH
         response.url.clone()
     };
     let url = nsh_core::access::resolve_reference(&base, location);
-    // Fetch: 303 (and 301 / 302 after a POST) become GET without a body.
-    if response.status == 303 || (matches!(response.status, 301 | 302) && request.method == "POST")
+    // Fetch: 303 (except after GET or HEAD) and 301 / 302 after a POST become
+    // GET without a body.
+    if (response.status == 303 && !matches!(request.method.as_str(), "GET" | "HEAD"))
+        || (matches!(response.status, 301 | 302) && request.method == "POST")
     {
         request.method = "GET".to_owned();
         request.body = HttpBody::Empty;
@@ -141,6 +151,15 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_refusal_advises_a_host_only_where_a_grant_would_help() {
+        let refusal = |url| refused("GET", url).message;
+        assert!(refusal("https://a.example/x").contains("add `a.example` to capabilities.network"));
+        let message = refusal("ftp://a.example/x");
+        assert!(!message.contains("add `"), "{message}");
+        assert!(message.contains("not `ftp:` ones"), "{message}");
+    }
+
+    #[test]
     fn resolves_redirect_locations() {
         assert_eq!(
             nsh_core::access::resolve_reference("https://a.com/x/y?q", "https://b.com/"),
@@ -158,6 +177,23 @@ mod tests {
             nsh_core::access::resolve_reference("https://a.com/x/y?q", "z"),
             "https://a.com/x/z"
         );
+    }
+
+    #[test]
+    fn a_303_keeps_get_and_head() {
+        let (access, mut followed) = credentialed("https://a.com/x");
+        for method in ["HEAD", "GET"] {
+            followed.request.method = method.into();
+            followed.request.body = HttpBody::Empty;
+            hop_headers(&access, &mut followed, 303, "/y");
+            assert_eq!(followed.request.method, method);
+        }
+        // Any other method becomes a GET without a body.
+        followed.request.method = "PUT".into();
+        followed.request.body = HttpBody::Bytes(b"x".to_vec());
+        hop_headers(&access, &mut followed, 303, "/z");
+        assert_eq!(followed.request.method, "GET");
+        assert!(followed.request.body.is_empty());
     }
 
     #[test]

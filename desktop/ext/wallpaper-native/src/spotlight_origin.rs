@@ -21,7 +21,6 @@ enum Kind {
     Original,
     Static,
     Blob,
-    ArchiveStorage,
     Microsoft,
     MicrosoftRange,
 }
@@ -33,12 +32,8 @@ pub(crate) struct Route {
 }
 
 static PARALLEL: Semaphore = Semaphore::const_new(7);
-const ARCHIVE_IDLE: Duration = Duration::from_secs(25);
 static CLIENT: LazyLock<reqwest::Result<Client>> =
     LazyLock::new(|| direct_client(4, Duration::from_secs(5)));
-static ARCHIVE_CLIENT: LazyLock<reqwest::Result<Client>> =
-    LazyLock::new(|| direct_client(12, ARCHIVE_IDLE));
-
 fn direct_client(connect_secs: u64, idle: Duration) -> reqwest::Result<Client> {
     Client::builder()
         .user_agent("BingWallpaperLib/0.3")
@@ -47,10 +42,6 @@ fn direct_client(connect_secs: u64, idle: Duration) -> reqwest::Result<Client> {
         .timeout(Duration::from_secs(180))
         .redirect(reqwest::redirect::Policy::none())
         .build()
-}
-
-pub(crate) fn archive_host(host: &str) -> bool {
-    host == "archive.org" || host.ends_with(".archive.org")
 }
 
 impl Route {
@@ -68,10 +59,6 @@ impl Route {
         matches!(self.kind, Kind::Microsoft | Kind::MicrosoftRange)
     }
 
-    fn archive(&self) -> bool {
-        self.kind == Kind::ArchiveStorage || archive_host(self.host())
-    }
-
     pub fn client(&self) -> Result<&'static Client> {
         if self.microsoft() {
             return microsoft::client();
@@ -79,12 +66,7 @@ impl Route {
         if self.kind == Kind::Original {
             return transfer::image_client();
         }
-        let client = if self.kind == Kind::ArchiveStorage {
-            &ARCHIVE_CLIENT
-        } else {
-            &CLIENT
-        };
-        client.as_ref().map_err(|e| anyhow::anyhow!("{e}"))
+        CLIENT.as_ref().map_err(|e| anyhow::anyhow!("{e}"))
     }
 
     fn host(&self) -> &str {
@@ -104,36 +86,6 @@ fn cool_down(host: &str, seconds: u64) {
         host.to_owned(),
         Instant::now() + Duration::from_secs(seconds),
     );
-}
-
-fn archive_nodes(url: &Url) -> Vec<Url> {
-    let Some(path) = url.path().strip_prefix("/download/") else {
-        return vec![];
-    };
-    let Some((item, file)) = path.split_once('/') else {
-        return vec![];
-    };
-    // The two storage nodes and directory are published by the archive's
-    // metadata endpoint. Retain the canonical URL if the collection moves.
-    let (nodes, shard) = match item {
-        "win-10-spotlight-2016-to-6-1-2025" => (["ia903203", "ia803203"], 28),
-        "1496e-9c-1-8f-1b-dcf-4-4f-34-c-39f-6b-843a-36" => (["ia801406", "ia601406"], 16),
-        "153-dcjoz-uw" => (["ia903109", "ia803109"], 17),
-        "z-save-windows-spotlight-images-as-wallpapers-windows-central" => {
-            (["ia803207", "ia903207"], 28)
-        }
-        _ => return vec![],
-    };
-    let tail = if let Some((package, name)) = file.split_once('/') {
-        format!("/view_archive.php?archive=/{shard}/items/{item}/{package}&file={name}")
-    } else {
-        format!("/{shard}/items/{path}")
-    };
-    nodes
-        .into_iter()
-        .filter_map(|node| Url::parse(&format!("https://{node}.us.archive.org{tail}")).ok())
-        .filter(spotlight::allowed)
-        .collect()
 }
 
 fn routes(photo: &spotlight::Photo, source: Option<region::Source>) -> Result<Vec<Route>> {
@@ -188,25 +140,6 @@ fn routes(photo: &spotlight::Photo, source: Option<region::Source>) -> Result<Ve
                     kind: Kind::Blob,
                 });
             }
-        }
-        Some("archive.org") => {
-            let original = Route {
-                url: url.clone(),
-                kind: Kind::Original,
-            };
-            let mut nodes: Vec<_> = archive_nodes(&url)
-                .into_iter()
-                .map(|url| Route {
-                    url,
-                    kind: Kind::ArchiveStorage,
-                })
-                .collect();
-            if domestic {
-                nodes.push(original)
-            } else {
-                nodes.insert(0, original)
-            }
-            routes = nodes;
         }
         _ => routes.push(Route {
             url,
@@ -314,11 +247,7 @@ async fn read_single(route: &Route, photo: &spotlight::Photo) -> Result<Vec<u8>>
     if route.kind == Kind::Blob {
         request = request.header(reqwest::header::ACCEPT, "application/vnd.github.raw+json");
     }
-    let idle = if route.archive() {
-        ARCHIVE_IDLE
-    } else {
-        Duration::from_secs(8)
-    };
+    let idle = Duration::from_secs(8);
     let mut response = tokio::time::timeout(idle, request.send())
         .await
         .context("聚焦原图连接超时")?
@@ -363,7 +292,6 @@ async fn read_single(route: &Route, photo: &spotlight::Photo) -> Result<Vec<u8>>
 
 async fn race(photo: &spotlight::Photo, routes: Vec<Route>) -> Result<Vec<u8>> {
     let microsoft = routes.first().is_some_and(Route::microsoft);
-    let archive = routes.first().is_some_and(Route::archive);
     let mut width = 2;
     let hedge = Duration::from_millis(if microsoft { 400 } else { 600 });
     let mut waiting: VecDeque<_> = routes.into();
@@ -381,10 +309,9 @@ async fn race(photo: &spotlight::Photo, routes: Vec<Route>) -> Result<Vec<u8>> {
                 (route, result)
             });
         }
-        // Archive storage nodes sometimes take much longer than five
-        // seconds to start a JPEG. Keep them alive. If neither progresses
-        // for another two seconds, also try the archive's redirect service.
-        let check_pair = archive && active.len() == 2;
+        // Only spend a third connection when neither static CDN is
+        // making progress. Microsoft has its own range recovery.
+        let check_pair = !microsoft && active.len() == 2;
         let completed = if !waiting.is_empty() && (active.len() == 1 || check_pair) {
             let leading = || progress(&photo.id).first().copied().unwrap_or_default();
             let before = if check_pair { leading() } else { 0 };

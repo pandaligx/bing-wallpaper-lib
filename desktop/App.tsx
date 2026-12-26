@@ -1,7 +1,7 @@
 import { TransferProgress } from "./src/ui/TransferProgress";
 import { computed, effect, Image, keymap, mount, perfStats, Scroll, setFpsEnabled, setFpsMode, signal, View, windowSize } from "nsh";
 import { Text } from "./src/ui/Text";
-import { closeSearch, localDialog, searchDraft, searchOpen, watchSearch } from "./src/search";
+import { closeSearch, searchDraft, searchOpen, watchSearch } from "./src/search";
 import { SearchBox } from "./src/ui/SearchBox";
 import { Toolbar } from "nsh/base";
 import { Application, currentWindow, displays, Tray, Window } from "nsh/desktop";
@@ -43,7 +43,6 @@ import {
   preferences,
   run,
   startup,
-  syncLanguage,
   status,
   isError,
   notify,
@@ -51,31 +50,29 @@ import {
   retryNotice,
   t,
 } from "./src/preferences";
-import { observeMonitors } from "./src/ui/WallpaperAction";
 import { Icon } from "./src/ui/Icon";
 import { Action, AlertActions } from "./src/ui/Action";
 import { GlassDialog, dialogClass, glass, opaqueMaterials, windowBlurRadius } from "./src/ui/Glass";
 import { ToolbarChoice } from "./src/ui/WallpaperOptions";
 import { Gallery, Preview } from "./src/ui/Gallery";
-import { LocalGallery } from "./src/ui/LocalGallery";
+import { LocalGallery, localDialog } from "./src/ui/LocalGallery";
 import { DownloadCenter } from "./src/ui/DownloadCenter";
 import { languages, Region, Settings } from "./src/ui/Settings";
 
 function FrameCounter() {
   const nativeReading = signal<number | null>(null);
-  const useProfiler = signal(false);
+  const useProfiler = Library.windowFrameRate(true) === -1;
   effect(() => {
-    if (Library.windowFrameRate(true) !== -1) {
+    if (!useProfiler) {
       const timer = setInterval(() => nativeReading.set(Library.windowFrameRate(false)), 1000);
       return () => clearInterval(timer);
     }
-    useProfiler.set(true);
     setFpsMode("hidden");
     setFpsEnabled(true);
     return () => setFpsEnabled(false);
   });
   const reading = computed(() => {
-    const fps = useProfiler() ? perfStats()?.fps : nativeReading();
+    const fps = useProfiler ? perfStats()?.fps : nativeReading();
     return fps != null && fps >= 0 ? String(Math.round(fps)) : "";
   });
   return <View testID="toolbar-fps" class="h-7 w-10 shrink-0 items-center justify-center"
@@ -134,8 +131,6 @@ function App() {
   let cancelExit: import("nsh").ViewRef | undefined;
   const showUpdate = signal(false);
   const installed = signal<{ version: string; cn: boolean; text: string } | null>(null);
-  syncLanguage();
-  observeMonitors();
   effect(() => {
     let revision = 0;
     async function readAppearance() {
@@ -280,10 +275,10 @@ function App() {
     });
   });
   effect(() => {
-    pollTransfers();
     if (!active().length && !downloadingUpdate()) return;
+    const start = setTimeout(pollTransfers, 0);
     const timer = setInterval(pollTransfers, 250);
-    return () => clearInterval(timer);
+    return () => { clearTimeout(start); clearInterval(timer); };
   });
   run(async () => {
     await load();

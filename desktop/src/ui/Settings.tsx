@@ -1,8 +1,10 @@
-import { appInfo, Clipboard, Scroll, signal, View, windowSize } from "nsh";
+import { appInfo, Clipboard, computed, linkedSignal, Scroll, signal, View, windowSize } from "nsh";
+import { screens as displays } from "./WallpaperAction";
+import { FileDialog } from "nsh/desktop";
 import type { JSX } from "nsh";
 import { Text } from "./Text";
 import { Library } from "wallpaper-native";
-import { checking, checkUpdate, load, refresh, setSource, source, sourcePreference } from "../library";
+import { checking, checkUpdate, load, photoKey, photos, refresh, setSource, source, sourcePreference } from "../library";
 import {
   configure,
   preferences,
@@ -21,7 +23,7 @@ import type { Preferences } from "../preferences";
 import { Icon, type IconName } from "./Icon";
 import { Action } from "./Action";
 import { GlassDialog, GlassToolbar, dialogClass, glass } from "./Glass";
-import { ChoiceField, FieldLabel, FontSizeSlider, GlassInput, Toggle } from "./WallpaperOptions";
+import { ChoiceField, FieldLabel, FontSizeSlider, GlassInput, Toggle, ToolbarChoice } from "./WallpaperOptions";
 import { TimePicker } from "./TimePicker";
 
 export function Region() {
@@ -87,20 +89,69 @@ function SettingsGroup(props: { id: string; label: string; icon: IconName; child
   );
 }
 
+function FilenameField() {
+  // Scope the editable signal to the stored pattern. Theme or resolution
+  // changes should refresh the example without losing a half-written draft.
+  const stored = computed(() => preferences()?.download_filename ?? "");
+  const draft = linkedSignal(() => stored());
+  const ready = signal(true);
+  const sample = computed(() => {
+    const first = photos()[0];
+    return first ? photoKey(first) : "";
+  });
+  const preview = computed(() => sample()
+    ? Library.filenameExample(sample(), draft(), preferences()?.download_resolution ?? "original")
+    : "");
+  const invalid = () => !!sample() && !preview();
+  const canSave = () => ready() && !invalid() && draft() !== stored();
+  const commit = (value: string) => run(async () => {
+    ready.set(false);
+    try {
+      if (value !== stored()) await configure({ download_filename: value });
+      draft.set(value);
+    } finally {
+      ready.set(true);
+    }
+  });
+  function submit() {
+    if (canSave()) commit(draft());
+  }
+  return (
+    <View class="min-w-0 gap-1">
+      <View class="min-h-8 flex-row items-center gap-2">
+        <Text class="shrink text-xs text-foreground">{t("File name")}</Text>
+        <GlassInput grow testID="filename-template" accessibilityLabel={t("File name")}
+          value={draft()} maxLength={120} placeholder={t("Default")}
+          onChange={({ value }) => draft.set(value)} onSubmit={submit} />
+        <GlassToolbar label={t("File name")}>
+          <ToolbarChoice id="filename-fields" icon="plus" label={t("Insert field")} value=""
+            items={choices([
+              ["{date}-{title}", t("Date and title") + "  {date}-{title}"],
+              ["{date}", t("Image date") + "  {date}"],
+              ["{title}", t("Image title") + "  {title}"],
+              ["{source}", t("Image source") + "  {source}"],
+              ["{resolution}", t("Resolution") + "  {resolution}"],
+            ])}
+            choose={(value) => draft.update((previous) => previous.length + value.length > 120 ? previous : previous + value)} />
+          <Action id="save-filename" icon="save" label={t("Save")} disabled={!canSave()} press={submit} />
+          <Action id="default-filename" icon="rotate-ccw" label={t("Default")}
+            disabled={!ready() || (!draft() && !stored())} press={() => commit("")} />
+        </GlassToolbar>
+      </View>
+      <Text testID="filename-example" class={invalid()
+        ? "text-xs text-destructive line-clamp-1"
+        : "text-xs text-muted-foreground line-clamp-1"}>
+        {invalid() ? t("Invalid file name or field") : preview()}
+      </Text>
+    </View>
+  );
+}
+
 export function Settings() {
   const s = () => preferences()!;
   const diagnostic = signal<string | null>(null);
   const path = signal(""),
     interval = signal<string | null>(null);
-  const displays = signal<{ id: string; label: string; width?: number; height?: number }[]>([]);
-  function getDisplays() {
-    try {
-      displays.set(JSON.parse(Library.monitors()));
-    } catch (e) {
-      reportError(e);
-    }
-  }
-  getDisplays();
   run(async () => path.set(await Library.downloadFolder()));
   const save = (patch: Partial<Preferences>, scheduled = false) => run(() => configure(patch, scheduled));
   const monitorOptions = () => {
@@ -177,7 +228,7 @@ export function Settings() {
                   label={t("Choose and save")}
                   press={() =>
                     run(async () => {
-                      const result = await Library.chooseFolder();
+                      const result = await FileDialog.openFolder({ title: t("Wallpaper download folder") });
                       if (result) {
                         await configure({ download_dir: result });
                         path.set(result);
@@ -226,6 +277,7 @@ export function Settings() {
               ])}
               choose={(v) => save({ download_resolution: v })}
             />
+            <FilenameField />
           </SettingsGroup>
           <SettingsGroup id="group-desktop" icon="monitor" label={t("Desktop and startup")}>
             <View class="min-h-8 flex-row items-center gap-2">
@@ -240,8 +292,11 @@ export function Settings() {
                   save({ wallpaper_target: v ? { type: "monitor", monitor_id: v } : { type: "all" } })
                 }
               />
-              <Action icon="refresh-cw" label={t("Refresh")} press={getDisplays} />
+              <Action icon="refresh-cw" label={t("Refresh")} press={() => displays.refetch()} />
             </View>
+            <If when={displays.error()}>{(error) =>
+              <Text class="text-xs text-destructive line-clamp-2">{String(error())}</Text>}
+            </If>
             <Toggle
               id="background-resident"
               label={t("Run in background / show tray icon")}

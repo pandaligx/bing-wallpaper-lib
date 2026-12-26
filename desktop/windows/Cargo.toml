@@ -1,15 +1,15 @@
 [package]
 name = "bing-wallpaper-desktop"
-version = "0.3.4"
+version = "0.3.5"
 edition = "2024"
 publish = false
 
 [workspace]
 
 [dependencies]
-nsh-platform-windows = { version = "=0.9.0", default-features = false, features = ["js", "net", "svg", "webp", "window-adapter"] }
-nsh-base = { version = "=0.9.0", default-features = false }
-nsh-engine = { version = "=0.9.0", default-features = false }
+nsh-platform-windows = { version = "=0.11.1", default-features = false, features = ["js", "net", "svg", "webp", "window-adapter"] }
+nsh-base = { version = "=0.11.1", default-features = false }
+nsh-engine = { version = "=0.11.1", default-features = false }
 wallpaper-native = { path = "../ext/wallpaper-native" }
 log = "0.4"
 windows = { version = "0.58", features = ["Win32_Security", "Win32_System_Threading", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
@@ -27,3 +27,40 @@ serde_json = "1"
 strip = true
 codegen-units = 1
 lto = "fat"
+
+# NSH 0.11.1's runner size profile for cold dependencies. Keep the gallery,
+# JPEG, JSON, hashes and frame presentation at full release optimization.
+[profile.release.package]
+resvg = { opt-level = "s" }
+usvg = { opt-level = "s" }
+fontdb = { opt-level = "s" }
+tiny-skia = { opt-level = "s" }
+tiny-skia-path = { opt-level = "s" }
+png = { opt-level = "s" }
+fdeflate = { opt-level = "s" }
+gif = { opt-level = "s" }
+simplecss = { opt-level = "s" }
+flate2 = { opt-level = "s" }
+wuff = { opt-level = "s" }
+brotli-decompressor = { opt-level = "s" }
+ed25519-dalek = { opt-level = "s" }
+curve25519-dalek = { opt-level = "s" }
+rustls = { opt-level = "s" }
+ring = { opt-level = "s" }
+ureq = { opt-level = "s" }
+html5ever = { opt-level = "s" }
+markup5ever = { opt-level = "s" }
+markup5ever_rcdom = { opt-level = "s" }
+markdown = { opt-level = "s" }
+naga = { opt-level = "s" }
+oxc_sourcemap = { opt-level = "s" }
+nsh-package = { opt-level = "s" }
+nsh-updater = { opt-level = "s" }
+url = { opt-level = "s" }
+idna = { opt-level = "s" }
+cap-std = { opt-level = "s" }
+cap-primitives = { opt-level = "s" }
+quickjs-jit-stdlib = { opt-level = "s" }
+regex-automata = { opt-level = "s" }
+regex-syntax = { opt-level = "s" }
+aho-corasick = { opt-level = "s" }

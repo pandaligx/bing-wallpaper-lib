@@ -14,7 +14,6 @@ from pathlib import Path
 import re
 from tempfile import NamedTemporaryFile
 from urllib.parse import urlsplit
-from urllib.request import Request, build_opener
 
 from PIL import Image
 
@@ -22,54 +21,15 @@ import sync_spotlight as live
 import sync_spotlight_github as history
 
 DATA = live.INDEX.parent
-SUPPLEMENT = "windows-spotlight-supplement.json"
-INDEXES = (live.INDEX.name, history.DEFAULT_INDEX.name, "windows-spotlight-history-2024.json", SUPPLEMENT)
-# Keep additional origins separate from older clients' closed list of hosts and repositories.
-EXTRA_REPOS = {
-    "strayerM/spotlight": r"Assets/[0-9a-f]{64}\.jpg",
-    "enderson1941/spotlight_pic": r"[0-9a-f]{64}\.jpg",
-    "c437yuyang/win10_daily_lock_screen_wallpapers": r"[0-9a-f]{64}\.jpg",
-    "tugudush/windows-spotlight": r"[0-9a-f]{64}\.jpg",
-    "vallimuthuraja/Spotlight-Gallery": r"(?:images/)?[0-9a-f]{64}\.jpg",
-    "ttom921/WindowsSpotlight": r"(?:2019-09-0[23]|2020-07-03)\.jpg",
-    "javandijkhuizen/spotlight": r"[0-9]{4}\.jpg",
-    "liyonghuan/windows-lockscreen-wallpaper": r"images/[0-9a-f]{64}\.jpg",
-    "GYGKHD/WinWall-Archiver": r"img/(?:2026-03-18|2026%E5%B9%B4[12]%E6%9C%88[0-9]{1,2}%E6%97%A5)\.jpg",
-}
-ARCHIVE_2023 = "1496e-9c-1-8f-1b-dcf-4-4f-34-c-39f-6b-843a-36"
-ARCHIVE_ZIP = "win-10-spotlight-2016-to-6-1-2025/Win10_Spotlight%202016%20to%206-1-2025.zip"
+INDEXES = (live.INDEX.name, history.DEFAULT_INDEX.name)
 MAX_CARD = 96 * 1024
 PAGE_SIZE = 32
-GITHUB_2024 = r"leeskyler-top/win-spotlight-wallpaper/9262cf1e839d7f65bb38237923958e7b484d47b2/imgs/[0-9a-f]{64}\.jpeg\.jpeg"
 
 
 def get_original(url):
-    parts = urlsplit(url)
-    if parts.hostname in live.ASSETS:
+    if urlsplit(url).hostname in live.ASSETS:
         return live.fetch(url, live.ASSETS, live.MAX_IMAGE)
-    if parts.hostname == "raw.githubusercontent.com":
-        path = parts.path.lstrip("/")
-        if parts.query or parts.fragment or not (re.fullmatch(GITHUB_2024, path) or any(
-                re.fullmatch(re.escape(repo) + "/[0-9a-f]{40}/" + pattern, path)
-                for repo, pattern in (history.SOURCES | EXTRA_REPOS).items())):
-            raise ValueError("Unrecognized historical repository")
-        return live.fetch(url, {parts.hostname}, live.MAX_IMAGE)
-    live.check_url(url, {"archive.org"})
-    if not (any(parts.path.startswith(f"/download/{item}/") for item in live.HISTORY_COLLECTIONS)
-            or re.fullmatch("/download/" + re.escape(ARCHIVE_2023) + r"/[0-9a-f-]{36}\.jpg", parts.path)
-            or re.fullmatch("/download/" + re.escape(ARCHIVE_ZIP) + r"/[0-9a-f]{32}\.jpg", parts.path)):
-        raise ValueError("Unrecognized archive")
-
-    class ArchiveRedirect(live.TrustedRedirect):
-        def redirect_request(self, req, fp, code, msg, headers, newurl):
-            host = urlsplit(newurl).hostname or ""
-            if not host.endswith(".archive.org") and host != "archive.org":
-                raise ValueError("Untrusted archive mirror")
-            self.hosts = {host}
-            return super().redirect_request(req, fp, code, msg, headers, newurl)
-
-    with build_opener(ArchiveRedirect({"archive.org"})).open(Request(url), timeout=20) as res:
-        return res.read(live.MAX_IMAGE + 1)
+    return live.fetch(history.original_url(url), {"raw.githubusercontent.com"}, live.MAX_IMAGE)
 
 
 def make_card(row, raw=None):
@@ -79,7 +39,7 @@ def make_card(row, raw=None):
         raise ValueError("Original checksum differs from the index")
     with Image.open(BytesIO(raw)) as source:
         if (source.format != "JPEG" or source.size != (row["width"], row["height"])
-                or source.width * source.height > 64_000_000):
+                or not live.is_uhd(*source.size)):
             raise ValueError("Original dimensions differ from the index")
         source.draft("RGB", (384, 216))
         source.thumbnail((384, 216), Image.Resampling.LANCZOS)
@@ -226,6 +186,8 @@ def generate(data, limit, *, originals=None, lengths_path=None):
         for row in doc["images"]:
             if not re.fullmatch("spotlight-[0-9a-f]{64}", row["id"]) or row["id"] in seen:
                 raise ValueError(f"Invalid or repeated image ID: {name}")
+            if not live.is_uhd(row["width"], row["height"]):
+                raise ValueError(f"Non-4K original in {name}")
             seen.add(row["id"])
             rows.setdefault(row["id"], row)
             key = row.get("card")
@@ -270,13 +232,15 @@ def generate(data, limit, *, originals=None, lengths_path=None):
                 members[key] = page_members(directory, key, decode=strict)
             if not members[key]:
                 raise ValueError("Invalid generated thumbnail page")
+            if strict and not members[key].issubset(rows):
+                raise ValueError("Gallery page contains retired originals")
             ensure_posters(directory, key, members[key], decode=strict)
         except live.SOURCE_ERRORS as error:
             if strict:
                 raise
             live.warning("poster " + key[:12], error)
     if strict:
-        table = "".join(f"{key[10:]}\t{size}\n" for key, size in sorted(lengths.items())).encode()
+        table = "".join(f"{key[10:]}\t{size}\n" for key, size in sorted(lengths.items()) if key in rows).encode()
         if not lengths_path.exists() or lengths_path.read_bytes() != table:
             atomic(lengths_path, table)
         print(f"Verified {len(rows)} originals with byte counts and {len(set(known.values()))} complete page pairs.")

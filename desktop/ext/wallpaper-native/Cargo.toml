@@ -1,6 +1,6 @@
 [package]
 name = "wallpaper-native"
-version = "0.3.4"
+version = "0.3.5"
 edition = "2024"
 publish = false
 
@@ -23,7 +23,7 @@ serde_json = "1"
 
 [dependencies]
 miniz_oxide = "0.9"
-nsh-core = { version = "=0.9.0", default-features = false }
+nsh-core = { version = "=0.11.1", default-features = false }
 anyhow = "1"
 base64 = "0.23"
 ring = "0.17"
@@ -50,3 +50,21 @@ ashpd = { version = "0.13.13", default-features = false, features = ["tokio", "w
 
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.58", features = ["Storage", "System_UserProfile", "Win32_Foundation", "Win32_Globalization", "Win32_System_Com", "Win32_System_Registry", "Win32_System_TaskScheduler", "Win32_System_WinRT", "Win32_UI_Accessibility", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+
+# NSH 0.11.1's runner size profile for cold dependencies. Keep the gallery,
+# JPEG, JSON, hashes and frame presentation at full release optimization.
+[profile.release.package]
+png = { opt-level = "s" }
+fdeflate = { opt-level = "s" }
+flate2 = { opt-level = "s" }
+wuff = { opt-level = "s" }
+brotli-decompressor = { opt-level = "s" }
+rustls = { opt-level = "s" }
+ring = { opt-level = "s" }
+url = { opt-level = "s" }
+idna = { opt-level = "s" }
+cap-std = { opt-level = "s" }
+cap-primitives = { opt-level = "s" }
+regex-automata = { opt-level = "s" }
+regex-syntax = { opt-level = "s" }
+aho-corasick = { opt-level = "s" }

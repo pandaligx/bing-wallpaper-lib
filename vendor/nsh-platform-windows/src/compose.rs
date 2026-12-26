@@ -90,6 +90,7 @@ pub struct Placement {
     /// Its own corner radii in pixels (clockwise from the top left) when
     /// it clips its content, else zeros.
     pub radii: [f32; 4],
+    pub(crate) continuous: bool,
     /// The opacity it is drawn with (its own and its ancestors').
     pub alpha: f32,
 }
@@ -781,6 +782,7 @@ mod tests {
             size: (100, 50),
             clip: r(0.0, 0.0, 200.0, 120.0),
             radii: [8.0; 4],
+            continuous: false,
             alpha: 1.0,
         }
     }
@@ -804,6 +806,20 @@ mod tests {
         assert!(!c.topmost());
         c.backdrops_placed(&[card()]);
         assert!(c.topmost());
+        assert!(c.has_backdrops());
+        // Change only the curve, then move the same clip and switch back.
+        let smooth = Placement {
+            continuous: true,
+            ..card()
+        };
+        c.backdrops_placed(&[smooth]);
+        assert!(c.has_backdrops());
+        c.backdrops_placed(&[Placement {
+            matrix: Matrix3x2::translation(20.0, 10.0),
+            ..smooth
+        }]);
+        assert!(c.has_backdrops());
+        c.backdrops_placed(&[card()]);
         assert!(c.has_backdrops());
         let other = other_device();
         // SAFETY: plain calls on the test's own device and window.
@@ -872,6 +888,32 @@ mod tests {
         let _ = unsafe { windows::Win32::UI::WindowsAndMessaging::DestroyWindow(app.hwnd()) };
     }
 
+    /// The last view of a thread closes with its blur showing: the thread's
+    /// compositor goes with it, and a view opened later shows blurs again.
+    #[test]
+    fn closing_the_last_view_releases_the_compositor() {
+        if !crate::backdrop::supported() {
+            return;
+        }
+        std::thread::spawn(|| {
+            for _ in 0..2 {
+                let (app, c) = see_through();
+                c.backdrops_placed(&[card()]);
+                assert!(c.has_backdrops());
+                assert!(crate::backdrop::is_cached());
+                let hwnd = app.hwnd();
+                drop(c);
+                app.stop();
+                drop(app);
+                // SAFETY: the test's own window.
+                let _ = unsafe { windows::Win32::UI::WindowsAndMessaging::DestroyWindow(hwnd) };
+                assert!(!crate::backdrop::is_cached());
+            }
+        })
+        .join()
+        .expect("isolated backdrop thread panicked");
+    }
+
     #[test]
     fn places_bounds_at_the_translation() {
         let p = Placement {
@@ -879,6 +921,7 @@ mod tests {
             size: (100, 50),
             clip: r(0.0, 0.0, 1.0, 1.0),
             radii: [0.0; 4],
+            continuous: false,
             alpha: 1.0,
         };
         let b = p.bounds();

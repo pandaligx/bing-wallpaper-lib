@@ -1,5 +1,5 @@
 //! `Command::RenderCanvas` (`OffscreenCanvas`'s `convertToBlob`): a drawing
-//! replayed as a canvas view's is ([`record`] into a command list), drawn
+//! replayed as a canvas view's is ([`record_with_params`] into a command list), drawn
 //! into a Direct2D bitmap of its own and encoded as PNG with WIC.
 //!
 //! The images the drawing names load first through the shared loader
@@ -72,7 +72,7 @@ use windows::{
     core::{BOOL, Error, HRESULT},
 };
 
-use super::{TextCache, record};
+use super::{TextCache, record_with_params};
 use crate::{gfx, image::CanvasBitmap, render::color_f, surface::Surface};
 
 type Images = FxHashMap<Arc<str>, Option<CanvasBitmap>>;
@@ -394,8 +394,20 @@ impl Job {
             // Recorded once both bitmaps exist: an image too large to
             // hold costs no replay.
             let mut text = TextCache::default();
-            let list =
-                record(&gfx, &self.drawing.ops, 0, &[], &self.images, &mut text).map_err(fail)?;
+            let text_params = crate::text::rendering_params(
+                windows::Win32::Foundation::HWND::default(),
+                self.scale,
+            );
+            let list = record_with_params(
+                &gfx,
+                &self.drawing.ops,
+                0,
+                &[],
+                &self.images,
+                &mut text,
+                text_params.as_ref(),
+            )
+            .map_err(fail)?;
             dc.SetTarget(&target);
             // The drawing is in points: one point is `scale` pixels.
             dc.SetDpi(dpi, dpi);
@@ -632,6 +644,37 @@ mod tests {
         describe().unwrap_or_else(|e| format!("unknown ({e})"))
     }
 
+    /// The summed coverage of `text` filled in `color` at 1x.
+    fn text_ink(color: u32) -> u64 {
+        let ops = vec![
+            CanvasOp::Font(nsh_core::canvas::CanvasFont::parse("14px Consolas").unwrap()),
+            CanvasOp::FillStyle(Paint::Color(Color(color))),
+            CanvasOp::FillText {
+                text: "[Mon 2026-12-21 08:12:14]".into(),
+                x: Num::Const(2.0),
+                y: Num::Const(16.0),
+                max_width: None,
+            },
+        ];
+        let data = job(ops, (240, 24), 1.0).paint().unwrap().read().unwrap();
+        data.as_chunks::<4>().0.iter().map(|p| p[3] as u64).sum()
+    }
+
+    /// Light text drops NSH's extra gamma but keeps the system's, so it
+    /// carries as much more ink than dark text as native Windows apps draw
+    /// (white on black vs black on white is about +9% to +21% with system
+    /// grayscale params), not the +23% of gamma 2.0 nor the +5% of gamma 1.
+    #[test]
+    fn light_text_is_as_heavy_as_native() {
+        if gfx::get().is_err() {
+            return;
+        }
+        let dark = text_ink(0x0000_00ff);
+        let light = text_ink(0xffff_ffff);
+        assert!(light * 100 < dark * 125, "light {light} vs dark {dark}");
+        assert!(light * 100 > dark * 107, "light {light} vs dark {dark}");
+    }
+
     #[test]
     fn a_drawing_paints_y_down_at_its_scale() {
         if gfx::get().is_err() {
@@ -678,6 +721,7 @@ mod tests {
         let image = CanvasBitmap {
             frame: crate::image::Frame::from_bgra(w, h, data),
             scale: 2.0,
+            vector: true,
         };
         let uri: Arc<str> = Arc::from("asset:/mark.svg");
         let draw = |source, dest: [f32; 4]| CanvasOp::DrawImage {

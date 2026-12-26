@@ -10,7 +10,7 @@ fn archive() -> impl Iterator<Item = Photo> {
 
 #[test]
 fn regional_originals_derive_only_from_pinned_sources() {
-    let (mut github, mut archive_org, mut microsoft) = (0, 0, 0);
+    let (mut github, mut microsoft) = (0, 0);
     for photo in archive() {
         let cn = routes(&photo, Some(region::Source::GitCode)).unwrap();
         let global = routes(&photo, Some(region::Source::GitHub)).unwrap();
@@ -38,13 +38,6 @@ fn regional_originals_derive_only_from_pinned_sources() {
                 assert_eq!(cn[3].host(), "api.github.com");
                 assert!(cn[3].url.path().ends_with(photo.git_blob.as_ref().unwrap()));
             }
-            "archive.org" => {
-                archive_org += 1;
-                assert_eq!(cn.len(), 3, "{}", photo.url);
-                assert_ne!(cn[0].host(), cn[1].host());
-                assert!(cn.iter().all(|r| spotlight::allowed(&r.url)));
-                assert_eq!(cn[2].url.as_str(), photo.url);
-            }
             "res.public.onecdn.static.microsoft" => {
                 microsoft += 1;
                 assert_eq!(
@@ -71,10 +64,8 @@ fn regional_originals_derive_only_from_pinned_sources() {
             _ => assert_eq!(cn.len(), 1),
         }
     }
-    println!(
-        "CN routes: {github} GitHub, {archive_org} Internet Archive and {microsoft} Microsoft, zero raw requests"
-    );
-    assert!(github > 1500 && archive_org > 2500 && microsoft > 300);
+    println!("CN routes: {github} GitHub, {microsoft} Microsoft, zero raw requests");
+    assert!(github >= 6 && microsoft > 300);
 }
 
 #[test]
@@ -141,9 +132,13 @@ fn preview_counts_only_the_most_advanced_live_stream_of_the_selected_photo() {
 
 #[test]
 fn chunked_responses_use_a_known_length_for_pinned_photos() {
-    let id = "spotlight-d611b75350e6e95d32d2f9a23ac1c6084ccc76d824693610e609f50a18478ecd";
-    let known = Reading::start(id, None);
-    assert_eq!(known.total, 2373540);
+    let photo = archive().next().unwrap();
+    let known = Reading::start(&photo.id, None);
+    assert!(known.total > 0);
+    assert_eq!(
+        known.total,
+        spotlight_media::original_length(&photo.id).unwrap()
+    );
     assert_eq!(spotlight_media::original_length("broken"), None);
 }
 
@@ -298,9 +293,15 @@ fn disconnects_bad_responses_and_stalls_dont_win_or_block() {
 
 #[test]
 fn moving_on_or_closing_cancels_a_waiting_preview() {
-    let mut photos = archive();
-    let id = photos.next().unwrap().id;
-    let next = photos.next().unwrap().id;
+    let mut stripes = BTreeMap::new();
+    let (id, next_slide) = archive()
+        .find_map(|p| {
+            stripes
+                .insert(p.id[10..12].to_owned(), p.id.clone())
+                .map(|id| (id, p.id))
+        })
+        .expect("two different IDs sharing one lock stripe");
+    let next = archive().find(|p| p.id != id).unwrap().id;
     crate::runtime().unwrap().block_on(async {
         // Hold the per-photo lock so no request can escape the test. The
         // viewer must abandon a queued load even while a save owns the lock.
@@ -331,8 +332,7 @@ fn moving_on_or_closing_cancels_a_waiting_preview() {
         );
         // Select a different ID on the same lock stripe so the test never
         // attempts a real network request.
-        let next_slide = photos.find(|p| p.id[10..12] == id[10..12]).unwrap();
-        let second = spotlight_media::preview(next_slide.id);
+        let second = spotlight_media::preview(next_slide);
         tokio::pin!(second);
         tokio::select! {
             biased;
@@ -383,15 +383,19 @@ fn live_domestic_preview_and_save() {
     assert_eq!(region::selected().unwrap(), Some(region::Source::GitCode));
     let mut examples = BTreeMap::new();
     for p in archive() {
-        let url = Url::parse(&p.url).unwrap();
-        let key = match url.host_str().unwrap() {
-            "archive.org" => url.path().split('/').nth(2).unwrap(),
-            "raw.githubusercontent.com" => url.path().split('/').nth(1).unwrap(),
-            _ => "Microsoft",
+        let host = Url::parse(&p.url).unwrap();
+        let key = if host.host_str() == Some("raw.githubusercontent.com") {
+            format!("GitHub {}", p.date)
+        } else {
+            format!("Microsoft {}", p.date)
         };
-        examples.entry(key.to_owned()).or_insert(p);
+        if p.id == "spotlight-384f93c3ebc5af6be92140684793bdc8b7c30cb89a52923f4fd170f11bfbbcdf" {
+            examples.insert(key, p);
+        } else {
+            examples.entry(key).or_insert(p);
+        }
     }
-    assert!(examples.len() >= 18);
+    assert!(examples.len() >= 32);
     crate::runtime().unwrap().block_on(async {
         for (key, photo) in examples {
             let routes = candidates(&photo).unwrap();
@@ -406,6 +410,7 @@ fn live_domestic_preview_and_save() {
                     ImageSource::Spotlight(photo.clone()),
                     AppSettings {
                         download_dir: Some(dir.to_owned()),
+                        download_filename: "{date}-{title}".into(),
                         ..Default::default()
                     },
                     tokio::sync::watch::channel(queue::State::Running).0,
@@ -417,6 +422,12 @@ fn live_domestic_preview_and_save() {
             assert!(!reused);
             let download = start.elapsed();
             check_file(&file, &photo);
+            let name = file.file_name().unwrap().to_string_lossy();
+            assert!(!name.contains(&photo.id));
+            if photo.id.starts_with("spotlight-384f93c3ebc5") {
+                assert_eq!(name, "2026-12-11-Get your steppes in.jpg");
+                println!("verified issue #6: {name}");
+            }
             let start = Instant::now();
             let uri = spotlight_media::preview(photo.id.clone()).await.unwrap();
             let cold = start.elapsed();
@@ -827,13 +838,13 @@ async fn check_rejected_ranges() {
 }
 
 #[test]
-fn stalled_archive_pair_admits_the_redirect_without_waiting_for_timeouts() {
+fn stalled_cdn_pair_admits_an_alternate_without_waiting_for_timeouts() {
     crate::runtime().unwrap().block_on(async {
         let (photo, bytes) = fixture();
         let mut first = server(Reply::Stall).await;
-        first.kind = Kind::ArchiveStorage;
+        first.kind = Kind::Static;
         let mut second = server(Reply::Stall).await;
-        second.kind = Kind::ArchiveStorage;
+        second.kind = Kind::Static;
         let third = server(Reply::Bytes(bytes.clone())).await;
         let start = Instant::now();
         let result = tokio::time::timeout(
@@ -841,33 +852,10 @@ fn stalled_archive_pair_admits_the_redirect_without_waiting_for_timeouts() {
             race(&photo, vec![first, second, third]),
         )
         .await
-        .expect("third archive route did not start")
+        .expect("third CDN route did not start")
         .unwrap();
         assert_eq!(result, bytes);
         assert!(start.elapsed() >= Duration::from_secs(2));
-    });
-}
-
-#[test]
-#[ignore = "9.5s local stalled body after first valid bytes from an archive node"]
-fn archive_recovers_when_a_transfer_pauses_for_more_than_eight_seconds() {
-    let (photo, jpeg) = fixture();
-    crate::runtime().unwrap().block_on(async {
-        let (tx, rx) = tokio::sync::oneshot::channel();
-        let mut slow = server(Reply::Pause(jpeg.clone(), rx)).await;
-        slow.kind = Kind::ArchiveStorage;
-        let t = Instant::now();
-        let resumed = async {
-            tokio::time::sleep(Duration::from_millis(9500)).await;
-            tx.send(()).unwrap();
-        };
-        let pending = request(&slow, &photo);
-        let (result, ()) = tokio::join!(pending, resumed);
-        assert_eq!(result.unwrap(), jpeg);
-        println!(
-            "archive node survived {}ms including a 9500ms idle period",
-            t.elapsed().as_millis()
-        );
     });
 }
 

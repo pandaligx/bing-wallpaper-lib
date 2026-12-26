@@ -30,7 +30,7 @@ Code in the body runs untracked: create signals, start effects, and read values 
 
 - `const todos = signal<Todo[]>([])`. Read with `todos()`, write with `.set(v)` or `.update(fn)`.
 - Equality is `===`. `todos().push(x)` then `todos.set(todos())` notifies nobody, and no tool reports it. Write a new array: `todos.update((l) => [...l, item])`.
-- `signal(0, { equals: false })` notifies on every write. Each write notifies at once; event handlers are not batched. Wrap several writes in `batch(() => { ... })`.
+- `signal(0, { equals: false })` notifies on every write. Each write notifies at once, but every event handler runs in one batch (effects run once after it). Elsewhere, wrap several writes in `batch(() => { ... })`.
 - `untracked(fn)` reads without subscribing. Signals at the top of a module are the app's store, and keep their value across hot updates while their initializer is unchanged.
 
 ## Reading props
@@ -76,6 +76,13 @@ Text shows only inside `<Text>`. Nested `<Text>` elements are spans.
 A literal string directly in `<View>` is a build error. A literal in any other component (`<Button>Save</Button>`) and a
 number or call in a `View` (`<View>{count()}</View>`) build and **show nothing**; the component case logs a warning when
 it runs. Always wrap in `<Text>`.
+
+Some other slips type check, show nothing, and log a warning at run time:
+
+| Written | Warning | Fix |
+| --- | --- | --- |
+| `<ContextMenu><Row /></ContextMenu>` | `` `ContextMenu` has no `trigger` `` | `<ContextMenu trigger={<Row />}>` with the `MenuItem`s as children |
+| `<NavPage>` rendered anywhere but from a `NavStack` route | `` a `NavPage` ... is rendered outside a `NavStack` `` | Return it from the `NavStack`'s route, or use a `View` |
 
 ## If, Each, List
 
@@ -152,17 +159,58 @@ Two silent bugs, reported by nothing:
 - `const title = row().title` at the top of the row function stays the first item's title.
 - `signal(false)` in a row belongs to the cell and travels to the next item. Keep per-item state in data keyed by id, as above.
 
+Rows of different kinds (a chat's bubbles, notes and cards): branch on the kind inside the row, on a `computed` of it, so the branch is built again only when a reused cell gets an item of another kind. Pass the accessor down and read the item where it is used, so an item of the same kind updates in place:
+
+```tsx
+import { computed, List, signal, Text, View } from "nsh";
+
+type Line = { id: string; kind: "text"; body: string } | { id: string; kind: "card"; title: string };
+const lines = signal<Line[]>([]);
+
+function TextLine(props: { line: () => Line & { kind: "text" } }) {
+  return <Text>{props.line().body}</Text>;
+}
+
+function CardLine(props: { line: () => Line & { kind: "card" } }) {
+  return <Text class="font-semibold">{props.line().title}</Text>;
+}
+
+export function Chat() {
+  return (
+    <List each={lines()} keyExtractor={(line) => line.id} class="flex-1">
+      {(line) => {
+        const kind = computed(() => line().kind);
+        return (
+          <View class="p-3">
+            {kind() === "text" ? (
+              <TextLine line={line as () => Line & { kind: "text" }} />
+            ) : (
+              <CardLine line={line as () => Line & { kind: "card" }} />
+            )}
+          </View>
+        );
+      }}
+    </List>
+  );
+}
+```
+
+- Choosing the view once, `const view = line().kind === "card" ? <CardLine .. /> : <TextLine .. />` at the top of the row or of a component, keeps the first item's kind. The first screen is right; the wrong view shows only after scrolling, when cells are reused.
+- Without `computed`, `{line().kind === "text" ? .. : ..}` reads the whole item and builds the branch again for every new item, even of the same kind. It shows the right view, at the cost of rebuilding rows while scrolling.
+- Two kinds can also be `<If when={kind() === "card"} else={<TextLine .. />}>`. For more kinds, chain the ternary on the same `computed`.
+
 ## computed or a closure
 
 | Use | When |
 | --- | --- |
 | A closure, `const label = () => ...` | Cheap, read in one place |
 | `computed(() => ...)` | Expensive or read in several places: runs once per change, and readers are notified only if the result changed |
+| `linkedSignal(() => ...)` | Derived, but the user can override it until the source changes (a selection reset when options change) |
 | `signal` + `effect` | Never for a derived value |
 
 `const total = computed(() => price() * quantity())`. `computed` passes its previous value to the function, for values that accumulate.
 
-`effect(() => b.set(a() * 2))` passes every tool, and takes a second pass to settle. An effect writing a signal it also reads stops the app at run time: `Error: potential infinite loop: an effect keeps changing what it reads`.
+`effect(() => b.set(a() * 2))` passes every tool (debug builds warn on a signal written in an effect or component body), and takes a second pass to settle. An effect writing a signal it also reads stops the app at run time: `Error: potential infinite loop: an effect keeps changing what it reads`.
 
 ## Refs
 
@@ -270,6 +318,8 @@ export function Posts() {
 - States: `"unresolved"`, `"pending"`, `"ready"`, `"refreshing"`, `"errored"`.
 - `refetch` and `mutate(value)` are bound, so `onRefresh={posts.refetch}` works. `mutate` is an optimistic write.
 - `resource(fetcher)` with no source loads once. `{ initialValue }` removes `undefined` from the type.
+- `computed(async ({ signal }) => ...)` is the same resource with the source taken from what it reads before the first `await`. Use it when the source is several signals; use `resource(source, fetcher)` when you want the source explicit. Must be an `async` function: a plain function returning a promise stays a memo. With the value's type given, type the info too: `computed<User>(async (info: ResourceInfo) => ...)`.
+- `<Loading fallback={...}>` shows the fallback until every resource under it finished its first load, then keeps the content on refetch. Pair it with `<ErrorBoundary>` instead of hand-written `If` spinners for first loads.
 
 A hand-written async handler must guard itself: check a token after each `await`. One that throws with nobody awaiting logs `unhandled rejection`.
 
@@ -311,7 +361,7 @@ Use the native material on a floating `View`, with a blur for older systems and 
 </View>
 ```
 
-`glassEffect` draws Apple's Liquid Glass on iOS 26+ and macOS 26+; elsewhere `backdropFilter` supplies the fallback.
+`glassEffect` draws Apple's Liquid Glass on iOS 26+ and macOS 26+ and a matching glass material on Android 13+; elsewhere `backdropFilter` supplies the fallback.
 Verify these properties against the project's generated types. An opaque background drawn over the material hides the
 effect; use a transparent or restrained translucent tint if needed, checking contrast in light and dark appearance.
 The native material already draws its edge: inspect before adding a border or shadow, which can make a double outline.
@@ -581,7 +631,7 @@ async function confirmDelete(title: string) {
 - `Dialog` keeps closing if the user closes it, whatever `open` says: keep `open` in sync in `onOpenChange`.
 - `closeOnEscape`, `closeOnBackdropPress`, `closeOnSwipe`, `closeOnPressOutside` decide dismissal up front.
 - `Sheet` takes `open`, `onOpenChange`, `side` and `popupClass`. `Popover` and `Menu` take `trigger` and `popupClass`.
-- `const { action } = await AlertDialog.show({ title, actions: [{ id: "delete", label: "Delete", role: "destructive" }] })` resolves the chosen `id`, or `null` when closed without one. An alert with `input: { defaultValue, placeholder, selectTextOnFocus, required }` shows the system's text field (iOS, Android, macOS, web) and resolves its text as `value`.
+- `const { action } = await AlertDialog.show({ title, actions: [{ id: "delete", label: "Delete", role: "destructive" }] })` resolves the chosen `id`, or `null` when closed without one. An alert with `input: { defaultValue, placeholder, selectTextOnFocus, required }` shows a text field (iOS, Android, macOS, Windows, web) and resolves its text as `value`.
 - `Menu` holds `MenuItem`s, each with `onSelect`, `MenuSeparator`s and `Submenu`s. A group under one row (Language,
   Appearance) is a `<Submenu trigger={row with a trailing chevron} back={row leading back}>`: it cascades beside its
   row on the desktops and takes the menu's place in a phone's sheet. Never expand nested items in place inside a menu
@@ -628,7 +678,7 @@ Every row was run through `nsh build` and `nsh check` at `nsh 0.4.0`, and the ru
 | `<View>hello</View>`, `<View>{"hello"}</View>` | Fails | `nsh build` only |
 | `nsh.json` capabilities typo | Fails | `nsh build` only |
 | `function Row({ title })` | Stale | `nsh build`, a `warn` only |
-| Unknown class in a static `class` | The class does nothing | `nsh build`, a `warn` only |
+| Unknown class in a static `class` | The class does nothing | `nsh check`, `nsh build`, `nsh run`, a `warn` only |
 | Unknown class built at run time | The class does nothing | Run-time log, once |
 | Effect writing a signal it reads | App stops: `potential infinite loop` | `nsh test`, or at run time |
 | `eval`, `new Function`, writing to `Array.prototype` | Fine in `nsh run`; throws when hardened | `nsh test`, or in the package |

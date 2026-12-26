@@ -22,9 +22,9 @@ class GalleryTests(unittest.TestCase):
         self.data = Path(temp.name)
         self.originals = self.data / "verified"
         self.table = self.data / "spotlight-bytes.tsv"
-        self.raw = jpeg(1920, 1080)
+        self.raw = jpeg(3840, 2160)
         self.digest = sha256(self.raw).hexdigest()
-        self.photo = dict(row("f", "2026-12-12"), id="spotlight-" + self.digest, width=1920, height=1080)
+        self.photo = dict(row("f", "2026-12-12"), id="spotlight-" + self.digest, width=3840, height=2160)
         for name in cards.INDEXES:
             live.merge(self.data / name, [self.photo])
 
@@ -94,18 +94,37 @@ class GalleryTests(unittest.TestCase):
                     self.assertRaises(ValueError):
                 self.build()
 
+    def test_history_reads_only_the_pinned_complete_git_blob(self):
+        oid = "f" * 40
+        with patch.object(history, "git", return_value=str(len(self.raw))) as size, \
+                patch.object(subprocess, "check_output", return_value=self.raw) as fetch:
+            self.assertEqual(history.blob_bytes(self.data, oid), self.raw)
+            size.assert_called_once_with(self.data, "cat-file", "-s", oid)
+            self.assertEqual(fetch.call_args.args[0][-3:], ["cat-file", "blob", oid])
+            fetch.return_value = self.raw[:-1]
+            with self.assertRaisesRegex(ValueError, "Incomplete"):
+                history.blob_bytes(self.data, oid)
+        with patch.object(history, "git", return_value=str(live.MAX_IMAGE + 1)), \
+                patch.object(subprocess, "check_output", side_effect=AssertionError("oversized blob")):
+            with self.assertRaisesRegex(ValueError, "size"):
+                history.blob_bytes(self.data, oid)
+            with self.assertRaisesRegex(ValueError, "blob ID"):
+                history.blob_bytes(self.data, "HEAD")
+
     def test_history_skips_unchanged_sources_and_requires_one_reachable_origin(self):
         index = self.data / history.DEFAULT_INDEX.name
         doc = json.loads(index.read_bytes())
         doc["revisions"] = {name: "a" * 40 for name in history.SOURCES}
+        doc["images"][0]["url"] = ("https://raw.githubusercontent.com/GYGKHD/WinWall-Archiver/"
+                                   + "a" * 40 + "/img/2026-03-18.jpg")
         old = json.dumps(doc).encode()
         index.write_bytes(old)
         offline = subprocess.TimeoutExpired("git", 40)
-        with patch.object(history, "remote_head", side_effect=[offline, "a" * 40, "a" * 40]), \
+        with patch.object(history, "remote_head", return_value="a" * 40), \
                 patch.object(history, "git", side_effect=AssertionError("unexpected clone")), \
                 patch.object(live, "warning") as warning, redirect_stdout(StringIO()):
             history.sync_archives(self.data / "history", index)
-            warning.assert_called_once()
+            warning.assert_not_called()
         with patch.object(history, "remote_head", side_effect=offline), patch.object(live, "warning"), \
                 self.assertRaisesRegex(ValueError, "unavailable"):
             history.sync_archives(self.data / "history", index)

@@ -48,8 +48,8 @@ use nsh_core::{
     AttributedText, EventKind, EventPayload, NodeId, PayloadValue, TextLayout,
     geometry::{Bounds, Point, Points},
     selection::{
-        KeptRows, SelectionModel, SelectionTexts, autoscroll_step, marker_of, reading_order,
-        reorder,
+        KeptRows, SelectionDocument, SelectionModel, SelectionTexts, autoscroll_step, marker_of,
+        reading_order, reorder,
     },
 };
 use rustc_hash::FxHashMap;
@@ -124,6 +124,8 @@ struct Click {
 #[derive(Default)]
 struct Texts {
     items: Vec<Item>,
+    /// Every line the area shows, when it mounts only those in view.
+    document: Option<SelectionDocument>,
 }
 
 struct Item {
@@ -167,6 +169,14 @@ impl SelectionTexts for Texts {
 
     fn continues(&self, i: usize) -> bool {
         self.items[i].continues
+    }
+
+    fn document(&self) -> Option<SelectionDocument> {
+        self.document.clone()
+    }
+
+    fn document_line(&self, i: usize) -> Option<u32> {
+        self.items[i].view.state().props.document_line
     }
 
     fn marker(&self, i: usize) -> Option<&str> {
@@ -229,7 +239,10 @@ fn collect(area: &NshView) -> Texts {
     }
     let mut items = Vec::new();
     walk(area, area, &mut items, &mut None);
-    Texts { items }
+    Texts {
+        items,
+        document: area.state().props.selection_document.clone(),
+    }
 }
 
 /// The outermost selectable view around `view` (itself included).
@@ -459,16 +472,18 @@ impl Area {
 // --- Gestures -----------------------------------------------------------------------
 
 /// A pointer went down on `hit` (a hosted widget when `native`): clears a
-/// selection anywhere else, and returns the area a mouse press there
-/// selects in (its drags select rather than pan).
+/// selection anywhere else unless the press `keeps` it
+/// ([`crate::input::keeps_selection`]), and returns the area a mouse press
+/// there selects in (its drags select rather than pan).
 pub(crate) fn pressed(
     surface: &Surface,
     hit: &NshView,
     mouse: bool,
     native: bool,
+    keeps: bool,
 ) -> Option<NshView> {
     let state = &surface.selection;
-    if state.areas.borrow().is_empty() {
+    if keeps || state.areas.borrow().is_empty() {
         return None;
     }
     let area = area_of(hit).filter(|_| !native);
@@ -737,8 +752,15 @@ fn key_in(surface: &Rc<Surface>, id: NodeId, key: gdk::Key, modifiers: gdk::Modi
     match key {
         Key::c | Key::C | Key::Insert if ctrl && selected => copy(surface, id),
         Key::a | Key::A if ctrl => select_all(surface, id),
-        // Without a selection Escape goes on (to going back).
-        Key::Escape if selected => clear(surface, id),
+        // Without a selection Escape goes on (to going back), and with a
+        // dialog over it.
+        Key::Escape
+            if selected
+                && view_of(surface, id)
+                    .is_some_and(|area| crate::navigation::in_focus_scope(surface, &area)) =>
+        {
+            clear(surface, id)
+        }
         _ => return false,
     }
     true
@@ -828,6 +850,26 @@ pub(crate) fn select_in(surface: &Rc<Surface>, view: &NshView) {
         clear(surface, other);
     }
     select_all(surface, id);
+}
+
+/// A JS responder at `responder` took the pointer: when it is inside the
+/// area the mouse is selecting in (a scroll bar's thumb over a `TextView`),
+/// the drag ends and the area's selection clears, as the control drags
+/// instead.
+pub(crate) fn responder_granted(surface: &Surface, responder: &NshView) {
+    let Some(id) = surface.selection.drag.borrow().as_ref().map(|d| d.area) else {
+        return;
+    };
+    if !view_of(surface, id).is_some_and(|area| area == *responder || responder.is_ancestor(&area))
+    {
+        return;
+    }
+    if let Some(mut drag) = surface.selection.drag.take()
+        && let Some(timer) = drag.autoscroll.take()
+    {
+        timer.remove();
+    }
+    clear(surface, id);
 }
 
 /// `ref.clearSelection()` on `view` (`Command::ClearSelection`): clears
@@ -1100,6 +1142,71 @@ mod tests {
         });
     }
 
+    /// A JS responder granted inside the area the mouse selects in (an app
+    /// scroll bar's thumb over a `TextView`) ends the drag and clears the
+    /// selection, as on macOS; one around the area leaves it be.
+    #[test]
+    fn a_responder_inside_the_area_stops_its_selection() {
+        run(|| {
+            let surface = surface();
+            surface.start(nsh_engine::EngineConfig::new(nsh_engine::Root::of::<Doc>()));
+            let window = show(&surface);
+            window.set_default_size(700, 400);
+            let views =
+                || -> Vec<NshView> { surface.mounter.borrow().views.values().cloned().collect() };
+            let find = |s: &str| {
+                views().into_iter().find(|v| {
+                    v.state()
+                        .text
+                        .as_ref()
+                        .map(|t| t.text.text.to_string())
+                        .as_deref()
+                        == Some(s)
+                        && v.is_mapped()
+                })
+            };
+            assert!(wait_until(
+                || find("two").is_some() && find("four tail").is_some()
+            ));
+            wait_until(|| false);
+            let (two, four) = (find("two").unwrap(), find("four tail").unwrap());
+            let area = area_of(&two).expect("the TextView is a selectable view");
+            let at = |v: &NshView, dx: f32| {
+                let c = v.state().text.as_ref().unwrap().content;
+                let p = v
+                    .compute_point(
+                        &surface.root,
+                        &graphene::Point::new(c.origin.x.0 + dx, c.origin.y.0 + 5.0),
+                    )
+                    .unwrap();
+                (p.x(), p.y())
+            };
+            let (from, to) = (at(&two, 1.0), at(&four, 20.0));
+            let select = || {
+                begin(
+                    &surface,
+                    &area,
+                    from,
+                    0.0,
+                    gdk::ModifierType::empty(),
+                    false,
+                );
+                assert!(dragged(&surface, to.0, to.1));
+            };
+            select();
+            responder_granted(&surface, &surface.root);
+            assert!(selected_text(&surface, area.id()).is_some());
+            released(&surface);
+
+            select();
+            responder_granted(&surface, &four);
+            assert!(selected_text(&surface, area.id()).is_none());
+            assert!(!dragged(&surface, from.0, from.1));
+            released(&surface);
+            assert!(selected_text(&surface, area.id()).is_none());
+        });
+    }
+
     /// A card's text: a short first paragraph with a link, then a long
     /// one that wraps over several lines, in a padded card in a scroll view.
     const CARD: &str = "\
@@ -1120,6 +1227,87 @@ The allow list is saved with one click. The Worker checks every address before i
                 ),
             ),
         )
+    }
+
+    #[cfg(feature = "dev")]
+    #[component]
+    fn Reply() -> impl IntoElement {
+        view()
+            .flex_1()
+            .items_start()
+            .child(view().selectable(true).child(text("alpha beta gamma")))
+            .child(text("delta epsilon").selectable(true))
+            .child(view().on_press(|| {}).child(text("Reply")))
+            .child(
+                view()
+                    .focusable(true)
+                    .on_press_down(|| {})
+                    .child(text("Editor")),
+            )
+            .child(text("Blank"))
+    }
+
+    /// A press on a button leaves what is selected elsewhere selected, for
+    /// its action; one on a view that takes the keyboard or on blank space
+    /// ends it.
+    #[test]
+    #[cfg(feature = "dev")]
+    fn a_press_on_a_button_keeps_the_selection_it_acts_on() {
+        use crate::input::{Simulated, simulate};
+        run(|| {
+            let surface = surface();
+            surface.start(nsh_engine::EngineConfig::new(
+                nsh_engine::Root::of::<Reply>(),
+            ));
+            let window = show(&surface);
+            window.set_default_size(400, 400);
+            let find = |content: &str| {
+                let views: Vec<NshView> =
+                    surface.mounter.borrow().views.values().cloned().collect();
+                views.into_iter().find(|v| {
+                    v.is_mapped()
+                        && v.state()
+                            .text
+                            .as_ref()
+                            .is_some_and(|t| t.text.text == *content)
+                })
+            };
+            assert!(wait_until(|| find("Blank").is_some()));
+            wait_until(|| false);
+            let at = |content: &str, dx: f32| {
+                let p = find(content)
+                    .unwrap()
+                    .compute_point(&surface.root, &graphene::Point::new(dx, 5.0))
+                    .unwrap();
+                (p.x(), p.y())
+            };
+            let click = |content: &str| {
+                let (x, y) = at(content, 5.0);
+                simulate(&surface, Simulated::Down(x, y));
+                simulate(&surface, Simulated::Up(x, y));
+            };
+            let area = area_of(&find("alpha beta gamma").unwrap()).unwrap();
+            let select = || {
+                let ((x, y), (tx, ty)) =
+                    (at("alpha beta gamma", 1.0), at("alpha beta gamma", 40.0));
+                simulate(&surface, Simulated::Down(x, y));
+                simulate(&surface, Simulated::Move(tx, ty));
+                simulate(&surface, Simulated::Up(tx, ty));
+                assert!(has_selection(&surface, &area));
+            };
+            select();
+            click("Reply");
+            assert!(has_selection(&surface, &area));
+            click("Editor");
+            assert!(!has_selection(&surface, &area));
+            select();
+            click("Blank");
+            assert!(!has_selection(&surface, &area));
+            // Another text's selection takes its place.
+            select();
+            click("delta epsilon");
+            assert!(!has_selection(&surface, &area));
+        });
     }
 
     /// A press on a character of the second paragraph, where it is drawn,
@@ -1247,6 +1435,82 @@ The allow list is saved with one click. The Worker checks every address before i
             released(&surface);
             let (_, selected) = selected_text(&surface, area.id()).expect("a selection");
             assert_eq!(selected, "Worke");
+        });
+    }
+
+    /// A patch of 400 lines that ends in `last`, which a press anywhere in
+    /// the view changes to "changed".
+    #[cfg(feature = "editor")]
+    #[component]
+    fn LongPatch() -> impl IntoElement {
+        let patch = |last: &str| {
+            let lines: String = (1..400).map(|i| format!(" row {i}\n")).collect();
+            format!("--- a/a.txt\n+++ b/a.txt\n@@ -1,400 +1,400 @@\n{lines} {last}\n")
+        };
+        let last = signal("last");
+        view()
+            .w(px(600.0))
+            .h(px(300.0))
+            .on_press(move || last.set("changed"))
+            .child(
+                nsh_base::diff_view()
+                    .layout(nsh_base::DiffLayout::Unified)
+                    .patch(move || SharedString::from(patch(last.get())))
+                    .size_full(),
+            )
+    }
+
+    /// A patch whose last line changes, far below the rows in view, takes
+    /// the selection that ends in it away with its highlight, though no
+    /// text in the area changed: a highlight left there would copy nothing.
+    #[cfg(feature = "editor")]
+    #[test]
+    fn a_new_document_clears_a_selection_that_lost_its_end() {
+        run(|| {
+            let surface = surface();
+            surface.start(nsh_engine::EngineConfig::new(nsh_engine::Root::of::<
+                LongPatch,
+            >()));
+            let window = show(&surface);
+            window.set_default_size(700, 400);
+            let views =
+                || -> Vec<NshView> { surface.mounter.borrow().views.values().cloned().collect() };
+            let find = |s: &str| {
+                views().into_iter().find(|v| {
+                    v.is_mapped() && v.state().text.as_ref().is_some_and(|t| *t.text.text == *s)
+                })
+            };
+            let lit = || {
+                views()
+                    .iter()
+                    .filter(|v| v.state().area_selection.is_some())
+                    .count()
+            };
+            assert!(wait_until(|| find("row 3").is_some()));
+            let row = find("row 3").unwrap();
+            let area = area_of(&row).expect("the code is a selectable view");
+            select_all(&surface, area.id());
+            let (_, copied) = selected_text(&surface, area.id()).expect("a selection");
+            assert!(copied.starts_with("row 1\n") && copied.ends_with("row 399\nlast"));
+            assert!(lit() > 1);
+            assert!(find("last").is_none(), "the last row is not mounted");
+
+            let mut pressed = area.parent_view();
+            while let Some(v) = &pressed
+                && !v.state().events.contains(EventKind::Press)
+            {
+                let parent = v.parent_view();
+                pressed = parent;
+            }
+            let pressed = pressed.expect("the view that takes the press");
+            surface.event(
+                pressed.id(),
+                EventKind::Press,
+                EventPayload::Press(Default::default()),
+            );
+            assert!(wait_until(|| lit() == 0), "the highlight goes");
+            assert!(selected_text(&surface, area.id()).is_none());
+            assert_eq!(find("row 3").as_ref(), Some(&row), "its rows stay mounted");
         });
     }
 }

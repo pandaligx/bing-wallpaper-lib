@@ -1,15 +1,15 @@
-import { effect, Image, keymap, List, signal, View } from "nsh";
+import { computed, effect, Image, keymap, linkedSignal, List, signal, View } from "nsh";
 import { Text } from "./Text";
 import { GlassDialog, GlassToolbar, dialogClass, glass } from "./Glass";
 import type { ListRef, ViewRef } from "nsh";
-import { fileResults as files, localDialog, searching, searchSection } from "../search";
+import { fileResults as files, searching, searchSection } from "../search";
 import { EmptySearch } from "./SearchBox";
 import { Button } from "nsh/base";
 import { Library } from "wallpaper-native";
 import { canApply, run, notify, reportError, smoothWheel, t } from "../preferences";
 import { LockScreenAction, WallpaperAction } from "./WallpaperAction";
 import { PhotoViewer } from "./PhotoViewer";
-import { deleteLocalFiles, localFolder, scanLocalFiles } from "../library";
+import { deleteLocalFiles, localFolder, page, scanLocalFiles } from "../library";
 import { columns } from "./Gallery";
 import { Action, AlertActions } from "./Action";
 
@@ -20,21 +20,18 @@ function LocalImage(props: {
   loadImage: (name: string, preview: boolean, revision: number, folder: string) => Promise<string | null | undefined>;
   missing: () => void;
 }) {
-  const src = signal(""),
-    failed = signal(false),
-    decoded = signal(false);
+  const request = computed(() => ({
+    name: props.name, preview: !!props.preview, revision: props.revision ?? 0, folder: localFolder(),
+  }));
+  const src = linkedSignal<string>(() => { void request(); return ""; });
+  const failed = linkedSignal<boolean>(() => { void request(); return false; });
+  const decoded = linkedSignal<boolean>(() => { void src(); return false; });
   let onImageError = () => {};
 
   effect(() => {
-    const name = props.name,
-      preview = !!props.preview,
-      revision = props.revision ?? 0,
-      folder = localFolder();
+    const { name, preview, revision, folder } = request();
     let visible = true,
       timer: ReturnType<typeof setTimeout> | undefined;
-    src.set("");
-    decoded.set(false);
-    failed.set(false);
     if (!name || !folder) return;
     const stillListed = () => visible && localFolder() === folder && files().includes(name);
     function load(attempt: number) {
@@ -95,12 +92,11 @@ function LocalImage(props: {
   );
 }
 function FileDetails(props: { name: string; revision: number; overlay?: boolean }) {
-  const details = signal("");
+  const file = computed(() => ({ name: props.name, revision: props.revision, folder: localFolder() }));
+  const details = linkedSignal<string>(() => { void file(); return ""; });
   effect(() => {
-    void props.revision;
     let visible = true;
-    details.set("");
-    const name = props.name, folder = localFolder();
+    const { name, folder } = file();
     if (!name || !folder) return;
     void Library.localDetails(name, folder)
       .then((raw) => {
@@ -127,22 +123,28 @@ function FileDetails(props: { name: string; revision: number; overlay?: boolean 
     </Text>
   );
 }
+// Invalidating the view clears its keyboard context and its pending dialog.
+const requested = linkedSignal<string>(() => { void page(); return ""; });
+const confirm = linkedSignal<{folder: string; names: string[]} | null>(() => {
+  void page();
+  return null;
+});
+const preview = computed(() => requested() && files().includes(requested()) ? requested() : "");
+export const localDialog = computed(() => !!preview() || !!confirm());
+
 export function LocalGallery(props: { sidebarWidth: number }) {
   let previewOpener: ViewRef | undefined;
   const closePreview = () => {
-    preview.set("");
+    requested.set("");
     const opener = previewOpener;
     previewOpener = undefined;
     if (opener) setTimeout(() => opener.focus(), 0);
   };
-  const selection = signal<string[]>([]),
-    preview = signal(""),
-    confirm = signal<{folder: string; names: string[]} | null>(null);
+  const chosen = linkedSignal<string[]>(() => { void searchSection(); return []; });
+  const visible = computed(() => new Set(files()));
+  const selection = computed(() => chosen().filter(name => visible().has(name)));
+  const selectedNames = computed(() => new Set(selection()));
   const revision = signal(0);
-  effect(() => {
-    localDialog.set(!!preview() || !!confirm());
-    return () => localDialog.set(false);
-  });
   let grid: ListRef | undefined;
   let lastOffset = 0, restoreOffset: number | undefined;
   effect(() => {
@@ -193,19 +195,12 @@ export function LocalGallery(props: { sidebarWidth: number }) {
   function missing() {
     missingScan ??= scanLocalFiles().catch(reportError).finally(() => { missingScan = undefined; });
   }
-  effect(() => {
-    const visible = new Set(files());
-    if (preview() && !visible.has(preview())) preview.set("");
-    const selected = selection();
-    if (selected.some(name => !visible.has(name))) selection.set(selected.filter(name => visible.has(name)));
-  });
   run(scanLocalFiles);
-  const previewAspect = signal(16 / 9);
+  const previewAspect = linkedSignal<number>(() => { void preview(); void localFolder(); return 16 / 9; });
   effect(() => {
     const name = preview();
     if (!name) return;
     let current = true;
-    previewAspect.set(16 / 9);
     void Library.localDetails(name, localFolder())
       .then((raw) => {
         if (!raw || !current) return;
@@ -218,7 +213,8 @@ export function LocalGallery(props: { sidebarWidth: number }) {
     };
   });
   function toggle(name: string) {
-    selection.update((s) => (s.includes(name) ? s.filter((n) => n !== name) : [...s, name]));
+    const s = selection();
+    chosen.set(selectedNames().has(name) ? s.filter(n => n !== name) : [...s, name]);
   }
   function applyLocal(name: string, monitor?: string) {
     run(async () => {
@@ -248,6 +244,9 @@ export function LocalGallery(props: { sidebarWidth: number }) {
       cache.delete(key);
     }
     const result = await deleteLocalFiles(choice.folder, choice.names);
+    const deleted = new Set(result.deleted);
+    chosen.update(names => names.filter(name => !deleted.has(name)));
+    if (deleted.has(requested())) requested.set("");
     const feedback = result.failed.length ? reportError : notify;
     feedback(
       t("Delete") +
@@ -258,7 +257,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
   }
   const step = (delta: number) => {
     const name = files()[files().indexOf(preview()) + delta];
-    if (name) preview.set(name);
+    if (name) requested.set(name);
   };
   return (
     <View class="flex-1 gap-2">
@@ -274,13 +273,13 @@ export function LocalGallery(props: { sidebarWidth: number }) {
           id="select-all-local"
           label={t("Select all")}
           disabled={!files().length}
-          press={() => selection.set([...files()])}
+          press={() => chosen.set([...files()])}
         />
         <Action
           icon="list-x"
           label={t("Clear selection")}
           disabled={!selection().length}
-          press={() => selection.set([])}
+          press={() => chosen.set([])}
         />
         <Action
           icon="trash-2"
@@ -318,7 +317,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
                 }}
                 onPress={() => {
                   previewOpener = button;
-                  preview.set(name());
+                  requested.set(name());
                 }}
                 accessibilityLabel={t("Preview") + " " + name()}
                 class="w-full min-w-0 focus-visible:ring-2 focus-visible:ring-ring"
@@ -337,7 +336,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
                 <Action
                   icon="square-check"
                   id={"select-" + name()}
-                  selected={selection().includes(name())}
+                  selected={selectedNames().has(name())}
                   label={t("Select")}
                   press={() => toggle(name())}
                 />

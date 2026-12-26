@@ -12,7 +12,6 @@ from PIL import Image
 import spotlight_cards as cards
 import sync_spotlight as sync
 import sync_spotlight_github as history
-from import_spotlight_history import eligible
 
 
 def row(key, day):
@@ -37,11 +36,11 @@ class SpotlightTests(unittest.TestCase):
         self.assertEqual(len({m[0] for batch in rounds for m in batch}), 24)
 
     def test_github_original_is_verified_before_indexing(self):
-        for width, height in [(1920, 1080), (1080, 1920), (100, 125)]:
+        for width, height in [(3840, 2160), (1920, 1080), (2560, 1440), (1080, 1920), (100, 125)]:
             data = jpeg(width, height)
             blob = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
             result = history.inspect(data, blob)
-            if width == 1920:
+            if width == 3840:
                 self.assertEqual(result["id"], "spotlight-" + hashlib.sha256(data).hexdigest())
                 self.assertEqual((result["width"], result["height"]), (width, height))
             else:
@@ -49,13 +48,32 @@ class SpotlightTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 history.inspect(data, "a" * 40)
 
-    def test_mixed_wallpaper_folder_requires_independent_dated_evidence(self):
-        archive = dict(url="https://archive.org/download/z-save-windows-spotlight-images-as-wallpapers-windows-central/a.jpg",
-                       capture="https://archive.org/details/z-save-windows-spotlight-images-as-wallpapers-windows-central")
-        self.assertFalse(eligible(archive))
-        self.assertFalse(eligible(dict(archive, identity_evidence="https://example.com/file.jpg")))
-        self.assertTrue(eligible(dict(archive, identity_evidence="https://github.com/liuyal/SpotLightSaver/blob/" +
-                                     "a" * 40 + "/2021/04/01/photo.png")))
+    def test_verified_hd_is_skipped_and_never_indexed(self):
+        hd = jpeg(1920, 1080)
+        example = dict(row("f", "2026-12-20"), width=1920, height=1080,
+                       id="spotlight-" + hashlib.sha256(hd).hexdigest())
+        with self.assertRaises(ValueError):
+            cards.make_card(example, hd)
+        with self.assertRaises(ValueError):
+            sync.validate(example)
+        ad = {"landscapeImage": {"asset": example["url"]}}
+        feed = json.dumps({"batchrsp": {"items": [{"item": json.dumps({"ad": ad})}]}}).encode()
+        with patch.object(sync, "fetch", side_effect=[feed, hd, feed]) as fetch:
+            self.assertEqual(sync.collect("2026-12-20"), [])
+            self.assertEqual(fetch.call_count, 3)
+        self.assertTrue(sync.is_uhd(7680, 4320))
+        for dims in [(3840, 1600), (2560, 1440), (2160, 3840), (30000, 13000)]:
+            self.assertFalse(sync.is_uhd(*dims))
+
+    def test_only_immutable_dated_originals_are_accepted(self):
+        base = "https://raw.githubusercontent.com/GYGKHD/WinWall-Archiver/"
+        for suffix in ("2026-03-18", "2026%E5%B9%B42%E6%9C%883%E6%97%A5"):
+            url = base + "7" * 40 + "/img/" + suffix + ".jpg"
+            self.assertEqual(history.original_url(url), url)
+        for path in ("main/img/2026-03-18.jpg", "7"*40 + "/img/2026-02-31.jpg",
+                     "7"*40 + "/img/2026-03-18.jpg?source=1", "7"*40 + "/img/../2026-03-18.jpg"):
+            with self.assertRaises(ValueError):
+                history.original_url(base + path)
 
     def test_earlier_proof_survives_the_next_live_refresh(self):
         with TemporaryDirectory() as tmp:
@@ -97,33 +115,33 @@ class SpotlightTests(unittest.TestCase):
             self.assertEqual(index.read_bytes(), b'{"images":[')
 
     def test_checks_decoded_pixels_and_actual_bytes(self):
-        photo = jpeg(1920, 1080)
+        photo = jpeg(3840, 2160)
         with patch.object(sync, "fetch", return_value=photo):
             self.assertEqual(sync.read_image("sample"),
-                             (hashlib.sha256(photo).hexdigest(), 1920, 1080))
+                             (hashlib.sha256(photo).hexdigest(), 3840, 2160))
         for data in (jpeg(1, 1), jpeg(1080, 1920), photo[:-50], b"<html></html>"):
             with patch.object(sync, "fetch", return_value=data), self.assertRaises((ValueError, OSError)):
                 sync.read_image("sample")
 
     @patch.object(sync, "warning")
-    def test_bad_item_optional_portrait_and_failed_market_keep_verified_landscape(self, warning):
+    def test_ignore_portrait_and_preserve_4k_on_partial_market_failure(self, warning):
         ad = {"landscapeImage": {"asset": row("b", "2026-12-03")["url"]},
               "portraitImage": {"asset": "https://cdn-dynmedia-1.microsoft.com/no-portrait"}}
         items = {"batchrsp": {"items": [{"item": "{"}, {"item": json.dumps({"ad": ad})}]}}
-        with patch.object(sync, "fetch", side_effect=[json.dumps(items).encode(), jpeg(1920, 1080),
-                                                      OSError(), TimeoutError()]):
+        with patch.object(sync, "fetch", side_effect=[json.dumps(items).encode(), jpeg(3840, 2160),
+                                                      TimeoutError()]):
             photos = sync.collect("2026-12-04")
             self.assertEqual(len(photos), 1)
             self.assertNotIn("portrait", photos[0])
             self.assertEqual(photos[0]["markets"], ["CN"])
             self.assertEqual([call.args[0] for call in warning.call_args_list],
-                             ["CN item 0", "CN optional portrait 1", "US"])
+                             ["CN item 0", "US"])
 
     def test_microsoft_url_overrides_only_location_and_preserves_history(self):
         with TemporaryDirectory() as tmp:
             path = Path(tmp) / "index.json"
-            old = dict(row("b", "2020-02-03"), date_kind="observed", capture="https://archive.org/details/153-dcjoz-uw",
-                       url="https://archive.org/download/153-dcjoz-uw/a.jpg")
+            old = dict(row("b", "2020-02-03"), date_kind="observed", capture="https://web.archive.org/web/",
+                       url="https://cdn-dynmedia-1.microsoft.com/a.jpg")
             sync.merge(path, [old])
             recent = row("b", "2026-12-11")
             sync.merge(path, [recent])
@@ -135,9 +153,9 @@ class SpotlightTests(unittest.TestCase):
         with TemporaryDirectory() as folder:
             root = Path(folder)
             path = root / cards.INDEXES[0]
-            raw = jpeg(1920, 1080)
+            raw = jpeg(3840, 2160)
             entry = dict(row("a", "2026-12-11"), id="spotlight-" + hashlib.sha256(raw).hexdigest(),
-                         width=1920, height=1080)
+                         width=3840, height=2160)
             sync.merge(path, [entry])
             with patch.object(cards, "get_original", return_value=raw) as request, redirect_stdout(StringIO()):
                 cards.generate(root, 32)
@@ -172,9 +190,9 @@ class SpotlightTests(unittest.TestCase):
         with TemporaryDirectory() as folder, redirect_stdout(StringIO()):
             root = Path(folder)
             path = root / cards.INDEXES[0]
-            raw = jpeg(1920, 1080)
+            raw = jpeg(3840, 2160)
             photo = dict(row("a", "2026-12-11"), id="spotlight-" + hashlib.sha256(raw).hexdigest(),
-                         width=1920, height=1080)
+                         width=3840, height=2160)
             sync.merge(path, [photo])
             with patch.object(cards, "get_original", return_value=raw), \
                     patch.object(cards, "ensure_posters", side_effect=OSError("codec")), \
@@ -191,10 +209,10 @@ class SpotlightTests(unittest.TestCase):
             directory = root / "spotlight-cards"
             directory.mkdir()
             path = root / cards.INDEXES[0]
-            raw = jpeg(1920, 1080)
+            raw = jpeg(3840, 2160)
             photo_id = "spotlight-" + hashlib.sha256(raw).hexdigest()
             other = cards.write_page(directory, [("spotlight-" + "0" * 64, jpeg(384, 216))])
-            sync.merge(path, [dict(row("a", "2026-12-11"), id=photo_id, width=1920, height=1080, card=other)])
+            sync.merge(path, [dict(row("a", "2026-12-11"), id=photo_id, width=3840, height=2160, card=other)])
             with patch.object(cards, "get_original", return_value=raw) as request:
                 cards.generate(root, 32)
                 key = json.loads(path.read_bytes())["images"][0]["card"]
@@ -206,18 +224,18 @@ class SpotlightTests(unittest.TestCase):
                 self.assertEqual(request.call_count, 2)
                 self.assertEqual(cards.page_members(directory, key), {photo_id})
 
-    def test_supplement_rejects_unpinned_and_unrelated_sources(self):
+    def test_cards_reject_retired_or_unpinned_sources(self):
         for source in (
             "https://raw.githubusercontent.com/strayerM/spotlight/main/Assets/" + "0" * 64 + ".jpg",
             "https://raw.githubusercontent.com/other/spotlight/" + "0" * 40 + "/" + "0" * 64 + ".jpg",
-            "https://archive.org/download/" + cards.ARCHIVE_ZIP + "/other.jpg",
-            "https://archive.org/download/" + cards.ARCHIVE_ZIP + "/../unrelated",
+            "https://archive.org/download/retired/other.jpg",
+            "https://archive.org/download/retired/../unrelated",
         ):
             with self.assertRaises(ValueError):
                 cards.get_original(source)
 
     def test_changed_bytes_cannot_become_a_card(self):
-        with patch.object(cards, "get_original", return_value=jpeg(1920, 1080)):
+        with patch.object(cards, "get_original", return_value=jpeg(3840, 2160)):
             with self.assertRaises(ValueError):
                 cards.make_card(row("a", "2026-12-11"))
 

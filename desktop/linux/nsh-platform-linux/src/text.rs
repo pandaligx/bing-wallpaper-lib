@@ -45,8 +45,25 @@ const VIS_ATTRS: u32 = 0b11;
 /// for the text a line cut off.
 const ANALYSIS_FLAG_IS_ELLIPSIS: u8 = 1 << 1;
 
+/// `PANGO_ANALYSIS_FLAG_CENTERED_BASELINE`: the run is set on a vertical
+/// baseline.
+const ANALYSIS_FLAG_CENTERED_BASELINE: u8 = 1 << 0;
+
+/// `PANGO_GLYPH_UNKNOWN_FLAG`: a missing glyph, drawn as a hex box.
+const GLYPH_UNKNOWN_FLAG: u32 = 0x1000_0000;
+
 /// iOS's system blue: the selection's tint without `selectionColor`.
 const SYSTEM_BLUE: Color = Color(0x007a_ffff);
+
+/// The selection highlight's color: `selectionColor` or the system blue,
+/// a translucent color as written and an opaque one at about 30%, as iOS
+/// tints selections (`nsh_core::selection::highlight_color`).
+fn selection_tint(text: &AttributedText) -> Color {
+    nsh_core::selection::highlight_color(
+        text.selection_color.unwrap_or(SYSTEM_BLUE),
+        nsh_core::geometry::percentage(0.3),
+    )
+}
 
 /// Cap height and x height (in ems) of fonts whose tables do not say.
 const CAP_HEIGHT: f32 = 0.7;
@@ -136,6 +153,18 @@ pub(crate) fn font_description(
         pango::Style::Normal
     });
     desc.set_absolute_size(f64::from(style.font_size.0) * f64::from(pango::SCALE));
+    if style.font_variation_settings != Default::default() {
+        // Over the weight's own `wght`, as in CSS.
+        use std::fmt::Write;
+        let mut axes = String::new();
+        for (tag, value) in style.font_variation_settings.axes() {
+            if !axes.is_empty() {
+                axes.push(',');
+            }
+            let _ = write!(axes, "{}={value}", tag.escape_ascii());
+        }
+        desc.set_variations(Some(&axes));
+    }
     desc
 }
 
@@ -433,11 +462,15 @@ pub(crate) struct Prepared {
     /// The text, when it has more than one paragraph and is ellipsized
     /// after a number of lines.
     paragraphs: Option<Box<str>>,
-    /// The layout's text is cut after the last line that shows (see
-    /// [`PangoTextEngine::configure`]).
-    joined: Cell<bool>,
+    /// The attributes of the whole text, while the layout's text is cut
+    /// after the last line that shows (see [`PangoTextEngine::configure`]).
+    joined: RefCell<Option<pango::AttrList>>,
     /// Font size of the spans, by the byte offset each ends at.
     sizes: Vec<(u32, f32)>,
+    /// How far each span's baseline is above its line's (points,
+    /// `ResolvedTextStyle::baseline_shift`), by the byte offset it ends at;
+    /// empty when none is shifted.
+    shifts: Vec<(u32, f32)>,
     /// Extra width lines may take when breaking (Pango units): letter
     /// spacing ends a line measured without a width, but counts when a
     /// width is set.
@@ -479,13 +512,16 @@ fn single_spaces(text: &str) -> bool {
         .any(|(a, b)| a.is_whitespace() && b.is_whitespace())
 }
 
-/// A paragraph of left-to-right text in one font, without attachments,
-/// tabs, soft hyphens or indent, shaped once without a width: wrapping it
-/// at another width only chooses where its lines break, as its glyphs and
-/// their advances do not change, so it skips Pango's itemizing and shaping
-/// of the whole text for each width.
+/// A paragraph of left-to-right text, without attachments, tabs, soft
+/// hyphens or indent, shaped once without a width: wrapping it at another
+/// width only chooses where its lines break, as its glyphs and their
+/// advances do not change, so it skips Pango's itemizing and shaping of the
+/// whole text for each width. Its runs may be in several fonts and sizes:
+/// each run's box around the baseline does not depend on the line it lands
+/// on either, so a line's box is the union of its runs' boxes.
 struct Reflow {
-    font: Arc<FontInfo>,
+    /// The runs in text order.
+    runs: Vec<ReflowRun>,
     /// The glyphs in text order, with the byte offset of their cluster.
     glyphs: Vec<(Glyph, u32)>,
     /// Break opportunities after the first character: byte offset, index
@@ -496,16 +532,36 @@ struct Reflow {
     /// Pen x after all glyphs and after the last that is not whitespace.
     end: (i32, i32),
     text_len: u32,
-    /// Line height and the baseline below the line's top, and the logical
-    /// ascent and descent around the baseline (Pango units).
-    height: i32,
-    baseline: i32,
-    ascent: i32,
-    descent: i32,
 }
 
-/// A line broken from a [`Reflow`]: glyph range, byte range and width.
-type ReflowLine = (u32, u32, u32, u32, i32);
+/// One run of a [`Reflow`]: an item Pango shaped in one font.
+struct ReflowRun {
+    font: Arc<FontInfo>,
+    /// The end of its glyphs in [`Reflow::glyphs`] (they start where the
+    /// run before ends).
+    end: u32,
+    /// How far its line box reaches above and below the baseline (Pango
+    /// units): its font's logical box, moved by its rise and grown by its
+    /// line height, as Pango boxes each run of a line.
+    above: i32,
+    below: i32,
+    /// How far its baseline is above the line's (points).
+    shift: f32,
+}
+
+/// A line broken from a [`Reflow`].
+#[derive(Clone, Copy, Debug)]
+struct ReflowLine {
+    /// Its glyphs in [`Reflow::glyphs`], and its byte range.
+    glyphs: (u32, u32),
+    bytes: (u32, u32),
+    /// Its width (Pango units), without the space it breaks after.
+    width: i32,
+    /// How far it reaches above and below its baseline: its height is
+    /// the sum.
+    above: i32,
+    below: i32,
+}
 
 /// The lines broken from a [`Reflow`] at a width.
 struct Reflowed {
@@ -514,12 +570,19 @@ struct Reflowed {
 }
 
 impl Reflow {
-    /// The lines at `width` (Pango units), breaking each at the last
-    /// opportunity its text before trailing whitespace fits (as Pango
-    /// does); `None` when a word does not fit a line of its own, which
+    /// Breaks the lines at `width` (Pango units) into `lines`, each at the
+    /// last opportunity its text before trailing whitespace fits (as Pango
+    /// does); `false` when a word does not fit a line of its own, which
     /// Pango breaks between characters.
-    fn lines(&self, width: i32) -> Option<Vec<ReflowLine>> {
-        let mut lines = Vec::new();
+    fn lines(&self, width: i32, lines: &mut Vec<ReflowLine>) -> bool {
+        lines.clear();
+        let line = |glyphs, bytes, width| ReflowLine {
+            glyphs,
+            bytes,
+            width,
+            above: 0,
+            below: 0,
+        };
         let (mut glyph, mut byte, mut x) = (0u32, 0u32, 0i32);
         let mut last: Option<(u32, u32, i32, i32)> = None;
         let mut i = 0;
@@ -540,17 +603,42 @@ impl Reflow {
             }
             if content - trail - x <= width {
                 if i == self.breaks.len() {
-                    lines.push((glyph, g, byte, b, at - x));
-                    return Some(lines);
+                    lines.push(line((glyph, g), (byte, b), at - x));
+                    break;
                 }
                 last = Some((b, g, at, trail));
                 i += 1;
                 continue;
             }
-            let (lb, lg, lx, trail) = last.take()?;
-            lines.push((glyph, lg, byte, lb, lx - x - trail));
+            let Some((lb, lg, lx, trail)) = last.take() else {
+                return false;
+            };
+            lines.push(line((glyph, lg), (byte, lb), lx - x - trail));
             (glyph, byte, x) = (lg, lb, lx);
         }
+        // Each line's box: the union of its runs' boxes and the baseline
+        // (Pango starts a line's logical rectangle empty at the baseline).
+        let mut first = 0;
+        for line in lines.iter_mut() {
+            let (g0, g1) = line.glyphs;
+            if g1 <= g0 {
+                return false;
+            }
+            while self.runs[first].end <= g0 {
+                first += 1;
+            }
+            let mut k = first;
+            loop {
+                let run = &self.runs[k];
+                line.above = line.above.max(run.above);
+                line.below = line.below.max(run.below);
+                if run.end >= g1 {
+                    break;
+                }
+                k += 1;
+            }
+        }
+        true
     }
 }
 
@@ -571,6 +659,31 @@ type LayoutPool = RefCell<Vec<pango::Layout>>;
 /// At most this many spare layouts per direction.
 const LAYOUT_POOL_SIZE: usize = 256;
 
+impl Prepared {
+    /// How far the baseline of the text at the byte offset `byte` is above
+    /// its line's (points).
+    fn shift_at(&self, byte: i32) -> f32 {
+        self.shifts
+            .get(self.shifts.partition_point(|&(end, _)| end as i32 <= byte))
+            .or(self.shifts.last())
+            .map_or(0.0, |&(_, shift)| shift)
+    }
+}
+
+/// What the line of a run whose baseline is shifted by `shift` holds for it
+/// above and below its baseline (Pango units). In lines as tall as their
+/// fonts, the run's line box moved with it; with a fixed `lineHeight`
+/// (`strut`: the paragraph's box), that line height, grown only where the
+/// run's font reaches past it, as for an attachment.
+fn shifted_box(metrics: FontMetrics, shift: i32, fixed: bool, strut: (i32, i32)) -> (i32, i32) {
+    let (up, down) = if fixed {
+        (metrics.ascent, metrics.descent)
+    } else {
+        metrics.line_box()
+    };
+    ((up + shift).max(strut.0), (down - shift).max(strut.1))
+}
+
 /// What [`natural_line_heights`] measures the line heights from: the
 /// attributes without them, and its inputs.
 struct NaturalHeights {
@@ -580,6 +693,29 @@ struct NaturalHeights {
     root_height: i32,
     fixed: Vec<(u32, u32)>,
     strut_box: Option<(i32, i32)>,
+    shifted: bool,
+}
+
+/// A font's vertical metrics (Pango units).
+#[derive(Clone, Copy)]
+struct FontMetrics {
+    ascent: i32,
+    descent: i32,
+    /// The space the font asks for between lines (`hhea`'s or `OS/2`'s line
+    /// gap): Pango's own lines leave it out.
+    gap: i32,
+}
+
+impl FontMetrics {
+    /// The box of a line without a `lineHeight`, above and below its
+    /// baseline: the font's ascent and descent, with its line gap spread
+    /// evenly around them, as a browser lays out `line-height: normal`.
+    fn line_box(self) -> (i32, i32) {
+        // Half as Pango halves a run's leading, so a run in the font itself
+        // needs no rise.
+        let above = self.gap / 2;
+        (self.ascent + above, self.descent + self.gap - above)
+    }
 }
 
 /// The text engine of one engine thread.
@@ -591,21 +727,34 @@ pub(crate) struct PangoTextEngine {
     /// The family of `fontFamily` unset (the desktop's UI font).
     ui_family: Arc<str>,
     fonts: RefCell<FxHashMap<(pango::Font, u32), Arc<FontInfo>>>,
-    /// The ascent and descent (Pango units) of each font description's
-    /// primary face, by its string.
-    line_heights: RefCell<FxHashMap<pango::FontDescription, (i32, i32)>>,
+    /// The metrics of each font description's primary face.
+    line_heights: RefCell<FxHashMap<pango::FontDescription, FontMetrics>>,
     /// Spare layouts made with `ltr` and with `rtl`.
     ltr_pool: Rc<LayoutPool>,
     rtl_pool: Rc<LayoutPool>,
 }
 
 /// The spans on the root's line height (byte ranges) and the strut's box
-/// (above and below the baseline, Pango units).
-type StrutRuns<'a> = (&'a [(u32, u32)], Option<(i32, i32)>);
+/// (above and below the baseline, Pango units), and whether some span's
+/// baseline is shifted.
+type StrutRuns<'a> = (&'a [(u32, u32)], Option<(i32, i32)>, bool);
+
+/// From this many line heights and rises on, [`natural_line_heights`] makes
+/// the attribute list anew instead of inserting them: about where the two
+/// take as long.
+const REBUILT_ATTRS: usize = 256;
+
+/// The first of `ranges` that ends after the byte `at`. The ranges are a
+/// paragraph's spans or its attachments' placeholders: in order, and none
+/// overlaps another. Searched, not walked: a paragraph of highlighted code
+/// has thousands, and asks for each of its runs.
+fn first_after<T>(ranges: &[T], end: impl Fn(&T) -> u32, at: u32) -> usize {
+    ranges.partition_point(|r| end(r) <= at)
+}
 
 /// Sets the line height of spans without one to their font's natural
-/// height (`natural`: byte range, ascent and descent of the spans' own
-/// fonts), around the attachments' placeholders, which keep their own.
+/// height (`natural`: byte range and [`FontMetrics::line_box`] of the spans'
+/// own fonts), around the attachments' placeholders, which keep their own.
 ///
 /// Runs in fallback fonts (CJK, emoji) take exactly the primary font's box
 /// too: Pango spreads an absolute line height evenly above and below a run,
@@ -616,6 +765,15 @@ type StrutRuns<'a> = (&'a [(u32, u32)], Option<(i32, i32)>);
 /// onto its ascent and descent; glyphs are drawn on the line's baseline,
 /// so the rise moves only the box. Finding them takes a layout pass,
 /// skipped for ASCII text (no fallback).
+///
+/// Spans with a baseline shift are in `natural` with the box their line has
+/// to hold for them ([`shifted_box`]) and have their shift as a rise, which
+/// keeps their runs apart from the text around them; the rise their box
+/// needs takes its place.
+///
+/// `natural`, `placeholders` and `fixed` are each in order without overlaps
+/// ([`first_after`]). The layout's runs are not: they come in visual order,
+/// which goes backwards through right-to-left text.
 fn natural_line_heights(
     layout: &pango::Layout,
     attrs: &pango::AttrList,
@@ -623,7 +781,7 @@ fn natural_line_heights(
     natural: &[(u32, u32, i32, i32)],
     placeholders: &[(u32, u32)],
     root_height: i32,
-    (fixed, strut_box): StrutRuns,
+    (fixed, strut_box, shifted): StrutRuns,
 ) {
     if natural.is_empty() && (fixed.is_empty() || strut_box.is_none()) {
         return;
@@ -632,15 +790,19 @@ fn natural_line_heights(
     // primary font's.
     let mut fallbacks: Vec<(u32, u32, i32, i32)> = Vec::new();
     // Spans in more than one font may sit off the strut even in ASCII.
-    if !s.is_ascii() || (strut_box.is_some() && fixed.len() > 1) {
+    if !s.is_ascii() || shifted || (strut_box.is_some() && fixed.len() > 1) {
         let mut iter = layout.iter();
         loop {
             if let Some(run) = iter.run_readonly() {
                 let item = run.item();
                 let start = item.offset() as u32;
                 let end = start + item.length() as u32;
-                let on_placeholder = placeholders.iter().any(|&(a, b)| a < end && b > start);
-                let span = natural.iter().find(|&&(a, b, _, _)| start >= a && end <= b);
+                let on_placeholder = placeholders
+                    .get(first_after(placeholders, |r| r.1, start))
+                    .is_some_and(|&(a, _)| a < end);
+                let span = natural
+                    .get(first_after(natural, |r| r.1, start))
+                    .filter(|&&(a, b, _, _)| start >= a && end <= b);
                 // A run of a span on the root's line height: Pango spreads
                 // that height around the run's own font (a smaller span,
                 // a CJK fallback), so its box sits off the strut's and the
@@ -650,12 +812,14 @@ fn natural_line_heights(
                 // exactly the strut's height.
                 let strut_run = strut_box
                     .filter(|_| !on_placeholder && span.is_none())
-                    .filter(|_| fixed.iter().any(|&(a, b)| start >= a && end <= b));
+                    .filter(|_| {
+                        fixed
+                            .get(first_after(fixed, |r| r.1, start))
+                            .is_some_and(|&(a, b)| start >= a && end <= b)
+                    });
                 if let Some((up, down)) = strut_run {
                     let (_, logical) = iter.run_extents();
-                    let (_, line) = iter.line_extents();
-                    let own_y = iter.line_readonly().map_or(0, |l| l.extents().1.y());
-                    let baseline = line.y() - own_y;
+                    let baseline = iter.baseline();
                     let above = baseline - logical.y();
                     let below = logical.y() + logical.height() - baseline;
                     // Pango spreads the leading evenly around the run's
@@ -669,27 +833,26 @@ fn natural_line_heights(
                     // moved by the baseline Pango aligns the line's runs
                     // to), around the line's baseline.
                     let (_, logical) = iter.run_extents();
-                    let (_, line) = iter.line_extents();
-                    let (_, own) = iter.line_readonly().map_or_else(
-                        || {
-                            (
-                                pango::Rectangle::new(0, 0, 0, 0),
-                                pango::Rectangle::new(0, 0, 0, 0),
-                            )
-                        },
-                        |l| l.extents(),
-                    );
-                    let baseline = line.y() - own.y();
+                    let baseline = iter.baseline();
                     let above = baseline - logical.y();
                     let below = logical.y() + logical.height() - baseline;
-                    if (above, below) != (ascent, descent) {
-                        // Pango moves the box up by half the leading; the
-                        // rise moves it onto the primary font's box,
-                        // moved the same way.
-                        let height = (ascent + descent).max(root_height);
-                        let target = ascent + (height - ascent - descent) / 2;
-                        let rise = target - above - (height - above - below) / 2;
-                        fallbacks.push((start, end, ascent + descent, rise));
+                    // Pango moves the box up by half the leading; the rise
+                    // moves it onto the primary font's line box, moved the
+                    // same way. A run in the primary font needs none, and
+                    // takes its span's line height below.
+                    let height = (ascent + descent).max(root_height);
+                    let target = ascent + (height - ascent - descent) / 2;
+                    let rise = target - above - (height - above - below) / 2;
+                    if rise != 0 {
+                        // On top of the baseline shift it was placed with.
+                        let shift = item
+                            .analysis()
+                            .extra_attrs()
+                            .iter()
+                            .filter(|a| a.type_() == pango::AttrType::Rise)
+                            .find_map(|a| Some(a.downcast_ref::<pango::AttrInt>()?.value()))
+                            .unwrap_or(0);
+                        fallbacks.push((start, end, ascent + descent, rise + shift));
                     }
                 }
             }
@@ -698,44 +861,80 @@ fn natural_line_heights(
             }
         }
     }
-    let insert = |start: u32, end: u32, height: i32| {
-        if end > start {
+    let line_height = |start: u32, end: u32, height: i32| {
+        (end > start).then(|| {
             let mut attr = pango::AttrInt::new_line_height_absolute(height.max(root_height));
             attr.set_start_index(start);
-            attr.set_end_index(end);
-            attrs.insert(attr);
-        }
+            // On past the text's end, for the empty line after a final
+            // break: it starts there.
+            attr.set_end_index(if end as usize == s.len() {
+                u32::MAX
+            } else {
+                end
+            });
+            pango::Attribute::from(attr)
+        })
     };
+    // The line heights and rises, in the order they are applied.
+    let mut added: Vec<pango::Attribute> = Vec::new();
+    // The spans are cut around the placeholders and the fallback runs, which
+    // do not overlap either (a run on a placeholder is no fallback).
+    let mut cuts: Vec<(u32, u32)> = placeholders
+        .iter()
+        .copied()
+        .chain(fallbacks.iter().map(|&(a, b, _, _)| (a, b)))
+        .collect();
+    cuts.sort_unstable();
     for &(start, end, ascent, descent) in natural {
-        // Cut around the placeholders and the fallback runs.
-        let mut cuts: Vec<(u32, u32)> = placeholders
+        let mut from = start;
+        let inside = cuts[first_after(&cuts, |r| r.1, start)..]
             .iter()
             .copied()
-            .chain(fallbacks.iter().map(|&(a, b, _, _)| (a, b)))
-            .filter(|&(a, b)| a < end && b > start)
-            .collect();
-        cuts.sort_unstable();
-        let mut from = start;
-        for (a, b) in cuts.into_iter().chain(std::iter::once((end, end))) {
-            insert(from, a.max(from), ascent + descent);
+            .take_while(|&(a, _)| a < end);
+        for (a, b) in inside.chain(std::iter::once((end, end))) {
+            added.extend(line_height(from, a.max(from), ascent + descent));
             from = from.max(b);
         }
     }
     for &(start, end, height, rise) in &fallbacks {
         if height > 0 {
-            insert(start, end, height);
+            added.extend(line_height(start, end, height));
         }
-        if rise != 0 {
+        if rise != 0 || shifted {
             let mut attr = pango::AttrInt::new_rise(rise);
             attr.set_start_index(start);
             attr.set_end_index(end);
-            attrs.insert(attr);
+            added.push(attr.into());
         }
     }
-    // The layout holds this very list (not a copy), so setting it again
+    // Nothing to change: the layout stays as it was laid out above.
+    if added.is_empty() {
+        return;
+    }
+    // A list keeps its attributes by where they start, and looks for the
+    // place of each one inserted from its first: with thousands of spans that
+    // is most of the time to prepare them. A long one is made anew in that
+    // order instead (a stable sort: an attribute goes after the ones it
+    // starts with, as inserting puts it), which copies its attributes.
+    let list = if added.len() < REBUILT_ATTRS {
+        for attr in added {
+            attrs.insert(attr);
+        }
+        attrs.clone()
+    } else {
+        let mut all = attrs.attributes();
+        all.append(&mut added);
+        all.sort_by_key(|a| a.start_index());
+        let list = pango::AttrList::new();
+        for attr in all {
+            list.insert(attr);
+        }
+        list
+    };
+    // The layout may hold this very list (not a copy), so setting it again
     // would compare equal and change nothing: unset it first.
     layout.set_attributes(None);
-    layout.set_attributes(Some(attrs));
+    layout.set_attributes(Some(&list));
 }
 
 /// How glyphs are rasterized and measured: NSH's defaults, or the
@@ -748,6 +947,8 @@ pub(crate) struct FontRendering {
     pub(crate) antialias: pangocairo::cairo::Antialias,
     /// Hinted metrics with whole-pixel glyph positions (in layout too).
     pub(crate) hint_metrics: bool,
+    /// Whether these choices came from `gtk-font-rendering=manual`.
+    pub(crate) manual: bool,
 }
 
 impl Default for FontRendering {
@@ -758,8 +959,53 @@ impl Default for FontRendering {
             hint_style: pangocairo::cairo::HintStyle::Slight,
             antialias: pangocairo::cairo::Antialias::Gray,
             hint_metrics: false,
+            manual: false,
         }
     }
+}
+
+/// Whether OpenType CFF fonts should be drawn unhinted to avoid FreeType's
+/// Adobe CFF stem hinter pushing horizontal strokes outside the unhinted
+/// `ink_rect` used by GTK 4's GPU glyph atlas (#7295). Only applies under
+/// NSH's automatic defaults when metrics are unhinted.
+fn should_unhint_cff_draw(rendering: FontRendering) -> bool {
+    !rendering.manual
+        && !rendering.hint_metrics
+        && rendering.hint_style != pangocairo::cairo::HintStyle::None
+}
+
+/// Returns `true` when an SFNT or TTC header declares OpenType CFF outlines
+/// (`OTTO`). Reads at most 20 bytes.
+fn is_cff_sfnt<R: std::io::Read + std::io::Seek>(mut r: R) -> bool {
+    use std::io::SeekFrom;
+    let mut magic = [0u8; 4];
+    if r.read_exact(&mut magic).is_err() {
+        return false;
+    }
+    if &magic == b"OTTO" {
+        return true;
+    }
+    if &magic != b"ttcf" {
+        return false;
+    }
+    let mut header = [0u8; 12];
+    if r.read_exact(&mut header).is_err() {
+        return false;
+    }
+    let num_fonts = u32::from_be_bytes([header[4], header[5], header[6], header[7]]);
+    if num_fonts == 0 {
+        return false;
+    }
+    let off0 = u32::from_be_bytes([header[8], header[9], header[10], header[11]]);
+    if r.seek(SeekFrom::Start(u64::from(off0))).is_err() {
+        return false;
+    }
+    let mut face_magic = [0u8; 4];
+    r.read_exact(&mut face_magic).is_ok() && &face_magic == b"OTTO"
+}
+
+fn is_cff_font_file(path: &str) -> bool {
+    std::fs::File::open(path).is_ok_and(is_cff_sfnt)
 }
 
 static FONT_RENDERING: Mutex<Option<FontRendering>> = Mutex::new(None);
@@ -793,6 +1039,7 @@ fn font_rendering_from(settings: &gtk::Settings) -> FontRendering {
     if !manual {
         return rendering;
     }
+    rendering.manual = true;
     if settings.property::<i32>("gtk-xft-hinting") == 0 {
         rendering.hint_style = HintStyle::None;
     } else if let Some(style) = settings.property::<Option<String>>("gtk-xft-hintstyle") {
@@ -843,6 +1090,19 @@ fn context(font_map: &pango::FontMap, rendering: FontRendering, draw: bool) -> p
     context
 }
 
+/// The height of a line of `font` and its line gap, as a text is measured.
+/// A widget's own context may round them: GTK 4.14 hints its metrics.
+pub(crate) fn line_height_and_gap(
+    font_map: &pango::FontMap,
+    font: &pango::FontDescription,
+) -> (f32, f32) {
+    let context = context(font_map, font_rendering(), false);
+    let metrics = context.metrics(Some(font), None);
+    let height = metrics.ascent() + metrics.descent();
+    let pixels = |units: i32| units as f32 / pango::SCALE as f32;
+    (pixels(height), pixels((metrics.height() - height).max(0)))
+}
+
 /// `PangoLogAttr::is_line_break` and `is_mandatory_break`: the first two
 /// bits of each attribute (a `guint` of bit fields, which the bindings do
 /// not expose; low bits first on little-endian targets).
@@ -875,8 +1135,6 @@ unsafe fn log_attrs(layout: &pango::Layout) -> &[u32] {
 }
 
 impl PangoTextEngine {
-    /// Ascent and descent of the font `desc` names (its primary face,
-    /// not fallbacks), in Pango units; cached.
     /// The metrics of the font around attachment `a` of `text` (its
     /// placeholder's), which its `verticalAlign` places it against.
     fn attachment_font(
@@ -889,7 +1147,9 @@ impl PangoTextEngine {
             .span_at(a.index)
             .map_or_else(Default::default, |s| s.style);
         let desc = font_description(&style, &self.ui_family);
-        let (ascent, descent) = self.natural_metrics(context, &desc);
+        let FontMetrics {
+            ascent, descent, ..
+        } = self.natural_metrics(context, &desc);
         let size = style.font_size.0;
         let x = context
             .load_font(&desc)
@@ -901,16 +1161,23 @@ impl PangoTextEngine {
         )
     }
 
+    /// Ascent, descent and line gap of the font `desc` names (its primary
+    /// face, not fallbacks), in Pango units; cached.
     fn natural_metrics(
         &self,
         context: &pango::Context,
         desc: &pango::FontDescription,
-    ) -> (i32, i32) {
+    ) -> FontMetrics {
         if let Some(&m) = self.line_heights.borrow().get(desc) {
             return m;
         }
         let metrics = context.metrics(Some(desc), None);
-        let m = (metrics.ascent(), metrics.descent());
+        let (ascent, descent) = (metrics.ascent(), metrics.descent());
+        let m = FontMetrics {
+            ascent,
+            descent,
+            gap: (metrics.height() - ascent - descent).max(0),
+        };
         self.line_heights.borrow_mut().insert(desc.clone(), m);
         m
     }
@@ -961,10 +1228,13 @@ impl PangoTextEngine {
         let info = Arc::new(FontInfo {
             desc: desc.into(),
             size,
-            underline: (
-                from_pango(metrics.underline_position()),
-                from_pango(metrics.underline_thickness()),
-            ),
+            // Where the browser puts it (`TextDecoration::auto_underline`),
+            // its top y up from the baseline: descenders crossing the line
+            // are skipped where it is drawn (`decorate`).
+            underline: {
+                let (top, thickness) = nsh_core::TextDecoration::auto_underline(size, None);
+                (-top, thickness)
+            },
             strikethrough: (
                 from_pango(metrics.strikethrough_position()),
                 from_pango(metrics.strikethrough_thickness()),
@@ -1006,7 +1276,7 @@ impl PangoTextEngine {
             &n.natural,
             &n.placeholders,
             n.root_height,
-            (&n.fixed, n.strut_box),
+            (&n.fixed, n.strut_box, n.shifted),
         );
     }
 
@@ -1084,25 +1354,36 @@ impl PangoTextEngine {
         }
     }
 
-    /// The lines of `p` broken from its [`Reflow`] at `width` (Pango
-    /// units), once its width has changed: the first change shapes it
-    /// once on a single line.
-    fn reflowed_lines(&self, p: &Prepared, width: i32) -> Option<Vec<ReflowLine>> {
+    /// Breaks `p`'s lines from its [`Reflow`] at `width` (Pango units)
+    /// into [`Prepared::reflowed`], once its width has changed (the first
+    /// change shapes it once on a single line), and returns how many there
+    /// are. The lines' buffer is reused from width to width.
+    fn reflow_lines(&self, p: &Prepared, width: i32) -> Option<usize> {
         if width < 0 {
             return None;
         }
         if let Some(r) = p.reflowed.borrow().as_ref()
             && r.width == width
         {
-            return Some(r.lines.clone());
+            return Some(r.lines.len());
         }
         let layout = &p.layout;
         if p.reflow.get().is_none() && (layout.width() < 0 || layout.width() == width) {
             // Not yet resized: Pango's own layout serves this width.
             return None;
         }
-        let reflow = p.reflow.get_or_init(|| self.make_reflow(p));
-        reflow.as_ref()?.lines(width)
+        let reflow = p.reflow.get_or_init(|| self.make_reflow(p)).as_ref()?;
+        let mut reflowed = p.reflowed.borrow_mut();
+        let r = reflowed.get_or_insert_with(|| Reflowed {
+            width,
+            lines: Vec::new(),
+        });
+        if !reflow.lines(width, &mut r.lines) {
+            *reflowed = None;
+            return None;
+        }
+        r.width = width;
+        Some(r.lines.len())
     }
 
     /// [`Reflow`] for `p` when it qualifies; leaves its layout without a
@@ -1113,7 +1394,6 @@ impl PangoTextEngine {
             || p.max_lines > 0
             || p.slack != 0
             || p.flush != 0.0
-            || p.natural.is_some()
             || p.paragraphs.is_some()
             || !p.attachments.is_empty()
             || layout.is_justify()
@@ -1129,13 +1409,11 @@ impl PangoTextEngine {
         if text.is_empty() || text.contains(['\t', '\u{AD}']) || !single_spaces(&text) {
             return None;
         }
-        let sizes = &p.sizes;
-        let size = sizes.first().map(|&(_, s)| s)?;
-        if sizes.iter().any(|&(_, s)| s != size) {
-            return None;
-        }
         p.same_breaks.set(None);
         layout.set_width(-1);
+        // The fallback runs' rises for a single line: each covers its whole
+        // run, as they cover each piece of it at any width.
+        Self::refresh_natural(p);
         if layout.line_count() != 1 {
             return None;
         }
@@ -1146,30 +1424,75 @@ impl PangoTextEngine {
         {
             return None;
         }
+        let base_size = from_pango(layout.font_description().map_or(0, |d| d.size()));
         let mut iter = layout.iter();
-        let (_, logical) = iter.line_extents();
-        let (top, bottom) = iter.line_yrange();
-        let base = iter.baseline();
-        let mut font: Option<pango::Font> = None;
+        let baseline = iter.baseline();
+        let mut runs = Vec::new();
         let mut glyphs = Vec::new();
-        for run in line.runs() {
+        while let Some(run) = iter.run_readonly() {
             let item = run.item();
             let analysis = item.analysis();
-            let f = analysis.font();
+            // Pango moves each run of a line onto the baseline of the
+            // line's first run, by the baseline its script uses: roman for
+            // these scripts, where every font here sits on the same one
+            // (checked below), so no line start moves a run.
             if analysis.level() % 2 == 1
-                || analysis.flags() & ANALYSIS_FLAG_IS_ELLIPSIS != 0
-                || font.as_ref().is_some_and(|font| *font != f)
+                || analysis.flags() & (ANALYSIS_FLAG_IS_ELLIPSIS | ANALYSIS_FLAG_CENTERED_BASELINE)
+                    != 0
+                || !matches!(
+                    analysis.script(),
+                    pango::Script::Common
+                        | pango::Script::Inherited
+                        | pango::Script::Latin
+                        | pango::Script::Greek
+                        | pango::Script::Cyrillic
+                )
             {
                 return None;
             }
-            font = Some(f);
+            let (mut rise, mut line_height) = (0, 0);
+            for attr in analysis.extra_attrs() {
+                match attr.type_() {
+                    pango::AttrType::Rise => rise += attr.downcast_ref::<pango::AttrInt>()?.value(),
+                    pango::AttrType::AbsoluteLineHeight => {
+                        line_height = attr.downcast_ref::<pango::AttrInt>()?.value();
+                    }
+                    pango::AttrType::LineHeight
+                    | pango::AttrType::BaselineShift
+                    | pango::AttrType::Shape
+                    | pango::AttrType::LetterSpacing => return None,
+                    _ => {}
+                }
+            }
+            // SAFETY: `as_ptr` points at the run's `PangoGlyphItem`; only
+            // read here.
+            let y_offset = unsafe { (*run.as_ptr()).y_offset };
+            if y_offset != rise {
+                // Fonts on different baselines: where they sit depends on
+                // which run starts each line.
+                return None;
+            }
+            // The run's box as Pango boxes it in a line
+            // (`pango_layout_run_get_extents_and_height`): its glyphs'
+            // logical box (the font's, whatever glyphs it holds), moved by
+            // its rise, and an absolute line height spread evenly above
+            // and below it.
+            let (_, logical) = iter.run_extents();
+            let (mut y, mut height) = (logical.y() - baseline, logical.height());
+            if line_height != 0 {
+                let leading = line_height - height;
+                y -= leading / 2;
+                height += leading;
+            }
             let offset = item.offset();
             let gs = run.glyph_string();
             for (g, &cluster) in gs.glyph_info().iter().zip(gs.log_clusters()) {
                 let geometry = g.geometry();
                 // SAFETY: as in `layout`.
                 let attr = unsafe { (*g.as_ptr()).attr.is_cluster_start } & VIS_ATTRS;
-                if g.glyph() == GLYPH_EMPTY && geometry.width() != 0 {
+                if (g.glyph() == GLYPH_EMPTY && geometry.width() != 0)
+                    || (g.glyph() != GLYPH_EMPTY && g.glyph() & GLYPH_UNKNOWN_FLAG != 0)
+                {
                     return None;
                 }
                 let byte = (offset + cluster) as u32;
@@ -1188,13 +1511,33 @@ impl PangoTextEngine {
                     byte,
                 ));
             }
+            let size = p
+                .sizes
+                .get(p.sizes.partition_point(|&(end, _)| end as i32 <= offset))
+                .or(p.sizes.last())
+                .map_or(base_size, |&(_, size)| size);
+            if runs.last().map_or(0, |r: &ReflowRun| r.end) == glyphs.len() as u32 {
+                // A run without glyphs.
+                return None;
+            }
+            runs.push(ReflowRun {
+                font: self.font_info(&analysis.font(), size),
+                end: glyphs.len() as u32,
+                above: -y,
+                below: y + height,
+                shift: p.shift_at(offset),
+            });
+            if !iter.next_run() {
+                break;
+            }
         }
-        let font = self.font_info(&font?, size);
+        if runs.is_empty() {
+            return None;
+        }
         // SAFETY: the layout does not change while `attrs` is alive.
         let attrs = unsafe { log_attrs(layout) };
         let mut breaks = Vec::new();
         let (mut gi, mut x, mut content) = (0usize, 0i32, 0i32);
-        let mut prev_space = false;
         for (ci, (byte, c)) in text.char_indices().enumerate() {
             let byte = byte as u32;
             let mut boundary = gi == glyphs.len() || glyphs[gi].1 >= byte;
@@ -1223,8 +1566,7 @@ impl PangoTextEngine {
                 };
                 breaks.push((byte, gi as u32, x, x, trail));
             }
-            prev_space = c.is_whitespace();
-            if !prev_space {
+            if !c.is_whitespace() {
                 // The pen x after this character's glyphs.
                 let next = byte + c.len_utf8() as u32;
                 let mut end = x;
@@ -1236,18 +1578,13 @@ impl PangoTextEngine {
                 content = content.max(end);
             }
         }
-        let _ = prev_space;
         let total = glyphs.iter().map(|g| g.0.width).sum::<i32>();
         Some(Reflow {
-            font,
+            runs,
             glyphs,
             breaks,
             end: (total, content),
             text_len: text.len() as u32,
-            height: bottom - top,
-            baseline: base - top,
-            ascent: base - logical.y(),
-            descent: logical.y() + logical.height() - base,
         })
     }
 
@@ -1260,9 +1597,7 @@ impl PangoTextEngine {
             _ => -1,
         };
         let wraps = !p.no_wrap && !ellipsize;
-        if let Some(lines) = self.reflowed_lines(p, width) {
-            let count = lines.len();
-            *p.reflowed.borrow_mut() = Some(Reflowed { width, lines });
+        if let Some(count) = self.reflow_lines(p, width) {
             return count;
         }
         p.reflowed.borrow_mut().take();
@@ -1287,10 +1622,9 @@ impl PangoTextEngine {
             layout.set_height(if p.no_wrap { -1 } else { -(p.max_lines as i32) });
             Self::refresh_natural(p);
         } else {
-            if p.joined.replace(false)
-                && let Some(text) = &p.paragraphs
-            {
+            if let (Some(attrs), Some(text)) = (p.joined.take(), &p.paragraphs) {
                 layout.set_text(text);
+                layout.set_attributes(Some(&attrs));
             }
             layout.set_ellipsize(pango::EllipsizeMode::None);
             layout.set_height(-1);
@@ -1316,7 +1650,16 @@ impl PangoTextEngine {
                         cut.push_str(&text[..end]);
                         cut.push('\u{2026}');
                         layout.set_text(&cut);
-                        p.joined.set(true);
+                        // The ellipsis stands where the break did, and is
+                        // three bytes long: an attribute that ended or began
+                        // after a break of one would split it, and its pieces
+                        // draw as missing glyphs.
+                        let attrs = layout.attributes().unwrap_or_default();
+                        if let Some(cut) = attrs.copy() {
+                            cut.update(end as i32 + 1, 0, 2);
+                            layout.set_attributes(Some(&cut));
+                        }
+                        p.joined.replace(Some(attrs));
                     }
                 }
                 layout.set_ellipsize(p.ellipsize);
@@ -1425,13 +1768,30 @@ impl TextEngine for PangoTextEngine {
         let mut strut_box = None;
         let strut = if root_height > 0 {
             let desc = font_description(&root_strut, &self.ui_family);
-            let (ascent, descent) = self.natural_metrics(context, &desc);
+            let FontMetrics {
+                ascent, descent, ..
+            } = self.natural_metrics(context, &desc);
             let up = ascent + (root_height - ascent - descent) / 2;
             strut_box = Some((up, root_height - up));
             Some((from_pango(up), root_strut.font_size.0))
         } else {
             None
         };
+        if s.is_empty() {
+            // No span sets the height of its one line. Pango reads the
+            // attributes at a line's start, past the text's end here.
+            let height = if root_height > 0 {
+                root_height
+            } else {
+                let desc = font_description(&root_strut, &self.ui_family);
+                let (up, down) = self.natural_metrics(context, &desc).line_box();
+                up + down
+            };
+            let mut attr = pango::AttrInt::new_line_height_absolute(height);
+            attr.set_start_index(0);
+            attr.set_end_index(u32::MAX);
+            attrs.insert(attr);
+        }
         // The attachments' placeholders (byte ranges): they make their
         // line as tall as they are.
         let mut placeholders = Vec::with_capacity(text.attachments.len());
@@ -1443,17 +1803,25 @@ impl TextEngine for PangoTextEngine {
             placeholders.push((start as u32, end as u32));
         }
         let mut sizes = Vec::with_capacity(text.spans.len());
-        // Spans on their font's natural line height: byte range, ascent,
-        // descent.
+        // Spans on their font's natural line height: byte range, and what
+        // the line takes above and below the baseline.
         let mut natural = Vec::new();
         // Spans on the root's line height (byte ranges).
         let mut fixed = Vec::new();
+        let shifted = text
+            .spans
+            .iter()
+            .any(|s| s.start < s.end && s.style.baseline_shift != Points::ZERO);
+        let mut shifts = Vec::new();
         let mut at = (0usize, 0u32);
         for span in &text.spans {
             let start = utf16_to_byte(s, at, span.start);
             let end = utf16_to_byte(s, (start, span.start), span.end);
             at = (end, span.end);
             sizes.push((end as u32, span.style.font_size.0));
+            if shifted {
+                shifts.push((end as u32, span.style.baseline_shift.0));
+            }
             if start >= end {
                 continue;
             }
@@ -1464,7 +1832,13 @@ impl TextEngine for PangoTextEngine {
                 attr.set_end_index(end);
                 attrs.insert(attr);
             };
-            let desc = font_description(style, &self.ui_family);
+            let mut desc = font_description(style, &self.ui_family);
+            if style.font_variation_settings == Default::default()
+                && root_strut.font_variation_settings != Default::default()
+            {
+                // Unset, they would be the base font's.
+                desc.set_variations(Some(""));
+            }
             insert(pango::AttrFontDesc::new(&desc).into());
             if style.letter_spacing.0 != 0.0 {
                 insert(pango::AttrInt::new_letter_spacing(to_pango(style.letter_spacing.0)).into());
@@ -1473,7 +1847,17 @@ impl TextEngine for PangoTextEngine {
             // ([`natural_line_heights`]): a fallback font (CJK, emoji) must
             // not grow them, or an input grows when the user types Chinese
             // (UIKit keeps the font's line height too).
-            if style.line_height.0 > 0.0 {
+            if style.baseline_shift != Points::ZERO {
+                let shift = to_pango(style.baseline_shift.0);
+                insert(pango::AttrInt::new_rise(shift).into());
+                let (up, down) = shifted_box(
+                    self.natural_metrics(context, &desc),
+                    shift,
+                    style.line_height.0 > 0.0,
+                    strut_box.unwrap_or_default(),
+                );
+                natural.push((start, end, up, down));
+            } else if style.line_height.0 > 0.0 {
                 // Not on the attachments' placeholders: Pango gives every
                 // run under it exactly that height, so an attachment
                 // taller than the line would not grow it. Their shapes
@@ -1483,23 +1867,25 @@ impl TextEngine for PangoTextEngine {
                     fixed.push((start, end));
                 }
                 let mut from = start;
-                for (a, b) in placeholders
+                for (a, b) in placeholders[first_after(&placeholders, |r| r.1, start)..]
                     .iter()
                     .copied()
-                    .filter(|&(a, b)| a < end && b > start)
+                    .take_while(|&(a, _)| a < end)
                     .chain(std::iter::once((end, end)))
                 {
                     if a > from {
                         let mut attr = pango::AttrInt::new_line_height_absolute(height);
                         attr.set_start_index(from);
-                        attr.set_end_index(a);
+                        // On past the text's end, for the empty line after
+                        // a final break: it starts there.
+                        attr.set_end_index(if a as usize == s.len() { u32::MAX } else { a });
                         attrs.insert(attr);
                     }
                     from = from.max(b);
                 }
             } else {
-                let (ascent, descent) = self.natural_metrics(context, &desc);
-                natural.push((start, end, ascent, descent));
+                let (up, down) = self.natural_metrics(context, &desc).line_box();
+                natural.push((start, end, up, down));
             }
             use std::fmt::Write;
             let mut features = String::new();
@@ -1543,7 +1929,9 @@ impl TextEngine for PangoTextEngine {
                 .map_or_else(Default::default, |s| s.style);
             let reserve = |style: &ResolvedTextStyle, height: f32| {
                 let desc = font_description(style, &self.ui_family);
-                let (ascent, descent) = self.natural_metrics(context, &desc);
+                let FontMetrics {
+                    ascent, descent, ..
+                } = self.natural_metrics(context, &desc);
                 let height = to_pango(height);
                 let above = ascent + (height - ascent - descent) / 2;
                 (above, height - above)
@@ -1588,7 +1976,7 @@ impl TextEngine for PangoTextEngine {
             &natural,
             &placeholders,
             root_height,
-            (&fixed, strut_box),
+            (&fixed, strut_box, shifted),
         );
         let natural = base.map(|attrs| NaturalHeights {
             attrs,
@@ -1597,6 +1985,7 @@ impl TextEngine for PangoTextEngine {
             root_height,
             fixed,
             strut_box,
+            shifted,
         });
         let natural_for = Cell::new((layout.width(), layout.text().len() as i32));
         let flush = match alignment {
@@ -1627,8 +2016,9 @@ impl TextEngine for PangoTextEngine {
                 && text.ellipsize != EllipsizeMode::Clip
                 && s.contains(['\n', '\r', '\u{2029}']))
             .then(|| s.into()),
-            joined: Cell::new(false),
+            joined: RefCell::new(None),
             sizes,
+            shifts,
             slack: text
                 .spans
                 .iter()
@@ -1646,10 +2036,12 @@ impl TextEngine for PangoTextEngine {
         let mut width = 0i32;
         let mut bottom = 0i32;
         if let Some(r) = prepared.reflowed.borrow().as_ref()
-            && let Some(Some(reflow)) = prepared.reflow.get()
+            && let Some(Some(_)) = prepared.reflow.get()
         {
-            width = r.lines.iter().map(|l| l.4).max().unwrap_or(0);
-            bottom = reflow.height * r.lines.len() as i32;
+            for line in &r.lines {
+                width = width.max(line.width);
+                bottom += line.above + line.below;
+            }
             let mut width = from_pango(width).ceil();
             if let Some(max) = max_width {
                 width = width.min(max.max(0.0));
@@ -1716,53 +2108,90 @@ impl TextEngine for PangoTextEngine {
             .as_ref()
             .zip(prepared.reflow.get().and_then(Option::as_ref));
         if let Some((r, reflow)) = fast {
-            let font = &reflow.font;
-            for (n, &(g0, g1, b0, b1, width)) in r.lines.iter().enumerate() {
-                let top = from_pango(reflow.height * n as i32);
-                let baseline = top + from_pango(reflow.baseline);
+            let mut top = 0i32;
+            // The run holding the first glyph of the line.
+            let mut k = 0usize;
+            for line in &r.lines {
+                let (g0, g1) = line.glyphs;
+                let baseline = from_pango(top + line.above);
                 let first = out.runs.len();
-                if g1 > g0 {
-                    let mut glyphs: Vec<Glyph> = reflow.glyphs[g0 as usize..g1 as usize]
+                // The space the line breaks after is zeroed (Pango's
+                // final space), which its width leaves out.
+                let advance: i32 = reflow.glyphs[g0 as usize..g1 as usize]
+                    .iter()
+                    .map(|g| g.0.width)
+                    .sum();
+                while reflow.runs[k].end <= g0 {
+                    k += 1;
+                }
+                let (mut x, mut em, mut cap_x) = (0i32, 0.0f32, None);
+                let (mut j, mut from) = (k, g0);
+                while from < g1 {
+                    let run = &reflow.runs[j];
+                    let to = run.end.min(g1);
+                    let mut glyphs: Vec<Glyph> = reflow.glyphs[from as usize..to as usize]
                         .iter()
                         .map(|&(g, b)| Glyph {
                             index: at(b as i32),
                             ..g
                         })
                         .collect();
-                    if glyphs.iter().map(|g| g.width).sum::<i32>() != width
+                    if to == g1
+                        && advance != line.width
                         && let Some(last) = glyphs.last_mut()
                     {
-                        // The space the line breaks after.
                         last.width = 0;
                         last.id = GLYPH_EMPTY;
                     }
-                    out.runs.push(Run {
-                        font: font.clone(),
-                        x: 0.0,
-                        end: from_pango(width),
-                        baseline,
-                        rtl: false,
-                        ellipsis: false,
-                        glyphs,
-                    });
+                    let start = x;
+                    let baseline = baseline - run.shift;
+                    x += glyphs.iter().map(|g| g.width).sum::<i32>();
+                    let font = &run.font;
+                    if font.size > em {
+                        em = font.size;
+                        cap_x = Some(font.cap_x);
+                    }
+                    match out.runs[first..].last_mut() {
+                        // Pango's runs, merged where the font goes on.
+                        Some(last)
+                            if Arc::ptr_eq(&last.font, font) && last.baseline == baseline =>
+                        {
+                            last.glyphs.extend(glyphs);
+                            last.end = from_pango(x);
+                        }
+                        _ => out.runs.push(Run {
+                            font: font.clone(),
+                            x: from_pango(start),
+                            end: from_pango(x),
+                            baseline,
+                            rtl: false,
+                            ellipsis: false,
+                            glyphs,
+                        }),
+                    }
+                    (j, from) = (j + 1, to);
                 }
+                let (cap_height, x_height) =
+                    cap_x.unwrap_or((base_size * CAP_HEIGHT, base_size * X_HEIGHT));
+                let height = line.above + line.below;
                 out.lines.push(Line {
                     info: TextLine {
                         text: String::new(),
-                        start: at(b0 as i32),
-                        end: at(b1 as i32),
+                        start: at(line.bytes.0 as i32),
+                        end: at(line.bytes.1 as i32),
                         x: Points(0.0),
-                        y: Points(top),
-                        width: Points(from_pango(width)),
-                        height: Points(from_pango(reflow.height)),
-                        ascender: Points(from_pango(reflow.ascent)),
-                        descender: Points(from_pango(reflow.descent)),
-                        cap_height: Points(font.cap_x.0),
-                        x_height: Points(font.cap_x.1),
+                        y: Points(from_pango(top)),
+                        width: Points(from_pango(line.width)),
+                        height: Points(from_pango(height)),
+                        ascender: Points(from_pango(line.above)),
+                        descender: Points(from_pango(line.below)),
+                        cap_height: Points(cap_height),
+                        x_height: Points(x_height),
                     },
                     runs: first..out.runs.len(),
                     baseline,
                 });
+                top += height;
             }
         }
         let mut iter = layout.iter();
@@ -1808,6 +2237,7 @@ impl TextEngine for PangoTextEngine {
                     .or(prepared.sizes.last())
                     .map_or(base_size, |&(_, size)| size);
                 let font = self.font_info(&item.analysis().font(), size);
+                let baseline = baseline - prepared.shift_at(offset);
                 let rtl = item.analysis().level() % 2 == 1;
                 let ellipsis = item.analysis().flags() & ANALYSIS_FLAG_IS_ELLIPSIS != 0;
                 if font.size > em {
@@ -2001,6 +2431,7 @@ mod fontconfig {
     unsafe extern "C" {
         pub(super) fn FcInitLoadConfigAndFonts() -> *mut c_void;
         pub(super) fn FcConfigDestroy(config: *mut c_void);
+        pub(super) fn FcConfigReference(config: *mut c_void) -> *mut c_void;
         pub(super) fn FcConfigAppFontAddFile(config: *mut c_void, file: *const c_char) -> c_int;
         pub(super) fn FcConfigCreate() -> *mut c_void;
         pub(super) fn FcConfigParseAndLoadFromMemory(
@@ -2029,12 +2460,9 @@ mod fontconfig {
     }
 }
 
-/// Give this map a fresh configuration containing the system and app fonts.
-/// Never mutate Fontconfig's current config, or a config already used for
-/// shaping: other engines and Pango's workers can be reading it concurrently.
+/// Give this map the configuration of the system fonts and `files`, shared
+/// by every map given the same files ([`app_font_config`]).
 fn set_font_files(map: &pango::FontMap, files: &[PathBuf]) -> Result<(), String> {
-    use std::os::unix::ffi::OsStrExt;
-
     let ptr: *mut pango::ffi::PangoFontMap = map.to_glib_none().0;
     // SAFETY: a GType query with no arguments.
     let fc_type = unsafe { fontconfig::pango_fc_font_map_get_type() };
@@ -2045,32 +2473,79 @@ fn set_font_files(map: &pango::FontMap, files: &[PathBuf]) -> Result<(), String>
     if !is_fc {
         return Err("the font map does not use Fontconfig".to_owned());
     }
-    struct Config(*mut c_void);
-    impl Drop for Config {
-        fn drop(&mut self) {
-            // SAFETY: this is our owned reference to a non-null FcConfig.
-            unsafe { fontconfig::FcConfigDestroy(self.0) };
-        }
+    let config = app_font_config(files)?;
+    // SAFETY: `ptr` is a PangoFcFontMap. set_config takes its own reference
+    // and invalidates the map's caches; ours is released on return.
+    unsafe { fontconfig::pango_fc_font_map_set_config(ptr.cast(), config.0) };
+    Ok(())
+}
+
+/// An owned reference to an `FcConfig`.
+struct FontConfig(*mut c_void);
+
+// SAFETY: Fontconfig counts a config's references atomically, and a config
+// in [`APP_FONT_CONFIG`] is never changed, so any thread may hold or read it.
+unsafe impl Send for FontConfig {}
+
+impl Clone for FontConfig {
+    fn clone(&self) -> Self {
+        // SAFETY: `self.0` is a live config we hold a reference to.
+        FontConfig(unsafe { fontconfig::FcConfigReference(self.0) })
     }
+}
+
+impl Drop for FontConfig {
+    fn drop(&mut self) {
+        // SAFETY: releases our reference to a non-null FcConfig.
+        unsafe { fontconfig::FcConfigDestroy(self.0) };
+    }
+}
+
+/// The configuration built last by [`app_font_config`], and the files it
+/// holds besides the system fonts.
+static APP_FONT_CONFIG: Mutex<Option<(Vec<PathBuf>, FontConfig)>> = Mutex::new(None);
+
+/// A configuration of the system fonts and `files`, built once per list of
+/// files and shared by every font map given that list: the engines' maps
+/// and the main thread's. Building one loads the system's whole Fontconfig
+/// setup and scans each app font file, which has no cache (hundreds of
+/// milliseconds for a few variable fonts), so each new engine reuses it.
+/// Neither Fontconfig's current config nor a config a map already uses is
+/// ever changed, as other engines and Pango's workers read them
+/// concurrently; a new font gets a new config.
+fn app_font_config(files: &[PathBuf]) -> Result<FontConfig, String> {
+    use std::os::unix::ffi::OsStrExt;
+
+    if let Some((built, config)) = &*APP_FONT_CONFIG.lock().unwrap_or_else(|e| e.into_inner())
+        && built == files
+    {
+        return Ok(config.clone());
+    }
+    // Built without the lock: the main thread never waits for an engine's
+    // build. Two threads asking at once may both build; one config is kept.
     // SAFETY: creates an owned config without changing the process's current one.
     let config = unsafe { fontconfig::FcInitLoadConfigAndFonts() };
     if config.is_null() {
         return Err("Fontconfig could not load the system configuration".to_owned());
     }
-    let config = Config(config);
+    let config = FontConfig(config);
     for file in files {
         let path = std::ffi::CString::new(file.as_os_str().as_bytes())
             .map_err(|_| "the font's path has a NUL byte".to_owned())?;
-        // SAFETY: the config is exclusively ours until set_config below, and
+        // SAFETY: the config is ours alone until it is shared below, and
         // the nul-terminated path outlives this synchronous call.
         if unsafe { fontconfig::FcConfigAppFontAddFile(config.0, path.as_ptr()) } == 0 {
             return Err(format!("Fontconfig could not read {}", file.display()));
         }
     }
-    // SAFETY: `ptr` is a PangoFcFontMap. set_config takes its own reference
-    // and invalidates the map's caches; our reference is released on return.
-    unsafe { fontconfig::pango_fc_font_map_set_config(ptr.cast(), config.0) };
-    Ok(())
+    let mut shared = APP_FONT_CONFIG.lock().unwrap_or_else(|e| e.into_inner());
+    match &*shared {
+        Some((built, kept)) if built == files => return Ok(kept.clone()),
+        // Registered fonts are only added: a longer list is newer.
+        Some((built, _)) if built.len() > files.len() => {}
+        _ => *shared = Some((files.to_vec(), config.clone())),
+    }
+    Ok(config)
 }
 
 /// The file Fontconfig loaded `font` from, if it is a Fontconfig font.
@@ -2182,11 +2657,30 @@ fn font_file(data: &[u8]) -> std::io::Result<PathBuf> {
 /// Fonts of the main thread, loaded from GTK's font map.
 struct MainFonts {
     context: pango::Context,
+    /// Unhinted context on the same font map for drawing OpenType CFF fonts
+    /// under automatic unhinted metrics ([`should_unhint_cff_draw`]).
+    unhinted_context: Option<pango::Context>,
     fonts: FxHashMap<Arc<str>, Option<pango::Font>>,
     /// A context per font file, see [`single_file_font_map`].
     files_contexts: FxHashMap<Box<str>, Option<pango::Context>>,
+    /// Cached CFF header checks keyed by font file path.
+    cff_files: FxHashMap<Box<str>, bool>,
     /// How many of [`FONT_FILES`] were added to the font map.
     files: usize,
+}
+
+impl MainFonts {
+    fn is_cff(&mut self, path: &str) -> bool {
+        if let Some(&cached) = self.cff_files.get(path) {
+            return cached;
+        }
+        let cff = is_cff_font_file(path);
+        if self.cff_files.len() >= 256 {
+            self.cff_files.clear();
+        }
+        self.cff_files.insert(path.into(), cff);
+        cff
+    }
 }
 
 thread_local! {
@@ -2204,11 +2698,27 @@ fn should_use_single_file_map(expected_file: &str, resolved_file: Option<&str>) 
 /// The main thread's font for a description the engine laid text out with.
 fn main_font(desc: &Arc<str>) -> Option<pango::Font> {
     MAIN_FONTS.with_borrow_mut(|fonts| {
-        let fonts = fonts.get_or_insert_with(|| MainFonts {
-            context: context(&pangocairo::FontMap::default(), font_rendering(), true),
-            fonts: FxHashMap::default(),
-            files_contexts: FxHashMap::default(),
-            files: 0,
+        let fonts = fonts.get_or_insert_with(|| {
+            let rendering = font_rendering();
+            let map = pangocairo::FontMap::default();
+            let unhinted_context = should_unhint_cff_draw(rendering).then(|| {
+                context(
+                    &map,
+                    FontRendering {
+                        hint_style: pangocairo::cairo::HintStyle::None,
+                        ..rendering
+                    },
+                    true,
+                )
+            });
+            MainFonts {
+                context: context(&map, rendering, true),
+                unhinted_context,
+                fonts: FxHashMap::default(),
+                files_contexts: FxHashMap::default(),
+                cff_files: FxHashMap::default(),
+                files: 0,
+            }
         });
         if let Some(font) = fonts.fonts.get(desc) {
             return font.clone();
@@ -2222,6 +2732,9 @@ fn main_font(desc: &Arc<str>) -> Option<pango::Font> {
             }
             fonts.files = files.len();
             fonts.context.changed();
+            if let Some(unhinted) = &fonts.unhinted_context {
+                unhinted.changed();
+            }
         }
         drop(files);
         let (description, file) = desc.split_once('\n').unwrap_or((desc, ""));
@@ -2230,19 +2743,42 @@ fn main_font(desc: &Arc<str>) -> Option<pango::Font> {
             .context
             .font_map()
             .and_then(|map| map.load_font(&fonts.context, &description));
-        let font = if should_use_single_file_map(
-            file,
-            default_font.as_ref().and_then(font_file_of).as_deref(),
-        ) {
+        let resolved_file = default_font.as_ref().and_then(font_file_of);
+        let use_single_file = should_use_single_file_map(file, resolved_file.as_deref());
+        let effective_file = if use_single_file {
+            file
+        } else {
+            resolved_file.as_deref().unwrap_or("")
+        };
+        let use_unhinted = fonts.unhinted_context.is_some()
+            && !effective_file.is_empty()
+            && fonts.is_cff(effective_file);
+        let font = if use_single_file {
             if fonts.files_contexts.len() >= 64 {
                 fonts.files_contexts.clear();
             }
+            let rendering = font_rendering();
+            let effective_rendering = if use_unhinted {
+                FontRendering {
+                    hint_style: pangocairo::cairo::HintStyle::None,
+                    ..rendering
+                }
+            } else {
+                rendering
+            };
             let file_context = fonts.files_contexts.entry(file.into()).or_insert_with(|| {
-                single_file_font_map(file).map(|map| context(&map, font_rendering(), true))
+                single_file_font_map(file).map(|map| context(&map, effective_rendering, true))
             });
             file_context
                 .as_ref()
                 .and_then(|c| c.font_map()?.load_font(c, &description))
+                .or(default_font)
+        } else if use_unhinted {
+            fonts
+                .unhinted_context
+                .as_ref()
+                .and_then(|c| c.font_map()?.load_font(c, &description))
+                .filter(|f| font_file_of(f).as_deref() == Some(effective_file))
                 .or(default_font)
         } else {
             default_font
@@ -2268,6 +2804,9 @@ pub(crate) struct DrawnText {
     pub(crate) layout: TextLayout,
     /// The render node, built on first draw.
     node: OnceCell<Option<gsk::RenderNode>>,
+    /// The glyphs in opaque colors, the mask of `backgroundClip: "text"`,
+    /// built on first draw.
+    mask: OnceCell<Option<gsk::RenderNode>>,
     /// Selection geometry reused across redraws, including selectable views.
     selection_rects: RefCell<Vec<Bounds<Points>>>,
     /// The selection of selectable text, kept across new content.
@@ -2305,6 +2844,7 @@ pub(crate) fn set(
         content,
         layout: layout.clone(),
         node: OnceCell::new(),
+        mask: OnceCell::new(),
         selection_rects: RefCell::new(Vec::new()),
         selection,
     });
@@ -2321,7 +2861,103 @@ pub(crate) fn selectable(state: &ViewState) -> bool {
     state.text.as_ref().is_some_and(|t| t.text.is_selectable())
 }
 
-/// Draws a text view's text.
+/// How far above and below its frame a text's glyphs and underlines may
+/// reach (points): glyphs under a `lineHeight` shorter than their font, in a
+/// taller fallback font, or in a frame that rounding made a pixel shorter
+/// than the text. Its view widens the clip and damage of its content by
+/// this much, as a browser draws text outside the box (`overflow: hidden`
+/// still cuts it).
+pub(crate) fn vertical_overflow(state: &ViewState) -> (f32, f32) {
+    let Some(drawn) = &state.text else {
+        return (0.0, 0.0);
+    };
+    let Some(layout) = drawn.layout.downcast::<LinuxLayout>() else {
+        return (0.0, 0.0);
+    };
+    layout_vertical_overflow(
+        &drawn.text,
+        layout,
+        drawn.content.origin.y.0,
+        state.frame.size.height.0,
+    )
+}
+
+/// [`vertical_overflow`] of `layout`, `top` below the top of a frame
+/// `height` tall.
+fn layout_vertical_overflow(
+    text: &AttributedText,
+    layout: &LinuxLayout,
+    top: f32,
+    height: f32,
+) -> (f32, f32) {
+    let (mut above, mut below) = (0.0f32, 0.0f32);
+    for line in &layout.lines {
+        // Only of lines whose box or baseline is in the frame: a box too
+        // short for its text still cuts the lines past it. The box counts too
+        // because a `lineHeight` well under the font's puts the baseline at
+        // its bottom, which rounding to pixels leaves outside the frame: up
+        // to a point, so a box may pass the frame by as much.
+        let (y, baseline) = (top + line.info.y.0, top + line.baseline);
+        let boxed = y >= -1.0 && y + line.info.height.0 <= height + 1.0;
+        if !boxed && !(0.0..=height).contains(&baseline) {
+            continue;
+        }
+        for run in &layout.runs[line.runs.clone()] {
+            above = above.max(run.font.extents.0 - baseline);
+            below = below.max(baseline + run.font.extents.1 - height);
+        }
+    }
+    let underlined = || text.spans.iter().filter(|s| s.style.decoration.underline);
+    if underlined().next().is_some() {
+        // The font's line: its bottom below the baseline, a point more for
+        // the thickness rounded to pixels. Counted from the baseline, more
+        // than it can pass the frame by.
+        let font = layout
+            .runs
+            .iter()
+            .map(|run| run.font.underline.1 - run.font.underline.0 + 1.0)
+            .fold(0.0, f32::max);
+        // An explicit `underlineOffset` or `decorationThickness` may reach
+        // further.
+        let underline = underlined().fold(font, |most, s| {
+            let thickness = s.style.decoration_thickness.map_or(font, |t| t.0 + 1.0);
+            let offset = s.style.underline_offset.map_or(font, |o| o.0);
+            most.max(offset.max(0.0) + thickness)
+        });
+        below = below.max(underline);
+    }
+    (above.ceil(), below.ceil())
+}
+
+/// Paints the view's background (`paint`) inside its text's glyphs only,
+/// as CSS `background-clip: text` does.
+pub(crate) fn draw_clipped_background(
+    snapshot: &gtk::Snapshot,
+    state: &ViewState,
+    paint: impl FnOnce(&gtk::Snapshot),
+) {
+    let Some(drawn) = &state.text else { return };
+    let mask = drawn.mask.get_or_init(|| {
+        let layout = drawn.layout.downcast::<LinuxLayout>()?;
+        // The glyphs' coverage, whatever their color: the usual
+        // `color: transparent` would leave nothing of them.
+        let mut text = (*drawn.text).clone();
+        text.shadow = None;
+        for span in &mut text.spans {
+            span.style.color = nsh_core::Color(0x000000ff);
+        }
+        build(&text, layout, drawn.content)
+    });
+    if let Some(mask) = mask {
+        // The mask first, then what it masks.
+        snapshot.push_mask(gsk::MaskMode::Alpha);
+        snapshot.append_node(mask);
+        snapshot.pop();
+        paint(snapshot);
+        snapshot.pop();
+    }
+}
+
 pub(crate) fn draw(snapshot: &gtk::Snapshot, state: &ViewState) {
     let Some(drawn) = &state.text else { return };
     if drawn.text.has_backgrounds()
@@ -2344,14 +2980,7 @@ pub(crate) fn draw(snapshot: &gtk::Snapshot, state: &ViewState) {
     if let Some(range) = range
         && let Some(layout) = drawn.layout.downcast::<LinuxLayout>()
     {
-        // iOS tints the selection with the view's tint at about 30%.
-        let color = crate::decor::rgba(drawn.text.selection_color.unwrap_or(SYSTEM_BLUE));
-        let color = gtk::gdk::RGBA::new(
-            color.red(),
-            color.green(),
-            color.blue(),
-            color.alpha() * 0.3,
-        );
+        let color = crate::decor::rgba(selection_tint(&drawn.text));
         let (cx, cy) = (drawn.content.origin.x.0, drawn.content.origin.y.0);
         let mut rects = drawn.selection_rects.borrow_mut();
         rects.clear();
@@ -2430,9 +3059,28 @@ fn build(
         )]);
     }
     let default = ResolvedTextStyle::default();
-    for run in &layout.runs {
+    let px = device_pixel();
+    // One underline per line: a line set in several fonts (a CJK fallback
+    // beside Latin) draws it at its lowest top and thickest, as one
+    // continuous line rather than steps at each font change.
+    let mut underlines = vec![(0.0f32, 0.0f32); layout.runs.len()];
+    for line in &layout.lines {
+        let runs = &layout.runs[line.runs.clone()];
+        let top = runs
+            .iter()
+            .map(|r| r.font.underline.0)
+            .fold(f32::INFINITY, f32::min);
+        let thickness = runs.iter().map(|r| r.font.underline.1).fold(0.0, f32::max);
+        underlines[line.runs.clone()].fill((top, thickness));
+    }
+    let mut pieces = Vec::new();
+    for (index, run) in layout.runs.iter().enumerate() {
         let Some(font) = main_font(&run.font.desc) else {
             continue;
+        };
+        let underline = match underlines[index] {
+            (top, _) if top.is_finite() => underlines[index],
+            _ => run.font.underline,
         };
         let baseline = content.origin.y.0 + run.baseline;
         let mut x = content.origin.x.0 + run.x;
@@ -2452,34 +3100,90 @@ fn build(
                 i = j;
                 continue;
             }
+            // GSK drops empty glyphs (tabs), their advance too: it goes to the
+            // glyph before them.
+            let drawn = glyphs.iter().filter(|g| g.id != GLYPH_EMPTY).count();
             let mut string = pango::GlyphString::new();
-            string.set_size(glyphs.len() as i32);
+            string.set_size(drawn as i32);
             let mut width = 0;
-            for (info, g) in string.glyph_info_mut().iter_mut().zip(glyphs) {
+            // Glyphs start on whole device pixels (rounding the pen, so the
+            // run keeps its laid out width): GSK rasterizes a glyph once
+            // per sub-pixel phase it is drawn at, and up to four phases made
+            // the first frame's glyph work several times what it needs.
+            let origin = (x / px).round() * px;
+            let mut pen = x - origin;
+            // Where the glyph being placed starts, and the first one drawn.
+            let (mut start, mut first) = (0.0f32, 0.0f32);
+            let mut infos = string.glyph_info_mut().iter_mut();
+            let mut glyphs_left = glyphs.iter().peekable();
+            while let Some(g) = glyphs_left.next() {
+                width += g.width;
+                pen += from_pango(g.width);
+                if g.id == GLYPH_EMPTY {
+                    // Before the first glyph: that one starts after it.
+                    start = (pen / px).round() * px;
+                    first = start;
+                    continue;
+                }
+                while let Some(empty) = glyphs_left.next_if(|g| g.id == GLYPH_EMPTY) {
+                    width += empty.width;
+                    pen += from_pango(empty.width);
+                }
+                let Some(info) = infos.next() else { break };
                 info.set_glyph(g.id);
                 let geometry = info.geometry_mut();
-                geometry.set_width(g.width);
+                let next = (pen / px).round() * px;
+                geometry.set_width(pango::units_from_double(f64::from(next - start)));
+                start = next;
                 geometry.set_x_offset(g.x_offset);
                 geometry.set_y_offset(g.y_offset);
                 // SAFETY: `as_ptr` points at the `PangoGlyphInfo` this
                 // exclusively borrowed `GlyphInfo` wraps.
                 unsafe { (*info.as_ptr()).attr.is_cluster_start = g.attr };
-                width += g.width;
             }
             let width = from_pango(width);
-            if let Some(node) = gsk::TextNode::new(
-                &font,
-                &string,
-                &crate::decor::rgba(style.color),
-                &graphene::Point::new(x, baseline),
-            ) {
+            if drawn > 0
+                && let Some(node) = gsk::TextNode::new(
+                    &font,
+                    &string,
+                    &crate::decor::rgba(style.color),
+                    &graphene::Point::new(origin + first, baseline),
+                )
+            {
                 snapshot.append_node(node);
             }
-            decorate(&snapshot, style, &run.font, x, width, baseline);
+            if !style.decoration.is_none() {
+                pieces.push(DecorationPiece {
+                    span,
+                    style,
+                    font: &run.font,
+                    underline,
+                    x,
+                    width,
+                    baseline,
+                    ink: Some(UnderInk {
+                        font: font.clone(),
+                        size: run.font.size,
+                        glyphs,
+                        x,
+                    }),
+                });
+            }
             x += width;
             i = j;
         }
     }
+    // The pieces of one span side by side (its text in several fonts) make
+    // one line, whose dashes run on across them.
+    nsh_core::decoration_strokes(
+        &pieces,
+        |p| ((p.span, p.baseline), Points(p.x), Points(p.x + p.width)),
+        |run, left, right| {
+            for piece in run {
+                decorate(&snapshot, piece, (left.0, (right - left).0));
+            }
+        },
+    );
     if text.shadow.is_some() {
         snapshot.pop();
     }
@@ -2507,20 +3211,149 @@ fn device_pixel() -> f32 {
     }
 }
 
-/// Draws the underline / strikethrough of `width` points of text at
-/// `(x, baseline)`.
+/// A run's stretch of one span, whose decoration lines `build` draws once it
+/// has them all.
+struct DecorationPiece<'a> {
+    span: usize,
+    style: &'a ResolvedTextStyle,
+    font: &'a FontInfo,
+    /// The top of the line's underline above the baseline, and its
+    /// thickness.
+    underline: (f32, f32),
+    x: f32,
+    width: f32,
+    baseline: f32,
+    /// The glyphs drawn over its underline, which a solid one skips.
+    ink: Option<UnderInk<'a>>,
+}
+
+/// Glyphs an underline runs under: a stretch of a run in `font` (the main
+/// thread's, as drawn), left to right from `x`.
+struct UnderInk<'a> {
+    font: pango::Font,
+    /// Em size (points), for the clearance.
+    size: f32,
+    glyphs: &'a [Glyph],
+    x: f32,
+}
+
+/// Font, glyph, band top and bottom (bits).
+type InkKey = (pango::Font, u32, u32, u32);
+
+thread_local! {
+    /// Where each glyph's ink crosses an underline band, from its origin:
+    /// outlines are only taken once per glyph, not every frame. Bounded:
+    /// animated font sizes make new fonts every frame.
+    static INK: RefCell<FxHashMap<InkKey, Option<(f32, f32)>>> =
+        RefCell::new(FxHashMap::default());
+    /// A context to take glyph outlines on (never drawn).
+    static OUTLINES: Option<pangocairo::cairo::Context> =
+        pangocairo::cairo::ImageSurface::create(pangocairo::cairo::Format::A8, 1, 1)
+            .ok()
+            .and_then(|surface| pangocairo::cairo::Context::new(&surface).ok());
+}
+
+impl UnderInk<'_> {
+    /// Where the glyphs' ink crosses a line `top` below the baseline and
+    /// `thickness` thick, widened by the clearance (`nsh_core::SkipInk`):
+    /// the gaps to leave in it, in no order.
+    fn gaps(&self, top: f32, thickness: f32) -> Vec<(f32, f32)> {
+        let band = nsh_core::SkipInk::band(top, thickness, self.size);
+        let mut gaps = Vec::new();
+        let mut pen = self.x;
+        for g in self.glyphs {
+            let origin = pen + from_pango(g.x_offset);
+            pen += from_pango(g.width);
+            if g.id & GLYPH_UNKNOWN_FLAG != 0 || g.id == GLYPH_EMPTY {
+                // Hex boxes and invisible characters: no descenders.
+                continue;
+            }
+            // CJK glyphs are drawn over (`SkipInk::draws_over`).
+            if nsh_core::SkipInk::draws_over(from_pango(g.width), self.size) {
+                continue;
+            }
+            let key = (
+                self.font.clone(),
+                g.id,
+                band.top.to_bits(),
+                band.bottom.to_bits(),
+            );
+            let span = INK.with_borrow_mut(|cache| {
+                if let Some(&span) = cache.get(&key) {
+                    return span;
+                }
+                if cache.len() >= 4096 {
+                    cache.clear();
+                }
+                let span = glyph_band(&self.font, g.id, &band);
+                cache.insert(key, span);
+                span
+            });
+            band.push(&mut gaps, span.map(|(l, r)| (origin + l, origin + r)));
+        }
+        gaps
+    }
+}
+
+/// The left and right edges (from its origin) of where `glyph`'s outline
+/// in `font` crosses `band`: cairo's outline, flattened to lines, each
+/// line's stretch inside the band (`SkipInk::segment`). A bitmap glyph
+/// (color emoji) has no outline and crosses nothing; a glyph's vertical
+/// offset (rare: marks) is not followed.
+fn glyph_band(font: &pango::Font, glyph: u32, band: &nsh_core::SkipInk) -> Option<(f32, f32)> {
+    use pangocairo::{cairo::PathSegment, prelude::PangoCairoFontExt};
+    let scaled = font.dynamic_cast_ref::<pangocairo::Font>()?.scaled_font()?;
+    OUTLINES.with(|cr| {
+        let cr = cr.as_ref()?;
+        cr.new_path();
+        cr.set_scaled_font(&scaled);
+        cr.glyph_path(&[pangocairo::cairo::Glyph::new(glyph.into(), 0.0, 0.0)]);
+        let path = cr.copy_path_flat().ok()?;
+        cr.new_path();
+        let mut span: Option<(f32, f32)> = None;
+        let (mut start, mut at) = ((0.0, 0.0), (0.0, 0.0));
+        for segment in path.iter() {
+            let to = match segment {
+                PathSegment::MoveTo((x, y)) => {
+                    start = (x as f32, y as f32);
+                    at = start;
+                    continue;
+                }
+                PathSegment::LineTo((x, y)) => (x as f32, y as f32),
+                PathSegment::ClosePath => start,
+                // Flattened paths have no curves.
+                PathSegment::CurveTo(..) => continue,
+            };
+            if let Some((l, r)) = band.segment(at.0, at.1, to.0, to.1) {
+                span = Some(span.map_or((l, r), |(a, b)| (a.min(l), b.max(r))));
+            }
+            at = to;
+        }
+        span
+    })
+}
+
+/// Draws the underline / strikethrough of `piece`, part of a line `extent`
+/// (left edge and width) its dashes are laid out over.
 ///
 /// Thicknesses, gaps and offsets are whole device pixels (at least one):
 /// a font's sub-pixel underline would otherwise blur the two lines of
 /// `double` into one, and dots and waves into a smudge.
-fn decorate(
-    snapshot: &gtk::Snapshot,
-    style: &ResolvedTextStyle,
-    font: &FontInfo,
-    x: f32,
-    width: f32,
-    baseline: f32,
-) {
+///
+/// A solid underline sits where the browser puts it and breaks where the
+/// ink of the glyphs drawn over it crosses it, as CoreText and browsers
+/// draw one (`text-decoration-skip-ink: auto`): the descenders of
+/// `g j p q y` stand in a gap instead of running through the line.
+fn decorate(snapshot: &gtk::Snapshot, piece: &DecorationPiece<'_>, extent: (f32, f32)) {
+    let &DecorationPiece {
+        style,
+        font,
+        underline,
+        x,
+        width,
+        baseline,
+        ..
+    } = piece;
     let d = style.decoration;
     if !d.underline && !d.line_through || width <= 0.0 {
         return;
@@ -2528,13 +3361,21 @@ fn decorate(
     let px = device_pixel();
     let pixels = |v: f32| (v / px).round().max(1.0) * px;
     let color = crate::decor::rgba(style.decoration_color.unwrap_or(style.color));
-    let line = |top: f32, thickness: f32| {
+    let line = |top: f32, thickness: f32, ink: Option<&UnderInk<'_>>| {
         let thickness = pixels(style.decoration_thickness.map_or(thickness, |t| t.0));
+        // The line's top below the baseline before rounding: the same on
+        // every line, so each glyph's ink is measured once.
+        let below = top - baseline;
         let top = (top / px).round() * px;
         let mid = top + thickness / 2.0;
         match style.decoration_style {
             DecorationStyle::Solid => {
-                snapshot.append_color(&color, &graphene::Rect::new(x, top, width, thickness));
+                let mut gaps = ink
+                    .map(|ink| ink.gaps(below, thickness))
+                    .unwrap_or_default();
+                for (l, r) in nsh_core::SkipInk::pieces(x, x + width, &mut gaps) {
+                    snapshot.append_color(&color, &graphene::Rect::new(l, top, r - l, thickness));
+                }
             }
             DecorationStyle::Double => {
                 // Two lines of the thickness, as far apart (as CSS),
@@ -2544,7 +3385,22 @@ fn decorate(
                     snapshot.append_color(&color, &graphene::Rect::new(x, y, width, thickness));
                 }
             }
-            DecorationStyle::Dotted | DecorationStyle::Dashed | DecorationStyle::Wavy => {
+            DecorationStyle::Dashed => {
+                // Whole dashes at both ends of the whole line; this piece
+                // draws its part of them, their edges on whole device
+                // pixels.
+                let (left, length) = extent;
+                let edge = |v: f32| (v / px).round() * px;
+                let dashes = nsh_core::DecorationDashes::new(Points(length), Points(thickness));
+                for (start, end) in dashes.within(Points(x - left), Points(x + width - left)) {
+                    let (start, end) = (edge(left + start.0), edge(left + end.0));
+                    if end > start {
+                        let dash = graphene::Rect::new(start, top, end - start, thickness);
+                        snapshot.append_color(&color, &dash);
+                    }
+                }
+            }
+            DecorationStyle::Dotted | DecorationStyle::Wavy => {
                 let path = gsk::PathBuilder::new();
                 path.move_to(x, mid);
                 let stroke = gsk::Stroke::new(thickness);
@@ -2562,9 +3418,7 @@ fn decorate(
                     }
                 } else {
                     path.line_to(x + width, mid);
-                    let dash = if style.decoration_style == DecorationStyle::Dashed {
-                        [thickness * 3.0, thickness * 2.0]
-                    } else if thickness >= 3.0 * px {
+                    let dash = if thickness >= 3.0 * px {
                         // Round dots, a dot apart.
                         stroke.set_line_cap(gsk::LineCap::Round);
                         [0.0, thickness * 2.0]
@@ -2582,12 +3436,19 @@ fn decorate(
     if d.underline {
         let top = match style.underline_offset {
             Some(offset) => baseline + offset.0,
-            None => baseline - font.underline.0,
+            // A thickness of its own moves the browser's position
+            // (`TextDecoration::auto_underline`).
+            None => match style.decoration_thickness {
+                Some(t) => {
+                    baseline + nsh_core::TextDecoration::auto_underline(font.size, Some(t.0)).0
+                }
+                None => baseline - underline.0,
+            },
         };
-        line(top, font.underline.1);
+        line(top, underline.1, piece.ink.as_ref());
     }
     if d.line_through {
-        line(baseline - font.strikethrough.0, font.strikethrough.1);
+        line(baseline - font.strikethrough.0, font.strikethrough.1, None);
     }
 }
 
@@ -2834,16 +3695,27 @@ impl Selection {
             let Some(view) = weak.upgrade() else {
                 return glib::Propagation::Proceed;
             };
-            let root = c.widget();
-            let inside = root
-                .as_ref()
+            let stays = c
+                .widget()
                 .and_then(|root| {
                     let (x, y) = event.position()?;
                     let (sx, sy) = root.native()?.surface_transform();
-                    root.pick(x - sx, y - sy, gtk::PickFlags::DEFAULT)
+                    let (x, y) = (x - sx, y - sy);
+                    let hit = root.pick(x, y, gtk::PickFlags::DEFAULT)?;
+                    if hit == *view.upcast_ref::<gtk::Widget>() || hit.is_ancestor(&view) {
+                        return Some(true);
+                    }
+                    // A control may act on what is selected.
+                    let mut top = view.clone();
+                    while let Some(parent) = top.parent_view() {
+                        top = parent;
+                    }
+                    let at = gtk::graphene::Point::new(x as f32, y as f32);
+                    let at = root.compute_point(&top, &at)?;
+                    Some(crate::input::press_keeps_selection(&top, at.x(), at.y()))
                 })
-                .is_some_and(|w| w == *view.upcast_ref::<gtk::Widget>() || w.is_ancestor(&view));
-            if !inside {
+                .unwrap_or_default();
+            if !stays {
                 // Later: the controller is not removed while it runs.
                 glib::idle_add_local_once(move || select(&view, None));
             }
@@ -2851,6 +3723,27 @@ impl Selection {
         });
         root.add_controller(legacy.clone());
         self.outside.replace(Some((root, legacy.upcast())));
+    }
+}
+
+/// A JS responder at `responder` took the pointer: selectable text around
+/// it (a code block's scroll bar in a `TextView`) stops its drag and selects
+/// nothing, as the control drags instead.
+pub(crate) fn responder_granted(responder: &NshView) {
+    let mut current = Some(responder.clone());
+    while let Some(view) = current {
+        if let Some(s) = view_selection(&view) {
+            // Not dragging first: the reset's `drag-end` must not copy the
+            // partial selection to the primary selection.
+            s.dragging.set(false);
+            if let Some(drag) = s.controllers[1].downcast_ref::<gtk::Gesture>() {
+                drag.reset();
+            }
+            if s.range.get().is_some() {
+                select(&view, None);
+            }
+        }
+        current = view.parent_view();
     }
 }
 
@@ -2893,6 +3786,11 @@ fn select(view: &NshView, range: Option<(u32, u32)>) {
             s.release(view);
         }
     }
+}
+
+/// Clears the selection of `view`'s own text, and its focus with it.
+pub(crate) fn clear_selection(view: &NshView) {
+    select(view, None);
 }
 
 /// A press of the primary button (`n`: the click count).
@@ -3255,14 +4153,18 @@ impl LinuxLayout {
     ) {
         for line in &self.lines {
             let runs = &self.runs[line.runs.clone()];
-            let Some(baseline) = runs.first().map(|r| r.baseline) else {
+            if runs.is_empty() {
                 continue;
-            };
+            }
+            let baseline = line.baseline;
             let mut pieces: Vec<_> = runs
                 .iter()
                 .flat_map(|run| {
                     let mut gx = run.x;
+                    // A shifted run's box goes with its glyphs.
+                    let shift = baseline - run.baseline;
                     let (ascent, descent) = run.font.extents;
+                    let (ascent, descent) = (ascent + shift, descent - shift);
                     run.glyphs.iter().map(move |g| {
                         let x = gx;
                         let width = from_pango(g.width);
@@ -3439,6 +4341,20 @@ fn family_names<'a>(font: &skrifa::FontRef<'a>) -> impl Iterator<Item = String> 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_translucent_selection_color_is_drawn_as_written() {
+        let tint = |color| {
+            selection_tint(&AttributedText {
+                selection_color: color,
+                ..Default::default()
+            })
+        };
+        assert_eq!(tint(Some(Color(0x2563_eb33))), Color(0x2563_eb33));
+        // An opaque color is a tint, at about 30%.
+        assert_eq!(tint(Some(Color(0x2563_ebff))), Color(0x2563_eb4d));
+        assert_eq!(tint(None), Color(0x007a_ff4d));
+    }
 
     /// #2504: the engine measures on its own thread while the main thread
     /// draws with cairo-ft. Over more than ten font files, cairo-ft evicts
@@ -3618,6 +4534,115 @@ mod tests {
         assert_eq!(width("normal"), normal);
     }
 
+    #[test]
+    fn font_variations_change_measured_width() {
+        let engine = PangoTextEngine::new("sans-serif".into());
+        // Adwaita Sans (OFL), subset to H with the wght and opsz axes.
+        engine
+            .register_font(include_bytes!(
+                "../../nsh-platform-web/tests/fonts/AdwaitaSans-Var-Subset.ttf"
+            ))
+            .unwrap();
+        let width = |axes, font_weight| {
+            let style = ResolvedTextStyle {
+                font_family: Some(nsh_core::FontFamily::new("Adwaita Sans")),
+                font_size: Points(40.0),
+                font_weight,
+                font_variation_settings: nsh_core::FontVariationSettings::parse(axes).unwrap(),
+                ..Default::default()
+            };
+            engine
+                .measure(&engine.prepare(&text(&[("HHHHHHHH", style)])), None)
+                .width
+        };
+        let normal = width("normal", 400);
+        // Both ends of the axis: the platform may pick one by the font size.
+        let small = width("'opsz' 14", 400);
+        let display = width("'opsz' 32", 400);
+        assert!((display - small).abs() > Points(1.0));
+        // The weight stays, and a `wght` axis wins over it, as in CSS.
+        let bold = width("normal", 900);
+        assert!((bold - normal).abs() > Points(1.0));
+        assert!((width("'opsz' 32", 900) - display).abs() > Points(1.0));
+        assert_eq!(width("'wght' 900", 400), bold);
+        assert_eq!(width("normal", 400), normal);
+        // A nested `normal` resets the paragraph's.
+        let style = |axes| ResolvedTextStyle {
+            font_family: Some(nsh_core::FontFamily::new("Adwaita Sans")),
+            font_size: Points(40.0),
+            font_variation_settings: nsh_core::FontVariationSettings::parse(axes).unwrap(),
+            ..Default::default()
+        };
+        let mut nested = text(&[("HHHHHHHH", style("normal"))]);
+        nested.paragraph_strut = Some(style("'wght' 900"));
+        assert_eq!(engine.measure(&engine.prepare(&nested), None).width, normal);
+    }
+
+    /// Sweeps `t` from 400pt down to 35pt and back up in sub-point steps,
+    /// keeping one prepared text across every width, and checks that at
+    /// each width it measures and lays out exactly as a text prepared
+    /// afresh at that width: every line's offsets, position, size and
+    /// baseline, and every glyph. `reflows` is the width range where the
+    /// kept text must have been re-broken from its shaped-once glyphs.
+    fn assert_kept_breaks_as_fresh(
+        engine: &PangoTextEngine,
+        t: &AttributedText,
+        reflows: Option<std::ops::Range<f32>>,
+    ) {
+        let s = &t.text;
+        let kept = engine.prepare(t);
+        let mut widths: Vec<f32> = (0..500).map(|i| 400.0 - i as f32 * 0.73).collect();
+        widths.extend((0..500).map(|i| 35.0 + i as f32 * 0.79));
+        for w in widths {
+            let fresh = engine.prepare(t);
+            let a = engine.measure(&kept, Some(Points(w)));
+            let b = engine.measure(&fresh, Some(Points(w)));
+            if reflows.as_ref().is_some_and(|r| r.contains(&w)) {
+                assert!(kept.reflowed.borrow().is_some(), "{s:?} reflowed at {w}");
+            }
+            let la = engine.layout(&kept, a);
+            let lb = engine.layout(&fresh, b);
+            let (ka, kb) = (
+                la.downcast::<LinuxLayout>().unwrap(),
+                lb.downcast::<LinuxLayout>().unwrap(),
+            );
+            assert_eq!(ka.lines.len(), kb.lines.len(), "{s:?} at {w}");
+            for (x, y) in ka.lines.iter().zip(&kb.lines) {
+                let (i, j) = (&x.info, &y.info);
+                assert_eq!((i.start, i.end), (j.start, j.end), "{s:?} at {w}");
+                for (u, v) in [
+                    (i.x, j.x),
+                    (i.y, j.y),
+                    (i.width, j.width),
+                    (i.height, j.height),
+                    (i.ascender, j.ascender),
+                    (i.descender, j.descender),
+                    (i.cap_height, j.cap_height),
+                    (i.x_height, j.x_height),
+                    (Points(x.baseline), Points(y.baseline)),
+                ] {
+                    assert!((u - v).0.abs() < 0.01, "{s:?} at {w}: {i:?} {j:?}");
+                }
+                let glyphs =
+                    |l: &LinuxLayout, line: &Line| -> Vec<(u32, i32, u32, f32, Arc<str>)> {
+                        l.runs[line.runs.clone()]
+                            .iter()
+                            .flat_map(|r| {
+                                r.glyphs.iter().map(move |g| {
+                                    (g.id, g.width, g.index, r.baseline, r.font.desc.clone())
+                                })
+                            })
+                            .collect()
+                    };
+                assert_eq!(glyphs(ka, x), glyphs(kb, y), "{s:?} at {w}");
+            }
+            assert!(
+                (a.width - b.width).0.abs() < 0.01 && (a.height - b.height).0.abs() < 0.01,
+                "{s:?} at {w}: {a:?} {b:?}"
+            );
+        }
+    }
+
     /// A wrapped layout kept across a width change (its lines break the
     /// same) measures and breaks as one laid out again at that width,
     /// narrowing and widening, over spaces, hyphens, soft hyphens, CJK
@@ -3637,55 +4662,95 @@ mod tests {
             "Word/slash-dash (paren) \"quote\" 12,345.67 end",
             "1. lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore ",
         ] {
-            let kept = engine.prepare(&text(&[(s, style)]));
-            let mut widths: Vec<f32> = (0..500).map(|i| 400.0 - i as f32 * 0.73).collect();
-            widths.extend((0..500).map(|i| 35.0 + i as f32 * 0.79));
-            for w in widths {
-                let fresh = engine.prepare(&text(&[(s, style)]));
-                let a = engine.measure(&kept, Some(Points(w)));
-                let b = engine.measure(&fresh, Some(Points(w)));
-                if (s.starts_with("Lorem") || s.starts_with("1.")) && w > 150.0 && w < 399.0 {
-                    assert!(kept.reflowed.borrow().is_some(), "reflowed at {w}");
-                }
-                let la = engine.layout(&kept, a);
-                let lb = engine.layout(&fresh, b);
-                let (ka, kb) = (
-                    la.downcast::<LinuxLayout>().unwrap(),
-                    lb.downcast::<LinuxLayout>().unwrap(),
-                );
-                assert_eq!(ka.lines.len(), kb.lines.len(), "{s:?} at {w}");
-                for (x, y) in ka.lines.iter().zip(&kb.lines) {
-                    let (i, j) = (&x.info, &y.info);
-                    assert_eq!((i.start, i.end), (j.start, j.end), "{s:?} at {w}");
-                    for (u, v) in [
-                        (i.x, j.x),
-                        (i.y, j.y),
-                        (i.width, j.width),
-                        (i.height, j.height),
-                        (i.ascender, j.ascender),
-                        (i.descender, j.descender),
-                        (Points(x.baseline), Points(y.baseline)),
-                    ] {
-                        assert!((u - v).0.abs() < 0.01, "{s:?} at {w}: {i:?} {j:?}");
-                    }
-                    let glyphs = |l: &LinuxLayout, line: &Line| -> Vec<(u32, i32, u32, f32)> {
-                        l.runs[line.runs.clone()]
-                            .iter()
-                            .flat_map(|r| {
-                                r.glyphs
-                                    .iter()
-                                    .map(move |g| (g.id, g.width, g.index, r.baseline))
-                            })
-                            .collect()
-                    };
-                    assert_eq!(glyphs(ka, x), glyphs(kb, y), "{s:?} at {w}");
-                }
-                assert!(
-                    (a.width - b.width).0.abs() < 0.01 && (a.height - b.height).0.abs() < 0.01,
-                    "{s:?} at {w}: {a:?} {b:?}"
-                );
-            }
+            let reflows = (s.starts_with("Lorem") || s.starts_with("1.")).then_some(150.0..399.0);
+            assert_kept_breaks_as_fresh(&engine, &text(&[(s, style)]), reflows);
         }
+    }
+
+    /// Paragraphs of several runs (bold, italic, inline code in another
+    /// font and size, a larger span, fixed and natural line heights,
+    /// fallback fonts) re-break from their shaped-once glyphs and still
+    /// break, box and place every line as a fresh layout does.
+    #[test]
+    fn kept_rich_paragraphs_break_as_fresh_ones() {
+        let engine = PangoTextEngine::new("sans-serif".into());
+        let body = ResolvedTextStyle {
+            font_size: Points(15.0),
+            ..Default::default()
+        };
+        let bold = ResolvedTextStyle {
+            font_weight: 700,
+            ..body
+        };
+        let italic = ResolvedTextStyle {
+            italic: true,
+            ..body
+        };
+        let code = ResolvedTextStyle {
+            font_family: Some(nsh_core::FontFamily::new("monospace")),
+            font_size: Points(13.0),
+            ..body
+        };
+        let big = ResolvedTextStyle {
+            font_size: Points(24.0),
+            ..body
+        };
+        let spaced = |s: ResolvedTextStyle, h: f32| ResolvedTextStyle {
+            line_height: Points(h),
+            ..s
+        };
+        let paragraph = |b: ResolvedTextStyle, i: ResolvedTextStyle, c: ResolvedTextStyle| {
+            text(&[
+                ("Run ", b),
+                ("cargo test --workspace", c),
+                (" before you push, then ", b),
+                ("read", i),
+                (" the output: a ", b),
+                (
+                    "failing",
+                    ResolvedTextStyle {
+                        font_weight: 700,
+                        ..b
+                    },
+                ),
+                (" test names the file and line, and ", b),
+                ("git diff", c),
+                (
+                    " shows what changed since the last commit on this branch.",
+                    b,
+                ),
+            ])
+        };
+        let natural = paragraph(body, italic, code);
+        let fixed = paragraph(spaced(body, 22.0), spaced(italic, 22.0), spaced(code, 22.0));
+        // Inline code on a taller line height of its own: only the lines
+        // it lands on grow.
+        let mixed = paragraph(spaced(body, 22.0), spaced(italic, 22.0), spaced(code, 30.0));
+        let bullet = text(&[
+            ("\u{2022} ", body),
+            ("Lines", bold),
+            (" grow where a ", body),
+            ("larger span", big),
+            (
+                " lands on them and shrink back on the lines without it, as the paragraph wraps narrower and wider.",
+                body,
+            ),
+        ]);
+        for t in [&natural, &fixed, &mixed, &bullet] {
+            assert_kept_breaks_as_fresh(&engine, t, Some(150.0..399.0));
+        }
+        // Fallback fonts (emoji) and typographic punctuation: their runs'
+        // rises are measured for the whole line.
+        let fallback = text(&[
+            ("It\u{2019}s ", body),
+            ("\u{201C}done\u{201D}", bold),
+            (
+                " \u{2014} the build passed \u{1F389} on the first try, and the caf\u{E9} reopened at noon.",
+                body,
+            ),
+        ]);
+        assert_kept_breaks_as_fresh(&engine, &fallback, None);
+        assert_kept_breaks_as_fresh(&engine, &paragraph(spaced(body, 22.0), italic, code), None);
     }
 
     /// What is measured at a width lays out in as many lines at the
@@ -4066,6 +5131,91 @@ mod tests {
         });
     }
 
+    /// `backgroundClip: "text"` paints the gradient inside the glyphs of a
+    /// transparent text, and nothing of the box around them.
+    #[test]
+    fn background_clip_text_fills_only_the_glyphs() {
+        crate::gtk_test::run(|| {
+            let engine = PangoTextEngine::new("sans-serif".into());
+            let window = gtk::Window::new();
+            window.present();
+            assert!(crate::gtk_test::wait_until(|| window.surface().is_some()));
+            let view = NshView::new(1, nsh_core::ViewKind::Text);
+            window.set_child(Some(&view));
+            let style = ResolvedTextStyle {
+                font_size: Points(40.0),
+                color: nsh_core::Color(0),
+                ..ResolvedTextStyle::default()
+            };
+            let t = text(&[("MW", style)]);
+            let prepared = engine.prepare(&t);
+            let size = engine.measure(&prepared, None);
+            let layout = engine.layout(&prepared, size);
+            // Room around the text, which must stay clear.
+            let content = Bounds::new(nsh_core::geometry::point(Points(10.0), Points(10.0)), size);
+            set(&view, &Arc::new(t), &layout, content);
+            let (w, h) = (size.width.0 + 20.0, size.height.0 + 20.0);
+            let draw = |clip: bool| {
+                let mut s = nsh_core::Style::default();
+                s.set(
+                    "backgroundImage",
+                    nsh_core::StyleValue::Str("linear-gradient(#00ff00, #00ff00)"),
+                )
+                .unwrap();
+                if clip {
+                    s.set("backgroundClip", nsh_core::StyleValue::Str("text"))
+                        .unwrap();
+                }
+                {
+                    let mut state = view.state_mut();
+                    *state.style = s.view;
+                    state.frame = crate::gtk_test::frame(0.0, 0.0, w, h);
+                }
+                let snapshot = gtk::Snapshot::new();
+                view.draw(&snapshot);
+                let renderer = gsk::CairoRenderer::new().upcast::<gsk::Renderer>();
+                renderer.realize(window.surface().as_ref()).unwrap();
+                let bounds = gtk::graphene::Rect::new(0.0, 0.0, w.ceil(), h.ceil());
+                let texture = renderer.render_texture(snapshot.to_node().unwrap(), Some(&bounds));
+                renderer.unrealize();
+                let mut downloader = gtk::gdk::TextureDownloader::new(&texture);
+                downloader.set_format(gtk::gdk::MemoryFormat::R8g8b8a8Premultiplied);
+                let (bytes, stride) = downloader.download_bytes();
+                (
+                    bytes.to_vec(),
+                    stride,
+                    texture.width() as usize,
+                    texture.height() as usize,
+                )
+            };
+            // Unclipped, the gradient fills the whole box.
+            let (box_bytes, ..) = draw(false);
+            assert_eq!(&box_bytes[..4], &[0, 255, 0, 255]);
+            let (bytes, stride, tw, th) = draw(true);
+            let px = |x: usize, y: usize| &bytes[y * stride + x * 4..][..4];
+            // The box's corner, outside every glyph, is untouched.
+            assert_eq!(px(0, 0), &[0, 0, 0, 0]);
+            assert_eq!(px(tw - 1, th - 1), &[0, 0, 0, 0]);
+            let mut green = 0;
+            for y in 0..th {
+                for x in 0..tw {
+                    let [r, g, b, a] = <[u8; 4]>::try_from(px(x, y)).unwrap();
+                    // Only the gradient's color shows, at the glyphs' coverage.
+                    assert_eq!((r, b), (0, 0), "at {x},{y}");
+                    assert_eq!(g, a, "at {x},{y}");
+                    if a == 255 {
+                        green += 1;
+                    }
+                }
+            }
+            // Solid glyph insides take the gradient's color.
+            assert!(green > 50, "{green} glyph pixels");
+            // And far from all of the box.
+            assert!(green < tw * th / 2, "{green} of {}", tw * th);
+            window.destroy();
+        });
+    }
+
     /// Nothing of a hidden run is drawn: not its color emoji, its
     /// decorations or its shadow.
     #[test]
@@ -4162,6 +5312,43 @@ mod tests {
         });
     }
 
+    /// Text cut at a line break ends with one ellipsis glyph and nothing
+    /// after it, whatever ends or begins at the break: a run in a fallback
+    /// font, or a span.
+    #[test]
+    fn an_ellipsis_at_a_line_break_is_not_split() {
+        let engine = PangoTextEngine::new("sans-serif".into());
+        let style = ResolvedTextStyle::default();
+        let small = ResolvedTextStyle {
+            font_size: Points(9.0),
+            ..style
+        };
+        let shape = |parts: &[(&str, ResolvedTextStyle)]| {
+            let mut t = text(parts);
+            t.max_lines = 1;
+            t.ellipsize = EllipsizeMode::Tail;
+            let prepared = engine.prepare(&t);
+            // Cut, whole and cut again: the whole text's attributes are back
+            // in between.
+            let narrow = engine.measure(&prepared, Some(Points(300.0)));
+            let _ = engine.layout(&prepared, narrow);
+            assert_eq!(engine.measure(&prepared, Some(Points(300.0))), narrow);
+            (narrow.width, prepared.layout.unknown_glyphs_count())
+        };
+        for (cut, whole) in [
+            ("第一行\n第二行", "第一行…"),
+            ("第一行\n\n第二行", "第一行…"),
+            ("第一行\r\n第二行", "第一行…"),
+            ("First\n第二行", "First…"),
+            ("Hi 👋\nThere", "Hi 👋…"),
+        ] {
+            assert_eq!(shape(&[(cut, style)]), shape(&[(whole, style)]), "{cut:?}");
+        }
+        let whole = shape(&[("Title…", style)]);
+        assert_eq!(shape(&[("Title\n", style), ("Body", small)]), whole);
+        assert_eq!(shape(&[("Title\n", style), ("正文", small)]), whole);
+    }
+
     /// An end ellipsis follows no whitespace (#4681): Pango ends a cut line
     /// where its measurement lands, after a space too ("for the catalogue
     /// ..."). The whitespace is dropped and the ellipsis comes up to the
@@ -4253,12 +5440,19 @@ mod tests {
             !config(&engine).is_null(),
             "app fonts must not mutate the global config"
         );
-        assert!(!config(&other).is_null());
-        assert_ne!(
+        assert_eq!(
             config(&engine),
             config(&other),
-            "engines must own separate font configs"
+            "a new engine must reuse the app fonts' config, not load the system's again"
         );
+        // Another list of files gets a config of its own; the one the
+        // engines use is not changed.
+        let shared = config(&engine);
+        let file = font_file(data).unwrap();
+        let more = app_font_config(&[file.clone(), file]).expect("built");
+        assert_ne!(more.0, shared);
+        assert_eq!(config(&engine), shared);
+        assert_eq!(config(&other), shared);
         assert!(engine.register_font(b"not a font").is_err());
         let style = ResolvedTextStyle {
             font_family: Some(nsh_core::FontFamily::new("Pacifico")),
@@ -4429,6 +5623,173 @@ mod tests {
             );
         }
         MAIN_FONTS.with_borrow_mut(|fonts| *fonts = None);
+    }
+
+    /// Preparing a paragraph takes time by its length, also with several
+    /// fonts in it.
+    #[test]
+    #[ignore = "micro-benchmark; run with --ignored --nocapture"]
+    fn bench_prepare_mixed_paragraph() {
+        let engine = PangoTextEngine::new("sans-serif".into());
+        let style = ResolvedTextStyle {
+            font_size: Points(14.0),
+            ..Default::default()
+        };
+        for (name, piece) in [
+            (
+                "Chinese and Latin",
+                "\u{65b0}\u{7248} NSH \u{652f}\u{6301} Linux \u{548c} Windows\u{ff0c}",
+            ),
+            ("Latin", "The new version starts faster. "),
+        ] {
+            for chars in [500, 1000, 2000, 4000] {
+                let s: String = piece.chars().cycle().take(chars).collect();
+                let whole = text(&[(&s, style)]);
+                let mut times: Vec<_> = (0..15)
+                    .map(|_| {
+                        let start = std::time::Instant::now();
+                        std::hint::black_box(engine.prepare(&whole));
+                        start.elapsed()
+                    })
+                    .collect();
+                times.sort_unstable();
+                println!("{name}, {chars} characters: {:?}", times[7]);
+            }
+        }
+    }
+
+    /// The lines of a long paragraph of many spans, whose line heights and
+    /// rises go into a list made anew ([`REBUILT_ATTRS`]), are as each is
+    /// alone: fallback fonts, shifted runs, attachments and runs in visual
+    /// order (right-to-left text) among them.
+    #[test]
+    fn lines_of_many_spans_are_as_each_alone() {
+        let engine = PangoTextEngine::new("sans-serif".into());
+        let mut seed = 0x9e37_79b9_u32;
+        let mut pick = |n: usize| {
+            seed ^= seed << 13;
+            seed ^= seed >> 17;
+            seed ^= seed << 5;
+            seed as usize % n
+        };
+        let words = [
+            "let ",
+            "value",
+            "\u{65b0}\u{7248} ",
+            "NSH\u{652f}",
+            "\u{5e9}\u{5dc}\u{5d5}\u{5dd} ",
+            "\u{645}\u{631}\u{62d}\u{628}\u{627} x",
+            "\u{1f389}",
+        ];
+        for line_heights in [[0.0, 0.0], [22.0, 22.0], [22.0, 0.0]] {
+            let strut = ResolvedTextStyle {
+                font_size: Points(14.0),
+                line_height: Points(line_heights[0]),
+                ..Default::default()
+            };
+            let empty = || AttributedText {
+                paragraph_strut: Some(strut),
+                writing_direction: Some(false),
+                ..Default::default()
+            };
+            let mut whole = empty();
+            let mut alone = Vec::new();
+            for i in 0..120 {
+                if i > 0 {
+                    whole.push("\n", strut);
+                }
+                let mut line = empty();
+                for _ in 0..1 + pick(8) {
+                    let style = ResolvedTextStyle {
+                        font_size: Points([14.0, 12.0, 18.0][pick(3)]),
+                        font_weight: [400, 700][pick(2)],
+                        line_height: Points(line_heights[pick(2)]),
+                        baseline_shift: Points([0.0, 0.0, 0.0, 4.0, -3.0][pick(5)]),
+                        ..strut
+                    };
+                    if pick(6) == 0 {
+                        let size =
+                            nsh_core::geometry::size(Points(20.0), Points(8.0 + pick(30) as f32));
+                        whole.push_attachment(size, style);
+                        line.push_attachment(size, style);
+                    } else {
+                        let word = words[pick(words.len())];
+                        whole.push(word, style);
+                        line.push(word, style);
+                    }
+                }
+                alone.push(line);
+            }
+            assert!(whole.spans.len() > REBUILT_ATTRS);
+            let boxes = |t: &AttributedText| {
+                let prepared = engine.prepare(t);
+                let layout = engine.layout(&prepared, engine.measure(&prepared, None));
+                let layout = layout.downcast::<LinuxLayout>().unwrap();
+                let of = |l: &Line| (l.info.height.0, l.baseline - l.info.y.0);
+                layout.lines.iter().map(of).collect::<Vec<_>>()
+            };
+            let lines = boxes(&whole);
+            assert_eq!(lines.len(), alone.len());
+            for (i, (line, text)) in lines.iter().zip(&alone).enumerate() {
+                let one = boxes(text)[0];
+                assert!(
+                    (line.0 - one.0).abs() < 0.01 && (line.1 - one.1).abs() < 0.01,
+                    "line {i} of {line_heights:?}: {line:?}, alone {one:?}: {:?}",
+                    text.text
+                );
+            }
+        }
+    }
+
+    /// Preparing and measuring a paragraph of many spans, as highlighted
+    /// code and rich Markdown make them, takes time by their number.
+    #[test]
+    #[ignore = "micro-benchmark; run with --ignored --nocapture"]
+    fn bench_prepare_many_spans() {
+        let engine = PangoTextEngine::new("sans-serif".into());
+        let style = ResolvedTextStyle {
+            font_size: Points(14.0),
+            ..Default::default()
+        };
+        let bold = ResolvedTextStyle {
+            font_weight: 700,
+            ..style
+        };
+        let fixed = |s| ResolvedTextStyle {
+            line_height: Points(22.0),
+            ..s
+        };
+        let raised = ResolvedTextStyle {
+            baseline_shift: Points(4.0),
+            ..style
+        };
+        let latin = ["let ", "value "];
+        let mixed = ["\u{65b0}\u{7248} NSH ", "\u{652f}\u{6301} "];
+        for (name, parts, styles) in [
+            ("Latin", latin, [style, bold]),
+            ("Latin, lineHeight", latin, [fixed(style), fixed(bold)]),
+            ("Latin, baselineShift", latin, [style, raised]),
+            ("Chinese and Latin", mixed, [style, bold]),
+            (
+                "Chinese and Latin, lineHeight",
+                mixed,
+                [fixed(style), fixed(bold)],
+            ),
+        ] {
+            for spans in [1, 10, 100, 500, 1000, 2000] {
+                let pieces: Vec<_> = (0..spans).map(|i| (parts[i % 2], styles[i % 2])).collect();
+                let whole = text(&pieces);
+                let mut times: Vec<_> = (0..15)
+                    .map(|_| {
+                        let start = std::time::Instant::now();
+                        std::hint::black_box(engine.measure(&engine.prepare(&whole), None));
+                        start.elapsed()
+                    })
+                    .collect();
+                times.sort_unstable();
+                println!("{name}, {spans} spans: {:?}", times[7]);
+            }
+        }
     }
 
     #[test]
@@ -4664,6 +6025,101 @@ mod tests {
         assert!(rects[1].1 > rects[0].1);
     }
 
+    /// The text after a tab is drawn at the tab's stop, every 8 spaces, on
+    /// each line and whichever way the text is aligned.
+    #[test]
+    fn text_is_drawn_at_its_tab_stops() {
+        /// Where the glyphs of the text nodes under `node` start.
+        fn starts(node: &gsk::RenderNode, out: &mut Vec<f32>) {
+            if let Some(c) = node.downcast_ref::<gsk::ContainerNode>() {
+                (0..c.n_children()).for_each(|i| starts(&c.child(i), out));
+            } else if let Some(t) = node.downcast_ref::<gsk::TextNode>() {
+                let mut x = t.offset().x();
+                for g in t.glyphs() {
+                    out.push(x);
+                    x += from_pango(g.geometry().width());
+                }
+            }
+        }
+        crate::gtk_test::run(|| {
+            let engine = PangoTextEngine::new("sans-serif".into());
+            let style = ResolvedTextStyle::default();
+            let draw = |source: &str, align: TextAlign, width: f32| {
+                let mut t = text(&[(source, style)]);
+                t.align = align;
+                let prepared = engine.prepare(&t);
+                engine.measure(&prepared, Some(Points(width)));
+                let size = Size::new(Points(width), Points(100.0));
+                let layout = engine.layout(&prepared, size);
+                let l = layout.downcast::<LinuxLayout>().unwrap();
+                let content =
+                    Bounds::new(nsh_core::geometry::point(Points(0.0), Points(0.0)), size);
+                let mut drawn = Vec::new();
+                starts(&build(&t, l, content).unwrap(), &mut drawn);
+                // Where the caret stands before each letter: the glyphs are
+                // drawn there.
+                let mut laid_out = Vec::new();
+                for run in &l.runs {
+                    let mut x = run.x;
+                    for g in &run.glyphs {
+                        if g.id != GLYPH_EMPTY {
+                            laid_out.push(x);
+                        }
+                        x += from_pango(g.width);
+                    }
+                }
+                assert_eq!(drawn.len(), laid_out.len(), "{source:?}");
+                for (a, b) in drawn.iter().zip(&laid_out) {
+                    assert!(
+                        (a - b).abs() <= 0.51,
+                        "{source:?} {align:?}: drawn at {drawn:?}, laid out at {laid_out:?}"
+                    );
+                }
+                // The caret, a click and the highlight of each tab agree.
+                let mut clusters = Vec::new();
+                for line in &l.lines {
+                    l.line_clusters(line, &mut clusters);
+                    LinuxLayout::set_ends(line, &mut clusters);
+                    let tab = u16::from(b'\t');
+                    let units: Vec<u16> = source.encode_utf16().collect();
+                    // (One a line breaks after has no width, as a space.)
+                    for c in clusters
+                        .iter()
+                        .filter(|c| units[c.start as usize] == tab && c.end < line.info.end)
+                    {
+                        assert!(c.x1 > c.x0, "{source:?}: a tab without a width");
+                        let y = line.info.y.0 + 2.0;
+                        let near_left = l.hit_test(c.x0 + (c.x1 - c.x0) * 0.2, y);
+                        assert_eq!(near_left.offset, c.left_offset(), "{source:?}");
+                        let mut rects = Vec::new();
+                        l.range_rects(c.start..c.end, &mut rects);
+                        assert_eq!(rects.len(), 1, "{source:?}");
+                        let (x, w) = (rects[0].origin.x.0, rects[0].size.width.0);
+                        assert!((x - c.x0).abs() < 0.01 && (x + w - c.x1).abs() < 0.01);
+                    }
+                }
+                drawn
+            };
+            let space = engine
+                .measure(&engine.prepare(&text(&[("a a", style)])), None)
+                .width
+                - engine
+                    .measure(&engine.prepare(&text(&[("aa", style)])), None)
+                    .width;
+            let xs = draw("a\tb\tcc\td", TextAlign::Left, 400.0);
+            for (n, x) in [xs[1], xs[2], xs[4]].into_iter().enumerate() {
+                let stop = (n + 1) as f32 * 8.0 * space.0;
+                assert!((x - stop).abs() < 8.0, "{x} is not at {stop}");
+            }
+            draw("\ta\t\tb", TextAlign::Left, 400.0);
+            draw("aa\tbb cc\tdd ee\tff", TextAlign::Left, 70.0);
+            draw("א\tב\tגג", TextAlign::Auto, 200.0);
+            for align in [TextAlign::Center, TextAlign::Right] {
+                draw("a\tb\tcc\td", align, 200.0);
+            }
+        });
+    }
+
     #[test]
     fn carets_and_highlights() {
         let engine = PangoTextEngine::new("sans-serif".into());
@@ -4711,6 +6167,131 @@ mod tests {
         // Right to left: the right edge is the start.
         assert_eq!(l.hit_test(size.width.0 + 5.0, 2.0).offset, 0);
         assert_eq!(l.hit_test(-5.0, 2.0).offset, 9);
+    }
+
+    /// `verticalAlign` on a span (`baseline_shift`): its glyphs, background
+    /// and decorations are that far up, and its line grows where it
+    /// reaches past the line's other text (with a fixed `lineHeight`, past
+    /// that), as on the other platforms.
+    #[test]
+    fn a_shifted_run_moves_and_its_line_holds_it() {
+        let engine = PangoTextEngine::new("sans-serif".into());
+        let background = nsh_core::TextBackground {
+            color: nsh_core::Color(0xeeee_eeff),
+            radius: Points(0.0),
+            node: 4,
+            top: Default::default(),
+            bottom: Default::default(),
+        };
+        let shifted = |sup: &str, shift: f32, line_height: f32| {
+            let base = ResolvedTextStyle {
+                font_size: Points(14.0),
+                line_height: Points(line_height),
+                ..Default::default()
+            };
+            let small = ResolvedTextStyle {
+                font_size: Points(10.0),
+                baseline_shift: Points(shift),
+                background: Some(background),
+                ..base
+            };
+            text(&[("x", base), (sup, small), ("y", base)])
+        };
+        // The line's height and baseline, how far above it each run is, and
+        // the background's top and bottom below the shifted baseline.
+        let laid_out = |t: &AttributedText, width: Option<f32>| {
+            let prepared = engine.prepare(t);
+            // At another width first: lines broken from kept glyphs agree.
+            for width in [Some(300.0), Some(200.0), width] {
+                engine.measure(&prepared, width.map(Points));
+            }
+            let size = engine.measure(&prepared, width.map(Points));
+            let layout = engine.layout(&prepared, size);
+            let l = layout.downcast::<LinuxLayout>().unwrap();
+            let last = l.lines.last().unwrap();
+            let bottom = (last.info.y + last.info.height).0;
+            assert!((bottom - size.height.0).abs() < 0.01, "{bottom} {size:?}");
+            let line = &l.lines[0];
+            let runs = &l.runs[line.runs.clone()];
+            let ups: Vec<f32> = runs.iter().map(|r| line.baseline - r.baseline).collect();
+            let mut rects = Vec::new();
+            l.background_rects(t, |_, y, _, h, _, _| rects.push((y, h)));
+            let extents = runs[1].font.extents;
+            assert!(
+                (rects[0].0 - (runs[1].baseline - extents.0)).abs() < 0.01
+                    && (rects[0].1 - extents.0 - extents.1).abs() < 0.01,
+                "{rects:?}"
+            );
+            (line.info.height.0, line.baseline, ups)
+        };
+        let near = |a: f32, b: f32| (a - b).abs() < 0.02;
+        let at = |shift, line_height| laid_out(&shifted("2", shift, line_height), None);
+
+        let (flat, flat_base, ups) = at(0.0, 0.0);
+        assert_eq!(ups, [0.0, 0.0, 0.0]);
+        // A small shift stays within the 14 pt text's line.
+        let (height, base, ups) = at(2.0, 0.0);
+        assert!(
+            near(height, flat) && near(base, flat_base),
+            "{height} {flat}"
+        );
+        assert!(
+            near(ups[0], 0.0) && near(ups[1], 2.0) && near(ups[2], 0.0),
+            "{ups:?}"
+        );
+        // Past it, the line grows above or below by as much as it reaches.
+        let (height, base, ups) = at(12.0, 0.0);
+        assert!(near(height - flat, base - flat_base), "{height} {base}");
+        assert!(
+            base > flat_base + 7.0 && near(ups[1], 12.0),
+            "{base} {ups:?}"
+        );
+        let (taller, ..) = at(17.0, 0.0);
+        assert!(near(taller, height + 5.0), "{taller} {height}");
+        let (height, base, ups) = at(-9.0, 0.0);
+        assert!(
+            height > flat + 5.0 && near(base, flat_base),
+            "{height} {base}"
+        );
+        assert!(near(ups[1], -9.0), "{ups:?}");
+
+        // A fixed line height holds what fits, and grows for what does not.
+        let (_, fixed_base, _) = at(0.0, 24.0);
+        for shift in [4.0, -3.0] {
+            let (height, base, ups) = at(shift, 24.0);
+            assert!(
+                near(height, 24.0) && near(base, fixed_base),
+                "{height} {base}"
+            );
+            assert!(near(ups[1], shift), "{ups:?}");
+        }
+        assert!(at(20.0, 24.0).0 > 28.0 && at(-12.0, 24.0).0 > 28.0);
+
+        // A fallback font takes the same box, a wrapped line without the
+        // span is as tall as ever, and a line of shifted text alone keeps
+        // the fixed line height.
+        let latin = laid_out(&shifted("2", 12.0, 0.0), None);
+        let cjk = laid_out(&shifted("中", 12.0, 0.0), None);
+        assert!(
+            near(latin.0, cjk.0) && near(latin.1, cjk.1),
+            "{latin:?} {cjk:?}"
+        );
+        let mut t = shifted("2", 12.0, 0.0);
+        t.push(" and more words", t.spans[0].style);
+        let prepared = engine.prepare(&t);
+        for width in [300.0, 60.0] {
+            let size = engine.measure(&prepared, Some(Points(width)));
+            let lines = engine.lines(&engine.layout(&prepared, size));
+            assert!(near(lines[0].height.0, latin.0), "{lines:?}");
+            assert_eq!(lines.len() > 1, width < 100.0);
+            for line in &lines[1..] {
+                assert!(near(line.height.0, flat), "{lines:?}");
+            }
+        }
+        let mut alone = AttributedText::default();
+        alone.push("2", shifted("2", 4.0, 24.0).spans[1].style);
+        let height = engine.measure(&engine.prepare(&alone), None).height;
+        assert!(near(height.0, 24.0), "{height:?}");
     }
 
     #[test]
@@ -4778,6 +6359,52 @@ mod fallback_tests {
         t
     }
 
+    /// Glyphs taller than their line, or than a frame rounded down, are not
+    /// cut at the frame; lines past a short frame are.
+    #[test]
+    fn glyphs_past_their_frame_widen_the_clip() {
+        let engine = PangoTextEngine::new("sans-serif".into());
+        let overflow = |s: &str, line_height: f32, frame: Option<f32>| {
+            let mut t = one(s);
+            t.spans[0].style.line_height = Points(line_height);
+            let prepared = engine.prepare(&t);
+            let size = engine.measure(&prepared, None);
+            let layout = engine.layout(&prepared, size);
+            let layout = layout.downcast::<LinuxLayout>().unwrap();
+            layout_vertical_overflow(&t, layout, 0.0, frame.unwrap_or(size.height.0))
+        };
+        let (above, below) = overflow("ÅÉ gjpqy", 10.0, None);
+        assert!(above > 0.0 && below > 0.0, "tight: {above} {below}");
+        assert_eq!(overflow("ÅÉ gjpqy", 40.0, None), (0.0, 0.0), "loose");
+        let natural = {
+            let t = one("gjpqy");
+            engine.measure(&engine.prepare(&t), None).height.0
+        };
+        let rounded = overflow("gjpqy", 0.0, Some(natural - 0.5));
+        assert_eq!(rounded, (0.0, 1.0), "a frame rounded down");
+        // A line height so tight that the baseline is at the box's bottom, in
+        // the frame it measures and in one rounded down.
+        for (font_size, line_height) in [(24.0, 16.0), (28.0, 20.0), (36.0, 24.0), (48.0, 32.0)] {
+            let mut t = one("gjpqy");
+            t.spans[0].style.font_size = Points(font_size);
+            t.spans[0].style.line_height = Points(line_height);
+            let prepared = engine.prepare(&t);
+            let size = engine.measure(&prepared, None);
+            let layout = engine.layout(&prepared, size);
+            let l = layout.downcast::<LinuxLayout>().unwrap();
+            let bottom = l.lines[0].baseline + l.runs[0].font.extents.1;
+            for frame in [size.height.0, size.height.0.floor(), size.height.0 - 0.9] {
+                let (_, below) = layout_vertical_overflow(&t, l, 0.0, frame);
+                assert!(
+                    frame + below >= bottom,
+                    "{font_size}/{line_height} in {frame}: {below} below, glyphs to {bottom}"
+                );
+            }
+        }
+        let cut = overflow("one\ntwo\nthree", 40.0, Some(40.0));
+        assert_eq!(cut, (0.0, 0.0), "lines past the frame");
+    }
+
     #[test]
     fn fallback_fonts_keep_the_line_height() {
         let engine = PangoTextEngine::new("sans-serif".into());
@@ -4812,6 +6439,87 @@ mod fallback_tests {
         let (h, b, runs) = line("机器 macbook");
         assert_eq!((h, b), (height, baseline), "mixed");
         assert!(runs.iter().all(|&r| r == baseline), "mixed runs");
+    }
+
+    /// A line without a `lineHeight` holds its font's line gap, half above
+    /// and half below, as a browser's does: lines without text and ones
+    /// in a fallback font too.
+    #[test]
+    fn natural_lines_hold_the_font_line_gap() {
+        let engine = PangoTextEngine::new("Liberation Sans".into());
+        let desc = font_description(&one("a").spans[0].style, &engine.ui_family);
+        let family = engine
+            .ltr
+            .load_font(&desc)
+            .and_then(|f| f.describe().family());
+        if family.as_deref() != Some("Liberation Sans") {
+            return; // Not installed: another font may have no gap.
+        }
+        let m = engine.natural_metrics(&engine.ltr, &desc);
+        assert!(m.gap > 0, "Liberation Sans has a line gap");
+        let line = from_pango(m.ascent + m.descent + m.gap);
+        let height = |s: &str| engine.measure(&engine.prepare(&one(s)), None).height.0;
+        for (s, lines) in [
+            ("Grace", 1),
+            ("a\nb", 2),
+            ("a\n\nb", 3),
+            ("a\n", 2),
+            ("你好", 1),
+        ] {
+            let (got, want) = (height(s), line * lines as f32);
+            assert!((got - want).abs() < 0.01, "{s:?}: {got}, not {want}");
+        }
+        let prepared = engine.prepare(&one("Grace"));
+        let layout = engine.layout(&prepared, engine.measure(&prepared, None));
+        let baseline = layout.downcast::<LinuxLayout>().unwrap().lines[0].baseline;
+        assert!((baseline - from_pango(m.ascent + m.gap / 2)).abs() < 0.01);
+    }
+
+    /// Lines without characters (an empty text's, the one after a final
+    /// break) are as tall as ones with some, with a `lineHeight` or without,
+    /// around the same baseline.
+    #[test]
+    fn lines_without_text_keep_the_line_height() {
+        let engine = PangoTextEngine::new("sans-serif".into());
+        // Each line's top, height and baseline, and the caret at its start.
+        let lines = |s: &str, line_height: f32| {
+            let style = ResolvedTextStyle {
+                font_size: Points(14.0),
+                line_height: Points(line_height),
+                ..Default::default()
+            };
+            let mut t = AttributedText {
+                paragraph_strut: Some(style),
+                ..Default::default()
+            };
+            t.push(s, style);
+            let prepared = engine.prepare(&t);
+            let size = engine.measure(&prepared, Some(Points(200.0)));
+            let layout = engine.layout(&prepared, size);
+            let layout = layout.downcast::<LinuxLayout>().unwrap();
+            let lines: Vec<_> = layout
+                .lines
+                .iter()
+                .map(|l| {
+                    let caret =
+                        layout.caret_rect(TextPosition::new(l.info.start, Default::default()));
+                    (l.info.y, l.info.height, l.baseline, caret)
+                })
+                .collect();
+            (size.height, lines)
+        };
+        for line_height in [0.0, 20.0, 40.0] {
+            for (without, with) in [("", "x"), ("a\n", "a\nx"), ("\n", "x\nx")] {
+                let got = lines(without, line_height);
+                assert_eq!(got, lines(with, line_height), "{without:?} {line_height}");
+                if line_height > 0.0 {
+                    let count = got.1.len() as f32;
+                    assert!((got.0.0 - line_height * count).abs() < 0.01, "{got:?}");
+                }
+            }
+        }
+        // Shorter than the font too.
+        assert_eq!(lines("", 8.0).0, Points(8.0));
     }
 
     /// Pango aligns a line's runs to the baseline of the run that starts
@@ -4898,6 +6606,7 @@ mod font_rendering_tests {
         let manual = FontRendering {
             hint_style: HintStyle::Full,
             hint_metrics: true,
+            manual: true,
             ..default
         };
         let layout = font_options(manual, false).unwrap();
@@ -4906,5 +6615,90 @@ mod font_rendering_tests {
         let font_map = pangocairo::FontMap::new();
         assert!(context(&font_map, manual, false).is_round_glyph_positions());
         assert!(!context(&font_map, default, false).is_round_glyph_positions());
+    }
+
+    #[test]
+    fn cff_unhinted_draw_gates_on_automatic_unhinted_metrics() {
+        let default = FontRendering::default();
+        assert!(should_unhint_cff_draw(default));
+        assert!(!should_unhint_cff_draw(FontRendering {
+            hint_metrics: true,
+            ..default
+        }));
+        assert!(!should_unhint_cff_draw(FontRendering {
+            hint_style: HintStyle::None,
+            ..default
+        }));
+        assert!(!should_unhint_cff_draw(FontRendering {
+            manual: true,
+            ..default
+        }));
+    }
+
+    #[test]
+    fn is_cff_sfnt_detects_otf_and_ttc_headers() {
+        use std::io::Cursor;
+
+        assert!(is_cff_sfnt(Cursor::new(b"OTTO\x00\x01\x00\x00")));
+        assert!(!is_cff_sfnt(Cursor::new(b"\x00\x01\x00\x00\x00\x0c")));
+        assert!(!is_cff_sfnt(Cursor::new(b"true\x00\x01\x00\x00")));
+        assert!(!is_cff_sfnt(Cursor::new(b"")));
+        assert!(!is_cff_sfnt(Cursor::new(b"OT")));
+
+        let make_ttc = |num_fonts: u32, face_magic: &[u8; 4]| {
+            let mut buf = Vec::new();
+            buf.extend_from_slice(b"ttcf");
+            buf.extend_from_slice(&0x0001_0000_u32.to_be_bytes());
+            buf.extend_from_slice(&num_fonts.to_be_bytes());
+            buf.extend_from_slice(&16_u32.to_be_bytes());
+            buf.extend_from_slice(face_magic);
+            buf
+        };
+        assert!(is_cff_sfnt(Cursor::new(make_ttc(1, b"OTTO"))));
+        assert!(!is_cff_sfnt(Cursor::new(make_ttc(1, b"\x00\x01\x00\x00"))));
+        assert!(!is_cff_sfnt(Cursor::new(make_ttc(0, b"OTTO"))));
+        assert!(!is_cff_sfnt(Cursor::new(b"ttcf\x00\x01\x00\x00")));
+    }
+
+    #[test]
+    fn main_font_uses_unhinted_context_only_for_cff_faces() {
+        use pangocairo::prelude::PangoCairoFontExt;
+
+        let default = FontRendering::default();
+        assert!(should_unhint_cff_draw(default));
+        let map = pangocairo::FontMap::default();
+        let probe_ctx = context(&map, default, true);
+        let hint_style_of = |font: &pango::Font| {
+            let cairo_font = font
+                .clone()
+                .downcast::<pangocairo::Font>()
+                .expect("pangocairo font");
+            cairo_font
+                .scaled_font()
+                .unwrap()
+                .font_options()
+                .unwrap()
+                .hint_style()
+        };
+
+        let cff_desc = pango::FontDescription::from_string("Noto Sans CJK SC 13px");
+        if let Some(cff_probe) = map.load_font(&probe_ctx, &cff_desc)
+            && let Some(path) = font_file_of(&cff_probe)
+            && is_cff_font_file(&path)
+        {
+            let loaded = main_font(&Arc::<str>::from(format!("Noto Sans CJK SC 13px\n{path}")))
+                .expect("Noto Sans CJK SC loaded");
+            assert_eq!(hint_style_of(&loaded), HintStyle::None);
+        }
+
+        let ttf_desc = pango::FontDescription::from_string("DejaVu Sans 13px");
+        if let Some(ttf_probe) = map.load_font(&probe_ctx, &ttf_desc)
+            && let Some(path) = font_file_of(&ttf_probe)
+            && !is_cff_font_file(&path)
+        {
+            let loaded = main_font(&Arc::<str>::from(format!("DejaVu Sans 13px\n{path}")))
+                .expect("DejaVu Sans loaded");
+            assert_eq!(hint_style_of(&loaded), HintStyle::Slight);
+        }
     }
 }
