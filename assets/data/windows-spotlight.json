@@ -82,6 +82,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "CN"
       ],
       "title": "美丽的稻田",
@@ -168,12 +169,13 @@
     {
       "id": "spotlight-c00d85f05cafb7e14ee59f19331b930cd88ad97424b7d136f46ad4de679ec7ba",
       "date": "2026-12-17",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b1587793-f5c7-0a0f-fe5a-509dfd20c268_desktop-b024_ds_manuelantonioparkcr_gettyimages-1497653867_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/85ce6e8b-701b-f8fa-8c6f-b638cd6ea7e2_desktop-b024_ds_manuelantonioparkcr_gettyimages-1497653867_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BR",
         "CN",
+        "NO",
         "US"
       ],
       "title": "Um pequeno paraíso",
@@ -529,7 +531,7 @@
     {
       "id": "spotlight-d5bab228c7d1c243cbe1f4dddfac7386f9560db41a42be515dd4128c9ed9984e",
       "date": "2026-12-15",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/51f78d1d-fe92-5e50-7334-20ea8d0e17b5_desktop-b021_ds_elpenoncolombia_shutterstock_466223870_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c2d111d8-5c74-eb16-d2d0-2b6804cc9a8e_desktop-b021_ds_elpenoncolombia_shutterstock_466223870_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -1342,6 +1344,7 @@
       "height": 2160,
       "markets": [
         "BE",
+        "CA",
         "CN",
         "US"
       ],
@@ -1641,12 +1644,13 @@
     {
       "id": "spotlight-80582bcda1866da9ac7cd79c52530494310c52a3b8ce6c5f7ad4a03feac1fcbd",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/46dfce51-b846-a417-31f8-14b52e99d031_desktop-b018_ds_chamonixfrance_gettyimages-168857735_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/07c05a15-fd51-5986-5c0c-5b1ff9bbbe47_desktop-b018_ds_chamonixfrance_gettyimages-168857735_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CH",
         "CN",
+        "NO",
         "TW",
         "US"
       ],
@@ -1771,10 +1775,11 @@
       "title": "Where 'bergs are born",
       "description": "As the ice caps around it have slowly shrunk, the iceberg-laden lake known as Jökulsárlón has only grown wider and deeper. The lake began forming in the 1930s as meltwater filled the recesses left by Breiðamerkurjökull glacier, which began retreating in the 19th century. In recent decades, glacial melting has kicked into high gear, reportedly doubling Jökulsárlón in size from the 1990s to the mid-2000s. Though its growth is a reminder of threats facing glaciers worldwide, it's rightfully a popular attraction: Visitors are often lucky enough to witness the 'birth' of icebergs as they calve off Breiðamerkurjökull and splash into the open water.",
       "copyright": "© Cavan Images / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/68b1c422-0124-6f97-c5e3-bb89f0cf082f_desktop-b023_ds_jokulsarlonlakeiceland_superstock_5514-48128164_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4a46db8e-6214-a531-774f-fc457d40f1a0_desktop-b023_ds_jokulsarlonlakeiceland_superstock_5514-48128164_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "CH",
         "HK",
         "IT",
@@ -3111,6 +3116,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "CN",
         "HK",
         "US"
@@ -3123,7 +3129,7 @@
       "title": "田园诗般与世隔绝的美景",
       "description": "你可能会认为，如此令人惊叹的美景会被游客挤得水泄不通，但拉拉里亚海滩有一道进入壁垒：爱琴海。这个引人瞩目的地方与世隔绝，意味着你需要租船或乘船才能抵达，因此与斯基亚索斯岛上的 60 多个海滩相比，前往拉拉里亚海滩可能颇为麻烦。即便如此，由于拥有著名的岩石拱门和宁静的碧蓝海水，拉拉里亚海滩依然是这个希腊小岛的必游景点之一。",
       "copyright": "© SHansche / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8c023fc5-2618-78a4-482b-1bb301f6ae5e_desktop-b018_ds_lalariabeachgreece_gettyimages-1904348386_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a801311d-f625-d539-8805-c6f0cf6cc5a5_desktop-b018_ds_lalariabeachgreece_gettyimages-1904348386_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3863,6 +3869,7 @@
         "BE",
         "CN",
         "IN",
+        "NO",
         "US"
       ],
       "card": "3c9e9f7f465eaf12616d28ce33b71d5a0b63c06cc229c0106a78661fc35e795c"
@@ -4196,10 +4203,11 @@
       "title": "An Old Town aglow",
       "description": "Streetlights brighten the byways and plazas of this pleasant peninsula-on-a-peninsula-on-a-peninsula. Rovinj, Croatia, is encircled by the mild Adriatic Sea on the west coast of Istria, a large peninsula jutting off the much larger Balkan Peninsula. Perusing the Old Town's many streets and alleys, you'll hear chitchat in Croatian, a bit of Italian, and maybe even a smidge of Istriot—a now-rare Romance language once widely spoken in this diverse region of Europe.",
       "copyright": "© Vicki Jauron, Babylon and Beyond Photography / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f19d42d7-cb24-d6a0-6ad2-fce42d78f414_desktop-b017_ds_rovinjoldtowncroatia_gettyimages-1698558920_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/77c912a2-a46d-1a18-1371-d3b4c1e6084e_desktop-b017_ds_rovinjoldtowncroatia_gettyimages-1698558920_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "CN",
         "KR",
         "MX",
@@ -4826,7 +4834,7 @@
       "title": "Sailing into sunset",
       "description": "Check out the western coast of Türkiye on a map (or chart, if you happen to be on a boat) and you'll find a long, tangled line defined by countless promontories and peninsulas. Additionally, the adjacent Aegean Sea is specked with numerous islands, making for a mélange of straits, channels, inlets, and bays that's a playground for sailors. Our photo subject, sailing westward into the sunset, is on course for an international journey: Most of the larger islands in these parts belong not to Türkiye but its seaward neighbor Greece.",
       "copyright": "© Anton Petrus / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/56961aa7-2db7-e0e7-83ab-9cea73719c20_desktop-b025_ds_marmaristurkiye_gettyimages-1477994342_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/903d7716-8753-d7a3-2a94-2cf2d76a9da2_desktop-b025_ds_marmaristurkiye_gettyimages-1477994342_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5868,6 +5876,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "CN",
         "NZ",
         "TW",
@@ -5939,6 +5948,7 @@
       "height": 2160,
       "markets": [
         "AT",
+        "BR",
         "DE",
         "NZ",
         "US",
@@ -6990,6 +7000,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "CN",
         "DE",
         "HK",
@@ -7126,7 +7137,7 @@
       "title": "哇啊！我是说，“谁”在那儿？",
       "description": "想象一下树中的猫头鹰 - 是不是和你脑海中浮现的画面不太一样？在象征着智慧的广阔的猫头鹰世界里，这只探头探脑的小家伙有点特立独行。与它们夜间活动的表亲不同，穴小鸮常常在大白天活动，大部分时间都在地面上度过，比起森林树冠上的高枝，更喜欢舒适的隐蔽洞穴。虽然这种猫头鹰自己不会挖洞，但它们可是循环利用的高手，乐于在草原犬鼠和獾的废弃洞穴、空心的树桩和倒木以及其他临时栖所中筑巢。",
       "copyright": "© Rainard Pearson P / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b92e9bac-60aa-6dbf-0a9d-6ea67daf8a35_desktop-b021_ds_burrowingowlga_gettyimages-2112141429_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5baf91a6-a385-548c-10fa-5b597bb4f6b7_desktop-b021_ds_burrowingowlga_gettyimages-2112141429_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -7134,6 +7145,7 @@
         "CN",
         "ES",
         "GB",
+        "US",
         "ZA"
       ],
       "card": "46e4bd1df237aa36c7d960b4c6ad77f8d86ba7a8186be362ba87780a965ad34b"
