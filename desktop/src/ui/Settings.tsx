@@ -1,4 +1,5 @@
 import { appInfo, Clipboard, computed, linkedSignal, Scroll, signal, View, windowSize } from "nsh";
+import { forgetTiles } from "./Thumbnail";
 import { screens as displays } from "./WallpaperAction";
 import { FileDialog } from "nsh/desktop";
 import type { JSX } from "nsh";
@@ -430,6 +431,7 @@ export function Settings() {
                   press={() =>
                     run(async () => {
                       await Library.clearThumbnailCache();
+                      forgetTiles();
                       await load();
                       if (source()) await refresh();
                     })

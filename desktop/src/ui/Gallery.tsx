@@ -29,7 +29,7 @@ import { canApply, photoMotion, run, smoothWheel, t } from "../preferences";
 import { Library } from "wallpaper-native";
 import { Action, GlassAction } from "./Action";
 import { captionShade, GlassToolbar, glass, glassPress, PhotoLens } from "./Glass";
-import { releasePreview, Thumbnail } from "./Thumbnail";
+import { requestTile, releasePreview, Thumbnail } from "./Thumbnail";
 
 const positions = new Map<string, number>();
 const slideDurationMs = 4000;
@@ -459,7 +459,7 @@ export function Preview(props: { photo: Photo }) {
     }
     if (id) {
       Library.focusSpotlight(id);
-      void Library.spotlightThumbnail(id).then((value) => {
+      void requestTile(id).then((value) => {
         if (current && !settled && !displayed && value) placeholder.set(value);
       }).catch(() => {});
       void Library.spotlightPreview(id).then(display).catch((error) => finish(false, error));

@@ -1,6 +1,6 @@
 import { createMotion, effect, Image, signal, View } from "nsh";
 import { Library } from "wallpaper-native";
-import { releasePreview } from "./Thumbnail";
+import { requestTile, releasePreview } from "./Thumbnail";
 import { photoMotion } from "../preferences";
 import { photoKey, type Photo } from "../library";
 import { Text } from "./Text";
@@ -40,7 +40,7 @@ export function CarouselImage(props: { photo: Photo; side?: boolean; shown?: (ph
     // connection and never ask for an original just to blur a side panel.
     const poster = Library.spotlightPoster(id);
     if (poster) show(next, poster);
-    void Library.spotlightThumbnail(id).then((url) => {
+    void requestTile(id).then((url) => {
       if (!mounted || layers[next]()?.id !== id) return;
       if (poster) {
         if (url && url !== poster) sources[next].set(url);

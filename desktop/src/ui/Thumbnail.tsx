@@ -2,10 +2,11 @@ import { computed, effect, Image, linkedSignal } from "nsh";
 import { Library } from "wallpaper-native";
 
 // Preserve hot cards when scrolling back across the 120-image boundary.
+const CARD_LIMIT = 120;
 const visible = new Map<string, number>();
 const recent = new Set<string>();
 function trimThumbnails() {
-  if (recent.size <= 120) return;
+  if (recent.size <= CARD_LIMIT) return;
   for (const url of recent) {
     if (visible.has(url)) continue;
     recent.delete(url);
@@ -15,12 +16,29 @@ function trimThumbnails() {
       for (const mounted of visible.keys()) recent.add(mounted);
       return;
     }
-    if (recent.size <= 120) return;
+    if (recent.size <= CARD_LIMIT) return;
   }
 }
 export function releasePreview(url: string) {
   if (url && !recent.has(url) && !Library.releaseImage(url)) Library.trimImages();
 }
+// A virtual row can return several times per second. A decoded disk tile
+// already in the LRU needs neither another base64 poster nor a Rust round trip.
+// Keep only short file URIs, never a second copy of the image or its bytes.
+const tiles = new Map<string, string>();
+const requests = new Map<string, Promise<string>>();
+export function forgetTiles() {
+  tiles.clear();
+}
+export function requestTile(id: string): Promise<string> {
+  const pending = requests.get(id);
+  if (pending) return pending;
+  const request = Promise.resolve(Library.spotlightThumbnail(id))
+    .finally(() => requests.delete(id));
+  requests.set(id, request);
+  return request;
+}
+
 // Skip queued decodes when their virtual rows have already left the screen.
 // Allow a short settling interval for verified offline tiles. A fast fling
 // should not consume the mirror quota or outrun the newly visible page.
@@ -35,16 +53,22 @@ function pump() {
 }
 
 export function Thumbnail(props: { src: string; spotlightId?: string; failed?: () => void }) {
-  const poster = computed(() => props.spotlightId ? Library.spotlightPoster(props.spotlightId) : "");
-  const src = linkedSignal(() => props.spotlightId ? poster() : props.src);
+  const stale = linkedSignal(() => { void props.spotlightId; return false; });
+  const warm = computed(() => {
+    const id = props.spotlightId;
+    const file = id && !stale() ? tiles.get(id) : undefined;
+    return file && recent.has(file) ? file : "";
+  });
+  const poster = computed(() => props.spotlightId && !warm() ? Library.spotlightPoster(props.spotlightId) : "");
+  const src = linkedSignal(() => props.spotlightId ? warm() || poster() : props.src);
   effect(() => {
     const id = props.spotlightId;
-    if (!id) return;
+    if (!id || warm()) return;
     const immediate = poster();
     let mounted = true;
     const load = async () => {
       try {
-        const value = await Library.spotlightThumbnail(id);
+        const value = await requestTile(id);
         if (mounted && value) src.set(value);
       } catch {
         if (mounted && !immediate) props.failed?.();
@@ -74,10 +98,23 @@ export function Thumbnail(props: { src: string; spotlightId?: string; failed?: (
       trimThumbnails();
     };
   });
+  function decoded() {
+    const id = props.spotlightId, file = src();
+    if (!id || !file.startsWith("file:")) return;
+    tiles.delete(id);
+    tiles.set(id, file);
+    if (tiles.size > CARD_LIMIT) tiles.delete(tiles.keys().next().value!);
+  }
   function failed() {
-    if (poster() && src() !== poster()) src.set(poster());
+    const id = props.spotlightId;
+    if (id) tiles.delete(id);
+    if (warm()) {
+      // The disk cache can be evicted between visits. Re-enter the normal
+      // poster -> verified tile path once, even if the user never scrolls.
+      stale.set(true);
+    } else if (poster() && src() !== poster()) src.set(poster());
     else props.failed?.();
   }
   return <Image src={src() || undefined} placeholder={src() !== poster() ? poster() || undefined : undefined}
-    fadeDuration={0} onError={failed} style={{ width: "100%", aspectRatio: 16 / 9 }} />;
+    fadeDuration={0} onLoad={decoded} onError={failed} style={{ width: "100%", aspectRatio: 16 / 9 }} />;
 }

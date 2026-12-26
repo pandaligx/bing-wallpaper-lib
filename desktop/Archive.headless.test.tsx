@@ -484,6 +484,36 @@ test("recovers a thumbnail on the same page and applies a one-time monitor selec
   await app.waitFor("close-local", {state:"gone"});
 });
 
+test("shares one pending Spotlight tile between the grid, carousel and viewer", async () => {
+  const id = "spotlight-" + "d".repeat(64);
+  const item = { id, date: "2026-12-11", headline: "Mountains", width: 3840, height: 2160,
+    thumbnail: "", preview: "", description: "" };
+  const pixel = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="36"/>');
+  let calls = 0;
+  let release!: (url: string) => void;
+  const tile = new Promise<string>(resolve => { release = resolve; });
+  const app = await open("./App.tsx", {
+    platform: "windows", clock: {}, reducedMotion: true,
+    modules: { "wallpaper-native": {
+      "Library.source": "", "Library.catalog": JSON.stringify([item]), "Library.favorites": "[]",
+      "Library.spotlightPoster": pixel, "Library.spotlightPreview": () => pixel,
+      "Library.spotlightThumbnail": () => { calls++; return tile; },
+    } },
+  });
+  await app.press("collection-spotlight");
+  await app.waitFor("photo-" + id);
+  await app.clock!.runFor(120);
+  await app.press("photo-" + id);
+  await app.waitFor("preview-original");
+  expect(calls).toBe(1);
+  release(pixel);
+  await app.press("close-preview");
+  await app.waitFor("close-preview", { state: "gone" });
+  await app.press("photo-" + id);
+  await app.waitFor("preview-original");
+  expect(calls).toBe(2);
+});
+
 test("centers the progress ring during a slow original and offers a retry on failure", async () => {
   const ids = ["a", "b", "c"].map(n => "spotlight-" + n.repeat(64));
   const items = ids.map((id, i) => ({
