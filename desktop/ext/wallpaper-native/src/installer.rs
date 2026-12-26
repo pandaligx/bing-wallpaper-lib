@@ -175,7 +175,9 @@ pub fn last_error() -> Result<String> {
             match fs::remove_file(&file) {
                 Ok(()) => {}
                 Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(String::new()),
-                Err(e) => return Err(e).with_context(|| format!("清理更新错误记录 {}", file.display())),
+                Err(e) => {
+                    return Err(e).with_context(|| format!("清理更新错误记录 {}", file.display()));
+                }
             }
             Ok(text)
         }

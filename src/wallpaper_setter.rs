@@ -1,18 +1,18 @@
 //! 通过 Windows API 将指定图片设置为桌面壁纸。
 
-use anyhow::{bail, Context, Result};
+use anyhow::{Context, Result, bail};
 use std::os::windows::ffi::OsStrExt;
 use std::path::Path;
-use windows::core::{Error, HRESULT, PCWSTR};
 use windows::Win32::Foundation::{E_FAIL, E_INVALIDARG, RECT};
 use windows::Win32::System::Com::{
-    CoCreateInstance, CoInitializeEx, CoTaskMemFree, CoUninitialize, CLSCTX_ALL,
-    COINIT_APARTMENTTHREADED,
+    CLSCTX_ALL, COINIT_APARTMENTTHREADED, CoCreateInstance, CoInitializeEx, CoTaskMemFree,
+    CoUninitialize,
 };
 use windows::Win32::UI::Shell::{DesktopWallpaper, IDesktopWallpaper};
 use windows::Win32::UI::WindowsAndMessaging::{
-    SystemParametersInfoW, SPIF_SENDWININICHANGE, SPIF_UPDATEINIFILE, SPI_SETDESKWALLPAPER,
+    SPI_SETDESKWALLPAPER, SPIF_SENDWININICHANGE, SPIF_UPDATEINIFILE, SystemParametersInfoW,
 };
+use windows::core::{Error, HRESULT, PCWSTR};
 
 const RPC_E_CHANGED_MODE: HRESULT = HRESULT(0x8001_0106u32 as i32);
 
@@ -103,8 +103,10 @@ pub fn list_monitors() -> Result<Vec<MonitorInfo>> {
         let id = id.with_context(|| format!("显示器 {} 标识不是合法字符串", index + 1))?;
 
         let id_wide = to_wide(std::ffi::OsStr::new(&id));
-        let Some(rect) = attached_rect(unsafe { wallpaper.GetMonitorRECT(PCWSTR(id_wide.as_ptr())) })
-            .with_context(|| format!("读取显示器 {} 尺寸失败", index + 1))? else {
+        let Some(rect) =
+            attached_rect(unsafe { wallpaper.GetMonitorRECT(PCWSTR(id_wide.as_ptr())) })
+                .with_context(|| format!("读取显示器 {} 尺寸失败", index + 1))?
+        else {
             continue;
         };
         let width = rect.right - rect.left;
@@ -166,7 +168,8 @@ pub fn set_wallpaper_for_monitor(path: &Path, monitor_id: &str) -> Result<()> {
     let wallpaper_wide = to_wide(std::ffi::OsStr::new(&cleaned));
     let monitor_wide = to_wide(std::ffi::OsStr::new(monitor_id));
     let (_apartment, wallpaper) = desktop_wallpaper()?;
-    if attached_rect(unsafe { wallpaper.GetMonitorRECT(PCWSTR(monitor_wide.as_ptr())) })?.is_none() {
+    if attached_rect(unsafe { wallpaper.GetMonitorRECT(PCWSTR(monitor_wide.as_ptr())) })?.is_none()
+    {
         bail!("所选显示器已断开或暂时不可用；请重新连接后再试");
     }
 
@@ -186,12 +189,19 @@ mod tests {
 
     #[test]
     fn missing_displays_leave_the_attached_desktop_available() {
-        let connected = RECT { left: -1920, top: 0, right: 0, bottom: 1080 };
+        let connected = RECT {
+            left: -1920,
+            top: 0,
+            right: 0,
+            bottom: 1080,
+        };
         assert_eq!(attached_rect(Ok(connected)).unwrap(), Some(connected));
         assert_eq!(attached_rect(Ok(RECT::default())).unwrap(), None);
         for code in [E_FAIL, E_INVALIDARG] {
             assert_eq!(attached_rect(Err(Error::from(code))).unwrap(), None);
         }
-        assert!(attached_rect(Err(Error::from(windows::Win32::Foundation::E_ACCESSDENIED))).is_err());
+        assert!(
+            attached_rect(Err(Error::from(windows::Win32::Foundation::E_ACCESSDENIED))).is_err()
+        );
     }
 }

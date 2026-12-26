@@ -239,7 +239,9 @@ fn runtime_status_text(language: LanguagePreference, status: RuntimeStatus) -> &
             RuntimeStatus::FavoriteRemoved => "Removed from favorites",
             RuntimeStatus::Enabled => "Setting enabled",
             RuntimeStatus::Disabled => "Setting disabled",
-            RuntimeStatus::MinimizedToTray => "Minimized to the system tray; right-click the tray icon to exit",
+            RuntimeStatus::MinimizedToTray => {
+                "Minimized to the system tray; right-click the tray icon to exit"
+            }
             RuntimeStatus::Downloading => "Downloading wallpaper...",
             RuntimeStatus::DownloadComplete => "Download completed",
             RuntimeStatus::SettingWallpaper => "Setting the wallpaper...",
@@ -260,7 +262,9 @@ fn runtime_status_text(language: LanguagePreference, status: RuntimeStatus) -> &
             RuntimeStatus::FavoriteRemoved => "お気に入りから削除しました",
             RuntimeStatus::Enabled => "設定を有効にしました",
             RuntimeStatus::Disabled => "設定を無効にしました",
-            RuntimeStatus::MinimizedToTray => "システムトレイに最小化しました。終了するにはトレイアイコンを右クリックしてください",
+            RuntimeStatus::MinimizedToTray => {
+                "システムトレイに最小化しました。終了するにはトレイアイコンを右クリックしてください"
+            }
             RuntimeStatus::Downloading => "壁紙をダウンロードしています...",
             RuntimeStatus::DownloadComplete => "ダウンロードが完了しました",
             RuntimeStatus::SettingWallpaper => "壁紙を設定しています...",
@@ -281,7 +285,9 @@ fn runtime_status_text(language: LanguagePreference, status: RuntimeStatus) -> &
             RuntimeStatus::FavoriteRemoved => "즐겨찾기에서 제거했습니다",
             RuntimeStatus::Enabled => "설정을 켰습니다",
             RuntimeStatus::Disabled => "설정을 껐습니다",
-            RuntimeStatus::MinimizedToTray => "시스템 트레이로 최소화했습니다. 종료하려면 트레이 아이콘을 오른쪽 클릭하세요",
+            RuntimeStatus::MinimizedToTray => {
+                "시스템 트레이로 최소화했습니다. 종료하려면 트레이 아이콘을 오른쪽 클릭하세요"
+            }
             RuntimeStatus::Downloading => "배경화면을 다운로드하는 중...",
             RuntimeStatus::DownloadComplete => "다운로드를 완료했습니다",
             RuntimeStatus::SettingWallpaper => "배경화면을 설정하는 중...",
@@ -302,14 +308,18 @@ fn runtime_status_text(language: LanguagePreference, status: RuntimeStatus) -> &
             RuntimeStatus::FavoriteRemoved => "Удалено из избранного",
             RuntimeStatus::Enabled => "Настройка включена",
             RuntimeStatus::Disabled => "Настройка выключена",
-            RuntimeStatus::MinimizedToTray => "Окно свёрнуто в системный трей; для выхода щёлкните значок правой кнопкой",
+            RuntimeStatus::MinimizedToTray => {
+                "Окно свёрнуто в системный трей; для выхода щёлкните значок правой кнопкой"
+            }
             RuntimeStatus::Downloading => "Загрузка обоев...",
             RuntimeStatus::DownloadComplete => "Загрузка завершена",
             RuntimeStatus::SettingWallpaper => "Установка обоев...",
             RuntimeStatus::WallpaperSet => "Обои успешно установлены",
             RuntimeStatus::AlreadyLatest => "Установлена последняя версия",
             RuntimeStatus::DownloadingUpdate => "Загрузка обновления...",
-            RuntimeStatus::UpdateReady => "Загрузка завершена; перезапуск для установки обновления...",
+            RuntimeStatus::UpdateReady => {
+                "Загрузка завершена; перезапуск для установки обновления..."
+            }
             RuntimeStatus::ActionRequired => "Проверьте текущий выбор",
             RuntimeStatus::Failed => "Не удалось выполнить операцию",
             RuntimeStatus::Working => "Выполнение...",
@@ -323,14 +333,18 @@ fn runtime_status_text(language: LanguagePreference, status: RuntimeStatus) -> &
             RuntimeStatus::FavoriteRemoved => "Retiré des favoris",
             RuntimeStatus::Enabled => "Paramètre activé",
             RuntimeStatus::Disabled => "Paramètre désactivé",
-            RuntimeStatus::MinimizedToTray => "Fenêtre réduite dans la zone de notification ; faites un clic droit sur l’icône pour quitter",
+            RuntimeStatus::MinimizedToTray => {
+                "Fenêtre réduite dans la zone de notification ; faites un clic droit sur l’icône pour quitter"
+            }
             RuntimeStatus::Downloading => "Téléchargement du fond d’écran...",
             RuntimeStatus::DownloadComplete => "Téléchargement terminé",
             RuntimeStatus::SettingWallpaper => "Définition du fond d’écran...",
             RuntimeStatus::WallpaperSet => "Fond d’écran défini",
             RuntimeStatus::AlreadyLatest => "Vous utilisez déjà la dernière version",
             RuntimeStatus::DownloadingUpdate => "Téléchargement de la mise à jour...",
-            RuntimeStatus::UpdateReady => "Téléchargement terminé ; redémarrage pour finaliser la mise à jour...",
+            RuntimeStatus::UpdateReady => {
+                "Téléchargement terminé ; redémarrage pour finaliser la mise à jour..."
+            }
             RuntimeStatus::ActionRequired => "Vérifiez la sélection actuelle",
             RuntimeStatus::Failed => "L’opération a échoué",
             RuntimeStatus::Working => "Traitement en cours...",
@@ -457,7 +471,9 @@ pub fn translate(language: LanguagePreference, key: &str) -> &str {
             "Version" => "当前版本",
             "Copyright" => "版权信息",
             "Open source and credits" => "开源与致谢",
-            "About data sources" => "近期壁纸来自 Bing 官方接口；历史归档来自 zxyongyo/bing-daily-wallpaper，并内置离线快照作为兜底。",
+            "About data sources" => {
+                "近期壁纸来自 Bing 官方接口；历史归档来自 zxyongyo/bing-daily-wallpaper，并内置离线快照作为兜底。"
+            }
             "Historical archive" => "历史归档项目",
             "Project home" => "项目主页",
             "Download folder hint" => "留空则使用默认目录；保存后若路径不存在会自动创建。",
@@ -469,13 +485,23 @@ pub fn translate(language: LanguagePreference, key: &str) -> &str {
             "Automatic wallpaper hint" => "每日最新会下载当天图片；使用随机收藏前请先添加收藏。",
             "Windows scheduled wallpaper" => "Windows 计划任务壁纸",
             "Enable periodic task scheduler" => "启用登录及周期自动换壁纸",
-            "Use latest Bing wallpaper for the first run each day" => "每天首次执行时使用 Bing 最新壁纸",
+            "Use latest Bing wallpaper for the first run each day" => {
+                "每天首次执行时使用 Bing 最新壁纸"
+            }
             "Later wallpaper source" => "当天后续壁纸来源",
             "Repeat interval" => "重复间隔",
-            "Periodic interval range hint" => "范围为 1 分钟至 23 小时 59 分钟；00:00 会自动调整为 00:01。",
-            "Periodic task hint" => "启用后会在当前用户登录时执行，并按所选间隔重复；错过的任务会在电脑恢复可用后补执行一次，但不会唤醒电脑。每次换完壁纸即退出；收藏为空时自动回退到随机历史壁纸。启用此功能会关闭旧的开机自启。",
-            "Startup disabled by periodic task hint" => "启用计划任务后，旧的开机自启会被关闭且不可同时开启。",
-            "Disable periodic task before enabling startup" => "请先关闭周期计划任务，再开启旧的开机自启。",
+            "Periodic interval range hint" => {
+                "范围为 1 分钟至 23 小时 59 分钟；00:00 会自动调整为 00:01。"
+            }
+            "Periodic task hint" => {
+                "启用后会在当前用户登录时执行，并按所选间隔重复；错过的任务会在电脑恢复可用后补执行一次，但不会唤醒电脑。每次换完壁纸即退出；收藏为空时自动回退到随机历史壁纸。启用此功能会关闭旧的开机自启。"
+            }
+            "Startup disabled by periodic task hint" => {
+                "启用计划任务后，旧的开机自启会被关闭且不可同时开启。"
+            }
+            "Disable periodic task before enabling startup" => {
+                "请先关闭周期计划任务，再开启旧的开机自启。"
+            }
             "Periodic task enabled" => "已启用 Windows 周期壁纸任务",
             "Periodic task disabled" => "已关闭 Windows 周期壁纸任务",
             "Periodic interval updated" => "周期任务间隔已更新",
@@ -496,16 +522,24 @@ pub fn translate(language: LanguagePreference, key: &str) -> &str {
             "Download date range" => "下载日期范围",
             "Select a month from the sidebar" => "请在左侧选择月份",
             "Exit app title" => "退出必应每日壁纸库？",
-            "Exit app prompt" => "后台常驻当前未开启。你想直接退出程序，还是仅最小化到系统托盘继续后台运行？",
-            "Minimize tray hint" => "选择“最小化到托盘”不会自动开启开机自启；如需开机后台运行，请在设置里开启开机自启。",
+            "Exit app prompt" => {
+                "后台常驻当前未开启。你想直接退出程序，还是仅最小化到系统托盘继续后台运行？"
+            }
+            "Minimize tray hint" => {
+                "选择“最小化到托盘”不会自动开启开机自启；如需开机后台运行，请在设置里开启开机自启。"
+            }
             "Minimize to tray" => "最小化到托盘",
             "Exit application" => "退出程序",
             "Download wallpaper tooltip" => "下载当前高清壁纸到本地目录",
             "Set wallpaper tooltip" => "自动下载并按当前显示器设置应用为桌面壁纸",
-            "Refresh list tooltip" => "重新从远程数据源获取壁纸列表；网络不可用时会继续使用内置列表",
+            "Refresh list tooltip" => {
+                "重新从远程数据源获取壁纸列表；网络不可用时会继续使用内置列表"
+            }
             "Already up to date" => "当前已是最新版本",
             "Update check failed" => "检查更新失败",
-            "New version prompt" => "发现新版本 v{version}（当前 v{current}），是否立即下载并更新？",
+            "New version prompt" => {
+                "发现新版本 v{version}（当前 v{current}），是否立即下载并更新？"
+            }
             "Downloading version" => "正在下载新版本 v{version}",
             "Speed" => "速度",
             "Remaining" => "剩余",
@@ -605,25 +639,43 @@ pub fn translate(language: LanguagePreference, key: &str) -> &str {
             "Version" => "バージョン",
             "Copyright" => "著作権情報",
             "Open source and credits" => "オープンソースとクレジット",
-            "About data sources" => "最近の壁紙は Bing 公式 API、履歴は zxyongyo/bing-daily-wallpaper から取得し、オフラインスナップショットも内蔵しています。",
+            "About data sources" => {
+                "最近の壁紙は Bing 公式 API、履歴は zxyongyo/bing-daily-wallpaper から取得し、オフラインスナップショットも内蔵しています。"
+            }
             "Historical archive" => "履歴アーカイブ",
             "Project home" => "プロジェクトホーム",
-            "Download folder hint" => "空欄の場合は既定のフォルダーを使用し、存在しない場合は保存時に作成します。",
+            "Download folder hint" => {
+                "空欄の場合は既定のフォルダーを使用し、存在しない場合は保存時に作成します。"
+            }
             "Theme hint" => "手動で選択すると、システムテーマの変更では上書きされません。",
-            "No display detected" => "個別に設定できるディスプレイが見つかりません。すべてのディスプレイに同期します。",
+            "No display detected" => {
+                "個別に設定できるディスプレイが見つかりません。すべてのディスプレイに同期します。"
+            }
             "Display target hint" => "以後のすべての「壁紙に設定」操作にこの対象が使用されます。",
             "Auto exit hint" => "毎日の自動実行にのみ適用されます。手動実行では終了しません。",
             "Time selection hint" => "時と分を個別に選択してください。",
-            "Automatic wallpaper hint" => "最新を選ぶと当日の画像を取得します。お気に入りから選ぶ前に壁紙を登録してください。",
+            "Automatic wallpaper hint" => {
+                "最新を選ぶと当日の画像を取得します。お気に入りから選ぶ前に壁紙を登録してください。"
+            }
             "Windows scheduled wallpaper" => "Windows タスク スケジューラ壁紙",
             "Enable periodic task scheduler" => "ログオン時と一定間隔で壁紙を変更する",
-            "Use latest Bing wallpaper for the first run each day" => "毎日の初回は最新の Bing 壁紙を使用する",
+            "Use latest Bing wallpaper for the first run each day" => {
+                "毎日の初回は最新の Bing 壁紙を使用する"
+            }
             "Later wallpaper source" => "同日の2回目以降の壁紙ソース",
             "Repeat interval" => "繰り返し間隔",
-            "Periodic interval range hint" => "1分～23時間59分。00:00 は自動的に 00:01 になります。",
-            "Periodic task hint" => "現在のユーザーのログオン時と指定間隔で実行します。実行できなかった場合は、PCが利用可能になった時に1回実行しますが、スリープ解除はしません。壁紙変更後は毎回終了し、お気に入りが空なら履歴からランダムに選びます。有効にすると従来の自動起動は無効になります。",
-            "Startup disabled by periodic task hint" => "定期タスクの有効中は従来の自動起動を同時に使用できません。",
-            "Disable periodic task before enabling startup" => "先に定期タスクを無効にしてから自動起動を有効にしてください。",
+            "Periodic interval range hint" => {
+                "1分～23時間59分。00:00 は自動的に 00:01 になります。"
+            }
+            "Periodic task hint" => {
+                "現在のユーザーのログオン時と指定間隔で実行します。実行できなかった場合は、PCが利用可能になった時に1回実行しますが、スリープ解除はしません。壁紙変更後は毎回終了し、お気に入りが空なら履歴からランダムに選びます。有効にすると従来の自動起動は無効になります。"
+            }
+            "Startup disabled by periodic task hint" => {
+                "定期タスクの有効中は従来の自動起動を同時に使用できません。"
+            }
+            "Disable periodic task before enabling startup" => {
+                "先に定期タスクを無効にしてから自動起動を有効にしてください。"
+            }
             "Periodic task enabled" => "Windows 定期壁紙タスクを有効にしました",
             "Periodic task disabled" => "Windows 定期壁紙タスクを無効にしました",
             "Periodic interval updated" => "定期タスクの間隔を更新しました",
@@ -635,7 +687,9 @@ pub fn translate(language: LanguagePreference, key: &str) -> &str {
             "Failed to save periodic settings" => "定期壁紙の設定を保存できませんでした",
             "Failed to disable old startup" => "従来の自動起動を無効にできませんでした",
             "Recent wallpapers" => "最近の壁紙",
-            "Favorites empty hint" => "ホームまたはアーカイブで ❤ を押すと壁紙をお気に入りに追加できます。",
+            "Favorites empty hint" => {
+                "ホームまたはアーカイブで ❤ を押すと壁紙をお気に入りに追加できます。"
+            }
             "Quick download" => "クイックダウンロード",
             "All history" => "すべての履歴",
             "Current month" => "今月",
@@ -644,22 +698,34 @@ pub fn translate(language: LanguagePreference, key: &str) -> &str {
             "Download date range" => "選択期間をダウンロード",
             "Select a month from the sidebar" => "左側で月を選択してください",
             "Exit app title" => "Bing 壁紙ライブラリを終了しますか？",
-            "Exit app prompt" => "バックグラウンド実行は現在無効です。アプリを終了しますか、それともシステムトレイに最小化しますか？",
-            "Minimize tray hint" => "トレイへの最小化では自動起動は有効になりません。必要な場合は設定で自動起動を有効にしてください。",
+            "Exit app prompt" => {
+                "バックグラウンド実行は現在無効です。アプリを終了しますか、それともシステムトレイに最小化しますか？"
+            }
+            "Minimize tray hint" => {
+                "トレイへの最小化では自動起動は有効になりません。必要な場合は設定で自動起動を有効にしてください。"
+            }
             "Minimize to tray" => "トレイに最小化",
             "Exit application" => "アプリを終了",
             "Download wallpaper tooltip" => "現在の高解像度壁紙を保存します",
             "Set wallpaper tooltip" => "自動的にダウンロードし、現在のディスプレイ設定に適用します",
-            "Refresh list tooltip" => "リモートデータから壁紙リストを更新します。接続できない場合は内蔵リストを使用します",
+            "Refresh list tooltip" => {
+                "リモートデータから壁紙リストを更新します。接続できない場合は内蔵リストを使用します"
+            }
             "Already up to date" => "最新バージョンです",
             "Update check failed" => "更新の確認に失敗しました",
-            "New version prompt" => "新しいバージョン v{version}（現在 v{current}）があります。今すぐ更新しますか？",
+            "New version prompt" => {
+                "新しいバージョン v{version}（現在 v{current}）があります。今すぐ更新しますか？"
+            }
             "Downloading version" => "バージョン v{version} をダウンロード中",
             "Speed" => "速度",
             "Remaining" => "残り",
-            "Update restart hint" => "ダウンロード後に自動的に再起動して更新します。アプリを閉じないでください。",
+            "Update restart hint" => {
+                "ダウンロード後に自動的に再起動して更新します。アプリを閉じないでください。"
+            }
             "Wallpaper downloading..." => "壁紙をダウンロードしています...",
-            "Thumbnail generation failed" => "サムネイルの作成に失敗しました。更新して再試行してください",
+            "Thumbnail generation failed" => {
+                "サムネイルの作成に失敗しました。更新して再試行してください"
+            }
             "Cannot read local image" => "ローカル画像を読み込めません",
             "Generating thumbnail..." => "サムネイルを作成しています...",
             "Available date range" => "選択可能期間: {start} ～ {end}。範囲外の日付は無効です。",
@@ -675,7 +741,9 @@ pub fn translate(language: LanguagePreference, key: &str) -> &str {
             "Delete selected tooltip" => "選択したローカル壁紙を削除",
             "Rescan downloads tooltip" => "ダウンロードフォルダーを再読み込み",
             "Open downloads tooltip" => "ダウンロードフォルダーをエクスプローラーで開く",
-            "Downloaded empty hint" => "ホーム、アーカイブ、一括ダウンロードから保存した壁紙がここに表示されます",
+            "Downloaded empty hint" => {
+                "ホーム、アーカイブ、一括ダウンロードから保存した壁紙がここに表示されます"
+            }
             "Select local wallpaper tooltip" => "一括削除するローカル壁紙を選択",
             "Set local wallpaper tooltip" => "このローカル画像を壁紙に設定",
             "Delete local wallpaper tooltip" => "このローカル壁紙ファイルを削除",
@@ -749,29 +817,49 @@ pub fn translate(language: LanguagePreference, key: &str) -> &str {
             "Open main window" => "메인 창 열기",
             "Run in background" => "백그라운드 실행",
             "Exit" => "종료",
-            "About subtitle" => "Bing 데일리 배경화면을 자동으로 가져오고 탐색, 다운로드 및 설정합니다",
+            "About subtitle" => {
+                "Bing 데일리 배경화면을 자동으로 가져오고 탐색, 다운로드 및 설정합니다"
+            }
             "Version" => "버전",
             "Copyright" => "저작권 정보",
             "Open source and credits" => "오픈 소스 및 감사",
-            "About data sources" => "최근 배경화면은 Bing 공식 API에서, 기록은 zxyongyo/bing-daily-wallpaper에서 가져오며 오프라인 스냅샷도 포함합니다.",
+            "About data sources" => {
+                "최근 배경화면은 Bing 공식 API에서, 기록은 zxyongyo/bing-daily-wallpaper에서 가져오며 오프라인 스냅샷도 포함합니다."
+            }
             "Historical archive" => "기록 보관소",
             "Project home" => "프로젝트 홈",
-            "Download folder hint" => "비워 두면 기본 폴더를 사용하며, 폴더가 없으면 저장할 때 자동 생성합니다.",
+            "Download folder hint" => {
+                "비워 두면 기본 폴더를 사용하며, 폴더가 없으면 저장할 때 자동 생성합니다."
+            }
             "Theme hint" => "수동으로 선택하면 시스템 테마 변경으로 덮어쓰지 않습니다.",
-            "No display detected" => "개별 설정 가능한 디스플레이가 없습니다. 모든 디스플레이에 동기화합니다.",
+            "No display detected" => {
+                "개별 설정 가능한 디스플레이가 없습니다. 모든 디스플레이에 동기화합니다."
+            }
             "Display target hint" => "이후 모든 ‘배경화면으로 설정’ 작업에 이 대상이 적용됩니다.",
             "Auto exit hint" => "매일 자동 실행에만 적용되며 수동 실행 후에는 종료하지 않습니다.",
             "Time selection hint" => "시와 분을 각각 선택하세요.",
-            "Automatic wallpaper hint" => "최신 항목은 오늘 이미지를 받습니다. 즐겨찾기 무작위를 사용하기 전에 항목을 추가하세요.",
+            "Automatic wallpaper hint" => {
+                "최신 항목은 오늘 이미지를 받습니다. 즐겨찾기 무작위를 사용하기 전에 항목을 추가하세요."
+            }
             "Windows scheduled wallpaper" => "Windows 작업 스케줄러 배경화면",
             "Enable periodic task scheduler" => "로그온 및 주기적 배경화면 변경 사용",
-            "Use latest Bing wallpaper for the first run each day" => "매일 첫 실행에는 최신 Bing 배경화면 사용",
+            "Use latest Bing wallpaper for the first run each day" => {
+                "매일 첫 실행에는 최신 Bing 배경화면 사용"
+            }
             "Later wallpaper source" => "같은 날 이후 배경화면 소스",
             "Repeat interval" => "반복 간격",
-            "Periodic interval range hint" => "1분부터 23시간 59분까지입니다. 00:00은 자동으로 00:01로 조정됩니다.",
-            "Periodic task hint" => "현재 사용자 로그온 시 및 선택한 간격마다 실행합니다. 놓친 작업은 PC를 다시 사용할 수 있을 때 한 번 실행하지만 절전 모드를 해제하지는 않습니다. 배경화면을 바꾼 뒤 매번 종료하며, 즐겨찾기가 비어 있으면 전체 기록에서 무작위로 선택합니다. 이 기능을 켜면 기존 시작 프로그램이 꺼집니다.",
-            "Startup disabled by periodic task hint" => "주기 작업을 사용하는 동안 기존 시작 프로그램을 동시에 켤 수 없습니다.",
-            "Disable periodic task before enabling startup" => "먼저 주기 작업을 끈 다음 기존 시작 프로그램을 켜세요.",
+            "Periodic interval range hint" => {
+                "1분부터 23시간 59분까지입니다. 00:00은 자동으로 00:01로 조정됩니다."
+            }
+            "Periodic task hint" => {
+                "현재 사용자 로그온 시 및 선택한 간격마다 실행합니다. 놓친 작업은 PC를 다시 사용할 수 있을 때 한 번 실행하지만 절전 모드를 해제하지는 않습니다. 배경화면을 바꾼 뒤 매번 종료하며, 즐겨찾기가 비어 있으면 전체 기록에서 무작위로 선택합니다. 이 기능을 켜면 기존 시작 프로그램이 꺼집니다."
+            }
+            "Startup disabled by periodic task hint" => {
+                "주기 작업을 사용하는 동안 기존 시작 프로그램을 동시에 켤 수 없습니다."
+            }
+            "Disable periodic task before enabling startup" => {
+                "먼저 주기 작업을 끈 다음 기존 시작 프로그램을 켜세요."
+            }
             "Periodic task enabled" => "Windows 주기 배경화면 작업을 켰습니다",
             "Periodic task disabled" => "Windows 주기 배경화면 작업을 껐습니다",
             "Periodic interval updated" => "주기 작업 간격을 업데이트했습니다",
@@ -779,11 +867,15 @@ pub fn translate(language: LanguagePreference, key: &str) -> &str {
             "Periodic wallpaper source" => "주기 배경화면 소스",
             "Failed to enable periodic task" => "Windows 주기 배경화면 작업을 켜지 못했습니다",
             "Failed to disable periodic task" => "Windows 주기 배경화면 작업을 끄지 못했습니다",
-            "Failed to update periodic task" => "Windows 주기 배경화면 작업을 업데이트하지 못했습니다",
+            "Failed to update periodic task" => {
+                "Windows 주기 배경화면 작업을 업데이트하지 못했습니다"
+            }
             "Failed to save periodic settings" => "주기 배경화면 설정을 저장하지 못했습니다",
             "Failed to disable old startup" => "기존 시작 프로그램을 끄지 못했습니다",
             "Recent wallpapers" => "최근 배경화면",
-            "Favorites empty hint" => "홈 또는 보관함에서 ❤를 눌러 배경화면을 즐겨찾기에 추가하세요.",
+            "Favorites empty hint" => {
+                "홈 또는 보관함에서 ❤를 눌러 배경화면을 즐겨찾기에 추가하세요."
+            }
             "Quick download" => "빠른 다운로드",
             "All history" => "전체 기록",
             "Current month" => "현재 월",
@@ -792,25 +884,39 @@ pub fn translate(language: LanguagePreference, key: &str) -> &str {
             "Download date range" => "선택한 날짜 범위 다운로드",
             "Select a month from the sidebar" => "왼쪽에서 월을 선택하세요",
             "Exit app title" => "Bing 배경화면 라이브러리를 종료할까요?",
-            "Exit app prompt" => "백그라운드 실행이 꺼져 있습니다. 앱을 종료할까요, 아니면 시스템 트레이로 최소화할까요?",
-            "Minimize tray hint" => "트레이로 최소화해도 시작 프로그램은 켜지지 않습니다. 필요하면 설정에서 시작 시 실행을 켜세요.",
+            "Exit app prompt" => {
+                "백그라운드 실행이 꺼져 있습니다. 앱을 종료할까요, 아니면 시스템 트레이로 최소화할까요?"
+            }
+            "Minimize tray hint" => {
+                "트레이로 최소화해도 시작 프로그램은 켜지지 않습니다. 필요하면 설정에서 시작 시 실행을 켜세요."
+            }
             "Minimize to tray" => "트레이로 최소화",
             "Exit application" => "앱 종료",
             "Download wallpaper tooltip" => "현재 고해상도 배경화면을 로컬 폴더에 저장합니다",
             "Set wallpaper tooltip" => "자동으로 다운로드하고 현재 모니터 설정에 적용합니다",
-            "Refresh list tooltip" => "원격 데이터에서 목록을 새로 고칩니다. 네트워크를 사용할 수 없으면 내장 목록을 유지합니다",
+            "Refresh list tooltip" => {
+                "원격 데이터에서 목록을 새로 고칩니다. 네트워크를 사용할 수 없으면 내장 목록을 유지합니다"
+            }
             "Already up to date" => "현재 최신 버전입니다",
             "Update check failed" => "업데이트 확인에 실패했습니다",
-            "New version prompt" => "새 버전 v{version}(현재 v{current})을 사용할 수 있습니다. 지금 업데이트할까요?",
+            "New version prompt" => {
+                "새 버전 v{version}(현재 v{current})을 사용할 수 있습니다. 지금 업데이트할까요?"
+            }
             "Downloading version" => "버전 v{version} 다운로드 중",
             "Speed" => "속도",
             "Remaining" => "남은 시간",
-            "Update restart hint" => "다운로드가 끝나면 업데이트를 위해 자동으로 다시 시작합니다. 앱을 닫지 마세요.",
+            "Update restart hint" => {
+                "다운로드가 끝나면 업데이트를 위해 자동으로 다시 시작합니다. 앱을 닫지 마세요."
+            }
             "Wallpaper downloading..." => "배경화면 다운로드 중...",
-            "Thumbnail generation failed" => "썸네일 생성에 실패했습니다. 새로 고쳐 다시 시도하세요",
+            "Thumbnail generation failed" => {
+                "썸네일 생성에 실패했습니다. 새로 고쳐 다시 시도하세요"
+            }
             "Cannot read local image" => "로컬 이미지를 읽을 수 없습니다",
             "Generating thumbnail..." => "썸네일 생성 중...",
-            "Available date range" => "선택 가능 범위: {start} ~ {end}. 범위 밖 날짜는 비활성화됩니다.",
+            "Available date range" => {
+                "선택 가능 범위: {start} ~ {end}. 범위 밖 날짜는 비활성화됩니다."
+            }
             "Date range unavailable" => "배경화면 목록을 불러온 후 날짜 범위를 선택할 수 있습니다.",
             "Download all history tooltip" => "전체 기록의 배경화면 다운로드",
             "Download current month tooltip" => "왼쪽에서 선택한 월의 배경화면 다운로드",
@@ -823,7 +929,9 @@ pub fn translate(language: LanguagePreference, key: &str) -> &str {
             "Delete selected tooltip" => "선택한 로컬 배경화면 삭제",
             "Rescan downloads tooltip" => "다운로드 폴더 다시 검색",
             "Open downloads tooltip" => "파일 탐색기에서 다운로드 폴더 열기",
-            "Downloaded empty hint" => "홈, 보관함 또는 일괄 다운로드에서 받은 배경화면이 여기에 표시됩니다",
+            "Downloaded empty hint" => {
+                "홈, 보관함 또는 일괄 다운로드에서 받은 배경화면이 여기에 표시됩니다"
+            }
             "Select local wallpaper tooltip" => "일괄 삭제할 로컬 배경화면 선택",
             "Set local wallpaper tooltip" => "이 로컬 이미지를 배경화면으로 설정",
             "Delete local wallpaper tooltip" => "이 로컬 배경화면 파일 삭제",
@@ -901,37 +1009,65 @@ pub fn translate(language: LanguagePreference, key: &str) -> &str {
             "Version" => "Версия",
             "Copyright" => "Авторские права",
             "Open source and credits" => "Открытый код и благодарности",
-            "About data sources" => "Свежие обои загружаются через официальный API Bing, архив — из zxyongyo/bing-daily-wallpaper; также встроена автономная копия.",
+            "About data sources" => {
+                "Свежие обои загружаются через официальный API Bing, архив — из zxyongyo/bing-daily-wallpaper; также встроена автономная копия."
+            }
             "Historical archive" => "Исторический архив",
             "Project home" => "Страница проекта",
-            "Download folder hint" => "Если поле пустое, используется стандартная папка; отсутствующая папка будет создана при сохранении.",
+            "Download folder hint" => {
+                "Если поле пустое, используется стандартная папка; отсутствующая папка будет создана при сохранении."
+            }
             "Theme hint" => "Ручной выбор не будет заменён при изменении системной темы.",
-            "No display detected" => "Отдельные мониторы не обнаружены; обои будут синхронизированы на всех экранах.",
-            "Display target hint" => "Все последующие команды установки обоев будут применяться к этой цели.",
-            "Auto exit hint" => "Только для ежедневного запуска; после ручной смены приложение не закрывается.",
+            "No display detected" => {
+                "Отдельные мониторы не обнаружены; обои будут синхронизированы на всех экранах."
+            }
+            "Display target hint" => {
+                "Все последующие команды установки обоев будут применяться к этой цели."
+            }
+            "Auto exit hint" => {
+                "Только для ежедневного запуска; после ручной смены приложение не закрывается."
+            }
             "Time selection hint" => "Выберите часы и минуты отдельно.",
-            "Automatic wallpaper hint" => "Последние обои загружают изображение дня. Для случайного выбора сначала добавьте избранное.",
+            "Automatic wallpaper hint" => {
+                "Последние обои загружают изображение дня. Для случайного выбора сначала добавьте избранное."
+            }
             "Windows scheduled wallpaper" => "Обои по расписанию Windows",
             "Enable periodic task scheduler" => "Менять обои при входе и по интервалу",
-            "Use latest Bing wallpaper for the first run each day" => "При первом запуске за день ставить последние обои Bing",
+            "Use latest Bing wallpaper for the first run each day" => {
+                "При первом запуске за день ставить последние обои Bing"
+            }
             "Later wallpaper source" => "Источник для следующих запусков за день",
             "Repeat interval" => "Интервал повтора",
-            "Periodic interval range hint" => "От 1 минуты до 23 часов 59 минут; 00:00 автоматически станет 00:01.",
-            "Periodic task hint" => "Задача запускается при входе текущего пользователя и через выбранный интервал. Пропущенный запуск будет выполнен один раз, когда ПК снова станет доступен, без пробуждения из сна. После смены обоев программа завершится; если избранное пусто, будут выбраны случайные обои из истории. Включение отключает прежний автозапуск.",
-            "Startup disabled by periodic task hint" => "При включённой периодической задаче прежний автозапуск недоступен.",
-            "Disable periodic task before enabling startup" => "Сначала отключите периодическую задачу, затем включите прежний автозапуск.",
+            "Periodic interval range hint" => {
+                "От 1 минуты до 23 часов 59 минут; 00:00 автоматически станет 00:01."
+            }
+            "Periodic task hint" => {
+                "Задача запускается при входе текущего пользователя и через выбранный интервал. Пропущенный запуск будет выполнен один раз, когда ПК снова станет доступен, без пробуждения из сна. После смены обоев программа завершится; если избранное пусто, будут выбраны случайные обои из истории. Включение отключает прежний автозапуск."
+            }
+            "Startup disabled by periodic task hint" => {
+                "При включённой периодической задаче прежний автозапуск недоступен."
+            }
+            "Disable periodic task before enabling startup" => {
+                "Сначала отключите периодическую задачу, затем включите прежний автозапуск."
+            }
             "Periodic task enabled" => "Периодическая задача Windows включена",
             "Periodic task disabled" => "Периодическая задача Windows отключена",
             "Periodic interval updated" => "Интервал периодической задачи обновлён",
             "Periodic settings saved" => "Настройки периодической смены сохранены",
             "Periodic wallpaper source" => "Источник периодических обоев",
             "Failed to enable periodic task" => "Не удалось включить периодическую задачу Windows",
-            "Failed to disable periodic task" => "Не удалось отключить периодическую задачу Windows",
+            "Failed to disable periodic task" => {
+                "Не удалось отключить периодическую задачу Windows"
+            }
             "Failed to update periodic task" => "Не удалось обновить периодическую задачу Windows",
-            "Failed to save periodic settings" => "Не удалось сохранить настройки периодической смены",
+            "Failed to save periodic settings" => {
+                "Не удалось сохранить настройки периодической смены"
+            }
             "Failed to disable old startup" => "Не удалось отключить прежний автозапуск",
             "Recent wallpapers" => "Недавние обои",
-            "Favorites empty hint" => "Нажмите ❤ на главной странице или в архиве, чтобы добавить обои в избранное.",
+            "Favorites empty hint" => {
+                "Нажмите ❤ на главной странице или в архиве, чтобы добавить обои в избранное."
+            }
             "Quick download" => "Быстрая загрузка",
             "All history" => "Вся история",
             "Current month" => "Текущий месяц",
@@ -940,25 +1076,39 @@ pub fn translate(language: LanguagePreference, key: &str) -> &str {
             "Download date range" => "Скачать выбранный диапазон",
             "Select a month from the sidebar" => "Выберите месяц слева",
             "Exit app title" => "Выйти из библиотеки обоев Bing?",
-            "Exit app prompt" => "Фоновый режим выключен. Выйти из приложения или свернуть его в системный трей?",
-            "Minimize tray hint" => "Сворачивание в трей не включает автозапуск. При необходимости включите его в настройках.",
+            "Exit app prompt" => {
+                "Фоновый режим выключен. Выйти из приложения или свернуть его в системный трей?"
+            }
+            "Minimize tray hint" => {
+                "Сворачивание в трей не включает автозапуск. При необходимости включите его в настройках."
+            }
             "Minimize to tray" => "Свернуть в трей",
             "Exit application" => "Выйти из приложения",
             "Download wallpaper tooltip" => "Скачать текущие обои высокого разрешения",
             "Set wallpaper tooltip" => "Скачать и применить обои с текущими настройками мониторов",
-            "Refresh list tooltip" => "Обновить список из удалённых источников; без сети будет использован встроенный список",
+            "Refresh list tooltip" => {
+                "Обновить список из удалённых источников; без сети будет использован встроенный список"
+            }
             "Already up to date" => "Установлена последняя версия",
             "Update check failed" => "Не удалось проверить обновления",
-            "New version prompt" => "Доступна версия v{version} (сейчас v{current}). Обновить сейчас?",
+            "New version prompt" => {
+                "Доступна версия v{version} (сейчас v{current}). Обновить сейчас?"
+            }
             "Downloading version" => "Загрузка версии v{version}",
             "Speed" => "Скорость",
             "Remaining" => "Осталось",
-            "Update restart hint" => "После загрузки приложение автоматически перезапустится для обновления. Не закрывайте его.",
+            "Update restart hint" => {
+                "После загрузки приложение автоматически перезапустится для обновления. Не закрывайте его."
+            }
             "Wallpaper downloading..." => "Загрузка обоев...",
-            "Thumbnail generation failed" => "Не удалось создать миниатюру. Обновите список и повторите попытку",
+            "Thumbnail generation failed" => {
+                "Не удалось создать миниатюру. Обновите список и повторите попытку"
+            }
             "Cannot read local image" => "Не удалось прочитать локальное изображение",
             "Generating thumbnail..." => "Создание миниатюры...",
-            "Available date range" => "Доступный диапазон: {start} — {end}. Остальные даты отключены.",
+            "Available date range" => {
+                "Доступный диапазон: {start} — {end}. Остальные даты отключены."
+            }
             "Date range unavailable" => "Диапазон дат станет доступен после загрузки списка обоев.",
             "Download all history tooltip" => "Скачать все обои из истории",
             "Download current month tooltip" => "Скачать обои выбранного слева месяца",
@@ -971,7 +1121,9 @@ pub fn translate(language: LanguagePreference, key: &str) -> &str {
             "Delete selected tooltip" => "Удалить выбранные локальные обои",
             "Rescan downloads tooltip" => "Повторно просканировать папку загрузок",
             "Open downloads tooltip" => "Открыть папку загрузок в Проводнике",
-            "Downloaded empty hint" => "Скачанные с главной страницы, из архива или пакетной загрузки обои появятся здесь",
+            "Downloaded empty hint" => {
+                "Скачанные с главной страницы, из архива или пакетной загрузки обои появятся здесь"
+            }
             "Select local wallpaper tooltip" => "Выбрать эти локальные обои для пакетного удаления",
             "Set local wallpaper tooltip" => "Установить локальное изображение как обои",
             "Delete local wallpaper tooltip" => "Удалить этот локальный файл обоев",
@@ -1045,41 +1197,79 @@ pub fn translate(language: LanguagePreference, key: &str) -> &str {
             "Open main window" => "Ouvrir la fenêtre principale",
             "Run in background" => "Exécuter en arrière-plan",
             "Exit" => "Quitter",
-            "About subtitle" => "Récupérer, parcourir, télécharger et définir les fonds d’écran quotidiens Bing",
+            "About subtitle" => {
+                "Récupérer, parcourir, télécharger et définir les fonds d’écran quotidiens Bing"
+            }
             "Version" => "Version",
             "Copyright" => "Droits d’auteur",
             "Open source and credits" => "Logiciels libres et crédits",
-            "About data sources" => "Les fonds récents viennent de l’API officielle Bing, l’historique de zxyongyo/bing-daily-wallpaper, avec un instantané hors ligne intégré.",
+            "About data sources" => {
+                "Les fonds récents viennent de l’API officielle Bing, l’historique de zxyongyo/bing-daily-wallpaper, avec un instantané hors ligne intégré."
+            }
             "Historical archive" => "Archive historique",
             "Project home" => "Page du projet",
-            "Download folder hint" => "Laissez vide pour utiliser le dossier par défaut ; il sera créé lors de l’enregistrement si nécessaire.",
-            "Theme hint" => "Un choix manuel ne sera pas remplacé par les changements du thème système.",
-            "No display detected" => "Aucun écran configurable séparément ; les fonds seront synchronisés sur tous les écrans.",
-            "Display target hint" => "Toutes les prochaines actions de définition du fond utiliseront cette cible.",
-            "Auto exit hint" => "S’applique uniquement à l’exécution quotidienne ; le lancement manuel ne ferme pas l’application.",
+            "Download folder hint" => {
+                "Laissez vide pour utiliser le dossier par défaut ; il sera créé lors de l’enregistrement si nécessaire."
+            }
+            "Theme hint" => {
+                "Un choix manuel ne sera pas remplacé par les changements du thème système."
+            }
+            "No display detected" => {
+                "Aucun écran configurable séparément ; les fonds seront synchronisés sur tous les écrans."
+            }
+            "Display target hint" => {
+                "Toutes les prochaines actions de définition du fond utiliseront cette cible."
+            }
+            "Auto exit hint" => {
+                "S’applique uniquement à l’exécution quotidienne ; le lancement manuel ne ferme pas l’application."
+            }
             "Time selection hint" => "Sélectionnez séparément l’heure et les minutes.",
-            "Automatic wallpaper hint" => "Le mode quotidien télécharge l’image du jour. Ajoutez des favoris avant d’utiliser le mode aléatoire.",
+            "Automatic wallpaper hint" => {
+                "Le mode quotidien télécharge l’image du jour. Ajoutez des favoris avant d’utiliser le mode aléatoire."
+            }
             "Windows scheduled wallpaper" => "Fond d’écran planifié par Windows",
-            "Enable periodic task scheduler" => "Changer à l’ouverture de session et périodiquement",
-            "Use latest Bing wallpaper for the first run each day" => "Utiliser le dernier fond Bing au premier lancement du jour",
+            "Enable periodic task scheduler" => {
+                "Changer à l’ouverture de session et périodiquement"
+            }
+            "Use latest Bing wallpaper for the first run each day" => {
+                "Utiliser le dernier fond Bing au premier lancement du jour"
+            }
             "Later wallpaper source" => "Source pour les lancements suivants du jour",
             "Repeat interval" => "Intervalle de répétition",
-            "Periodic interval range hint" => "De 1 minute à 23 h 59 ; 00:00 est automatiquement remplacé par 00:01.",
-            "Periodic task hint" => "La tâche s’exécute à l’ouverture de session de l’utilisateur actuel puis selon l’intervalle choisi. Une exécution manquée est lancée une fois lorsque le PC redevient disponible, sans le réveiller. L’application se ferme après chaque changement ; si les favoris sont vides, elle choisit dans l’historique. L’activation désactive l’ancien démarrage automatique.",
-            "Startup disabled by periodic task hint" => "L’ancien démarrage automatique est indisponible pendant que la tâche périodique est active.",
-            "Disable periodic task before enabling startup" => "Désactivez d’abord la tâche périodique avant d’activer l’ancien démarrage automatique.",
+            "Periodic interval range hint" => {
+                "De 1 minute à 23 h 59 ; 00:00 est automatiquement remplacé par 00:01."
+            }
+            "Periodic task hint" => {
+                "La tâche s’exécute à l’ouverture de session de l’utilisateur actuel puis selon l’intervalle choisi. Une exécution manquée est lancée une fois lorsque le PC redevient disponible, sans le réveiller. L’application se ferme après chaque changement ; si les favoris sont vides, elle choisit dans l’historique. L’activation désactive l’ancien démarrage automatique."
+            }
+            "Startup disabled by periodic task hint" => {
+                "L’ancien démarrage automatique est indisponible pendant que la tâche périodique est active."
+            }
+            "Disable periodic task before enabling startup" => {
+                "Désactivez d’abord la tâche périodique avant d’activer l’ancien démarrage automatique."
+            }
             "Periodic task enabled" => "Tâche périodique Windows activée",
             "Periodic task disabled" => "Tâche périodique Windows désactivée",
             "Periodic interval updated" => "Intervalle de la tâche périodique mis à jour",
             "Periodic settings saved" => "Paramètres périodiques enregistrés",
             "Periodic wallpaper source" => "Source du fond périodique",
             "Failed to enable periodic task" => "Impossible d’activer la tâche périodique Windows",
-            "Failed to disable periodic task" => "Impossible de désactiver la tâche périodique Windows",
-            "Failed to update periodic task" => "Impossible de mettre à jour la tâche périodique Windows",
-            "Failed to save periodic settings" => "Impossible d’enregistrer les paramètres périodiques",
-            "Failed to disable old startup" => "Impossible de désactiver l’ancien démarrage automatique",
+            "Failed to disable periodic task" => {
+                "Impossible de désactiver la tâche périodique Windows"
+            }
+            "Failed to update periodic task" => {
+                "Impossible de mettre à jour la tâche périodique Windows"
+            }
+            "Failed to save periodic settings" => {
+                "Impossible d’enregistrer les paramètres périodiques"
+            }
+            "Failed to disable old startup" => {
+                "Impossible de désactiver l’ancien démarrage automatique"
+            }
             "Recent wallpapers" => "Fonds récents",
-            "Favorites empty hint" => "Cliquez sur ❤ depuis l’accueil ou les archives pour ajouter un fond aux favoris.",
+            "Favorites empty hint" => {
+                "Cliquez sur ❤ depuis l’accueil ou les archives pour ajouter un fond aux favoris."
+            }
             "Quick download" => "Téléchargement rapide",
             "All history" => "Tout l’historique",
             "Current month" => "Mois actuel",
@@ -1088,39 +1278,65 @@ pub fn translate(language: LanguagePreference, key: &str) -> &str {
             "Download date range" => "Télécharger la période",
             "Select a month from the sidebar" => "Sélectionnez un mois à gauche",
             "Exit app title" => "Quitter la bibliothèque de fonds Bing ?",
-            "Exit app prompt" => "L’exécution en arrière-plan est désactivée. Voulez-vous quitter ou réduire l’application dans la zone de notification ?",
-            "Minimize tray hint" => "La réduction dans la zone de notification n’active pas le démarrage automatique. Activez-le dans les paramètres si nécessaire.",
+            "Exit app prompt" => {
+                "L’exécution en arrière-plan est désactivée. Voulez-vous quitter ou réduire l’application dans la zone de notification ?"
+            }
+            "Minimize tray hint" => {
+                "La réduction dans la zone de notification n’active pas le démarrage automatique. Activez-le dans les paramètres si nécessaire."
+            }
             "Minimize to tray" => "Réduire dans la zone de notification",
             "Exit application" => "Quitter l’application",
             "Download wallpaper tooltip" => "Télécharger le fond haute résolution actuel",
-            "Set wallpaper tooltip" => "Télécharger et appliquer le fond avec les réglages d’écran actuels",
-            "Refresh list tooltip" => "Actualiser depuis les sources distantes ; la liste intégrée reste disponible hors connexion",
+            "Set wallpaper tooltip" => {
+                "Télécharger et appliquer le fond avec les réglages d’écran actuels"
+            }
+            "Refresh list tooltip" => {
+                "Actualiser depuis les sources distantes ; la liste intégrée reste disponible hors connexion"
+            }
             "Already up to date" => "Vous utilisez déjà la dernière version",
             "Update check failed" => "Échec de la recherche de mises à jour",
-            "New version prompt" => "La version v{version} est disponible (version actuelle v{current}). Mettre à jour maintenant ?",
+            "New version prompt" => {
+                "La version v{version} est disponible (version actuelle v{current}). Mettre à jour maintenant ?"
+            }
             "Downloading version" => "Téléchargement de la version v{version}",
             "Speed" => "Vitesse",
             "Remaining" => "Temps restant",
-            "Update restart hint" => "Après le téléchargement, l’application redémarrera automatiquement pour terminer la mise à jour. Ne la fermez pas.",
+            "Update restart hint" => {
+                "Après le téléchargement, l’application redémarrera automatiquement pour terminer la mise à jour. Ne la fermez pas."
+            }
             "Wallpaper downloading..." => "Téléchargement du fond d’écran...",
-            "Thumbnail generation failed" => "Échec de la création de la miniature. Actualisez pour réessayer",
+            "Thumbnail generation failed" => {
+                "Échec de la création de la miniature. Actualisez pour réessayer"
+            }
             "Cannot read local image" => "Impossible de lire l’image locale",
             "Generating thumbnail..." => "Création de la miniature...",
-            "Available date range" => "Période disponible : {start} à {end}. Les autres dates sont désactivées.",
-            "Date range unavailable" => "La période sera disponible après le chargement de la liste des fonds.",
+            "Available date range" => {
+                "Période disponible : {start} à {end}. Les autres dates sont désactivées."
+            }
+            "Date range unavailable" => {
+                "La période sera disponible après le chargement de la liste des fonds."
+            }
             "Download all history tooltip" => "Télécharger tous les fonds de l’historique",
-            "Download current month tooltip" => "Télécharger les fonds du mois sélectionné à gauche",
+            "Download current month tooltip" => {
+                "Télécharger les fonds du mois sélectionné à gauche"
+            }
             "Download favorites tooltip" => "Télécharger tous les fonds favoris",
             "Download range tooltip" => "Télécharger la période sélectionnée dans le calendrier",
             "Download progress" => "Progression du téléchargement",
             "Skipped" => "Ignorés",
             "Failed" => "Échecs",
-            "Select all downloaded tooltip" => "Sélectionner ou désélectionner tous les fonds du dossier",
+            "Select all downloaded tooltip" => {
+                "Sélectionner ou désélectionner tous les fonds du dossier"
+            }
             "Delete selected tooltip" => "Supprimer les fonds locaux sélectionnés",
             "Rescan downloads tooltip" => "Analyser de nouveau le dossier de téléchargement",
             "Open downloads tooltip" => "Ouvrir le dossier de téléchargement dans l’Explorateur",
-            "Downloaded empty hint" => "Les fonds téléchargés depuis l’accueil, les archives ou le téléchargement groupé apparaîtront ici",
-            "Select local wallpaper tooltip" => "Sélectionner ce fond local pour la suppression groupée",
+            "Downloaded empty hint" => {
+                "Les fonds téléchargés depuis l’accueil, les archives ou le téléchargement groupé apparaîtront ici"
+            }
+            "Select local wallpaper tooltip" => {
+                "Sélectionner ce fond local pour la suppression groupée"
+            }
             "Set local wallpaper tooltip" => "Définir cette image locale comme fond d’écran",
             "Delete local wallpaper tooltip" => "Supprimer ce fichier de fond local",
             "Preview image tooltip" => "Afficher l’image haute résolution",

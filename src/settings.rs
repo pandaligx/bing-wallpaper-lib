@@ -336,12 +336,20 @@ mod tests {
 
     #[test]
     fn resolution_defaults_to_original_and_preserves_explicit_choices() {
-        assert_eq!(AppSettings::default().download_resolution, DownloadResolution::Original);
+        assert_eq!(
+            AppSettings::default().download_resolution,
+            DownloadResolution::Original
+        );
         let missing: AppSettings = serde_json::from_str("{}").unwrap();
         assert_eq!(missing.download_resolution, DownloadResolution::Original);
         for resolution in DownloadResolution::ALL {
             let value = serde_json::json!({ "download_resolution": resolution });
-            assert_eq!(serde_json::from_value::<AppSettings>(value).unwrap().download_resolution, resolution);
+            assert_eq!(
+                serde_json::from_value::<AppSettings>(value)
+                    .unwrap()
+                    .download_resolution,
+                resolution
+            );
         }
     }
 
@@ -353,7 +361,8 @@ mod tests {
         assert!(settings.smooth_wheel && settings.auto_update_enabled);
         assert!(!settings.show_fps && !AppSettings::default().show_fps);
         for enabled in [false, true] {
-            let saved: AppSettings = serde_json::from_value(serde_json::json!({ "show_fps": enabled })).unwrap();
+            let saved: AppSettings =
+                serde_json::from_value(serde_json::json!({ "show_fps": enabled })).unwrap();
             assert_eq!(saved.show_fps, enabled);
         }
         assert_eq!(settings.photo_motion, PhotoMotion::System);

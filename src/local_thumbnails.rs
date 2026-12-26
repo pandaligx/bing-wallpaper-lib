@@ -1,5 +1,5 @@
-use anyhow::{bail, Context, Result};
-use std::collections::{hash_map::DefaultHasher, HashSet};
+use anyhow::{Context, Result, bail};
+use std::collections::{HashSet, hash_map::DefaultHasher};
 use std::ffi::OsString;
 use std::hash::{Hash, Hasher};
 use std::path::{Path, PathBuf};
@@ -179,8 +179,7 @@ fn ensure_in_dir(source: &Path, expected: &SourceFingerprint, dir: &Path) -> Res
 pub fn remove_source(source: &Path) -> Result<()> {
     let _write = CACHE_ACCESS.write().unwrap_or_else(|e| e.into_inner());
     let thumbnail = fingerprint(source).and_then(|fp| cache_path(&fp)).ok();
-    std::fs::remove_file(source)
-        .with_context(|| format!("无法删除图片 {}", source.display()))?;
+    std::fs::remove_file(source).with_context(|| format!("无法删除图片 {}", source.display()))?;
     if let Some(path) = thumbnail {
         let _ = std::fs::remove_file(path);
     }

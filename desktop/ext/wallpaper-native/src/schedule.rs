@@ -50,7 +50,9 @@ pub fn tick_daily() -> Result<String> {
     // under the same lock so the open window sees completion immediately.
     lock.lock_exclusive()?;
     run_locked(&root, true, false)?;
-    Ok(preferences::load()?.last_daily_wallpaper_completion.unwrap_or_default())
+    Ok(preferences::load()?
+        .last_daily_wallpaper_completion
+        .unwrap_or_default())
 }
 
 fn run_locked(root: &std::path::Path, daily: bool, manual: bool) -> Result<()> {

@@ -4,7 +4,9 @@ use std::path::PathBuf;
 fn directory(base: Option<PathBuf>) -> Result<PathBuf> {
     // Development runners can exercise migration on a disposable copy of a profile.
     #[cfg(debug_assertions)]
-    let base = std::env::var_os("BING_WALLPAPER_TEST_PROFILE").map(PathBuf::from).or(base);
+    let base = std::env::var_os("BING_WALLPAPER_TEST_PROFILE")
+        .map(PathBuf::from)
+        .or(base);
     let path = base
         .context("无法定位用户数据目录")?
         .join("BingWallpaperLib");
@@ -92,6 +94,12 @@ pub(crate) fn unpack(bytes: &[u8]) -> Result<String> {
 }
 
 pub(crate) fn bundled_bing() -> String {
-    unpack(include_bytes!(concat!(env!("OUT_DIR"), "/zxyongyo-bing-wallpaper.json.z")))
-        .unwrap_or_else(|error| { log::error!("{error}"); String::new() })
+    unpack(include_bytes!(concat!(
+        env!("OUT_DIR"),
+        "/zxyongyo-bing-wallpaper.json.z"
+    )))
+    .unwrap_or_else(|error| {
+        log::error!("{error}");
+        String::new()
+    })
 }

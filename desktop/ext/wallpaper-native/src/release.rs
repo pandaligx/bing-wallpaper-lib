@@ -261,7 +261,8 @@ pub fn installed_notes() -> Result<String> {
         .join("signed-release.json");
     let key = option_env!("BING_WALLPAPER_UPDATE_PUBLIC_KEY").context("缺少更新公钥")?;
     let manifest = verified(
-        &std::fs::read(&path).with_context(|| format!("读取已安装版本的更新清单 {}", path.display()))?,
+        &std::fs::read(&path)
+            .with_context(|| format!("读取已安装版本的更新清单 {}", path.display()))?,
         &URL_SAFE_NO_PAD.decode(key)?,
         &current,
     )?;

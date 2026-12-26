@@ -30,7 +30,11 @@ fn retry_at(value: Option<&str>, now: i64, previous: i64) -> i64 {
         .or_else(|| date.map(|d| d.timestamp()))
         .unwrap_or_else(|| {
             // Repeated anonymous throttling gets the archive's four-hour cadence.
-            now + if previous > 0 && now.saturating_sub(previous) < 86_400 { 14_400 } else { 1800 }
+            now + if previous > 0 && now.saturating_sub(previous) < 86_400 {
+                14_400
+            } else {
+                1800
+            }
         })
         .max(now + 60)
 }
@@ -143,14 +147,14 @@ mod tests {
     #[test]
     fn honors_seconds_dates_and_missing_retry_after() {
         let now = 1_800_000_000;
-        assert_eq!(retry_at(Some("7200"), now, now-60), now + 7200);
+        assert_eq!(retry_at(Some("7200"), now, now - 60), now + 7200);
         let header = DateTime::from_timestamp(now + 3600, 0)
             .unwrap()
             .to_rfc2822();
         assert_eq!(retry_at(Some(&header), now, 0), now + 3600);
         assert_eq!(retry_at(Some("0"), now, 0), now + 60);
         assert_eq!(retry_at(None, now, 0), now + 1800);
-        assert_eq!(retry_at(None, now, now-60), now + 14_400);
-        assert_eq!(retry_at(None, now, now-86_401), now + 1800);
+        assert_eq!(retry_at(None, now, now - 60), now + 14_400);
+        assert_eq!(retry_at(None, now, now - 86_401), now + 1800);
     }
 }
