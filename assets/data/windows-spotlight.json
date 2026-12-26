@@ -239,10 +239,11 @@
     {
       "id": "spotlight-60e3ff14cf3d8085c7f479b0c315894b24b267b958388f9cd71c34f2d89cbebd",
       "date": "2026-12-17",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/11a351d5-4cd9-ccfc-4401-f68a4cfa7fc2_desktop-b021_ds_gadisarlakeindia_gettyimages-154396421_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/38a27bdf-1473-dd9f-f3c2-7a353b938717_desktop-b021_ds_gadisarlakeindia_gettyimages-154396421_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CN",
         "KR"
       ],
@@ -1221,7 +1222,7 @@
     {
       "id": "spotlight-3e103c95b198debf95540b5cf6034dc358bd0641a31bb2c93d1df8e3c3a6f342",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/95a631ba-2061-1b3c-8278-f59058a1f5da_desktop-b022_ds_veratrumviride_gettyimages-1395730852_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4e3bd5a4-60be-eabf-393b-8ffeff5f258e_desktop-b022_ds_veratrumviride_gettyimages-1395730852_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -1492,7 +1493,8 @@
         "DE",
         "JP",
         "NO",
-        "TW"
+        "TW",
+        "US"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b63d1382-1fda-da8d-9aff-aa5ea3e030c3_desktop-b017_ds_icelandauroraicebergs_shutterstock_191911313_1080x1920.jpg",
@@ -1734,7 +1736,7 @@
     {
       "id": "spotlight-b2624a8c91cf2cfcadcb57d4b4692cf01f8c8cc2f115b04cf7a5b56bb0ee4e29",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/449394f5-f7a8-d8bf-580e-56c9e13d6c0a_desktop-b019_ds_commonmerganser_gettyimages-2185652772_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/df05648b-b88d-b057-a98a-666af56ff2ec_desktop-b019_ds_commonmerganser_gettyimages-2185652772_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -2266,6 +2268,7 @@
         "CN",
         "KR",
         "MX",
+        "TW",
         "US"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5",
@@ -3059,7 +3062,8 @@
         "CN",
         "JP",
         "MX",
-        "NO"
+        "NO",
+        "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/83066bc2-3d3d-b2d9-fb8e-e290048a45c7_desktop-b020_ds_apostleislandswisconsin_gettyimages-1161872974_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3197,6 +3201,7 @@
       "markets": [
         "CN",
         "ES",
+        "GB",
         "SE",
         "US"
       ],
@@ -3643,10 +3648,11 @@
       "title": "田园诗般与世隔绝的美景",
       "description": "你可能会认为，如此令人惊叹的美景会被游客挤得水泄不通，但拉拉里亚海滩有一道进入壁垒：爱琴海。这个引人瞩目的地方与世隔绝，意味着你需要租船或乘船才能抵达，因此与斯基亚索斯岛上的 60 多个海滩相比，前往拉拉里亚海滩可能颇为麻烦。即便如此，由于拥有著名的岩石拱门和宁静的碧蓝海水，拉拉里亚海滩依然是这个希腊小岛的必游景点之一。",
       "copyright": "© SHansche / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a801311d-f625-d539-8805-c6f0cf6cc5a5_desktop-b018_ds_lalariabeachgreece_gettyimages-1904348386_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8c023fc5-2618-78a4-482b-1bb301f6ae5e_desktop-b018_ds_lalariabeachgreece_gettyimages-1904348386_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CN",
         "DE",
         "ES",
@@ -3791,10 +3797,11 @@
       "title": "A Highland haven",
       "description": "The phrase 'Eigg, Muck, and Rùm' rings a bit like a Scottish delicacy, à la rumbledethumps, cullen skink, or neeps and tatties. Indeed, the trio are a feast for the eyes from this beach in the Highlands. They're the three Small Isles visible from Camusdarach Beach, an outpost of soft, white sand in Scotland's rural Lochaber region. Set several hours' drive from big cities like Glasgow and Edinburgh, the site nonetheless sees plenty of summer visitors seeking vast views and a dip in the crystal-clear waters. A portion of these pilgrims are drawn by film fandom: Scenes from the acclaimed movie 'Local Hero' were shot on location at Camusdarach.",
       "copyright": "© Westend61 / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/83c49ec6-f372-6b96-28c4-2eb6c0fa2a4c_desktop-b024_ds_beachlochaberscotland_gettyimages-1190945841_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/25137eb6-48fc-4d35-3ade-e789612cc197_desktop-b024_ds_beachlochaberscotland_gettyimages-1190945841_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CN",
         "GB",
         "IN",
@@ -3870,13 +3877,14 @@
       "title": "隐秘的西北部瑰宝",
       "description": "哈里斯海滩州立公园 (Harris Beach State Park) 坐落在俄勒冈州最南端，堪称这片海岸线独特魅力的缩影：广阔的细软沙滩和岩石密布的潮池绵延不绝，物种丰富的野生动植物在此地繁衍生息，壮观的海蚀柱矗立在海浪之中，还有高耸的西岸云杉扎根于悬崖之上。更令人惊喜的是，这座公园不像北部海岸那些游客众多的区域一般拥挤。这里有一种远离喧嚣的静谧氛围，但又并非难以抵达。公园配备现代化设施，露营者通常会提前很久预订房车、帐篷，甚至毡包的营位。",
       "copyright": "© Rob Tilley / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c985e18a-4bc1-e23a-20e6-04018943af91_desktop-b024_ds_harrisbeachoregon_superstock_7105-70371894_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/31c92a23-8269-3560-42f7-f93522cd0814_desktop-b024_ds_harrisbeachoregon_superstock_7105-70371894_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
         "CH",
         "CN",
+        "GB",
         "KR",
         "NL",
         "SE",
@@ -4343,7 +4351,7 @@
       "title": "阿尔卑斯山中的蓝宝石",
       "description": "莫尔韦诺湖 (Lake Molveno) 位于布伦塔多洛米蒂山 (Brenta Dolomites) 的山脚下，宛如一颗未经雕琢的蓝宝石，在粗犷环境的映衬下格外美丽 - 而在蓝色时光（即黎明或黄昏时分的短暂时段）下，整片景观又会笼罩在湛蓝的光晕中，令人迷醉。这个泛着蓝绿色泽的高山湖泊拥有多处“蓝旗”海滩，因其出色的水质和卓越的环境管理而受到表彰，深受注重环保的游客喜爱。坐落于陡峭湖畔的莫尔韦诺镇，是探索附近阿达梅洛布伦塔自然公园 (Adamello Brenta Natural Park) 的理想起点。该公园中生活着棕熊、羱羊和金雕等野生动物。",
       "copyright": "© boerescul / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/30aa995a-dafd-29ad-5a9c-2f6e45959f0c_desktop-b022_ds_molvenolaketrentino_gettyimages-2203104728_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/54f2f374-18da-6274-1c01-403e3cc6e62c_desktop-b022_ds_molvenolaketrentino_gettyimages-2203104728_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -4351,6 +4359,7 @@
         "CH",
         "CN",
         "GB",
+        "KR",
         "NO",
         "SE"
       ],
@@ -4415,6 +4424,7 @@
       "height": 2160,
       "markets": [
         "BR",
+        "CN",
         "JP",
         "MX",
         "US",
@@ -4475,6 +4485,7 @@
       "height": 2160,
       "markets": [
         "GB",
+        "KR",
         "NL",
         "US",
         "ZA"
@@ -5626,10 +5637,11 @@
       "title": "Sailing into sunset",
       "description": "Check out the western coast of Türkiye on a map (or chart, if you happen to be on a boat) and you'll find a long, tangled line defined by countless promontories and peninsulas. Additionally, the adjacent Aegean Sea is specked with numerous islands, making for a mélange of straits, channels, inlets, and bays that's a playground for sailors. Our photo subject, sailing westward into the sunset, is on course for an international journey: Most of the larger islands in these parts belong not to Türkiye but its seaward neighbor Greece.",
       "copyright": "© Anton Petrus / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/903d7716-8753-d7a3-2a94-2cf2d76a9da2_desktop-b025_ds_marmaristurkiye_gettyimages-1477994342_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/56961aa7-2db7-e0e7-83ab-9cea73719c20_desktop-b025_ds_marmaristurkiye_gettyimages-1477994342_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CA",
         "DE",
         "HK",
@@ -5742,6 +5754,7 @@
       "markets": [
         "AT",
         "IN",
+        "TW",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/e338bef8-9d57-4824-e075-468109b55f4b_desktop-b019_ds_railaybeachthailand_gettyimages-483582293_1080x1920.jpg",
@@ -5939,7 +5952,7 @@
       "title": "不断变化的海岸",
       "description": "即使你曾幸运地造访过这个偏远之地，你可能也未必能从这张航拍图中立刻认出它，因为索塔文托海滩会在潮汐的作用下不断变化着形态。当海洋潮水达到最高水位时，前景中的平坦沙洲会隐没于波涛之下，但当潮水退至极低时，它们又会“生长”成一条绵延约 10 公里的沙滩海岸。因此，虽然富埃特文图拉岛的西南端到处都是广阔的沙滩和碧蓝的浅海，但你永远也不会看到这座加那利群岛地标呈现出完全相同的模样。",
       "copyright": "© Reinhard Schmid / Huber / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8db29ff0-95df-4d11-b36f-4da194299c42_desktop-b020_ds_sotaventofuerteventura_estockphoto_2500-325114-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2a683369-8925-b06c-ef36-302700532115_desktop-b020_ds_sotaventofuerteventura_estockphoto_2500-325114-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5947,6 +5960,7 @@
         "CH",
         "CN",
         "DE",
+        "GB",
         "JP",
         "ZA"
       ],
@@ -6399,6 +6413,7 @@
         "BR",
         "CN",
         "GB",
+        "KR",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/f16e5763-a31f-7a74-f153-8d769bb3794b_desktop-b024_ds_morteratschglaciercave_gettyimages-2216190152_1080x1920.jpg",
@@ -6685,6 +6700,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "GB",
         "IT",
         "KR",
         "MX",
@@ -7482,6 +7498,7 @@
       "markets": [
         "CN",
         "JP",
+        "TW",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/3623e691-a4e5-f5e8-ed0b-a68df82ef5a8_desktop-b026_ds_duomostreetmilan_gettyimages-947601778_1080x1920.jpg",
@@ -7625,12 +7642,13 @@
       "title": "Windows 焦點",
       "description": "直接在桌面用圖片探索世界。深入了解今天的背景影像，或選擇一張新影像。",
       "copyright": "© cinoby / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/58eb0231-77d2-43d6-44fb-f4d939cdc559_desktop-b019_ds_yellowcrinoid_gettyimages-530595107_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/226373c4-e1bc-50ef-dd0f-8b9cc1d578f2_desktop-b019_ds_yellowcrinoid_gettyimages-530595107_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "HK",
+        "KR",
         "SE",
         "US"
       ],
