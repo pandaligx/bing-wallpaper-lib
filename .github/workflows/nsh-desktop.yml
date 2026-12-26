@@ -248,6 +248,21 @@ jobs:
           files=(tested/*.AppImage)
           [[ ${#files[@]} == 1 && -f "${files[0]}" && ! -L "${files[0]}" ]]
           echo "$expected  ${files[0]}" | sha256sum --check -
+      - name: Start both packaged workers with no graphical session
+        run: |
+          set -euo pipefail
+          image=( "$PWD"/tested/*.AppImage )
+          [[ ${#image[@]} == 1 && -f "${image[0]}" ]]
+          chmod +x "${image[0]}"
+          profile=$(mktemp -d "$RUNNER_TEMP/worker.XXXXXX")
+          for task in --daily-wallpaper --scheduled-wallpaper; do
+            echo "Testing $task on an empty profile"
+            # A disabled schedule must be a successful no-op, even when the
+            # host has neither a desktop session nor the app's dependencies.
+            timeout 45s env -u DISPLAY -u WAYLAND_DISPLAY APPIMAGE_EXTRACT_AND_RUN=1 \
+              HOME="$profile" XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" \
+              XDG_CACHE_HOME="$profile/cache" "${image[0]}" "$task"
+          done
       - name: Launch the AppImage under the directory bot's offline X11 sandbox
         run: |
           sudo apt-get update -qq
