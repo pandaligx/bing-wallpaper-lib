@@ -263,6 +263,33 @@ jobs:
               HOME="$profile" XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" \
               XDG_CACHE_HOME="$profile/cache" "${image[0]}" "$task"
           done
+      - name: Compare overlapping worker extractions in scratch directories
+        if: inputs.offline_recheck != ''
+        run: |
+          set -euo pipefail
+          image=( "$PWD"/tested/*.AppImage )
+          for mode in shared private; do
+            for trial in 1 2 3; do
+              profile=$(mktemp -d "$RUNNER_TEMP/pair.XXXXXX")
+              export HOME="$profile" XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data"
+              export XDG_CACHE_HOME="$profile/cache" APPIMAGE_EXTRACT_AND_RUN=1
+              first="$profile/worker"
+              second="$first"
+              if [[ $mode == private ]]; then second="$profile/second"; fi
+              mkdir -m700 -p "$first" "$second"
+              TMPDIR="$first" timeout 45s "${image[0]}" --daily-wallpaper >"$profile/daily.log" 2>&1 &
+              d=$!
+              TMPDIR="$second" timeout 45s "${image[0]}" --scheduled-wallpaper >"$profile/periodic.log" 2>&1 &
+              p=$!
+              a=0; b=0
+              wait "$d" || a=$?
+              wait "$p" || b=$?
+              echo "Extraction pair $mode attempt $trial daily=$a periodic=$b"
+              head -c 800 "$profile/daily.log"
+              head -c 800 "$profile/periodic.log"
+              if [[ $mode == private ]]; then [[ $a == 0 && $b == 0 ]]; fi
+            done
+          done
       - name: Launch the AppImage under the directory bot's offline X11 sandbox
         run: |
           sudo apt-get update -qq
