@@ -165,10 +165,11 @@
     {
       "id": "spotlight-5b2725d256a470e2a7942b218b7410c109df48388d4047c40bf9c36c90cab06a",
       "date": "2026-12-18",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0c1e023a-1a80-995b-8975-7fd06ecb1519_desktop-b027_ds_seattleskyline_gettyimages-2054239183_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e3918394-485b-1de8-b481-743e377b085c_desktop-b027_ds_seattleskyline_gettyimages-2054239183_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "FR",
         "KR"
       ],
       "title": "Windows Spotlight",
@@ -246,7 +247,8 @@
       "markets": [
         "AT",
         "CN",
-        "KR"
+        "KR",
+        "SE"
       ],
       "title": "绿洲前哨",
       "description": "印度贾沙梅尔被誉为“黄金城市”，只需一点人工照明，即使在蓝调时刻也能金光闪闪。贾沙梅尔位于印度西部与巴基斯坦接壤的边境附近，是塔尔沙漠中一片生机勃勃的绿洲。城市郊外坐落着加迪沙湖，堪称绿洲中的绿洲。该湖首次开凿于 12 世纪，用于收集珍贵的雨水，可随着季节的变化积蓄雨水，汇集到近岸的一些小寺庙下方。虽然贾沙梅尔地处偏远，却高度依赖旅游业。众多华丽的历史建筑或矗立于湖上，或沿街而立，吸引着游客前来观赏。",
@@ -593,7 +595,8 @@
       "height": 2160,
       "markets": [
         "GB",
-        "KR"
+        "KR",
+        "US"
       ],
       "title": "Site of a snowy showdown",
       "description": "Lac Blanc shimmers beneath the peaks of the Alps in France's spectacularly scenic Chamonix region. The lakeshore and surrounding hills are popular hiking spots in summer. But it's the chilly season that's truly synonymous with Chamonix: the area hosted the first Winter Olympics far back in 1924. Then branded as 'International Winter Sports Week', the 10-day event drew athletes from only 16 countries, but set the stage for winter sports to scale up and spread across the globe. As of the 2026 games, the participating country count is up to a healthy 93.",
@@ -1743,6 +1746,7 @@
       "height": 2160,
       "markets": [
         "BR",
+        "CN",
         "IT",
         "JP",
         "KR",
@@ -2340,11 +2344,12 @@
     {
       "id": "spotlight-409e83e43f6629b4b23373e7a9db8afb60d7b97ae3cca6d5b988165e13e0aa4d",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a3d1caba-4987-2d98-a2a5-578244857c18_desktop-b024_ds_seaturtlekauai_gettyimages-1224516592_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f5ab6d63-1475-1f73-791f-3eaa44dd7949_desktop-b024_ds_seaturtlekauai_gettyimages-1224516592_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BR",
+        "ES",
         "TW",
         "US"
       ],
@@ -2534,6 +2539,7 @@
         "AU",
         "BE",
         "CN",
+        "ES",
         "FR",
         "IN",
         "SE"
@@ -3180,11 +3186,12 @@
       "title": "Wet and wild",
       "description": "The southwesternmost stretch of the Indian subcontinent has been known as the Malabar Coast for more than a millennium. Crossing four modern Indian states (including this one, Kerala), the beachy strip between the Western Ghats mountain range and the frothy Indian Ocean is one of the wettest parts of the country, and the first to receive monsoon rains each year. The extreme seasonal weather powers the Western Ghats' rich rainforests, home to 30% of all plant and animal species found in India—including more than 300 threatened ones. Another regional rarity: a special coffee variety known as Monsooned Malabar. These coffee trees are exposed to heavy rain and winds for months, resulting in a swollen, pale bean with almost no acidity.",
       "copyright": "© Anantha Krishnan / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c87fe7e5-beb0-1803-7358-1c7ceb8dfebd_desktop-b021_ds_keralaindiacoast_gettyimages-1425265015_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9c0d65da-7cbd-8311-e491-5b6c627272b2_desktop-b021_ds_keralaindiacoast_gettyimages-1425265015_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CH",
+        "CN",
         "HK",
         "IT",
         "KR",
@@ -3393,7 +3400,7 @@
       "title": "Afloat in Finland",
       "description": "Popular on rivers, lakes, and seas all over the globe, kayaks originated with the seal-hunting Indigenous peoples of Greenland and northern Canada. While we're a good ways from the fjords and floes of the Arctic Ocean, this kayaker is exploring a region also noted for its hardy, cold-ready folk. Known as Sápmi, the northernmost region of Finland is home to the Sámi people, who historically fished the waters here at Lake Inari. Among the more than 3,000 islands on the lake, a few host ancient Sámi cultural sites, including a major burial ground and a stone islet thought to have been used for sacrifices.",
       "copyright": "© Westend61 / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/621141a8-f6a8-5ba8-4484-e2658da4eb9b_desktop-b023_ds_lakeinarikayak_gettyimages-1316434228_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a7c6dec1-65ea-813d-d36e-63edefd03ff5_desktop-b023_ds_lakeinarikayak_gettyimages-1316434228_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3401,6 +3408,7 @@
         "AU",
         "CA",
         "CN",
+        "FR",
         "GB",
         "US"
       ],
@@ -3421,6 +3429,7 @@
       "markets": [
         "AU",
         "ES",
+        "HK",
         "IN",
         "US"
       ],
@@ -3558,11 +3567,12 @@
       "title": "水上漂？",
       "description": "我们正在欣赏一幅神奇的景象，但并非是那种奇妙的“水上漂”。图中的剪影看起来像是大步行走在高山湖泊的水面上，但实际上水深只有 3 到 5 厘米。当雨水降落在博纳维尔盐滩时，会形成一面镜子，在密密匝匝的盐层表面上绵延，面积可达 100 平方公里。大约 17,000 年前，这种神奇的景象是不可能出现的：那时，这个盆地被博纳维尔湖数百米深的湖水所覆盖，现在则位于犹他州西北部。",
       "copyright": "© Cavan Images / Cavan / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5509c33c-75d3-5a5f-db62-0c9d1d4f3ee0_desktop-b018_ds_bonnevillesilhouette_gettyimages-960975508_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9d59cc08-bdff-50db-143f-8cf345446a63_desktop-b018_ds_bonnevillesilhouette_gettyimages-960975508_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "ES"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/5ff1fdfa-9afb-09a3-d03d-bd246b993676_desktop-b018_ds_bonnevillesilhouette_gettyimages-960975508_1080x1920.jpg",
       "portrait_width": 1080,
@@ -3784,12 +3794,13 @@
       "title": "伊帕内玛的美丽风光",
       "description": "伊帕内玛 (Ipanema) 这个名字源自图皮语 (Tupi)，意为“臭水”，但这并未妨碍它成为美丽的代名词。这片风景迷人的街区位于里约热内卢东南部，坐落在开阔的大西洋沿岸，正是它启发了那首风情万种的巴萨诺瓦歌曲《伊帕内玛女孩》(The Girl from Ipanema) - 这首歌是有史以来被录制次数最多的流行金曲之一。伊帕内玛并非当地唯一与歌名有关联的海滨：相邻的便是著名的科帕卡巴纳海滩 (Copacabana)，它与巴瑞·曼尼洛 (Barry Manilow) 经典歌曲中讲述的那家著名夜总会同名。",
       "copyright": "© Donatas Dabravolskas / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5e7a9c81-4bb8-02ce-ba8c-b8a28727165f_desktop-b024_ds_ipanemabeachrio_shutterstock_230870884_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/006cee5d-adcc-870a-eb38-e215ad039118_desktop-b024_ds_ipanemabeachrio_shutterstock_230870884_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "DE",
+        "ES",
         "NL",
         "NZ",
         "US"
@@ -4911,7 +4922,7 @@
       "title": "An Old Town aglow",
       "description": "Streetlights brighten the byways and plazas of this pleasant peninsula-on-a-peninsula-on-a-peninsula. Rovinj, Croatia, is encircled by the mild Adriatic Sea on the west coast of Istria, a large peninsula jutting off the much larger Balkan Peninsula. Perusing the Old Town's many streets and alleys, you'll hear chitchat in Croatian, a bit of Italian, and maybe even a smidge of Istriot—a now-rare Romance language once widely spoken in this diverse region of Europe.",
       "copyright": "© Vicki Jauron, Babylon and Beyond Photography / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/77c912a2-a46d-1a18-1371-d3b4c1e6084e_desktop-b017_ds_rovinjoldtowncroatia_gettyimages-1698558920_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f19d42d7-cb24-d6a0-6ad2-fce42d78f414_desktop-b017_ds_rovinjoldtowncroatia_gettyimages-1698558920_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -4919,6 +4930,7 @@
         "KR",
         "MX",
         "NZ",
+        "SE",
         "US",
         "ZA"
       ],
@@ -6483,7 +6495,7 @@
       "title": "钟顶堡垒",
       "description": "自 13 世纪以来，这座塔楼便一直守护着法国南部的科利乌尔 (Collioure) 港。不过，它早已褪去防御堡垒的身份，此后还历经数次翻新改造。在约 400 年的军事用途后，它于 1693 年被改建为教堂钟楼；而它那独具特色的穹顶，更是直到 1810 年才增建而成。数十年后，这座塔楼因成为保罗·西涅克 (Paul Signac) 1887 年画作的题材而载入了艺术史，他曾与乔治·修拉 (Georges Seurat) 携手，开创了点彩画派这一技法。",
       "copyright": "© Design Pics / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0b8f683a-61df-2259-53dd-e588fc89a515_desktop-b027_ds_colliourebelltower_superstock_1889-49025674_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c0daca92-be94-0c7e-4b0a-48f9c20bb851_desktop-b027_ds_colliourebelltower_superstock_1889-49025674_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -6491,6 +6503,7 @@
         "DE",
         "ES",
         "FR",
+        "HK",
         "IN"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/0a2cf889-7b6c-4de0-29df-0c6591aae2ac_desktop-b027_ds_colliourebelltower_superstock_1889-49025674_1080x1920.jpg",
@@ -7029,11 +7042,12 @@
       "title": "Seychelles sunrise",
       "description": "Witness sunrise on sultry Seychelles, a tropical island nation just south of the equator in the Indian Ocean, roughly 900 miles off the eastern coast of Africa. The gorgeous shore seen here is Anse Patates Beach on La Digue, one of 115 islands that make up this tropical republic. Anse Patates is a favorite of photographers drawn to its large, dark granite rocks ('patates' means potatoes, perhaps referring to these bulbous boulders) and views of several other Seychellois isles. Beachcombers and sun worshippers also flock to Seychelles because of the consistently great weather—daily high temperatures almost always stay in a comfortable range between 75 and 90 degrees Fahrenheit all year round.",
       "copyright": "© Michael Breitung / Huber / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0d8f567f-edf8-83de-756c-3da82c5b40e2_desktop-b027_ds_ansepatatesseychelles_estockphoto_2500-270584-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4903e9e1-5b5f-d6be-3487-55a10a7bd71e_desktop-b027_ds_ansepatatesseychelles_estockphoto_2500-270584-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "FR",
         "US"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/c7ded877-006b-a15e-a7b0-45ac9f88d8b8_desktop-b027_ds_ansepatatesseychelles_estockphoto_2500-270584-01_rm_1080x1920.jpg",
@@ -7172,7 +7186,7 @@
       "title": "令人目眩神迷的大教堂",
       "description": "这座美丽圣殿始建之时，其位于多瑙河畔的所在城市还只是被称为“佩斯”。在整个 19 世纪下半叶，圣史蒂芬大教堂的建设一直在稳步推进，期间见证了当地政局的变迁：1873 年，佩斯与河对岸的布达和老布达合并，形成了现代大都市布达佩斯。不久后，匈牙利国会大厦以类似的古典风格建成，其 96 米的高度与大教堂持平，象征着世俗与精神的平衡。这两座高耸的双子建筑，内外都装饰华丽，至今仍是匈牙利首都天际线下最高的非摩天大楼建筑。",
       "copyright": "© Jesús M. García / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/303610c2-b401-4a65-c33c-2281d1a4ed35_desktop-b020_ds_budapestbasilica_gettyimages-558262539_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4f6b9e24-136c-31b9-a243-bed6afdaf236_desktop-b020_ds_budapestbasilica_gettyimages-558262539_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -7953,7 +7967,7 @@
       "title": "Un haut degré d’ingéniosité",
       "description": "En regardant cet escalier multidirectionnel, on pourrait croire qu’une illusion d’optique de M.C. Escher s’est frayé un chemin jusque dans la réalité, mais ces marches apparemment infinies avaient autrefois un but tout a fait pratique. Connu sous le nom de baori, vav ou puits à degrés, ce type de fosse était creusé assez profondément pour atteindre la nappe phréatique et se remplir comme un puits. Pendant les périodes sèches, lorsque le niveau baissait, les gens pouvaient utiliser les escaliers pour trouver l’eau loin en contrebas. Inventés au VIIe siècle, les puits à degrés sont présents sous différentes formes et tailles dans tout l’ouest de l’Inde et d’autres régions arides de l’Asie du Sud. Cette photo du Panna Meena Ka Kund, un puits à degrés du XVIe siècle situé à Jaipur, est un exemple classique de l’architecture géométrique utilisée dans ces ouvrages d’art publics.",
       "copyright": "© Daniel Osterkamp / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b6fcac86-0f64-d92b-252d-fa37a0ba831b_desktop-b021_ds_pannameenajaipur_gettyimages-1770526714_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6208892f-816a-5793-44a9-7cf77c0dee44_desktop-b021_ds_pannameenajaipur_gettyimages-1770526714_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -7963,6 +7977,7 @@
         "GB",
         "HK",
         "IN",
+        "SE",
         "TW",
         "US"
       ],
@@ -8171,6 +8186,7 @@
       "markets": [
         "CN",
         "DE",
+        "HK",
         "NO"
       ],
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/34beabec-7f41-7826-7cc9-abd0ab173a10_desktop-b022_ds_ibexfrance_gettyimages-145680106_1080x1920.jpg",
