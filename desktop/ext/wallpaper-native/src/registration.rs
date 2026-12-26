@@ -236,8 +236,13 @@ fn install(daily: bool, s: &AppSettings) -> Result<()> {
         .replace('"', "\\\"")
         .replace('%', "%%")
         .replace('$', "$$");
+    // The AppImage runtime can unpack to a directory derived from the file
+    // digest before our own lock is acquired. Keep simultaneous timer launches
+    // from sharing that tree. systemd removes the directory after each job.
     let service_text = format!(
-        "[Unit]\nDescription=Bing wallpaper {mode}\nAfter=graphical-session.target\n[Service]\nType=oneshot\nExecStart=\"{program}\" {argument}\n"
+        "[Unit]\nDescription=Bing wallpaper {mode}\nAfter=graphical-session.target\n\
+         [Service]\nType=oneshot\nRuntimeDirectory={unit}\nRuntimeDirectoryMode=0700\n\
+         Environment=TMPDIR=%t/{unit}\nExecStart=\"{program}\" {argument}\n"
     );
     let timing = if daily {
         format!(

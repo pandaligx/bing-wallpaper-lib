@@ -34,8 +34,19 @@ for mode in daily periodic; do
   systemctl --user is-enabled "$unit.timer"
   systemctl --user is-active "$unit.timer"
   systemctl --user cat "$unit.timer" | grep -F 'Persistent=true'
-  systemctl --user start "$unit.service"
+  systemctl --user cat "$unit.service" | grep -Fx "RuntimeDirectory=$unit"
+  systemctl --user cat "$unit.service" | grep -Fx "Environment=TMPDIR=%t/$unit"
 done
+# A missed daily change and the interval timer may fire together at login.
+# Exercise the two packaged processes, including the extraction before Rust starts.
+if ! systemctl --user start bing-wallpaper-daily.service bing-wallpaper-periodic.service; then
+  for mode in daily periodic; do
+    unit="bing-wallpaper-$mode.service"
+    systemctl --user --no-pager --full status "$unit" || true
+    journalctl --user -u "$unit" --no-pager -n 30 || true
+  done
+  exit 1
+fi
 for i in {1..60}; do
   if [[ -f "$run/invocations" ]] && grep -Fxq -- --daily-wallpaper "$run/invocations" &&
      grep -Fxq -- --scheduled-wallpaper "$run/invocations"; then break; fi

@@ -533,12 +533,16 @@ mod tests {
     #[test]
     #[ignore = "downloads verified UHD originals from Microsoft and a pinned GitHub commit"]
     fn downloads_and_reuses_a_verified_original() {
-        let dir = tempfile::tempdir().unwrap();
+        // The thumbnail loader reads the configured folder independently of
+        // the download service. Both must see the same disposable gallery.
+        let profile =
+            std::env::var_os("BING_WALLPAPER_TEST_PROFILE").expect("use an empty test profile");
+        assert!(cfg!(debug_assertions) && !profile.is_empty());
         let items = embedded(SEED).unwrap();
-        let settings = crate::settings::AppSettings {
-            download_dir: Some(dir.path().to_owned()),
-            ..Default::default()
-        };
+        let settings = crate::settings::AppSettings::load();
+        let dir = settings.effective_download_dir().unwrap();
+        assert!(dir.starts_with(profile));
+        assert!(dir.read_dir().unwrap().next().is_none());
         crate::runtime().unwrap().block_on(async {
             let history = embedded(HISTORY).unwrap();
             for entry in [

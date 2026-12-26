@@ -218,7 +218,7 @@ jobs:
     if: >-
       !cancelled() && (needs.package.result == 'success' ||
       (inputs.offline_recheck != '' && !inputs.distribution))
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -263,53 +263,27 @@ jobs:
               HOME="$profile" XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" \
               XDG_CACHE_HOME="$profile/cache" "${image[0]}" "$task"
           done
-      - name: Reproduce staggered service starts in a disposable user manager
+      - name: Launch the AppImage under the directory bot's offline X11 sandbox
         run: |
-          set -euo pipefail
-          [[ $RUNNER_ENVIRONMENT == github-hosted ]]
-          export XDG_RUNTIME_DIR="/run/user/$(id -u)"
-          export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
-          sudo loginctl enable-linger "$(id -un)"
-          sudo systemctl start "user@$(id -u).service"
-          systemctl --user is-active default.target
-          image=( "$PWD"/tested/*.AppImage )
-          dir=$(mktemp -d "$RUNNER_TEMP/overlap.XXXXXX")
-          stub="$dir/Wallpaper Scheduler.AppImage"
-          {
-            echo '#!/usr/bin/env bash'
-            echo 'set -eu'
-            printf 'APPIMAGE_EXTRACT_AND_RUN=1 %q "$@"\n' "${image[0]}"
-            printf 'printf "%%s\\n" "$1" >> %q\n' "$dir/invocations"
-          } > "$stub"
-          chmod +x "$stub"
-          for mode in shared private; do
-            for lag in 0 0.08 0.15 0.24 0.35 0.5; do
-              profile=$(mktemp -d "$dir/pair.XXXXXX")
-              mkdir -m700 "$profile/shared"
-              run_job() {
-                name="bing-worker-$1"
-                options=( -p "Environment=TMPDIR=$profile/shared" )
-                if [[ $mode == private ]]; then
-                  options=( -p "RuntimeDirectory=$name" -p RuntimeDirectoryMode=0700 -p "Environment=TMPDIR=%t/$name" )
-                fi
-                systemd-run --user --collect --wait --pipe --quiet --unit="$name" \
-                  -p Type=oneshot "${options[@]}" -- "$stub" "$2"
-              }
-              run_job periodic --scheduled-wallpaper >"$profile/periodic.log" 2>&1 &
-              p=$!
-              sleep "$lag"
-              run_job daily --daily-wallpaper >"$profile/daily.log" 2>&1 &
-              d=$!
-              a=0; b=0
-              wait "$d" || a=$?
-              wait "$p" || b=$?
-              echo "Systemd pair $mode offset $lag daily=$a periodic=$b"
-              head -c 500 "$profile/daily.log"
-              head -c 500 "$profile/periodic.log"
-              if [[ $mode == private ]]; then [[ $a == 0 && $b == 0 ]]; fi
-              sleep .15
-            done
-          done
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends icewm xvfb xauth xdotool imagemagick x11-utils dbus-x11 libfuse2 libgl1-mesa-dri libgles2 libegl1 libegl-mesa0 libgl1-mesa-dev mesa-vulkan-drivers
+          bash scripts/setup-catalog-firejail.sh
+          chmod +x tested/*.AppImage
+          xvfb-run -a -s '-screen 0 800x600x24' dbus-run-session -- bash scripts/test-catalog-window.sh tested/*.AppImage "$PWD/evidence/appimagehub"
+      - name: Open the tested gallery offline without system GTK 4
+        run: |
+          sudo apt-get install -y --no-install-recommends x11-utils xvfb xauth dbus-x11 xdotool imagemagick python3-pil tesseract-ocr-eng tesseract-ocr
+          chmod +x tested/*.AppImage
+          if dpkg-query -W -f='${db:Status-Status}' libgtk-4-1 2>/dev/null | grep -Fxq installed; then
+            sudo apt-get remove -y libgtk-4-1
+          fi
+          mkdir -p evidence
+          sudo unshare --net -- sudo -u "$(id -un)" xvfb-run -a -s "-screen 0 1440x900x24" dbus-run-session -- bash scripts/test-appimage-catalog.sh tested/*.AppImage "$PWD/evidence"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: offline-spotlight-window
+          path: evidence
 
   daily-settings:
     needs: package
