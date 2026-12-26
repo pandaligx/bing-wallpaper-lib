@@ -49,16 +49,15 @@ function Close-App {
     }
 }
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes,System.Drawing
+. (Join-Path $PSScriptRoot 'windows-uia-read.ps1')
 function Find-Control($name) {
-    $tree=[Windows.Automation.AutomationElement]::FromHandle($script:running.MainWindowHandle)
     $match=[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty,$name)
-    $tree.FindFirst([Windows.Automation.TreeScope]::Descendants,$match)
+    Read-WindowTree -App $script:running -Condition $match -First
 }
 function Press($name) {
     Wait-For {
-        $tree=[Windows.Automation.AutomationElement]::FromHandle($script:running.MainWindowHandle)
         $match=[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty,$name)
-        foreach ($control in $tree.FindAll([Windows.Automation.TreeScope]::Descendants,$match)) {
+        foreach ($control in (Read-WindowTree -App $script:running -Condition $match)) {
             $pattern=$null
             if ($control.TryGetCurrentPattern([Windows.Automation.InvokePattern]::Pattern,[ref]$pattern)) {$pattern.Invoke();return $true}
             if ($control.TryGetCurrentPattern([Windows.Automation.TogglePattern]::Pattern,[ref]$pattern)) {$pattern.Toggle();return $true}
@@ -146,9 +145,9 @@ try {
         $tornHash=(Get-FileHash $favorite).Hash
         $null=Open-App $new
         Wait-For {
-            $tree=[Windows.Automation.AutomationElement]::FromHandle($script:running.MainWindowHandle)
-            $buttons=$tree.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::Button))
-            @($buttons | Where-Object {$_.Current.Name -match '^Preview · \d{4}-\d{2}-\d{2}$'}).Count -gt 0
+            $match=[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::Button)
+            $buttons=Read-WindowTree -App $script:running -Condition $match -Names
+            @($buttons | Where-Object {$_ -match '^Preview · \d{4}-\d{2}-\d{2}$'}).Count -gt 0
         } 'archive opens with a torn favorites file'
         Press 'Downloaded wallpapers'
         Wait-For {Find-Control ("Preview "+$name)} 'local gallery opens with a torn favorites file'

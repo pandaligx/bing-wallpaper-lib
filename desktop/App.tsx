@@ -128,6 +128,23 @@ const cursor = signal(0),
 
 function App() {
   const win = currentWindow();
+  const galleryArea = computed(() => {
+    const { width, height } = windowSize();
+    return Math.max(1, Math.ceil((width * height) / 1_000_000));
+  });
+  let appliedArea = 0;
+  effect(() => {
+    const area = galleryArea();
+    if (area === appliedArea) return;
+    const apply = () => {
+      Library.galleryViewport(area);
+      appliedArea = area;
+    };
+    // Grow before new rows appear. Shrink only when the resize has settled.
+    if (area > appliedArea) return apply();
+    const timer = setTimeout(apply, 250);
+    return () => clearTimeout(timer);
+  });
   let cancelExit: import("nsh").ViewRef | undefined;
   const showUpdate = signal(false);
   const installed = signal<{ version: string; cn: boolean; text: string } | null>(null);

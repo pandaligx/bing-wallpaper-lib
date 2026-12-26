@@ -101,12 +101,16 @@ function CardActions(props: { photo: Photo; featured?: boolean; anchor?: () => V
 function Featured(props: { available: number; viewportHeight: number; visible: boolean; measured: (height: number) => void }) {
   const win = currentWindow();
   const slides = computed(() => {
-    const recent = photos().slice(0, 14);
+    const recent = photos();
     if (!recent.length) return recent;
     const firstDay = new Date(recent[0].date + "T00:00:00Z");
     firstDay.setUTCDate(firstDay.getUTCDate() - 13);
     const cutoff = firstDay.toISOString().slice(0, 10);
-    return recent.filter((photo) => photo.date >= cutoff);
+    // The catalog is newest first. One Spotlight day can contain over 100
+    // distinct photos. Bound the carousel by calendar days, not photo count.
+    let end = 1;
+    while (end < recent.length && recent[end].date >= cutoff) end++;
+    return recent.slice(0, end);
   });
   const index = signal(0);
   const overHero = signal(false);

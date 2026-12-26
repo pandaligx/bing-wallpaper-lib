@@ -10,6 +10,7 @@ if ($startup -or $settings.auto_wallpaper_enabled -or $settings.periodic_task_en
 }
 Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
+. (Join-Path $PSScriptRoot 'windows-uia-read.ps1')
 $root=Join-Path (Split-Path $PSScriptRoot -Parent) 'target/nsh-validation'
 $directory=(New-Item -ItemType Directory -Path (Join-Path $root ('portable-'+[guid]::NewGuid().ToString('N')))).FullName
 $binary=Join-Path $directory 'BingWallpaperLib.exe'
@@ -27,8 +28,7 @@ try {
       $app.Refresh()
       if($app.HasExited){throw "Portable app stopped with $($app.ExitCode)"}
       if($app.MainWindowHandle -eq 0){continue}
-      $window=[System.Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)
-      $texts=@($window.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object {$_.Current.Name})
+      $texts=@(Read-WindowTree -App $app -Condition ([Windows.Automation.Condition]::TrueCondition) -Names)
       $dates=@($texts | Where-Object {$_ -match '\d{4}-\d{2}-\d{2}'})
       if($dates.Count -ge 2){break}
     } while ([DateTime]::UtcNow -lt $limit)

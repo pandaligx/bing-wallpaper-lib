@@ -75,7 +75,9 @@ pub(crate) async fn acquire(id: &str) -> Result<MutexGuard<'static, ()>> {
 static HOST_CACHE: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
 
 pub fn configure() {
-    if let Some(root) = nsh_core::cache_dir() {
+    if HOST_CACHE.get().is_none()
+        && let Some(root) = nsh_core::cache_dir()
+    {
         let _ = HOST_CACHE.set(root);
     }
 }

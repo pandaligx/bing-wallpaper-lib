@@ -198,6 +198,18 @@ fn toggle_favorite(key: String) -> AppResult<String> {
     saved_keys()
 }
 
+// Decoded thumbnails and their GPU copies share NSH's process budget. At the
+// default window size 40 MiB covers the active rows and recent reversals.
+// Scale with the gallery rather than evicting the next row on a large display.
+fn gallery_budget(megapixels: u32, host_limit: usize) -> usize {
+    let mib = match megapixels {
+        0 | 1 => 40,
+        2..=5 => megapixels as usize * 48,
+        _ => return host_limit,
+    };
+    (mib << 20).min(host_limit)
+}
+
 #[native_module("wallpaper-native")]
 fn native(registry: &mut Registry) {
     diagnostics::install_hook();
@@ -234,6 +246,15 @@ impl Library {
     /// Detect a desktop provider that can set the wallpaper for this session.
     pub async fn can_apply_wallpaper() -> Result<bool, String> {
         disk("检查桌面壁纸支持", || Ok(platform::available())).await
+    }
+    /// Adjust idle image retention. NSH keeps in-use images leased at any limit.
+    pub fn gallery_viewport(megapixels: u32) {
+        static HOST_LIMIT: OnceLock<usize> = OnceLock::new();
+        let budget = nsh_core::image::budget();
+        let limit = gallery_budget(megapixels, *HOST_LIMIT.get_or_init(|| budget.limit()));
+        if budget.limit() != limit {
+            budget.set_limit(limit);
+        }
     }
     /// Drop unused decoded images while keeping leases for visible views.
     pub fn trim_images() {
@@ -655,5 +676,21 @@ impl Library {
     /// Remove only generated thumbnails.
     pub async fn clear_thumbnail_cache() -> Result<(), String> {
         disk("清理缩略图缓存", integration::clear_cache).await
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::gallery_budget;
+
+    #[test]
+    fn image_budget_scales_with_the_viewport_and_respects_the_host() {
+        let cap = 256 << 20;
+        assert_eq!(gallery_budget(0, cap), 40 << 20);
+        assert_eq!(gallery_budget(1, cap), 40 << 20);
+        assert_eq!(gallery_budget(2, cap), 96 << 20);
+        assert_eq!(gallery_budget(4, cap), 192 << 20);
+        assert_eq!(gallery_budget(9, cap), cap);
+        assert_eq!(gallery_budget(u32::MAX, 24 << 20), 24 << 20);
     }
 }

@@ -44,6 +44,41 @@ test("switches catalogues and previews two Spotlight originals collected on the 
   await app.waitFor("photo-" + first);
 });
 
+test("keeps every same-day Spotlight slide within the two-week window", async () => {
+  const id = (n: number) => "spotlight-" + n.toString(16).padStart(64, "0");
+  const dates = [...Array(119).fill("2026-12-03"), "2026-11-20", "2026-11-19"];
+  const items = [
+    { date: dates[0], headline: "Daily" },
+    ...dates.map((date, i) => ({ date, id: id(i), headline: "Scene " + i })),
+  ].map(p => ({ ...p, description: "", preview: "", thumbnail: "" }));
+  // The synthetic IDs have no native catalog entry. Supply a decodable poster for
+  // each so a missing image cannot leave the previous slide on screen.
+  const tile = (key: string) => "data:image/svg+xml," + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="36"><rect width="64" height="36" fill="#' +
+    key.slice(-6) + '"/></svg>');
+  const app = await open("./App.tsx", {
+    platform: "windows", width: 1160, height: 780, clock: {}, reducedMotion: true,
+    modules: { "wallpaper-native": {
+      "Library.catalog": JSON.stringify(items), "Library.source": "", "Library.favorites": "[]",
+      "Library.spotlightPoster": tile, "Library.spotlightPreview": tile, "Library.spotlightThumbnail": tile,
+    } },
+  });
+  await app.waitFor("photo-" + dates[0]);
+  await app.press("collection-spotlight");
+  await app.waitFor("hero-favorite-" + id(0));
+  await app.press("hero-prev");
+  await app.clock!.runFor(650);
+  await app.waitFor("hero-favorite-" + id(119));
+  await app.press("hero-prev");
+  await app.clock!.runFor(650);
+  await app.waitFor("hero-favorite-" + id(118));
+  await app.press("hero-next");
+  await app.clock!.runFor(650);
+  await app.press("hero-next");
+  await app.clock!.runFor(650);
+  await app.waitFor("hero-favorite-" + id(0));
+});
+
 test("reveals original resolution only on the hovered Bing or Spotlight image", async () => {
   const bing = {date:"2026-12-03",headline:"Bing",description:"",thumbnail:"",preview:""};
   const sizes = [[1920,1080,"1K"],[2560,1440,"2K"],[3840,2160,"UHD"],[7680,4320,"UHD"]] as const;

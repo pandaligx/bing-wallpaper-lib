@@ -10,6 +10,8 @@ The Windows release profile uses NSH's size settings on cold dependencies and ke
 
 The [Spotlight gallery](../docs/windows-spotlight.md) accepts verified landscape originals from 3840 × 2160 up to 64 megapixels. The native loader applies the same rule to old caches and remote records before building the shared gallery, search and download lists. The local folder remains independent. The smaller export settings still create reduced copies of a high-resolution source.
 
+The gallery budgets 40 MiB for NSH decoded images at the default window size. Larger windows allow 48 MiB per megapixel of logical area, rounded up to whole megapixels and capped by NSH’s host limit. Visible images retain their leases even when a 4K preview takes it over budget. The window grows its allowance immediately and delays trimming during a resize. The carousel uses the most recent 14 calendar days, including all distinct photos on the same date.
+
 Spotlight renders the matching 128 × 72 WebP poster from a sorted, embedded index during fast scrolling. After 85 ms on screen, visible cards request verified JPEG pages via the selected GitCode or GitHub mirror. Generating the posters uses existing gallery pages and never fetches extra originals. Run `python scripts/spotlight_cards.py` from the repository root with Pillow installed to rebuild a missing or damaged preview index.
 
 The viewer shows a centered activity ring after 120 ms. The number inside stays level while the arc spins. It shows the percentage received, or the amount received when the size is unavailable. The last percent is reserved for a decoded image. Failed loads offer a retry. Resolution badges appear only over gallery photos on hover.
