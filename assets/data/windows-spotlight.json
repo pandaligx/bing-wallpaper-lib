@@ -639,6 +639,7 @@
       "markets": [
         "BR",
         "CA",
+        "CH",
         "IT"
       ],
       "title": "A forma di kiwi",
@@ -1644,7 +1645,7 @@
     {
       "id": "spotlight-80582bcda1866da9ac7cd79c52530494310c52a3b8ce6c5f7ad4a03feac1fcbd",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/07c05a15-fd51-5986-5c0c-5b1ff9bbbe47_desktop-b018_ds_chamonixfrance_gettyimages-168857735_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/46dfce51-b846-a417-31f8-14b52e99d031_desktop-b018_ds_chamonixfrance_gettyimages-168857735_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -1866,12 +1867,13 @@
       "title": "Of condors and contrasts",
       "description": "With its bald top and winglike flanking peaks, the conical mountain at upper left is known as Kunturiri for its resemblance to the Andean condor, or kunturi—a national symbol here in Bolivia and other South American countries. While the condor's feathers are typically slate-gray, the ragged granite of the Cordillera Real is tinged with a rusty brown. Paired with scrubby yellow grasses, the mountains contrast beautifully with the waters of Ch'iyar Quta—whose name translates to 'black lake,' despite the intense teal tone it owes to its glacial origin.",
       "copyright": "© Anton Petrus / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b244fbc5-8c09-ac76-2b7a-33f1bdbf91b2_desktop-b020_ds_chiyarqutabolivia_gettyimages-2151845932_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7731e2c6-b853-e029-5ab5-e2f8cfb8adfa_desktop-b020_ds_chiyarqutabolivia_gettyimages-2151845932_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "IN",
+        "NL",
         "US",
         "ZA"
       ],
@@ -2169,6 +2171,7 @@
         "ES",
         "FR",
         "IN",
+        "NL",
         "SE"
       ],
       "title": "高耸遗迹中的美洲驼",
@@ -2772,13 +2775,14 @@
       "title": "胜利纪念碑与交通",
       "description": "凯旋门始建于拿破仑时代，竣工于波旁王朝复辟时期，用于纪念法国自大革命以来取得的胜利。它既是一座纪念碑，也是一段历史。尽管如此，站在这里你会意识到，巴黎确实是一座真正的 21 世纪大都市：游客们操着各种语言熙攘往来，汽车在戴高乐广场这个巨大的环岛上绕行，来自各个方向的喇叭声此起彼伏。以这个环绕凯旋门的交叉路口为中心，巴黎的十几条主干道呈星形向外辐射，其中包括著名的香榭丽舍大道。",
       "copyright": "© Clement LEONARD / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/32e6cfdc-6395-b482-7982-c23abc943509_desktop-b020_ds_arcdetriompheparis_gettyimages-1885049266_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a10ec398-812f-efad-bae6-33511ff5ee75_desktop-b020_ds_arcdetriompheparis_gettyimages-1885049266_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CA",
         "CH",
         "CN",
+        "NL",
         "US"
       ],
       "card": "c9bf974f81ac5f66c8453b1b55fad7cb67125f3ac829241fa439f40d5f69862b"
@@ -2826,10 +2830,11 @@
       "title": "亚利桑那州的雪景",
       "description": "北缘 (North Rim) 是大峡谷国家公园 (Grand Canyon National Park) 少数几处每年冬季都会降雪的区域之一。大雪迫使国家公园管理局在冬季关闭该区域，因此很少有游客能亲眼目睹像照片中这般令人惊叹的景色。2025 年，北缘的开放季格外短暂，彼时龙布拉沃大火 (Dragon Bravo Fire) 席卷此地，多座历史建筑遭焚毁，其中就包括北缘园区管理总部。如今，来到北缘的游客将见证一片正在恢复中的森林景观，新的生命正从灰烬中重生。",
       "copyright": "© Rodger Crossman / 500px Plus / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d59b65ae-c2a9-80f4-4e51-61c42a8c584f_desktop-b027_ds_grandcanyonwinter_gettyimages-2030359595_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/53939685-27dc-e8fb-28b0-bb7cb7157d48_desktop-b027_ds_grandcanyonwinter_gettyimages-2030359595_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CH",
         "CN",
         "MX",
         "NL",
@@ -3081,6 +3086,7 @@
       "height": 2160,
       "markets": [
         "AT",
+        "AU",
         "CN",
         "IN",
         "MX",
@@ -4471,6 +4477,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "CN",
         "US"
       ],
@@ -4872,7 +4879,7 @@
       "title": "A spiritedly named bay",
       "description": "To prepare for this 'Prom,' you're better off buying a good pair of hiking shoes than booking a limo. 'The Prom' is a local nickname for Wilsons Promontory National Park, which covers 125,000 acres in the southernmost part of Australia's mainland. The ocean-washed mirror in our photo is Whisky Bay, one of many tucked-away beaches on the peninsula, located about 10 miles from South Point (the park's aptly named southern extremity). Reachable by a short yet rugged ramble, the beach is bound by wave-sculpted boulders that frame expansive views of the Bass Strait. The small islands visible from here are part of a protected area for seabirds, and the waters in between make up a large marine reserve.",
       "copyright": "© David & Micha Sheldon / imageBROKER / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/43f13fc3-ef29-85c8-47ed-f48c1d61e5bd_desktop-b022_ds_whiskybayaustralia_superstock_1848-51057239_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/830e72b1-3a17-5716-1f7f-a81362fcafd7_desktop-b022_ds_whiskybayaustralia_superstock_1848-51057239_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5890,11 +5897,12 @@
       "title": "Lagos e deslizamentos de terra",
       "description": "Situado em uma densa floresta alpina e acessível principalmente a pé ou de bicicleta, o Crestasee (também conhecido como Lago Cresta) é uma das joias escondidas da Suíça. As águas cristalinas variam entre tons de esmeralda e turquesa, dependendo da luz, refletindo o céu e a floresta ao redor. A maior parte do abastecimento de água do Crestasee vem de fontes subterrâneas, como é o caso de muitos lagos nesta região, em que o fluxo de água foi remodelado pelo deslizamento de rochas de Flims, há cerca de dez mil anos.",
       "copyright": "© Roberto Moiola / Sysaworld / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9b8e32e8-47de-ffb6-5107-0bff99111811_desktop-b023_ds_crestaseeswitzerland_gettyimages-1158971467_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4b3f7993-e2c9-48a8-b03a-a2e8891684ad_desktop-b023_ds_crestaseeswitzerland_gettyimages-1158971467_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BR",
+        "CH",
         "CN",
         "MX",
         "NZ",
@@ -5966,6 +5974,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "BE",
         "BR",
         "CN",
@@ -6666,11 +6675,12 @@
       "title": "A beacon reborn",
       "description": "On this North Carolina island best known for a 16th-century colony that mysteriously vanished, a lost lighthouse lives on in replica. The Roanoke Marshes Lighthouse is a reconstruction of a screw-pile light that stood from 1877 to 1955 in the middle of Croatan Sound, several miles from here on Roanoke Island's opposite side. After its decommissioning, a failed attempt at moving the light sent it sinking to the bottom of the sound. Completed by history-conscious locals in 2004, the reconstructed light now houses a free museum and features a Fresnel lens similar to the original beacon's.",
       "copyright": "© jared lloyd / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c7091e40-80a7-a955-df51-93131a73321a_desktop-b021_ds_roanokemarsheslight_gettyimages-2200984776_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/515c9c5b-d9bc-8da8-c12d-150871154fc9_desktop-b021_ds_roanokemarsheslight_gettyimages-2200984776_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CA",
+        "CH",
         "CN",
         "DE",
         "ES",
@@ -7173,10 +7183,11 @@
       "title": "Longjing-labyrint",
       "description": "Eeuwen van zorgvuldige theecultivering hebben deze oude stad de titel 'theehoofdstad van China' opgeleverd. Rond Hangzhou liggen steile heuvels bedekt met doolhofachtige terrassen vol frisgroene theestruiken. De blaadjes voor de Longjingthee, die hier wordt geteeld, worden al vroeg in hun groeicyclus geplukt en vervolgens in een wok geroosterd om al het water aan de blaadjes te onttrekken en de complexe smaken naar voren te halen. Volgens een lokale legende wordt het beste kopje Longjingthee gezet met een geheim ingrediënt: water uit de nabijgelegen natuurlijke Hupao-bron.",
       "copyright": "© FanPro / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/fe1bd79d-37c4-c339-bf1f-cfcd8c974787_desktop-b023_ds_teafieldshangzhou_gettyimages-2213437559_3840x2160_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ac2c54e7-ff82-8fc5-321b-d2a7a6d463a3_desktop-b023_ds_teafieldshangzhou_gettyimages-2213437559_3840x2160_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "CN",
         "FR",
         "NL",
@@ -7553,6 +7564,7 @@
       "copyright": "c Juan Carlos Vindas / Moment / Getty Images",
       "markets": [
         "CH",
+        "NL",
         "SE",
         "TW",
         "US"
