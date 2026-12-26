@@ -5,7 +5,7 @@ use std::{
 };
 use tokio::sync::watch;
 
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum State {
     Running,
     Paused,
@@ -55,25 +55,25 @@ pub(crate) fn running_originals() -> Vec<String> {
         .collect()
 }
 
+/// Return whether the worker still owns the transfer. A late stop cannot
+/// interrupt publication or make the caller discard a worker's partial file.
 pub fn stop(date: &str, cancel: bool) -> Result<bool> {
-    let jobs = ACTIVE.lock().unwrap();
+    let jobs = ACTIVE
+        .lock()
+        .map_err(|_| anyhow::anyhow!("下载队列不可用"))?;
     let Some(tx) = jobs.get(date) else {
         return Ok(false);
     };
-    ensure!(
-        tx.send_if_modified(|state| {
-            if *state == State::Committing {
-                return false;
-            }
-            *state = if cancel {
-                State::Cancelled
-            } else {
-                State::Paused
-            };
-            true
-        }),
-        "文件已进入保存阶段"
-    );
+    tx.send_if_modified(|state| {
+        *state = match (*state, cancel) {
+            (State::Running, false) => State::Paused,
+            (State::Running | State::Paused, true) => State::Cancelled,
+            // Once commit wins the race, the worker reports its actual
+            // success or failure. Repeated stops must not wake a waiter.
+            _ => return false,
+        };
+        true
+    });
     Ok(true)
 }
 
@@ -94,4 +94,41 @@ pub fn commit(tx: &watch::Sender<State>) -> Result<()> {
         true
     });
     check(*tx.borrow())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn late_stop_keeps_the_worker_in_charge_until_it_finishes_saving() {
+        let key = "2089-01-02";
+        begin(key).unwrap();
+        let tx = control(key);
+        commit(&tx).unwrap();
+        let rx = tx.subscribe();
+        for cancel in [false, true] {
+            assert!(stop(key, cancel).unwrap());
+            assert_eq!(*rx.borrow(), State::Committing);
+            assert!(!rx.has_changed().unwrap());
+        }
+        finish(key);
+        assert!(!stop(key, true).unwrap());
+    }
+
+    #[test]
+    fn pause_wins_before_commit_and_cancel_cannot_be_downgraded() {
+        let key = "2089-01-03";
+        begin(key).unwrap();
+        let tx = control(key);
+        assert!(stop(key, false).unwrap());
+        assert_eq!(commit(&tx).unwrap_err().to_string(), "queue:paused");
+        let rx = tx.subscribe();
+        assert!(stop(key, false).unwrap());
+        assert!(!rx.has_changed().unwrap());
+        assert!(stop(key, true).unwrap());
+        assert!(stop(key, false).unwrap());
+        assert_eq!(commit(&tx).unwrap_err().to_string(), "queue:cancelled");
+        finish(key);
+    }
 }
