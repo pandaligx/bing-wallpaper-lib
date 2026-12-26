@@ -1,6 +1,10 @@
 name: Recheck staged desktop artifacts
 on:
   workflow_call:
+    outputs:
+      mode:
+        description: Windows check replayed on the original build
+        value: ${{ jobs.evidence.outputs.mode }}
     inputs:
       build_run:
         required: true
@@ -10,9 +14,12 @@ permissions:
   actions: read
 jobs:
   evidence:
+    outputs:
+      mode: ${{ steps.validate.outputs.mode }}
     runs-on: ubuntu-24.04
     steps:
       - name: Verify the original Linux acceptance and Windows build checks
+        id: validate
         env:
           GH_TOKEN: ${{ github.token }}
           BUILD_RUN: ${{ inputs.build_run }}
@@ -22,10 +29,43 @@ jobs:
           route="repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN"
           gh api "$route" | jq -e --arg repo "$GITHUB_REPOSITORY" '.head_repository.full_name==$repo and .path==".github/workflows/nsh-desktop.yml" and (.event=="push" or .event=="workflow_dispatch") and .conclusion=="failure"'
           gh api "$route/jobs?filter=latest&per_page=100" > jobs.json
-          jq -e '[.jobs[] | select((.name | startswith("package (ubuntu-")) and .conclusion=="success")] | length==1' jobs.json
-          jq -e '.jobs[] | select(.name | startswith("package (windows-")) | .steps as $steps |
-            ([$steps[] | select(.conclusion=="failure") | .name] == ["Check and test TSX"]) and
-            (["Package portable Windows executable", "Test native extension", "Open the standalone Windows exe with outbound access blocked", "Check native extension", "Verify anonymous release comparison and manifest signing"] - [$steps[] | select(.conclusion=="success") | .name] == [])' jobs.json
+          python3 - <<'PY'
+          import json, os
+          with open("jobs.json", encoding="utf-8") as file:
+              page = json.load(file)
+          jobs = page["jobs"]
+          if len(jobs) != page["total_count"] or len({job["name"] for job in jobs}) != len(jobs):
+              raise SystemExit("Expected unique jobs from one complete attempt")
+          linux, = [job for job in jobs if job["name"].startswith("package (ubuntu-")]
+          windows, = [job for job in jobs if job["name"].startswith("package (windows-")]
+          successful = {job["name"] for job in jobs if job["conclusion"] == "success"}
+          failures = [job for job in jobs if job["conclusion"] == "failure"]
+          failed, = failures
+          steps = {s["name"] for s in windows["steps"] if s["conclusion"] == "success"}
+          required = {"Package portable Windows executable", "Test native extension",
+                      "Open the standalone Windows exe with outbound access blocked", "Check native extension",
+                      "Verify anonymous release comparison and manifest signing"}
+          if linux["name"] not in successful or not required <= steps:
+              raise SystemExit("The original builds and Windows checks must have passed")
+          failed_steps = [s["name"] for s in failed["steps"] if s["conclusion"] == "failure"]
+          if failed == windows and failed_steps == ["Check and test TSX"]:
+              mode = "tsx"
+          elif failed["name"] == "daily-settings" and failed_steps == [
+              "Confirm the scheduled change, automatic exit and independent lock screen"
+          ]:
+              # Replay the corrected driver on both the tested build and the signed submission.
+              expected = {linux["name"], windows["name"], "offline-appimage",
+                          "installed-desktops / desktop (gnome)", "installed-desktops / desktop (plasma)"}
+              if len(jobs) != 6 or successful != expected or not {
+                  "Check and test TSX", "Exercise the native window and apply a Bing wallpaper"
+              } <= steps:
+                  raise SystemExit("Only the daily settings test may have failed")
+              mode = "daily"
+          else:
+              raise SystemExit("No supported release recheck for this failure")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as result:
+              print(f"mode={mode}", file=result)
+          PY
   windows:
     needs: evidence
     runs-on: windows-2022
@@ -39,7 +79,10 @@ jobs:
       BING_WALLPAPER_UPDATE_PUBLIC_KEY: ${{ vars.BING_WALLPAPER_UPDATE_PUBLIC_KEY }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: needs.evidence.outputs.mode == 'tsx'
         with:
           path: |
             ~/.cargo/registry
@@ -47,6 +90,7 @@ jobs:
             target/nsh-cargo
           key: win-legacy-nsh-0111-${{ hashFiles('desktop/windows/Cargo.lock', 'desktop/ext/wallpaper-native/Cargo.lock', 'rust-toolchain.toml') }}
       - name: Install the checked NSH CLI
+        if: needs.evidence.outputs.mode == 'tsx'
         shell: pwsh
         run: |
           $ErrorActionPreference='Stop'
@@ -64,6 +108,7 @@ jobs:
         shell: pwsh
         run: ./scripts/test-nsh-portable.ps1 -Exe (Get-Item signed/*.exe).FullName -Offline
       - name: Check TSX and rerun every Windows UI suite and migration fixture
+        if: needs.evidence.outputs.mode == 'tsx'
         shell: bash
         run: |
           set -euo pipefail
@@ -73,6 +118,7 @@ jobs:
           cd ..
           node scripts/test-nsh-migration.mjs
       - name: Exercise the native window, keyboard and wallpaper command
+        if: needs.evidence.outputs.mode == 'tsx'
         shell: bash
         run: |
           set -euo pipefail
@@ -80,11 +126,39 @@ jobs:
           node scripts/run-nsh-native-check.mjs appearance windows
           node scripts/run-nsh-native-check.mjs desktop windows
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
+        if: always() && needs.evidence.outputs.mode == 'tsx'
         with:
           name: verified-native-windows
           path: target/nsh-validation/*.png
           if-no-files-found: ignore
+  scheduled:
+    needs: evidence
+    if: needs.evidence.outputs.mode == 'daily'
+    runs-on: windows-2022
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        artifact: [desktop-windows, verified-signed-windows]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: matrix.artifact == 'desktop-windows'
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.build_run }}
+          name: desktop-windows
+          path: tested
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: matrix.artifact == 'verified-signed-windows'
+        with:
+          name: verified-signed-windows
+          path: tested
+      - name: Exercise scheduling, automatic exit, relaunch and the separate lock screen
+        shell: pwsh
+        run: ./scripts/test-windows-daily-completion.ps1 -Exe (Get-Item tested/*.exe).FullName
   installed-linux:
     needs: evidence
     uses: ./.github/workflows/gnome-session-rehearsal.yml

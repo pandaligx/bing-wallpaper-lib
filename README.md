@@ -11,19 +11,19 @@ Explore Bing daily wallpapers and Windows Spotlight on Windows and Linux. Search
 
 ## Download
 
-[![Free download for Windows x64](docs/badges/download-windows-en.svg)](https://github.com/pandaligx/bing-wallpaper-lib/releases/download/v0.3.4/BingWallpaperLib-v0.3.4-windows-x64.exe)
-[![Free download for Linux x86_64](docs/badges/download-linux-en.svg)](https://github.com/pandaligx/bing-wallpaper-lib/releases/download/v0.3.4/BingWallpaperLib-v0.3.4-linux-x86_64.AppImage)
+[![Free download for Windows x64](docs/badges/download-windows-en.svg)](https://github.com/pandaligx/bing-wallpaper-lib/releases/download/v0.3.5/BingWallpaperLib-v0.3.5-windows-x64.exe)
+[![Free download for Linux x86_64](docs/badges/download-linux-en.svg)](https://github.com/pandaligx/bing-wallpaper-lib/releases/download/v0.3.5/BingWallpaperLib-v0.3.5-linux-x86_64.AppImage)
 
 | System | Getting started |
 | --- | --- |
 | Windows x64 | Open the portable executable. The target is Windows 10 1809 or later. Tested on Windows 11. |
 | Linux x86_64 | Allow the AppImage to run as a program in its file properties, then open it. The package includes its GTK runtime and supports GNOME and KDE Plasma. |
 
-On Windows and Linux, update from 0.3.3 in the app. When the download finishes, use the restart button in the title bar.
+On Windows and Linux, update from 0.3.4 in the app. When the download finishes, use the restart button in the title bar.
 
-Version 0.3.4 is distributed through GitHub and GitCode. [Release notes](docs/releases/0.3.4.md#english) · [GitHub Releases](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.4) · [GitCode Releases](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/v0.3.4)
+Version 0.3.5 is distributed through GitHub and GitCode. [Release notes](docs/releases/0.3.5.md#english) · [GitHub Releases](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.5) · [GitCode Releases](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/v0.3.5)
 
-**0.3.5 development build** · Browse [4K and higher Spotlight originals](docs/windows-spotlight.md) and use **Settings → Storage → File name** to customize new downloads, for example `{date}-{title}`. Different pictures from the same day stay separate. The buttons above still point to the signed public release.
+**New in 0.3.5** · [Windows Spotlight](docs/windows-spotlight.md) now features 4K and higher originals. Keep multiple photos from the same day and set a shared naming pattern such as `{date}-{title}` in **Settings → Storage → File name**. Existing downloads keep their names.
 
 ## The home gallery
 
@@ -54,7 +54,7 @@ The palette and language buttons in the title bar work while the gallery stays o
 
 ## Upgrading from 0.2.37
 
-Save `BingWallpaperLib-v0.3.4-windows-x64.exe` alongside your old executable, quit the classic app from the system tray and open the new file. You can reopen the classic app at any time. The new version reads your favorites, archive and download path from `%LOCALAPPDATA%\BingWallpaperLib`. Your first settings edit saves the original file as `settings.pre-nsh.json`. Unfinished downloads with an `.aria2` file stay on disk.
+Save `BingWallpaperLib-v0.3.5-windows-x64.exe` alongside your old executable, quit the classic app from the system tray and open the new file. You can reopen the classic app at any time. The new version reads your favorites, archive and download path from `%LOCALAPPDATA%\BingWallpaperLib`. Your first settings edit saves the original file as `settings.pre-nsh.json`. Unfinished downloads with an `.aria2` file stay on disk.
 
 Version 0.3.0 introduced the Rust + NSH interface and the built-in gosh-dl download engine. Updates come from GitCode in mainland China and GitHub elsewhere. The update region and interface language can be chosen independently. Gitee hosts the final 0.3.0 transition release. [Classic Windows version 0.2.37](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.2.37) · [Migration notes](docs/releases/0.3.0.md#english)
 
