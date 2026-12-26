@@ -4387,6 +4387,10 @@ pub(crate) fn set_clipboard_item(owner: HWND, text: &str, html: Option<&str>) ->
 
 /// Puts `text` on the clipboard (Unicode text), owned by `owner`.
 pub(crate) fn set_clipboard_text(owner: HWND, text: &str) -> bool {
+    #[cfg(test)]
+    if let Some(written) = tests::try_write_dialog_clipboard(owner, text) {
+        return written;
+    }
     let unicode = u32::from(windows::Win32::System::Ole::CF_UNICODETEXT.0);
     let bytes: Vec<u8> = text
         .encode_utf16()
@@ -4420,8 +4424,19 @@ fn dialog_clipboard_has_text() -> bool {
     clipboard_has_text()
 }
 
+/// Selection routing tests need the dialog's thread-local clipboard too:
+/// a key binding must never overwrite the user's actual clipboard.
+#[cfg(test)]
+pub(crate) fn test_text_clipboard() -> impl Drop {
+    tests::TestDialogClipboard::install()
+}
+
 /// The clipboard's text, if it has some.
 pub(crate) fn clipboard_text() -> Option<String> {
+    #[cfg(test)]
+    if let Some(text) = tests::try_read_dialog_clipboard() {
+        return text;
+    }
     use windows::Win32::{
         Foundation::HGLOBAL,
         System::{
@@ -6656,12 +6671,12 @@ mod tests {
         Some(sink.borrow().text.clone())
     }
 
-    struct TestDialogClipboard {
+    pub(super) struct TestDialogClipboard {
         state: Rc<RefCell<TestDialogClipboardState>>,
     }
 
     impl TestDialogClipboard {
-        fn install() -> Self {
+        pub(super) fn install() -> Self {
             let state = Rc::new(RefCell::new(TestDialogClipboardState {
                 writable: true,
                 ..Default::default()

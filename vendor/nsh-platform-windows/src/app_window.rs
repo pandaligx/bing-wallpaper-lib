@@ -3913,8 +3913,24 @@ pub(crate) mod tests {
                 .is_some_and(|s| s.generation() != since && s.shows_a_frame())
         };
 
+        // Our host acquires a DXGI slot before ResizeBuffers. Waiting only
+        // on the secondary window can leave the first injected failure
+        // unconsumed when the main window has just presented.
+        let wait_ready = |swap: &RefCell<Option<crate::gfx::SwapChain>>| {
+            let dl = std::time::Instant::now() + std::time::Duration::from_secs(2);
+            while std::time::Instant::now() < dl {
+                if swap.borrow().as_ref().is_some_and(|s| s.wait_ready()) {
+                    return;
+                }
+                pump();
+                std::thread::sleep(std::time::Duration::from_millis(5));
+            }
+            panic!("test swap chain never obtained a frame slot");
+        };
+
         // 1. Device loss during `ResizeBuffers` on the main window resets `gfx`
         // and recovers both main and secondary windows.
+        wait_ready(&surface.swap);
         let gen_before = crate::gfx::generation();
         surface.invalidate();
         crate::gfx::fail_next_resize(DXGI_ERROR_DEVICE_REMOVED);
@@ -3932,17 +3948,7 @@ pub(crate) mod tests {
 
         // 2. Device loss during `GetBuffer` (`target()`) on secondary AppWindow
         // also resets `gfx` and recovers both windows.
-        let wait_ready = || {
-            let dl = std::time::Instant::now() + std::time::Duration::from_secs(2);
-            while std::time::Instant::now() < dl {
-                if sec.swap.borrow().as_ref().is_some_and(|s| s.wait_ready()) {
-                    return;
-                }
-                pump();
-                std::thread::sleep(std::time::Duration::from_millis(5));
-            }
-        };
-        wait_ready();
+        wait_ready(&sec.swap);
         let gen_before = crate::gfx::generation();
         crate::gfx::fail_next_target(DXGI_ERROR_DEVICE_REMOVED);
         paint(surface, &sec);
@@ -4573,6 +4579,7 @@ pub(crate) mod tests {
             crate::window::run_in_background();
             let app = crate::app::AppView::new(None, Default::default()).unwrap();
             let surface = app.surface();
+            let _display = crate::presence::test_display(surface);
 
             open_test_window(surface, 7, None);
             let hwnd_m = hwnd_of(surface, 7).unwrap();

@@ -11754,6 +11754,7 @@ mod tests {
     #[test]
     fn copy_and_select_all_follow_the_selection_around_a_focused_editor() {
         std::thread::spawn(|| {
+            let _clipboard = crate::system::test_text_clipboard();
             use nsh_core::{
                 EventKind,
                 keymap::{KeyBinding, Keymap, Keystroke, When},
@@ -11863,6 +11864,7 @@ mod tests {
     #[test]
     fn editor_selection_props_update_scopes_clearing_to_its_own_window() {
         std::thread::spawn(|| {
+            let _clipboard = crate::system::test_text_clipboard();
             use nsh_core::{
                 EventKind, MountItem, ViewKind,
                 keymap::{KeyBinding, Keymap, Keystroke, When},

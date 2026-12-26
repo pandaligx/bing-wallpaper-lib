@@ -5,7 +5,7 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { createReadStream } from "node:fs";
 import { appendFile, cp, copyFile, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { signManifest } from "./sign-desktop-release.mjs";
 
@@ -64,12 +64,16 @@ for (const path of [
   "desktop/windows/Cargo.lock",
   "desktop/windows/build.rs",
   "desktop/windows/src",
-  "desktop/ext/wallpaper-native/Cargo.toml",
-  "desktop/ext/wallpaper-native/src",
+  // Keep the build script, verified poster lengths and future native inputs
+  // together. Cargo needs these even when the test reuses compiled bytecode.
+  "desktop/ext/wallpaper-native",
   "desktop/.nsh/out/bundle.nshc",
   "desktop/.nsh/out/capabilities.json",
 ]) {
-  await cp(join(root, path), join(source, path), { recursive: true });
+  await cp(join(root, path), join(source, path), {
+    recursive: true,
+    filter: (file) => basename(file) !== "target",
+  });
 }
 // Reuse dependency artifacts while keeping the normal desktop launcher available to the maintainer.
 await appendFile(join(source, "desktop/windows/Cargo.toml"),
@@ -120,7 +124,7 @@ await build(candidate);
 async function stopIsolatedWindow(executable) {
   // The path is an environment value; look up only this rehearsal's process.
   await command(
-    "powershell.exe",
+    "pwsh.exe",
     [
       "-NoProfile",
       "-NonInteractive",
@@ -132,20 +136,21 @@ async function stopIsolatedWindow(executable) {
 }
 async function verifyVisibleNotes(executable, text) {
   const script = [
-    "Add-Type -AssemblyName UIAutomationClient",
+    "$ErrorActionPreference = 'Stop'",
+    "Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes",
+    ". (Join-Path $PWD 'scripts/windows-uia-read.ps1')",
     "$limit = [DateTime]::UtcNow.AddSeconds(20)",
     "$match = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty, $env:BING_REHEARSAL_NOTES)",
     "do {",
     "  $process = Get-Process -Name BingWallpaperLib -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $env:BING_REHEARSAL_EXE } | Select-Object -First 1",
     "  if ($process -and $process.MainWindowHandle -ne 0) {",
-    "    $root = [Windows.Automation.AutomationElement]::FromHandle($process.MainWindowHandle)",
-    "    if ($root.FindFirst([Windows.Automation.TreeScope]::Descendants, $match)) { exit 0 }",
+    "    if (Read-WindowTree -App $process -Condition $match -First) { exit 0 }",
     "  }",
     "  Start-Sleep -Milliseconds 200",
     "} while ([DateTime]::UtcNow -lt $limit)",
     "throw 'Expected regional release notes were absent from the replacement window'",
   ].join("\n");
-  await command("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", script], {
+  await command("pwsh.exe", ["-NoProfile", "-NonInteractive", "-Command", script], {
     env: { ...env, BING_REHEARSAL_EXE: executable, BING_REHEARSAL_NOTES: text },
   });
 }

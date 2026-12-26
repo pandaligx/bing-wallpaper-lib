@@ -608,6 +608,7 @@ mod tests {
         }
         let app = crate::app::AppView::new(None, Default::default()).unwrap();
         let surface = app.surface();
+        let _display = crate::presence::test_display(surface);
         if !surface.wait_for_shader_renderer() {
             // SAFETY: destroying the test app host window.
             unsafe {

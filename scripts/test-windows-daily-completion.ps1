@@ -11,6 +11,7 @@ if ((Test-Path -LiteralPath $profileDir) -or (Get-ScheduledTask -TaskName $task 
     throw 'A clean Windows user profile is required.'
 }
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes,System.Drawing
+. (Join-Path $PSScriptRoot 'windows-uia-read.ps1')
 Add-Type @'
 using System;
 using System.Runtime.InteropServices;
@@ -72,13 +73,8 @@ function Await([scriptblock]$condition, [string]$label, [int]$timeout=40) {
     throw "Timeout: $label"
 }
 function Find-Element($id) {
-    $process.Refresh()
-    if ($process.HasExited) {throw "Application exited while looking for $id ($($process.ExitCode))"}
-    $windowHandle = $process.MainWindowHandle
-    if ($windowHandle -eq [IntPtr]::Zero) {return}
-    $window = [Windows.Automation.AutomationElement]::FromHandle($windowHandle)
     $match = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$id)
-    $window.FindFirst([Windows.Automation.TreeScope]::Descendants,$match)
+    Read-WindowTree -App $process -Condition $match -First
 }
 function Activate($id, [switch]$Toggle) {
     Write-Host "Activate $id"
@@ -100,9 +96,8 @@ function Measure-DailySwitch([bool]$On) {
     throw "Daily switch failed to show $wanted"
 }
 function Find-Label($text) {
-    $window = [Windows.Automation.AutomationElement]::FromHandle($process.MainWindowHandle)
     $match = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty,$text)
-    $window.FindFirst([Windows.Automation.TreeScope]::Descendants,$match)
+    Read-WindowTree -App $process -Condition $match -First
 }
 function Launch {
     $script:process = Start-Process -FilePath $appPath -PassThru -WindowStyle Normal
@@ -123,11 +118,27 @@ try {
     Launch
     Activate 'execution-time'
     Await { Find-Element 'time-minute' } 'both time wheels open'
+    $beforeTimeSave = (Get-Item -LiteralPath $settingsPath).LastWriteTimeUtc
     Activate 'save-time'
-    # Another reader could still withhold FILE_SHARE_DELETE briefly.
+    # Invoke returns before the asynchronous schedule write. The dialog
+    # closes only on success. Holding the file while waiting for the next
+    # switch would block the very write needed to expose that switch.
+    Await {
+        (Get-Item -LiteralPath $settingsPath).LastWriteTimeUtc -gt $beforeTimeSave -and
+            !(Find-Element 'save-time') -and (Find-Element 'exit-after-daily')
+    } 'time saved and dialog closed'
+    $savedTime = Read-Settings
+    if ($savedTime.auto_wallpaper_hour -ne $scheduled.Hour -or $savedTime.auto_wallpaper_minute -ne $scheduled.Minute) {
+        throw 'Saved execution time differs from the selected time'
+    }
+    $report.timeSavedBeforeReader = $true
+    # Arm the transient reader only around one switch operation. Locating
+    # controls is deliberately outside the non-shareable file's lifetime.
+    $exitToggle = (Find-Element 'exit-after-daily').GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern)
+    Write-Host 'Activate exit-after-daily with a transient settings reader'
     $hold = [IO.File]::Open($settingsPath, 'Open', 'Read', 'ReadWrite')
     try {
-        Activate 'exit-after-daily' -Toggle
+        $exitToggle.Toggle()
         Start-Sleep -Milliseconds 45
     } finally { $hold.Dispose() }
     Await { (Read-Settings).auto_wallpaper_exit_after_done } 'persist exit preference'

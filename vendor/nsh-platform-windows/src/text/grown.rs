@@ -848,11 +848,58 @@ mod tests {
         out
     }
 
+    // With CJK system fonts DirectWrite may report one simple span as
+    // several adjacent runs. Compare every positioned glyph and cluster
+    // exactly when that happens. Layered, signed and RTL runs must match
+    // the original dump, as must the line and every attachment.
+    fn positioned_glyphs(runs: &[Arc<Run>]) -> Option<Vec<String>> {
+        let mut out = Vec::new();
+        for r in runs {
+            if r.layers.is_some() || r.sign || r.rtl() || r.glyphs.is_empty() {
+                return None;
+            }
+            assert_eq!(r.advances.len(), r.glyphs.len());
+            assert_eq!(r.offsets.len(), r.glyphs.len());
+            assert_eq!(r.indices.len(), r.glyphs.len());
+            for (n, (x, advance, index)) in r.boxes().enumerate() {
+                out.push(format!(
+                    "{:?} {:?} {x:?} {:?} {} {} {advance:?} {:?} {index}",
+                    r.font.face.0.as_raw(),
+                    r.font.size,
+                    r.baseline,
+                    r.bidi,
+                    r.glyphs[n],
+                    r.offsets[n],
+                ));
+            }
+        }
+        Some(out)
+    }
+
     fn assert_same(a: &WinLayout, b: &WinLayout, at: &str) {
-        let (a, b) = (dump(a), dump(b));
-        assert_eq!(a.len(), b.len(), "{at}: lines");
-        for (k, (a, b)) in a.iter().zip(&b).enumerate() {
-            assert_eq!(a, b, "{at}, line {k}");
+        let (left, right) = (dump(a), dump(b));
+        assert_eq!(a.lines.len(), b.lines.len(), "{at}: lines");
+        assert_eq!(left.len(), right.len(), "{at}: layout records");
+        for (k, (x, y)) in left.iter().zip(&right).enumerate() {
+            if x == y {
+                continue;
+            }
+            if let (Some(la), Some(lb)) = (a.lines.get(k), b.lines.get(k))
+                && la.runs.len() != lb.runs.len()
+                && let (Some(ga), Some(gb)) = (
+                    positioned_glyphs(&a.runs[la.runs.clone()]),
+                    positioned_glyphs(&b.runs[lb.runs.clone()]),
+                )
+            {
+                assert_eq!(
+                    format!("{:?}", la.info),
+                    format!("{:?}", lb.info),
+                    "{at}, line {k}"
+                );
+                assert_eq!(ga, gb, "{at}, positioned glyphs of line {k}");
+                continue;
+            }
+            assert_eq!(x, y, "{at}, line {k}");
         }
     }
 

@@ -33,3 +33,17 @@ Run `scripts/test-windows-photo-resize.py EXE OUTPUT` to track the photograph it
 Use `scripts/measure-windows-scroll.ps1` with both `notches` and `precision`. Pair PresentMon's displayed frame intervals with the desktop pixel samples. `observerSkippedFrames` counts Windows desktop-duplication frames that were combined before the sample could be read. Those pixels cannot be compared. The optional `-Seconds` and `-WarmupSeconds` allow longer runs. Build the portable launcher with the project's static CRT flags and run the import check and offline single-file test on the resulting binary.
 
 Centered windows fit their complete frame within the selected monitor’s physical work area. Windows DPI and display changes shrink an oversized normal frame on its destination monitor. The centered_opening_fits_physical_work_area_at_desktop_dpis test exercises open_at on a real hidden HWND against scaled work areas with left and bottom taskbars. The font fixture used by the upstream text tests is in tests/fonts, with its upstream license.
+
+## Running the Windows backend tests
+
+From the repository root, run the same features as the portable launcher. The two exclusions write to the actual Windows login registry or system clipboard. Reserve those for a disposable Windows account.
+
+```powershell
+cargo test --locked --manifest-path vendor/nsh-platform-windows/Cargo.toml --target x86_64-pc-windows-msvc --lib --no-default-features --features js,net,svg,webp,window-adapter -- --test-threads=1 --skip login_item::tests::the_value_is_written_marked_and_removed_in_the_registry --skip system::tests::what_a_window_puts_on_the_clipboard_is_owned_by_it
+```
+
+The device-loss test waits for a frame slot in each window before injecting an error. A deferred paint would leave the injected error pending. Both windows must recover and present on a newer device generation.
+
+The selection tests use a thread-local clipboard. On some Windows language packs DirectWrite splits one run of CJK text into several adjacent runs. The layout comparison checks the exact glyphs, fonts, positions, offsets and UTF-16 cluster indices when that happens. It keeps the existing comparisons for color layers, trimming signs, right-to-left runs, line metrics and attachments.
+
+Three unit tests require an active display to exercise caret blinking, the GPU view's scale and main-thread presentation. After creating the window, each fixture supplies an active display to the current thread's NSH model and restores its original state on drop. Screen lock and power event tests still exercise the original lifecycle. Frame measurements require a real foreground window and are discarded if the session locks.

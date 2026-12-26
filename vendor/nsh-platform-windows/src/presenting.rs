@@ -239,6 +239,7 @@ mod tests {
         // SAFETY: the test's own window.
         let _ = unsafe { ShowWindow(hwnd, SW_SHOWNOACTIVATE) };
         pump();
+        let _display = crate::presence::test_display(&surface);
         surface.start(EngineConfig::new(nsh_engine::App::Rust(
             nsh_core::element::Root::new::<Anchored>(|| ()),
         )));

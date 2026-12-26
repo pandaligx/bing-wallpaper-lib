@@ -138,6 +138,24 @@ pub(crate) fn notify_cloak_event_for_test(hwnd: HWND) {
     handle_cloak_event(hwnd);
 }
 
+/// Provide an active display for a rendering test even on an unattended
+/// runner. Like session notifications this affects only NSH's thread-local
+/// model. Actual window visibility, the desktop and OS session are unchanged.
+#[cfg(test)]
+pub(crate) fn test_display(surface: &Surface) -> impl Drop {
+    struct Restore(Screen);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            SCREEN.with(|current| current.set(self.0));
+        }
+    }
+    let original = SCREEN.with(Cell::get);
+    if !original.seen() {
+        changed(surface, |_| Screen::default());
+    }
+    Restore(original)
+}
+
 /// Whether the user can see the screen, as this thread knows it.
 pub(crate) fn screen_seen() -> bool {
     SCREEN.with(Cell::get).seen()
