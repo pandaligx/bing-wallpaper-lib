@@ -83,7 +83,8 @@
       "height": 2160,
       "markets": [
         "BR",
-        "CN"
+        "CN",
+        "JP"
       ],
       "title": "美丽的稻田",
       "description": "大米是全球过半人口的主食，印度尼西亚也不例外。该国不仅是世界人口第四大国，同时也是全球第四大稻米生产国，大规模种植这种微小谷物，年产量高达 5,500 万吨。和许多丘陵稻米产区一样，这里的稻田呈阶梯状分布，依靠雨水流动和重力完成大部分灌溉工作。在苏门答腊岛 (Sumatra) 明古鲁省 (Bengkulu Province)，许多农民采用一种结合牲畜的资源循环利用系统：牛群以水稻植株的草质稻秆为食，而其产生的粪便则成为农田的天然肥料。",
@@ -538,7 +539,8 @@
         "BE",
         "CN",
         "HK",
-        "TW"
+        "TW",
+        "US"
       ],
       "title": "这块巨石到底归属于哪个镇？",
       "description": "这座孤零零的巨石历经 6,500 万年的岁月，在最近一个世纪发生了一些变化 - 岩体侧面那条如棒球缝线般向上延伸的阶梯便是变化之一。那些不辞辛苦攀登 700 多级台阶登上瓜塔佩巨岩 (El Peñón de Guatapé) 顶端的游客，将有幸俯瞰下方被水淹没的山谷，这里无数的支流、水道与海湾交织成一幅壮丽画卷。20 世纪 70 年代一座水电站大坝的建成造就了这一独特地貌。附近的瓜塔佩镇 (Guatapé) 和埃尔佩尼奥尔镇 (El Peñol) 被迫迁往高地，很快展开了一场“岩石之争”：在这块巨石的另一侧，至今仍留有一处引人注目的涂鸦痕迹，看起来像是“GI”两个字母。据说，这是一位瓜塔佩镇的居民试图为家乡“标记”巨石时留下的 - 他刚写下“G”和“I”，还没来得及写下“U”，就被埃尔佩尼奥尔镇的居民阻止了。",
@@ -654,6 +656,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "GB",
         "IN",
         "SE",
@@ -808,6 +811,7 @@
       "markets": [
         "GB",
         "KR",
+        "MX",
         "US"
       ],
       "title": "Get a gander at the goblins",
@@ -842,6 +846,7 @@
       "markets": [
         "CN",
         "HK",
+        "MX",
         "TW",
         "US",
         "ZA"
@@ -1280,7 +1285,7 @@
     {
       "id": "spotlight-d7a6384e6e38cf5218df19d13e274f4f98dcea70772b6756dc3602104d3755f9",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b3b0dea9-c3f4-cb40-007f-c2b3b55d1600_desktop-b022_ds_rainbowmountainsperu_gettyimages-1284771550_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2b4e5a49-3c88-fb48-da87-3889a380c146_desktop-b022_ds_rainbowmountainsperu_gettyimages-1284771550_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -1290,7 +1295,8 @@
         "NL",
         "NO",
         "TW",
-        "US"
+        "US",
+        "ZA"
       ],
       "title": "五彩斑斓的山峰",
       "description": "在秘鲁荒野高处，Vinicunca 山（也称为彩虹山）宛如一幅地质织锦，铺展着绚丽的条纹。这座自然奇观海拔超过 5,000 米，其斑斓色彩得益于丰富的矿物成分：铁锈红的氧化铁、橄榄绿的千枚岩、白垩色的石灰岩、芥末黄的硫磺等等。这片水彩画般的景观曾藏匿于冰层之下，直到 21 世纪 10 年代，随着 Vinicunca 山的冰川完全消融，才显露于世人面前。这对气候来说是个坏兆头，对旅游业来说却是福音 - 这座彩绘般的山峰几乎一夜之间就成了人们梦寐以求的旅游胜地，尽管它地处安第斯山脉深处，交通不便，也打消不了游客的热情。",
@@ -1634,6 +1640,7 @@
         "ES",
         "FR",
         "IN",
+        "MX",
         "NL",
         "US"
       ],
@@ -1908,7 +1915,8 @@
       "height": 2160,
       "markets": [
         "AT",
-        "CN"
+        "CN",
+        "ZA"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
     },
@@ -2820,7 +2828,8 @@
         "GB",
         "JP",
         "KR",
-        "US"
+        "US",
+        "ZA"
       ],
       "card": "c9bf974f81ac5f66c8453b1b55fad7cb67125f3ac829241fa439f40d5f69862b"
     },
@@ -3840,6 +3849,7 @@
       "height": 2160,
       "markets": [
         "CH",
+        "IT",
         "US"
       ],
       "card": "3c9e9f7f465eaf12616d28ce33b71d5a0b63c06cc229c0106a78661fc35e795c"
@@ -4020,11 +4030,12 @@
       "title": "斯托克斯内斯的日落",
       "description": "西角山 (Vestrahorn) 从冰岛东南部海岸拔地而起，其如角般嶙峋的山峰映衬着斯托克斯内斯海滩 (Stokksnes Beach) 的黑色火山沙，气势恢宏。这座山体由古老的辉长岩和花斑岩构成，是冰岛少数由侵入火成岩而非地表熔岩形成的山脉之一。斯托克斯内斯海岬的天空变幻莫测，海面如镜面般倒映着巍峨山峰，这种神秘氛围深受摄影师喜爱，除此以外，它还承载着重要的文化意义：西角山在当地的民间传说中占据重要地位，其雄伟身姿还被印在了冰岛的邮票上。",
       "copyright": "© Pilat666 / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/01bf9a81-af0b-4e7f-db45-3c0a5eddab76_desktop-b023_ds_vestrahornsunset_gettyimages-2226372159_3840x2160_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6c187983-32a3-41c3-0500-ac17dde0dc19_desktop-b023_ds_vestrahornsunset_gettyimages-2226372159_3840x2160_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "JP",
         "NO",
         "US"
       ],
@@ -4277,12 +4288,13 @@
       "title": "这些蓝色冰山漂浮在何处",
       "description": "这片偏远泻湖名为杰古沙龙冰河湖 (Jökulsárlón)，其波澜壮阔的传奇故事始于冰岛最大的冰川，终于浩瀚无垠的大海。该泻湖属于瓦特纳冰川 (Vatnajökull)，其冰盖覆盖冰岛 8% 的国土，包含数十条溢出冰川，融水汇入众多溪流、河流和湖泊。284 米深的杰古沙龙冰河湖是布雷扎梅尔克冰川 (Breiðamerkurjökull) 的终点，与瓦特纳冰川的其他部分一样，该溢出冰川长期处于消退状态。正因如此，这片水域在不断扩张：自 20 世纪 30 年代冰川退缩露出湖面以来，这片宁静的水域与湛蓝的冰山便逐渐填满了冰川与通往大西洋的一段短窄水道之间的空隙，长约 8 公里。",
       "copyright": "© Maurizio Rellini / Sime / eStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a0a7df8e-72db-ae21-4b65-8b1afc6e666f_desktop-b025_ds_blueicebergjokulsarlon_estockphoto_2001-425373-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/474a1f98-d054-6c05-c37a-b73a8115e003_desktop-b025_ds_blueicebergjokulsarlon_estockphoto_2001-425373-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "DE",
+        "IT",
         "US"
       ],
       "card": "5ee2423f92ffb569e91178a027e2add4c8c7c97541054cee9cb005ff72700f52"
@@ -4497,6 +4509,7 @@
         "CH",
         "CN",
         "GB",
+        "JP",
         "SE",
         "US"
       ],
@@ -5159,6 +5172,7 @@
         "CN",
         "ES",
         "FR",
+        "IT",
         "TW",
         "US"
       ],
@@ -5226,6 +5240,7 @@
       "height": 2160,
       "markets": [
         "CA",
+        "JP",
         "TW",
         "US"
       ],
@@ -5489,6 +5504,7 @@
       "markets": [
         "HK",
         "KR",
+        "MX",
         "TW",
         "US"
       ],
@@ -5625,7 +5641,7 @@
       "title": "Arvorezinhas resilientes",
       "description": "Montanhas preenchem a metade superior da imagem, enquanto dunas dominam a parte de baixo, mas são estas árvores com raízes na areia que dão nome a ambas as formas de relevo. As Montanhas Mesquite erguem-se atrás de Mesquite Flat, um campo de dunas que, apesar da secura, abriga aglomerados resistentes de (você adivinhou) árvores de mesquite. Acredite ou não, os humanos também prosperaram neste ambiente hostil: o Parque Nacional do Vale da Morte é uma terra tradicional dos Timbisha Shoshone, que antigamente dependiam das vagens de feijão-mesquite como alimento de inverno.",
       "copyright": "© Mimi Ditchie Photography / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/008d9ef4-1fff-b8a4-c0ff-964451ac4f11_desktop-b020_ds_mesquitedunesdeathvalley_gettyimages-538297311_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4d9d0f44-4fea-ee09-8ed2-ba6f3400f4bb_desktop-b020_ds_mesquitedunesdeathvalley_gettyimages-538297311_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -6987,7 +7003,7 @@
       "title": "Dune per giorni e giorni",
       "description": "Il deserto del Namib, uno dei più antichi e aridi del mondo, si estende lungo la costa della Namibia in un'ipnotica distesa di dune dorate. Vicino alla città costiera di Swakopmund, gli amanti del brivido si alzano in volo per ammirare questo paesaggio surreale. Il parapendio qui offre una prospettiva unica sulle sabbie mutevoli e sulla bellezza del deserto. Dall'alto delle dune, potresti anche avvistare la fauna del deserto che abita questo luogo aspro, come struzzi e orici.",
       "copyright": "© P. Medicus / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0b50bbd5-bc5f-448b-6437-8f92258599f0_desktop-b022_ds_paraglidernamibdesert_gettyimages-522755557_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4d38cda5-09b7-648e-6dc8-c9cb2beaa84d_desktop-b022_ds_paraglidernamibdesert_gettyimages-522755557_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -7076,7 +7092,7 @@
       "title": "One wild wetland",
       "description": "The Pantanal is a crucial and distinctive South American ecosystem covering a vast territory of around 54,000 to 81,000 square miles, depending on the season. The majority of the wetlands sit in the Brazilian state of Mato Grosso do Sul, but they push beyond the borders into Bolivia and Paraguay. The name for this massive alluvial plain comes from the Portuguese word pântano, which translates roughly to 'swamp.' And boy, they aren't kidding: During the rainy season—November to March—as much as 80% of the Pantanal is submerged. So visit during the 'dry' season, from around April to October, when the lower water levels make visible the vast array of wildlife in the region.",
       "copyright": "© Atlantide Phototravel / Corbis Documentary / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/447319cc-7200-a272-90ce-7b87b876133f_desktop-b022_ds_mutumriverpantanal_gettyimages-541372330_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/253db10f-3d5a-0a17-0fe5-63a38183c354_desktop-b022_ds_mutumriverpantanal_gettyimages-541372330_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
