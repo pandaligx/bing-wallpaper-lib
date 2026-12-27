@@ -53,6 +53,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "US"
       ],
       "title": "Stony shores",
@@ -68,7 +69,8 @@
       "height": 2160,
       "markets": [
         "IT",
-        "NZ"
+        "NZ",
+        "US"
       ],
       "title": "Un paese delle meraviglie",
       "description": "La parola spagnola o portoghese “flamengo” si traduce grossomodo con “color fiamma”, un riferimento al piumaggio rosa acceso di questo uccello. I fenicotteri nascono in realtà bianchi o grigi, ma con il tempo assumono un colore rosa o rosso grazie al beta-carotene presente nelle alghe, larve e crostacei di cui si nutrono. Il fenicottero americano è una delle sei specie di fenicotteri nel mondo, ed è l’unico autoctono delle Galápagos, un luogo altamente biodiverso. L’isola di floreana, visibile sullo sfondo della nostra immagine, è una Important Bird Area dove è possibile osservare pinguini delle Galápagos, gabbiani fuligginosi e anche petrelli delle Galápagos, ora in pericolo.",
@@ -1496,7 +1498,7 @@
     {
       "id": "spotlight-b2624a8c91cf2cfcadcb57d4b4692cf01f8c8cc2f115b04cf7a5b56bb0ee4e29",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/df05648b-b88d-b057-a98a-666af56ff2ec_desktop-b019_ds_commonmerganser_gettyimages-2185652772_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/449394f5-f7a8-d8bf-580e-56c9e13d6c0a_desktop-b019_ds_commonmerganser_gettyimages-2185652772_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -1505,6 +1507,7 @@
         "IT",
         "JP",
         "KR",
+        "NL",
         "US"
       ],
       "title": "Well-traveled waterfowl",
@@ -1909,6 +1912,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "ES",
         "NL",
         "NO",
@@ -1997,6 +2001,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "HK",
         "JP"
       ],
@@ -2133,11 +2138,12 @@
       "title": "Un atolón desde arriba",
       "description": "Conocidas como atolones, las distintivas islas en forma de anillo que rodean lagunas poco profundas parecen lunares en toda la región del Pacífico Sur, pero el Archipiélago Tuamotu cuenta con más de ellas que cualquier otra cadena. Parte de la Polinesia francesa, que a su vez es parte de Francia de ultramar, los Tuamotus consisten en alrededor de 78 islas y atolones que suman un total de 527.9 kilómetros cuadrados de tierra, a pesar de que están salpicados a lo largo de aproximadamente mil seiscientos kilómetros de océano. Este atolón, Tikehau, fue seleccionado por el conservacionista Jacques Cousteau como uno de los hábitats marinos más ricos de todo el mundo, hogar de huéspedes de mantarayas, tortugas marinas, delfines, tiburones, atunes y mucho más.",
       "copyright": "© Sven Jakubith / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/80576421-dee1-5ae1-4fec-51cbf07007f5_desktop-b020_ds_tikehauislandfp_shutterstock_2241673279_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/dd986637-c264-f2b6-a3ff-19d8d88222cc_desktop-b020_ds_tikehauislandfp_shutterstock_2241673279_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
+        "AU",
         "GB",
         "MX",
         "NO",
@@ -2239,7 +2245,7 @@
     {
       "id": "spotlight-094d0ff4fd5d01baf42834f638f475b785c5bc9515afbbb209e39a8a65a4fa2e",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/20e50de3-1f8b-6794-c26d-11870dee980d_desktop-b021_ds_whitehavenabstract_gettyimages-148601241_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7594c78b-850c-2563-a5d6-14421edfefa3_desktop-b021_ds_whitehavenabstract_gettyimages-148601241_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -2334,7 +2340,7 @@
       "title": "A Dalmatian sweet spot",
       "description": "This Croatian region is best known for a spotty local dog breed, and perhaps second-best known for the aquamarine waters of its long Adriatic coast. What many don't know about Dalmatia: Its inland holds turquoise-tinted treasures too. Krka National Park is one of several national parks packed into Dalmatia, preserving not saltwater shore but the ecosystem and scenery of the river Krka. Next to this crossing over the Krka, a roiling cascade called Skradinski Buk tumbles over 17 travertine terraces. It's the largest of seven stepped waterfalls throughout the park, and an even more impressive spectacle up close than from here on high.",
       "copyright": "© AmazingAerialAgency / Adobe Stock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1b054f1f-d119-7ba6-7dd5-c39458c1afce_desktop-b027_ds_skradinskibukcroatia_adobestock_374971762_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d8b4af1e-f931-db79-ac17-65bf21e986fa_desktop-b027_ds_skradinskibukcroatia_adobestock_374971762_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3673,7 +3679,7 @@
       "title": "Athabasca flow",
       "description": "One of the most important rivers in Alberta, the glacier-fed Athabasca rises in the Columbia Icefield here in Jasper National Park. It snakes amid the park's many peaks—including Mount Kerkeslin, looming large in our photo—before tumbling over Athabasca Falls just a stone's throw from this pebble-strewn spot. The river's cross-province course, flowing generally northeast, covers 765 miles before emptying into Lake Athabasca, the 8th-largest of Canada's estimated 2 million lakes.",
       "copyright": "© Glowing Earth Photography / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9f7fcd94-1bfb-38f8-801e-2f6c735bfdfa_desktop-b026_ds_athabascariverab_gettyimages-984475936_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c17be059-048c-8375-4859-c212f95f6f20_desktop-b026_ds_athabascariverab_gettyimages-984475936_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -4836,10 +4842,11 @@
       "title": "Sailing the Spice Islands",
       "description": "Traditional sailboats called dhows ply Zanzibar's azure seas, adding a dash of accent color to this wash of blue-green. The small dhows seen here are for fishing or leisure, but larger ones once shipped goods all over the Indian Ocean—with their sleek, sturdy hulls, shipping heavy goods from fresh fruit to solid gold became a breeze. What coveted commodity made Zanzibar a heavyweight exporter? Spices. Cultivating cloves, cinnamon, and other seasonings, this island group in Tanzania has been a titan of trade for over a millennium.",
       "copyright": "© guvendemir / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9f202cf3-45df-4d3f-afe5-0bcf4425c4d0_desktop-b017_ds_zanzibarbeach_gettyimages-1466695095_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b0343de0-2c5f-617a-4409-8dd9f1c46324_desktop-b017_ds_zanzibarbeach_gettyimages-1466695095_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "CN",
         "FR",
         "IT",
@@ -4966,7 +4973,7 @@
       "title": "凿有隧道的峡湾",
       "description": "无人居住的赫丁斯峡湾 (Héðinsfjörður) 山谷，在不久前还如同这张照片所呈现的那样与世隔绝。与邻近坐落着欧拉夫斯菲厄泽镇 (Ólafsfjörður) 和锡格吕菲厄泽镇 (Siglufjörður) 的峡湾不同，赫丁斯峡湾此前只能通过徒步或乘船抵达，直到两条公路隧道贯通其两侧山体。事实证明，即便是开凿隧道这样稀松平常的工程也难免有波折：这些隧道早在 20 世纪 80 年代就有修建提案，但直到 2010 年才竣工，那时这两个小镇已合并为一个行政区。",
       "copyright": "© Khairil Azhar Junos / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b8307f00-74be-1ac6-2d84-18c310f5018b_desktop-b025_ds_hedinsfjorduriceland_shutterstock_1448551784_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8409803f-4105-4dea-4fbc-eac55cf5ba9a_desktop-b025_ds_hedinsfjorduriceland_shutterstock_1448551784_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5020,7 +5027,7 @@
       "title": "Paddling pristine seas",
       "description": "Mention kayaking and many people picture the daring exploits of whitewater kayakers, tucked into their crafts as they tumble and roll down hostile rapids. But kayaks are versatile vessels that come in a variety of shapes and sizes—some meant for long tours through angry ocean chop, others more suited to short trips on serene seas. Our photo subject made a great choice with this flat-top model, perfect for trawling the calm, crystalline coastline of Crete.",
       "copyright": "© Matteo Colombo / Digital Vision / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/030b6b42-3498-e70c-514d-737f15186b5e_desktop-b017_ds_kayakagiospavlos_gettyimages-1952691914_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/df979e4a-c4cf-f1f7-cacd-b8199862d163_desktop-b017_ds_kayakagiospavlos_gettyimages-1952691914_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5454,6 +5461,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CH",
         "HK",
         "NL",
         "US"
@@ -6139,10 +6147,11 @@
       "title": "Windows-søkelyset",
       "description": "Utforsk verden i bilder direkte fra skrivebordet. Finn ut mer om dagens bakgrunnsbilde, eller velg et nytt.",
       "copyright": "© Marco Bottigelli / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f3b8c032-d74b-72d3-f464-917def1dee0e_desktop-b024_ds_whiterhinonamibia_gettyimages-2226254547_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f5c2ada6-74ab-493f-d72d-486ea0b9928b_desktop-b024_ds_whiterhinonamibia_gettyimages-2226254547_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CH",
         "CN",
         "FR",
         "NO",
@@ -6325,6 +6334,7 @@
         "CN",
         "ES",
         "IN",
+        "NL",
         "NO",
         "US",
         "ZA"
@@ -6438,6 +6448,7 @@
       "markets": [
         "CN",
         "FR",
+        "NL",
         "TW",
         "US"
       ],
