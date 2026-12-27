@@ -160,6 +160,7 @@
       "height": 2160,
       "markets": [
         "HK",
+        "IN",
         "KR"
       ],
       "title": "Windows 焦點",
@@ -238,13 +239,14 @@
     {
       "id": "spotlight-54b03d3e9581d44998037fc57be683ae47b4a60c3e4a0d51ca2ff58ab30f2a90",
       "date": "2026-12-17",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e49e976b-cbe9-5534-5373-3da563deedef_desktop-b019_ds_treasureislandmichigan_gettyimages-1610654171_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d6dd630a-8b52-7e71-4923-665b24608589_desktop-b019_ds_treasureislandmichigan_gettyimages-1610654171_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "DE",
         "ES",
         "IT",
+        "NZ",
         "US"
       ],
       "title": "Any buccaneers here?",
@@ -521,6 +523,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "DE",
         "FR",
         "US"
       ],
@@ -1876,7 +1879,7 @@
       "title": "Of condors and contrasts",
       "description": "With its bald top and winglike flanking peaks, the conical mountain at upper left is known as Kunturiri for its resemblance to the Andean condor, or kunturi—a national symbol here in Bolivia and other South American countries. While the condor's feathers are typically slate-gray, the ragged granite of the Cordillera Real is tinged with a rusty brown. Paired with scrubby yellow grasses, the mountains contrast beautifully with the waters of Ch'iyar Quta—whose name translates to 'black lake,' despite the intense teal tone it owes to its glacial origin.",
       "copyright": "© Anton Petrus / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7731e2c6-b853-e029-5ab5-e2f8cfb8adfa_desktop-b020_ds_chiyarqutabolivia_gettyimages-2151845932_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b244fbc5-8c09-ac76-2b7a-33f1bdbf91b2_desktop-b020_ds_chiyarqutabolivia_gettyimages-2151845932_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -2276,6 +2279,7 @@
         "BR",
         "CA",
         "CN",
+        "DE",
         "IT",
         "NL",
         "TW",
@@ -3088,6 +3092,7 @@
       "markets": [
         "CN",
         "ES",
+        "IN",
         "SE",
         "US"
       ],
@@ -3136,10 +3141,11 @@
       "title": "地表之下的灯光秀",
       "description": "广西的绚丽美景甚至延伸到了地表之下，其陡峭的喀斯特地貌中隐藏着一个神奇的地下世界。虽然芦笛岩的壮丽景观由自然雕琢而成，但也得到了一点人类的助力：该岩洞自第二次世界大战后首次引入人工照明，如今布满五彩斑斓的电灯，照亮了洞内的天然镜池，为本就奇幻的氛围更添几分神秘色彩。芦笛岩之名并非源于洞内宛如笛子般的钟乳石和石笋（甚至还有图中这样的石柱），而是源于洞外生长的竹状芦苇，这种芦苇长久以来被用来制作传统乐器箫。",
       "copyright": "© Maciej Bledowski / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/76e6c49e-9441-7376-2a1f-1e4c491f2628_desktop-b021_ds_reedflutecavechina_shutterstock_752725777_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8f5e087d-3c85-763f-710f-9cab22b18f3c_desktop-b021_ds_reedflutecavechina_shutterstock_752725777_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "CA",
         "CN",
         "HK",
@@ -4637,7 +4643,8 @@
         "CN",
         "JP",
         "NL",
-        "NO"
+        "NO",
+        "NZ"
       ],
       "card": "b63fd4e4637346f73fec61a3fe0b78092dc292d6b08fb92f3085023a67a0bc40"
     },
@@ -4726,7 +4733,7 @@
       "title": "从灭绝边缘复苏",
       "description": "数以百万计的大角羊曾经漫步于美国西部：美洲原住民留下的岩画描绘了绵延不绝的大角羊群，刘易斯与克拉克在太平洋开拓之路上也常常能见到它们的踪影。过度捕猎和栖息地丧失使美国大角羊的数量一度锐减至 15,000 只，但如今已回升至约 70,000 只。最早开展的大角羊拯救工作就发生在亚利桑那州（图中这只大角羊拍摄于巨人柱国家公园）。1936 年，当地童子军发起了亚利桑那州首次大角羊保护行动，当时该州仅存约 150 只大角羊，如今已恢复到 6,000 只。",
       "copyright": "© Jason Savelsberg / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6eba27e3-b961-de41-0953-0d7626d64002_desktop-b021_ds_bighornsaguaronp_gettyimages-1307968914_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7f3a698b-cae4-0250-3513-088b79b36b1c_desktop-b021_ds_bighornsaguaronp_gettyimages-1307968914_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -4745,7 +4752,7 @@
       "title": "觐见皇帝之地",
       "description": "巍峨的德里红堡矗立在旧德里熙熙攘攘的街道之中，回荡着印度辉煌历史的余韵。这座城堡由莫卧儿皇帝沙·贾汗于 17 世纪中叶下令建造，因其红色砂岩城墙而得名，巧妙融合了波斯、帖木儿和印度建筑风格。从宏伟的拉合尔门，到私人接见厅 Diwan-i-Khas 中精雕细琢的装饰，这里的每一处壁龛都仿佛在诉说着一段尘封的历史。图片展示了公众接见厅 Diwan-i-Am 精雕细琢的柱子和天花板，该接见厅是民众向皇帝呈递诉求和请愿的集会场所。",
       "copyright": "© Arnav Pratap Singh / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5a3d489f-46a8-22bb-d69d-2620d2d032f0_desktop-b021_ds_redfortdelhi_gettyimages-1484320962_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9158c96e-c8d3-62f6-3f95-43c4ca42fbdb_desktop-b021_ds_redfortdelhi_gettyimages-1484320962_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5159,12 +5166,13 @@
       "title": "A fall among the ferns",
       "description": "Not far from where the 'thousand waterfalls' of Tumpak Sewu spill down a massive cirque, this single-stream plunge cuts a striking swath through a fern-lined tropical ravine. Fluttering like fluffy fabric, the fall bears the descriptive name Kapas Biru—meaning 'blue cotton' in the local Javanese tongue—after the azure tint its mists often take on. The top of Kapas Biru is about 300 feet above the valley floor, fed by springs that originate even further up on the slopes of Mount Semeru, the tallest peak here on the island of Java.",
       "copyright": "© Michael Breitung / Huber / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f6ff92cc-c24d-6746-6257-c88269e5615b_desktop-b020_ds_kapasbiruwaterfall_estockphoto_2500-323662-01_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1dafe6fb-81ae-c7af-1a52-f214b1c51a04_desktop-b020_ds_kapasbiruwaterfall_estockphoto_2500-323662-01_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
         "CN",
+        "DE",
         "ES",
         "US"
       ],
@@ -6346,10 +6354,11 @@
       "title": "Windows 焦點",
       "description": "直接透過桌面上的圖片探索世界。深入了解今天的背景影像，或選擇一張新影像。",
       "copyright": "© Jong-Won Heo / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2f73529a-2a6c-a992-35a8-af2d893a94b8_desktop-b020_ds_redpiersouthkorea_gettyimages-2187698757_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c26dd03f-1e74-abca-014f-6d1cf4eedd8e_desktop-b020_ds_redpiersouthkorea_gettyimages-2187698757_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "DE",
         "GB",
         "JP",
@@ -6516,6 +6525,7 @@
         "HK",
         "MX",
         "NO",
+        "NZ",
         "TW",
         "US"
       ],
@@ -6640,6 +6650,7 @@
         "CA",
         "CN",
         "ES",
+        "IN",
         "US"
       ],
       "card": "860aa9215d20a162c34d7f65ec80c43e62570c5a628c2aaa8b3384a96a5fe521"
@@ -7061,6 +7072,7 @@
       "markets": [
         "CN",
         "FR",
+        "IN",
         "NO",
         "US"
       ],
@@ -7197,10 +7209,11 @@
       "title": "泾渭分明的蜿蜒山路",
       "description": "穿过安尼尔山脊的公路沿着阿尔卑斯山脉的轮廓蜿蜒盘桓，宛如一条铺展在石壁上的丝带。这条高海拔山道是欧洲最高的山道之一，海拔超过 2,700 米，连接着意大利皮埃蒙特大区和法国。清晨时分，阳光洒在崎岖的地形上，在山的一侧投下长长的阴影，同时将另一侧染上金色的光辉。这条山道不仅风景优美，还承载着一段历史：据说，汉尼拔在公元前 218 年率领他的象兵军团翻越阿尔卑斯山进军罗马时，曾途经安尼尔山脊。",
       "copyright": "© Manfred Bortoli / Sime / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f847f315-9a3c-1913-2e27-a26d8c6be98c_desktop-b020_ds_colagnelitaly_estockphoto_2001-478489-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6f54119a-709e-1e87-d4ab-1e7bd8b8f7ce_desktop-b020_ds_colagnelitaly_estockphoto_2001-478489-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "BR",
         "CN",
         "DE",
