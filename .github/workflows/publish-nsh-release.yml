@@ -162,6 +162,114 @@ jobs:
             gh release upload "$tag" "$dir/$name#Classic updater · manual migration" --repo "$GITHUB_REPOSITORY"
           fi
           assets | jq -e --arg n "$name" --arg h "sha256:$sha" '.assets | any(.name==$n and .digest==$h)'
+      - name: Confirm the exact staged bytes and fast-forward the GitCode release tags
+        timeout-minutes: 14
+        shell: bash
+        env:
+          GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/fast-forward-035" <<'SYNC'
+          set -euo pipefail
+          umask 077
+          export GIT_TERMINAL_PROMPT=0 LC_ALL=C
+          [[ "$GITHUB_ACTOR" == pandaligx && "$GITHUB_REPOSITORY" == pandaligx/bing-wallpaper-lib ]]
+          [[ "$GITHUB_REF" == refs/tags/v0.3.5-publish.1 && "$VERSION" == 0.3.5 && "$BUILD_RUN" == 51982974160 ]]
+          [[ "$RELEASE_SHA" == bb779ba55384bc9430db3b22f5c825412c1230b2 && "$VERIFIED_RECHECK" == true ]]
+          [[ "$(git rev-parse "$GITHUB_SHA^")" == "$RELEASE_SHA" ]]
+          [[ "$(git diff --name-only "$RELEASE_SHA" "$GITHUB_SHA")" == .github/workflows/publish-nsh-release.yml ]]
+          : "${GITCODE_TOKEN:?Release credential required}"
+          github=https://github.com/pandaligx/bing-wallpaper-lib.git
+          gitcode=https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib.git
+          dest=https://gcw_qWIjmve7@gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib.git
+          base=a99db5d36e1c02d86a238592080fad1453380474
+          final=437a86ab056604d5abacae181e26b1386718e584
+          phase=$1
+          if [[ "$phase" == tags ]]; then
+            echo "5d2b13d858e7b1664cf5624adea1f00fbaa301ed33671e4d41b16da327366850  release-files/BingWallpaperLib-v0.3.5-windows-x64.exe" | sha256sum --check
+            echo "c491161bc14b1c4631f198cd739c10cff2706f8139b83a294627df013a440d3f  release-files/BingWallpaperLib-v0.3.5-linux-x86_64.AppImage" | sha256sum --check
+            target=$base
+          elif [[ "$phase" == main ]]; then
+            target=$final
+          else
+            exit 1
+          fi
+          refs=(refs/heads/main refs/tags/v0.3.5 refs/tags/v0.3.5-publish.1)
+          lookup() { git ls-remote --refs "$1" "${refs[@]}" | LC_ALL=C sort -k2; }
+          # The maintainer advances GitHub main only once the signed files have been published.
+          for attempt in {1..90}; do
+            source_refs=$(lookup "$github")
+            remote=$(awk '$2=="refs/heads/main" {print $1}' <<< "$source_refs")
+            [[ "$remote" == "$target" ]] && break
+            [[ "$phase" == main && "$remote" == "$base" ]] || { echo 'Unexpected upstream main'; exit 1; }
+            if [[ "$attempt" == 1 ]]; then echo 'Waiting for the reviewed GitHub main'; fi
+            sleep 10
+          done
+          [[ "$remote" == "$target" ]]
+          [[ "$(awk '$2=="refs/tags/v0.3.5" {print $1}' <<< "$source_refs")" == "$RELEASE_SHA" ]]
+          [[ "$(awk '$2=="refs/tags/v0.3.5-publish.1" {print $1}' <<< "$source_refs")" == "$GITHUB_SHA" ]]
+          git fetch --no-tags "$github" refs/heads/main
+          [[ "$(git rev-parse FETCH_HEAD)" == "$target" ]]
+          git merge-base --is-ancestor "$base" "$target"
+          if [[ "$phase" == main ]]; then git merge-base --is-ancestor "$RELEASE_SHA" "$target"; fi
+          export GIT_ASKPASS="$RUNNER_TEMP/gitcode-035-askpass"
+          out="$RUNNER_TEMP/gitcode-035-result"
+          trap 'rm -f "$GIT_ASKPASS" "$out"' EXIT
+          cat >"$GIT_ASKPASS" <<'SH'
+          #!/bin/sh
+          case "$1" in
+            "Password for 'https://gcw_qWIjmve7@gitcode.com'"*) printf '%s\n' "$GITCODE_TOKEN" ;;
+            *) exit 1 ;;
+          esac
+          SH
+          chmod 700 "$GIT_ASKPASS"
+          for attempt in {1..35}; do
+            mirror_refs=$(lookup "$gitcode")
+            if [[ "$source_refs" == "$mirror_refs" ]]; then
+              echo "Verified public GitCode main $target and both 0.3.5 tags"
+              exit 0
+            fi
+            prev=$(awk '$2=="refs/heads/main" {print $1}' <<< "$mirror_refs")
+            [[ "$prev" =~ ^[0-9a-f]{40}$ ]]
+            git merge-base --is-ancestor "$prev" "$target"
+            # Never overwrite a tag, even if it points at an ancestor.
+            while read -r oid ref; do
+              if [[ "$ref" == refs/tags/* ]]; then
+                [[ "$(git rev-parse "$ref")" == "$oid" ]] || { echo "Tag conflict $ref"; exit 1; }
+              fi
+            done <<< "$mirror_refs"
+            [[ "$(lookup "$github")" == "$source_refs" ]]
+            cmd=(git -c credential.helper= -c http.followRedirects=false push --porcelain)
+            updates=("$target:refs/heads/main" "refs/tags/v0.3.5:refs/tags/v0.3.5" "refs/tags/v0.3.5-publish.1:refs/tags/v0.3.5-publish.1")
+            if "${cmd[@]}" --dry-run "$dest" "${updates[@]}" >"$out" 2>&1; then
+              if [[ "$attempt" == 1 ]]; then echo "GitCode authenticated dry run passed for $phase"; fi
+              if "${cmd[@]}" --atomic "$dest" "${updates[@]}" >"$out" 2>&1; then
+                echo 'Fast-forward accepted, verifying public refs'
+                sleep 3
+                continue
+              elif grep -Fq 'does not support --atomic' "$out"; then
+                if "${cmd[@]}" "$dest" "${updates[@]}" >"$out" 2>&1; then
+                  echo 'Fast-forward accepted, verifying public refs'
+                  sleep 3
+                  continue
+                fi
+              fi
+            fi
+            if grep -Eqi 'authentication failed|unable to get password|could not read (Password|Username)|401 Unauthorized' "$out"; then
+              echo '::error::GitCode Git authentication unavailable. No credentials logged.'
+              exit 1
+            fi
+            if grep -Eqi 'non-fast-forward|fetch first|already exists|would clobber' "$out"; then
+              echo '::error::Upstream changed during the push. Recheck required.'
+              exit 1
+            fi
+            if (( attempt == 1 || attempt % 5 == 0 )); then echo "GitCode has not accepted the fast-forward yet (attempt $attempt)"; fi
+            sleep 15
+          done
+          echo '::error::No fast-forward confirmed, verify mirror and repository permissions'
+          exit 1
+          SYNC
+          bash "$RUNNER_TEMP/fast-forward-035" tags
       - name: Open the GitHub draft after both final attachments match
         shell: bash
         run: |
@@ -240,6 +348,12 @@ jobs:
           printf '%s\n' "$SIGNING_KEY" > "$key"
           node -e 'const c=require("node:crypto"); if(c.createPublicKey(process.env.SIGNING_KEY).export({format:"jwk"}).x !== process.env.PUBLIC_KEY) process.exit(1)'
           node scripts/publish-desktop-assets.mjs release-files "$VERSION" "$key"
+      - name: Fast-forward GitCode main once both public manifests are available
+        timeout-minutes: 27
+        shell: bash
+        env:
+          GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
+        run: bash "$RUNNER_TEMP/fast-forward-035" main
       - name: Confirm the Gitee transition completed
         if: inputs.version == '0.3.0' && steps.gitee.outcome == 'failure'
         run: exit 1
