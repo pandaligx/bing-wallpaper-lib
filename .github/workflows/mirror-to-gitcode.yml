@@ -1,20 +1,106 @@
-name: Verify GitCode source mirror
+name: Sync GitCode source mirror
 on:
   workflow_dispatch:
+  push:
+    branches: ['**']
+    tags: ['**', '!v0.3.5-mirror.1']
+  workflow_run:
+    # GitHub does not generate a normal push event for GITHUB_TOKEN archive commits.
+    workflows:
+      - Sync wallpaper archive
+      - Sync Windows Spotlight originals
+      - Sync GitHub Spotlight history
+      - Refresh Spotlight thumbnail pages
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: '13 * * * *'
+
 permissions:
   contents: read
+concurrency:
+  group: gitcode-source-check
+  queue: max
+
 jobs:
-  mirror:
+  check:
+    if: >-
+      github.repository == 'pandaligx/bing-wallpaper-lib' &&
+      (github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.conclusion == 'success' &&
+      (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch')))
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    outputs:
+      pending: ${{ steps.refs.outputs.pending }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: refs/heads/main
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/check_gitcode_mirror.py
             /scripts/sync_gitcode.py
             /scripts/test_sync_mirror.py
-      - run: python3 -B -m unittest discover -s scripts -p test_sync_mirror.py
-      - run: python3 -B scripts/check_gitcode_mirror.py
+      - name: Test non-destructive synchronization in local repositories
+        run: python3 -B -m unittest discover -s scripts -p test_sync_mirror.py
+      - name: Compare public branches and tags
+        id: refs
+        run: python3 -B scripts/check_gitcode_mirror.py --probe
+
+  forward:
+    needs: check
+    if: needs.check.outputs.pending == 'true'
+    permissions:
+      actions: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    steps:
+      # No code, input or artifacts from the triggering commit run with this permission.
+      - name: Dispatch the fixed, reviewed GitCode writer and check its result
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WRITER_TAG: v0.3.5-mirror.1
+          WRITER_SHA: 14d4b074b08817f4b3854607f69dc78a4eb744aa
+          GIT_TERMINAL_PROMPT: '0'
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo=pandaligx/bing-wallpaper-lib
+          for delay in 0 5 15 30; do
+            sleep "$delay"
+            if actual=$(git -c credential.helper= ls-remote --exit-code --refs "https://github.com/$repo.git" "refs/tags/$WRITER_TAG"); then break; fi
+          done
+          [[ "${actual%%$'\t'*}" == "$WRITER_SHA" ]] || { echo "::error::Unverified mirror writer tag"; exit 1; }
+          id=$(gh api --method POST -H 'X-GitHub-Api-Version: 2026-03-10' \
+            "repos/$repo/actions/workflows/gitcode-forward.yml/dispatches" -f ref="$WRITER_TAG" --jq .workflow_run_id)
+          [[ "$id" =~ ^[0-9]+$ ]] || { echo "::error::Missing mirror run ID"; exit 1; }
+          echo "GitCode writer https://github.com/$repo/actions/runs/$id" | tee -a "$GITHUB_STEP_SUMMARY"
+          for attempt in {1..130}; do
+            result=$(gh api "repos/$repo/actions/runs/$id" --jq '[.head_sha, (.conclusion // "waiting")] | @tsv') || { sleep 10; continue; }
+            [[ "${result%%$'\t'*}" == "$WRITER_SHA" ]] || { echo "::error::Unexpected writer revision"; exit 1; }
+            case "${result##*$'\t'}" in
+              success) exit 0 ;;
+              waiting) sleep 10 ;;
+              *) echo "::error::GitCode writer did not succeed. See the linked run."; exit 1 ;;
+            esac
+          done
+          echo "::error::GitCode writer did not finish in time"
+          exit 1
+
+  verify:
+    needs: forward
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/check_gitcode_mirror.py
+      - name: Confirm anonymous GitCode main and release tags
+        run: python3 -B scripts/check_gitcode_mirror.py

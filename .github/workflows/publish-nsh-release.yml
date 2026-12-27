@@ -222,7 +222,7 @@ jobs:
             [[ -z "$actual" ]] || { echo 'GitCode tag points to a different commit'; exit 1; }
             sleep 30
           done
-          echo '::error::GitCode is a pull mirror. Use Project settings > Repository mirroring > Pull > Sync now and verify the public tag.'
+          echo '::error::GitCode release tag is not visible yet. Check Sync GitCode source mirror and its linked writer before retrying.'
           exit 1
       - name: Upload distribution files and publish the signed manifest last
         env:
