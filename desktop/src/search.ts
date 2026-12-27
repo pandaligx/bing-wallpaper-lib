@@ -5,7 +5,7 @@ export const searchOpen = signal(false);
 export const searchDraft = signal("");
 export const bothGalleries = signal(false);
 const committed = linkedSignal<string>(() => { void searchOpen(); return ""; });
-const query = computed(() => searchDraft().trim() ? committed() : "");
+export const query = computed(() => searchDraft().trim() ? committed() : "");
 export const searching = () => query() !== "";
 export const searchBoth = () => page() === "home" && bothGalleries();
 export const searchSection = () => searching() && searchBoth() ? "both/" + query() : query();
@@ -89,7 +89,7 @@ class TextIndex {
 }
 
 const snapshot = computed(() => {
-  if (!searchOpen()) return null;
+  if (!searchOpen() || page() === "motion") return null;
   if (page() === "local") return localFiles();
   return searchBoth() ? [...catalog()].sort((a, b) => b.date.localeCompare(a.date)) : entries();
 });
@@ -111,7 +111,7 @@ export function watchSearch() {
   effect(() => {
     const value = searchDraft().trim();
     if (!value) return;
-    const timer = setTimeout(() => committed.set(value), 75);
+    const timer = setTimeout(() => committed.set(value), page() === "motion" ? 230 : 75);
     return () => clearTimeout(timer);
   });
 }

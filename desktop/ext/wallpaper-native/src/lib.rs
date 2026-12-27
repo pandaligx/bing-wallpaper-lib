@@ -17,6 +17,7 @@ mod local;
 pub mod local_thumbnails;
 #[path = "../../../../src/model.rs"]
 pub mod model;
+mod motion;
 mod naming;
 pub mod paths;
 mod platform;
@@ -214,6 +215,7 @@ fn gallery_budget(megapixels: u32, host_limit: usize) -> usize {
 fn native(registry: &mut Registry) {
     diagnostics::install_hook();
     registry.module::<Library>();
+    registry.module::<motion::Motion>();
 }
 
 #[module]
@@ -552,6 +554,9 @@ impl Library {
     /// Stop a queued or active image. Cancelling a previously paused image discards its partial transfer.
     pub async fn stop_download(date: String, cancel: bool) -> Result<(), String> {
         if !queue::stop(&date, cancel).map_err(message)? && cancel {
+            if date.starts_with("motion:") {
+                return disk("MotionBGS", move || motion::discard(&date)).await;
+            }
             runtime()
                 .map_err(message)?
                 .spawn(async move { transfer::discard_paused(&date).await })

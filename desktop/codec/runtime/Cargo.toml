@@ -1,0 +1,13 @@
+[package]
+name = "bwl-motion-runtime"
+version = "1.0.0"
+edition = "2024"
+publish = false
+description = "Private bridge shared by the Windows wallpaper host and NSH video renderer"
+
+[workspace]
+
+[target.'cfg(windows)'.dependencies]
+anyhow = "1"
+sha2 = "0.10"
+windows = { version = "0.58", features = ["Win32_Foundation", "Win32_System_LibraryLoader"] }

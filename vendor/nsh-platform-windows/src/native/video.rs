@@ -100,6 +100,8 @@ pub(crate) struct VideoItem {
     key: u64,
     id: NodeId,
     engine: RefCell<Option<IMFMediaEngine>>,
+    // Only exact, checked application video URIs can bind to this decoder.
+    compat: RefCell<Option<bwl_motion_runtime::Preview>>,
     /// Bumped with every source opened (and when closed): notifications
     /// for another serial are stale.
     serial: Cell<u64>,
@@ -153,6 +155,7 @@ impl VideoItem {
             key: surface.key(),
             id,
             engine: RefCell::new(None),
+            compat: RefCell::new(None),
             serial: Cell::new(0),
             status: Status::default(),
             props: RefCell::new(None),
@@ -188,6 +191,9 @@ impl VideoItem {
         }
         if reopened || old.as_ref().is_none_or(|o| o.poster != p.poster) {
             self.show_poster(surface, p.poster.as_deref(), p.resize_mode);
+        }
+        if toggled && self.compat.borrow().is_some() {
+            self.pump(surface);
         }
         let rate = rate_update(reopened, old.as_ref().map(|o| o.rate), p.rate);
         if rate.warn {
@@ -267,6 +273,17 @@ impl VideoItem {
         // source's poster; `close()` alone keeps it for removal animations.
         self.frame.borrow_mut().take();
         let Some(source) = source else { return };
+        if let Some(result) = bwl_motion_runtime::Preview::for_source(source) {
+            match result {
+                Ok(preview) => {
+                    self.compat.replace(Some(preview));
+                    self.emitter
+                        .emit(EventKind::LoadStart, || EventPayload::None);
+                }
+                Err(err) => self.compat_failed(err.to_string()),
+            }
+            return;
+        }
         let location = match locate(source, base) {
             Some(location) => location,
             None => {
@@ -312,6 +329,7 @@ impl VideoItem {
     /// a removal animation).
     pub(crate) fn close(&self) {
         self.serial.set(self.serial.get() + 1);
+        self.compat.borrow_mut().take();
         // Take the engine out first: `Shutdown` pumps the thread's messages,
         // and a paint dispatched there reads `self.engine` for the controls,
         // so no borrow may be held across these calls (#3758).
@@ -479,6 +497,9 @@ impl VideoItem {
     /// One display frame while pumping: copies a new video frame, reports
     /// progress. False when there is nothing more to do.
     fn tick(&self, surface: &Surface, now: f64) -> bool {
+        if self.compat.borrow().is_some() {
+            return self.compat_tick(surface, now);
+        }
         let Some(engine) = self.engine.borrow().clone() else {
             return false;
         };
@@ -514,6 +535,86 @@ impl VideoItem {
             }
         }
         playing || self.want_frame.get().is_some_and(|until| now < until)
+    }
+
+    fn compat_failed(&self, message: String) {
+        self.compat.borrow_mut().take();
+        self.status.failed.set(true);
+        self.set_buffering(false);
+        self.emitter.emit(EventKind::Error, || error(message));
+    }
+
+    fn compat_tick(&self, surface: &Surface, now: f64) -> bool {
+        let paused = !self.status.playing.get();
+        // Drop the RefCell borrow before uploads and events. Both can pump
+        // window messages and cause a new source to be selected.
+        let result = {
+            let mut slot = self.compat.borrow_mut();
+            let Some(player) = slot.as_mut() else {
+                return false;
+            };
+            player.poll(now, paused)
+        };
+        let frame = match result {
+            Ok(Some(frame)) => frame,
+            Ok(None) => return !paused || !self.status.loaded.get(),
+            Err(err) => {
+                self.compat_failed(err.to_string());
+                return false;
+            }
+        };
+        let (w, h) = (frame.width, frame.height);
+        let duration = frame.duration_ms as f64 / 1000.0;
+        let serial = self.serial.get();
+        let copied = self.compat_upload(&frame);
+        if serial != self.serial.get() {
+            return true;
+        }
+        if let Some(player) = self.compat.borrow().as_ref() {
+            player.recycle(frame);
+        }
+        if let Err(err) = copied {
+            self.compat_failed(err.to_string());
+            return false;
+        }
+        self.natural.set((w, h));
+        if !self.status.loaded.replace(true) {
+            self.poster.borrow_mut().take();
+            self.set_buffering(false);
+            self.emitter
+                .emit(EventKind::Load, || load_payload(duration, w, h));
+        }
+        self.changed(surface);
+        !paused
+    }
+
+    fn compat_upload(&self, data: &bwl_motion_runtime::Frame) -> Result<()> {
+        let gfx = gfx::get()?;
+        let generation = gfx::generation();
+        let size = (data.width, data.height);
+        let mut slot = self.frame.borrow_mut();
+        if slot
+            .as_ref()
+            .is_none_or(|f| f.size != size || f.generation != generation)
+        {
+            *slot = Some(make_frame(&gfx, size, generation)?);
+        }
+        if let Some(frame) = slot.as_mut() {
+            // SAFETY: the verified bridge provides stride * height BGRA bytes.
+            // UpdateSubresource copies them before the upload buffer is recycled.
+            unsafe {
+                gfx.d3d.GetImmediateContext()?.UpdateSubresource(
+                    &frame.texture,
+                    0,
+                    None,
+                    data.pixels.as_ptr().cast(),
+                    data.stride,
+                    0,
+                );
+            }
+            frame.filled = true;
+        }
+        Ok(())
     }
 
     /// Copies the engine's current frame into the texture (made again for
@@ -964,6 +1065,9 @@ fn media_error(code: u16, hr: i32) -> String {
 
 /// Media Foundation, started once for the process.
 fn mf_started() -> bool {
+    if !bwl_motion_runtime::has_system_video() {
+        return false;
+    }
     static STARTED: OnceLock<bool> = OnceLock::new();
     *STARTED.get_or_init(|| {
         // SAFETY: process-wide startup; never shut down (the process may

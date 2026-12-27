@@ -1,3 +1,6 @@
+import { MotionInstall } from "./src/ui/MotionInstall";
+import { MotionGallery } from "./src/ui/MotionGallery";
+import { directorySize, repair, initPlayer, motionHidden, player, viewer, controlPlayer, watchPlayer } from "./src/motion";
 import { TransferProgress } from "./src/ui/TransferProgress";
 import { computed, effect, Image, keymap, mount, perfStats, Scroll, setFpsEnabled, setFpsMode, signal, View, windowSize } from "nsh";
 import { Text } from "./src/ui/Text";
@@ -165,12 +168,14 @@ function App() {
   const inGallery = () => page() === "home" || page() === "month" || page() === "favorites";
   const temporaryTray = signal(false);
   const show = () => {
+    motionHidden.set(false);
     win.show();
     win.focus();
     temporaryTray.set(false);
   };
   const canHide = () => !!preferences()?.background_resident_enabled && Library.trayAvailable();
   const hide = () => {
+    motionHidden.set(true);
     Library.trimImages();
     win.hide();
   };
@@ -221,11 +226,12 @@ function App() {
     visit(history[next]);
   }
   watchSearch();
+  watchPlayer();
   const composingSearch = signal(false);
   let searchField: import("nsh").InputRef | undefined;
   let searchOpener: import("nsh").ViewRef | undefined;
   function startSearch() {
-    if (!inGallery() && page() !== "local") go("home");
+    if (!inGallery() && page() !== "local" && page() !== "motion") go("home");
     drawer.set(false);
     if (!searchOpen()) searchOpen.set(true);
     else {
@@ -238,11 +244,11 @@ function App() {
     searchOpener?.focus();
   }
   effect(() => {
-    if (selected() || localDialog() || confirmingExit() || installed() || showUpdate()) return;
+    if (selected() || viewer() || localDialog() || repair() || confirmingExit() || installed() || showUpdate()) return;
     return keymap.bind("mod+f", startSearch);
   });
   effect(() => {
-    if (!searchOpen() || composingSearch() || selected() || localDialog() || confirmingExit() || installed() || showUpdate()) return;
+    if (!searchOpen() || composingSearch() || selected() || viewer() || localDialog() || repair() || confirmingExit() || installed() || showUpdate()) return;
     return keymap.bind("escape", endSearch, { when: "always", forFocus: true });
   });
   Application.on("reopen", show);
@@ -265,6 +271,10 @@ function App() {
       onClick: show,
       menu: [
         { label: t("Open main window"), onSelect: show },
+        ...(player().key ? [
+          { label: t(player().paused ? "Resume live wallpaper" : "Pause live wallpaper"), onSelect: () => void controlPlayer(false) },
+          { label: t("Stop live wallpaper"), onSelect: () => void controlPlayer(true) },
+        ] : []),
         {
           label: t("Startup"),
           checked: settings.startup_enabled,
@@ -301,6 +311,7 @@ function App() {
     await load();
     ready.set(true);
     run(restoreHistory);
+    run(initPlayer);
     if (photos()[0]) expanded.set([photos()[0].date.slice(0, 4)]);
     if (photos().length)
       setTimeout(() => {
@@ -396,7 +407,7 @@ function App() {
     windowSize().width - sidebarWidth() - win.titleBar().right < 264 + (searchOpen() && !separateSearch() ? 300 : 0) + t("Restart to finish updating").length * uiFontSize() * 0.8;
   const badgeCount = (id: string) =>
     ({
-      home: photos().length,
+      home: page() === "motion" ? directorySize() : photos().length,
       favorites: saved().length,
       local: localFiles().length,
       downloads: jobs().length,
@@ -460,7 +471,13 @@ function App() {
                       selected={page() === "home" && collection() === kind()}
                       press={() => go("home", "", kind())} />
                   }</Each>
+                  <Action row id="collection-motion" wrapLabel label={t("Live wallpapers")} selected={page() === "motion"}
+                    press={() => go("motion")} />
                 </View>
+              </If>
+              <If when={!expandedRail() || !homeExpanded()}>
+                <Action row={expandedRail()} id="nav-motion" icon="video-frame" label={t("Live wallpapers")}
+                  selected={page() === "motion"} press={() => go("motion")} />
               </If>
               <Each of={destinations.slice(1, 4)}>
                 {(entry) => (
@@ -603,17 +620,20 @@ function App() {
             </View>
           </If>
           <View class="flex-1 gap-2 p-3">
-            <If when={page() !== "home" && page() !== "settings"}>
+            <If when={page() !== "home" && page() !== "motion" && page() !== "settings"}>
               <Text testID="page-title" class="self-start py-1 text-base font-semibold text-foreground">{title()}</Text>
             </If>
             <If when={!ready()}>
               <Text class="text-xs">{t("Loading wallpaper list...")}</Text>
             </If>
-            <If when={ready() && !source() && page() !== "settings"}>
+            <If when={ready() && !source() && page() !== "motion" && page() !== "settings"}>
               <Region />
             </If>
             <If when={inGallery()}>
               <Gallery sidebarWidth={sidebarWidth()} covered={confirmingExit() || !!installed() || (showUpdate() && !!update())} />
+            </If>
+            <If when={page() === "motion"}>
+              <MotionGallery sidebarWidth={sidebarWidth()} />
             </If>
             <If when={page() === "local"}>
               <LocalGallery sidebarWidth={sidebarWidth()} />
@@ -732,6 +752,7 @@ function App() {
           </GlassDialog>
         )}
       </If>
+      <MotionInstall />
       <If when={confirmingExit()}>
         <GlassDialog
           open

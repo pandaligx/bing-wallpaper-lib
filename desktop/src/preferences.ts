@@ -1,3 +1,4 @@
+import { motionLabels, topicNames } from "./motionLabels";
 import { computed, locale, localeSettings, reduceMotion, setColorScheme, setTheme, signal } from "nsh";
 import { setLocale } from "nsh/i18n";
 import { Library } from "wallpaper-native";
@@ -72,6 +73,7 @@ const keys =
 keys.push("Speed", "Remaining");
 export const monthNames = "January February March April May June July August September October November December".split(" ");
 const extras: Record<string, string[]> = {
+  ...motionLabels,
   "Search wallpapers": ["搜索壁纸", "壁紙を検索", "배경 화면 검색", "Поиск обоев", "Rechercher un fond d’écran"],
   "Title, place or date": ["标题、地点或日期", "タイトル、場所、日付", "제목, 장소 또는 날짜", "Название, место или дата", "Titre, lieu ou date"],
   "File name": ["文件名", "ファイル名", "파일 이름", "Имя файла", "Nom du fichier"],
@@ -249,6 +251,20 @@ const extras: Record<string, string[]> = {
 export function t(key: string) {
   return translations().labels[key] ?? key;
 }
+// Site tags share words with settings (e.g. "dark"). Use the slug as
+// a separate namespace to preserve the system theme and the site's original title.
+export function motionTopic(key:string, original:string) {
+  return topicNames[key.replace(/^tag:/, "")]?.[topicLocale()] ?? t(original);
+}
+export function motionSearch(input:string) {
+  const phrase = input.trim().toLowerCase();
+  if (!phrase || /^[\x00-\x7f]*$/.test(phrase)) return input;
+  // Keep a local-language search useful even after switching the interface language.
+  for (const [key,names] of Object.entries(topicNames)) {
+    if (names.some(name => name.toLowerCase() === phrase)) return key.replace(/-/g, " ");
+  }
+  return input;
+}
 const languageChoice = computed(() => preferences()?.language);
 const translations = computed(() => {
   const choice = languageChoice();
@@ -262,6 +278,7 @@ const translations = computed(() => {
   return translated as { locale: string; labels: Record<string, string> };
 });
 
+const topicLocale = computed(() => ["zh", "ja", "ko", "ru", "fr"].indexOf(translations().locale.split("-")[0]));
 let themeApplied = false;
 function accept(raw: string) {
   const value: Preferences = JSON.parse(raw);

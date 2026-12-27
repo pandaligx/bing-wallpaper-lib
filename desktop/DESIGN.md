@@ -86,3 +86,17 @@
 图标工具栏参考 NSH Gallery 的 Toolbar 示例，设置分组参考 Tasks 的工具区，窗口和菜单参考 Desktop 的原生示例。交互和密度使用与运行时一致的 0.11.1 版本核对。[Gallery 工具栏](https://github.com/longbridge/nsh/blob/v0.11.1/examples/gallery/demos/ToolbarDemo.tsx) · [Tasks](https://github.com/longbridge/nsh/tree/v0.11.1/examples/tasks) · [Desktop](https://github.com/longbridge/nsh/tree/v0.11.1/examples/desktop) · [NSH 设计指南](https://nsh.dev/docs/design-guides/)
 
 浮动控件的半透明材质参考 [Apple Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass)。参考 [shadcn/ui Sidebar](https://ui.shadcn.com/docs/components/base/sidebar) 设计可折叠图标栏，按 [Ant Design Upload](https://ant.design/components/upload/) 将暂停、取消和重试放在对应任务行。确认框按内容限定宽度，参照 [Material UI Dialog](https://mui.com/material-ui/react-dialog/)。
+
+## 动态壁纸
+
+用户在主页切换到「动态壁纸」，挑选视频、预览、选择分辨率，然后下载或设为桌面。桌面端使用原有 NSH 侧栏、顶栏搜索、虚拟列表、玻璃按钮和下载队列。Windows 使用原生播放层，其他系统在具备桌面视频后端时开放设置入口。仅接入电脑端 MP4，排除手机和 GIF。按官网顺序保留 4K、主题、子分类和额外标签，预览完整画面。封面不自动播放。保留原站名称与作品链接。当前选项与浏览位置由 TSX 管理，来源校验、线路、可恢复任务、文件和桌面生命周期由 Rust 管理。点击、轻触与键盘操作进入相同命令。
+
+| 状态变化 | 默认反馈 | 减少动态效果与输入 |
+| --- | --- | --- |
+| 主页来源与分类 | 侧栏使用原有选中底色，切换来源直接换页。筛选在同一行保留选中值 | 不滑动整页，Tab 移动焦点，方向键与 Enter 选项 |
+| 图卡悬停与按压 | 复用图库的遮罩、圆角和焦点环。按钮按下使用现有玻璃按压效果 | 减少动态时保持颜色和描边，焦点可见，回车打开 |
+| 结果加载、追加、失败 | 固定封面比例，封面入场使用短淡入。追加保留原行，不重复播放入场动画。保留离线内容与重试 | 即时显示，沿用系统滚轮与滚动条，没有额外拖动手势 |
+| 选择菜单、打开或关闭预览 | 原生选择面板随触发位置开合，玻璃工具条与遮罩短淡入，视频区域不重排 | 即时切换。Esc 先关菜单再关预览，焦点返回入口 |
+| 播放与暂停 | 图标在同一热区切换，原生 Video 静音循环。隐藏窗口时暂停预览，关闭后卸载 | 保留用户主动播放和随时暂停的能力，省去装饰转场 |
+| 下载、暂停、恢复与设为桌面 | 显示所选尺寸，沿用下载中心每 250 毫秒的真实进度。播放状态和停止入口可见 | 数字即时改变，不做插值。失败后可重试，状态含文字 |
+| 侧栏折叠、窗口改变 | 与其他图库共享内容边线。按可用宽度重排，按原内容定位 | 不在连续调整尺寸时启动布局动画 |

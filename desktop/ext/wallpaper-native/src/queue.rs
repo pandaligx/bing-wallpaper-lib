@@ -17,7 +17,9 @@ static ACTIVE: LazyLock<Mutex<HashMap<String, watch::Sender<State>>>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
 
 pub fn validate_key(key: &str) -> Result<()> {
-    if !crate::spotlight::valid_id(key) {
+    if key.starts_with("motion:") {
+        crate::motion::validate_key(key)?;
+    } else if !crate::spotlight::valid_id(key) {
         let _: chrono::NaiveDate = key.parse()?;
     }
     Ok(())

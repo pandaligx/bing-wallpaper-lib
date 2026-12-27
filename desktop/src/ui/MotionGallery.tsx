@@ -1,0 +1,367 @@
+import { computed, effect, linkedSignal, List, signal, View, windowSize } from "nsh";
+import type { ListRef, ViewRef } from "nsh";
+import { Button } from "nsh/base";
+import { Motion } from "wallpaper-native";
+import { directorySize, friendly, localVersion, openSource, motionError, nextRequest, savedVersion, videoCount,
+  viewer, player, playerBusy, controlPlayer, cardId, refreshPlayer, type Topic, type VideoCard, type VideoPage } from "../motion";
+import { closeSearch, query } from "../search";
+import { motionSearch, motionTopic, smoothWheel, t, uiFontSize } from "../preferences";
+import { Thumbnail } from "./Thumbnail";
+import { Text } from "./Text";
+import { Action } from "./Action";
+import { GlassToolbar, captionShade, glass, PhotoLens } from "./Glass";
+import { Icon } from "./Icon";
+import { MotionPicker } from "./MotionPicker";
+import { MotionViewer } from "./MotionViewer";
+import { columns } from "./Gallery";
+
+// Cached catalogue navigation is kept separate from Bing's date/month history.
+const groups = signal<Topic[]>([]);
+const tags = signal<string[]>([]);
+const fetchingTags = signal(false);
+const category = signal("home");
+const subcategory = signal("");
+const shelf = signal<"" | "local" | "saved">("");
+const isTag = (name: string) => name.startsWith("tag:");
+const label = (tag: string) => tag.replace(/^tag:/, "").split("-").map(s => s.slice(0,1).toUpperCase() + s.slice(1)).join(" ");
+const group = computed(() => groups().find(item => item.key === category()));
+const scope = computed(() => shelf() || subcategory() || category());
+const memory = new Map<string, { items: VideoCard[]; at: number; more: boolean; page: number; stale: boolean; time: number }>();
+
+async function fetchTags() {
+  if (tags().length || fetchingTags()) return;
+  fetchingTags.set(true);
+  try { tags.set(await Motion.tags()); }
+  catch (error) { motionError(error, () => void fetchTags()); }
+  finally { fetchingTags.set(false); }
+}
+function select(key: string, child = "") {
+  closeSearch();
+  shelf.set("");
+  category.set(key);
+  subcategory.set(child);
+}
+function browseTag(key: string) {
+  const name = isTag(key) ? key : "tag:" + key;
+  const parent = groups().find(item => item.children.some(child => child.key === name));
+  if (groups().some(item => item.key === name)) select(name);
+  else if (parent) select(parent.key, name);
+  else select("home", name);
+}
+function CardsHeader(props: { width:number; stale:boolean; busy:boolean; refresh:()=>void }) {
+  const compact = () => props.width < 606;
+  const narrow = () => props.width < 436;
+  const choices = computed(() => [
+    { title:t("Featured"), value:"home" },
+    { title:"4K", value:"4k" },
+    { title:t("All videos"), value:"index" },
+    ...groups().map(item => ({ value:item.key, title:motionTopic(item.key,item.title), keywords:[item.title, item.key.slice(4)] })),
+  ]);
+  const children = computed(() => {
+    const active = group();
+    const topics = active?.children ?? [];
+    const currentKeys = new Set(topics.map(row => row.key));
+    if (active) currentKeys.add(active.key);
+    const more = tags().map(name => {
+      const text = label(name);
+      return { value:isTag(name) ? name : "tag:" + name, title:motionTopic(name,text), keywords:[name, text] };
+    }).filter(item => !currentKeys.has(item.value));
+    if (!active && subcategory() && !more.some(row => row.value === subcategory())) {
+      more.unshift({ value:subcategory(), title:motionTopic(subcategory(),label(subcategory())), keywords:[subcategory()] });
+    }
+    if (!active) return [{ title:t("All tags"), value:"*" }, ...more];
+    const additional = t("More tags");
+    return [
+      { title:t("All in category"), value:"*" },
+      ...topics.map(item => ({ value:item.key, title:motionTopic(item.key,item.title), keywords:[item.title, item.key.slice(4)] })),
+      ...more.map(item => ({ ...item, group:additional })),
+    ];
+  });
+  const toggle = (name: "local" | "saved") => {
+    closeSearch();
+    shelf.set(shelf() === name ? "" : name);
+  };
+  const controls = () => <GlassToolbar label={t("Live wallpapers")} plain>
+    <Action small id="motion-saved" icon="heart" label={t("Favorites")} filled={shelf() === "saved"}
+      selected={shelf() === "saved"} press={() => toggle("saved")} />
+    <Action small id="motion-local" icon="hard-drive" label={t("Downloaded videos")} selected={shelf() === "local"}
+      press={() => toggle("local")} />
+    <Action small id="motion-refresh" icon="refresh-cw" label={t("Refresh wallpaper list")}
+      disabled={props.busy} press={props.refresh} />
+  </GlassToolbar>;
+  const field = () => Math.min(175 * uiFontSize()/12, Math.max(62,
+    (props.width - (narrow() ? 18 : compact() ? 140 : 250)) / 2));
+  return <View class="gap-1">
+    <View class="flex-row items-center gap-2">
+      <If when={!compact()}><Button testID="motion-source" accessibilityLabel={t("Open on MotionBGS")}
+        class="h-7 flex-row items-center gap-1 rounded-lg px-1 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+        onPress={() => openSource()}>
+        <Text class="text-xs font-semibold text-foreground">MotionBGS</Text>
+        <Icon name="external-link" size={11} ink="muted-foreground" />
+      </Button></If>
+      <MotionPicker id="motion-category" label={t("Categories")} value={shelf() ? "" : category()}
+        items={choices()} choose={value => select(value)} width={field()} />
+      <MotionPicker id="motion-topic" label={t("All tags")} value={shelf() ? "" : subcategory() || "*"}
+        items={children()} searchable prepare={() => void fetchTags()}
+        choose={value => {
+          if (value === "*") select(category());
+          else if (group()?.children.some(item => item.key === value)) select(category(), value);
+          else browseTag(value);
+        }} width={field()} />
+      <If when={!narrow()}><View class="min-w-0 flex-1"/>{controls()}</If>
+    </View>
+    <If when={narrow() || props.stale || !!shelf()}>
+      <View class="min-w-0 flex-row items-center gap-1">
+        <If when={!!shelf()}><Text class="text-xs text-foreground line-clamp-1">{t(shelf() === "saved" ? "Favorites" : "Downloaded videos")}</Text></If>
+        <If when={props.stale}><Text class="text-xs text-muted-foreground line-clamp-1">{t("Cached results")}</Text></If>
+        <View class="min-w-0 flex-1" />
+        <If when={narrow()}>{controls()}</If>
+      </View>
+    </If>
+    <If when={player().key || player().restorePending}>
+      <View class="h-8 flex-row items-center gap-2 rounded-xl pl-3 pr-1" style={glass("cell")}>
+        <Icon name="video-frame" size={15} />
+        <Text class="min-w-0 flex-1 text-xs text-foreground line-clamp-1">{player().restorePending
+          ? t("Saved video unavailable")
+          : t(player().paused ? "Paused" : player().idle ? "Paused automatically" : "Playing on desktop") + " · " + player().title}</Text>
+        <Action small id="motion-desktop-toggle" icon={player().restorePending ? "rotate-ccw" : player().paused ? "play" : "pause"} disabled={playerBusy()}
+          label={t(player().restorePending ? "Retry" : player().paused ? "Resume live wallpaper" : "Pause live wallpaper")} press={() => void controlPlayer(false)} />
+        <Action small id="motion-desktop-stop" icon="stop-video" disabled={playerBusy()} label={t("Stop live wallpaper")} press={() => void controlPlayer(true)} />
+      </View>
+    </If>
+  </View>;
+}
+
+function MotionTile(props: { item:VideoCard; open:(card:VideoCard, opener?:ViewRef)=>void; revision:number }) {
+  const current = computed(() => cardId(props.item));
+  const hovered = linkedSignal(() => { void current(); return false; });
+  const image = linkedSignal(() => { void current(); return ""; });
+  const missing = linkedSignal(() => { void current(); return false; });
+  let opener: ViewRef | undefined;
+  effect(() => {
+    const item = props.item, id = nextRequest();
+    void props.revision;
+    let live = true;
+    let started = false;
+    // Ignore cells that only fly by during a fling. Cancellation stops both
+    // outstanding transfers and requests still waiting for a network slot.
+    const timer = setTimeout(() => {
+      started = true;
+      void Motion.poster(id, item.slug, item.cover).then(src => {
+        if (live) { image.set(src); missing.set(false); }
+      }).catch(() => { if (live) missing.set(true); });
+    }, 45);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+      if (started) Motion.cancelPoster(id);
+    };
+  });
+  return <Button ref={node => { opener = node; }} testID={"motion-card-" + current()}
+    class="min-w-0 overflow-hidden rounded-xl border border-border bg-card focus-visible:ring-2 focus-visible:ring-ring active:opacity-90"
+    accessibilityLabel={t("Preview") + " · " + props.item.title + (props.item.badge ? " · " + props.item.badge : "")}
+    style={[glass("cell"), { aspectRatio:16/9, width:"100%" }]}
+    onMouseEnter={() => hovered.set(true)} onMouseLeave={() => hovered.set(false)}
+    onPress={() => props.open({...props.item, posterUri: missing() ? "" : image()},opener)}>
+    <If when={!!image()}>
+      <Thumbnail src={image()} fade failed={() => missing.set(true)}/>
+    </If>
+    <If when={!image() || missing()}>
+      <View class="absolute inset-0 items-center justify-center" style={{ pointerEvents:"none" }}>
+        <Icon name={missing() ? "circle-alert" : "video-frame"} ink="muted-foreground" size={20} />
+      </View>
+    </If>
+    <If when={hovered() && !!image() && !missing()}>
+      <View class="absolute inset-0 items-center justify-center" style={{ pointerEvents:"none" }}>
+        <View class="h-9 w-9 items-center justify-center rounded-full">
+          <PhotoLens pressed={false} />
+          <Icon name="play" ink="white" size={17} />
+        </View>
+      </View>
+    </If>
+    <View class="absolute bottom-0 inset-x-0 flex-row items-center gap-1 px-2 pt-5 pb-2" style={captionShade}>
+      <Text class="min-w-0 flex-1 text-xs text-white line-clamp-1">{props.item.title}</Text>
+      <If when={!!props.item.badge}>
+        <View class="rounded-full border border-white/30 bg-black/20 px-1">
+          <Text class="text-xs text-white">{props.item.badge}</Text>
+        </View>
+      </If>
+    </View>
+  </Button>;
+}
+
+export function MotionGallery(props: {sidebarWidth:number}) {
+  const rows = signal<VideoCard[]>([]), busy = signal(false), more = signal(false);
+  const failure = signal(""), stale = signal(false), revision = signal(0), atTop = signal(true);
+  const section = computed(() => query() ? (shelf() || "index") + "/" + query() : scope());
+  const empty = () => query() ? "No videos found" : shelf() === "saved" ? "No saved videos"
+    : shelf() === "local" ? "No downloaded videos" : "No videos found";
+  let grid:ListRef | undefined;
+  let opener:ViewRef | undefined;
+  let epoch = 0, current = "", page = 0, visible = 0;
+  let live = true, prevColumns = 0;
+  const width = () => Math.max(125, windowSize().width - props.sidebarWidth - 24);
+  const count = () => columns(props.sidebarWidth);
+  const remember = () => {
+    if (!current || !rows().length || current.includes("/") || current === "local" || current === "saved") return;
+    memory.delete(current);
+    memory.set(current, {items:rows(),page,more:more(),at:visible,stale:stale(),time:Date.now()});
+    if (memory.size > 5) memory.delete(memory.keys().next().value!);
+  };
+  function restore(index:number) {
+    const change = epoch;
+    setTimeout(() => {
+      if (!grid || change !== epoch || !live) return;
+      if (index > 0 && index < rows().length) grid.scrollToIndex({index,animated:false});
+      else grid.scrollToOffset({offset:0,animated:false});
+    },0);
+  }
+  async function load(append=false, refresh=false) {
+    if (!live || (append && (busy() || !more() || !!failure() || current !== section()))) return;
+    const turn = ++epoch, key = scope(), search = query();
+    const number = append ? page + 1 : 1;
+    const position = append || refresh ? visible : 0;
+    busy.set(true);
+    failure.set("");
+    if (!append) videoCount.set(null);
+    try {
+      const term = shelf() ? search : motionSearch(search);
+      const result = JSON.parse(await Motion.list(key,term,number,refresh)) as VideoPage;
+      if (!live || turn !== epoch || section() !== current) return;
+      if (result.groups.length && !append) groups.set(result.groups);
+      const previous = append ? rows() : [];
+      const seen = new Set(previous.map(cardId));
+      const delta = result.items.filter(card => {
+        const id = cardId(card);
+        if (seen.has(id)) return false;
+        seen.add(id);
+        return true;
+      });
+      rows.set([...previous,...delta]);
+      stale.set(result.stale || (append && stale()));
+      page = number;
+      if (refresh) revision.update(version => version+1);
+      more.set(result.more);
+      videoCount.set(result.total ?? rows().length);
+      if (result.directorySize) directorySize.set(result.directorySize);
+      if (!append) restore(position);
+    } catch (error) {
+      if (live && turn === epoch) failure.set(friendly(error));
+    } finally {
+      if (live && turn === epoch) busy.set(false);
+    }
+  }
+  function visit(refresh:boolean) {
+    if (!live) return;
+    const name = section();
+    if (current !== name) {
+      remember();
+      current = name;
+      visible = 0;
+      page = 0;
+      epoch++;
+      failure.set("");
+      more.set(false);
+      rows.set([]);
+      stale.set(false);
+      atTop.set(true);
+      const last = memory.get(name);
+      if (!refresh && last && !last.stale && Date.now()-last.time < 15*60*1000) {
+        page = last.page;
+        visible = last.at;
+        rows.set(last.items);
+        more.set(last.more);
+        busy.set(false);
+        restore(visible);
+        return;
+      }
+    }
+    void load(false,refresh);
+  }
+  effect(() => {
+    const name = section();
+    if (shelf()==="local") void localVersion();
+    if (shelf()==="saved" && !viewer()) void savedVersion();
+    const timer=setTimeout(() => {
+      if (name === section() && !(shelf()==="saved" && viewer())) visit(false);
+    },0);
+    return () => clearTimeout(timer);
+  });
+  effect(() => {
+    const cols=count();
+    if (prevColumns && prevColumns!==cols) restore(visible);
+    prevColumns=cols;
+  });
+  effect(() => {
+    void refreshPlayer().catch(motionError);
+    return () => {
+      live=false;
+      epoch++;
+      remember();
+      viewer.set(null);
+      videoCount.set(null);
+    };
+  });
+  function dismiss() {
+    viewer.set(null);
+    const node=opener;
+    opener=undefined;
+    if (node) setTimeout(() => { if (live) node.focus(); },0);
+  }
+  function step(by:number) {
+    const clip = viewer();
+    if (!clip) return;
+    const index = rows().findIndex(card => cardId(card)===cardId(clip));
+    const next = rows()[index+by];
+    if (next) { viewer.set(next); if (index+by+2 >= rows().length) void load(true); }
+  }
+  const currentIndex = computed(() => {
+    const clip=viewer();
+    return clip ? rows().findIndex(card => cardId(card)===cardId(clip)) : -1;
+  });
+  const retry = () => {
+    const append = rows().length>0 && page>0 && more();
+    failure.set("");
+    void load(append,true);
+  };
+  return <View class="flex-1 gap-2" testID="motion-gallery">
+    <CardsHeader width={width()} stale={stale()} busy={busy()} refresh={() => visit(true)} />
+    <If when={rows().length===0}>
+      <View class="flex-1 items-center justify-center gap-2" accessibilityLiveRegion="polite">
+        <Icon name={failure() ? "circle-alert" : "video-frame"} ink="muted-foreground" size={25} />
+        <Text testID="motion-empty" class="text-xs text-muted-foreground">{busy() ? t("Loading wallpaper list...") : failure() || t(empty())}</Text>
+        <If when={!!failure()}><Action id="motion-retry" label={t("Retry")} press={retry} /></If>
+      </View>
+    </If>
+    <If when={rows().length>0}>
+      <List testID="motion-grid" ref={ref => {grid=ref;}} each={rows()} keyExtractor={cardId}
+        smoothWheel={smoothWheel()} class="flex-1" numColumns={count()}
+        contentStyle={{gap:7}} estimatedItemSize={Math.round(width()/count()*9/16)}
+        onLoadMore={() => { if (!viewer()) void load(true); }} loadMoreThreshold={0.85}
+        onViewableItemsChange={({viewableItems}) => {
+          if (viewableItems.length) {
+            visible = viewableItems[0].index;
+            atTop.set(visible < count()*2);
+          }
+        }}
+        footer={<If when={busy() || more() || !!failure()}>
+          <View class="items-center gap-1 py-2">
+            <If when={!!failure()}><Text class="text-xs text-muted-foreground">{failure()}</Text></If>
+            <Action id="motion-next-page" disabled={busy()} label={busy() ? t("Loading wallpaper list...") : failure() ? t("Retry") : t("Load more")}
+              press={() => failure() ? retry() : void load(true)} />
+          </View>
+        </If>}>
+        {(item) => <MotionTile item={item()} revision={revision()} open={(card,ref) => { opener=ref; viewer.set(card); }} />}
+      </List>
+      <If when={!atTop()}>
+        <View class="absolute right-3 bottom-3 rounded-full" style={glass("floating")}>
+          <Action id="motion-back-top" onGlass icon="arrow-up" label={t("Back to top")} press={() => restore(0)} />
+        </View>
+      </If>
+    </If>
+    <If when={viewer()}>
+      {(item) => <MotionViewer card={item()} previous={currentIndex()>0} next={currentIndex()+1<rows().length}
+        step={step} close={dismiss} />}
+    </If>
+  </View>;
+}

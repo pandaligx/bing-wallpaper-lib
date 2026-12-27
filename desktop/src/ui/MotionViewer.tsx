@@ -1,0 +1,222 @@
+import { computed, createMotion, effect, keymap, linkedSignal, reduceMotion, signal, Video, View, windowSize } from "nsh";
+import { Button, Dialog } from "nsh/base";
+import { currentWindow } from "nsh/desktop";
+import { Motion } from "wallpaper-native";
+import { active, download, jobs, transfers, videoPhoto } from "../library";
+import { friendly, motionError, motionHidden, offerPlayer, repair, nextRequest, openSource, pixels, player, playerBusy,
+  savedVersion, videoKey, type Clip, type VideoCard } from "../motion";
+import { photoMotion, preferences, t, uiFontSize } from "../preferences";
+import { Action, GlassAction } from "./Action";
+import { captionShade, glass, GlassFace, useDialogBackdrop } from "./Glass";
+import { Icon } from "./Icon";
+import { MotionPicker } from "./MotionPicker";
+import { Text } from "./Text";
+import { Thumbnail } from "./Thumbnail";
+import { TransferProgress } from "./TransferProgress";
+import { WallpaperAction } from "./WallpaperAction";
+
+function chooseTrack(clip:Clip,local:string) {
+  const own = clip.tracks.find(track => videoKey(clip,track) === local);
+  if (own) return own;
+  const limit = preferences()?.download_resolution;
+  const height = limit === "one_k" ? 1080 : limit === "two_k" ? 1440 : limit === "four_k" ? 2160 : Infinity;
+  return clip.tracks.find(row => row.height <= height) ?? clip.tracks[clip.tracks.length-1];
+}
+
+function LoadingVideo() {
+  const motion = createMotion();
+  effect(() => {
+    if (reduceMotion()) return;
+    void motion.play({ keyframes:[{rotate:0},{rotate:360}], duration:950, iterations:"infinite", easing:"linear" });
+    return () => motion.stop();
+  });
+  return <View testID="motion-loading" role="progressbar" accessibilityLabel={t("Loading wallpaper list...")}
+    class="absolute inset-0 items-center justify-center" style={{pointerEvents:"none"}}>
+    <View style={{transform:[{rotate:motion.rotate}]}}><Icon name="loading-ring" size={36} ink="white" /></View>
+  </View>;
+}
+export function MotionViewer(props: {
+  card:VideoCard; previous:boolean; next:boolean; step:(by:number)=>void; close:()=>void;
+}) {
+  const opened = currentWindow();
+  const minimized = signal(opened.state()?.minimized ?? false);
+  const fallback = linkedSignal(() => { void props.card; return false; });
+  const retry = linkedSignal(() => { void props.card; return 0; });
+  const reset = <T,>(initial:T) => linkedSignal<T>(() => { void props.card; void retry(); return initial; });
+  const clip = reset<Clip | null>(null);
+  const uri = reset(""), error = reset(""), quality = reset("");
+  const poster = linkedSignal(() => props.card.posterUri || "");
+  effect(() => {
+    const card = props.card;
+    if (card.posterUri) return;
+    const id = nextRequest();
+    let cancelled = false;
+    void Motion.poster(id, card.slug, card.cover).then(src => {
+      if (!cancelled) poster.set(src);
+    }).catch(() => {});
+    return () => { cancelled=true; Motion.cancelPoster(id); };
+  });
+  const saved = reset(false), saving = reset(false), paused = reset(false), loaded = reset(false);
+  const choice = computed(() => clip()?.tracks.find(track => track.format === quality()));
+  const selected = computed(() => {
+    const data = clip(), option = choice();
+    return data && option ? videoKey(data, option) : "";
+  });
+  const job = computed(() => jobs().find(item => item.photo.id===selected()));
+  const transfer = computed(() => transfers().find(row => row.date===selected()));
+  const running = () => active().includes(selected()) || job()?.state==="Waiting";
+  const narrow = () => windowSize().width < 500 * uiFontSize()/12;
+  const tiny = () => windowSize().width < 330;
+  const size = () => Math.max(100, Math.min(windowSize().width-24,
+    (windowSize().height - (narrow() ? 142 : 104)) * 16/9));
+  const choices = computed(() => (clip()?.tracks ?? []).map(track => ({
+    title:pixels(track) + (track.size ? " · " + track.size.replace(/\s*mb$/i," MiB") : ""), value:track.format,
+  })));
+  let attempt = 0;
+  let live = true;
+  let closeButton:import("nsh").ViewRef | undefined;
+  useDialogBackdrop(18);
+  effect(() => opened.on("modeChange",e => minimized.set(e.minimized)));
+  effect(() => () => { live=false; attempt++; Motion.focus(0); });
+  effect(() => {
+    const item=props.card, name=item.slug, local=item.localKey || "";
+    const force=fallback(), turn=++attempt, ticket=nextRequest(), refresh=retry()>0 && !force;
+    const current=() => live && turn===attempt;
+    Motion.focus(ticket);
+    // Details and playback are independent: a missing codec doesn't hide the MP4.
+    void Motion.detail(name,local,refresh).then(raw => {
+      if (!current()) return;
+      const result=JSON.parse(raw) as { clip:Clip; saved:boolean };
+      const format=chooseTrack(result.clip,local);
+      clip.set(result.clip);
+      saved.set(result.saved);
+      quality.set(format?.format || "");
+    }).catch(reason => { if (current()) error.set(friendly(reason)); });
+    async function load() {
+      if (!current()) return;
+      uri.set("");
+      loaded.set(false);
+      error.set("");
+      try {
+        const src = await Motion.preview(ticket,name,local,force);
+        if (current()) uri.set(src);
+      } catch (reason) {
+        if (!current()) return;
+        error.set(friendly(reason));
+        offerPlayer(reason,{reason:"preview",resume:load});
+      }
+    }
+    void Promise.resolve().then(load);
+    return () => { if (current()) { attempt++; Motion.focus(0); } };
+  });
+  effect(() => {
+    if (!uri() || loaded() || error() || minimized() || motionHidden()) return;
+    const timer = setTimeout(fail,14000);
+    return () => clearTimeout(timer);
+  });
+  function toggle() { if (!repair() && loaded() && !error()) paused.set(!paused()); }
+  keymap.bind({ left:()=>{ if (!repair()) props.step(-1); }, right:()=>{ if (!repair()) props.step(1); } });
+  function fail() {
+    if (!live || !uri()) return;
+    if (!fallback() && player().installable && player().system!==false) {
+      uri.set("");
+      loaded.set(false);
+      fallback.set(true);
+      return;
+    }
+    error.set(t("Cannot play this video. Try another resolution."));
+  }
+  async function favorite() {
+    if (!clip() || saving()) return;
+    const turn=attempt;
+    saving.set(true);
+    try {
+      const value=await Motion.favorite(props.card.slug, props.card.localKey || "");
+      if (turn===attempt) saved.set(value);
+      savedVersion.update(n => n+1);
+    } catch (e) { motionError(e); }
+    finally { if (turn===attempt) saving.set(false); }
+  }
+  function save(apply:boolean, display?:string) {
+    const data=clip(), track=choice();
+    if (!data || !track || running()) return;
+    download(videoPhoto(selected(), data.card.title,track.width,track.height),apply,display);
+  }
+  const qualityField = () => <MotionPicker id="motion-quality" label={t("Video quality")} value={quality()} items={choices()}
+    disabled={choices().length<2} choose={value => quality.set(value)} width={Math.min(180,windowSize().width-56)} />;
+  const playLabel = () => t(paused() ? "Play video" : "Pause");
+  return <Dialog open class="m-auto" accessibilityLabel={props.card.title} animation={photoMotion()==="full" ? "fade" : "none"}
+    style={{width:"100%", alignSelf:"center"}} backdropStyle={glass("photoScrim")}
+    backdropTestID="motion-backdrop" onCancel={() => props.close()} onOpen={() => closeButton?.focus()}>
+    <View class="items-center">
+      <View testID="motion-empty-space" class="absolute inset-0" onPress={props.close} />
+      <View class="overflow-hidden rounded-xl bg-black" style={{width:size(),aspectRatio:16/9}}>
+        <If when={!!uri() && !error()}>
+          <Each of={[uri()]} key={src => src}>{(src) =>
+            <Video testID="motion-video" src={src()} paused={paused() || minimized() || motionHidden()} muted volume={0}
+              repeat controls={false} accessibilityLabel={props.card.title}
+              onLoad={() => { if (uri()===src()) loaded.set(true); }}
+              onError={() => { if (uri()===src()) fail(); }}
+              style={{width:"100%",height:"100%",objectFit:"contain"}} />
+          }</Each>
+        </If>
+        <If when={(!loaded() || error()) && !!poster()}>
+          <View testID="motion-preview-poster" class="absolute inset-0" style={{pointerEvents:"none"}}>
+            <Thumbnail src={poster()} />
+            <View class="absolute inset-0 bg-black/50" />
+          </View>
+        </If>
+        <If when={!error() && !loaded()}><LoadingVideo /></If>
+        <If when={!!error()}>
+          <View class="absolute inset-0 items-center justify-center gap-2 px-5">
+            <Text testID="motion-preview-error" class="text-xs text-white text-center line-clamp-2" accessibilityLiveRegion="polite">{error()}</Text>
+            <Action onGlass id="motion-retry-preview" icon="rotate-ccw" label={t("Retry")} press={() => retry.update(n => n+1)} />
+          </View>
+        </If>
+        <If when={loaded() && !error()}>
+          <Button class="absolute inset-0 items-center justify-center focus-visible:ring-2 focus-visible:ring-ring" testID="motion-video-surface"
+            accessibilityLabel={playLabel()} onPress={toggle}>
+            <If when={paused()}><View class="items-center justify-center rounded-full bg-black/30 h-10 w-10"><Icon name="play" size={22} ink="white" /></View></If>
+          </Button>
+        </If>
+        <If when={size()>295 || !error()}>
+          <View class="absolute inset-x-0 bottom-0 px-3 pt-6 pb-2 items-center gap-1" style={captionShade}>
+            <Text class="text-xs text-white text-center line-clamp-1">{clip()?.card.title || props.card.title}</Text>
+            <If when={running()}>
+              <TransferProgress class="w-full" label={t("Download progress")} received={transfer()?.received ?? 0} total={transfer()?.total} />
+            </If>
+          </View>
+        </If>
+        <View class="absolute right-2 top-2">
+          <GlassAction id="motion-close" icon="x" label={t("Close")} press={props.close} buttonRef={node=>{closeButton=node;}} />
+        </View>
+      </View>
+      <If when={job()?.error && job()?.state !== "Active"}>
+        <View class="mt-1 rounded-lg bg-black/60 px-2 py-1" style={{maxWidth:size()}}>
+          <Text class="text-xs text-white text-center line-clamp-2" accessibilityLiveRegion="polite">{job()?.error}</Text>
+        </View>
+      </If>
+      <View class="mt-2 items-center gap-1">
+        <If when={narrow()}>{qualityField()}</If>
+        <View class="flex-row items-center justify-center rounded-full p-1">
+          <GlassFace finish="field" radius={20} refraction={false} />
+          <If when={!tiny()}><Action id="motion-prev" icon="chevron-left" label={t("Previous")} disabled={!props.previous} press={() => props.step(-1)} /></If>
+          <Action id="motion-play" icon={paused() ? "play" : "pause"} label={playLabel()} press={toggle} disabled={!loaded() || !!error()} />
+          <If when={!tiny()}><Action id="motion-next" icon="chevron-right" label={t("Next")} disabled={!props.next} press={() => props.step(1)} /></If>
+          <If when={!narrow()}>{qualityField()}</If>
+          <Action id="motion-favorite" icon="heart" filled={saved()} label={t(saved() ? "Cancel favorite" : "Favorite")}
+            disabled={!clip() || saving()} press={() => void favorite()} />
+          <Action id="motion-view-source" icon="external-link" label={t("Open on MotionBGS")} press={() => openSource(props.card.slug)} />
+          <Action id="motion-download" icon={job()?.path ? "circle-check" : "download"} label={t("Download")}
+            disabled={!choice() || running()} press={() => save(false)} />
+          <If when={player().available && player().individual} else={
+            <Action id="motion-apply-all" icon="monitor" label={t(player().available ? "Set as wallpaper" : "Desktop video unavailable")}
+              disabled={!player().available || !choice() || running() || playerBusy()} press={() => save(true,"")} />
+          }>
+            <WallpaperAction id="motion-apply" disabled={!choice() || running() || playerBusy()} apply={id => save(true,id)} />
+          </If>
+        </View>
+      </View>
+    </View>
+  </Dialog>;
+}

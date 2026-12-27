@@ -190,6 +190,32 @@ pub(crate) fn filename(
     Ok(format!("{prefix}{stem}{suffix}.jpg"))
 }
 
+/// The date in a video filename is the local save date. MotionBGS lists
+/// last-modified dates, not reliable publication dates.
+pub(crate) fn video_filename(
+    template: &str,
+    caption: &str,
+    id: u32,
+    dimensions: &str,
+) -> Result<String> {
+    let caption = title(caption, "MotionBGS");
+    let stem = if template.is_empty() {
+        format!("{caption} [{id}] {dimensions}")
+    } else {
+        expand(
+            template,
+            &chrono::Local::now().date_naive().to_string(),
+            &caption,
+            "MotionBGS",
+            dimensions,
+        )?
+    };
+    let stem = bounded(stem.trim_start_matches([' ', '.']));
+    ensure!(!stem.is_empty() && !stem.chars().any(invalid), "文件名无效");
+    let prefix = if reserved(stem) { "_" } else { "" };
+    Ok(format!("{prefix}{stem}.mp4"))
+}
+
 #[derive(Serialize, Deserialize)]
 struct Receipt {
     name: String,
@@ -204,7 +230,7 @@ pub(crate) struct Output {
     expected: Option<String>,
 }
 
-fn digest(path: &Path) -> Result<String> {
+pub(crate) fn digest(path: &Path) -> Result<String> {
     let mut hash = Sha256::new();
     let mut input = fs::File::open(path)?;
     io::copy(&mut input, &mut hash)?;

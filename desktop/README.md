@@ -48,6 +48,10 @@ The project archive is refreshed every four hours after a successful cache write
 
 The migration baseline is the repository commit `e6ce419`. The root Cargo project builds the previous Windows implementation for side-by-side testing. Do not promote the prototype to the existing release channel before desktop, migration and update acceptance tests are complete.
 
+## Live wallpapers in the development build
+
+[MotionBGS integration and acceptance tests](MOTION.md) covers the desktop-only catalogue, native video, public provider links, optional playback package and per-segment resume checks. Windows uses the system player first. A user who needs additional video support can opt in to an app-local FFmpeg library. Its archive contains matching source and license notices. It is a separate release asset and must stay available at its pinned v0.3.5 URLs. The already published 0.3.5 application has no MotionBGS tab.
+
 ## Data and native tasks
 
 The daily schedule uses local time. Its clock picker saves both hour and minute on confirmation. A successful system wallpaper change records a completion timestamp that the open window can observe when the scheduled worker finishes. The lock-screen action is separate from desktop scheduling. Windows uses the current user's lock-screen API. KDE Plasma uses the screen locker configuration when the KDE configuration utilities are available.

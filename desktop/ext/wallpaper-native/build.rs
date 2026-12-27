@@ -85,6 +85,14 @@ fn bundle_posters(out: &Path, index: &BTreeMap<[u8; 32], String>) {
 }
 
 fn main() {
+    // Test binaries and the installed GUI must share Explorer child-window semantics.
+    if std::env::var("TARGET").is_ok_and(|v| v.ends_with("windows-msvc")) {
+        let manifest = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../windows/compatibility.manifest");
+        println!("cargo:rerun-if-changed={}", manifest.display());
+        println!("cargo:rustc-link-arg=/MANIFEST:EMBED");
+        println!("cargo:rustc-link-arg=/MANIFESTINPUT:{}", manifest.display());
+    }
     let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
     let mut front_page = Vec::new();
     let mut index = BTreeMap::new();

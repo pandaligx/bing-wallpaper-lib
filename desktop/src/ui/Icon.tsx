@@ -3,6 +3,8 @@ import { Image, token } from "nsh";
 // Lucide 0.468.0 geometry. The accompanying icons-LICENSE.txt contains the license.
 const shapes = {
   "loading-ring": '<g stroke-width="1.25"><circle cx="12" cy="12" r="10" stroke-opacity=".25"/><path d="M12 2a10 10 0 0 1 8.66 15"/></g>',
+  "video-frame": '<rect x="2" y="4" width="20" height="16" rx="4"/><path d="m10 8 6 4-6 4Z"/>',
+  "stop-video": '<rect x="5" y="5" width="14" height="14" rx="3"/>',
   plus: '<path d="M5 12h14M12 5v14" />',
   search: '<circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />',
   layers: '<path d="m12 3 10 5-10 5L2 8Z M2 12l10 5 10-5 M2 16l10 5 10-5" />',

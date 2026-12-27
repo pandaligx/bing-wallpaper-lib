@@ -78,10 +78,16 @@ emoji-picker = ["nsh-base/emoji-picker"]
 highlight = ["nsh-base/highlight"]
 js = ["nsh-engine/js-core"]
 math = ["nsh-base/math"]
+# A silent wallpaper only uses the video output. Preserve the full upstream
+# media feature for general-purpose and development hosts.
+video = [
+    "dep:bwl-motion-runtime",
+    "windows/Win32_Media_MediaFoundation",
+]
 media = [
+    "video",
     "windows/Win32_Media_Audio",
     "windows/Win32_Media_Audio_XAudio2",
-    "windows/Win32_Media_MediaFoundation",
 ]
 net = [
     "nsh-core/loader",
@@ -121,6 +127,10 @@ version = "0.4"
 
 [build-dependencies.cc]
 version = "1.8"
+
+[target."cfg(windows)".dependencies.bwl-motion-runtime]
+path = "../../desktop/codec/runtime"
+optional = true
 
 [target."cfg(windows)".dependencies.crossbeam-channel]
 version = "0.5"

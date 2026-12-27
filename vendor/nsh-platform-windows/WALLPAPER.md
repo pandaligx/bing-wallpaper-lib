@@ -47,3 +47,9 @@ The device-loss test waits for a frame slot in each window before injecting an e
 The selection tests use a thread-local clipboard. On some Windows language packs DirectWrite splits one run of CJK text into several adjacent runs. The layout comparison checks the exact glyphs, fonts, positions, offsets and UTF-16 cluster indices when that happens. It keeps the existing comparisons for color layers, trimming signs, right-to-left runs, line metrics and attachments.
 
 Three unit tests require an active display to exercise caret blinking, the GPU view's scale and main-thread presentation. After creating the window, each fixture supplies an active display to the current thread's NSH model and restores its original state on drop. Screen lock and power event tests still exercise the original lifecycle. Frame measurements require a real foreground window and are discarded if the session locks.
+
+## Silent video
+
+The project separates the additive `video` feature from NSH's full `media` feature. The desktop executable uses only `video`. Upstream development hosts that select `media` retain audio and video. The portable host delay-loads MFPlat and verifies that its video entry points exist. Keep the dependency check in `scripts/check_windows_imports.ps1` when upgrading the platform crate.
+
+The optional playback path shares `desktop/codec/runtime` with the desktop worker. A preview can use it only while the Rust extension grants the exact, checked local URI to the current request. The renderer receives ready frames from a bounded worker queue and transfers them into its own Direct3D texture on the UI thread. Switching cards or closing the viewer invalidates that grant. See [the playback notes](../../desktop/MOTION.md) for the pinned component and isolated test commands.

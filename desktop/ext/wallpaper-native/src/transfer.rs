@@ -761,7 +761,7 @@ pub(crate) async fn probe(
 }
 
 pub fn progress() -> Result<String> {
-    let mut rows = Vec::new();
+    let mut rows = crate::motion::progress();
     let mut direct: std::collections::HashMap<_, _> = crate::queue::running_originals()
         .into_iter()
         .filter_map(|key| crate::spotlight_origin::leading_transfer(&key).map(|p| (key, p)))

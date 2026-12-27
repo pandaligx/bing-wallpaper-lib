@@ -1,11 +1,13 @@
 import { computed, linkedSignal, signal } from "nsh";
-import { Library } from "wallpaper-native";
+import { Library, Motion } from "wallpaper-native";
+import { applyVideo, offerPlayer, friendly, localVersion, motionError, player, refreshPlayer } from "./motion";
 import { Application } from "nsh/desktop";
 import { applied, isError, notify, reportError, t } from "./preferences";
 export { status } from "./preferences";
 
 export interface Photo {
   id?: string;
+  video?: boolean;
   credit?: string;
   dateKind?: "collection" | "observed" | "file" | null;
   capture?: string | null;
@@ -63,7 +65,7 @@ export const saved = signal<string[]>([]);
 export const selected = signal<Photo | null>(null);
 export const source = signal("");
 export const sourcePreference = signal("auto");
-export const page = signal<"home" | "month" | "favorites" | "local" | "downloads" | "settings">("home");
+export const page = signal<"home" | "motion" | "month" | "favorites" | "local" | "downloads" | "settings">("home");
 export const month = signal("");
 export const entries = computed(() => {
   if (page() === "month") return photos().filter((p) => p.date.startsWith(month()));
@@ -248,7 +250,10 @@ export function flushHistory(): Promise<void> {
   writing = (async () => {
     while (dirty) {
       dirty = false;
-      const rows = jobs().map(({ photo, ...job }) => ({ date: photoKey(photo), ...job }));
+      const rows = jobs().map(({ photo, ...job }) => ({
+        date: photoKey(photo), ...job,
+        ...(photo.video ? { video: { title: photo.headline, width: photo.width, height: photo.height } } : {}),
+      }));
       await Library.saveDownloadHistory(JSON.stringify(rows));
     }
   })()
@@ -263,13 +268,26 @@ function saveHistory() {
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(() => void flushHistory(), 400);
 }
+export function videoPhoto(id: string, title: string, width: number, height: number): Photo {
+  return {
+    id, video: true, headline: title, date: "MotionBGS · " + width + "×" + height,
+    width, height, description: "MotionBGS", thumbnail: "", preview: "",
+  };
+}
+type VideoRow = { title?: string; width: number; height: number };
+function restoredVideo(key: string, row?: VideoRow): Photo | undefined {
+  if (!row || !/^motion:[1-9][0-9]{0,8}:(?!m|[a-z0-9]*(?:gif|phone|mobile))[a-z0-9]{1,12}:[A-Za-z0-9_-]{1,220}$/.test(key)) return;
+  if (!Number.isInteger(row.width) || !Number.isInteger(row.height)
+      || row.width <= row.height || row.height < 32 || row.width > 16384 || row.width*row.height > 67108864) return;
+  return videoPhoto(key, typeof row.title === "string" ? row.title.slice(0, 240) : "MotionBGS", row.width, row.height);
+}
 export async function restoreHistory() {
-  const data: (Omit<Job, "photo"> & { date: string })[] = JSON.parse(await Library.downloadHistory());
+  const data: (Omit<Job, "photo"> & { date: string; video?: VideoRow })[] = JSON.parse(await Library.downloadHistory());
   const byDate = new Map(catalog().map((p) => [photoKey(p), p]));
   const existing = new Set(jobs().map((j) => photoKey(j.photo)));
   const restored: Job[] = [];
-  for (const { date, ...j } of data) {
-    const photo = byDate.get(date);
+  for (const { date, video, ...j } of data) {
+    const photo = byDate.get(date) ?? restoredVideo(date, video);
     if (photo && !existing.has(date)) {
       restored.push({
         ...j,
@@ -298,14 +316,38 @@ async function worker() {
         Library.beginDownload(date);
         reserved = true;
         const result = JSON.parse(
-          job.apply === "lockScreen" ? await Library.downloadToLockScreen(date)
+          job.photo.video ? await Motion.download(date)
+          : job.apply === "lockScreen" ? await Library.downloadToLockScreen(date)
           : job.apply && job.monitor !== undefined
             ? await Library.downloadToMonitor(date, job.monitor)
             : await Library.download(date, job.apply),
         );
         change(date, { state: result.reused ? "Skipped" : "Done", path: result.path });
-        if (job.apply === "lockScreen") notify(t("Lock screen updated"));
+        if (job.photo.video) {
+          localVersion.update(v => v + 1);
+          if (job.apply === true) {
+            try {
+              await applyVideo(date, job.monitor);
+              applied.set(true);
+              notify(t("Applied"));
+            } catch (error) {
+              // Keep a successful original even on a system with no HEVC decoder.
+              const retry = async () => {
+                await applyVideo(date,job.monitor);
+                change(date,{error:undefined});
+                applied.set(true);
+                notify(t("Applied"));
+              };
+              const message = friendly(error);
+              change(date, { error: message });
+              if (!offerPlayer(error, { reason:"desktop", resume:retry })) {
+                motionError(error, () => void retry().catch(motionError));
+              }
+            }
+          } else if (!pending.length && !isError()) notify(result.path);
+        } else if (job.apply === "lockScreen") notify(t("Lock screen updated"));
         else if (job.apply) {
+          if (player().key || player().restorePending) void refreshPlayer().catch(motionError);
           applied.set(true);
           notify(t("Applied"));
         } else if (!pending.length && !isError()) notify(result.path);
@@ -313,8 +355,9 @@ async function worker() {
         if (String(err).includes("queue:paused")) change(date, { state: "Pause" });
         else if (String(err).includes("queue:cancelled")) change(date, { state: "Cancelled" });
         else {
-          change(date, { state: "Failed", error: String(err) });
-          reportError(err);
+          change(date, { state: "Failed", error: job.photo.video ? friendly(err) : String(err) });
+          if (job.photo.video) motionError(err);
+          else reportError(err);
         }
       } finally {
         if (reserved) Library.finishDownload(date);
@@ -381,13 +424,21 @@ export function pauseJobs(items: Job[]) {
 }
 export function removeJobs(dates: string[]) {
   const remove = new Set(dates);
+  for (const job of jobs()) {
+    const key = photoKey(job.photo);
+    if (job.photo.video && remove.has(key) && !stopping.has(key) &&
+        (job.state === "Pause" || job.state === "Failed")) {
+      stopping.add(key);
+      void Library.stopDownload(key, true).catch(motionError).finally(() => stopping.delete(key));
+    }
+  }
   jobs.update((rows) =>
     rows.filter(
       (job) =>
         !remove.has(photoKey(job.photo)) ||
         job.state === "Active" ||
         job.state === "Waiting" ||
-        stopping.has(photoKey(job.photo)),
+        (stopping.has(photoKey(job.photo)) && !job.photo.video),
     ),
   );
   saveHistory();

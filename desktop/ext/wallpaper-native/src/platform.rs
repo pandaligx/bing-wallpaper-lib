@@ -262,12 +262,16 @@ pub fn monitors() -> Result<String> {
 pub fn apply(path: &Path, target: &WallpaperTarget) -> Result<()> {
     let image = path.canonicalize().context("壁纸文件不可用")?;
     #[cfg(windows)]
-    return match target {
+    let applied = match target {
         WallpaperTarget::All => windows::set_wallpaper_for_all_monitors(&image),
         WallpaperTarget::Monitor(id) => windows::set_wallpaper_for_monitor(&image, id),
     };
     #[cfg(target_os = "linux")]
-    return linux_apply(&image, target);
+    let applied = linux_apply(&image, target);
+    if applied.is_ok() {
+        crate::motion::desktop::on_static(target);
+    }
+    applied
 }
 
 #[cfg(not(windows))]

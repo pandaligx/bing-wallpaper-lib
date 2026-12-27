@@ -1,6 +1,18 @@
 use std::{env, fs, path::PathBuf};
 
 fn main() {
+    // Test binaries and the installed GUI must share Explorer child-window semantics.
+    if std::env::var("TARGET").is_ok_and(|v| v.ends_with("windows-msvc")) {
+        let manifest =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("compatibility.manifest");
+        println!("cargo:rerun-if-changed={}", manifest.display());
+        println!("cargo:rustc-link-arg=/MANIFEST:EMBED");
+        println!("cargo:rustc-link-arg=/MANIFESTINPUT:{}", manifest.display());
+    }
+    // The N editions can run the regular gallery without the optional Media
+    // Feature Pack. The video bridge checks the runtime before mounting Video.
+    println!("cargo:rustc-link-lib=delayimp");
+    println!("cargo:rustc-link-arg=/DELAYLOAD:mfplat.dll");
     let icon = fs::canonicalize("../../ico/icon.ico").expect("workspace icon");
     let version = env!("CARGO_PKG_VERSION");
     let manifest: serde_json::Value =

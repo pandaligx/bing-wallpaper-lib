@@ -20,6 +20,8 @@ pub fn open_location(kind: &str) -> Result<()> {
         crate::diagnostics::path()?
     } else if kind == "issue" {
         crate::diagnostics::issue()?
+    } else if let Some(name) = kind.strip_prefix("motion-source:") {
+        PathBuf::from(crate::motion::source(name)?)
     } else if let Some(id) = kind.strip_prefix("spotlight-source:") {
         PathBuf::from(crate::spotlight::source_page(id)?)
     } else {

@@ -58,8 +58,110 @@ pub fn list() -> Result<String> {
     Ok(String::from_utf8(bytes)?)
 }
 
+// Raw and Contents serve the same file and branch. Only our three public
+// archives can take this route. Bing and GitCode keep their own policies.
+fn github_contents(url: &str) -> Option<String> {
+    let (prefix, bing) = Source::GitHub.archive().rsplit_once('/')?;
+    let filename = url.strip_prefix(prefix)?.strip_prefix('/')?;
+    if filename != bing
+        && !matches!(
+            filename,
+            "windows-spotlight.json" | "windows-spotlight-history.json"
+        )
+    {
+        return None;
+    }
+    Some(format!(
+        "https://api.github.com/repos/pandaligx/bing-wallpaper-lib/contents/assets/data/{filename}?ref=main"
+    ))
+}
+
+async fn github_text(
+    client: &reqwest::Client,
+    url: &str,
+    backup: &str,
+    still_selected: impl FnOnce() -> bool,
+) -> Result<String> {
+    use reqwest::{StatusCode, header};
+
+    let first = match client.get(url).send().await {
+        Ok(response) => {
+            if let Some(delay) = response.headers().get(header::RETRY_AFTER) {
+                // A busy Raw edge may explicitly allow a short retry. Never
+                // fall through a rate limit or sleep for a whole archive cycle.
+                let seconds = delay
+                    .to_str()
+                    .ok()
+                    .and_then(|s| s.trim().parse::<u64>().ok());
+                if response.status() != StatusCode::SERVICE_UNAVAILABLE
+                    || !matches!(seconds, Some(0..=3))
+                {
+                    return read_archive(
+                        response.error_for_status().context("GitHub 要求稍后重试")?,
+                    )
+                    .await;
+                }
+                tokio::time::sleep(std::time::Duration::from_secs(seconds.unwrap_or_default()))
+                    .await;
+            }
+            match response.error_for_status() {
+                Ok(response) => read_archive(response).await,
+                Err(error) => Err(error.into()),
+            }
+        }
+        Err(error) => Err(error.into()),
+    };
+    let failure = match first {
+        Ok(contents) => return Ok(contents),
+        Err(error) => error,
+    };
+    let transient = failure.downcast_ref::<reqwest::Error>().is_some_and(|err| {
+        err.is_connect()
+            || err.is_timeout()
+            || err.is_body()
+            || err.is_decode()
+            || matches!(
+                err.status(),
+                Some(
+                    StatusCode::BAD_GATEWAY
+                        | StatusCode::SERVICE_UNAVAILABLE
+                        | StatusCode::GATEWAY_TIMEOUT
+                )
+            )
+    });
+    if !transient || !still_selected() {
+        return Err(failure);
+    }
+    github_backup(client, backup)
+        .await
+        .with_context(|| format!("GitHub Raw {failure:#}，Contents 重试失败"))
+}
+
+async fn github_backup(client: &reqwest::Client, url: &str) -> Result<String> {
+    let response = client
+        .get(url)
+        .header(reqwest::header::ACCEPT, "application/vnd.github.raw+json")
+        .send()
+        .await?
+        .error_for_status()?;
+    read_archive(response).await
+}
+
 pub(crate) async fn text(client: &reqwest::Client, url: &str) -> Result<String> {
-    let mut response = crate::regional_http::get(client, reqwest::Url::parse(url)?).await?;
+    if let Some(backup) = github_contents(url) {
+        // Cold-start requests for Bing, Spotlight and history share one pool.
+        // Serialize them to avoid opening three connections to a busy Raw edge.
+        static RAW: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+        let _guard = RAW.lock().await;
+        let selected = || matches!(crate::region::selected(), Ok(Some(Source::GitHub)));
+        ensure!(selected(), "归档来源已切换");
+        return github_text(client, url, &backup, selected).await;
+    }
+    let response = crate::regional_http::get(client, reqwest::Url::parse(url)?).await?;
+    read_archive(response).await
+}
+
+async fn read_archive(mut response: reqwest::Response) -> Result<String> {
     let mut data = Vec::new();
     while let Some(chunk) = response.chunk().await? {
         ensure!(
@@ -212,6 +314,125 @@ fn save_cache(path: &Path, entries: &[WallpaperEntry]) -> Result<Option<String>>
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_project_archives_can_use_the_github_api() {
+        let primary = Source::GitHub.archive();
+        for name in [
+            "zxyongyo-bing-wallpaper.json",
+            "windows-spotlight.json",
+            "windows-spotlight-history.json",
+        ] {
+            let url = primary.replace("zxyongyo-bing-wallpaper.json", name);
+            let backup = github_contents(&url).unwrap();
+            assert_eq!(
+                backup,
+                format!(
+                    "https://api.github.com/repos/pandaligx/bing-wallpaper-lib/contents/assets/data/{name}?ref=main"
+                )
+            );
+            let url = reqwest::Url::parse(&backup).unwrap();
+            assert!(crate::release::allowed(Source::GitHub, &url));
+            assert!(!crate::release::allowed(Source::GitCode, &url));
+        }
+        for url in [
+            Source::GitCode.archive().to_owned(),
+            format!("{primary}?file=foo"),
+            primary.replace("/main/", "/dev/"),
+            primary.replace("zxyongyo-bing-wallpaper", "other"),
+        ] {
+            assert!(github_contents(&url).is_none());
+        }
+    }
+
+    #[test]
+    fn github_503_uses_raw_contents_once_and_honors_throttles_and_region_changes() {
+        use std::io::{BufRead, BufReader, Write};
+        let server = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let site = format!("http://{}", server.local_addr().unwrap());
+        let serve = std::thread::spawn(move || {
+            for status in [
+                "503 Backend.max_conn reached",
+                "200 OK",
+                "503 Busy\r\nRetry-After: 0",
+                "200 OK",
+                "429 Too Many Requests",
+                "503 Busy\r\nRetry-After: 60",
+                "503 Unavailable",
+                "404 Not Found",
+            ] {
+                let mut socket = server.accept().unwrap().0;
+                let mut headers = String::new();
+                for line in BufReader::new(&socket).lines() {
+                    let line = line.unwrap();
+                    if line.is_empty() {
+                        break;
+                    }
+                    headers.push_str(&line.to_ascii_lowercase());
+                }
+                if status == "200 OK" {
+                    assert!(headers.starts_with("get /contents "));
+                    assert!(headers.contains("accept: application/vnd.github.raw+json"));
+                } else {
+                    assert!(headers.starts_with("get /raw "));
+                }
+                write!(
+                    socket,
+                    "HTTP/1.1 {status}\r\nConnection: close\r\nContent-Length: 2\r\n\r\n[]"
+                )
+                .unwrap();
+            }
+        });
+        tokio::runtime::Runtime::new().unwrap().block_on(async {
+            let client = reqwest::Client::builder()
+                .no_proxy()
+                .timeout(std::time::Duration::from_secs(2))
+                .build()
+                .unwrap();
+            let raw = format!("{site}/raw");
+            let api = format!("{site}/contents");
+            for _ in 0..2 {
+                assert_eq!(
+                    github_text(&client, &raw, &api, || true).await.unwrap(),
+                    "[]"
+                );
+            }
+            for selected in [true, true, false, true] {
+                assert!(github_text(&client, &raw, &api, || selected).await.is_err());
+            }
+        });
+        serve.join().unwrap();
+    }
+
+    #[test]
+    #[ignore = "Live GitHub Contents API"]
+    fn github_public_archive_backup() {
+        tokio::runtime::Runtime::new().unwrap().block_on(async {
+            let client = reqwest::Client::builder()
+                .user_agent("BingWallpaperLib/0.3")
+                .timeout(std::time::Duration::from_secs(18))
+                .build()
+                .unwrap();
+            for name in [
+                "zxyongyo-bing-wallpaper.json",
+                "windows-spotlight.json",
+                "windows-spotlight-history.json",
+            ] {
+                let raw = Source::GitHub
+                    .archive()
+                    .replace("zxyongyo-bing-wallpaper.json", name);
+                let api = github_contents(&raw).unwrap();
+                let text = github_backup(&client, &api).await.unwrap();
+                let json: serde_json::Value = serde_json::from_str(&text).unwrap();
+                if name.starts_with("windows-") {
+                    assert!(!json["images"].as_array().unwrap().is_empty());
+                } else {
+                    assert!(!archive::parse_zxyongyo_archive(&text).is_empty());
+                }
+                println!("{name} · {} bytes · parsed", text.len());
+            }
+        });
+    }
 
     #[test]
     fn direct_catalog_encoding_preserves_bing_and_independent_same_day_photos() {

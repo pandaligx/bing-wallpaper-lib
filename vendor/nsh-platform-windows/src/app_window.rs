@@ -2518,13 +2518,13 @@ pub(crate) mod tests {
     }
 
     /// Whether app window `id` has anything to draw again.
-    #[cfg(feature = "media")]
+    #[cfg(feature = "video")]
     pub(crate) fn has_test_damage(surface: &Surface, id: NodeId) -> bool {
         get(surface, id).unwrap().damage.has_pending()
     }
 
     /// Takes what changed in app window `id`, as its next frame does.
-    #[cfg(feature = "media")]
+    #[cfg(feature = "video")]
     pub(crate) fn take_test_damage(
         surface: &Surface,
         id: NodeId,

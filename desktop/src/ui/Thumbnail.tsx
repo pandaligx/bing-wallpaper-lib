@@ -1,4 +1,4 @@
-import { computed, effect, Image, linkedSignal } from "nsh";
+import { computed, effect, Image, linkedSignal, reduceMotion } from "nsh";
 import { Library } from "wallpaper-native";
 
 // Preserve hot cards when scrolling back across the 120-image boundary.
@@ -52,7 +52,7 @@ function pump() {
   }
 }
 
-export function Thumbnail(props: { src: string; spotlightId?: string; failed?: () => void }) {
+export function Thumbnail(props: { src: string; spotlightId?: string; fade?: boolean; failed?: () => void }) {
   const stale = linkedSignal(() => { void props.spotlightId; return false; });
   const warm = computed(() => {
     const id = props.spotlightId;
@@ -116,5 +116,5 @@ export function Thumbnail(props: { src: string; spotlightId?: string; failed?: (
     else props.failed?.();
   }
   return <Image src={src() || undefined} placeholder={src() !== poster() ? poster() || undefined : undefined}
-    fadeDuration={0} onLoad={decoded} onError={failed} style={{ width: "100%", aspectRatio: 16 / 9 }} />;
+    fadeDuration={props.fade && !reduceMotion() ? 115 : 0} onLoad={decoded} onError={failed} style={{ width: "100%", aspectRatio: 16 / 9 }} />;
 }
