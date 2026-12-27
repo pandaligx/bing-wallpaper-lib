@@ -961,7 +961,7 @@
     {
       "id": "spotlight-a4cb4c37380279e51f872d0d36d60c66261a132894b399cd3457f8c27e6ef08e",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8e877dd4-b4b4-ade7-ad3c-ebbb932804fb_desktop-b023_ds_paintedstorkindia_gettyimages-1368460815_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d5658b4d-ad5a-13ae-8902-4ca282c818e9_desktop-b023_ds_paintedstorkindia_gettyimages-1368460815_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -1353,6 +1353,7 @@
         "BE",
         "CA",
         "CN",
+        "KR",
         "US"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
@@ -1789,6 +1790,7 @@
       "markets": [
         "BR",
         "CH",
+        "CN",
         "HK",
         "IT",
         "NL",
@@ -1967,6 +1969,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "GB",
         "NL",
         "US",
         "ZA"
@@ -2160,6 +2163,7 @@
       "markets": [
         "CA",
         "CN",
+        "GB",
         "HK",
         "IT",
         "US"
@@ -2233,6 +2237,7 @@
         "GB",
         "JP",
         "SE",
+        "TW",
         "US"
       ],
       "title": "Schaumkronen am Whitehaven",
@@ -2243,10 +2248,11 @@
     {
       "id": "spotlight-037dd817baa90dbe707c67b9990d1d5174bb63197fda28beb70d061a633ef224",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/28e5e89c-f673-b1b9-cfae-e855f7e37b75_desktop-b026_ds_hinterseegermany_gettyimages-1293712951_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f1545bdf-0356-7ae9-08fc-37331ec75d21_desktop-b026_ds_hinterseegermany_gettyimages-1293712951_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "ES",
         "FR",
         "HK",
@@ -2412,6 +2418,7 @@
       "markets": [
         "CN",
         "FR",
+        "GB",
         "US"
       ],
       "card": "c9bf974f81ac5f66c8453b1b55fad7cb67125f3ac829241fa439f40d5f69862b"
@@ -2878,10 +2885,11 @@
       "title": "Briny flats, spiny isle",
       "description": "Isla Incahuasi is one of many 'islands' on the high Andean salt 'sea' called Salar de Uyuni. This unusual landscape in Bolivia is a 4,086-square-mile salt flat, the world's largest, and is covered by a thick salt crust over a brine pool heavy with lithium. Isla Incahuasi is actually the top of an extinct volcano reaching up from the middle of the salt flat and is spiked all over with tall pasacana tree cacti. Far back in its history, Isla Incahuasi was surrounded by water: Roughly 40,000 years ago the area was one gigantic lake, and this ancient volcano was submerged beneath it. That explains the coral-like fossil deposits found scattered on the isle.",
       "copyright": "© Piero Damiani / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6c3cea76-d2d9-c61a-1d71-92ff5e70c2a1_desktop-b021_ds_incahuasibolivia_gettyimages-2204249656_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7a7f241e-ad4e-febd-f4de-946239eb0d75_desktop-b021_ds_incahuasibolivia_gettyimages-2204249656_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CH",
         "CN",
         "HK",
@@ -3028,6 +3036,7 @@
       "markets": [
         "CN",
         "IT",
+        "KR",
         "US"
       ],
       "card": "ffeddd4a5628e378dd18e9188c951557ff1639c1b01e8651b01176ce09fce53b"
@@ -3223,6 +3232,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "KR",
         "US"
       ],
       "card": "ffeddd4a5628e378dd18e9188c951557ff1639c1b01e8651b01176ce09fce53b"
@@ -3428,11 +3438,12 @@
       "title": "Silent but lovely",
       "description": "An epic Rocky Mountain setting and status as Alberta's biggest reservoir are only secondary claims to fame for Abraham Lake. Its main attraction? Well, look closely at the iced-over lake: See the bubbles embedded within? They're pockets of methane, a main ingredient in flatulence—in this case, it's gas passed by bacteria feeding from the lake bed. Each winter, a great bounty of these bottom burps are frozen in place by the bitter cold while making their way to the surface. Luckily, methane is odorless—contrary to popular belief—so even come the thaw, what's been dealt here won't be smelt.",
       "copyright": "© Mumemories / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0434d25f-e35a-5bd0-18fb-3d6b8e206c61_desktop-b022_ds_abrahamlakealberta_shutterstock_2489228149_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/92995806-9099-766a-4281-952e5336f07d_desktop-b022_ds_abrahamlakealberta_shutterstock_2489228149_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
+        "CN",
         "ES",
         "NL",
         "NO",
@@ -3644,10 +3655,11 @@
       "title": "Athabasca flow",
       "description": "One of the most important rivers in Alberta, the glacier-fed Athabasca rises in the Columbia Icefield here in Jasper National Park. It snakes amid the park's many peaks—including Mount Kerkeslin, looming large in our photo—before tumbling over Athabasca Falls just a stone's throw from this pebble-strewn spot. The river's cross-province course, flowing generally northeast, covers 765 miles before emptying into Lake Athabasca, the 8th-largest of Canada's estimated 2 million lakes.",
       "copyright": "© Glowing Earth Photography / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c17be059-048c-8375-4859-c212f95f6f20_desktop-b026_ds_athabascariverab_gettyimages-984475936_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9f7fcd94-1bfb-38f8-801e-2f6c735bfdfa_desktop-b026_ds_athabascariverab_gettyimages-984475936_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CN",
         "NO",
         "US",
@@ -3768,10 +3780,11 @@
       "title": "通往大海的“窗户”",
       "description": "我们正透过 Portitxol 拱门凝望大海，这座引人注目的岩石构造位于西班牙历史悠久的渔业中心拉埃斯卡拉附近。它由风和海浪侵蚀而成，自古以来便为人类所欣赏。不远处的罗马遗迹表明，早在公元前 575 年，人们就已在地中海的这片水域捕捞和腌制鱼类了。如今，这座天然拱门成为摄影师和游客探索耀眼夺目的布拉瓦海岸时最喜爱的景点之一。",
       "copyright": "© CRISTIAN IONUT ZAHARIA / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/57ea301c-80ff-4e85-7bb9-92cf037ede3e_desktop-b021_ds_portitxolarchspain_shutterstock_614842184_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c9bc3d05-a787-60cf-e925-4a4c38b87cbe_desktop-b021_ds_portitxolarchspain_shutterstock_614842184_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "AU",
         "CN",
         "DE",
@@ -3900,6 +3913,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "NZ",
         "SE",
         "US"
@@ -4148,7 +4162,7 @@
       "title": "Of circles and stars",
       "description": "Seeing outer space from this stone circle on the outskirts of Scotland, it's easy to imagine prehistoric people gazing at the same shooting star-filled sky in ages long past—and we're not even sure how long. It's estimated that the standing stones of the Ring of Brodgar were placed between 4,000 and 4,500 years ago, but precisely dating the site has proved difficult even with modern methods. Digs on the Ness of Brodgar—the wider UNESCO site that includes the ring—have revealed dozens of structures as old as 5,500 years, so after decades of study there are still more questions than answers about its age. Not to mention its purpose—though like other stone circles, especially its southerly cousin Stonehenge, it's hypothesized to have been a tool for ancient astronomers.",
       "copyright": "© Amy Sparwasser / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b5e05ac1-ac24-4815-f612-ce452363bd3e_desktop-b024_ds_ringofbrodgar_gettyimages-1412725934_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/637ac95d-093f-943a-ce32-8cdb0a661f8f_desktop-b024_ds_ringofbrodgar_gettyimages-1412725934_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -4193,6 +4207,7 @@
         "CA",
         "CN",
         "IN",
+        "TW",
         "US"
       ],
       "card": "5ee2423f92ffb569e91178a027e2add4c8c7c97541054cee9cb005ff72700f52"
@@ -7219,10 +7234,11 @@
       "title": "Windows 焦點",
       "description": "直接透過桌面上的圖片探索世界。深入了解今天的背景影像，或換一張新的。",
       "copyright": "© Nick Brundle Photography / Moment / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/202815aa-3799-12c2-7697-e612b6dcd405_desktop-b025_ds_hallstattaustria_gettyimages-1339878012_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8c4cb77b-3a4c-2078-f4e2-c24ed4f15112_desktop-b025_ds_hallstattaustria_gettyimages-1339878012_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "HK",
         "IT",
         "MX",
@@ -7396,12 +7412,13 @@
       "title": "转瞬即逝的绿洲",
       "description": "我们照片中的晴朗天空是在莫哈韦沙漠下了几场大雨后出现的。巴克大坝水库满水的情景并不常见，但如果有幸见到，那么你极有可能偶遇前来喝水的大角羊和其他野生动物。即使在水坑干涸时，大坝周围的小径也会吸引抱石攀岩者前来挑战各种高难度线路 - 约书亚树国家公园中到处都是二长花岗岩，抱石线路是其众多游览热点之一。",
       "copyright": "© Dimitri Tymchenko / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e97a99d2-0146-216c-aefb-53ec51835641_desktop-b017_ds_barkerreservoirca_gettyimages-1087030690_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1345e494-3e58-a2af-4ec9-bfa236c556f3_desktop-b017_ds_barkerreservoirca_gettyimages-1087030690_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
         "CN",
+        "GB",
         "NO",
         "SE",
         "US"
@@ -7422,6 +7439,7 @@
         "CN",
         "ES",
         "JP",
+        "KR",
         "MX",
         "US"
       ],
@@ -7627,6 +7645,7 @@
       "markets": [
         "CN",
         "IN",
+        "TW",
         "US"
       ],
       "card": "ca1eae771567626fe7abf1d7125be014dcc5f18e7c010d03f3ab2b4e39ba6d11"
