@@ -305,11 +305,12 @@
     {
       "id": "spotlight-0cc6a281ed10aa60a2f48f56b65887bd6bbcedba378a572aa77c60d00d89d009",
       "date": "2026-12-17",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/efa012a6-e2c4-d581-68f0-f898c1065464_desktop-b018_ds_mpcsantorini_santorini_greece_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/055af49f-c81b-c10a-1906-400bf220064a_desktop-b018_ds_mpcsantorini_santorini_greece_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CH",
+        "FR",
         "NL",
         "ZA"
       ],
@@ -743,13 +744,14 @@
     {
       "id": "spotlight-5f3bb77be36494825383a84d6e4d029e2ae484b5268165f2ad158e48dd7921c9",
       "date": "2026-12-14",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/662ff2f4-42b9-554b-e747-410e32cb9738_desktop-b020_ds_pointofayrlighthouse_gettyimages-1300001581_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/050c4334-87d6-9103-b2ff-7abb9a134c2e_desktop-b020_ds_pointofayrlighthouse_gettyimages-1300001581_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
         "BR",
         "CA",
+        "ES",
         "HK",
         "US"
       ],
@@ -1383,13 +1385,14 @@
       "title": "Une pyramide précolombienne",
       "description": "Le nom de cette ancienne ville maya, Uxmal, viendrait d’un terme qui signifie « construit trois fois ». Cela ne raconte qu’une partie de l’histoire de la Pyramide du Magicien. Bien que la légende prétende qu’un sorcier, petit mais puissant, l’ait fait surgir en une seule nuit, nous savons qu’en réalité, elle fut bâtie non pas en une fois ni même en trois, mais sur au moins cinq phases étalées sur quatre siècles. Chaque époque ajouta une hauteur significative à cet édifice de pierre qui mesure aujourd’hui 35 mètres. Bien que le temps les ait érodées et patinées depuis la pose des derniers blocs, les ruines d’Uxmal comptent parmi les sites mayas les mieux préservés du Yucatán et se repèrent de loin grâce à cette grande pyramide proéminente.",
       "copyright": "© Wirestock / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6b78c5a5-31fc-73fb-2612-6b96da899ec7_desktop-b027_ds_pyramidofthemagician_gettyimages-1438637567_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2dbbccf3-91f3-9421-590c-1a740b72b6fb_desktop-b027_ds_pyramidofthemagician_gettyimages-1438637567_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
         "BR",
         "CN",
+        "ES",
         "FR",
         "US"
       ],
@@ -1414,7 +1417,7 @@
     {
       "id": "spotlight-b7523b4c3540b0c32f63eef22a7e4519bc4904c4c3e8e83b76b23e2af36274f9",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/25ca78d3-b4c9-3ab6-ce8e-214999279e64_desktop-b020_ds_reefmiejapan_gettyimages-1677800497_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7a9cdfb7-4e44-0fc8-bd90-583392f78913_desktop-b020_ds_reefmiejapan_gettyimages-1677800497_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -1735,7 +1738,8 @@
       "markets": [
         "BR",
         "NL",
-        "SE"
+        "SE",
+        "US"
       ],
       "title": "Windows Spotlight",
       "description": "Utforska världen i bilder på din egen dator. Läs mer om dagens bakgrundsbild eller välj en annan.",
@@ -1864,6 +1868,7 @@
       "height": 2160,
       "markets": [
         "BE",
+        "HK",
         "MX",
         "US",
         "ZA"
@@ -3489,6 +3494,7 @@
         "ES",
         "JP",
         "NO",
+        "SE",
         "US"
       ],
       "card": "3c9e9f7f465eaf12616d28ce33b71d5a0b63c06cc229c0106a78661fc35e795c"
@@ -3570,7 +3576,7 @@
       "title": "Purple polyps",
       "description": "Acropora is a genus of hard coral including more than a hundred species, some known as elkhorn or staghorn corals for the antlerlike texture of their multitudinous polyps. Acropora species' tough exoskeletons and fast growth are critical to living reef structures across the globe, with Acropora found in the Pacific and Indian oceans as well as the Caribbean. While these carapaced Cnidarians come in a seemingly endless palette of colors, purple specimens like this are considered quite rare.",
       "copyright": "© tunart / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4766e072-bddb-0856-1f3e-69ee4c22843a_desktop-b019_ds_acroporacoral_gettyimages-480585433_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f86eb922-7ba9-acb8-5c94-e014e71c7f72_desktop-b019_ds_acroporacoral_gettyimages-480585433_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -4294,12 +4300,13 @@
       "title": "一座高耸的灯塔",
       "description": "放大到这个比例，你可能看不出这张图片展示的是美国最高的灯塔。哈特拉斯角灯塔从基座到顶端高度超过 60 米，拥有独特的双色条纹漆面图案，曾矗立在距离外滩群岛沙滩海岸仅几步之遥的地方。但在 1999 年，由于沙地不稳定，人们不得不将它迁移到距离海岸 457 米的内陆。这座至今仍在运作的北卡罗莱纳州标志性建筑是有史以来被移动过的最高结构之一。",
       "copyright": "© LauraTabor / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/267ec167-8550-c70f-fcf8-8a72a82c91cf_desktop-b019_ds_hatteraslightcloseup_gettyimages-804774568_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/98851fb2-42e0-1a66-caba-66ca52d6760e_desktop-b019_ds_hatteraslightcloseup_gettyimages-804774568_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
-        "CN"
+        "CN",
+        "SE"
       ],
       "card": "5ee2423f92ffb569e91178a027e2add4c8c7c97541054cee9cb005ff72700f52"
     },
@@ -4953,12 +4960,13 @@
       "title": "凿有隧道的峡湾",
       "description": "无人居住的赫丁斯峡湾 (Héðinsfjörður) 山谷，在不久前还如同这张照片所呈现的那样与世隔绝。与邻近坐落着欧拉夫斯菲厄泽镇 (Ólafsfjörður) 和锡格吕菲厄泽镇 (Siglufjörður) 的峡湾不同，赫丁斯峡湾此前只能通过徒步或乘船抵达，直到两条公路隧道贯通其两侧山体。事实证明，即便是开凿隧道这样稀松平常的工程也难免有波折：这些隧道早在 20 世纪 80 年代就有修建提案，但直到 2010 年才竣工，那时这两个小镇已合并为一个行政区。",
       "copyright": "© Khairil Azhar Junos / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8409803f-4105-4dea-4fbc-eac55cf5ba9a_desktop-b025_ds_hedinsfjorduriceland_shutterstock_1448551784_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b8307f00-74be-1ac6-2d84-18c310f5018b_desktop-b025_ds_hedinsfjorduriceland_shutterstock_1448551784_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
         "CN",
+        "FR",
         "NL",
         "NO",
         "US",
@@ -5184,7 +5192,7 @@
       "title": "Between the tides",
       "description": "On the southern coast of Western Australia, Wylie Bay offers a surreal blend of white sand, turquoise surf, and rugged granite outcrops. This aerial view captures the freedom of beach driving, a popular pastime here in Esperance, where the sand is packed solid enough to support vehicles and the scenery is simply spectacular. Just be sure to check the tides before you go lest you get stuck on a sandbar or swamped in rising seawater. Missed your low-tide time window? Nearby Wylie Bay Rock offers a different angle, rewarding those who hike to the top with an oceanic panorama.",
       "copyright": "© Amazing Aerial Premium / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ae740584-b271-0e3f-41da-b3db51844a26_desktop-b022_ds_wyliebayaustralia_shutterstock_offset_2330508429_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f0e2db22-54a7-9d08-7296-c8932524b9f3_desktop-b022_ds_wyliebayaustralia_shutterstock_offset_2330508429_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5195,6 +5203,7 @@
         "CN",
         "ES",
         "FR",
+        "HK",
         "IT",
         "TW",
         "US"
@@ -5557,7 +5566,7 @@
       "title": "Strähnen von Sargassum",
       "description": "Die meisten Gewässer der Karibik bewegen sich mit dem Nordatlantikstrom. Dieses Strömungssystem umgibt die ruhige, klare Sargassosee – eine Fläche, die nach den enormen Mengen an Sargassum darin benannt ist – obwohl immer mehr davon verschwindet. Steigende Temperaturen in Kombination mit nährstoffreichem Abfluss machen das Meer anfälliger für Algenblüten, die große Massen bilden, wenn sie vom Strom zusammengedrückt werden. Die größte solche Masse, der Große Atlantische Sargassum-Gürtel, erstreckt sich nun 8.000 Kilometer über den Ozean. Der stinkende Seetang wird von Strandbesuchern verschmäht, doch aus der Luft sieht er ziemlich cool aus.",
       "copyright": "© JeffGoulden / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c661288b-d420-fa62-0a27-115a875a6ef9_desktop-b017_ds_barbadosseaaerial_gettyimages-1166842396_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d257e51d-d08a-2cf0-8dd6-a1adc6b1546d_desktop-b017_ds_barbadosseaaerial_gettyimages-1166842396_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5789,7 +5798,7 @@
       "title": "Un templo emblemático",
       "description": "Angkor ¿Cuál es un símbolo tan firme de Camboya que su forma ha adornado las banderas del país durante más de un siglo, incluso a través de largos periodos de agitación política. Considerado el edificio religioso más grande del mundo, el templo hindú convertido en budista se encuentra en este lugar desde el siglo XII, cuidadosamente alineado de este a oeste para adaptarse al movimiento del sol. Las cinco distintivas torres centrales del templo, dispuestas en un patrón simétrico llamado quincunx, representan , la mítica cima de cinco puntas donde residen los dioses hindúes.",
       "copyright": "© WJHLeonard Photography / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/711d7ced-9c1c-8197-4a66-9d88823c38b2_desktop-b024_ds_angkorwatsunrise_gettyimages-163188137_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/69604971-a856-36eb-7950-8164807149cc_desktop-b024_ds_angkorwatsunrise_gettyimages-163188137_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5799,6 +5808,7 @@
         "KR",
         "MX",
         "NO",
+        "SE",
         "US"
       ],
       "card": "4ddc1befebc45c45c4d0094b890033f6d65e840e9c46d30746a8468cdde251e2"
@@ -6101,12 +6111,13 @@
       "title": "A bug's bane",
       "description": "The colourful plumage, the winter layovers in the tropics – who doesn't love the European bee-eater? Bees. Bee-eaters really do eat bees, and other insects as well. They catch bugs midair, carry them to a perch and pound them to rub out most or all of the venom, making them safe to eat. You can find these jewel-toned birds throughout much of Europe, especially in nature reserves and parks. It's easy to see why they're a favourite subject of photographers, whether perching, flying, hunting or (as it seems here) bragging about their daily haul of bees.",
       "copyright": "© Martin Demmel / ImageBROKER on Offset",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/86b60734-c9d0-6ad0-dc23-3ba463828803_desktop-b024_ds_beeeatersspain_shutterstock_offset_1877629123.jpg_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ef329879-3551-3527-9244-ad6cd9315292_desktop-b024_ds_beeeatersspain_shutterstock_offset_1877629123.jpg_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
         "CN",
+        "FR",
         "NL",
         "NZ",
         "US"
@@ -6137,12 +6148,13 @@
       "title": "Alpenlucht",
       "description": "Vlak bij de grens tussen Frankrijk en Italië in het Franse departement Savoie rijst een berggroep op die bekendstaat als het Mont-Cenismassief. Hoewel de bergen in deze groep niet extreem hoog zijn – de hoogste berg is ongeveer 3600 meter – omvat deze lange bergrug met pieken wel een bijzondere bergpas met een lange geschiedenis: de Col du Mont-Cenis. Deze pas vormt de verbinding tussen de Grajische Alpen en de Cottische Alpen – genoemd naar provincies van het Romeinse Rijk die inmiddels al lang niet meer bestaan. Tegenwoordig is de pas nog steeds belangrijk voor zowel regionaal transport als het reisverkeer, want hij bevindt zich tussen Grenoble en de Italiaanse stad Turijn – beide belangrijke stedelijke centra van de Alpencultuur.",
       "copyright": "© Luca Biolcati / Sime / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/48222ef3-2193-ceeb-157a-39ca83d6d8a2_desktop-b027_ds_savoiefrance_estockphoto_2001-388353-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a1b0a901-52f2-3906-a58d-eb1ede3ff861_desktop-b027_ds_savoiefrance_estockphoto_2001-388353-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
         "CN",
+        "ES",
         "GB",
         "NL"
       ],
@@ -6380,6 +6392,7 @@
       "markets": [
         "CN",
         "GB",
+        "HK",
         "TW",
         "US"
       ],
@@ -6796,12 +6809,13 @@
       "title": "Of roads and rhododendrons",
       "description": "Amid the steeply rolling greenery of the Great Craggy Mountains, Catawba rhododendrons add a sprinkle of pink to mirror the blushing sunset. With roadside views like this, it's easy to see why the Blue Ridge Parkway is one of the nation's best regarded scenic drives. It's also one of the most widely accessible parts of the National Park System, given its fee-free entry and nearness to large East Coast cities. This combination of charm and convenience has made the parkway the most visited unit of the system by far, beating out flagships like Yellowstone and Yosemite by more than threefold.",
       "copyright": "© Sean Pavone / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/77bc1704-f329-751f-8abd-7ffcf6896c4d_desktop-b019_ds_greatcraggymountainsnc_gettyimages-1403500817_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/471823b0-ccdd-0b3a-2d76-d84753718f8a_desktop-b019_ds_greatcraggymountainsnc_gettyimages-1403500817_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CH",
         "CN",
+        "FR",
         "US",
         "ZA"
       ],
@@ -6996,11 +7010,12 @@
       "title": "Aloft in the Alps",
       "description": "This shot and its candy-stripe subject hover over Courchevel, an Alpine destination that's part of Les Trois Vallées, or the Three Valleys – the largest interlinked ski area in the world. If you're not the type to launch off ski jumps or strap yourself to a paraglider, the humble hot air balloon offers a chance to catch air in a chiller fashion. In this peak-strewn part of France, even getting airborne might not take you above the highest land elevations – but height isn't the point so much as the 360-degree view of this winter wonderland.",
       "copyright": "© raeva / istock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/bf5deec7-9699-dd65-4914-cf8cc00142e4_desktop-b026_ds_courchevelredballoon_gettyimages-2217783492_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/293b5735-42d2-3dc6-8bbd-4bba9a637db8_desktop-b026_ds_courchevelredballoon_gettyimages-2217783492_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "GB",
+        "SE",
         "US"
       ],
       "card": "46e4bd1df237aa36c7d960b4c6ad77f8d86ba7a8186be362ba87780a965ad34b"
@@ -7520,6 +7535,7 @@
       "markets": [
         "BR",
         "CN",
+        "HK",
         "IN",
         "US"
       ],
