@@ -45,7 +45,7 @@ jobs:
             /scripts/sync_gitcode.py
             /scripts/test_sync_mirror.py
       - name: Test non-destructive synchronization in local repositories
-        run: python3 -B -m unittest discover -s scripts -p test_sync_mirror.py
+        run: python3 -B -m unittest discover -b -s scripts -p test_sync_mirror.py
       - name: Compare public branches and tags
         id: refs
         run: python3 -B scripts/check_gitcode_mirror.py --probe
@@ -63,7 +63,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           WRITER_TAG: v0.3.5-mirror.1
-          WRITER_SHA: 14d4b074b08817f4b3854607f69dc78a4eb744aa
+          WRITER_SHA: cd71d2c15c9a5de11b7dbcabb1d6aec4540e618b
           GIT_TERMINAL_PROMPT: '0'
         shell: bash
         run: |
@@ -74,8 +74,11 @@ jobs:
             if actual=$(git -c credential.helper= ls-remote --exit-code --refs "https://github.com/$repo.git" "refs/tags/$WRITER_TAG"); then break; fi
           done
           [[ "${actual%%$'\t'*}" == "$WRITER_SHA" ]] || { echo "::error::Unverified mirror writer tag"; exit 1; }
-          id=$(gh api --method POST -H 'X-GitHub-Api-Version: 2026-03-10' \
-            "repos/$repo/actions/workflows/gitcode-forward.yml/dispatches" -f ref="$WRITER_TAG" --jq .workflow_run_id)
+          for delay in 0 10 30; do
+            sleep "$delay"
+            if id=$(gh api --method POST -H 'X-GitHub-Api-Version: 2026-03-10' \
+              "repos/$repo/actions/workflows/gitcode-forward.yml/dispatches" -f ref="$WRITER_TAG" --jq .workflow_run_id) && [[ "$id" =~ ^[0-9]+$ ]]; then break; fi
+          done
           [[ "$id" =~ ^[0-9]+$ ]] || { echo "::error::Missing mirror run ID"; exit 1; }
           echo "GitCode writer https://github.com/$repo/actions/runs/$id" | tee -a "$GITHUB_STEP_SUMMARY"
           for attempt in {1..130}; do
