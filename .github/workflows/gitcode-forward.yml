@@ -1,0 +1,31 @@
+name: Forward public sources to GitCode
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gitcode-source-writer
+  queue: max
+jobs:
+  forward:
+    # The existing release environment only accepts version tags. Do not open it to main.
+    if: >-
+      github.repository == 'pandaligx/bing-wallpaper-lib' &&
+      github.ref == 'refs/tags/v0.3.5-mirror.1' &&
+      (github.actor == 'github-actions[bot]' || github.actor == github.repository_owner)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    environment: desktop-release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/check_gitcode_mirror.py
+            /scripts/sync_gitcode.py
+      - name: Forward public refs and re-read them anonymously
+        env:
+          GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
+        run: python3 -B scripts/sync_gitcode.py

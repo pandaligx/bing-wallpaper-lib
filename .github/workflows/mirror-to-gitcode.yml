@@ -1,24 +1,12 @@
 name: Verify GitCode source mirror
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    tags: ['v*']
-  schedule:
-    # Check bot pushes too. Collection must not wait for GitCode's separate Pull job.
-    - cron: "13 3-23/4 * * *"
-
 permissions:
   contents: read
-concurrency:
-  group: gitcode-mirror-${{ github.event_name == 'schedule' && 'periodic' || 'strict' }}
-  queue: max
 jobs:
   mirror:
-    runs-on: ubuntu-latest
-    timeout-minutes: 145
-    env:
-      GIT_TERMINAL_PROMPT: "0"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -26,13 +14,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/check_gitcode_mirror.py
+            /scripts/sync_gitcode.py
             /scripts/test_sync_mirror.py
-      - name: Test delays, outages, release tags and divergence
-        run: python3 -m unittest discover -s scripts -p test_sync_mirror.py
-      - name: Compare public main and version tags
-        run: |
-          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
-            python3 scripts/check_gitcode_mirror.py --scheduled --wait 60
-          else
-            python3 scripts/check_gitcode_mirror.py --wait 8100
-          fi
+      - run: python3 -B -m unittest discover -s scripts -p test_sync_mirror.py
+      - run: python3 -B scripts/check_gitcode_mirror.py
