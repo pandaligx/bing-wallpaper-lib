@@ -110,6 +110,9 @@ test("MotionBGS loads only the selected preview, saves exact quality and combine
   await app.press("motion-apply");
   await app.waitUntil(()=>f.applied.length===1);
   expect(f.applied[0]).toBe(id);
+  await app.waitFor("preview-notice");
+  await app.waitFor("applied");
+  expect(!!app.layout("window-notice")).toBe(false);
   await app.keyboard.press("escape");
   await app.waitFor("motion-close",{state:"gone"});
   expect(f.closed.includes(0)).toBe(true);
@@ -233,9 +236,13 @@ test("Installing on apply retries the committed desktop video once without a sec
 });
 
 test("An Explorer surface failure keeps the video and never asks to install a decoder",async()=>{
-  const f=fixture("desktop");
+  const f=fixture();
+  let attempts=0;
   const modules={"wallpaper-native":{...f.modules["wallpaper-native"],
-    "Motion.apply":()=>{throw new Error("MotionBGS: motion.media: motion.surface: 0x80070057");},
+    "Motion.apply":(key:string)=>{
+      if (++attempts===1) throw new Error("MotionBGS: motion.media: motion.surface: 0x80070057");
+      return f.modules["wallpaper-native"]["Motion.apply"](key);
+    },
   }};
   const app=await open("./App.tsx",{width:960,height:620,locale:"en-US",platform:"windows",modules});
   await app.waitFor("latest-photo");
@@ -249,6 +256,18 @@ test("An Explorer surface failure keeps the video and never asks to install a de
   expect(f.installs()).toBe(0);
   expect(f.downloads).toEqual([id]);
   await app.waitUntil(()=>f.history().includes("fixture/video.mp4"));
+  await app.waitFor("preview-notice");
+  await app.waitFor("retry-status");
+  expect(app.texts().filter(t=>t.includes("The selected desktop is unavailable")).length).toBe(1);
+  expect(!!app.layout("window-notice")).toBe(false);
+  const retry=app.layout("retry-status")!, close=app.layout("motion-close")!;
+  expect(retry.x + retry.width <= close.x).toBe(true);
+  await app.press("retry-status");
+  await app.waitFor("applied");
+  await app.waitFor("retry-status",{state:"gone"});
+  expect(f.applied).toEqual([id]);
+  expect(f.downloads).toEqual([id]);
+  expect(attempts).toBe(2);
 });
 
 test("A tag outside the current category is searchable without going back to Home",async()=>{

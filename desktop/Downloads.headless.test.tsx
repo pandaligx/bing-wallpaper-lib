@@ -284,3 +284,35 @@ test("back to top stays reachable in the local library and queue after resizing"
     }
   }
 }, 90000);
+
+test("a long save path is visible above the photo without moving it or covering Close", async () => {
+  const path = "fixture/" + "wallpaper-gallery/".repeat(9) + "original.jpg";
+  const app = await open("./App.tsx", {
+    width: 628, height: 520, locale: "en-US", platform: "windows",
+    modules: { "wallpaper-native": {
+      "Library.source": "", "Library.downloadHistory": "[]",
+      "Library.catalog": JSON.stringify([{
+        date: "2026-12-28", headline: "Fixture", description: "", thumbnail: "", preview: "",
+      }]),
+      "Library.beginDownload": null, "Library.finishDownload": null, "Library.saveDownloadHistory": null,
+      "Library.download": () => JSON.stringify({ path, reused: false }),
+    } },
+  });
+  await app.waitFor("latest-photo");
+  await app.press("latest-photo");
+  await app.waitFor("download-photo");
+  const original = app.layout("preview-image")!;
+  await app.press("download-photo");
+  await app.waitFor("preview-notice");
+  expect(!!app.layout("window-notice")).toBe(false);
+  expect(app.texts("status").includes(path)).toBe(true);
+  const notice = app.layout("glass-status")!, close = app.layout("close-preview")!;
+  expect(notice.width > 100 && notice.x + notice.width <= close.x).toBe(true);
+  const image = app.layout("preview-image")!;
+  expect([image.x, image.y, image.width, image.height]).toEqual([original.x, original.y, original.width, original.height]);
+  await app.press("close-preview");
+  await app.waitFor("window-notice");
+  await app.waitFor("preview-notice", { state: "gone" });
+  await app.press("dismiss-status");
+  await app.waitFor("window-notice", { state: "gone" });
+});

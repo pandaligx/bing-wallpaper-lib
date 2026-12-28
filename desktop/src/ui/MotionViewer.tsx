@@ -4,11 +4,12 @@ import { Motion } from "wallpaper-native";
 import { active, download, jobs, transfers, videoPhoto } from "../library";
 import { friendly, motionError, motionHidden, imagesSuspended, offerPlayer, repair, nextRequest, revealVideo, setLocalVideo, pixels, player, playerBusy,
   savedVersion, videoKey, type Clip, type VideoCard } from "../motion";
-import { photoMotion, preferences, t, uiFontSize } from "../preferences";
+import { photoMotion, preferences, status, t, uiFontSize } from "../preferences";
 import { Action, GlassAction } from "./Action";
 import { captionShade, glass, GlassGroup, useDialogBackdrop } from "./Glass";
 import { Icon } from "./Icon";
 import { MotionPicker } from "./MotionPicker";
+import { StatusNotice } from "./StatusNotice";
 import { Text } from "./Text";
 import { Thumbnail } from "./Thumbnail";
 import { TransferProgress } from "./TransferProgress";
@@ -197,11 +198,12 @@ export function MotionViewer(props: {
             </If>
           </View>
         </If>
+        <StatusNotice preview />
         <View class="absolute right-2 top-2">
           <GlassAction id="motion-close" icon="x" label={t("Close")} press={props.close} buttonRef={node=>{closeButton=node;}} />
         </View>
       </View>
-      <If when={job()?.error && job()?.state !== "Active"}>
+      <If when={job()?.error && job()?.state !== "Active" && job()?.error !== status()}>
         <View class="mt-1 rounded-lg px-2 py-1" style={{...glass("photoBadge"),maxWidth:size()}}>
           <Text class="text-xs text-white text-center line-clamp-2" accessibilityLiveRegion="polite">{job()?.error}</Text>
         </View>

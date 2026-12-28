@@ -1,4 +1,5 @@
 import { computed, createMotion, effect, signal, View, windowSize } from "nsh";
+import { StatusNotice } from "./StatusNotice";
 import { Text } from "./Text";
 import type { ViewRef } from "nsh";
 import { Dialog } from "nsh/base";
@@ -192,6 +193,7 @@ export function PhotoViewer(props: ViewerProps) {
               />
             </View>
           </View>
+          <StatusNotice preview />
         </View>
         <View class="mt-2 flex-row items-center justify-center rounded-full px-2 py-1" style={{ ...glass("previewBar"), opacity: controlsOpacity }}>
           <GlassGroup.Provider value={true}>{props.actions()}</GlassGroup.Provider>

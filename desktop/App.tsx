@@ -43,7 +43,6 @@ import {
 import {
   smoothWheel,
   uiFontSize,
-  applied,
   canApply,
   canSetLockScreen,
   configure,
@@ -53,16 +52,13 @@ import {
   preferences,
   run,
   startup,
-  status,
-  isError,
   notify,
   reportError,
-  retryNotice,
   t,
 } from "./src/preferences";
-import { Icon } from "./src/ui/Icon";
+import { StatusNotice } from "./src/ui/StatusNotice";
 import { Action, AlertActions } from "./src/ui/Action";
-import { desktopBackdrop, GlassDialog, GlassGroup, GlassToolbar, dialogClass, glass, opaqueMaterials, windowBlurRadius } from "./src/ui/Glass";
+import { desktopBackdrop, GlassDialog, GlassToolbar, dialogClass, glass, opaqueMaterials, windowBlurRadius } from "./src/ui/Glass";
 import { ToolbarChoice } from "./src/ui/WallpaperOptions";
 import { Gallery, Preview } from "./src/ui/Gallery";
 import { LocalGallery, localDialog, localPreview } from "./src/ui/LocalGallery";
@@ -754,41 +750,7 @@ function App() {
             <If when={page() === "settings" && !!preferences()}>
               <Settings />
             </If>
-            <If when={!!status()}>
-              <View
-                testID="glass-status" class="flex-row items-center gap-2 rounded-2xl px-2 py-1"
-                style={glass("floating")}
-                accessibilityLiveRegion={isError() ? "assertive" : "polite"}
-              >
-                <Icon
-                  name={isError() ? "circle-alert" : "circle-check"}
-                  ink={isError() ? "destructive" : "muted-foreground"}
-                />
-                <Text
-                  testID={applied() && status() === t("Applied") ? "applied" : "status"}
-                  class="flex-1 text-xs text-foreground"
-                >
-                  {status()}
-                </Text>
-                <GlassGroup.Provider value={true}>
-                <If when={retryNotice()}>
-                  {(retry) => (
-                    <Action
-                      icon="rotate-ccw"
-                      id="retry-status"
-                      label={t("Retry")}
-                      press={() => {
-                        const action = retry();
-                        notify("");
-                        action();
-                      }}
-                    />
-                  )}
-                </If>
-                <Action id="dismiss-status" icon="x" label={t("Close")} press={() => notify("")} />
-                </GlassGroup.Provider>
-              </View>
-            </If>
+            <If when={!previewing()}><StatusNotice /></If>
           </View>
         </View>
       </View>
