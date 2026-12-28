@@ -1012,6 +1012,7 @@
       "markets": [
         "CN",
         "GB",
+        "MX",
         "US"
       ],
       "title": "Clock talk",
@@ -1428,7 +1429,8 @@
         "CA",
         "CN",
         "IT",
-        "US"
+        "US",
+        "ZA"
       ],
       "title": "A cube for coral",
       "description": "Though coral reefs often form impressive architectures on their own, this one had a little human help. It's built on a cube-shaped frame structure sunk off the coast of Owase, Japan, to provide extra surface area for coral growth and attract marine life. Not every such coral kickstarter has been beneficial for the ocean: Over the centuries since ancient Romans and Persians began creating artificial reefs, some have been built from questionable materials like car tires. Implemented responsibly, though, these structures are important tools in marine conservation efforts worldwide.",
@@ -1526,6 +1528,7 @@
       "height": 2160,
       "markets": [
         "CH",
+        "JP",
         "MX",
         "US"
       ],
@@ -1728,7 +1731,8 @@
         "FR",
         "NZ",
         "SE",
-        "US"
+        "US",
+        "ZA"
       ],
       "title": "Lovely Liguria",
       "description": "While the Italian region of Liguria is known for its lovely coastal cities and towns, you'll find charm to equal the seaside if you head inland. Villages known as comunes dot hill and dale here, and some are just as steeply situated as those on the sea cliffs. The sloping comune in our photo, Ameglia, lies between the Magra River and Gulf of La Spezia, built on a hillside topped with a well-preserved medieval castle.",
@@ -1738,11 +1742,12 @@
     {
       "id": "spotlight-766ac89a1bca39e14fd16d6621096900ef643d91125ea0188e7ec0d5d8066f5c",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6e039da1-b760-7cbc-ed06-72368e9ea6ff_desktop-b019_ds_deadvleinamibia_estockphoto_2001-479597-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/74a0e2b6-5cfe-3ea1-9386-05555369a2e9_desktop-b019_ds_deadvleinamibia_estockphoto_2001-479597-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BR",
+        "IT",
         "NL",
         "SE",
         "US"
@@ -2108,7 +2113,8 @@
       "markets": [
         "CA",
         "NO",
-        "US"
+        "US",
+        "ZA"
       ],
       "title": "Windows-søkelyset",
       "description": "Utforsk verden i bilder direkte fra skrivebordet. Finn ut mer om dagens bakgrunnsbilde, eller velg et nytt.",
@@ -2559,7 +2565,8 @@
       "markets": [
         "BR",
         "CN",
-        "KR"
+        "KR",
+        "US"
       ],
       "card": "c9bf974f81ac5f66c8453b1b55fad7cb67125f3ac829241fa439f40d5f69862b"
     },
@@ -2904,7 +2911,7 @@
       "title": "Briny flats, spiny isle",
       "description": "Isla Incahuasi is one of many 'islands' on the high Andean salt 'sea' called Salar de Uyuni. This unusual landscape in Bolivia is a 4,086-square-mile salt flat, the world's largest, and is covered by a thick salt crust over a brine pool heavy with lithium. Isla Incahuasi is actually the top of an extinct volcano reaching up from the middle of the salt flat and is spiked all over with tall pasacana tree cacti. Far back in its history, Isla Incahuasi was surrounded by water: Roughly 40,000 years ago the area was one gigantic lake, and this ancient volcano was submerged beneath it. That explains the coral-like fossil deposits found scattered on the isle.",
       "copyright": "© Piero Damiani / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7a7f241e-ad4e-febd-f4de-946239eb0d75_desktop-b021_ds_incahuasibolivia_gettyimages-2204249656_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6c3cea76-d2d9-c61a-1d71-92ff5e70c2a1_desktop-b021_ds_incahuasibolivia_gettyimages-2204249656_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -2913,6 +2920,8 @@
         "CN",
         "HK",
         "IN",
+        "JP",
+        "MX",
         "NL",
         "US"
       ],
@@ -2970,6 +2979,7 @@
         "ES",
         "HK",
         "IN",
+        "MX",
         "US"
       ],
       "card": "ffeddd4a5628e378dd18e9188c951557ff1639c1b01e8651b01176ce09fce53b"
@@ -3174,7 +3184,7 @@
       "title": "田园诗般与世隔绝的美景",
       "description": "你可能会认为，如此令人惊叹的美景会被游客挤得水泄不通，但拉拉里亚海滩有一道进入壁垒：爱琴海。这个引人瞩目的地方与世隔绝，意味着你需要租船或乘船才能抵达，因此与斯基亚索斯岛上的 60 多个海滩相比，前往拉拉里亚海滩可能颇为麻烦。即便如此，由于拥有著名的岩石拱门和宁静的碧蓝海水，拉拉里亚海滩依然是这个希腊小岛的必游景点之一。",
       "copyright": "© SHansche / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a801311d-f625-d539-8805-c6f0cf6cc5a5_desktop-b018_ds_lalariabeachgreece_gettyimages-1904348386_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8c023fc5-2618-78a4-482b-1bb301f6ae5e_desktop-b018_ds_lalariabeachgreece_gettyimages-1904348386_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3183,6 +3193,7 @@
         "DE",
         "ES",
         "IN",
+        "IT",
         "JP",
         "MX",
         "US",
@@ -3373,7 +3384,7 @@
       "title": "隐秘的西北部瑰宝",
       "description": "哈里斯海滩州立公园 (Harris Beach State Park) 坐落在俄勒冈州最南端，堪称这片海岸线独特魅力的缩影：广阔的细软沙滩和岩石密布的潮池绵延不绝，物种丰富的野生动植物在此地繁衍生息，壮观的海蚀柱矗立在海浪之中，还有高耸的西岸云杉扎根于悬崖之上。更令人惊喜的是，这座公园不像北部海岸那些游客众多的区域一般拥挤。这里有一种远离喧嚣的静谧氛围，但又并非难以抵达。公园配备现代化设施，露营者通常会提前很久预订房车、帐篷，甚至毡包的营位。",
       "copyright": "© Rob Tilley / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/31c92a23-8269-3560-42f7-f93522cd0814_desktop-b024_ds_harrisbeachoregon_superstock_7105-70371894_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c985e18a-4bc1-e23a-20e6-04018943af91_desktop-b024_ds_harrisbeachoregon_superstock_7105-70371894_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3381,6 +3392,7 @@
         "CH",
         "CN",
         "GB",
+        "IT",
         "KR",
         "NL",
         "SE",
@@ -3576,6 +3588,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US",
         "ZA"
       ],
@@ -3587,7 +3600,7 @@
       "title": "Purple polyps",
       "description": "Acropora is a genus of hard coral including more than a hundred species, some known as elkhorn or staghorn corals for the antlerlike texture of their multitudinous polyps. Acropora species' tough exoskeletons and fast growth are critical to living reef structures across the globe, with Acropora found in the Pacific and Indian oceans as well as the Caribbean. While these carapaced Cnidarians come in a seemingly endless palette of colors, purple specimens like this are considered quite rare.",
       "copyright": "© tunart / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f86eb922-7ba9-acb8-5c94-e014e71c7f72_desktop-b019_ds_acroporacoral_gettyimages-480585433_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4766e072-bddb-0856-1f3e-69ee4c22843a_desktop-b019_ds_acroporacoral_gettyimages-480585433_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -4800,7 +4813,8 @@
         "FR",
         "JP",
         "KR",
-        "US"
+        "US",
+        "ZA"
       ],
       "card": "b63fd4e4637346f73fec61a3fe0b78092dc292d6b08fb92f3085023a67a0bc40"
     },
@@ -4815,6 +4829,7 @@
       "height": 2160,
       "markets": [
         "AT",
+        "JP",
         "NZ",
         "TW",
         "US"
@@ -6110,12 +6125,13 @@
       "title": "Sakura season",
       "description": "In springtime each year, people across Japan observe hanami—the treasured tradition of getting outdoors to view nature's breathtaking annual display of cherry blossoms. Japanese cherry trees, known as sakura, reach full bloom in March in the country's south, starting here on the southerly island of Kyushu. Blooms progress northward throughout March and April, passing through Greater Tokyo and ending with the late-thawing northern island of Hokkaido.",
       "copyright": "© twomeows / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4bc83e16-52ff-70ae-0dc4-7e2dcc5b6388_desktop-b026_ds_blossomskyushu_gettyimages-1802184649_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ac9712dd-f743-50e2-e454-bf4835339835_desktop-b026_ds_blossomskyushu_gettyimages-1802184649_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "IT",
+        "MX",
         "NZ",
         "US"
       ],
@@ -6497,12 +6513,13 @@
       "title": "Un tunnel qui mène aux arbres",
       "description": "Singapour a le vent en poupe. Possédant l’un des plus grands ports du monde, le pays se place souvent en tête des classements en matière de développement économique et humain. Les Singapouriens ont réussi à conserver un équilibre entre leur forte densité de population (la deuxième des États-nations après Monaco) et la beauté naturelle de la région. Cet escalier hélicoïdal fait partie d’un « tunnel d’arbres » piétonnier qui traverse le parc de Fort Canning, l’un des nombreux espaces verts soigneusement planifiés de cette cité-État dynamique.",
       "copyright": "© Baac3nes / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/84f60bcd-03c6-5fc8-0773-a4d1d73f7735_desktop-b017_ds_fortcanningsingapore_gettyimages-1178139820_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/35abc1c7-f7b2-36b3-600f-4fe786368f50_desktop-b017_ds_fortcanningsingapore_gettyimages-1178139820_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CH",
-        "FR"
+        "FR",
+        "JP"
       ],
       "card": "860aa9215d20a162c34d7f65ec80c43e62570c5a628c2aaa8b3384a96a5fe521"
     },
@@ -6772,7 +6789,7 @@
       "title": "Windows 焦點",
       "description": "直接透過桌面上的圖片探索世界。深入了解今天的背景影像，或換一張新的。",
       "copyright": "© Mike Reid Photography / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/231f366f-f3f5-d84c-ae43-6e6f28137801_desktop-b027_ds_mukilteoferry_gettyimages-2054255225_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/66248b33-017a-0ee3-81b2-605e562c0d49_desktop-b027_ds_mukilteoferry_gettyimages-2054255225_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -7254,6 +7271,7 @@
         "BR",
         "CN",
         "DE",
+        "IT",
         "KR"
       ],
       "card": "46e4bd1df237aa36c7d960b4c6ad77f8d86ba7a8186be362ba87780a965ad34b"
