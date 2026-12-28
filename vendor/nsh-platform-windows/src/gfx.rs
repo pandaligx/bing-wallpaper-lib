@@ -513,6 +513,8 @@ pub(crate) struct SwapChain {
     /// Actual DXGI back-buffer extent, also used by third-party overlays.
     capacity: (u32, u32),
     continuous_hwnd: Option<IDXGISwapChain2>,
+    /// Only the continuous main surface follows its monitor on DirectComposition.
+    adaptive_composition: bool,
     /// Clean application pixels. An overlay may change the flip buffer inside
     /// Present. Its previous FPS digits must never become part of the next frame.
     scene: Option<ID2D1Bitmap1>,
@@ -766,14 +768,20 @@ impl Drop for Latency {
 }
 
 impl SwapChain {
-    fn hardware_buffers(hwnd: HWND) -> u32 {
-        if crate::fps::is_main(hwnd.0 as isize)
+    fn high_refresh(hwnd: HWND) -> bool {
+        crate::fps::is_main(hwnd.0 as isize)
             && crate::window_state::refresh_rate_of(hwnd).is_some_and(|hz| hz.round() >= 144.0)
-        {
-            4
-        } else {
-            3
-        }
+    }
+
+    fn hardware_buffers(hwnd: HWND) -> u32 {
+        if Self::high_refresh(hwnd) { 4 } else { 3 }
+    }
+
+    fn composition_buffers(hwnd: HWND) -> u32 {
+        // The compositor also queues a frame. At high refresh a single app
+        // slot serializes the next paint behind DWM. Two overlap drawing and
+        // composition. A third added a refresh of latency in the wheel trace.
+        if Self::high_refresh(hwnd) { 3 } else { 2 }
     }
 
     /// Retire the drag-sized presentation space on release. Overlay clients
@@ -785,7 +793,7 @@ impl SwapChain {
             *slot = None;
             return;
         }
-        if chain.continuous_hwnd.is_none() || !chain.repeat_idle {
+        if !chain.repeat_idle || (chain.continuous_hwnd.is_none() && !chain.adaptive_composition) {
             return;
         }
         let Some(shell) = crate::window::shell(hwnd) else { return };
@@ -795,8 +803,16 @@ impl SwapChain {
         if shell.sizing.get() {
             return;
         }
-        let monitor_changed = shell.display_timing_changed.replace(false)
-            && chain.history.buffers != Self::hardware_buffers(hwnd);
+        let changed = shell.display_timing_changed.replace(false);
+        if chain.adaptive_composition {
+            // The visual holds the old picture until set_base commits the
+            // replacement. No HWND swap chain, viewport or device is retired.
+            if changed && chain.history.buffers != Self::composition_buffers(hwnd) {
+                *slot = None;
+            }
+            return;
+        }
+        let monitor_changed = changed && chain.history.buffers != Self::hardware_buffers(hwnd);
         if !monitor_changed && (chain.size == chain.capacity || size == chain.capacity || chain.scene.is_none()) {
             return;
         }
@@ -834,9 +850,29 @@ impl SwapChain {
         }
         if let Some(composition) = composition {
             let size = (size.0.max(1), size.1.max(1));
-            let swap = crate::compose::composition_swap_chain(gfx, size, SWAP_CHAIN_FLAGS)?;
-            composition.set_base(&swap)?;
-            return SwapChain::made(swap, hwnd, size, true, 2, !gfx.software);
+            let adaptive = continuous && !gfx.software && crate::fps::is_main(hwnd.0 as isize);
+            let count = if adaptive {
+                Self::composition_buffers(hwnd)
+            } else {
+                2
+            };
+            let create = |buffers| {
+                let swap =
+                    crate::compose::composition_swap_chain(gfx, size, SWAP_CHAIN_FLAGS, buffers)?;
+                Self::made(swap, hwnd, size, true, buffers, !gfx.software)
+            };
+            let mut chain = match create(count) {
+                // An older driver or a nearly full adapter may only accept
+                // the previous two-buffer configuration. Keep it usable.
+                Err(err) if count > 2 => {
+                    log::warn!("DirectComposition: retrying with two buffers after {err}");
+                    create(2)?
+                }
+                other => other?,
+            };
+            chain.adaptive_composition = adaptive;
+            composition.set_base(&chain.swap)?;
+            return Ok(chain);
         }
         // SAFETY: plain factory creation.
         let factory: IDXGIFactory2 = unsafe { CreateDXGIFactory2(DXGI_CREATE_FACTORY_FLAGS(0))? };
@@ -899,6 +935,7 @@ impl SwapChain {
             size: (size.0.max(1), size.1.max(1)),
             capacity: (size.0.max(1), size.1.max(1)),
             continuous_hwnd: None,
+            adaptive_composition: false,
             scene: None,
             scene_current: false,
             notify_resize: false,

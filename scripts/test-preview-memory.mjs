@@ -80,7 +80,6 @@ const result = spawnSync(process.env.NSH_BIN || "nsh", args, {
   timeout: 1200000,
   env: {
     ...process.env,
-    BING_WALLPAPER_NATIVE_UI: "1",
     CARGO_TARGET_DIR: resolve(process.env.CARGO_TARGET_DIR || join(root, "target/nsh-cargo")),
     BING_WALLPAPER_TEST_PROFILE: join(dir, "profile"),
   },

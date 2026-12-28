@@ -100,8 +100,7 @@ function Find-Label($text) {
     Read-WindowTree -App $process -Condition $match -First
 }
 function Launch {
-    # This integration harness uses the original NSH control IDs.
-    $script:process = Start-Process -FilePath $appPath -ArgumentList '--native-ui' -PassThru -WindowStyle Normal
+    $script:process = Start-Process -FilePath $appPath -PassThru -WindowStyle Normal
     Await { $process.Refresh(); Find-Element 'nav-settings' } 'packaged window'
     Activate 'nav-settings'
     Await { Find-Element 'execution-time' } 'settings screen'

@@ -31,20 +31,3 @@ function Read-WindowTree {
         Start-Sleep -Milliseconds 150
     }
 }
-
-# A visual WebView can expose just its container to Windows UI Automation.
-# This action is enabled only after the actual document has painted. A reader
-# can then operate the existing native widgets without restarting the app.
-function Enter-WallpaperReaderMode {
-    param([Parameter(Mandatory)][System.Diagnostics.Process]$App)
-    $id = [Windows.Automation.AutomationElement]::AutomationIdProperty
-    $match = [Windows.Automation.PropertyCondition]::new($id, 'glass-brand-drag')
-    $brand = Read-WindowTree -App $App -Condition $match -First
-    if (!$brand -or !$brand.Current.IsEnabled) {return $false}
-    $action = $null
-    if (!$brand.TryGetCurrentPattern([Windows.Automation.InvokePattern]::Pattern, [ref]$action)) {
-        throw 'The screen reader action is unavailable'
-    }
-    $action.Invoke()
-    return $true
-}

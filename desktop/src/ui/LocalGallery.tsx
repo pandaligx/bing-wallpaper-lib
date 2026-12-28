@@ -130,8 +130,8 @@ const confirm = linkedSignal<{folder: string; names: string[]} | null>(() => {
   void page();
   return null;
 });
-const preview = computed(() => requested() && files().includes(requested()) ? requested() : "");
-export const localDialog = computed(() => !!preview() || !!confirm());
+export const localPreview = computed(() => requested() && files().includes(requested()) ? requested() : "");
+export const localDialog = computed(() => !!localPreview() || !!confirm());
 
 export function LocalGallery(props: { sidebarWidth: number }) {
   let previewOpener: ViewRef | undefined;
@@ -160,7 +160,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
     return () => clearTimeout(timer);
   });
   effect(() => {
-    if (!preview() || confirm()) return;
+    if (!localPreview() || confirm()) return;
     return keymap.bind({ left: () => step(-1), right: () => step(1) });
   });
   const cache = new Map<string, string>();
@@ -200,9 +200,9 @@ export function LocalGallery(props: { sidebarWidth: number }) {
     missingScan ??= scanLocalFiles().catch(reportError).finally(() => { missingScan = undefined; });
   }
   run(scanLocalFiles);
-  const previewAspect = linkedSignal<number>(() => { void preview(); void localFolder(); return 16 / 9; });
+  const previewAspect = linkedSignal<number>(() => { void localPreview(); void localFolder(); return 16 / 9; });
   effect(() => {
-    const name = preview();
+    const name = localPreview();
     if (!name) return;
     let current = true;
     void Library.localDetails(name, localFolder())
@@ -260,7 +260,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
     );
   }
   const step = (delta: number) => {
-    const name = files()[files().indexOf(preview()) + delta];
+    const name = files()[files().indexOf(localPreview()) + delta];
     if (name) requested.set(name);
   };
   return (
@@ -360,7 +360,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
       <If when={scrolled()}>
         <BackToTop id="local-top" press={() => { scroll(0); grid?.scrollToOffset({offset:0,animated:false}); }}/>
       </If>
-      <If when={preview()}>
+      <If when={localPreview()}>
         {(name) => (
           <PhotoViewer
             identity={name()}

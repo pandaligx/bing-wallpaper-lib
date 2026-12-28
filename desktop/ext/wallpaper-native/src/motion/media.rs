@@ -61,7 +61,6 @@ static TILE_LIMIT: LazyLock<tokio::sync::Semaphore> =
 
 pub(super) fn focus(id: u32) {
     let mut active = VIEWER.lock().unwrap_or_else(|e| e.into_inner());
-    crate::surface::clear_video();
     #[cfg(windows)]
     bwl_motion_runtime::clear_preview();
     if let Some((_, previous)) = active.take() {
@@ -70,15 +69,6 @@ pub(super) fn focus(id: u32) {
     if id != 0 {
         *active = Some((id, CancellationToken::new()));
     }
-}
-// Serialize the final handoff with focus changes. A completed read for an
-// old preview must never replace the current video's seekable handle.
-pub(super) fn publish(session: &str, id: u32, src: String) -> Result<String, String> {
-    let guard = VIEWER.lock().unwrap_or_else(|e| e.into_inner());
-    if !guard.as_ref().is_some_and(|(active, _)| *active == id) {
-        return Err("motion.closed".into());
-    }
-    crate::surface::publish(session, src, true)
 }
 #[cfg(windows)]
 pub(super) fn bind(id: u32, src: &str) -> Result<()> {

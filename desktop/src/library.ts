@@ -347,9 +347,6 @@ async function worker() {
 export function enqueue(items: Photo[], apply: Job["apply"] = false, monitor?: string) {
   enqueueRequests(items.map(photo => ({photo,apply,monitor})));
 }
-export function resumeJobs(items: Job[]) {
-  enqueueRequests(items.filter(job => ["Pause","Failed","Cancelled"].includes(job.state)));
-}
 export function resumeVideos(items: Job[]) {
   enqueueRequests(items.filter(job => job.photo.video && job.state==="Pause"));
 }

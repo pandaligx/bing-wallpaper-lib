@@ -32,11 +32,7 @@ function Run-Flag($exe,$flag) {
     } finally {if (!$p.HasExited) {$p.Kill();$p.WaitForExit()};$p.Dispose()}
 }
 function Open-App($exe) {
-    # Use the published UIA labels for the migration assertions. The legacy
-    # program gets its unmodified command line.
-    $launch = @{FilePath=$exe;WindowStyle='Normal';PassThru=$true}
-    if ($exe -eq $new) {$launch.ArgumentList='--native-ui'}
-    $p = Start-Process @launch
+    $p = Start-Process -FilePath $exe -WindowStyle Normal -PassThru
     $script:running = $p
     Wait-For {
         $p.Refresh()

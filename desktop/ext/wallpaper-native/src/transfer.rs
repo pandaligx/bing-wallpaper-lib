@@ -32,7 +32,7 @@ impl ImageSource {
     }
 }
 
-pub(crate) fn bing_asset(url: &url::Url) -> bool {
+fn bing_asset(url: &url::Url) -> bool {
     url.scheme() == "https"
         && url
             .host_str()

@@ -84,33 +84,6 @@ fn bundle_posters(out: &Path, index: &BTreeMap<[u8; 32], String>) {
     fs::write(out.join("spotlight-posters.webp"), payload).unwrap();
 }
 
-// Only the three local UI assets are embedded. Development and headless NSH
-// builds also work without node. The release scripts require a fresh UI build.
-fn embed_surface(out: &Path) {
-    let names = ["index.html", "surface.js", "surface.css"];
-    println!("cargo:rerun-if-changed=.glass");
-    let present = names
-        .iter()
-        .all(|name| Path::new(".glass").join(name).is_file());
-    println!("cargo:rerun-if-env-changed=BING_WALLPAPER_REQUIRE_GLASS");
-    assert!(
-        present || env::var_os("BING_WALLPAPER_REQUIRE_GLASS").is_none(),
-        "Missing desktop UI. Run pnpm -C glass run build before packaging."
-    );
-    for name in names {
-        let bytes = if present {
-            let path = Path::new(".glass").join(name);
-            println!("cargo:rerun-if-changed={}", path.display());
-            let bytes = fs::read(&path).expect("read glass surface");
-            assert!(!bytes.is_empty(), "empty glass asset: {name}");
-            miniz_oxide::deflate::compress_to_vec_zlib(&bytes, 8)
-        } else {
-            Vec::new()
-        };
-        fs::write(out.join(name), bytes).unwrap();
-    }
-}
-
 fn main() {
     // Test binaries and the installed GUI must share Explorer child-window semantics.
     if std::env::var("TARGET").is_ok_and(|v| v.ends_with("windows-msvc")) {
@@ -121,7 +94,6 @@ fn main() {
         println!("cargo:rustc-link-arg=/MANIFESTINPUT:{}", manifest.display());
     }
     let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
-    embed_surface(&out);
     let mut front_page = Vec::new();
     let mut index = BTreeMap::new();
     for file in [

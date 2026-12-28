@@ -125,6 +125,8 @@ export async function initPlayer() {
   // Existing users with no video selection do not make any network requests.
   if (!Motion?.state) return;
   try {
+    // A fresh profile has no desktop to restore. MotionGallery probes the
+    // available playback paths as soon as the user opens a video shelf.
     if (await Motion.restore()) await refreshPlayer();
   } catch (error) {
     await refreshPlayer();

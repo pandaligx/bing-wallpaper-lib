@@ -643,6 +643,7 @@ struct Pointer {
 /// A precise (touchpad) scroll.
 struct Wheel {
     view: NshView,
+    precision: crate::scroll::Precision,
     /// When its last delta came (ms).
     last: f64,
 }
@@ -4605,12 +4606,14 @@ fn wheel_input(
             {
                 crate::scroll::wheel_settle(surface, &w.view);
             }
-            if input.wheel.borrow().is_none() {
+            let started = input.wheel.borrow().is_none();
+            if started {
                 let Some(view) = scroll_target(surface, x, y, dx, dy) else {
                     return false;
                 };
                 *input.wheel.borrow_mut() = Some(Wheel {
                     view: view.clone(),
+                    precision: Default::default(),
                     last: time,
                 });
                 if view.kind() == ViewKind::Scroll {
@@ -4618,15 +4621,22 @@ fn wheel_input(
                 }
                 watch_touchpad(surface);
             }
-            let view = {
+            let (view, precision, continuous) = {
                 let mut wheel = input.wheel.borrow_mut();
                 let Some(w) = wheel.as_mut() else {
                     return false;
                 };
+                // A single packet responds immediately. Only resample a
+                // continuing gesture, including packets in the same clock tick.
+                let continuous = time - w.last <= 32.0 && !started;
                 w.last = time;
-                w.view.clone()
+                (w.view.clone(), w.precision.clone(), continuous)
             };
-            scroll_wheel(surface, &view, dx, dy);
+            if view.kind() == ViewKind::Scroll {
+                precision.send(surface, &view, dx, dy, continuous);
+            } else {
+                scroll_wheel(surface, &view, dx, dy);
+            }
             true
         }
         WheelInput::Stop => {
@@ -4637,6 +4647,7 @@ fn wheel_input(
             // deltas, which this scroll took): no velocity to add, and a
             // snapping view settles where it came to rest.
             if w.view.kind() == ViewKind::Scroll {
+                w.precision.flush(surface, &w.view);
                 crate::scroll::wheel_settle(surface, &w.view);
             }
             true
@@ -6208,6 +6219,7 @@ mod tests {
         crate::scroll::wheel_begin(&surface, &scroll);
         *surface.input.wheel.borrow_mut() = Some(Wheel {
             view: scroll.clone(),
+            precision: Default::default(),
             last: 0.0,
         });
         removed(&surface, &scroll);

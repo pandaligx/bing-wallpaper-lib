@@ -197,21 +197,8 @@ use crate::{
     view::{Hosted, ItemPointer, NshView},
 };
 
-/// NSH uses string MessageEvents with an empty origin and no source.
-/// Keep the bridge at document creation so a reply can arrive right after
-/// the page sends its first message, without evaluating script on each send.
-const BRIDGE: &str = r#"
-window.nsh = window.nsh || {
-    postMessage: function (data) { window.chrome.webview.postMessage(String(data)); }
-};
-if (window === window.top) {
-    window.chrome.webview.addEventListener("message", function (event) {
-        if (typeof event.data === "string") {
-            window.dispatchEvent(new MessageEvent("message", {data: event.data}));
-        }
-    });
-}
-"#;
+/// Lets pages talk to the app: `window.nsh.postMessage(data)`.
+const BRIDGE: &str = "window.nsh = window.nsh || { postMessage: function (data) { window.chrome.webview.postMessage(String(data)); } };";
 
 const VK_LEFT: u16 = 0x25;
 const VK_RIGHT: u16 = 0x27;
@@ -3207,13 +3194,6 @@ impl WebItem {
                 Command::GoForward => webview.GoForward(),
                 Command::StopLoading => webview.Stop(),
                 Command::InjectJavaScript(js) => webview.ExecuteScript(&HSTRING::from(js), none),
-                // ExecuteScript counts as an activation even for the initial
-                // state patch. That makes the UI wait synchronously for cold
-                // shaders. Deliver data over WebView2's own message channel.
-                // Only an embedded NUL cannot round-trip through LPCWSTR.
-                Command::PostMessage(data) if !data.contains('\0') => {
-                    webview.PostWebMessageAsString(&HSTRING::from(data))
-                }
                 Command::PostMessage(data) => {
                     webview.ExecuteScript(&HSTRING::from(post_message(data)), none)
                 }
@@ -3436,22 +3416,6 @@ impl WebItem {
         }
         if self.at.get().is_none() {
             self.close();
-        } else if self.host.get().is_some_and(|(_, hwnd)| !crate::window::is_paintable(hwnd)) {
-            // In a minimized or tray window there is no next composition pass
-            // to remove this placement. A retired document cannot be reused.
-            // Wait until after the current mount transaction, then release
-            // its controller without disturbing a visible removal animation.
-            let item = self.me.borrow().clone();
-            if !crate::input::after_ms(16, move || {
-                if let Some(page) = item.upgrade()
-                    && page.retired.get()
-                    && page.host.get().is_none_or(|(_, hwnd)| !crate::window::is_paintable(hwnd))
-                {
-                    page.close();
-                }
-            }) {
-                self.close();
-            }
         }
     }
 
@@ -5142,14 +5106,6 @@ mod tests {
     }
 
     #[test]
-    fn bridge_uses_only_top_frame_string_messages_and_preserves_nul_fallback() {
-        assert!(BRIDGE.contains("window === window.top"));
-        assert!(BRIDGE.contains(r#"typeof event.data === "string""#));
-        assert!(BRIDGE.contains("new MessageEvent"));
-        assert!(post_message("a\0b").contains(r"a\u0000b"));
-    }
-
-    #[test]
     fn wraps_injected_scripts() {
         assert!(before_content("x()").starts_with("if (window === window.top) {\nx()"));
         let after = after_content("y()");
@@ -6233,52 +6189,6 @@ mod tests {
             // SAFETY: destroys this test's own hidden host window.
             let _ = unsafe { DestroyWindow(app.hwnd()) };
         }
-    }
-
-    #[test]
-    fn retired_hidden_web_view_closes_without_another_paint() {
-        use nsh_core::{MountItem, ViewKind};
-        use windows::Win32::{
-            Graphics::Direct2D::Common::D2D_RECT_F,
-            UI::WindowsAndMessaging::DestroyWindow,
-        };
-        use windows_numerics::Matrix3x2;
-        use std::time::{Duration, Instant};
-
-        let app = crate::app::AppView::new(None, Default::default()).expect("app view");
-        let surface = app.surface().clone();
-        surface.mounter.borrow_mut().apply(
-            &surface,
-            &MountItem::Create {
-                id: 2,
-                kind: ViewKind::WebView,
-            },
-        );
-        let web = crate::native::web_item(&surface, 2).expect("web item");
-        web.host.set(Some((ROOT_ID, app.hwnd())));
-        web.at.set(Some(crate::compose::Placement {
-            matrix: Matrix3x2::translation(0.0, 0.0),
-            size: (100, 50),
-            clip: D2D_RECT_F {
-                left: 0.0,
-                top: 0.0,
-                right: 100.0,
-                bottom: 50.0,
-            },
-            radii: [0.0; 4],
-            continuous: false,
-            alpha: 1.0,
-        }));
-        assert!(!crate::window::is_paintable(app.hwnd()));
-        web.retire();
-        let started = Instant::now();
-        while !web.closed.get() && started.elapsed() < Duration::from_secs(2) {
-            pump_thread_messages();
-            std::thread::sleep(Duration::from_millis(5));
-        }
-        assert!(web.closed.get(), "the hidden window must not require another draw");
-        // SAFETY: Only the hidden host created for this test.
-        let _ = unsafe { DestroyWindow(app.hwnd()) };
     }
 
     #[test]

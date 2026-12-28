@@ -69,7 +69,10 @@ def capture(exe, output, duration, gallery=False):
         left,top,_,height=client(hwnd)
         # The preview is width-limited throughout the sweep. Its center
         # scanline always samples the same horizontal line in the photo.
-        strip=(left+25,top+height//2-2,left+HIGH-25,top+height//2+3)
+        # The native preview centers the photo and the 44 px action area
+        # as a group at 100% DPI. Match the photo's center at both widths.
+        center=top+(height-44)//2
+        strip=(left+25,center-2,left+HIGH-25,center+3)
         def profile(image):
             return np.asarray(image,dtype=np.float32)[...,:3].mean(axis=(0,2))
         def still(width):

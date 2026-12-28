@@ -92,15 +92,16 @@ export function GlassSelectTrigger(props: {
   </View>;
 }
 
-// Adjacent tools share one body. Recycled shelves use a cheaper edge with
-// no pointer listener and no per-tool shader, even on high-DPI displays.
+// The card already supplies the surface for its actions. A second layer of
+// inset shadows and gradients on every visible row exceeds the high-Hz budget.
+// Keep the same toolbar semantics, hit boxes, focus and hover feedback.
 export function GlassToolbar(props: {
   label: string; compact?: boolean; titlebar?: boolean; id?: string; children?: JSX.Element;
 }) {
   const light = props.compact || props.titlebar ? undefined : gleam();
   return <Toolbar testID={props.id} accessibilityLabel={props.label}
       class={"h-7 shrink-0 flex-row items-center rounded-full " + (props.titlebar ? "gap-1 px-1" : props.compact ? "gap-1" : "self-start px-1")}
-      style={props.titlebar ? undefined : glass(props.compact ? "strip" : "toolbar")}
+      style={light ? glass("toolbar") : undefined}
       onLayout={light ? ({bounds}) => light.size(bounds.size.width,bounds.size.height) : undefined}
       onMouseMove={light?.move} onMouseLeave={light?.reset}>
     {light ? <Highlight point={light.point()} /> : null}
@@ -188,6 +189,10 @@ const sliderLens = lensProgram("slider");
 type Finish = "float" | "clear" | "dialog" | "thumb" | "slider";
 export function GlassFace(props: { radius: number; finish: Finish; pressed?: boolean; pointer?: [number, number]; id?: string; refraction?: boolean }) {
   const night = () => colorScheme() === "dark";
+  // Floating gallery controls first mount during scrolling. Keep their blur,
+  // tint, moving highlight and rim on the existing Direct2D device so that
+  // revealing a button cannot initialize a second GPU renderer mid-gesture.
+  const nativeOverlay = () => platform.os === "windows" && props.finish === "float";
   const isThumb = () => props.finish === "thumb" || props.finish === "slider";
   const fill = () => {
     switch (props.finish) {
@@ -202,8 +207,13 @@ export function GlassFace(props: { radius: number; finish: Finish; pressed?: boo
     <View class="absolute inset-0" importantForAccessibility="no-hide-descendants"
       style={{ ...(props.finish === "dialog" ? glass("dialog") : {}), borderRadius: props.radius, pointerEvents: "none",
         backdropFilter: opaqueMaterials() || props.finish === "dialog" || platform.os === "linux" ? undefined : `blur(${blur()}px)` }}>
-      <If when={!opaqueMaterials() && props.radius > 0 && shadersAvailable()} else={
-        <View testID={props.id} class="absolute inset-0" style={{ borderRadius: props.radius, ...fallback() }} />
+      <If when={!nativeOverlay() && !opaqueMaterials() && props.radius > 0 && shadersAvailable()} else={
+        <View testID={props.id} class="absolute inset-0" style={{
+          borderRadius: props.radius, ...fallback(),
+          ...(nativeOverlay() && !opaqueMaterials() ? { backgroundColor: fill() } : {}),
+        }}>
+          <Highlight radius={props.radius} point={nativeOverlay() ? props.pointer ?? null : null} />
+        </View>
       }>
         <Shader source={props.refraction === false ? rimLens : props.finish === "slider" ? sliderLens : props.finish === "thumb" ? thumbLens : lensSource} class="absolute inset-0" style={{ borderRadius: props.radius }}
           uniforms={{ radius: props.radius, saturation: props.finish === "thumb" ? 1.45 : 1.5, gain: 1,

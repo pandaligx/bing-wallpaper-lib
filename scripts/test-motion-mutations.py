@@ -24,10 +24,6 @@ CACHE = "player_cache_rechecks_both_files_and_cancellation"
 CASES = [
     ("changed-output", "motion/desktop.rs", "self.key == c.key && self.display == c.display", "self.key == c.key", "retry_is_bound_to_the_selected_video_and_display"),
     ("changed-video", "motion/desktop.rs", "self.key == c.key && self.display == c.display", "self.display == c.display", "retry_is_bound_to_the_selected_video_and_display"),
-    ('bounded-images', 'surface.rs', 'images.len() >= 512', 'images.len() > 512', 'image_handles_are_bounded_scoped_and_separate_from_video'),
-    ('seek-offset', 'surface.rs', 'file.seek(SeekFrom::Start(lo))', 'file.seek(SeekFrom::Start(0))', 'mp4_seeks_return_correct_bytes_and_revoked_handles_do_not_retarget'),
-    ('body-range', 'surface.rs', 'lo <= hi', 'lo < hi', 'accepts_only_one_satisfiable_span_with_checked_arithmetic'),
-    ('request-site', 'surface.rs', 'v != "none" && v != "same-origin"', 'v == "never"', 'session_checks_authority_origin_site_and_immutable_route'),
     ("poster-crop", "motion/media.rs", "src.rsplit_once(\"/media/\").map(|(_, media)| media)", "Some(src)", "favorites_reuse_only_matching_verified_poster_crops_offline"),
     ("poster-corrupt", "motion/media.rs", "catalog::read(path, POSTER_LIMIT).is_some_and(|data| tile_valid(&data))", "path.is_file()", "favorites_reuse_only_matching_verified_poster_crops_offline"),
     ("stale-original", "motion/media.rs", "current == hash", "current.len() == hash.len()", CACHE),

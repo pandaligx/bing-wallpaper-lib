@@ -85,6 +85,28 @@ def full_photo_motion():
             write(json.dumps(current, ensure_ascii=False).encode("utf-8"))
 
 
+def caption_hits(hwnd):
+    """Check actual title-bar hit targets, including when a modal covers the window."""
+    client = wintypes.RECT()
+    origin = wintypes.POINT()
+    if not win.u.GetClientRect(hwnd, ctypes.byref(client)) or not win.u.ClientToScreen(hwnd, ctypes.byref(origin)):
+        raise ctypes.WinError()
+    scale = win.u.GetDpiForWindow(hwnd) / 96
+    if not scale:
+        raise ctypes.WinError()
+    # The NSH Windows caption band is 32 logical points high with 46-point buttons.
+    y = origin.y + round(16 * scale)
+    hits = []
+    for offset in (23, 69, 115):
+        x = origin.x + client.right - round(offset * scale)
+        result = ctypes.c_size_t()
+        if not win.u.SendMessageTimeoutW(hwnd, 0x84, 0, ((y & 0xffff) << 16) | (x & 0xffff),
+                                        2, 2000, ctypes.byref(result)):
+            raise RuntimeError("Caption hit test timed out")
+        hits.append(result.value)
+    return hits
+
+
 def sample(exe, observer, output):
     child = subprocess.Popen([str(exe)], env={**os.environ, "BING_WALLPAPER_CONFIRM_WINDOW": "1"})
     probe = None
@@ -108,6 +130,9 @@ def sample(exe, observer, output):
         def sidebar():
             return ImageGrab.grab((left+12, top+46, left+136, top+178)).convert("L")
         original = sidebar()
+        caption = caption_hits(hwnd)
+        if caption != [20, 9, 8]:
+            raise RuntimeError(f"Missing native caption buttons before preview: {caption}")
         def difference():
             return ImageStat.Stat(ImageChops.difference(original, sidebar())).mean[0]
         probe = subprocess.Popen([str(observer), str(hwnd), "22", "--timestamps"],
@@ -129,6 +154,8 @@ def sample(exe, observer, output):
             time.sleep(.8)
             if difference() < 10:
                 raise RuntimeError(f"Preview did not open on iteration {n+1}")
+            if caption_hits(hwnd) != [1, 1, 1]:
+                raise RuntimeError(f"Window controls still active over preview {n+1}")
             for direction, amount in [("zoomIn", 120), ("zoomOut", -120)]:
                 mark(direction)
                 win.u.mouse_event(0x800, 0, 0, amount, 0)
@@ -137,6 +164,8 @@ def sample(exe, observer, output):
             win.u.keybd_event(27, 0, 0, 0)
             win.u.keybd_event(27, 0, 2, 0)
             time.sleep(.75)
+            if caption_hits(hwnd) != caption:
+                raise RuntimeError(f"Window controls did not return after preview {n+1}")
             if difference() > 12:
                 raise RuntimeError(f"Preview did not return to the gallery on iteration {n+1}")
         timestamps = list(map(int, probe.stdout.read().splitlines()))
@@ -147,7 +176,8 @@ def sample(exe, observer, output):
             times = [(t-start)*1000/freq for t in timestamps if 0 <= (t-start)/freq < .42]
             records.append(dict(action=name, visibleMs=[round(t, 2) for t in times]))
         result = dict(exe=str(exe), sha256=hashlib.sha256(exe.read_bytes()).hexdigest(),
-                      refreshHz=display()[1], size=[width, height], events=records)
+                      refreshHz=display()[1], size=[width, height], events=records,
+                      captionHitTests={"gallery": caption, "preview": [1, 1, 1], "roundTrips": 6})
         summary = {}
         for name in ("open", "close", "zoomIn", "zoomOut"):
             seq = [r["visibleMs"] for r in records if r["action"] == name]
@@ -160,6 +190,8 @@ def sample(exe, observer, output):
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(result, indent=2), encoding="utf8")
         print(json.dumps(summary))
+        if any(min(summary[action]["visibleFrames"]) == 0 for action in ("zoomIn", "zoomOut")):
+            raise RuntimeError("A zoom gesture produced no visible frame change")
     finally:
         if probe and probe.poll() is None:
             probe.terminate()

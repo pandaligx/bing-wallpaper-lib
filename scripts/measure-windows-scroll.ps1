@@ -3,7 +3,8 @@ param([Parameter(Mandatory)][string]$Exe, [Parameter(Mandatory)][string]$OutputD
       [ValidateSet('notches','precision')][string]$InputMode = 'notches',
       [ValidateRange(5,180)][int]$Seconds = 12, [ValidateRange(0.1,180)][double]$ReverseEverySeconds = 2, [ValidateRange(0,120)][int]$WarmupSeconds = 4,
       [ValidateRange(1,60)][int]$NotchesPerSecond = 24, [switch]$RepeatedReversals,
-      [ValidateRange(30,1000)][int]$PrecisionEventsPerSecond = 150, [switch]$NoFrameMonitor, [switch]$PresentOnly, [string]$PresentMon, [switch]$TrackByName, [switch]$Maximized, [switch]$CaptureGallery)
+      [ValidateRange(30,1000)][int]$PrecisionEventsPerSecond = 150, [switch]$NoFrameMonitor, [switch]$PresentOnly, [string]$PresentMon, [switch]$TrackByName, [switch]$Maximized, [switch]$CaptureGallery,
+      [switch]$TraceTimeline, [switch]$PairedPrecision)
 $ErrorActionPreference = 'Stop'
 function Measure-DisplayedFrames([string]$Csv, [int]$Duration) {
     if (!(Test-Path -LiteralPath $Csv)) { throw "PresentMon did not write $Csv" }
@@ -53,6 +54,10 @@ function Measure-DisplayedFrames([string]$Csv, [int]$Duration) {
     }
 }
 
+if ($PairedPrecision -and ($InputMode -ne 'precision' -or $RepeatedReversals)) {
+    throw '-PairedPrecision requires precision input and cannot be combined with -RepeatedReversals'
+}
+if ($PresentOnly -and $TraceTimeline) { throw '-TraceTimeline requires the desktop pixel sampler' }
 if ($PresentOnly -and !$PresentMon) { throw '-PresentOnly requires PresentMon' }
 $binary = (Resolve-Path -LiteralPath $Exe).Path
 $out = (New-Item -ItemType Directory -Force $OutputDir).FullName
@@ -156,13 +161,17 @@ public static class WallpaperScrollInput {
             if (joined) AttachThreadInput(caller, owner, false);
         }
     }
-    public static void Run(IntPtr hwnd, bool precision, int rate, int seconds, double reverseEverySeconds, bool reverseStress=false, bool leadIn=false) {
+    public static long[] Posted;
+    public static int[] Deltas;
+    public static void Run(IntPtr hwnd, bool precision, int rate, int seconds, double reverseEverySeconds, bool reverseStress=false, bool leadIn=false, bool trace=false, bool paired=false) {
         Point pt = WheelPoint(hwnd);
         var location = new IntPtr((pt.y << 16) | (pt.x & 65535));
         // A default Windows Sleep(1) can bunch 150 nominal events into just 64 bursts/s.
         IntPtr timer = CreateWaitableTimerEx(IntPtr.Zero, null, 2, 0x00100002);
         if (timer == IntPtr.Zero) throw new System.ComponentModel.Win32Exception();
         try {
+            Posted = trace ? new long[seconds*rate] : null;
+            Deltas = trace ? new int[seconds*rate] : null;
             var clock = Stopwatch.StartNew();
             int eventsPerDirection = Math.Max(1, (int)Math.Round(reverseEverySeconds * rate));
             int[] strokes = {9,9,18,18,6,6,15,15};
@@ -174,7 +183,14 @@ public static class WallpaperScrollInput {
                     delta = leg % 2 == 0 ? 480 : -480;
                     if (++sent == strokes[leg]) { sent = 0; leg = (leg+1) % strokes.Length; }
                 }
+                if (trace) {
+                    Posted[i] = Stopwatch.GetTimestamp();
+                    Deltas[i] = delta;
+                }
                 if (!PostMessage(hwnd,0x020a,new IntPtr(delta << 16),location)) throw new Exception("Wheel delivery failed");
+                // Reproduce a touchpad and a display slipping in phase. Same
+                // count, directions and travel, two packets in one time slot.
+                if (paired && (i & 1)==0 && i+1 < seconds*rate) continue;
                 long remaining = (long)((i+1)*10000000.0/rate) - clock.Elapsed.Ticks;
                 if (remaining > 0) {
                     long due = -remaining;
@@ -231,6 +247,7 @@ try {
     }
     if (!$PresentOnly) {
         $samplerInfo = [Diagnostics.ProcessStartInfo]::new($sampler, ("$($window.MainWindowHandle.ToInt64()) $Seconds"))
+        if ($TraceTimeline) { $samplerInfo.Arguments += " --timeline" }
         $samplerInfo.UseShellExecute = $false
         $samplerInfo.CreateNoWindow = $true
         $samplerInfo.RedirectStandardOutput = $true
@@ -244,9 +261,26 @@ try {
         $targetArgs += @("--session_name", "WallpaperScroll-$($window.Id)")
         $capture = Start-Process -FilePath (Resolve-Path $PresentMon) -ArgumentList ($targetArgs + @("--v1_metrics", "--timed", ($Seconds + 1), "--terminate_after_timed", "--output_file", ('"'+(Join-Path $out "presents.csv")+'"'))) -WindowStyle Hidden -RedirectStandardError (Join-Path $out "presentmon.log") -RedirectStandardOutput (Join-Path $out "presentmon.stdout") -PassThru
     }
-    [WallpaperScrollInput]::Run($window.MainWindowHandle, $InputMode -eq 'precision', $inputRate, $Seconds, $ReverseEverySeconds, [bool]$RepeatedReversals, $false)
+    [WallpaperScrollInput]::Run($window.MainWindowHandle, $InputMode -eq 'precision', $inputRate, $Seconds, $ReverseEverySeconds, [bool]$RepeatedReversals, $false, [bool]$TraceTimeline, [bool]$PairedPrecision)
     if (!$PresentOnly) {
-        $samples = @($observer.StandardOutput.ReadToEnd().Trim() -split '\s+')
+        $raw = $observer.StandardOutput.ReadToEnd()
+        if ($TraceTimeline) {
+            $parts = $raw -split 'timeline ',2
+            if ($parts.Count -ne 2) { throw 'Missing desktop frame timeline' }
+            $raw = $parts[0]
+            $clock,$data = $parts[1] -split '\r?\n',2
+            $begin,$hz = [long[]]($clock -split ' ')
+            if ($hz -ne [Diagnostics.Stopwatch]::Frequency) { throw 'Sampler and wheel clocks differ' }
+            [IO.File]::WriteAllText((Join-Path $out 'observations.csv'), $data)
+            $posted = [WallpaperScrollInput]::Posted
+            $delta = [WallpaperScrollInput]::Deltas
+            $events = [Text.StringBuilder]::new("qpc,delta`n")
+            for ($i=0; $i -lt $posted.Length; $i++) {
+                [void]$events.Append($posted[$i]).Append(',').AppendLine([string]$delta[$i])
+            }
+            [IO.File]::WriteAllText((Join-Path $out 'wheel.csv'), $events.ToString())
+        }
+        $samples = @($raw.Trim() -split '\s+')
         $visible = @($samples | Select-Object -First $Seconds | ForEach-Object { [int]$_ })
         $lost = @($samples | Select-Object -Skip $Seconds -First $Seconds | ForEach-Object { [int]$_ })
         $intervals = @($samples | Select-Object -Skip (2 * $Seconds) | ForEach-Object { [double]::Parse($_, [CultureInfo]::InvariantCulture) } | Sort-Object)
@@ -271,7 +305,10 @@ try {
         foreach ($p in 50,95,99) { $result | Add-Member NoteProperty ("visibleFrameTimeP"+$p+"Ms") $intervals[[int][Math]::Ceiling($p*$intervals.Count/100)-1] }
         $result | Add-Member NoteProperty visibleFrameIntervals $intervals.Count
         $result | Add-Member NoteProperty longestVisibleIntervalMs $intervals[-1]
-        $result | Add-Member NoteProperty longVisibleIntervals @($intervals | Where-Object { $_ -gt 1.5 * $result.visibleFrameTimeP50Ms }).Count
+        # If the app is regularly missing every other refresh, P50 is already two
+        # refreshes. Use the monitor's cadence when available so those gaps count.
+        $period = if ($nominalHz -gt 1) { 1000.0 / $nominalHz } else { $result.visibleFrameTimeP50Ms }
+        $result | Add-Member NoteProperty longVisibleIntervals @($intervals | Where-Object { $_ -gt 1.5 * $period }).Count
     }
     if (!$PresentOnly) {
         $result | Add-Member NoteProperty visibleFps $visible
@@ -279,10 +316,16 @@ try {
         $result | Add-Member NoteProperty minimumIncludingStartAndEnd ([int](($visible | Measure-Object -Minimum).Minimum))
         $result | Add-Member NoteProperty observerSkippedFrames $lost
     }
+    if ($TraceTimeline) {
+        $result | Add-Member NoteProperty observerStartQpc $begin
+        $result | Add-Member NoteProperty qpcFrequency $hz
+        $result | Add-Member NoteProperty beforeInputMs (($posted[0] - $begin) * 1000.0 / $hz)
+    }
     $result | Add-Member NoteProperty seconds $Seconds
     $result | Add-Member NoteProperty reverseEverySeconds $ReverseEverySeconds
     $result | Add-Member NoteProperty maximized ([bool]$Maximized)
     $result | Add-Member NoteProperty inputEventsPerSecond $inputRate
+    $result | Add-Member NoteProperty pairedPrecision ([bool]$PairedPrecision)
     $result | Add-Member NoteProperty repeatedReversals ([bool]$RepeatedReversals)
     if (!$PresentOnly) {
         # The observer starts before the wheel generator. Store all raw seconds

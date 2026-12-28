@@ -88,7 +88,6 @@ const extras: Record<string, string[]> = {
   Sat: ["六", "土", "토", "Сб", "sam."],
   "Previous page": ["上一页", "前のページ", "이전 페이지", "Предыдущая страница", "Page précédente"],
   "Next page": ["下一页", "次のページ", "다음 페이지", "Следующая страница", "Page suivante"],
-  "Use screen reader controls": ["切换到读屏界面", "スクリーンリーダー対応画面に切り替える", "화면 읽기 프로그램용 화면으로 전환", "Включить интерфейс для экранного диктора", "Activer les commandes pour lecteur d’écran"],
   "Show FPS": ["显示 FPS", "FPS を表示", "FPS 표시", "Показывать FPS", "Afficher les FPS"],
   "Smooth mouse wheel": [
     "平滑滚轮",
@@ -254,7 +253,7 @@ export function motionSearch(input:string) {
   return input;
 }
 const languageChoice = computed(() => preferences()?.language);
-export const translations = computed(() => {
+const translations = computed(() => {
   const choice = languageChoice();
   if (!choice) return { locale: "", labels: {} as Record<string, string> };
   // The host can restore the system locale asynchronously after an override.

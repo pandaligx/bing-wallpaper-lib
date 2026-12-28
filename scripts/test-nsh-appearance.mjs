@@ -64,10 +64,31 @@ for (const scheme of ["light", "dark"]) {
   await app.waitFor("close-preview");
   await settle();
   await capture(scheme + "-viewer.png");
-  await app.window("main").pressClose();
-  await app.waitFor("cancel-exit");
-  await app.press("cancel-exit");
-  await app.waitFor("exit-prompt", {state: "gone"});
+  if (platform === "windows") {
+    // During preview the window deliberately gives the entire caption to
+    // the photo. The real close button is exercised above and after return.
+    let absent = false;
+    try {
+      await app.window("main").pressClose();
+    } catch (error) {
+      if (!String(error).includes("the window has no close button")) throw error;
+      absent = true;
+    }
+    if (!absent || app.layout("exit-prompt")) throw Error("Caption buttons exposed over the viewer");
+    await app.keyboard.press("escape");
+    await app.waitFor("close-preview", {state: "gone"});
+    await app.window("main").pressClose();
+    await app.waitFor("cancel-exit");
+    await app.press("cancel-exit");
+    await app.waitFor("exit-prompt", {state: "gone"});
+    await app.press("latest-photo");
+    await app.waitFor("close-preview");
+  } else {
+    await app.window("main").pressClose();
+    await app.waitFor("cancel-exit");
+    await app.press("cancel-exit");
+    await app.waitFor("exit-prompt", {state: "gone"});
+  }
   await settle();
   await capture(scheme + "-viewer-restored.png");
   await app.hover("close-preview");

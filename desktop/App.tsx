@@ -1,4 +1,3 @@
-import { DesktopGlass } from "./src/web/DesktopGlass";
 import { ReleaseNotes } from "./src/ui/ReleaseNotes";
 import { MotionInstall } from "./src/ui/MotionInstall";
 import { MotionGallery } from "./src/ui/MotionGallery";
@@ -66,7 +65,7 @@ import { Action, AlertActions } from "./src/ui/Action";
 import { desktopBackdrop, GlassDialog, GlassGroup, GlassToolbar, dialogClass, glass, opaqueMaterials, windowBlurRadius } from "./src/ui/Glass";
 import { ToolbarChoice } from "./src/ui/WallpaperOptions";
 import { Gallery, Preview } from "./src/ui/Gallery";
-import { LocalGallery, localDialog } from "./src/ui/LocalGallery";
+import { LocalGallery, localDialog, localPreview } from "./src/ui/LocalGallery";
 import { DownloadCenter } from "./src/ui/DownloadCenter";
 import { languages, Region, Settings } from "./src/ui/Settings";
 
@@ -139,14 +138,17 @@ const cursor = signal(0),
 
 function App() {
   const win = currentWindow();
-  const browser = signal(Library.surfaceAvailable());
-  const documentReady = signal(false);
-  const activated = signal(false);
-  function nativeFallback(reason:string) {
-    if(!browser())return;
-    browser.set(false);
-    void Library.logError("WebView · "+reason).catch(()=>{});
-  }
+  // NSH draws Windows caption buttons above the view tree. Give the whole
+  // caption to the preview while its own close button owns that corner.
+  // Changing the current photo must not rebuild the window or its toolbar.
+  const previewing = computed(() => !!selected() || !!viewer() || !!localPreview());
+  let captionHidden = false;
+  effect(() => {
+    const next = previewing();
+    if (next === captionHidden || Library.hostOs() !== "windows") return;
+    captionHidden = next;
+    win.set({ titleBar: { style: "hidden", height: 32, controls: next ? "app" : "system" } });
+  });
   const galleryArea = computed(() => {
     const { width, height } = windowSize();
     return Math.max(1, Math.ceil((width * height) / 1_000_000));
@@ -192,7 +194,6 @@ function App() {
     if (away === motionHidden()) return;
     motionHidden.set(away);
     if (!away) {
-      if (preferences()) activated.set(true);
       imagesSuspended.set(false);
       if (player().key) void refreshPlayer().catch(reportError);
     }
@@ -324,7 +325,7 @@ function App() {
     searchOpener?.focus();
   }
   effect(() => {
-    if (browser() || selected() || viewer() || localDialog() || repair() || confirmingExit() || installed() || showUpdate()) return;
+    if (selected() || viewer() || localDialog() || repair() || confirmingExit() || installed() || showUpdate()) return;
     return keymap.bind("mod+f", startSearch);
   });
   effect(() => {
@@ -400,6 +401,7 @@ function App() {
     if (photos()[0]) expanded.set([photos()[0].date.slice(0, 4)]);
     if (photos().length)
       setTimeout(() => {
+        Library.windowReady();
         run(() => Library.repairTasks());
         run(async () => {
           const error = await Library.lastUpdateError();
@@ -413,14 +415,8 @@ function App() {
     }
   });
   run(async () => {
-    try {
-      await loadPreferences();
-    } catch (error) {
-      nativeFallback("Unable to read the desktop preferences");
-      throw error;
-    }
+    await loadPreferences();
     if (Library.backgroundLaunch() && canHide()) hide();
-    else activated.set(true);
   });
   const automaticUpdates = computed(() => preferences()?.auto_update_enabled ?? !!preferences());
   effect(() => {
@@ -479,15 +475,6 @@ function App() {
     const timer = setInterval(() => void refresh(), 30 * 60 * 1000);
     return () => clearInterval(timer);
   });
-  // A portable upgrade is healthy only once its actual foreground has
-  // rendered or a valid background launch has finished loading the library.
-  let acknowledged=false;
-  effect(()=>{
-    if(acknowledged || !ready() || !photos().length)return;
-    if(browser() && !documentReady() && !motionHidden())return;
-    acknowledged=true;
-    setTimeout(()=>Library.windowReady(),0);
-  });
   const narrow = () => windowSize().width < 800;
   const expandedRail = () => (narrow() ? drawer() : !sidebarCollapsed());
   const sidebarWidth = () =>
@@ -520,7 +507,7 @@ function App() {
             ? "Wallpaper library"
             : destinations.find((d) => d.key === page())?.label || "Home",
         );
-  const native = () => (
+  return (
     <View
       testID="window-surface"
       class="flex-1 text-xs text-foreground"
@@ -917,29 +904,6 @@ function App() {
       </If>
     </View>
   );
-  // A single WebView occupies the client area. No native dialog or menu
-  // is drawn on top of it. The caption remains an OS drag/resize surface.
-  const actions = {
-    go: (route: import("./src/contracts").Calls["page"][0]) => go(route.key,route.month,route.collection,route.media),
-    travel,
-    importFiles: importLocal,
-    closeNotes: () => installed.set(null),
-    exit: (answer: import("./src/contracts").Calls["exit"][0]) => {
-      if(answer==="ask") requestWindowClose();
-      else if(confirmingExit() && !saveTray()){
-        if(answer==="cancel")confirmingExit.set(false);
-        if(answer==="tray")void rememberTray();
-        if(answer==="quit")Application.quit();
-      }
-    },
-  };
-  return <If when={browser() && !viewer()} else={native()}>
-    <If when={activated()}>
-      <DesktopGlass ready={ready()} fail={nativeFallback} actions={actions} useNative={()=>browser.set(false)}
-        back={cursor()>0} forward={cursor()<latest()} installed={installed()}
-        exit={{confirm:confirmingExit(),saving:saveTray()}} painted={()=>documentReady.set(true)}/>
-    </If>
-  </If>;
 }
 function initialSize() {
   const work = displays().find((display) => display.primary)?.visibleBounds.size;
