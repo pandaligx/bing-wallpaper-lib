@@ -27,7 +27,8 @@ import { galleryResults as entries, matchedCaption, searching, searchSection } f
 import { EmptySearch } from "./SearchBox";
 import { canApply, photoMotion, run, smoothWheel, t } from "../preferences";
 import { Library } from "wallpaper-native";
-import { Action, GlassAction } from "./Action";
+import { imagesSuspended } from "../motion";
+import { Action, BackToTop, GlassAction } from "./Action";
 import { captionShade, GlassToolbar, glass, glassPress, PhotoLens } from "./Glass";
 import { requestTile, releasePreview, Thumbnail } from "./Thumbnail";
 
@@ -183,7 +184,7 @@ function Featured(props: { available: number; viewportHeight: number; visible: b
         class="flex-1 overflow-hidden rounded-lg bg-muted focus-visible:ring-2 focus-visible:ring-ring"
         style={{ height: Math.round(height() * 0.76) }}
       >
-        <CarouselImage side photo={at(delta)} shown={p => shown.set(p)} />
+        <If when={!imagesSuspended()}><CarouselImage side photo={at(delta)} shown={p => shown.set(p)} /></If>
         <If when={hoveredSide() === delta}>
           <If when={shown()}>{(p) => <QualityBadge photo={p()} id={"side-quality-" + delta} />}</If>
           <View class="absolute inset-0 items-center justify-center" style={{ pointerEvents: "none", opacity: reveal.opacity }}>
@@ -213,7 +214,7 @@ function Featured(props: { available: number; viewportHeight: number; visible: b
           class="overflow-hidden rounded-xl bg-muted focus-visible:ring-2 focus-visible:ring-ring"
           style={{ width: `${centerShare() * 100}%`, height: "100%" }}
         >
-          <CarouselImage photo={at()} shown={(photo) => presented.set(photo)} />
+          <If when={!imagesSuspended()}><CarouselImage photo={at()} shown={(photo) => presented.set(photo)} /></If>
           <If when={overHero() ? presented() : null}>{(p) => <QualityBadge photo={p()} id="hero-quality" />}</If>
           <If when={slides().length > 1}>
             <View testID="hero-countdown" class="absolute bottom-0 inset-x-0 overflow-hidden bg-white/25"
@@ -310,6 +311,7 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
         onScrollEnd={({offset}) => updateScroll(offset.y)}
         onViewableItemsChange={({ viewableItems }) => {
           if (!searching() && viewableItems.length) {
+            if (viewableItems[0].index > 0) scrolled.set(true);
             positions.set(section(), viewableItems[0].index);
           }
         }}
@@ -355,17 +357,12 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
         }}
       </List>
       <If when={scrolled()}>
-        <View class="absolute bottom-3 right-4">
-          <GlassAction
-            id="gallery-top"
-            icon="arrow-up"
-            label={t("Back to top")}
+          <BackToTop id="gallery-top"
             press={() => {
               grid?.scrollToOffset({ offset: 0, animated: false });
-              scrolled.set(false);
+              updateScroll(0);
             }}
           />
-        </View>
       </If>
     </View>
   );

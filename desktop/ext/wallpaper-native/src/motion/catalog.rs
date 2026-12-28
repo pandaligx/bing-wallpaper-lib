@@ -157,6 +157,10 @@ async fn index(refresh: bool) -> Result<Arc<Index>> {
         });
     }
     let index = Arc::new(result.context("motion.index")?);
+    let _ = paths::write_atomic(
+        &root()?.join("directory.count"),
+        index.items.len().to_string().as_bytes(),
+    );
     *state = Some((Instant::now(), index.clone()));
     Ok(index)
 }
@@ -199,6 +203,10 @@ fn slice<'a>(items: impl Iterator<Item = &'a Card>, q: &str, page: u32) -> Page 
     }
 }
 
+pub(super) async fn directory_size() -> Result<u32> {
+    Ok(index(false).await?.items.len() as u32)
+}
+
 pub(super) async fn tags() -> Result<Vec<String>> {
     Ok(index(false).await?.tags.clone())
 }
@@ -208,13 +216,17 @@ pub(super) async fn page(key: &str, query: &str, number: u32, refresh: bool) -> 
         (1..=2000).contains(&number) && query.len() <= 1024,
         "motion.page"
     );
-    if key == "local" {
-        let rows = super::files::local()?;
-        return Ok(slice(rows.iter(), query, number));
-    }
-    if key == "saved" {
-        let rows = favorites()?;
-        return Ok(slice(rows.iter().rev(), query, number));
+    if matches!(key, "local" | "saved") {
+        let (is_local, query) = (key == "local", query.to_owned());
+        return tokio::task::spawn_blocking(move || {
+            let rows = if is_local {
+                super::files::local()?
+            } else {
+                saved_cards()?
+            };
+            Ok(slice(rows.iter(), &query, number))
+        })
+        .await?;
     }
     if key == "index" || !query.trim().is_empty() {
         let index = index(refresh).await?;
@@ -231,6 +243,42 @@ pub(super) async fn page(key: &str, query: &str, number: u32, refresh: bool) -> 
     Ok(result)
 }
 
+/// Use the last verified directory without contacting the catalogue on app launch.
+/// First-run seed measured with site::sitemap on the 2026-12-28 desktop snapshot.
+pub(super) fn directory_count() -> usize {
+    root()
+        .ok()
+        .and_then(|dir| read(&dir.join("directory.count"), 12))
+        .and_then(|data| std::str::from_utf8(&data).ok()?.parse::<usize>().ok())
+        .filter(|n| (1..=500_000).contains(n))
+        .unwrap_or(10_224)
+}
+pub(super) fn trim_index() {
+    if let Ok(mut state) = INDEX.try_lock() {
+        *state = None;
+    }
+}
+
+fn saved_cards() -> Result<Vec<Card>> {
+    let mut rows = favorites()?;
+    let mut available = std::collections::HashMap::new();
+    for row in super::files::local().unwrap_or_default() {
+        available.entry(row.slug).or_insert(row.local_key);
+    }
+    for row in &mut rows {
+        if let Some(key) = available.get(&row.slug) {
+            row.local_key.clone_from(key);
+        } else if !row.slug.starts_with("video:") {
+            row.local_key.clear();
+        }
+    }
+    rows.reverse();
+    Ok(rows)
+}
+pub(super) fn saved_count() -> Result<usize> {
+    Ok(favorites()?.len())
+}
+
 fn likes() -> Result<PathBuf> {
     Ok(paths::app_data_dir()?.join("motion-favorites.json"))
 }
@@ -245,19 +293,29 @@ fn favorites() -> Result<Vec<Card>> {
 pub(super) fn saved(name: &str) -> Result<bool> {
     Ok(favorites()?.iter().any(|a| a.slug == name))
 }
-pub(super) fn favorite(card: &Card) -> Result<bool> {
+fn set_saved(all: &mut Vec<Card>, name: &str, card: Option<Card>) -> Result<bool> {
+    if let Some(mut card) = card {
+        ensure!(name == card.slug, "motion.mismatch");
+        if !name.starts_with("video:") {
+            // The exact local encoding may disappear or change later.
+            card.local_key.clear();
+        }
+        if !all.iter().any(|a| a.slug == name) {
+            all.push(card);
+        }
+        Ok(true)
+    } else {
+        // Removing an offline favorite must work after the file is gone.
+        all.retain(|a| a.slug != name);
+        Ok(false)
+    }
+}
+
+pub(super) fn favorite(name: &str, card: Option<Card>) -> Result<bool> {
     static MUTATION: std::sync::Mutex<()> = std::sync::Mutex::new(());
     let _guard = MUTATION.lock().unwrap_or_else(|e| e.into_inner());
     let mut all = favorites()?;
-    let value = if let Some(i) = all.iter().position(|a| a.slug == card.slug) {
-        all.remove(i);
-        false
-    } else {
-        let mut copy = card.clone();
-        copy.local_key.clear();
-        all.push(copy);
-        true
-    };
+    let value = set_saved(&mut all, name, card)?;
     let bytes = serde_json::to_vec(&all)?;
     ensure!(bytes.len() <= 8 * 1024 * 1024, "motion.limit");
     paths::write_atomic(&likes()?, &bytes)?;
@@ -267,6 +325,30 @@ pub(super) fn favorite(card: &Card) -> Result<bool> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn offline_favorites_are_idempotent_and_keep_imported_identity() {
+        let local = format!("video:{}", "c".repeat(64));
+        let card = |slug: &str| Card {
+            slug: slug.into(),
+            local_key: local.clone(),
+            ..Default::default()
+        };
+        let mut all = vec![];
+        for _ in 0..2 {
+            assert!(set_saved(&mut all, &local, Some(card(&local))).unwrap());
+            assert!(set_saved(&mut all, "sky", Some(card("sky"))).unwrap());
+        }
+        assert_eq!(all.len(), 2);
+        assert_eq!(all[0].local_key, local);
+        assert!(all[1].local_key.is_empty());
+        assert!(set_saved(&mut all, "wrong", Some(card("sky"))).is_err());
+        for _ in 0..2 {
+            assert!(!set_saved(&mut all, &local, None).unwrap());
+        }
+        assert_eq!(all.len(), 1);
+        assert_eq!(all[0].slug, "sky");
+    }
+
     #[test]
     fn query_by_title_or_url_matches_across_case_without_changing_source() {
         let list = [

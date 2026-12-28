@@ -1,6 +1,6 @@
 import { effect, View, type InputRef } from "nsh";
 import { Input } from "nsh/base";
-import { page } from "../library";
+import { page, videoPage } from "../library";
 import { videoCount } from "../motion";
 import { t, uiFontSize } from "../preferences";
 import { bothGalleries, clearSearch, matchCount, searchBusy, searchDraft, searching } from "../search";
@@ -11,7 +11,7 @@ import { Text } from "./Text";
 export function SearchBox(props: { composing: (state: boolean) => void; input: (node: InputRef) => void; close: () => void }) {
   let field: InputRef | undefined;
   effect(() => () => props.composing(false));
-  const hint = () => t(page() === "motion" ? "Search MotionBGS" : page() === "local" ? "File name" :
+  const hint = () => t(videoPage() ? "Search videos" : page() === "local" ? "File name" :
     page() === "home" && bothGalleries() ? "Bing and Spotlight" : "Title, place or date");
   return (
     <View testID="search-box" class="h-7 min-w-0 flex-1 flex-row items-center rounded-full pl-2">
@@ -25,7 +25,7 @@ export function SearchBox(props: { composing: (state: boolean) => void; input: (
         style={{ fontSize: uiFontSize() }} />
       <If when={searching()}>
         <Text testID="search-count" accessibilityLiveRegion="polite" class="px-1 text-xs text-muted-foreground">
-          {page() === "motion" ? String(videoCount() ?? "…") : searchBusy() ? "…" : String(matchCount())}
+          {videoPage() ? String(videoCount() ?? "…") : searchBusy() ? "…" : String(matchCount())}
         </Text>
       </If>
       <If when={page() === "home"}>

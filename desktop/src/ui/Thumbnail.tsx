@@ -1,4 +1,5 @@
 import { computed, effect, Image, linkedSignal, reduceMotion } from "nsh";
+import { imagesSuspended } from "../motion";
 import { Library } from "wallpaper-native";
 
 // Preserve hot cards when scrolling back across the 120-image boundary.
@@ -53,6 +54,10 @@ function pump() {
 }
 
 export function Thumbnail(props: { src: string; spotlightId?: string; fade?: boolean; failed?: () => void }) {
+  return <If when={!imagesSuspended()}><DecodedThumbnail {...props} /></If>;
+}
+
+function DecodedThumbnail(props: { src: string; spotlightId?: string; fade?: boolean; failed?: () => void }) {
   const stale = linkedSignal(() => { void props.spotlightId; return false; });
   const warm = computed(() => {
     const id = props.spotlightId;

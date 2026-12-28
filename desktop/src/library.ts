@@ -66,6 +66,10 @@ export const selected = signal<Photo | null>(null);
 export const source = signal("");
 export const sourcePreference = signal("auto");
 export const page = signal<"home" | "motion" | "month" | "favorites" | "local" | "downloads" | "settings">("home");
+export type MediaKind = "images" | "videos";
+export const mediaKind = signal<MediaKind>("images");
+export const videoPage = computed(() => page() === "motion" ||
+  ((page() === "favorites" || page() === "local") && mediaKind() === "videos"));
 export const month = signal("");
 export const entries = computed(() => {
   if (page() === "month") return photos().filter((p) => p.date.startsWith(month()));
@@ -80,6 +84,7 @@ interface Update {
   provider?: string;
   version?: string;
   minimum?: string;
+  notes?: string;
   bytes?: number;
   path?: string;
 }
@@ -370,19 +375,25 @@ async function worker() {
   }
 }
 export function enqueue(items: Photo[], apply: Job["apply"] = false, monitor?: string) {
-  if (apply === true) applied.set(false);
+  enqueueRequests(items.map(photo => ({photo,apply,monitor})));
+}
+export function resumeVideos(items: Job[]) {
+  enqueueRequests(items.filter(job => job.photo.video && job.state==="Pause"));
+}
+function enqueueRequests(requests: Pick<Job,"photo"|"apply"|"monitor">[]) {
   const busy = new Set(
     jobs()
       .filter((j) => j.state === "Active" || j.state === "Waiting")
       .map((j) => photoKey(j.photo)),
   );
   const add: Job[] = [];
-  for (const photo of items)
+  for (const {photo, apply, monitor} of requests)
     if (!busy.has(photoKey(photo)) && !stopping.has(photoKey(photo))) {
       busy.add(photoKey(photo));
       add.push({ photo, apply, monitor, state: "Waiting" });
     }
   if (!add.length) return;
+  if (add.some(job => job.apply===true)) applied.set(false);
   notify("");
   const added = new Set(add.map((j) => photoKey(j.photo)));
   jobs.update((list) => [...add, ...list.filter((j) => !added.has(photoKey(j.photo)))]);

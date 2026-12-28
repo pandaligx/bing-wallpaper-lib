@@ -159,8 +159,36 @@ fn tile_valid(data: &[u8]) -> bool {
 
 pub(super) async fn thumbnail(name: String, cover: String) -> Result<String> {
     const LIMIT: usize = 3 * 1024 * 1024;
-    ensure!(site::slug(&name), "motion.slug");
     let _permit = TILE_LIMIT.acquire().await?;
+    if name.starts_with("video:") || name.starts_with("motion:") {
+        let key = super::files::Key::library(&name)?;
+        let _guard = catalog::lock(&name).await;
+        static DECODER: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(1);
+        let permit = DECODER.acquire().await?;
+        let result = tokio::task::spawn_blocking(move || {
+            let _permit = permit;
+            let entry = super::files::metadata(&key)?.context("motion.missingLocal")?;
+            let dir = catalog::root()?;
+            let original = &entry.clip.card.cover;
+            if site::media_id(original, false) == Some(key.id) {
+                let cached = dir.join(format!("thumb-{}.jpg", catalog::digest(original)));
+                if catalog::read(&cached, LIMIT).is_some_and(|data| tile_valid(&data)) {
+                    return uri(&cached);
+                }
+            }
+            let path = dir.join(format!("thumb-{}.jpg", entry.sha256));
+            if !catalog::read(&path, LIMIT).is_some_and(|data| tile_valid(&data)) {
+                let data = super::local_video::poster(&entry.path)?;
+                ensure!(tile_valid(&data), "motion.cover");
+                crate::paths::write_atomic(&path, &data)?;
+            }
+            uri(&path)
+        })
+        .await?;
+        schedule_trim();
+        return result;
+    }
+    ensure!(site::slug(&name), "motion.slug");
     let src = if cover.is_empty() {
         catalog::detail(&name, false).await?.card.cover
     } else {
@@ -181,31 +209,55 @@ pub(super) async fn thumbnail(name: String, cover: String) -> Result<String> {
     uri(&path)
 }
 
-fn copy_for_player(src: &Path, dir: &Path, hash: &str) -> Result<PathBuf> {
+fn copy_for_player(
+    src: &Path,
+    dir: &Path,
+    hash: &str,
+    length: u64,
+    stop: &CancellationToken,
+) -> Result<PathBuf> {
+    use super::files::read_video;
+
+    let cancelled = || stop.is_cancelled();
     ensure!(
         hash.len() == 64 && hash.bytes().all(|c| c.is_ascii_hexdigit()),
         "motion.cache"
     );
     let target = dir.join(format!("local-{hash}.mp4"));
-    if target.symlink_metadata().is_ok_and(|m| m.is_file())
-        && crate::naming::digest(&target).is_ok_and(|h| h == hash)
+    if target
+        .symlink_metadata()
+        .is_ok_and(|m| m.is_file() && m.len() == length)
+        && read_video(&target, length, std::io::sink(), cancelled).is_ok_and(|h| h == hash)
     {
+        // A cache hit cannot hide an original replaced after import.
+        let current = read_video(src, length, std::io::sink(), cancelled)?;
+        ensure!(current == hash, "motion.changed");
         return Ok(target);
     }
+    ensure!(!cancelled(), "motion.closed");
     let mut tmp = tempfile::NamedTempFile::new_in(dir)?;
-    std::io::copy(&mut fs::File::open(src)?, &mut tmp)?;
-    ensure!(crate::naming::digest(tmp.path())? == hash, "motion.changed");
+    let actual = read_video(src, length, &mut tmp, cancelled)?;
+    ensure!(actual == hash, "motion.changed");
+    ensure!(!cancelled(), "motion.closed");
     tmp.persist(&target)?;
     Ok(target)
 }
 
-async fn clip(name: String, local: String) -> Result<String> {
+async fn clip(name: String, local: String, stop: CancellationToken) -> Result<String> {
     if !local.is_empty() {
-        let key = super::files::Key::parse(&local)?;
+        let key = super::files::Key::library(&local)?;
         ensure!(key.name == name, "motion.mismatch");
+        let guard = catalog::lock(&local).await;
         return tokio::task::spawn_blocking(move || {
-            let entry = super::files::find(&key)?.context("motion.missingLocal")?;
-            let path = copy_for_player(&entry.path, &catalog::root()?, &entry.sha256)?;
+            let _guard = guard;
+            let entry = super::files::metadata(&key)?.context("motion.missingLocal")?;
+            let path = copy_for_player(
+                &entry.path,
+                &catalog::root()?,
+                &entry.sha256,
+                entry.length,
+                &stop,
+            )?;
             uri(&path)
         })
         .await?;
@@ -232,13 +284,52 @@ pub(super) async fn preview(id: u32, name: String, local: String) -> Result<Stri
     tokio::select! {
         biased;
         _=stop.cancelled()=>anyhow::bail!("motion.closed"),
-        result=clip(name,local)=>result
+        result=clip(name,local,stop.clone())=>result
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn player_cache_rechecks_both_files_and_cancellation() -> Result<()> {
+        let root = tempfile::tempdir()?;
+        let src = root.path().join("original.mp4");
+        let cache = root.path().join("cache");
+        fs::create_dir(&cache)?;
+        let bytes = vec![0x51; 600_001];
+        let changed = vec![0x52; bytes.len()];
+        fs::write(&src, &bytes)?;
+        let hash = crate::naming::digest(&src)?;
+        let stop = CancellationToken::new();
+        let play = || copy_for_player(&src, &cache, &hash, bytes.len() as u64, &stop);
+        let stored = play()?;
+        assert_eq!(fs::read(&stored)?, bytes);
+        fs::write(&stored, &changed)?;
+        assert_eq!(fs::read(play()?)?, bytes);
+        fs::write(&src, &changed)?;
+        assert!(play().is_err(), "changed source on a cache hit");
+        fs::remove_file(&stored)?;
+        assert!(play().is_err(), "changed source on a cache miss");
+        assert_eq!(fs::read_dir(&cache)?.count(), 0);
+        fs::write(&src, &bytes)?;
+        // Interrupt an in-flight read between chunks, not just before launch.
+        let mut part = Vec::new();
+        let calls = std::cell::Cell::new(0);
+        let interrupted =
+            super::super::files::read_video(&src, bytes.len() as u64, &mut part, || {
+                calls.set(calls.get() + 1);
+                calls.get() > 1
+            });
+        assert_eq!(interrupted.unwrap_err().to_string(), "motion.closed");
+        assert!(!part.is_empty() && part.len() < bytes.len());
+        stop.cancel();
+        assert!(play().is_err());
+        assert_eq!(fs::read_dir(&cache)?.count(), 0);
+        assert_eq!(fs::read(&src)?, bytes);
+        Ok(())
+    }
+
     #[test]
     fn cancelling_an_old_viewer_does_not_own_the_download() {
         focus(7);

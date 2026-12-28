@@ -8,6 +8,9 @@ use std::{
     sync::{Mutex, mpsc},
     time::Duration,
 };
+#[cfg(windows)]
+#[path = "upgrade_cleanup.rs"]
+mod cleanup;
 const STAGED: &str = "BING-WALLPAPER-STAGED";
 const READY: &str = "BING-WALLPAPER-WINDOW-READY";
 static PIPE: Mutex<Option<ChildStdin>> = Mutex::new(None);
@@ -79,36 +82,80 @@ pub fn begin(version: &str) -> Result<()> {
 }
 pub fn acknowledge() {
     if std::env::var_os("BING_WALLPAPER_CONFIRM_WINDOW").is_some() {
+        // The previous executable is still running as our supervisor. Identify
+        // it before signalling readiness; it can exit as soon as the pipe flushes.
+        #[cfg(windows)]
+        let cleanup = cleanup::capture();
         let mut out = std::io::stdout().lock();
-        let _ = writeln!(out, "{READY} {}", env!("CARGO_PKG_VERSION"));
-        let _ = out.flush();
+        if writeln!(out, "{READY} {}", env!("CARGO_PKG_VERSION"))
+            .and_then(|_| out.flush())
+            .is_ok()
+        {
+            #[cfg(windows)]
+            if let Some(job) = cleanup {
+                job.after_commit();
+            }
+        }
     }
 }
+// Never recursively remove the installation directory or any extra files
+// placed inside staging. Each payload owns its own temporary file guard.
+struct Staging(PathBuf);
+
+impl Staging {
+    fn in_parent(parent: &Path) -> Result<Self> {
+        let path = tempfile::Builder::new()
+            .prefix(".bing-wallpaper-upgrade-")
+            .rand_bytes(6)
+            .tempdir_in(parent)
+            .context("安装目录不可写")?
+            .keep();
+        Ok(Self(path))
+    }
+}
+impl Drop for Staging {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir(&self.0);
+    }
+}
+
 fn prepare(
     provider: crate::region::Source,
     version: &str,
     work: &Path,
     current: &Path,
-) -> Result<PathBuf> {
-    let payload = work.join("download");
-    crate::release::copy_verified(provider, version, &payload)?;
-    fs::set_permissions(&payload, fs::metadata(current)?.permissions())?;
-    Ok(payload)
+) -> Result<tempfile::TempPath> {
+    let mut payload = tempfile::Builder::new()
+        .prefix("download-")
+        .tempfile_in(work)?;
+    crate::release::copy_verified(provider, version, &mut payload)?;
+    payload
+        .as_file()
+        .set_permissions(fs::metadata(current)?.permissions())?;
+    Ok(payload.into_temp_path())
 }
 fn activate(
     current: &Path,
-    next: &Path,
+    next: &mut tempfile::TempPath,
     backup: &Path,
     launch: impl FnOnce(&Path) -> Result<()>,
 ) -> Result<()> {
     ensure!(!backup.try_exists()?, "备份已存在");
     fs::rename(current, backup).context("无法备份正在运行的版本")?;
-    if let Err(e) = fs::rename(next, current) {
+    if let Err(e) = fs::rename(&*next, current) {
         fs::rename(backup, current).context("无法还原旧版本")?;
         return Err(e.into());
     }
+    // The temporary pathname is free as soon as rename succeeds. Never
+    // unlink a new occupant when this guard is dropped after startup.
+    next.disable_cleanup(true);
     if let Err(e) = launch(current) {
-        fs::rename(current, next).context("无法移开失败的新版本")?;
+        if next.try_exists()? {
+            *next = tempfile::NamedTempFile::new_in(backup.parent().context("没有备份目录")?)?
+                .into_temp_path();
+        }
+        fs::rename(current, &*next).context("无法移开失败的新版本")?;
+        next.disable_cleanup(false);
         fs::rename(backup, current).context("无法还原旧版本")?;
         return Err(e);
     }
@@ -117,12 +164,9 @@ fn activate(
 fn run(version: &str) -> Result<()> {
     let current = target()?;
     let parent = current.parent().context("没有安装目录")?;
-    let staging = tempfile::Builder::new()
-        .prefix(".bing-wallpaper-upgrade-")
-        .tempdir_in(parent)
-        .context("安装目录不可写")?;
+    let staging = Staging::in_parent(parent)?;
     let provider = crate::region::selected()?.context("请选择更新地区")?;
-    let next = prepare(provider, version, staging.path(), &current)?;
+    let mut next = prepare(provider, version, staging.0.as_path(), &current)?;
     println!("{STAGED}");
     std::io::stdout().flush()?;
     let mut input = std::io::stdin().lock();
@@ -131,8 +175,8 @@ fn run(version: &str) -> Result<()> {
     ensure!(commit == *b"1", "更新已取消");
     std::io::copy(&mut input, &mut std::io::sink())?;
     std::thread::sleep(Duration::from_millis(500));
-    let backup = staging.path().join("previous");
-    let result = activate(&current, &next, &backup, |p| {
+    let backup = staging.0.as_path().join("previous");
+    let result = activate(&current, &mut next, &backup, |p| {
         let mut child = command(p)
             .env("BING_WALLPAPER_CONFIRM_WINDOW", "1")
             .env("BING_WALLPAPER_UPDATED_FROM", provider.name())
@@ -158,14 +202,17 @@ fn run(version: &str) -> Result<()> {
             );
         }
         if backup.try_exists()? {
-            let recovery = staging.keep();
-            anyhow::bail!("{error:#} · {}", recovery.display());
+            anyhow::bail!("{error:#} · {}", staging.0.display());
         }
         if current.try_exists()? {
             command(&current).spawn()?;
         }
         return Err(error);
     }
+    // On Windows the old executable remains mapped during supervision.
+    // Only the replacement can retire it after observing a successful exit.
+    #[cfg(target_os = "linux")]
+    let _ = fs::remove_file(backup);
     Ok(())
 }
 pub fn last_error() -> Result<String> {
@@ -196,19 +243,65 @@ pub fn supervise(version: &str) -> Result<()> {
 mod tests {
     use super::*;
     #[test]
+    fn staging_preserves_unexpected_contents_and_recovery_files() -> Result<()> {
+        let parent = tempfile::tempdir()?;
+        let empty = Staging::in_parent(parent.path())?;
+        let location = empty.0.clone();
+        drop(empty);
+        assert!(!location.exists());
+        let stage = Staging::in_parent(parent.path())?;
+        let previous = stage.0.join("previous");
+        let unrelated = stage.0.join("other.jpg");
+        fs::write(&previous, b"old")?;
+        fs::write(&unrelated, b"original")?;
+        drop(stage);
+        assert_eq!(fs::read(previous)?, b"old");
+        assert_eq!(fs::read(unrelated)?, b"original");
+        Ok(())
+    }
+    #[test]
+    fn activation_never_removes_a_reused_temporary_name() -> Result<()> {
+        for succeeds in [false, true] {
+            let root = tempfile::tempdir()?;
+            let current = root.path().join("installed");
+            let old = root.path().join("previous");
+            let mut next = tempfile::NamedTempFile::new_in(root.path())?.into_temp_path();
+            let other = next.to_path_buf();
+            fs::write(&current, b"old")?;
+            fs::write(&next, b"new")?;
+            let result = activate(&current, &mut next, &old, |_| {
+                fs::write(&other, b"someone else's file")?;
+                ensure!(succeeds);
+                Ok(())
+            });
+            assert_eq!(result.is_ok(), succeeds);
+            drop(next);
+            assert_eq!(fs::read(other)?, b"someone else's file");
+            assert_eq!(fs::read(current)?, if succeeds { b"new" } else { b"old" });
+        }
+        Ok(())
+    }
+    #[test]
     fn failed_launch_restores_original_and_keeps_unrelated_files() {
         let temp = tempfile::tempdir().unwrap();
         let current = temp.path().join("portable");
-        let next = temp.path().join("next");
+        let mut next = tempfile::NamedTempFile::new_in(temp.path())
+            .unwrap()
+            .into_temp_path();
         let old = temp.path().join("backup");
         fs::write(&current, b"old").unwrap();
         fs::write(&next, b"new").unwrap();
         let other = temp.path().join("holiday.jpg");
         fs::write(&other, b"picture").unwrap();
-        assert!(activate(&current, &next, &old, |_| anyhow::bail!("window failed")).is_err());
+        assert!(
+            activate(&current, &mut next, &old, |_| anyhow::bail!(
+                "window failed"
+            ))
+            .is_err()
+        );
         assert_eq!(fs::read(&current).unwrap(), b"old");
         assert_eq!(fs::read(&next).unwrap(), b"new");
-        activate(&current, &next, &old, |p| {
+        activate(&current, &mut next, &old, |p| {
             ensure!(fs::read(p)? == b"new");
             Ok(())
         })

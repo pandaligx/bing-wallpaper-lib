@@ -4,14 +4,14 @@ import { createPrivateKey } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
-import { makeManifest, signManifest, verifyPublished } from "./sign-desktop-release.mjs";
+import { distributionFiles, makeManifest, signManifest, verifyPublished } from "./sign-desktop-release.mjs";
 
 const [directory, version, keyFile] = process.argv.slice(2);
 if (!directory || !version || !keyFile)
   throw Error("Usage: node scripts/publish-desktop-assets.mjs ARTIFACT_DIR VERSION ED25519_PRIVATE_PEM");
 const manifest = await makeManifest(directory, version);
 const windows = manifest.artifacts.find((file) => file.os === "windows");
-const executable = join(directory, windows.filename);
+const executable = join(directory, windows.downloadName ?? windows.filename);
 // The publishing job receives the digest verified by its prerequisite Windows job.
 // Standalone invocations verify the local executable before making any network request.
 if (process.env.GITHUB_ACTIONS === "true") {
@@ -22,10 +22,12 @@ if (process.env.GITHUB_ACTIONS === "true") {
     "$ErrorActionPreference = 'Stop'",
     "Import-Module (Join-Path $PSHOME 'Modules/Microsoft.PowerShell.Security/Microsoft.PowerShell.Security.psd1')",
     "$s = Get-AuthenticodeSignature -LiteralPath $env:WALLPAPER_SIGNED_EXE",
-    "if ($s.Status -ne 'Valid' -or $s.SignatureType -ne 'Authenticode') { throw ('Windows signature: ' + $s.Status) }",
+    "$info = (Get-Item -LiteralPath $env:WALLPAPER_SIGNED_EXE).VersionInfo",
+    "if ($env:WALLPAPER_FIXED_VERSION -and ($info.OriginalFilename -cne 'BingWallpaperLib.exe' -or $info.FileVersion -notlike ($env:WALLPAPER_FIXED_VERSION + '.*'))) { throw 'Unexpected EXE name or version' }",
+    "if ($s.Status -ne 'Valid' -or $s.SignatureType -ne 'Authenticode' -or !$s.TimeStamperCertificate) { throw ('Windows signature: ' + $s.Status) }",
   ].join("; ");
   execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", verify], {
-    env: { ...process.env, WALLPAPER_SIGNED_EXE: executable },
+    env: { ...process.env, WALLPAPER_SIGNED_EXE: executable, WALLPAPER_FIXED_VERSION: windows.downloadName ? version : "" },
     stdio: "inherit",
   });
 } else {
@@ -108,8 +110,8 @@ async function upload(site, name, bytes, body) {
 const linux = manifest.artifacts.find(asset => asset.os === "linux");
 const catalogImage = { ...linux, filename: "BingWallpaperLib-latest-x86_64.AppImage" };
 for (const site of releases) {
-  for (const asset of manifest.artifacts) {
-    const file = join(directory, asset.filename);
+  for (const asset of distributionFiles(manifest)) {
+    const file = join(directory, asset.localName);
     await upload(site, asset.filename, (await stat(file)).size, () => createReadStream(file));
   }
   await upload(site, catalogImage.filename, linux.bytes, () => createReadStream(join(directory, linux.filename)));

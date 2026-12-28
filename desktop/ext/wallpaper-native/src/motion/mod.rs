@@ -11,6 +11,7 @@ mod component;
 pub(crate) mod desktop;
 mod download;
 mod files;
+mod local_video;
 mod media;
 mod mp4;
 mod network;
@@ -19,14 +20,11 @@ mod site;
 #[cfg(test)]
 mod tests;
 
-pub(crate) fn source(name: &str) -> AppResult<String> {
-    if name.is_empty() {
-        return Ok(format!("{}/", site::ORIGIN));
-    }
-    Ok(format!("{}{}", site::ORIGIN, site::item_path(name)?))
-}
 pub(crate) fn validate_key(key: &str) -> AppResult<()> {
     files::Key::parse(key).map(|_| ())
+}
+pub(crate) fn trim() {
+    catalog::trim_index();
 }
 pub(crate) fn progress() -> Vec<serde_json::Value> {
     download::progress()
@@ -53,9 +51,9 @@ async fn resolve(name: String, local: String, refresh: bool) -> AppResult<site::
         return catalog::detail(&name, refresh).await;
     }
     tokio::task::spawn_blocking(move || {
-        let key = files::Key::parse(&local)?;
+        let key = files::Key::library(&local)?;
         ensure!(key.name == name, "motion.mismatch");
-        let mut clip = files::find(&key)?.context("motion.missingLocal")?.clip;
+        let mut clip = files::metadata(&key)?.context("motion.missingLocal")?.clip;
         clip.card.local_key = local;
         Ok(clip)
     })
@@ -82,6 +80,41 @@ impl Motion {
         })
         .await
     }
+    /// No remote requests on startup. File I/O stays outside the JS and network threads.
+    pub async fn inventory() -> Result<String, String> {
+        catalog::configure();
+        disk("Video library", || {
+            Ok(serde_json::json!({
+                "directory":catalog::directory_count(),
+                "saved":catalog::saved_count()?,
+                "local":files::local()?.len()
+            })
+            .to_string())
+        })
+        .await
+    }
+    /// Check the remote directory only after the user visits Live wallpapers.
+    pub async fn directory_size() -> Result<u32, String> {
+        request(catalog::directory_size()).await
+    }
+    /// Copy the selected video once into the current library. Never submit it to a network queue.
+    pub async fn import_video(path: String) -> Result<String, String> {
+        disk("Import video", move || {
+            let source = files::selected_path(&path)?;
+            let item = files::import_video(&source, &crate::preferences::load()?)?;
+            Ok(serde_json::to_string(&item)?)
+        })
+        .await
+    }
+    /// A key, never an arbitrary path from the queue, selects the file to show.
+    pub async fn reveal(key: String) -> Result<(), String> {
+        disk("Video folder", move || {
+            let entry =
+                files::metadata(&files::Key::library(&key)?)?.context("motion.missingLocal")?;
+            local_video::reveal(&entry.path)
+        })
+        .await
+    }
     /// The full tag index for discovery outside the mega-menu.
     pub async fn tags() -> Result<Vec<String>, String> {
         request(catalog::tags()).await
@@ -96,10 +129,14 @@ impl Motion {
         .await
     }
     /// Add/remove a favorite without affecting Bing or Spotlight.
-    pub async fn favorite(name: String, local: String) -> Result<bool, String> {
+    pub async fn favorite(name: String, local: String, save: bool) -> Result<bool, String> {
         request(async move {
-            let card = resolve(name, local, false).await?.card;
-            tokio::task::spawn_blocking(move || catalog::favorite(&card)).await?
+            let card = if save {
+                Some(resolve(name.clone(), local, false).await?.card)
+            } else {
+                None
+            };
+            tokio::task::spawn_blocking(move || catalog::favorite(&name, card)).await?
         })
         .await
     }

@@ -1,6 +1,7 @@
 import { effect, signal } from "nsh";
 import { Library, Motion } from "wallpaper-native";
-import { reportError, t } from "./preferences";
+import { FileDialog } from "nsh/desktop";
+import { applied, notify, reportError, t } from "./preferences";
 
 export interface VideoCard {
   slug: string;
@@ -48,9 +49,30 @@ export const viewer = signal<VideoCard | null>(null);
 export const directorySize = signal<number | undefined>(undefined);
 export const videoCount = signal<number | null>(null);
 export const motionHidden = signal(false);
+export const imagesSuspended = signal(false);
+export const imported = signal<VideoCard | null>(null);
+export const importing = signal(false);
+export const inventory = signal({ local: 0, saved: 0 });
+let inventoryTurn = 0;
+export async function refreshInventory() {
+  if (!Motion?.inventory) return;
+  const turn = ++inventoryTurn;
+  const raw = await Motion.inventory();
+  if (!raw || turn !== inventoryTurn) return;
+  const { local, saved, directory } = JSON.parse(raw);
+  inventory.set({ local, saved });
+  if (directory && !directorySize()) directorySize.set(directory);
+}
+export async function refreshDirectory() {
+  if (!Motion?.directorySize) return;
+  try {
+    const count = await Motion.directorySize();
+    if (count > 0) directorySize.set(count);
+  } catch { /* Keep the last desktop count when offline. */ }
+}
 export const localVersion = signal(0);
 export const savedVersion = signal(0);
-export const videoKey = (clip: Clip, track: Track) => "motion:" + clip.id + ":" + track.format + ":" + clip.card.slug;
+export const videoKey = (clip: Clip, track: Track) => clip.id === 0 ? clip.card.localKey : "motion:" + clip.id + ":" + track.format + ":" + clip.card.slug;
 export const cardId = (item: VideoCard) => item.localKey || item.slug;
 export const pixels = (track: Pick<Track,"width"|"height">) => track.width + "×" + track.height;
 
@@ -67,6 +89,8 @@ export function friendly(error: unknown) {
   if (desktopFailure.test(detail)) return t("The selected desktop is unavailable");
   if (/motion\.(decode|media|runtime)|0xc00d/i.test(detail)) return t("Cannot play this video. Try another resolution.");
   if (/motion\.missingLocal|motion\.missing\b|motion\.changed/.test(detail)) return t("File unavailable or changed");
+  if (detail.includes("motion.tooLarge")) return t("Choose a video up to 1 GiB");
+  if (detail.includes("motion.folder")) return t("Cannot open folder");
   if (detail.includes("motion.replaced")) return t("Desktop selection changed");
   if (/motion\.denied/.test(detail)) return t("MotionBGS denied access to this video");
   if (/motion\.(cover|noPreview|closed)/.test(detail)) return t("Preview unavailable");
@@ -80,8 +104,49 @@ export function motionError(error: unknown, retry?: () => void) {
   if (!label.includes(String(error))) void Promise.resolve(Library.logError("MotionBGS · " + String(error))).catch(() => {});
   reportError(label, retry);
 }
-export function openSource(slug = "") {
-  void Library.openLocation("motion-source:" + slug).catch(reportError);
+export async function revealVideo(key: string) {
+  try { await Motion.reveal(key); }
+  catch (error) { motionError(error, () => void Library.openLocation("folder").catch(reportError)); }
+}
+
+export async function importVideos(openLocal: () => boolean, dropped?: string[]) {
+  if (importing()) return;
+  importing.set(true);
+  try {
+    const paths = dropped ?? await FileDialog.openFiles({ title: t("Import videos"),
+      filters: [{ name: "MP4 · M4V · MOV", extensions: ["mp4","m4v","mov"] }] });
+    if (!paths.length) return;
+    const completed = new Map<string,VideoCard>();
+    const failures: string[] = [];
+    for (const path of new Set(paths)) {
+      try {
+        const item = JSON.parse(await Motion.importVideo(path)) as VideoCard;
+        completed.set(item.localKey,item);
+      } catch (reason) {
+        failures.push((path.split(/[\\/]/).pop() ?? "") + " · " + (/motion\.(invalidVideo|format)/.test(String(reason)) ? t("Choose a landscape MP4, MOV or M4V") : friendly(reason)));
+      }
+    }
+    if (completed.size) {
+      const preview = openLocal() && paths.length === 1;
+      imported.set(preview ? [...completed.values()][0] : null);
+      localVersion.update(v => v+1);
+      if (!failures.length && paths.length > 1) notify(t("Imported") + " · " + completed.size);
+    }
+    if (failures.length) reportError(t("Import failed") + " · " + failures.length + " · " + failures[0]);
+  } catch (e) { motionError(e); }
+  finally { importing.set(false); }
+}
+export async function setLocalVideo(key:string, display?:string) {
+  if (playerBusy()) return;
+  const play = async () => {
+    await applyVideo(key,display);
+    applied.set(true);
+    notify(t("Applied"));
+  };
+  try { await play(); }
+  catch (error) {
+    if (!offerPlayer(error, {reason:"desktop",resume:play})) motionError(error, () => void play().catch(motionError));
+  }
 }
 
 let pending = 0;
@@ -105,7 +170,7 @@ export async function initPlayer() {
 }
 export function watchPlayer() {
   effect(() => {
-    if (!player().key) return;
+    if (!player().key || motionHidden()) return;
     const timer = setInterval(() => { void refreshPlayer().catch(motionError); }, 2800);
     return () => clearInterval(timer);
   });

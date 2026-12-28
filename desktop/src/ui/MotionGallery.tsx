@@ -1,14 +1,15 @@
 import { computed, effect, linkedSignal, List, signal, View, windowSize } from "nsh";
 import type { ListRef, ViewRef } from "nsh";
 import { Button } from "nsh/base";
+import { page as currentPage } from "../library";
 import { Motion } from "wallpaper-native";
-import { directorySize, friendly, localVersion, openSource, motionError, nextRequest, savedVersion, videoCount,
+import { directorySize, friendly, localVersion, imported, importing, imagesSuspended, refreshDirectory, refreshInventory, motionError, nextRequest, savedVersion, videoCount,
   viewer, player, playerBusy, controlPlayer, cardId, refreshPlayer, type Topic, type VideoCard, type VideoPage } from "../motion";
 import { closeSearch, query } from "../search";
 import { motionSearch, motionTopic, smoothWheel, t, uiFontSize } from "../preferences";
 import { Thumbnail } from "./Thumbnail";
 import { Text } from "./Text";
-import { Action } from "./Action";
+import { Action, BackToTop } from "./Action";
 import { GlassToolbar, captionShade, glass, PhotoLens } from "./Glass";
 import { Icon } from "./Icon";
 import { MotionPicker } from "./MotionPicker";
@@ -21,7 +22,7 @@ const tags = signal<string[]>([]);
 const fetchingTags = signal(false);
 const category = signal("home");
 const subcategory = signal("");
-const shelf = signal<"" | "local" | "saved">("");
+const shelf = computed(() => currentPage() === "local" ? "local" : currentPage() === "favorites" ? "saved" : "");
 const isTag = (name: string) => name.startsWith("tag:");
 const label = (tag: string) => tag.replace(/^tag:/, "").split("-").map(s => s.slice(0,1).toUpperCase() + s.slice(1)).join(" ");
 const group = computed(() => groups().find(item => item.key === category()));
@@ -37,7 +38,6 @@ async function fetchTags() {
 }
 function select(key: string, child = "") {
   closeSearch();
-  shelf.set("");
   category.set(key);
   subcategory.set(child);
 }
@@ -48,9 +48,9 @@ function browseTag(key: string) {
   else if (parent) select(parent.key, name);
   else select("home", name);
 }
-function CardsHeader(props: { width:number; stale:boolean; busy:boolean; refresh:()=>void }) {
-  const compact = () => props.width < 606;
-  const narrow = () => props.width < 436;
+type Shortcuts = {navigate:(page:"favorites"|"local")=>void;importLocal:()=>void};
+function CardsHeader(props: Shortcuts & { width:number; stale:boolean; busy:boolean; refresh:()=>void }) {
+  const narrow = () => props.width < 425 * uiFontSize()/12;
   const choices = computed(() => [
     { title:t("Featured"), value:"home" },
     { title:"4K", value:"4k" },
@@ -77,31 +77,22 @@ function CardsHeader(props: { width:number; stale:boolean; busy:boolean; refresh
       ...more.map(item => ({ ...item, group:additional })),
     ];
   });
-  const toggle = (name: "local" | "saved") => {
-    closeSearch();
-    shelf.set(shelf() === name ? "" : name);
-  };
   const controls = () => <GlassToolbar label={t("Live wallpapers")} plain>
-    <Action small id="motion-saved" icon="heart" label={t("Favorites")} filled={shelf() === "saved"}
-      selected={shelf() === "saved"} press={() => toggle("saved")} />
-    <Action small id="motion-local" icon="hard-drive" label={t("Downloaded videos")} selected={shelf() === "local"}
-      press={() => toggle("local")} />
+    <Action small id="motion-import" icon="plus" label={t(importing() ? "Importing videos" : "Import videos")}
+      disabled={importing()} press={props.importLocal} />
+    <Action small id="motion-saved" icon="heart" label={t("Favorites")} press={() => props.navigate("favorites")} />
+    <Action small id="motion-local" icon="hard-drive" label={t("Local library")} press={() => props.navigate("local")} />
     <Action small id="motion-refresh" icon="refresh-cw" label={t("Refresh wallpaper list")}
       disabled={props.busy} press={props.refresh} />
   </GlassToolbar>;
-  const field = () => Math.min(175 * uiFontSize()/12, Math.max(62,
-    (props.width - (narrow() ? 18 : compact() ? 140 : 250)) / 2));
+  const field = () => Math.min(185 * uiFontSize()/12, Math.max(62,
+    (props.width - (narrow() ? 18 : 169)) / 2));
   return <View class="gap-1">
+    <If when={!shelf()}>
     <View class="flex-row items-center gap-2">
-      <If when={!compact()}><Button testID="motion-source" accessibilityLabel={t("Open on MotionBGS")}
-        class="h-7 flex-row items-center gap-1 rounded-lg px-1 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
-        onPress={() => openSource()}>
-        <Text class="text-xs font-semibold text-foreground">MotionBGS</Text>
-        <Icon name="external-link" size={11} ink="muted-foreground" />
-      </Button></If>
-      <MotionPicker id="motion-category" label={t("Categories")} value={shelf() ? "" : category()}
+      <MotionPicker id="motion-category" label={t("Categories")} value={category()}
         items={choices()} choose={value => select(value)} width={field()} />
-      <MotionPicker id="motion-topic" label={t("All tags")} value={shelf() ? "" : subcategory() || "*"}
+      <MotionPicker id="motion-topic" label={t("All tags")} value={subcategory() || "*"}
         items={children()} searchable prepare={() => void fetchTags()}
         choose={value => {
           if (value === "*") select(category());
@@ -110,13 +101,13 @@ function CardsHeader(props: { width:number; stale:boolean; busy:boolean; refresh
         }} width={field()} />
       <If when={!narrow()}><View class="min-w-0 flex-1"/>{controls()}</If>
     </View>
-    <If when={narrow() || props.stale || !!shelf()}>
+    <If when={narrow() || props.stale}>
       <View class="min-w-0 flex-row items-center gap-1">
-        <If when={!!shelf()}><Text class="text-xs text-foreground line-clamp-1">{t(shelf() === "saved" ? "Favorites" : "Downloaded videos")}</Text></If>
         <If when={props.stale}><Text class="text-xs text-muted-foreground line-clamp-1">{t("Cached results")}</Text></If>
         <View class="min-w-0 flex-1" />
         <If when={narrow()}>{controls()}</If>
       </View>
+    </If>
     </If>
     <If when={player().key || player().restorePending}>
       <View class="h-8 flex-row items-center gap-2 rounded-xl pl-3 pr-1" style={glass("cell")}>
@@ -135,10 +126,11 @@ function CardsHeader(props: { width:number; stale:boolean; busy:boolean; refresh
 function MotionTile(props: { item:VideoCard; open:(card:VideoCard, opener?:ViewRef)=>void; revision:number }) {
   const current = computed(() => cardId(props.item));
   const hovered = linkedSignal(() => { void current(); return false; });
-  const image = linkedSignal(() => { void current(); return ""; });
+  const image = linkedSignal(() => { void current(); void imagesSuspended(); return ""; });
   const missing = linkedSignal(() => { void current(); return false; });
   let opener: ViewRef | undefined;
   effect(() => {
+    if (imagesSuspended()) return;
     const item = props.item, id = nextRequest();
     void props.revision;
     let live = true;
@@ -147,7 +139,7 @@ function MotionTile(props: { item:VideoCard; open:(card:VideoCard, opener?:ViewR
     // outstanding transfers and requests still waiting for a network slot.
     const timer = setTimeout(() => {
       started = true;
-      void Motion.poster(id, item.slug, item.cover).then(src => {
+      void Motion.poster(id, item.localKey || item.slug, item.cover).then(src => {
         if (live) { image.set(src); missing.set(false); }
       }).catch(() => { if (live) missing.set(true); });
     }, 45);
@@ -168,7 +160,7 @@ function MotionTile(props: { item:VideoCard; open:(card:VideoCard, opener?:ViewR
     </If>
     <If when={!image() || missing()}>
       <View class="absolute inset-0 items-center justify-center" style={{ pointerEvents:"none" }}>
-        <Icon name={missing() ? "circle-alert" : "video-frame"} ink="muted-foreground" size={20} />
+        <Icon name={missing() && !props.item.localKey ? "circle-alert" : "video-frame"} ink="muted-foreground" size={20} />
       </View>
     </If>
     <If when={hovered() && !!image() && !missing()}>
@@ -190,7 +182,7 @@ function MotionTile(props: { item:VideoCard; open:(card:VideoCard, opener?:ViewR
   </Button>;
 }
 
-export function MotionGallery(props: {sidebarWidth:number}) {
+export function MotionGallery(props: Shortcuts & {sidebarWidth:number}) {
   const rows = signal<VideoCard[]>([]), busy = signal(false), more = signal(false);
   const failure = signal(""), stale = signal(false), revision = signal(0), atTop = signal(true);
   const section = computed(() => query() ? (shelf() || "index") + "/" + query() : scope());
@@ -206,8 +198,11 @@ export function MotionGallery(props: {sidebarWidth:number}) {
     if (!current || !rows().length || current.includes("/") || current === "local" || current === "saved") return;
     memory.delete(current);
     memory.set(current, {items:rows(),page,more:more(),at:visible,stale:stale(),time:Date.now()});
-    if (memory.size > 5) memory.delete(memory.keys().next().value!);
+    if (memory.size > 3) memory.delete(memory.keys().next().value!);
   };
+  function updateScroll(y:number) {
+    atTop.set(y <= 12);
+  }
   function restore(index:number) {
     const change = epoch;
     setTimeout(() => {
@@ -220,7 +215,7 @@ export function MotionGallery(props: {sidebarWidth:number}) {
     if (!live || (append && (busy() || !more() || !!failure() || current !== section()))) return;
     const turn = ++epoch, key = scope(), search = query();
     const number = append ? page + 1 : 1;
-    const position = append || refresh ? visible : 0;
+    const position = append || refresh || shelf() ? visible : 0;
     busy.set(true);
     failure.set("");
     if (!append) videoCount.set(null);
@@ -245,6 +240,11 @@ export function MotionGallery(props: {sidebarWidth:number}) {
       videoCount.set(result.total ?? rows().length);
       if (result.directorySize) directorySize.set(result.directorySize);
       if (!append) restore(position);
+      if (shelf() === "local" && imported()) {
+        const added=imported();
+        imported.set(null);
+        if (added) viewer.set(added);
+      }
     } catch (error) {
       if (live && turn === epoch) failure.set(friendly(error));
     } finally {
@@ -270,6 +270,7 @@ export function MotionGallery(props: {sidebarWidth:number}) {
         page = last.page;
         visible = last.at;
         rows.set(last.items);
+        videoCount.set(last.items.length);
         more.set(last.more);
         busy.set(false);
         restore(visible);
@@ -286,6 +287,14 @@ export function MotionGallery(props: {sidebarWidth:number}) {
       if (name === section() && !(shelf()==="saved" && viewer())) visit(false);
     },0);
     return () => clearTimeout(timer);
+  });
+  effect(() => {
+    if (shelf()) return;
+    const timer=setTimeout(refreshDirectory, 300);
+    return () => clearTimeout(timer);
+  });
+  effect(() => {
+    if (imagesSuspended()) memory.clear();
   });
   effect(() => {
     const cols=count();
@@ -325,7 +334,8 @@ export function MotionGallery(props: {sidebarWidth:number}) {
     void load(append,true);
   };
   return <View class="flex-1 gap-2" testID="motion-gallery">
-    <CardsHeader width={width()} stale={stale()} busy={busy()} refresh={() => visit(true)} />
+    <CardsHeader width={width()} stale={stale()} busy={busy()} navigate={props.navigate} importLocal={props.importLocal}
+      refresh={() => { visit(true); void refreshInventory().catch(motionError); if (!shelf()) refreshDirectory(); }} />
     <If when={rows().length===0}>
       <View class="flex-1 items-center justify-center gap-2" accessibilityLiveRegion="polite">
         <Icon name={failure() ? "circle-alert" : "video-frame"} ink="muted-foreground" size={25} />
@@ -338,10 +348,12 @@ export function MotionGallery(props: {sidebarWidth:number}) {
         smoothWheel={smoothWheel()} class="flex-1" numColumns={count()}
         contentStyle={{gap:7}} estimatedItemSize={Math.round(width()/count()*9/16)}
         onLoadMore={() => { if (!viewer()) void load(true); }} loadMoreThreshold={0.85}
+        scrollEventThrottle={48}
+        onScroll={({offset}) => updateScroll(offset.y)} onScrollEnd={({offset}) => updateScroll(offset.y)}
         onViewableItemsChange={({viewableItems}) => {
           if (viewableItems.length) {
             visible = viewableItems[0].index;
-            atTop.set(visible < count()*2);
+            if (visible>0) atTop.set(false);
           }
         }}
         footer={<If when={busy() || more() || !!failure()}>
@@ -354,13 +366,11 @@ export function MotionGallery(props: {sidebarWidth:number}) {
         {(item) => <MotionTile item={item()} revision={revision()} open={(card,ref) => { opener=ref; viewer.set(card); }} />}
       </List>
       <If when={!atTop()}>
-        <View class="absolute right-3 bottom-3 rounded-full" style={glass("floating")}>
-          <Action id="motion-back-top" onGlass icon="arrow-up" label={t("Back to top")} press={() => restore(0)} />
-        </View>
+        <BackToTop id="motion-back-top" press={() => { atTop.set(true); restore(0); }} />
       </If>
     </If>
     <If when={viewer()}>
-      {(item) => <MotionViewer card={item()} previous={currentIndex()>0} next={currentIndex()+1<rows().length}
+      {(item) => <MotionViewer card={item()} fromFavorites={shelf()==="saved"} previous={currentIndex()>0} next={currentIndex()+1<rows().length}
         step={step} close={dismiss} />}
     </If>
   </View>;

@@ -1,4 +1,5 @@
 import { Text } from "./Text";
+import { t } from "../preferences";
 import { signal, View, windowSize } from "nsh";
 import type { ViewRef } from "nsh";
 import { Button, Tooltip } from "nsh/base";
@@ -10,6 +11,8 @@ interface ActionProps {
   count?: number;
   small?: boolean;
   onGlass?: boolean;
+  floating?: boolean;
+  withLabel?: boolean;
   label: string;
   shortLabel?: string;
   press: () => void;
@@ -33,7 +36,7 @@ export function ActionHint(props: { label: string; id?: string }) {
 }
 
 export function Action(props: ActionProps) {
-  const hasText = () => !props.icon || !!props.row;
+  const hasText = () => !props.icon || !!props.row || !!props.withLabel;
   const lens = props.onGlass || (!props.row && !props.icon) ? glassPress(!props.dialogLayout) : undefined;
   const hover = props.onGlass ? signal(false) : undefined;
   const base =
@@ -62,8 +65,8 @@ export function Action(props: ActionProps) {
         (props.row
           ? (props.wrapLabel ? "min-h-7 " : "h-7 ") + "min-w-0 gap-2 px-2 "
           : hasText()
-            ? "min-h-7 justify-center px-2 "
-            : "h-7 w-7 justify-center ") +
+            ? "min-h-7 justify-center gap-1 px-2 "
+            : props.floating ? "h-9 w-9 justify-center " : "h-7 w-7 justify-center ") +
         (props.onGlass
           ? "rounded-full"
           : props.primary ? (props.destructive ? "bg-danger-fill" : "bg-primary")
@@ -71,14 +74,14 @@ export function Action(props: ActionProps) {
           : "hover:bg-accent active:bg-sidebar-accent")
       }
     >
-      {lens && props.onGlass ? <PhotoLens pressed={lens.held()} pointer={lens.pointer()} />
+      {lens && props.onGlass ? <PhotoLens large={props.floating} pressed={lens.held()} pointer={lens.pointer()} />
         : lens && !props.dialogLayout && !props.primary && !props.selected ? <GlassFace radius={14} pressed={lens.held()} pointer={lens.pointer()} /> : null}
       {hover ? <View importantForAccessibility="no-hide-descendants" style={{ pointerEvents: "none" }}
         class={"absolute inset-0 rounded-full transition-colors duration-150 " + (hover() ? "bg-black/5" : "bg-transparent")} /> : null}
       {props.icon ? (
         <Icon
           name={props.icon}
-          size={props.small ? 14 : 16}
+          size={props.small ? 14 : props.floating ? 19 : 16}
           filled={props.filled}
           ink={
             props.onGlass
@@ -103,7 +106,7 @@ export function Action(props: ActionProps) {
       ) : null}
       {props.count !== undefined ? (
         <View class="ml-auto min-w-5 items-center rounded-full bg-muted px-1">
-          <Text class="text-xs text-muted-foreground">{props.count}</Text>
+          <Text testID={props.id ? props.id + "-count" : undefined} class="text-xs text-muted-foreground">{props.count}</Text>
         </View>
       ) : null}
       <If when={props.disclosure !== undefined}>
@@ -115,6 +118,15 @@ export function Action(props: ActionProps) {
 
 export function GlassAction(props: ActionProps) {
   return <Action {...props} onGlass />;
+}
+
+/** A named floating layer above all virtualized rows, including sticky headers. */
+export function BackToTop(props:{ id:string; press:()=>void }) {
+  return <View class="absolute bottom-3 right-4 rounded-full" style={{
+    zIndex:20, boxShadow:"0 3px 10px rgba(6,16,33,.28), 0 0 0 0.75px rgba(255,255,255,.43)"
+  }}>
+    <GlassAction floating id={props.id} icon="arrow-up" label={t("Back to top")} press={props.press}/>
+  </View>;
 }
 
 // Two equal actions share a row. A third takes its own row, as in a Glisse alert.

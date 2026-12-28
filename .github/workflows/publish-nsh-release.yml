@@ -62,11 +62,15 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $releaseRef = [regex]::Escape("refs/tags/v$env:VERSION")
           if ($env:VERSION -notmatch '^\d+\.\d+\.\d+$' -or $env:GITHUB_REF -cnotmatch "^$releaseRef(-publish\.[1-9][0-9]*)?$" -or $env:EXPECTED -notmatch '^[0-9a-fA-F]{64}$') { throw 'Invalid tag or signed file digest' }
-          $name = "BingWallpaperLib-v$env:VERSION-windows-x64.exe"
+          $name = if ($env:VERSION -match '^0\.3\.[0-5]$') { "BingWallpaperLib-v$env:VERSION-windows-x64.exe" } else { 'BingWallpaperLib.exe' }
           gh release download "v$env:VERSION" --repo $env:GITHUB_REPOSITORY --pattern $name --dir signed-windows
           if ($LASTEXITCODE) { throw 'The signed Windows attachment is required' }
           $file = Join-Path 'signed-windows' $name
           if ((Get-FileHash -LiteralPath $file).Hash -ine $env:EXPECTED) { throw 'Signed Windows digest differs from the approved file' }
+          if ($name -eq 'BingWallpaperLib.exe') {
+            $info = (Get-Item -LiteralPath $file).VersionInfo
+            if ($info.OriginalFilename -cne $name -or $info.FileVersion -notlike "$env:VERSION.*") { throw 'Incorrect Windows executable name or version' }
+          }
           $signature = Get-AuthenticodeSignature -LiteralPath $file
           if ($signature.Status -ne 'Valid' -or $signature.SignatureType -ne 'Authenticode' -or !$signature.TimeStamperCertificate) { throw "Windows signature: $($signature.Status)" }
           "sha256=$((Get-FileHash -LiteralPath $file).Hash)" >> $env:GITHUB_OUTPUT
@@ -162,13 +166,28 @@ jobs:
             gh release upload "$tag" "$dir/$name#Classic updater · manual migration" --repo "$GITHUB_REPOSITORY"
           fi
           assets | jq -e --arg n "$name" --arg h "sha256:$sha" '.assets | any(.name==$n and .digest==$h)'
-      - name: Open the GitHub draft after both final attachments match
+      - name: Verify the signed EXE, legacy alias and Linux download before opening the draft
+        env:
+          VERIFIED_WINDOWS_SHA256: ${{ needs.windows-signature.outputs.sha256 }}
         shell: bash
         run: |
           set -euo pipefail
           tag="v$VERSION"
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets,isDraft > "$RUNNER_TEMP/release-assets.json"
           if jq -e .isDraft "$RUNNER_TEMP/release-assets.json" >/dev/null; then
+            windows="BingWallpaperLib.exe"
+            if [[ "$VERSION" =~ ^0\.3\.[0-5]$ ]]; then windows="BingWallpaperLib-$tag-windows-x64.exe"; fi
+            legacy="BingWallpaperLib-$tag-windows-x64.exe"
+            windows_digest=$(sha256sum "release-files/$windows" | cut -d' ' -f1)
+            [[ "$windows_digest" == "${VERIFIED_WINDOWS_SHA256,,}" ]]
+            jq -e --arg n "$windows" --arg d "sha256:$windows_digest" '[.assets[] | select(.name==$n and .digest==$d)] | length==1' "$RUNNER_TEMP/release-assets.json" >/dev/null
+            if [[ "$legacy" != "$windows" ]]; then
+              if ! jq -e --arg n "$legacy" '.assets | any(.name==$n)' "$RUNNER_TEMP/release-assets.json" >/dev/null; then
+                alias_dir=$(mktemp -d "$RUNNER_TEMP/windows-compat-XXXXXX")
+                cp "release-files/$windows" "$alias_dir/$legacy"
+                gh release upload "$tag" "$alias_dir/$legacy#Compatibility download for 0.3.0–0.3.5" --repo "$GITHUB_REPOSITORY"
+              fi
+            fi
             linux="BingWallpaperLib-$tag-linux-x86_64.AppImage"
             linux_digest=sha256:$(sha256sum "release-files/$linux" | cut -d' ' -f1)
             if ! jq -e --arg n "$linux" --arg d "$linux_digest" '.assets | any(.name==$n and .digest==$d)' "$RUNNER_TEMP/release-assets.json" >/dev/null; then
@@ -177,7 +196,8 @@ jobs:
               gh release upload "$tag" "release-files/$linux" --repo "$GITHUB_REPOSITORY"
             fi
             gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets > "$RUNNER_TEMP/release-assets.json"
-            for name in "BingWallpaperLib-$tag-windows-x64.exe" "$linux"; do
+            jq -e --arg n "$legacy" --arg d "sha256:$windows_digest" '[.assets[] | select(.name==$n and .digest==$d)] | length==1' "$RUNNER_TEMP/release-assets.json" >/dev/null
+            for name in "$windows" "$linux"; do
               digest=sha256:$(sha256sum "release-files/$name" | cut -d' ' -f1)
               jq -e --arg n "$name" --arg d "$digest" '[.assets[] | select(.name==$n and .digest==$d)] | length==1' "$RUNNER_TEMP/release-assets.json" >/dev/null
             done

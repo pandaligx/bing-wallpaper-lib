@@ -60,6 +60,10 @@ struct Artifact {
     arch: String,
     minimum_system: String,
     filename: String,
+    // NSH 0.3.0–0.3.5 require the exact versioned filename. Both names
+    // refer to one signed payload, so an older reader can ignore this field.
+    #[serde(default)]
+    download_name: Option<String>,
     bytes: u64,
     sha256: String,
 }
@@ -130,6 +134,37 @@ fn platform_package() -> Result<(&'static str, &'static str, &'static str)> {
     })
 }
 
+const WINDOWS_EXE: &str = "BingWallpaperLib.exe";
+
+fn platform_asset<'a>(
+    manifest: &'a Manifest,
+    expected: &Version,
+    (os, arch, suffix): (&str, &str, &str),
+) -> Result<(&'a Artifact, &'a str)> {
+    let mut candidates = manifest
+        .artifacts
+        .iter()
+        .filter(|a| a.os == os && a.arch == arch);
+    let asset = candidates.next().context("清单缺少当前平台")?;
+    ensure!(
+        candidates.next().is_none()
+            && asset.bytes > 0
+            && asset.sha256.len() == 64
+            && asset.sha256.bytes().all(|b| b.is_ascii_hexdigit()),
+        "发行附件元数据无效"
+    );
+    let versioned = format!("BingWallpaperLib-v{expected}-{suffix}");
+    let windows = (os, arch) == ("windows", "x64");
+    let name = match asset.download_name.as_deref() {
+        Some(WINDOWS_EXE) if windows && asset.filename == versioned => WINDOWS_EXE,
+        None if asset.filename == versioned || (windows && asset.filename == WINDOWS_EXE) => {
+            &asset.filename
+        }
+        _ => bail!("发行附件名称无效"),
+    };
+    Ok((asset, name))
+}
+
 pub async fn check(source: Source, download: bool) -> Result<String> {
     match check_release(source, download).await {
         Err(e) if e.is::<crate::regional_http::Limited>() => {
@@ -177,25 +212,16 @@ async fn check_release(source: Source, download: bool) -> Result<String> {
         .filter(|s| !s.is_empty())
         .context("此测试构建未配置正式更新公钥")?;
     let manifest = verified(&bytes, &URL_SAFE_NO_PAD.decode(key)?, &expected)?;
-    let (os, arch, suffix) = platform_package()?;
-    let filename = format!("BingWallpaperLib-v{expected}-{suffix}");
-    let mut candidates = manifest
-        .artifacts
-        .iter()
-        .filter(|a| a.os == os && a.arch == arch);
-    let asset = candidates.next().context("清单缺少当前平台")?;
+    let (asset, filename) = platform_asset(&manifest, &expected, platform_package()?)?;
+    let download_url = attachment(&release, filename)?;
     ensure!(
-        candidates.next().is_none()
-            && asset.filename == filename
-            && asset.bytes > 0
-            && asset.sha256.len() == 64
-            && asset.sha256.bytes().all(|b| b.is_ascii_hexdigit()),
-        "发行附件元数据无效"
-    );
-    ensure!(
-        allowed(source, &Url::parse(attachment(&release, &filename)?)?),
+        allowed(source, &Url::parse(download_url)?),
         "发行附件来自其他地区"
     );
+    let notes = match source {
+        Source::GitCode => &manifest.notes.zh,
+        Source::GitHub => &manifest.notes.en,
+    };
     if download {
         use fs2::FileExt;
         let root = crate::paths::app_data_dir()?
@@ -210,7 +236,7 @@ async fn check_release(source: Source, download: bool) -> Result<String> {
             .truncate(false)
             .open(root.join("update.lock"))?;
         lock.try_lock_exclusive().context("更新包正在下载")?;
-        let target = root.join(&filename);
+        let target = root.join(filename);
         crate::paths::write_atomic(&root.join("signed-release.json"), &bytes)?;
         let expected_bytes = asset.bytes;
         let expected_hash = asset.sha256.clone();
@@ -220,16 +246,11 @@ async fn check_release(source: Source, download: bool) -> Result<String> {
             .await??
         {
             return Ok(
-                serde_json::json!({"state":"staged","version":expected.to_string(),"path":target})
+                serde_json::json!({"state":"staged","version":expected.to_string(),"minimum":asset.minimum_system,"bytes":asset.bytes,"notes":notes,"path":target})
                     .to_string(),
             );
         }
-        let origin = crate::transfer::probe(
-            &client,
-            attachment(&release, &filename)?,
-            Some(expected_bytes),
-        )
-        .await?;
+        let origin = crate::transfer::probe(&client, download_url, Some(expected_bytes)).await?;
         let staging = crate::transfer::fetch(&origin, &root, "update.partial").await?;
         let path = tokio::task::spawn_blocking(move || {
             let temporary = tempfile::TempPath::try_from_path(staging)?;
@@ -239,11 +260,11 @@ async fn check_release(source: Source, download: bool) -> Result<String> {
         })
         .await??;
         return Ok(
-            serde_json::json!({"state":"staged","version":expected.to_string(),"path":path})
+            serde_json::json!({"state":"staged","version":expected.to_string(),"minimum":asset.minimum_system,"bytes":asset.bytes,"notes":notes,"path":path})
                 .to_string(),
         );
     }
-    Ok(serde_json::json!({"state":"available","version":expected.to_string(),"minimum":asset.minimum_system,"bytes":asset.bytes,"provider":source.name()}).to_string())
+    Ok(serde_json::json!({"state":"available","version":expected.to_string(),"notes":notes,"minimum":asset.minimum_system,"bytes":asset.bytes,"provider":source.name()}).to_string())
 }
 
 /// Only the replacement process launched by the update supervisor announces this release.
@@ -276,7 +297,7 @@ pub fn installed_notes() -> Result<String> {
 pub(crate) fn copy_verified(
     source: Source,
     version_text: &str,
-    destination: &std::path::Path,
+    destination: &mut tempfile::NamedTempFile,
 ) -> Result<()> {
     let expected = Version::parse(version_text)?;
     ensure!(
@@ -295,16 +316,12 @@ pub(crate) fn copy_verified(
         .with_context(|| format!("读取已下载的更新清单 {}", manifest_path.display()))?;
     ensure!(envelope.len() <= LIMIT, "清单过大");
     let manifest = verified(&envelope, &URL_SAFE_NO_PAD.decode(key)?, &expected)?;
-    let (os, arch, suffix) = platform_package()?;
-    let name = format!("BingWallpaperLib-v{expected}-{suffix}");
-    let mut rows = manifest
-        .artifacts
-        .iter()
-        .filter(|a| a.os == os && a.arch == arch && a.filename == name);
-    let asset = rows.next().context("未找到本平台附件")?;
-    ensure!(rows.next().is_none() && asset.bytes > 0, "发行清单无效");
-    std::fs::copy(root.join(name), destination)?;
-    verify_file(destination, asset.bytes, &asset.sha256)
+    let (asset, name) = platform_asset(&manifest, &expected, platform_package()?)?;
+    let mut staged = std::fs::File::open(root.join(name))?;
+    ensure!(staged.metadata()?.len() == asset.bytes, "更新包长度不匹配");
+    std::io::copy(&mut staged, destination.as_file_mut())?;
+    destination.as_file().sync_all()?;
+    verify_file(destination.path(), asset.bytes, &asset.sha256)
 }
 
 fn reuse_staged(path: &std::path::Path, length: u64, digest: &str) -> Result<bool> {
@@ -341,6 +358,54 @@ fn verify_file(path: &std::path::Path, length: u64, digest: &str) -> Result<()> 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn fixed_windows_name_keeps_legacy_alias_and_is_never_a_path() {
+        let version = Version::new(0, 3, 6);
+        let windows = ("windows", "x64", "windows-x64.exe");
+        let linux = ("linux", "x86_64", "linux-x86_64.AppImage");
+        let legacy = "BingWallpaperLib-v0.3.6-windows-x64.exe";
+        let mut row = serde_json::json!({
+          "os": "windows", "arch":"x64", "minimumSystem":"10.0.17763",
+          "filename":legacy, "sha256":"9".repeat(64), "bytes":16,
+        });
+        let selected = |rows: serde_json::Value, platform| {
+            let manifest: Manifest = serde_json::from_value(serde_json::json!({
+                "format":1, "version":"0.3.6", "artifacts":rows,
+            }))
+            .unwrap();
+            platform_asset(&manifest, &version, platform).map(|(_, name)| name.to_owned())
+        };
+        let pick = |row: &serde_json::Value| selected(serde_json::json!([row]), windows);
+        assert_eq!(pick(&row).unwrap(), legacy);
+        row["downloadName"] = WINDOWS_EXE.into();
+        assert_eq!(pick(&row).unwrap(), WINDOWS_EXE);
+        assert!(selected(serde_json::json!([row, row]), windows).is_err());
+        for invalid in [
+            "../BingWallpaperLib.exe",
+            r"C:\other.exe",
+            "BingWallpaperLib-v0.3.5-windows-x64.exe",
+            "other.exe",
+            "",
+        ] {
+            row["downloadName"] = invalid.into();
+            assert!(pick(&row).is_err());
+            row["downloadName"] = WINDOWS_EXE.into();
+            row["filename"] = invalid.into();
+            assert!(pick(&row).is_err());
+            row["filename"] = legacy.into();
+        }
+        row["downloadName"] = serde_json::Value::Null;
+        row["filename"] = WINDOWS_EXE.into();
+        assert_eq!(pick(&row).unwrap(), WINDOWS_EXE);
+        row["os"] = "linux".into();
+        row["arch"] = "x86_64".into();
+        assert!(selected(serde_json::json!([row]), linux).is_err());
+        row["filename"] = "BingWallpaperLib-v0.3.6-linux-x86_64.AppImage".into();
+        assert!(selected(serde_json::json!([row]), linux).is_ok());
+        row["downloadName"] = WINDOWS_EXE.into();
+        assert!(selected(serde_json::json!([row]), linux).is_err());
+    }
+
     #[test]
     fn rejects_corrupt_or_incomplete_update_files() {
         use sha2::{Digest, Sha256};

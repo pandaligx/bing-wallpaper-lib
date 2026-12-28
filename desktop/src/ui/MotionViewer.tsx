@@ -1,9 +1,8 @@
 import { computed, createMotion, effect, keymap, linkedSignal, reduceMotion, signal, Video, View, windowSize } from "nsh";
 import { Button, Dialog } from "nsh/base";
-import { currentWindow } from "nsh/desktop";
 import { Motion } from "wallpaper-native";
 import { active, download, jobs, transfers, videoPhoto } from "../library";
-import { friendly, motionError, motionHidden, offerPlayer, repair, nextRequest, openSource, pixels, player, playerBusy,
+import { friendly, motionError, motionHidden, imagesSuspended, offerPlayer, repair, nextRequest, revealVideo, setLocalVideo, pixels, player, playerBusy,
   savedVersion, videoKey, type Clip, type VideoCard } from "../motion";
 import { photoMotion, preferences, t, uiFontSize } from "../preferences";
 import { Action, GlassAction } from "./Action";
@@ -36,27 +35,29 @@ function LoadingVideo() {
   </View>;
 }
 export function MotionViewer(props: {
-  card:VideoCard; previous:boolean; next:boolean; step:(by:number)=>void; close:()=>void;
+  card:VideoCard; fromFavorites:boolean; previous:boolean; next:boolean; step:(by:number)=>void; close:()=>void;
 }) {
-  const opened = currentWindow();
-  const minimized = signal(opened.state()?.minimized ?? false);
   const fallback = linkedSignal(() => { void props.card; return false; });
   const retry = linkedSignal(() => { void props.card; return 0; });
   const reset = <T,>(initial:T) => linkedSignal<T>(() => { void props.card; void retry(); return initial; });
   const clip = reset<Clip | null>(null);
-  const uri = reset(""), error = reset(""), quality = reset("");
+  const uri = linkedSignal(() => { void props.card; void retry(); void imagesSuspended(); return ""; });
+  const loaded = linkedSignal(() => { void props.card; void retry(); void imagesSuspended(); return false; });
+  const error = reset(""), quality = reset("");
   const poster = linkedSignal(() => props.card.posterUri || "");
   effect(() => {
     const card = props.card;
-    if (card.posterUri) return;
+    if (card.posterUri || imagesSuspended()) return;
     const id = nextRequest();
     let cancelled = false;
-    void Motion.poster(id, card.slug, card.cover).then(src => {
+    void Motion.poster(id, card.localKey || card.slug, card.cover).then(src => {
       if (!cancelled) poster.set(src);
     }).catch(() => {});
     return () => { cancelled=true; Motion.cancelPoster(id); };
   });
-  const saved = reset(false), saving = reset(false), paused = reset(false), loaded = reset(false);
+  const saved = linkedSignal(() => { void props.card; return props.fromFavorites; });
+  const saving = linkedSignal(() => { void props.card; return false; }), paused = reset(false);
+  let mutation = 0;
   const choice = computed(() => clip()?.tracks.find(track => track.format === quality()));
   const selected = computed(() => {
     const data = clip(), option = choice();
@@ -76,12 +77,13 @@ export function MotionViewer(props: {
   let live = true;
   let closeButton:import("nsh").ViewRef | undefined;
   useDialogBackdrop(18);
-  effect(() => opened.on("modeChange",e => minimized.set(e.minimized)));
   effect(() => () => { live=false; attempt++; Motion.focus(0); });
   effect(() => {
+    if (imagesSuspended()) return;
     const item=props.card, name=item.slug, local=item.localKey || "";
     const force=fallback(), turn=++attempt, ticket=nextRequest(), refresh=retry()>0 && !force;
     const current=() => live && turn===attempt;
+    const atStart = mutation;
     Motion.focus(ticket);
     // Details and playback are independent: a missing codec doesn't hide the MP4.
     void Motion.detail(name,local,refresh).then(raw => {
@@ -89,7 +91,7 @@ export function MotionViewer(props: {
       const result=JSON.parse(raw) as { clip:Clip; saved:boolean };
       const format=chooseTrack(result.clip,local);
       clip.set(result.clip);
-      saved.set(result.saved);
+      if (atStart===mutation) saved.set(result.saved);
       quality.set(format?.format || "");
     }).catch(reason => { if (current()) error.set(friendly(reason)); });
     async function load() {
@@ -110,7 +112,7 @@ export function MotionViewer(props: {
     return () => { if (current()) { attempt++; Motion.focus(0); } };
   });
   effect(() => {
-    if (!uri() || loaded() || error() || minimized() || motionHidden()) return;
+    if (!uri() || loaded() || error() || motionHidden()) return;
     const timer = setTimeout(fail,14000);
     return () => clearTimeout(timer);
   });
@@ -127,19 +129,27 @@ export function MotionViewer(props: {
     error.set(t("Cannot play this video. Try another resolution."));
   }
   async function favorite() {
-    if (!clip() || saving()) return;
-    const turn=attempt;
+    if ((!clip() && !saved()) || saving()) return;
+    const card=props.card;
+    ++mutation;
     saving.set(true);
     try {
-      const value=await Motion.favorite(props.card.slug, props.card.localKey || "");
-      if (turn===attempt) saved.set(value);
+      const value=await Motion.favorite(card.slug, card.localKey || "", !saved());
+      if (live && props.card===card) saved.set(value);
       savedVersion.update(n => n+1);
     } catch (e) { motionError(e); }
-    finally { if (turn===attempt) saving.set(false); }
+    finally {
+      ++mutation;
+      if (live && props.card===card) saving.set(false);
+    }
   }
   function save(apply:boolean, display?:string) {
     const data=clip(), track=choice();
     if (!data || !track || running()) return;
+    if (selected() === props.card.localKey) {
+      if (apply) void setLocalVideo(selected(),display);
+      return;
+    }
     download(videoPhoto(selected(), data.card.title,track.width,track.height),apply,display);
   }
   const qualityField = () => <MotionPicker id="motion-quality" label={t("Video quality")} value={quality()} items={choices()}
@@ -151,22 +161,22 @@ export function MotionViewer(props: {
     <View class="items-center">
       <View testID="motion-empty-space" class="absolute inset-0" onPress={props.close} />
       <View class="overflow-hidden rounded-xl bg-black" style={{width:size(),aspectRatio:16/9}}>
-        <If when={!!uri() && !error()}>
+        <If when={!!uri() && !error() && !imagesSuspended()}>
           <Each of={[uri()]} key={src => src}>{(src) =>
-            <Video testID="motion-video" src={src()} paused={paused() || minimized() || motionHidden()} muted volume={0}
+            <Video testID="motion-video" src={src()} paused={paused() || motionHidden()} muted volume={0}
               repeat controls={false} accessibilityLabel={props.card.title}
               onLoad={() => { if (uri()===src()) loaded.set(true); }}
               onError={() => { if (uri()===src()) fail(); }}
               style={{width:"100%",height:"100%",objectFit:"contain"}} />
           }</Each>
         </If>
-        <If when={(!loaded() || error()) && !!poster()}>
+        <If when={!imagesSuspended() && (!loaded() || error()) && !!poster()}>
           <View testID="motion-preview-poster" class="absolute inset-0" style={{pointerEvents:"none"}}>
             <Thumbnail src={poster()} />
             <View class="absolute inset-0 bg-black/50" />
           </View>
         </If>
-        <If when={!error() && !loaded()}><LoadingVideo /></If>
+        <If when={!motionHidden() && !error() && !loaded()}><LoadingVideo /></If>
         <If when={!!error()}>
           <View class="absolute inset-0 items-center justify-center gap-2 px-5">
             <Text testID="motion-preview-error" class="text-xs text-white text-center line-clamp-2" accessibilityLiveRegion="polite">{error()}</Text>
@@ -205,10 +215,15 @@ export function MotionViewer(props: {
           <If when={!tiny()}><Action id="motion-next" icon="chevron-right" label={t("Next")} disabled={!props.next} press={() => props.step(1)} /></If>
           <If when={!narrow()}>{qualityField()}</If>
           <Action id="motion-favorite" icon="heart" filled={saved()} label={t(saved() ? "Cancel favorite" : "Favorite")}
-            disabled={!clip() || saving()} press={() => void favorite()} />
-          <Action id="motion-view-source" icon="external-link" label={t("Open on MotionBGS")} press={() => openSource(props.card.slug)} />
-          <Action id="motion-download" icon={job()?.path ? "circle-check" : "download"} label={t("Download")}
-            disabled={!choice() || running()} press={() => save(false)} />
+            disabled={(!clip() && !saved()) || saving()} press={() => void favorite()} />
+          <If when={!!props.card.localKey || !!job()?.path}>
+            <Action id="motion-folder" icon="folder-open" label={t("Show in folder")}
+              press={() => revealVideo(props.card.localKey || selected())} />
+          </If>
+          <If when={!props.card.localKey || (!!selected() && selected() !== props.card.localKey)}>
+            <Action id="motion-download" icon={job()?.path ? "circle-check" : "download"} label={t("Download")}
+              disabled={!choice() || running()} press={() => save(false)} />
+          </If>
           <If when={player().available && player().individual} else={
             <Action id="motion-apply-all" icon="monitor" label={t(player().available ? "Set as wallpaper" : "Desktop video unavailable")}
               disabled={!player().available || !choice() || running() || playerBusy()} press={() => save(true,"")} />

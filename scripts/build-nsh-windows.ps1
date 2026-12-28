@@ -22,7 +22,16 @@ try {
     $binary = Join-Path $targetDir 'x86_64-pc-windows-msvc/release/bing-wallpaper-desktop.exe'
     & (Join-Path $PSScriptRoot 'check_windows_imports.ps1') -ExePath $binary -MinimumWindows1809 -SilentVideo
     $out = New-Item -ItemType Directory -Force -Path $OutputDirectory
-    $artifact = Join-Path $out "BingWallpaperLib-v$($manifest.version)-windows-x64.exe"
+    $artifact = Join-Path $out 'BingWallpaperLib.exe'
+    $info = (Get-Item -LiteralPath $binary).VersionInfo
+    if ($info.OriginalFilename -cne 'BingWallpaperLib.exe' -or
+        $info.FileVersion -ne "$($manifest.version).$($manifest.build)") {
+        throw 'Unexpected Windows version resource or original filename'
+    }
+    if ((Test-Path -LiteralPath $artifact) -and
+        (Get-AuthenticodeSignature -LiteralPath $artifact).SignerCertificate) {
+        throw 'Refusing to replace a signed executable. Use a separate output directory.'
+    }
     Copy-Item -LiteralPath $binary -Destination $artifact
     Get-FileHash $artifact -Algorithm SHA256
 } finally {

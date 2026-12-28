@@ -3,11 +3,14 @@ import { computed, List, signal, View, windowSize } from "nsh";
 import { Text } from "./Text";
 import { GlassDialog, GlassFace, dialogClass, glass } from "./Glass";
 import { Button } from "nsh/base";
-import type { ViewRef } from "nsh";
-import { catalog, photoKey, enqueue, jobs, removeJobs, pauseJobs, month, stopJob, photos, saved, transfers } from "../library";
+import { Library } from "wallpaper-native";
+import { revealVideo } from "../motion";
+import { Icon } from "./Icon";
+import type { ListRef, ViewRef } from "nsh";
+import { catalog, photoKey, enqueue, resumeVideos, jobs, removeJobs, pauseJobs, month, stopJob, photos, saved, transfers } from "../library";
 import type { Job, Photo } from "../library";
-import { smoothWheel, t } from "../preferences";
-import { Action, AlertActions } from "./Action";
+import { run, smoothWheel, t } from "../preferences";
+import { Action, AlertActions, BackToTop } from "./Action";
 import { RangeCalendar, type DateRange } from "./RangeCalendar";
 import { GlassSegments } from "./GlassSegments";
 
@@ -22,14 +25,17 @@ function Task(props: { job: Job }) {
   return (
     <View class="min-h-10 gap-1 rounded-lg border-b border-border bg-card px-2 py-1" style={glass("cell")}>
       <View class="flex-row items-center gap-2">
+        <Icon name={job().photo.video ? "video-frame" : "images"} size={16} ink="muted-foreground" />
         <View class="min-w-0 flex-1 gap-1">
           <Text class="text-xs text-foreground line-clamp-1">{job().photo.headline || job().photo.date}</Text>
-          <Text class="text-xs text-muted-foreground">
+          <Text class="text-xs text-muted-foreground line-clamp-1">
             {job().photo.date} · {t(job().state)}
           </Text>
         </View>
         <View class="flex-row items-center gap-1">
           <If when={job().path}>
+            <Action id={"folder-" + photoKey(job().photo)} icon="folder-open" label={t("Show in folder")}
+              press={() => job().photo.video ? revealVideo(photoKey(job().photo)) : void run(() => Library.openLocation("folder"))} />
             <Action
               id={"details-" + photoKey(job().photo)}
               icon="info"
@@ -92,6 +98,13 @@ function Task(props: { job: Job }) {
 }
 export function DownloadCenter() {
   const calendarOpen = signal(false);
+  const scrolled = signal(false);
+  let grid:ListRef | undefined;
+  const kinds=["All media","Images","Videos"] as const;
+  const media=signal<typeof kinds[number]>("All media");
+  const videoCount=computed(() => jobs().filter(j => j.photo.video).length);
+  const listing=computed(() => media()==="All media" ? jobs() : jobs().filter(j => !!j.photo.video === (media()==="Videos")));
+  const top=()=> { scrolled.set(false); grid?.scrollToOffset({offset:0,animated:false}); };
   let rangeButton: ViewRef | undefined;
   function closeCalendar() {
     calendarOpen.set(false);
@@ -139,12 +152,12 @@ export function DownloadCenter() {
     return "Finished";
   }
   const counts = computed(() => {
-    const result = { "All tasks": jobs().length, Queued: 0, Pause: 0, Finished: 0, Failed: 0 };
-    for (const job of jobs()) result[category(job.state)]++;
+    const result = { "All tasks": listing().length, Queued: 0, Pause: 0, Finished: 0, Failed: 0 };
+    for (const job of listing()) result[category(job.state)]++;
     return result;
   });
   const filtered = computed(() =>
-    group() === "All tasks" ? jobs() : jobs().filter((j) => category(j.state) === group()),
+    group() === "All tasks" ? listing() : listing().filter((j) => category(j.state) === group()),
   );
   const clearable = computed(() =>
     filtered()
@@ -154,8 +167,9 @@ export function DownloadCenter() {
   const short = () => windowSize().height < 520;
   const controls = () => (
     <View class="gap-2">
-      <View class="shrink-0 gap-2 rounded-xl p-2">
-        <Text class="text-xs font-semibold text-foreground">{t("Download scope")}</Text>
+      <If when={media() !== "Videos"}>
+      <View class="shrink-0 gap-2 rounded-xl p-2" style={glass("panel")}>
+        <Text class="text-xs font-semibold text-foreground">{t("Download scope")}{videoCount() ? " · " + t("Images") : ""}</Text>
         <View class="flex-row flex-wrap gap-2">
           <Action
             icon="archive"
@@ -235,8 +249,24 @@ export function DownloadCenter() {
           />
         </View>
       </View>
-      <View class="flex-row items-center gap-2">
-        <Text class="flex-1 text-sm font-semibold text-foreground">{t("Tasks")}</Text>
+      </If>
+      <View class="flex-row flex-wrap items-center gap-2">
+        <If when={videoCount() > 0 || media() !== "All media"} else={
+          <Text class="text-sm font-semibold text-foreground">{t("Tasks")}</Text>
+        }>
+          <GlassSegments options={kinds} label={t("Media type")} value={media()}
+            title={kind => t(kind) + " · " + (kind==="Videos" ? videoCount() : kind==="Images" ? jobs().length-videoCount() : jobs().length)}
+            itemId={kind=>"tasks-"+kind} select={kind=>{ media.set(kind); group.set("All tasks"); top(); }} />
+        </If>
+        <View class="flex-1" />
+        <If when={media()==="Videos"}>
+          <Action id="pause-videos" icon="pause" label={t("Pause")}
+            disabled={!filtered().some(job => category(job.state)==="Queued")} press={()=>pauseJobs(filtered())} />
+          <Action id="resume-videos" icon="play" label={t("Resume")}
+            disabled={!filtered().some(job => job.state==="Pause")}
+            press={() => resumeVideos(filtered())} />
+        </If>
+        <Action id="open-download-folder" icon="folder-open" label={t("Open folder")} press={() => run(() => Library.openLocation("folder"))}/>
         <Action
           id="clear-task-view"
           row
@@ -248,7 +278,7 @@ export function DownloadCenter() {
       </View>
       <GlassSegments options={groups} value={group()} label={t("Tasks")}
         title={(item) => t(item) + " · " + counts()[item]}
-        itemId={(item) => "filter-" + item} select={(item) => group.set(item)} />
+        itemId={(item) => "filter-" + item} select={(item) => { group.set(item); top(); }} />
       <If when={!filtered().length}>
         <Text class="p-3 text-xs text-muted-foreground">{t("Empty")}</Text>
       </If>
@@ -259,7 +289,8 @@ export function DownloadCenter() {
       <If when={!short()}>{controls()}</If>
       <List
         smoothWheel={smoothWheel()}
-        testID="task-list"
+        testID="task-list" ref={node=>{grid=node;}} scrollEventThrottle={48}
+        onScroll={({offset})=>scrolled.set(offset.y>12)} onScrollEnd={({offset})=>scrolled.set(offset.y>12)}
         header={<If when={short()}>{controls()}</If>}
         each={filtered()}
         keyExtractor={(j) => photoKey(j.photo)}
@@ -269,6 +300,7 @@ export function DownloadCenter() {
       >
         {(j) => <Task job={j()} />}
       </List>
+      <If when={scrolled()}><BackToTop id="tasks-top" press={top} /></If>
       <If when={calendarOpen()}>
         <RangeCalendar
           min={min()}

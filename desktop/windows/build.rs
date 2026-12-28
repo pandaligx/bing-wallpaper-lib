@@ -47,6 +47,8 @@ fn main() {
             "0,2,37,0",
             &format!("{},{build}", version.replace('.', ",")),
         )
+        .replace("\"bing-wallpaper-lib\"", "\"BingWallpaperLib\"")
+        .replace("\"必应每日壁纸库.exe\"", "\"BingWallpaperLib.exe\"")
         .replace("0.2.37.0", &format!("{version}.{build}"));
     let rc = PathBuf::from(env::var_os("OUT_DIR").expect("Cargo output directory")).join("app.rc");
     fs::write(&rc, resource).expect("write versioned Windows resource");

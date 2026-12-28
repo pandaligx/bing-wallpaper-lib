@@ -260,6 +260,7 @@ impl Library {
     }
     /// Drop unused decoded images while keeping leases for visible views.
     pub fn trim_images() {
+        motion::trim();
         nsh_core::image::budget().clear();
     }
     /// Release one gallery URL when this host exposes its decoded image cache.

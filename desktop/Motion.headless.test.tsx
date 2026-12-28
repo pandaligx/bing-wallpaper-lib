@@ -22,6 +22,8 @@ function fixture(missing: "preview" | "desktop" | "unsupported" | "" = "") {
       system:missing!=="preview",installable:true,installed,packageBytes:14362671}),
     "Motion.installPlayer":()=>{installs++;if(block) throw new Error("motion.runtimeDigest"); installed=true;},
     "Motion.installProgress":()=>80,
+    "Motion.inventory":()=>JSON.stringify({local:downloads.length,saved:favorite ? 1 : 0,directory:10001}),
+    "Motion.directorySize":10005,
     "Motion.restore":null,"Motion.tags":["night","rain","forest","torii","stars"],
     "Motion.list":(scope:string,query:string,page:number)=>{
       lists.push([scope,query,page].join("/"));
@@ -36,10 +38,10 @@ function fixture(missing: "preview" | "desktop" | "unsupported" | "" = "") {
         {format:"hd",width:1920,height:1080,size:"4 MB"},
       ],topics:["Nature"]},saved:favorite,
     }),
-    "Motion.poster":()=>"", "Motion.cancelPoster":(n:number)=>closed.push(n),
+    "Motion.reveal":null, "Motion.poster":()=>"", "Motion.cancelPoster":(n:number)=>closed.push(n),
     "Motion.preview":(_ticket:number,name:string)=>{ opens.push(name); if ((missing==="preview"&&!installed)||missing==="unsupported") throw new Error("motion.media"); return ""; },
     "Motion.focus":(n:number)=>{ if (!n) closed.push(0); },
-    "Motion.favorite":()=>{ favorite=!favorite; return favorite; },
+    "Motion.favorite":(_name:string,_local:string,value:boolean)=>{ favorite=value; return favorite; },
     "Motion.download":(key:string)=>{
       downloads.push(key);
       if (down) throw new Error("queue:paused");
@@ -61,6 +63,7 @@ test("MotionBGS enters from Home, uses website category then subcategory and sea
   await app.press("collection-motion");
   await app.waitFor("motion-card-home-0");
   expect(f.opens).toEqual([]);
+  expect(app.layout("motion-source")).toBe(null);
   await app.press("motion-category");
   await app.press("label:Nature");
   await app.waitFor("motion-card-nature-0");
@@ -120,6 +123,12 @@ test("MotionBGS loads only the selected preview, saves exact quality and combine
   await app.waitFor("id:details-motion:217:hd:home-0");
   await app.waitUntil(()=>f.history().includes(id));
   expect(JSON.parse(f.history()).length).toBe(2);
+  await app.press("tasks-Images");
+  await app.waitFor("id:details-"+id,{state:"gone"});
+  await app.press("tasks-Videos");
+  await app.waitFor("id:folder-"+id);
+  await app.press("id:folder-"+id);
+  expect(JSON.parse(f.history()).length).toBe(2);
 });
 
 test("MotionBGS restores paused work by exact key after navigation or restart",async()=>{
@@ -143,7 +152,10 @@ test("MotionBGS restores paused work by exact key after navigation or restart",a
   await restored.press("nav-downloads");
   await restored.waitFor("id:retry-"+id);
   expect(f.downloads.length).toBe(1);
-  await restored.press("id:retry-"+id);
+  await restored.press("tasks-Videos");
+  await restored.waitFor("resume-videos");
+  expect(restored.layout("start-batch")).toBe(null);
+  await restored.press("resume-videos");
   await restored.waitFor("id:details-"+id);
   expect(f.downloads).toEqual([id,id]);
 });
@@ -170,7 +182,7 @@ test("MotionBGS retry and compact gallery do not require a running decoder",asyn
   }
   await app.press("motion-saved");
   await app.waitFor("motion-empty");
-  await app.press("motion-saved");
+  await app.press("nav-back");
   await app.waitFor("motion-card-home-0");
 });
 
@@ -324,4 +336,92 @@ test("A disconnected drive can be forgotten without downloading or starting a pl
   await next.waitFor("latest-photo");
   await next.wait(150);
   expect(probes).toBe(0);
+});
+
+test("Import via file drop shares the local and favorite shelves, never queues a transfer and works offline",async()=>{
+  const f=fixture();
+  const key="video:"+"b".repeat(64);
+  const card={slug:key,localKey:key,title:"山谷 · Dawn",badge:"4K",cover:""};
+  let exists=false, present=false;
+  const shown:string[]=[], imported:string[]=[];
+  const modules={"wallpaper-native":{...f.modules["wallpaper-native"],
+    "Library.source":"GitHub","Library.localFiles":JSON.stringify({folder:"C:/Movies",names:[]}),"Library.favorites":JSON.stringify([photo.date]),
+    "Motion.importVideo":(path:string)=>{imported.push(path);exists=true;present=true;return JSON.stringify(card);},
+    "Motion.inventory":()=>JSON.stringify({local:present?1:0,saved:f.favorite()?1:0,directory:10001}),
+    "Motion.list":(scope:string)=>{
+      const entries=(scope==="saved"?f.favorite():scope==="local"&&present)?[card]:[];
+      return JSON.stringify({items:entries,more:false,groups:[],total:entries.length,stale:false});
+    },
+    "Motion.reveal":(file:string)=>{shown.push(file);},
+    "Motion.detail":(name:string,local:string)=>{
+      if (!exists || name!==key || local!==key) throw Error("motion.missingLocal");
+      return JSON.stringify({clip:{id:0,card,tracks:[{format:"original",width:3840,height:2160,size:"8 MB"}],topics:[]},saved:f.favorite()});
+    },
+    "Motion.preview":()=>{if(!exists)throw Error("motion.missingLocal");return "";},
+  }};
+  const app=await open("./App.tsx",{width:1180,height:720,locale:"en-US",platform:"windows",modules});
+  await app.waitFor("latest-photo");
+  await app.waitFor("collection-motion-count");
+  expect(app.texts("collection-motion-count")).toContain("10001");
+  await app.press("nav-local");
+  await app.waitFor("import-video");
+  const path="file:///C:/Movies/My%20Movie.mp4";
+  await app.dropFiles("media-pane",[path]);
+  await app.waitFor("motion-folder");
+  expect(imported).toEqual([path]);
+  expect(app.layout("motion-source")).toBe(null);
+  expect(app.layout("motion-download")).toBe(null);
+  expect(f.applied).toEqual([]);
+  await app.press("motion-folder");
+  await app.waitUntil(()=>shown.length===1);
+  expect(shown).toEqual([key]);
+  await app.press("motion-favorite");
+  await app.waitUntil(()=>f.favorite());
+  await app.press("motion-apply");
+  await app.waitUntil(()=>f.applied.length===1);
+  expect(f.applied).toEqual([key]);
+  await app.press("motion-close");
+  await app.waitFor("id:motion-card-"+key);
+  await app.waitUntil(()=>app.texts("nav-local-count").includes("1"));
+  await app.waitUntil(()=>app.texts("nav-favorites-count").includes("2"));
+  await app.press("library-images");
+  await app.waitFor("motion-gallery",{state:"gone"});
+  await app.press("library-videos");
+  await app.waitFor("id:motion-card-"+key);
+  exists=false;present=false;
+  await app.press("nav-favorites");
+  await app.waitFor("id:motion-card-"+key);
+  await app.press("id:motion-card-"+key);
+  await app.waitFor("motion-preview-error");
+  await app.press("motion-favorite");
+  await app.waitUntil(()=>!f.favorite());
+  await app.press("motion-close");
+  await app.waitFor("motion-empty");
+  await app.press("library-images");
+  await app.waitFor("motion-gallery",{state:"gone"});
+  expect(f.downloads).toEqual([]);
+  expect(f.installs()).toBe(0);
+  expect(JSON.parse(f.history())).toEqual([]);
+});
+
+test("Live navigation shows an offline inventory, refreshes the full count and keeps the glass top button in view",async()=>{
+  const f=fixture();
+  const app=await open("./App.tsx",{width:1200,height:760,locale:"en-US",platform:"windows",modules:f.modules});
+  await app.waitFor("latest-photo");
+  await app.waitFor("collection-motion-count");
+  expect(app.texts("collection-motion-count")).toContain("10001");
+  await app.press("collection-motion");
+  await app.waitFor("motion-grid");
+  await app.waitUntil(()=>app.texts("collection-motion-count").includes("10005"));
+  for(const [w,h] of [[1200,760],[640,430],[420,320]]) {
+    await app.setViewport(w,h);
+    await app.scroll("motion-grid",930);
+    await app.waitFor("motion-back-top");
+    const bounds=app.layout("motion-back-top")!;
+    expect(bounds.width>=30&&bounds.x>=0&&bounds.x+bounds.width<=w+1).toBe(true);
+    expect(bounds.y>=0&&bounds.y+bounds.height<=h+1).toBe(true);
+    await app.press("motion-back-top");
+    await app.waitFor("motion-back-top",{state:"gone"});
+    await app.waitFor("motion-card-home-0");
+  }
 });

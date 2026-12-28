@@ -172,8 +172,7 @@ pub(crate) fn get() -> Result<std::rc::Rc<Gfx>> {
 
 /// Releases transient Direct2D/Direct3D caches, cached image GPU bitmaps, and
 /// unleased decoded images from the core image budget, trims driver-managed GPU
-/// memory, and releases process memory when no window on this thread is visible
-/// and unminimized.
+/// memory. The last hidden surface schedules heap compaction after UI leases expire.
 pub(crate) fn trim() {
     if TRIMMED.with(|t| t.replace(true)) {
         return;
@@ -206,7 +205,6 @@ pub(crate) fn trim() {
             }
         }
     }
-    crate::app::release_process_memory();
 }
 
 fn clear_device_caches() {
@@ -290,7 +288,6 @@ pub(crate) fn generation() -> u64 {
     GENERATION.with(Cell::get)
 }
 
-#[cfg(test)]
 pub(crate) fn is_trimmed() -> bool {
     TRIMMED.with(Cell::get)
 }

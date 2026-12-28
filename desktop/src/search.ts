@@ -1,5 +1,5 @@
 import { computed, effect, linkedSignal, signal } from "nsh";
-import { catalog, entries, localFiles, page, type Photo } from "./library";
+import { catalog, entries, localFiles, page, videoPage, type Photo } from "./library";
 
 export const searchOpen = signal(false);
 export const searchDraft = signal("");
@@ -89,7 +89,7 @@ class TextIndex {
 }
 
 const snapshot = computed(() => {
-  if (!searchOpen() || page() === "motion") return null;
+  if (!searchOpen() || videoPage()) return null;
   if (page() === "local") return localFiles();
   return searchBoth() ? [...catalog()].sort((a, b) => b.date.localeCompare(a.date)) : entries();
 });
@@ -111,7 +111,7 @@ export function watchSearch() {
   effect(() => {
     const value = searchDraft().trim();
     if (!value) return;
-    const timer = setTimeout(() => committed.set(value), page() === "motion" ? 230 : 75);
+    const timer = setTimeout(() => committed.set(value), videoPage() ? 230 : 75);
     return () => clearTimeout(timer);
   });
 }

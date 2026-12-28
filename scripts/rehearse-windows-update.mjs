@@ -4,7 +4,7 @@ import { createHash, generateKeyPairSync } from "node:crypto";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { createReadStream } from "node:fs";
-import { appendFile, cp, copyFile, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { appendFile, cp, copyFile, mkdir, mkdtemp, readFile, readdir, writeFile } from "node:fs/promises";
 import { basename, join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { signManifest } from "./sign-desktop-release.mjs";
@@ -19,7 +19,8 @@ const parts = /^(\d+)\.(\d+)\.(\d+)$/.exec(originalVersion);
 assert(parts, "Expected a production desktop version");
 const candidateVersion = `${parts[1]}.${parts[2]}.${Number(parts[3]) + 1}`;
 const source = join(run, "source"),
-  downloadName = `BingWallpaperLib-v${candidateVersion}-windows-x64.exe`;
+  legacyName = `BingWallpaperLib-v${candidateVersion}-windows-x64.exe`,
+  downloadName = "BingWallpaperLib.exe";
 const candidate = join(run, "new.exe"),
   original = join(run, "old.exe");
 const profile = join(run, "profile", "BingWallpaperLib");
@@ -64,6 +65,8 @@ for (const path of [
   "desktop/windows/Cargo.lock",
   "desktop/windows/build.rs",
   "desktop/windows/src",
+  "desktop/codec/runtime",
+  "desktop/windows/compatibility.manifest",
   // Keep the build script, verified poster lengths and future native inputs
   // together. Cargo needs these even when the test reuses compiled bytecode.
   "desktop/ext/wallpaper-native",
@@ -129,7 +132,7 @@ async function stopIsolatedWindow(executable) {
       "-NoProfile",
       "-NonInteractive",
       "-Command",
-      "Get-Process -Name BingWallpaperLib -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $env:BING_REHEARSAL_EXE } | ForEach-Object { $_.Kill(); if (-not $_.WaitForExit(10000)) { throw 'The rehearsal window did not exit' } }; exit 0",
+      "Get-Process -Name ([IO.Path]::GetFileNameWithoutExtension($env:BING_REHEARSAL_EXE)) -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $env:BING_REHEARSAL_EXE } | ForEach-Object { $_.Kill(); if (-not $_.WaitForExit(10000)) { throw 'The rehearsal window did not exit' } }; exit 0",
     ],
     { env: { ...env, BING_REHEARSAL_EXE: executable } },
   );
@@ -142,7 +145,7 @@ async function verifyVisibleNotes(executable, text) {
     "$limit = [DateTime]::UtcNow.AddSeconds(20)",
     "$match = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty, $env:BING_REHEARSAL_NOTES)",
     "do {",
-    "  $process = Get-Process -Name BingWallpaperLib -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $env:BING_REHEARSAL_EXE } | Select-Object -First 1",
+    "  $process = Get-Process -Name ([IO.Path]::GetFileNameWithoutExtension($env:BING_REHEARSAL_EXE)) -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $env:BING_REHEARSAL_EXE } | Select-Object -First 1",
     "  if ($process -and $process.MainWindowHandle -ne 0) {",
     "    if (Read-WindowTree -App $process -Condition $match -First) { exit 0 }",
     "  }",
@@ -157,7 +160,9 @@ async function verifyVisibleNotes(executable, text) {
 async function exercise(file, success, provider = "GitHub") {
   const install = join(run, success ? provider : "rollback");
   await mkdir(install);
-  const executable = join(install, "BingWallpaperLib.exe");
+  // Users who installed the old portable filename must keep working shortcuts.
+  const oldName = "BingWallpaperLib-v0.3.5-windows-x64.exe";
+  const executable = join(install, provider === "GitCode" ? oldName : "BingWallpaperLib.exe");
   const staging = join(profile, "updates", provider, candidateVersion);
   await mkdir(staging, { recursive: true });
   await writeFile(join(profile, "update-region"), provider === "GitCode" ? "cn" : "international");
@@ -173,7 +178,8 @@ async function exercise(file, success, provider = "GitHub") {
           os: "windows",
           arch: "x64",
           minimumSystem: "10.0.17763",
-          filename: downloadName,
+          filename: legacyName,
+          downloadName,
           ...(await digest(file)),
         },
       ],
@@ -204,6 +210,13 @@ async function exercise(file, success, provider = "GitHub") {
     assert.equal(code === 0, success, output);
     assert.deepEqual(await digest(executable), await digest(success ? candidate : original));
     if (success) await verifyVisibleNotes(executable, provider === "GitCode" ? notes.zh : notes.en);
+    // The replacement waits for the mapped supervisor to exit before unlinking it.
+    const remains = async () => (await readdir(install)).filter(entry => entry.startsWith(".bing-wallpaper-upgrade-"));
+    for (let attempt=0; attempt < 70 && (await remains()).length; ++attempt) {
+      await new Promise(resolve => setTimeout(resolve,100));
+    }
+    assert.deepEqual(await remains(), [], "the installer left a staging directory");
+    assert.deepEqual(await readdir(install), [basename(executable)], "the installer changed the portable filename");
   } finally {
     clearTimeout(timer);
     lines.close();

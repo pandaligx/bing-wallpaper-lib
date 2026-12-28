@@ -30,7 +30,7 @@ use windows::{
             WindowsAndMessaging::*,
         },
     },
-    core::{BSTR, Interface, implement, w},
+    core::{BSTR, HSTRING, Interface, implement, w},
 };
 
 pub(super) const PER_DISPLAY: bool = true;
@@ -327,7 +327,19 @@ impl Player {
             me.engine.SetMuted(true)?;
             me.engine.SetVolume(0.)?;
             me.engine.SetLoop(true)?;
-            me.engine.SetSource(&BSTR::from(url.as_str()))?;
+            // Media Engine's URL loader can reopen a percent-encoded local
+            // filename as literal text (0x80070002 for CJK paths). Open the
+            // actual UTF-16 path read-only and pass an already bound source.
+            let stream = MFCreateFile(
+                MF_ACCESSMODE_READ,
+                MF_OPENMODE_FAIL_IF_NOT_EXIST,
+                MF_FILEFLAGS_NONE,
+                &HSTRING::from(path.as_os_str()),
+            )
+            .context("motion.missing")?;
+            me.engine
+                .cast::<IMFMediaEngineEx>()?
+                .SetSourceFromByteStream(&stream, &BSTR::from(url.as_str()))?;
             me.engine.Play()?;
             Ok(me)
         }

@@ -50,7 +50,7 @@ The migration baseline is the repository commit `e6ce419`. The root Cargo projec
 
 ## Live wallpapers in the development build
 
-[MotionBGS integration and acceptance tests](MOTION.md) covers the desktop-only catalogue, native video, public provider links, optional playback package and per-segment resume checks. Windows uses the system player first. A user who needs additional video support can opt in to an app-local FFmpeg library. Its archive contains matching source and license notices. It is a separate release asset and must stay available at its pinned v0.3.5 URLs. The already published 0.3.5 application has no MotionBGS tab.
+[MotionBGS integration and acceptance tests](MOTION.md) covers the desktop-only catalogue, native video, local imports, shared favorites, optional playback package and per-segment resume checks. Windows uses the system player first. A user who needs additional video support can opt in to an app-local FFmpeg library. Its archive contains matching source and license notices. It is a separate release asset and must stay available at its pinned v0.3.5 URLs. The already published 0.3.5 application has no MotionBGS tab.
 
 ## Data and native tasks
 
@@ -96,7 +96,7 @@ The Windows executable accepts `--daily-wallpaper` and `--scheduled-wallpaper`. 
 
 ```powershell
 ./scripts/build-nsh-windows.ps1 -OutputDirectory target/nsh-local/windows
-./scripts/measure-windows-scroll.ps1 -Exe target/nsh-local/windows/BingWallpaperLib-v0.3.0-windows-x64.exe -OutputDir target/nsh-validation/scroll -NoFrameMonitor
+./scripts/measure-windows-scroll.ps1 -Exe target/nsh-local/windows/BingWallpaperLib.exe -OutputDir target/nsh-validation/scroll -NoFrameMonitor
 ```
 
 ## Release integrity
@@ -114,7 +114,7 @@ node scripts/sign-desktop-release.mjs target/nsh-release 0.3.0 /path/to/test-ed2
 
 For a production release, omit the final tag argument and use the matching production key. The verifier requires the exact public release channel on both sites and rejects redirects outside the selected provider.
 
-After publishing the test envelope, run `node scripts/test-public-update.mjs v0.3.0-rc.1 /path/to/test-public-key.txt`. This creates a private predecessor build that selects only that prerelease, uses the native updater to download from each chosen site, and authenticates the staged file again on the installation volume.
+After publishing the test envelope, run `node scripts/test-public-update.mjs v0.3.0-rc.1 /path/to/test-public-key.txt`. The same command accepts a stable tag and its production public key. It creates an isolated predecessor test from the committed HEAD, selects only that tag, downloads from each site using the native updater, and authenticates a second copy. It never launches the downloaded program.
 
 To reproduce the download performance comparison, build the `download_bench` example in release mode and run `node scripts/bench-download.mjs <benchmark-binary> <aria2c> [https-url]`. Omitting the URL starts the local per-connection-limited Range server. Each mode runs five times and all three modes must produce identical hashes.
 
@@ -144,4 +144,12 @@ Before a release, check that the public `main` and release tag match. From the r
 
 When maintaining this workflow, test with `python3 -B -m unittest discover -s scripts -p test_sync_mirror.py`. To update the writer, review its three files, assign a fresh tool tag matching its exact ref guard and pin the tag and commit in the coordinator. Keep earlier tags intact. The tool tag is not an application release.
 
-Once the maintainer has approved both release pages, `node scripts/publish-desktop-assets.mjs ARTIFACT_DIR VERSION PRIVATE_KEY_FILE` verifies the Windows signature before its first network request. Local runs use Authenticode on Windows or `osslsigncode verify` on Linux. The protected workflow uses the digest from its Windows verification job. The script then uploads the same two files, verifies anonymous downloads, and publishes the signed manifest last. It reads `GH_TOKEN` and `GITCODE_TOKEN` on the publishing machine.
+Once the maintainer has approved both release pages, `node scripts/publish-desktop-assets.mjs ARTIFACT_DIR VERSION PRIVATE_KEY_FILE` verifies the Windows signature before its first network request. Local runs use Authenticode on Windows or `osslsigncode verify` on Linux. The protected workflow uses the digest from its Windows verification job. Both sites receive identical Windows and Linux binaries. Public downloads must pass length and digest checks before the signed manifest can go live. It reads `GH_TOKEN` and `GITCODE_TOKEN` on the publishing machine.
+
+## Stable Windows program name from 0.3.6
+
+1. Build into a new directory. The only Windows signing input is `BingWallpaperLib.exe`. Check its version resource against `nsh.json`. Keep the unsigned copy separate. The build refuses to replace an already signed file.
+2. After maintainer approval, validate the timestamped Authenticode signature and the approved SHA-256. Upload only that file as the Windows input. Keep Linux's versioned AppImage name and existing catalog alias.
+3. Clients through 0.3.5 match `BingWallpaperLib-vX.Y.Z-windows-x64.exe` exactly. The publisher uses the verified file for this compatibility attachment on both providers. Never sign or build that second name separately. The signed manifest keeps one Windows record, with the versioned `filename` and stable `downloadName`. New clients use the latter. Existing portable files, including user-renamed files, keep their installed paths.
+4. Check both public names on each site before signing the manifest. Run `node --test scripts/sign-desktop-release.test.mjs` and the Windows rehearsal before publication. After the approved release goes live, point each README's Windows button at its provider's `releases/download/vX.Y.Z/BingWallpaperLib.exe`. Keep published download links usable until the new release is public.
+5. The launcher confirms a successful startup before disposing of the previous file. On Windows, the new process waits for the old mapped executable to exit. It checks the previous file's identity and only removes the empty staging directory. A failed rollback, a replaced file or unexpected contents must remain available for recovery. Never sweep historical directories by a name pattern.

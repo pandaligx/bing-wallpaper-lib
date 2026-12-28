@@ -53,3 +53,12 @@ Three unit tests require an active display to exercise caret blinking, the GPU v
 The project separates the additive `video` feature from NSH's full `media` feature. The desktop executable uses only `video`. Upstream development hosts that select `media` retain audio and video. The portable host delay-loads MFPlat and verifies that its video entry points exist. Keep the dependency check in `scripts/check_windows_imports.ps1` when upgrading the platform crate.
 
 The optional playback path shares `desktop/codec/runtime` with the desktop worker. A preview can use it only while the Rust extension grants the exact, checked local URI to the current request. The renderer receives ready frames from a bounded worker queue and transfers them into its own Direct3D texture on the UI thread. Switching cards or closing the viewer invalidates that grant. See [the playback notes](../../desktop/MOTION.md) for the pinned component and isolated test commands.
+
+When the last window is hidden, `Surface::visibility_changed` frees the swap chain
+and GPU caches immediately. The gallery drops its image leases after 420 ms and
+evicts decoded pixels at 600 ms. The existing single process-memory release runs
+after 1.8 s only if the same idle interval is still active. This leaves NSH's
+idle collector time to visit detached nodes (300 ms of quiet and one second
+between collections) before trimming the working set. Restore and rapid
+minimize/restore must preserve the independent desktop player. Recheck both
+private bytes and the working set after any change to this ordering.

@@ -37,10 +37,33 @@ impl Key {
         ensure!(key == value.text(), "motion.key");
         Ok(value)
     }
+    /// Local selections use a content identity, never a remote media ID.
+    /// Network and queue entry points deliberately keep using parse().
+    pub fn library(text: &str) -> Result<Self> {
+        let Some(hash) = text.strip_prefix("video:") else {
+            return Self::parse(text);
+        };
+        ensure!(
+            hash.len() == 64
+                && hash
+                    .bytes()
+                    .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase()),
+            "motion.key"
+        );
+        Ok(Self {
+            id: 0,
+            format: "local".to_owned(),
+            name: text.to_owned(),
+        })
+    }
     pub fn text(&self) -> String {
+        if self.id == 0 {
+            return self.name.clone();
+        }
         format!("motion:{}:{}:{}", self.id, self.format, self.name)
     }
     pub fn url(&self) -> String {
+        debug_assert_ne!(self.id, 0);
         format!("{}/dl/{}/{}/", site::ORIGIN, self.format, self.id)
     }
     pub fn filename(&self) -> String {
@@ -69,6 +92,7 @@ struct Receipt {
 }
 pub(super) struct Entry {
     pub path: PathBuf,
+    pub length: u64,
     pub sha256: String,
     pub clip: Clip,
 }
@@ -93,10 +117,12 @@ fn folder(root: &Path) -> Result<PathBuf> {
 fn load(root: &Path, file: &Path) -> Option<Receipt> {
     let bytes = catalog::read(file, 64 * 1024)?;
     let r: Receipt = serde_json::from_slice(&bytes).ok()?;
-    let key = Key::parse(&r.key).ok()?;
+    let key = Key::library(&r.key).ok()?;
     key.track(&r.clip).ok()?;
     if file.file_stem()?.to_str()? != key.filename()
-        || !r.name.ends_with(".mp4")
+        || !video_extension(Path::new(&r.name))
+        || (key.id == 0 && r.key.strip_prefix("video:")? != r.sha256)
+        || (key.id != 0 && !r.name.ends_with(".mp4"))
         || r.name.starts_with('.')
         || r.name.contains(['/', '\\', ':'])
         || r.name.chars().any(char::is_control)
@@ -106,21 +132,24 @@ fn load(root: &Path, file: &Path) -> Option<Receipt> {
         return None;
     }
     let meta = root.join(&r.name).symlink_metadata().ok()?;
-    (meta.is_file() && meta.len() == r.length).then_some(r)
+    (ordinary(&meta) && meta.len() == r.length && r.length <= mp4::MAX_VIDEO).then_some(r)
 }
 pub(super) fn local() -> Result<Vec<Card>> {
     let root = preferences::load()?.effective_download_dir()?;
+    local_in(&root)
+}
+fn local_in(root: &Path) -> Result<Vec<Card>> {
     if !root.join(".bing-downloads/motion").exists() {
         return Ok(Vec::new());
     }
     let mut rows = Vec::new();
-    for p in fs::read_dir(folder(&root)?)?.flatten() {
+    for p in fs::read_dir(folder(root)?)?.flatten() {
         let file = p.path();
         if !file.extension().is_some_and(|e| e == "json") {
             continue;
         }
-        if let Some(receipt) = load(&root, &file) {
-            let key = Key::parse(&receipt.key)?;
+        if let Some(receipt) = load(root, &file) {
+            let key = Key::library(&receipt.key)?;
             let t = key.track(&receipt.clip)?;
             let badge = format!("{}×{}", t.width, t.height);
             let mut card = receipt.clip.card;
@@ -136,7 +165,10 @@ pub(super) fn find(key: &Key) -> Result<Option<Entry>> {
     let root = preferences::load()?.effective_download_dir()?;
     existing(&root, key)
 }
-fn existing(root: &Path, key: &Key) -> Result<Option<Entry>> {
+pub(super) fn metadata(key: &Key) -> Result<Option<Entry>> {
+    lookup(&preferences::load()?.effective_download_dir()?, key)
+}
+fn lookup(root: &Path, key: &Key) -> Result<Option<Entry>> {
     let path = folder(root)?.join(format!("{}.json", key.filename()));
     let Some(r) = load(root, &path) else {
         return Ok(None);
@@ -145,15 +177,25 @@ fn existing(root: &Path, key: &Key) -> Result<Option<Entry>> {
         return Ok(None);
     }
     let path = root.join(r.name);
-    if naming::digest(&path)? != r.sha256 {
-        return Ok(None);
-    }
     Ok(Some(Entry {
         path,
+        length: r.length,
         sha256: r.sha256,
         clip: r.clip,
     }))
 }
+
+fn existing(root: &Path, key: &Key) -> Result<Option<Entry>> {
+    let Some(entry) = lookup(root, key)? else {
+        return Ok(None);
+    };
+    Ok((naming::digest(&entry.path)? == entry.sha256).then_some(entry))
+}
+
+#[path = "import.rs"]
+mod import;
+pub(super) use import::{import_video, read_video, selected_path};
+use import::{ordinary, video_extension};
 
 pub(super) struct Destination {
     pub root: PathBuf,

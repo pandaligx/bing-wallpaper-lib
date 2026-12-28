@@ -246,3 +246,41 @@ test("clears thousands of paused records in one confirmation and retains finishe
   await app.keyboard.press("left");
   await app.waitFor("remove-" + photos[0].date);
 });
+
+test("back to top stays reachable in the local library and queue after resizing", async () => {
+  const photos = Array.from({ length: 108 }, (_, i) => ({
+    date: new Date(Date.UTC(2026, 11, 28 - i)).toISOString().slice(0, 10),
+    headline: "Image " + i, description: "", thumbnail: "", preview: "",
+  }));
+  const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j5WQAAAAASUVORK5CYII=";
+  const names = photos.map(p => p.date + ".jpg");
+  const app = await open("./App.tsx", {
+    platform: "windows", locale: "en-US", width: 1152, height: 720, reducedMotion: true,
+    modules: { "wallpaper-native": {
+      "Library.source": "", "Library.catalog": JSON.stringify(photos),
+      "Library.downloadHistory": JSON.stringify(photos.map(({date}) => ({date, state:"Pause"}))),
+      "Library.localFiles": JSON.stringify({ folder:"fixture", names }),
+      "Library.localImage": () => png, "Library.localDetails": () => JSON.stringify({width:800,height:450,bytes:1500}),
+      "Motion.inventory":JSON.stringify({ local:0, saved:0, directory:1234 }),
+    }},
+  });
+  await app.waitFor("latest-photo");
+  for (const [nav, grid, top, first] of [
+    ["nav-local", "local-grid", "local-top", "label:Preview " + names[0]],
+    ["nav-downloads", "task-list", "tasks-top", "batch-month"],
+  ]) {
+    await app.setViewport(1152, 720);
+    await app.press(nav);
+    await app.waitFor(first);
+    for (const [width,height] of [[1152,720],[630,410],[420,320]]) {
+      await app.setViewport(width,height);
+      await app.scroll(grid, 1670);
+      await app.waitFor(top);
+      const b = app.layout(top)!;
+      expect(b.x >= 0 && b.x+b.width <= width+1 && b.y >= 0 && b.y+b.height <= height+1).toBe(true);
+      await app.press(top);
+      await app.waitFor(top, {state:"gone"});
+      await app.waitFor(first);
+    }
+  }
+}, 90000);

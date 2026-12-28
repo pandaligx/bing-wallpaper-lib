@@ -11,7 +11,8 @@ import { LockScreenAction, WallpaperAction } from "./WallpaperAction";
 import { PhotoViewer } from "./PhotoViewer";
 import { deleteLocalFiles, localFolder, page, scanLocalFiles } from "../library";
 import { columns } from "./Gallery";
-import { Action, AlertActions } from "./Action";
+import { imagesSuspended } from "../motion";
+import { Action, AlertActions, BackToTop } from "./Action";
 
 function LocalImage(props: {
   name: string;
@@ -23,7 +24,7 @@ function LocalImage(props: {
   const request = computed(() => ({
     name: props.name, preview: !!props.preview, revision: props.revision ?? 0, folder: localFolder(),
   }));
-  const src = linkedSignal<string>(() => { void request(); return ""; });
+  const src = linkedSignal<string>(() => { void request(); void imagesSuspended(); return ""; });
   const failed = linkedSignal<boolean>(() => { void request(); return false; });
   const decoded = linkedSignal<boolean>(() => { void src(); return false; });
   let onImageError = () => {};
@@ -32,7 +33,7 @@ function LocalImage(props: {
     const { name, preview, revision, folder } = request();
     let visible = true,
       timer: ReturnType<typeof setTimeout> | undefined;
-    if (!name || !folder) return;
+    if (imagesSuspended() || !name || !folder) return;
     const stillListed = () => visible && localFolder() === folder && files().includes(name);
     function load(attempt: number) {
       const retry = (error: unknown) => {
@@ -146,6 +147,8 @@ export function LocalGallery(props: { sidebarWidth: number }) {
   const selectedNames = computed(() => new Set(selection()));
   const revision = signal(0);
   let grid: ListRef | undefined;
+  const scrolled = signal(false);
+  function scroll(y:number) { lastOffset=y; scrolled.set(y>12); }
   let lastOffset = 0, restoreOffset: number | undefined;
   effect(() => {
     const key = searchSection();
@@ -162,6 +165,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
   });
   const cache = new Map<string, string>();
   const pending = new Map<string, Promise<string | null | undefined>>();
+  effect(() => { if (imagesSuspended()) { cache.clear(); pending.clear(); } });
   const cacheKey = (folder: string, generation: number, name: string) => folder + "\0" + generation + ":" + name;
   function loadImage(name: string, preview: boolean, generation: number, folder: string) {
     if (preview) return Library.localImage(name, true, folder);
@@ -297,8 +301,8 @@ export function LocalGallery(props: { sidebarWidth: number }) {
         smoothWheel={smoothWheel()}
         testID="local-grid"
         ref={node => { grid = node; }}
-        onScroll={({offset}) => { lastOffset = offset.y; }}
-        onScrollEnd={({offset}) => { lastOffset = offset.y; }}
+        onScroll={({offset}) => scroll(offset.y)}
+        onScrollEnd={({offset}) => scroll(offset.y)}
         scrollEventThrottle={80}
         each={files()}
         keyExtractor={(name) => name}
@@ -351,6 +355,9 @@ export function LocalGallery(props: { sidebarWidth: number }) {
           );
         }}
       </List>
+      <If when={scrolled()}>
+        <BackToTop id="local-top" press={() => { scroll(0); grid?.scrollToOffset({offset:0,animated:false}); }}/>
+      </If>
       <If when={preview()}>
         {(name) => (
           <PhotoViewer

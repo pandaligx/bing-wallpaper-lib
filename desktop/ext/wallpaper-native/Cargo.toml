@@ -1,6 +1,6 @@
 [package]
 name = "wallpaper-native"
-version = "0.3.5"
+version = "0.3.6"
 edition = "2024"
 publish = false
 
@@ -57,7 +57,7 @@ ashpd = { version = "0.13.13", default-features = false, features = ["tokio", "w
 [target.'cfg(windows)'.dependencies]
 bwl-motion-runtime = { path = "../../codec/runtime" }
 windows-core = "0.58"
-windows = { version = "0.58", features = ["implement", "Win32_Media_MediaFoundation", "Win32_Graphics_Gdi", "Win32_System_LibraryLoader", "Win32_System_Threading", "Win32_UI_HiDpi", "Storage", "System_UserProfile", "Win32_Foundation", "Win32_Globalization", "Win32_System_Com", "Win32_System_Registry", "Win32_System_TaskScheduler", "Win32_System_WinRT", "Win32_UI_Accessibility", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+windows = { version = "0.58", features = ["implement", "Win32_Media_MediaFoundation", "Win32_Graphics_Gdi", "Win32_System_LibraryLoader", "Win32_System_Threading", "Win32_UI_HiDpi", "Storage", "Storage_FileProperties", "Media_Editing", "Graphics_Imaging", "Foundation_Collections", "Storage_Streams", "Win32_UI_Shell_Common", "Win32_System_Pipes", "Win32_Storage_FileSystem", "System_UserProfile", "Win32_Foundation", "Win32_Globalization", "Win32_System_Com", "Win32_System_Registry", "Win32_System_TaskScheduler", "Win32_System_WinRT", "Win32_UI_Accessibility", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
 
 # NSH 0.11.1's runner size profile for cold dependencies. Keep the gallery,
 # JPEG, JSON, hashes and frame presentation at full release optimization.

@@ -430,3 +430,56 @@ test("keeps a fresh toolbar clear when automatic updates are off and opens the r
     expect(checks).toBe(0);
   }
 });
+
+test("minimize to tray persists residency before hiding and keeps the window recoverable if saving fails", async () => {
+  let resident=false, writes=0, fail=true;
+  const prefs=()=>JSON.stringify({background_resident_enabled:resident,language:"english",theme_preference:"system",auto_update_enabled:false});
+  const modules={"wallpaper-native":{
+    "Library.source":"","Library.trayAvailable":true,"Library.preferences":prefs,"Library.logError":null,
+    "Library.configure":(raw:string)=>{
+      writes++;
+      if(fail) throw Error("Preferences unavailable");
+      const data=JSON.parse(raw);
+      resident=data.background_resident_enabled===true;
+      return prefs();
+    },
+  }};
+  const app=await open("./App.tsx",{platform:"windows",width:920,height:680,modules});
+  await app.waitFor("latest-photo");
+  await app.window("main").pressClose();
+  await app.press("minimize-to-tray");
+  await app.waitFor("exit-prompt",{state:"gone"});
+  expect(app.window("main").state()?.visible).toBe(true);
+  expect(resident).toBe(false);
+  fail=false;
+  await app.window("main").pressClose();
+  await app.press("minimize-to-tray");
+  await app.waitUntil(()=>resident);
+  await app.waitUntil(()=>app.window("main").state()?.visible===false);
+  expect(writes).toBe(2);
+  const reopened=await open("./App.tsx",{platform:"windows",width:920,height:680,modules});
+  await reopened.waitFor("latest-photo");
+  await reopened.window("main").pressClose();
+  await reopened.waitUntil(()=>reopened.window("main").state()?.visible===false);
+  expect(writes).toBe(2);
+});
+
+test("release notes split bilingual paragraphs, retain version numbers, wrap bullets and keep Done reachable", async () => {
+  const text="## 新增\r\n- **视频** 导入与预览\r\n\r\n版本 0.3.6 已就绪。可用 BingWallpaperLib.exe 更新。\n" +
+    "New in 0.3.6. Open the library.\n" + "• A longer release note for accessibility checks.\n".repeat(18);
+  const app=await open("./App.tsx",{platform:"windows",width:970,height:675,locale:"en-US",
+    modules:{"wallpaper-native":{"Library.source":"GitHub","Library.refresh":"",
+      "Library.preferences":JSON.stringify({language:"system",ui_font_size:18,theme_preference:"system",auto_update_enabled:false}),
+      "Library.installedNotes":JSON.stringify({version:"0.3.6",cn:false,text})}}});
+  await app.waitFor("close-notes");
+  const rows=["新增","视频 导入与预览","版本 0.3.6 已就绪。","可用 BingWallpaperLib.exe 更新。","New in 0.3.6.","Open the library."];
+  for(let i=0;i<rows.length;i++) expect(app.texts("note-row-"+i)).toContain(rows[i]);
+  for(const [width,height] of [[1000,680],[640,414],[360,320]]){
+    await app.setViewport(width,height);
+    const done=app.layout("close-notes")!, notes=app.layout("release-notes")!;
+    expect(done.y+done.height<=height+1&&done.y>=0&&done.x+done.width<=width+1).toBe(true);
+    expect(notes.height>=38&&notes.y+notes.height<=done.y+1).toBe(true);
+  }
+  await app.press("close-notes");
+  await app.waitFor("close-notes",{state:"gone"});
+});

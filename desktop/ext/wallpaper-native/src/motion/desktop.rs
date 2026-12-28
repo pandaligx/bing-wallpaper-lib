@@ -47,7 +47,7 @@ fn requested() -> Result<Option<Choice>> {
     }
     let data = catalog::read(&path, 8192).context("motion.settings")?;
     let selection: Choice = serde_json::from_slice(&data)?;
-    files::Key::parse(&selection.key)?;
+    files::Key::library(&selection.key)?;
     ensure!(selection.display.len() <= 2048, "motion.display");
     Ok(Some(selection))
 }
@@ -145,7 +145,7 @@ fn startup(choice: &Choice, path: &Path, title: String) -> Result<Session> {
 }
 
 fn set(choice: Choice, restoring: bool) -> Result<()> {
-    let key = files::Key::parse(&choice.key)?;
+    let key = files::Key::library(&choice.key)?;
     let saved = files::find(&key)?.context("motion.missing")?;
     let path = std::path::absolute(saved.path)?;
     ensure!(path.is_file(), "motion.missing");

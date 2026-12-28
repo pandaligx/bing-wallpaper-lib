@@ -3,7 +3,7 @@
   "packages": [
     {
       "name": "wallpaper-native",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "path": "ext/wallpaper-native",
       "module": "wallpaper-native"
     }
