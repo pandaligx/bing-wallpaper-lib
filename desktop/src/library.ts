@@ -1,3 +1,5 @@
+import type { Photo, Update, Job, Transfer } from "./contracts";
+export type { Photo, Update, Job, Transfer } from "./contracts";
 import { computed, linkedSignal, signal } from "nsh";
 import { Library, Motion } from "wallpaper-native";
 import { applyVideo, offerPlayer, friendly, localVersion, motionError, player, refreshPlayer } from "./motion";
@@ -5,20 +7,6 @@ import { Application } from "nsh/desktop";
 import { applied, isError, notify, reportError, t } from "./preferences";
 export { status } from "./preferences";
 
-export interface Photo {
-  id?: string;
-  video?: boolean;
-  credit?: string;
-  dateKind?: "collection" | "observed" | "file" | null;
-  capture?: string | null;
-  width?: number;
-  height?: number;
-  date: string;
-  headline: string | null;
-  description: string;
-  thumbnail: string;
-  preview: string;
-}
 export const photoKey = (photo: Photo) => photo.id ?? photo.date;
 export const collection = signal<"bing" | "spotlight">("bing");
 export const catalog = signal<Photo[]>([]);
@@ -79,15 +67,6 @@ export const entries = computed(() => {
   }
   return photos();
 });
-interface Update {
-  state: "current" | "available" | "staged";
-  provider?: string;
-  version?: string;
-  minimum?: string;
-  notes?: string;
-  bytes?: number;
-  path?: string;
-}
 export const update = signal<Update | null>(null);
 export const checking = signal(false);
 export const downloadingUpdate = signal(false);
@@ -151,15 +130,6 @@ export async function installUpdate() {
   }
 }
 export const active = signal<string[]>([]);
-interface Transfer {
-  id: string;
-  update?: boolean;
-  date: string;
-  received: number;
-  total: number | null;
-  speed: number;
-  state: string;
-}
 export const transfers = linkedSignal<Transfer[]>(() => {
   void active();
   void downloadingUpdate();
@@ -243,14 +213,6 @@ export function favorite(photo: Photo) {
   void syncFavorites(photoKey(photo));
 }
 
-export interface Job {
-  photo: Photo;
-  state: "Waiting" | "Active" | "Done" | "Skipped" | "Failed" | "Pause" | "Cancelled";
-  apply: boolean | "lockScreen";
-  monitor?: string;
-  error?: string;
-  path?: string;
-}
 export const jobs = signal<Job[]>([]);
 let workers = 0;
 const pending: Job[] = [];
@@ -384,6 +346,9 @@ async function worker() {
 }
 export function enqueue(items: Photo[], apply: Job["apply"] = false, monitor?: string) {
   enqueueRequests(items.map(photo => ({photo,apply,monitor})));
+}
+export function resumeJobs(items: Job[]) {
+  enqueueRequests(items.filter(job => ["Pause","Failed","Cancelled"].includes(job.state)));
 }
 export function resumeVideos(items: Job[]) {
   enqueueRequests(items.filter(job => job.photo.video && job.state==="Pause"));

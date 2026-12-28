@@ -2,6 +2,27 @@ use crate::settings::WallpaperTarget;
 use anyhow::{Context, Result};
 use std::path::Path;
 
+/// Some screen readers request native controls. Others (including Narrator)
+/// leave this flag clear, so the title area also exposes an explicit action.
+#[cfg(windows)]
+pub fn screen_reader_requested() -> bool {
+    use ::windows::Win32::UI::WindowsAndMessaging::{
+        SPI_GETSCREENREADER, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS, SystemParametersInfoW,
+    };
+    let mut reader = 0_i32;
+    // SAFETY: SPI_GETSCREENREADER writes one BOOL into the supplied pointer.
+    unsafe {
+        SystemParametersInfoW(
+            SPI_GETSCREENREADER,
+            0,
+            Some((&raw mut reader).cast()),
+            SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS::default(),
+        )
+        .is_ok()
+            && reader != 0
+    }
+}
+
 #[cfg(windows)]
 pub fn opaque_materials() -> bool {
     use ::windows::{

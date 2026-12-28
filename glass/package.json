@@ -1,0 +1,33 @@
+{
+  "name": "bing-wallpaper-controls",
+  "version": "0.3.6",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "verify": "node tools/verify.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "node tools/verify.mjs && tsc -p tsconfig.json && vite build && node tools/notices.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@ui-sdk/core": "0.1.0-beta.13",
+    "@ui-sdk/react": "0.1.0-beta.13",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "lucide-react": "0.577.0"
+  },
+  "devDependencies": {
+    "vite": "8.2.1",
+    "@tailwindcss/vite": "4.3.3",
+    "tailwindcss": "4.3.3",
+    "@types/node": "26.2.0",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.4",
+    "typescript": "7.0.2",
+    "playwright-core": "1.59.1"
+  }
+}

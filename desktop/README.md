@@ -2,7 +2,7 @@
 
 The desktop app uses Native Shell 0.11.1 (commit `9b9260cd8ce04e797729e424c6188f79715bce85`) with a TSX interface and an in-process Rust module. Install the matching CLI from [the official release](https://github.com/longbridge/nsh/releases/tag/v0.11.1). The source for gosh-dl 0.6.4 is locked at `9f6ff470a854be7ff49dadc609207eb53da4bdbc`. Its HTTP and storage features run on the application's Tokio runtime.
 
-The Windows launcher enables the image loader, SVG and the shader adapter used by the gallery. Its release build uses full LTO and static CRT. The Linux AppImage includes an optimized headless task and the CJK font used for wallpaper titles. The GTK backend still dispatches decoded images ahead of redraw and can collect frame counts with its profiler panel hidden. The font-size control uses the native Slider thumb slot introduced in 0.8.0. [NSH 0.11.1 changes](https://github.com/longbridge/nsh/releases/tag/v0.11.1)
+The Windows launcher enables the image loader, SVG, video, WebView2 composition and the shader adapter used by the native gallery. Its release build uses full LTO and static CRT. The Linux AppImage includes an optimized headless task and the CJK font used for wallpaper titles. The GTK backend still dispatches decoded images ahead of redraw and can collect frame counts with its profiler panel hidden. The native fallback uses the Slider thumb slot introduced in 0.8.0. [NSH 0.11.1 changes](https://github.com/longbridge/nsh/releases/tag/v0.11.1)
 
 The Windows release profile uses NSH's size settings on cold dependencies and keeps the gallery, JPEG decoder, JSON handling, hashing, animation and render path at full optimization. The Windows launcher embeds CLI-built bytecode and statically links the CRT. Linux uses the packaged runner profile. Both clients still validate the signed whole-file update manifest. A package-only delta cannot update the native code in this app.
 
@@ -10,13 +10,13 @@ The Windows release profile uses NSH's size settings on cold dependencies and ke
 
 The [Spotlight gallery](../docs/windows-spotlight.md) accepts verified landscape originals from 3840 × 2160 up to 64 megapixels. The native loader applies the same rule to old caches and remote records before building the shared gallery, search and download lists. The local folder remains independent. The smaller export settings still create reduced copies of a high-resolution source.
 
-The gallery budgets 40 MiB for NSH decoded images at the default window size. Larger windows allow 48 MiB per megapixel of logical area, rounded up to whole megapixels and capped by NSH’s host limit. Visible images retain their leases even when a 4K preview takes it over budget. The window grows its allowance immediately and delays trimming during a resize. The carousel uses the most recent 14 calendar days, including all distinct photos on the same date.
+The native fallback gallery budgets 40 MiB for NSH decoded images at the default window size. Larger windows allow 48 MiB per megapixel of logical area, rounded up to whole megapixels and capped by NSH’s host limit. Visible images retain their leases even when a 4K preview takes it over budget. The window grows its allowance immediately and delays trimming during a resize. The carousel uses the most recent 14 calendar days, including all distinct photos on the same date.
 
 Spotlight renders the matching 128 × 72 WebP poster from a sorted, embedded index during fast scrolling. After 85 ms on screen, visible cards request verified JPEG pages via the selected GitCode or GitHub mirror. Generating the posters uses existing gallery pages and never fetches extra originals. Run `python scripts/spotlight_cards.py` from the repository root with Pillow installed to rebuild a missing or damaged preview index.
 
 The viewer shows a centered activity ring after 120 ms. The number inside stays level while the arc spins. It shows the percentage received, or the amount received when the size is unavailable. The last percent is reserved for a decoded image. Failed loads offer a retry. Resolution badges appear only over gallery photos on hover.
 
-Bing reports progress through NSH `Image.onProgress`. While a Spotlight preview is waiting, the viewer samples its leading live response every 80 ms. Competing HTTP requests never add their counts together. `ext/wallpaper-native/spotlight-bytes.tsv` contains only the verified JPEG SHA-256 and byte length, one pair per line. The build stores four extra bytes per indexed poster. This lets the viewer use the exact length even for chunked delivery. New images without a known length can use the HTTP response headers. The length is a display hint, independent of integrity checks.
+The embedded gallery reports Bing progress via the native image client. The fallback uses NSH `Image.onProgress`. While a Spotlight preview is waiting, the viewer samples its leading live response every 80 ms. Competing HTTP requests never add their counts together. `ext/wallpaper-native/spotlight-bytes.tsv` contains only the verified JPEG SHA-256 and byte length, one pair per line. The build stores four extra bytes per indexed poster. This lets the viewer use the exact length even for chunked delivery. New images without a known length can use the HTTP response headers. The length is a display hint, independent of integrity checks.
 
 Thumbnails never satisfy an original request. Microsoft creative assets keep their canonical URL and path. For CN, the first two hosts are `res.cdn.office.net` and `res-2.cdn.office.net`. Other regions try the canonical OneCDN endpoint first. These host substitutions apply only to validated Microsoft JPEG paths. No alternate URL comes from a feed. A verified winner is preferred for five minutes, and stalled connections yield to other Microsoft hosts. For historical GitHub images the CN route reads commit-pinned files through jsDelivr or the GitHub blob API without requesting raw.githubusercontent.com. The updater and catalogue use their selected provider independently. Each original must match its recorded SHA-256 and dimensions. A second source can start after 400 ms for Microsoft images or 600 ms for historical images. At most two sources compete per preview by default. If two static mirrors stall for two more seconds, the third can compete without losing progress. A range-capable source can use up to four requests with exact Content-Range checks, one interrupted-slice recovery and a shared seven-request limit. Streamed images keep loading while bytes arrive, with a seven-second Microsoft idle timeout and a three-minute request ceiling. Moving on cancels the stale image. The download centre uses gosh-dl for both Microsoft and historical transfers. If the engine has no bytes for 750 ms at the start or stalls for 2 seconds after receiving data, a verified secondary endpoint can compete. A complete SHA-256 and dimension match is required before cancelling the first transfer. Neither reader appends to the other's partial file. The download centre tracks the leading stream once, including after a failed probe. Pausing or cancelling stops both readers. Test these cases with the loopback tests in `spotlight_origin/tests.rs`.
 
@@ -26,7 +26,22 @@ The unit tests in `spotlight_origin/tests.rs` cover regional routes and interrup
 
 The frame counter is off by default and can be enabled in Settings. Use the magnifier beside the language picker or Ctrl+F to search offline. The current gallery, archive month, favorites or download folder defines the scope. The layers button searches both galleries from Home. Titles, descriptions, credits, dates and local file names are matched case-insensitively. Separate terms with spaces. Escape restores the previous view. The index exists only while the field is open.
 
-From this directory:
+## Desktop surfaces in build 67
+
+NSH owns the window, system caption buttons, tray, lifecycle, file dialogs and Rust services. It mounts one [NSH WebView](https://nsh.dev/zh-CN/docs/web-view-and-video/) with locally bundled React 19 and the original [Liquid Glass](https://github.com/bilalgursen/liquid-glass/tree/64e81488d06060c6e5d3a4625a25d8fcf31afc0b) components. The title row, navigation rail and Settings shortcut share the window backdrop. Controls default to the kit’s hybrid surface. Over a moving gallery, the hero actions, image toolbars and back-to-top button use its tinted material to avoid synchronous canvas reads. The static Windows executable uses the system WebView2 runtime for this UI. Node, pnpm and the frontend build directory stay on the build machine. An unavailable document or runtime falls back to NSH's native controls. Launch `BingWallpaperLib.exe --native-ui` or set `BING_WALLPAPER_NATIVE_UI=1` for a direct comparison. Windows screen readers that set [SPI_GETSCREENREADER](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfow) request this mode at startup. Narrator leaves that flag clear. In a running window, invoke **Use screen reader controls** in the title area to open the native NSH tree for the rest of this session. That action is available even when the visual WebView exposes only a container to UI Automation.
+
+- Build from the repository root with Node 24, pnpm 11.25.0 and the pinned NSH CLI. `glass/upstream.json` verifies the original component sources. Make application changes in `glass/src` outside the upstream component directory. Vite builds local assets and collects license notices for the embedded script.
+- `desktop/src/contracts.ts` defines the shared data model. The NSH bridge in `desktop/src/web` validates commands and grants limited access to local media. `surface.rs` binds IPv4 loopback on an ephemeral port for the foreground session. Only immutable assets, the current catalogue and approved media can be read. The embedded page has no HTTP command endpoint. It cannot request arbitrary filesystem paths.
+- When the window stays hidden for 1.2 seconds the document unmounts and its session is cancelled. Keep the bounded navigation snapshot separate from thumbnails and video decoders. The native desktop player and downloads continue independently. Measure the entire process tree when comparing foreground and tray memory.
+- The normal packaging scripts build the UI and set `BING_WALLPAPER_REQUIRE_GLASS`. A direct Rust build without a frontend bundle is useful for native tests. The UI tests use a local synthetic catalogue in Edge on Windows or Chrome on other systems. Set `BWL_BROWSER_PATH` to use another installed Chromium executable.
+
+```sh
+pnpm -C glass install --frozen-lockfile --ignore-scripts
+pnpm -C glass run build
+pnpm -C glass test
+```
+
+From the `desktop` directory:
 
 ```sh
 nsh check
@@ -84,7 +99,7 @@ The Windows executable accepts `--daily-wallpaper` and `--scheduled-wallpaper`. 
 | --- | --- | --- |
 | 1 | 固定 NSH CLI、运行时和项目内两份技能。用 Windows 单 exe 与 AppImage 走通离线首页 → 1080p 预览 → Rust 下载 → 设置桌面 | 对照 0.2.37 的归档、纠错、收藏、分辨率与定时规则。用旧用户目录副本重复迁移，保留原图并排除 aria2 半成品 |
 | 2 | 用官方 Gallery、Desktop、Tasks 的导航与工具栏模式复核五个页面 | 12 号正文、图标提示、键盘焦点、删除数量、失败重试、六种语言和窄屏 |
-| 3 | Windows 以同一显示器和归档测试可见静止窗口、普通滚轮、精细滚动、最小化和恢复 | 关闭滚动插值，记录显示器 Hz、PresentMon 实际显示间隔 P50/P95/P99 与画廊像素变化帧数，保存前后记录。另验 1809、混合 DPI 双屏和实际睡眠恢复 |
+| 3 | Windows 以同一显示器和归档测试可见静止窗口、普通滚轮、精细滚动、最小化和恢复 | 分别测默认平滑滚动和关闭插值，分开报告界面更新、像素变化与 PresentMon 显示帧，记录显示器 Hz 和间隔 P50/P95/P99，保存前后记录。另验 1809、混合 DPI 双屏和实际睡眠恢复 |
 | 4 | 比较单连接、进程内下载和旧 aria2；覆盖忽略 Range、断线续传、磁盘写入失败和文件校验 | 每组跑五轮取中位数并验哈希。受控的大文件要求达到旧引擎吞吐的 90%；真实 Bing 整月样本单列，复查已记录的约 53% 差距 |
 | 5 | 重新打包当前界面并在 GNOME 和 KDE 运行 | 检查同一 AppImage 的首页/预览/设置、菜单、托盘、定时与真实桌面；按平台存明暗截图 |
 | 6 | 交付本地未签名 Windows 文件给维护者，保留签名前副本 | 维护者签名后核验 Authenticode，Linux 复核 AppImage 摘要 |
@@ -92,11 +107,11 @@ The Windows executable accepts `--daily-wallpaper` and `--scheduled-wallpaper`. 
 
 仓库手动发布工作流接受维护者提供的已签 Windows 附件 SHA-256，使用 Windows 验证 Authenticode 后才继续。签名之前的测试摘要仅用于本地比对。普通构建与界面验收使用本地输出目录或 CI 构建产物。
 
-在仓库根目录执行以下命令可构建独立的本地 Windows 测试版，并测量正常启动后的画廊滚动。屏幕采样需要可见的原生窗口。指定 `-InputMode precision` 可改测细粒度滚动输入。
+在仓库根目录执行以下命令可构建独立的本地 Windows 测试版，并测量正常启动后的画廊滚动。屏幕采样需要可见的原生窗口。指定 `-InputMode precision` 可改测细粒度滚动输入。使用独立 Windows 测试账号并关闭计划任务。`nominalRefreshHz` 记录窗口所在显示器的标称刷新率。`visibleFps` 由 DXGI 观察窗口内的图库像素，`firstVisibleFps` 记录开始滚动的第一秒，`minimumIncludingStartAndEnd` 包含首尾。比较稳定阶段时只取完整的中间秒，并同时列出 `observerSkippedFrames`，避免把页面回调率、显示器设置和真实画面混为一谈。
 
 ```powershell
 ./scripts/build-nsh-windows.ps1 -OutputDirectory target/nsh-local/windows
-./scripts/measure-windows-scroll.ps1 -Exe target/nsh-local/windows/BingWallpaperLib.exe -OutputDir target/nsh-validation/scroll -NoFrameMonitor
+./scripts/measure-windows-scroll.ps1 -Exe target/nsh-local/windows/BingWallpaperLib.exe -NoFrameMonitor -OutputDir target/nsh-validation/scroll
 ```
 
 ## Release integrity

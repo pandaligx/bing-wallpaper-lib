@@ -22,6 +22,12 @@ CLEANUP = "cleanup_is_bound_to_one_file_and_one_parent"
 RELEASE = "fixed_windows_name_keeps_legacy_alias_and_is_never_a_path"
 CACHE = "player_cache_rechecks_both_files_and_cancellation"
 CASES = [
+    ("changed-output", "motion/desktop.rs", "self.key == c.key && self.display == c.display", "self.key == c.key", "retry_is_bound_to_the_selected_video_and_display"),
+    ("changed-video", "motion/desktop.rs", "self.key == c.key && self.display == c.display", "self.display == c.display", "retry_is_bound_to_the_selected_video_and_display"),
+    ('bounded-images', 'surface.rs', 'images.len() >= 512', 'images.len() > 512', 'image_handles_are_bounded_scoped_and_separate_from_video'),
+    ('seek-offset', 'surface.rs', 'file.seek(SeekFrom::Start(lo))', 'file.seek(SeekFrom::Start(0))', 'mp4_seeks_return_correct_bytes_and_revoked_handles_do_not_retarget'),
+    ('body-range', 'surface.rs', 'lo <= hi', 'lo < hi', 'accepts_only_one_satisfiable_span_with_checked_arithmetic'),
+    ('request-site', 'surface.rs', 'v != "none" && v != "same-origin"', 'v == "never"', 'session_checks_authority_origin_site_and_immutable_route'),
     ("poster-crop", "motion/media.rs", "src.rsplit_once(\"/media/\").map(|(_, media)| media)", "Some(src)", "favorites_reuse_only_matching_verified_poster_crops_offline"),
     ("poster-corrupt", "motion/media.rs", "catalog::read(path, POSTER_LIMIT).is_some_and(|data| tile_valid(&data))", "path.is_file()", "favorites_reuse_only_matching_verified_poster_crops_offline"),
     ("stale-original", "motion/media.rs", "current == hash", "current.len() == hash.len()", CACHE),
@@ -48,6 +54,10 @@ CASES = [
 ]
 if os.name == "nt":
     CASES += [
+        ('retry-cap', 'motion/watch.rs', '_ => 30_000,', '_ => 250,', 'repeated_losses_back_off_with_no_restart_storm'),
+        ('repeat-repair', 'motion/watch.rs', 'if self.repaired {', 'if !self.repaired {', 'stalled_surface_with_a_ticking_clock_repairs_once_then_replaces'),
+        ('pause-honored', 'motion/watch.rs', 'if suspended {', 'if !suspended {', 'a_transient_end_is_rewound_but_an_explicit_pause_is_preserved'),
+        ('frozen-with-clock', 'motion/watch.rs', 'if self.has_counter => a != b', 'if self.has_counter => a == b', 'stalled_surface_with_a_ticking_clock_repairs_once_then_replaces'),
         ("parent", "upgrade_cleanup.rs", "&& dir.parent() == Some(parent)", "", CLEANUP),
         ("upgrade-suffix", "upgrade_cleanup.rs", "s.len() == 6", "s.len() >= 6", CLEANUP),
         ("backup-replaced", "upgrade_cleanup.rs", "identity(&file)? == *id", "identity(&file).is_ok()", CLEANUP),

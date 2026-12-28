@@ -39,7 +39,7 @@ Centered windows fit their complete frame within the selected monitor’s physic
 From the repository root, run the same features as the portable launcher. The two exclusions write to the actual Windows login registry or system clipboard. Reserve those for a disposable Windows account.
 
 ```powershell
-cargo test --locked --manifest-path vendor/nsh-platform-windows/Cargo.toml --target x86_64-pc-windows-msvc --lib --no-default-features --features js,net,svg,webp,window-adapter -- --test-threads=1 --skip login_item::tests::the_value_is_written_marked_and_removed_in_the_registry --skip system::tests::what_a_window_puts_on_the_clipboard_is_owned_by_it
+cargo test --locked --manifest-path vendor/nsh-platform-windows/Cargo.toml --target x86_64-pc-windows-msvc --lib --no-default-features --features js,net,svg,webp,video,webview,window-adapter -- --test-threads=1 --skip login_item::tests::the_value_is_written_marked_and_removed_in_the_registry --skip system::tests::what_a_window_puts_on_the_clipboard_is_owned_by_it
 ```
 
 The device-loss test waits for a frame slot in each window before injecting an error. A deferred paint would leave the injected error pending. Both windows must recover and present on a newer device generation.
@@ -48,9 +48,15 @@ The selection tests use a thread-local clipboard. On some Windows language packs
 
 Three unit tests require an active display to exercise caret blinking, the GPU view's scale and main-thread presentation. After creating the window, each fixture supplies an active display to the current thread's NSH model and restores its original state on drop. Screen lock and power event tests still exercise the original lifecycle. Frame measurements require a real foreground window and are discarded if the session locks.
 
+## Embedded gallery
+
+The system WebView2 runtime composes one transparent visual within the NSH window. The native title strip retains real caption buttons and two drag regions measured by the document. NSH hands text to [PostWebMessageAsString](https://learn.microsoft.com/en-us/microsoft-edge/webview2/reference/win32/icorewebview2#postwebmessageasstring) so host state changes do not create synthetic user activation. The bridge must keep the existing origin and top-frame checks. The separate path for embedded NUL characters preserves the message contents.
+
+A hidden window need not paint again. Removing a view defers its close through a weak reference and checks that the view is still retired and hidden. The controller must not keep browser workers alive indefinitely or cut a visible removal animation short. Exercise hide, restore, tray, second launch, and a restart with the WebView2 runtime unavailable.
+
 ## Silent video
 
-The project separates the additive `video` feature from NSH's full `media` feature. The desktop executable uses only `video`. Upstream development hosts that select `media` retain audio and video. The portable host delay-loads MFPlat and verifies that its video entry points exist. Keep the dependency check in `scripts/check_windows_imports.ps1` when upgrading the platform crate.
+The project separates the additive `video` feature from NSH's full `media` feature. The desktop executable requests `video` for the native player. Upstream development hosts that select `media` retain audio and video. The portable host delay-loads MFPlat and verifies that its video entry points exist. Keep the dependency check in `scripts/check_windows_imports.ps1` when upgrading the platform crate.
 
 The optional playback path shares `desktop/codec/runtime` with the desktop worker. A preview can use it only while the Rust extension grants the exact, checked local URI to the current request. The renderer receives ready frames from a bounded worker queue and transfers them into its own Direct3D texture on the UI thread. Switching cards or closing the viewer invalidates that grant. See [the playback notes](../../desktop/MOTION.md) for the pinned component and isolated test commands.
 

@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
+pnpm -C "$root/glass" install --frozen-lockfile --ignore-scripts
+pnpm -C "$root/glass" run build
+export BING_WALLPAPER_REQUIRE_GLASS=1
 cd "$root/desktop"
 export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-"$root/target/nsh-cargo"}
 out="$root/target/nsh-release"

@@ -11,7 +11,7 @@ for (const suite of ["App.test.tsx", "Settings.headless.test.tsx", "Archive.head
   const profile = mkdtempSync(join(tmpdir(), "bing-ui-"));
   try {
     const result = spawnSync(process.env.NSH_BIN || "nsh", ["test", suite], {
-      cwd: desktop, stdio: "inherit", env: { ...process.env, BING_WALLPAPER_TEST_PROFILE: profile },
+      cwd: desktop, stdio: "inherit", env: { ...process.env, BING_WALLPAPER_NATIVE_UI: "1", BING_WALLPAPER_TEST_PROFILE: profile },
     });
     if (result.error) throw result.error;
     if (result.status !== 0) { process.exitCode = result.status ?? 1; break; }

@@ -1,5 +1,7 @@
 // Keep site titles and proper nouns intact. Translate the controls and main navigation.
 export const motionLabels: Record<string, string[]> = {
+  "Restoring playback": ["正在恢复播放", "再生を復元中", "재생 복구 중", "Восстановление воспроизведения", "Reprise de la lecture"],
+  "Timed out": ["操作超时", "タイムアウト", "시간 초과", "Время ожидания истекло", "Délai dépassé"],
   "Local library": ["本地图库", "ローカル", "내 보관함", "Медиатека", "Médiathèque"],
   "Media type": ["媒体类型", "メディアの種類", "미디어 유형", "Тип файла", "Type de contenu"],
   "Images": ["图片", "画像", "사진", "Фото", "Photos"],

@@ -22,6 +22,7 @@ try {
       $rule=New-NetFirewallRule -DisplayName ('BingWallpaperLib isolated test '+[guid]::NewGuid()) -Direction Outbound -Program $binary -Action Block -Profile Any
     }
     $app=Start-Process -FilePath $binary -WorkingDirectory $directory -PassThru -WindowStyle Normal
+    $reader=$false
     $limit=[DateTime]::UtcNow.AddSeconds(50)
     do {
       Start-Sleep -Milliseconds 350
@@ -31,10 +32,11 @@ try {
       $texts=@(Read-WindowTree -App $app -Condition ([Windows.Automation.Condition]::TrueCondition) -Names)
       $dates=@($texts | Where-Object {$_ -match '\d{4}-\d{2}-\d{2}'})
       if($dates.Count -ge 2){break}
+      if(!$reader){$reader=Enter-WallpaperReaderMode -App $app}
     } while ([DateTime]::UtcNow -lt $limit)
     if($dates.Count -lt 2){throw 'The portable window did not expose dated photos'}
     if(@(Get-ChildItem -LiteralPath $directory -File).Count -ne 1){throw 'Extra files next to portable executable'}
-    [pscustomobject]@{OS=[Environment]::OSVersion.Version.ToString();Version=$app.MainModule.FileVersionInfo.ProductVersion;Offline=[bool]$Offline;Files=1;ExampleDates=@($dates|Select-Object -First 4);SHA256=(Get-FileHash $binary).Hash}
+    [pscustomobject]@{OS=[Environment]::OSVersion.Version.ToString();Version=$app.MainModule.FileVersionInfo.ProductVersion;Offline=[bool]$Offline;Files=1;ReaderActivated=$reader;ExampleDates=@($dates|Select-Object -First 4);SHA256=(Get-FileHash $binary).Hash}
 } finally {
     if($app -and !$app.HasExited){
       [void]$app.CloseMainWindow()

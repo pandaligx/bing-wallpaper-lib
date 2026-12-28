@@ -41,7 +41,7 @@ function Dial(props: { id: string; label: string; count: number; initial: number
         if (actionName === "increment" || actionName === "decrement") move(index + (actionName === "increment" ? 1 : -1));
       }}
       class="w-full overflow-hidden rounded-lg focus-visible:ring-2 focus-visible:ring-ring" style={{ height: row * 5 }}>
-      <View class="absolute left-0 right-0 rounded-lg bg-muted" style={{ top: row * 2, height: row, pointerEvents: "none" }} />
+      <View class="absolute left-0 right-0 rounded-full" style={{ ...glass("selection"), top: row * 2, height: row, pointerEvents: "none" }} />
       <List testID={props.id + "-wheel"} ref={(node) => { list = node; }} class="flex-1"
         each={items} keyExtractor={(_, i) => String(i)} estimatedItemSize={row} initialScrollIndex={initial}
         scrollbar={false} smoothWheel={smoothWheel()} wheelLineHeight={row / 3} bounces={false}

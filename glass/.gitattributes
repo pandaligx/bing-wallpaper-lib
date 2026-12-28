@@ -1,0 +1,5 @@
+src/components/liquid-glass/** -text
+# Preserve the pinned upstream SHA, including the final empty line.
+src/components/liquid-glass/controls/glass/physics.ts whitespace=-blank-at-eof
+LICENSE.liquid-glass -text
+*.yaml text eol=lf

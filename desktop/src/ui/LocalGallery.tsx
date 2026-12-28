@@ -1,6 +1,6 @@
 import { computed, effect, Image, keymap, linkedSignal, List, signal, View } from "nsh";
 import { Text } from "./Text";
-import { GlassDialog, GlassToolbar, dialogClass, glass } from "./Glass";
+import { GlassDialog, GlassGroup, GlassToolbar, dialogClass, glass } from "./Glass";
 import type { ListRef, ViewRef } from "nsh";
 import { fileResults as files, searching, searchSection } from "../search";
 import { EmptySearch } from "./SearchBox";
@@ -314,7 +314,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
         {(name) => {
           let button: ViewRef | undefined;
           return (
-            <View class="w-full min-w-0 gap-1 overflow-hidden rounded-xl border border-border bg-card" style={glass("cell")}>
+            <View class="w-full min-w-0 gap-1 overflow-hidden rounded-xl border border-border" style={glass("cell")}>
               <Button
                 ref={(node) => {
                   button = node;
@@ -330,26 +330,28 @@ export function LocalGallery(props: { sidebarWidth: number }) {
                 <Text class="text-xs px-2 py-1 text-foreground line-clamp-1 text-center">{name()}</Text>
                 <FileDetails name={name()} revision={revision()} />
               </Button>
-              <View class="flex-row flex-wrap gap-1 px-2 pb-2">
-                <WallpaperAction
-                  id={"apply-local-" + name()}
-                  disabled={!canApply()}
-                  apply={(id) => applyLocal(name(), id)}
-                />
-                <LockScreenAction id={"lock-local-" + name()} disabled={lockBusy()} press={() => applyLockScreen(name())} />
-                <Action
-                  icon="square-check"
-                  id={"select-" + name()}
-                  selected={selectedNames().has(name())}
-                  label={t("Select")}
-                  press={() => toggle(name())}
-                />
-                <Action
-                  icon="trash-2"
-                  id={"delete-local-" + name()}
-                  label={t("Delete")}
-                  press={() => confirm.set({folder: localFolder(), names: [name()]})}
-                />
+              <View class="mx-2 mb-2 self-start flex-row flex-wrap gap-1 rounded-full" style={glass("strip")}>
+                <GlassGroup.Provider value={true}>
+                  <WallpaperAction
+                    id={"apply-local-" + name()}
+                    disabled={!canApply()}
+                    apply={(id) => applyLocal(name(), id)}
+                  />
+                  <LockScreenAction id={"lock-local-" + name()} disabled={lockBusy()} press={() => applyLockScreen(name())} />
+                  <Action
+                    icon="square-check"
+                    id={"select-" + name()}
+                    selected={selectedNames().has(name())}
+                    label={t("Select")}
+                    press={() => toggle(name())}
+                  />
+                  <Action
+                    icon="trash-2"
+                    id={"delete-local-" + name()}
+                    label={t("Delete")}
+                    press={() => confirm.set({folder: localFolder(), names: [name()]})}
+                  />
+                </GlassGroup.Provider>
               </View>
             </View>
           );

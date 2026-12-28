@@ -1,6 +1,6 @@
 //! Optional Linux desktop providers. GTK's built-in preview and MP4 downloads
 //! remain usable if neither wallpaper backend is available.
-use super::{Control, requested};
+use super::{Choice, Control};
 use anyhow::{Context, Result, ensure};
 use std::{
     env, fs,
@@ -148,11 +148,12 @@ impl Drop for Ipc {
 
 pub(super) fn run(
     path: &Path,
-    display: &str,
+    selected: &Choice,
+    _restoring: bool,
     control: &Control,
     tx: &SyncSender<Result<(), String>>,
 ) -> Result<()> {
-    ensure!(display.is_empty(), "motion.display");
+    ensure!(selected.display.is_empty(), "motion.display");
     let dir = tempfile::Builder::new()
         .prefix("bwl-")
         .permissions(fs::Permissions::from_mode(0o700))
@@ -190,7 +191,7 @@ pub(super) fn run(
     while !control.should_stop() {
         ensure!(process.0.try_wait()?.is_none(), "motion.decode");
         if last.elapsed() >= Duration::from_secs(1) {
-            if control.active() && requested()?.is_none() {
+            if control.active() && selected.selected().is_ok_and(|yes| !yes) {
                 break;
             }
             last = Instant::now();

@@ -4,7 +4,7 @@ NSH 开发交付默认落在本地。维护者保管 Windows Authenticode 签名
 
 ## NSH 桌面重写分支
 
-液态玻璃样式参考项目内的 `.agents/skills/glisse/SKILL.md`、`.agents/skills/liquid-glass/SKILL.md` 与 `desktop/DESIGN.md`。新增的 Liquid Glass UI 设计参考固定在 `bilalgursen/liquid-glass@64e81488d06060c6e5d3a4625a25d8fcf31afc0b`。运行时使用原生 NSH 与 WGSL。Windows 材质对照从 `desktop/` 使用本项目的 Direct2D 后端。
+桌面外壳使用 NSH，主界面通过 NSH WebView 加载随程序分发的 React 和 WebGL2 组件。修改前读 `.agents/skills/liquid-glass/SKILL.md` 和 `desktop/DESIGN.md`，原版组件以 `glass/upstream.json` 锁定。顶栏、侧栏和设置入口共享窗口底色。原生兼容界面参考 `.agents/skills/glisse/SKILL.md`，设置 `BING_WALLPAPER_NATIVE_UI=1` 可单独对照。从仓库根目录运行 `pnpm -C glass run build` 和 `pnpm -C glass test`，其余命令见 `desktop/README.md`。
 
 从 0.3.6 起，Windows 对外交付和签名只用 `BingWallpaperLib.exe`，版本与构建号写入文件资源。0.3.0 至 0.3.5 按版本名匹配附件，发布脚本会从已验证的同一份文件生成兼容入口。保留现有用户的实际安装路径。动态视频功能、测试和可选组件见 [动态壁纸开发说明](desktop/MOTION.md)。
 

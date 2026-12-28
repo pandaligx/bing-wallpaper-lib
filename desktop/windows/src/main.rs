@@ -81,7 +81,9 @@ fn main() -> ExitCode {
             size: (1160, 780),
             single_instance: true,
             acquire_profile: Some(legacy_profile::acquire),
-            continuous_present: true,
+            // WebView2 presents its own frames. Let the native shell sleep whenever
+            // it has no damage, even while a web gallery scrolls.
+            continuous_present: false,
             fps,
             limits: nsh_platform_windows::Limits::standalone(),
             ..Default::default()

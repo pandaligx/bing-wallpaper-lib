@@ -1,3 +1,4 @@
+import { recentSlides } from "../slides";
 import { TransferProgress } from "./TransferProgress";
 import { computed, createMotion, effect, Image, keymap, linkedSignal, List, signal, Text as NativeText, View, windowSize } from "nsh";
 import { currentWindow } from "nsh/desktop";
@@ -58,7 +59,7 @@ function CardActions(props: { photo: Photo; featured?: boolean; anchor?: () => V
   const progress = () => transfers().find((tr) => tr.date === photoKey(props.photo) && tr.state === "active");
   return (
     <View class="gap-1">
-      <GlassToolbar plain={!props.featured} label={props.photo.headline || props.photo.date}>
+      <GlassToolbar compact={!props.featured} label={props.photo.headline || props.photo.date}>
         <If when={props.featured}>
           <Action
             icon="eye"
@@ -101,18 +102,7 @@ function CardActions(props: { photo: Photo; featured?: boolean; anchor?: () => V
 }
 function Featured(props: { available: number; viewportHeight: number; visible: boolean; measured: (height: number) => void }) {
   const win = currentWindow();
-  const slides = computed(() => {
-    const recent = photos();
-    if (!recent.length) return recent;
-    const firstDay = new Date(recent[0].date + "T00:00:00Z");
-    firstDay.setUTCDate(firstDay.getUTCDate() - 13);
-    const cutoff = firstDay.toISOString().slice(0, 10);
-    // The catalog is newest first. One Spotlight day can contain over 100
-    // distinct photos. Bound the carousel by calendar days, not photo count.
-    let end = 1;
-    while (end < recent.length && recent[end].date >= cutoff) end++;
-    return recent.slice(0, end);
-  });
+  const slides = computed(() => recentSlides(photos()));
   const index = signal(0);
   const overHero = signal(false);
   const presented = signal<Photo | null>(null);
@@ -323,7 +313,7 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
             missing = signal(false);
           return (
             <View
-              class="overflow-hidden rounded-xl border border-border bg-card"
+              class="overflow-hidden rounded-xl border border-border"
               style={glass("cell")}
               onMouseEnter={() => hovered.set(true)}
               onMouseLeave={() => hovered.set(false)}
@@ -384,7 +374,7 @@ function LoadingRing(props: { label: string }) {
     <View class="absolute inset-0 items-center justify-center" style={{ pointerEvents: "none" }}>
       <View testID="preview-loading" role="progressbar" accessibilityLabel={t("Loading full image")}
         accessibilityValue={{ text: props.label }}
-        class="items-center justify-center rounded-full" style={{ width: 54, height: 54, backgroundColor: "#080F1F99" }}>
+        class="items-center justify-center rounded-full" style={{ width: 54, height: 54, ...glass("photoBadge") }}>
         <View class="absolute inset-0 items-center justify-center" style={{ transform: [{ rotate: spin.rotate }] }}>
           <Icon name="loading-ring" ink="white" size={52} />
         </View>
@@ -491,12 +481,8 @@ export function Preview(props: { photo: Photo }) {
           <If when={state() === "loading"}><LoadingRing label={label()} /></If>
           <If when={state() === "error"}>
             <View class="absolute inset-0 items-center justify-center" style={{ pointerEvents: "box-none" }}>
-              <Button testID="retry-preview" accessibilityLabel={t("Retry")}
-                class="flex-row items-center gap-2 rounded-full px-3 h-9 bg-black/65 hover:bg-black/75 focus-visible:ring-2 focus-visible:ring-white"
-                onPress={() => attempt.set(attempt() + 1)}>
-                <Icon name="rotate-ccw" ink="white" size={15} />
-                <Text class="text-xs text-white">{t("Retry full image")}</Text>
-              </Button>
+              <Action id="retry-preview" icon="rotate-ccw" onGlass withLabel
+                label={t("Retry")} shortLabel={t("Retry full image")} press={() => attempt.set(attempt() + 1)} />
             </View>
           </If>
         </View>

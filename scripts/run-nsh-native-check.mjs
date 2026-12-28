@@ -66,7 +66,8 @@ try {
     writeFileSync(join(data, 'wallpapers_cache.json'), JSON.stringify(catalog));
   }
   const args = ['test', file, '--target', target, '--foreground'];
-  const env = profile ? { ...process.env, BING_WALLPAPER_TEST_PROFILE: profile } : process.env;
+  const env = { ...process.env, BING_WALLPAPER_NATIVE_UI: '1' };
+  if (profile) env.BING_WALLPAPER_TEST_PROFILE = profile;
   const result = spawnSync(process.env.NSH_BIN || 'nsh', args, { stdio: 'inherit', env, cwd: nativeTestDirectory(root, target) });
   if (result.error) throw result.error;
   process.exitCode = result.status ?? 1;

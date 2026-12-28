@@ -3,12 +3,18 @@ param([string]$NshPath = 'nsh', [switch]$SkipCheck, [string]$OutputDirectory = '
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
+$requireGlass = $env:BING_WALLPAPER_REQUIRE_GLASS
 Push-Location $root
 try {
     $versionOutput = & $NshPath --version
     if ($LASTEXITCODE -ne 0 -or $versionOutput -notmatch '^nsh 0\.11\.1 \(9b9260c') {
         throw "Expected NSH 0.11.1 (9b9260c), found $versionOutput"
     }
+    & pnpm -C glass install --frozen-lockfile --ignore-scripts
+    if ($LASTEXITCODE -ne 0) { throw 'Pinned desktop UI dependencies unavailable' }
+    & pnpm -C glass run build
+    if ($LASTEXITCODE -ne 0) { throw 'Desktop UI build failed' }
+    $env:BING_WALLPAPER_REQUIRE_GLASS = '1'
     if (!$SkipCheck) {
         & $NshPath check desktop
         if ($LASTEXITCODE -ne 0) { throw 'TSX type check failed' }
@@ -35,5 +41,6 @@ try {
     Copy-Item -LiteralPath $binary -Destination $artifact
     Get-FileHash $artifact -Algorithm SHA256
 } finally {
+    $env:BING_WALLPAPER_REQUIRE_GLASS = $requireGlass
     Pop-Location
 }

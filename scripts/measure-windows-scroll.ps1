@@ -82,6 +82,26 @@ using System.Runtime.InteropServices;
 public static class WallpaperScrollInput {
     [StructLayout(LayoutKind.Sequential)] struct Point { public int x,y; }
     [StructLayout(LayoutKind.Sequential)] struct Rect { public int left,top,right,bottom; }
+    [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)]
+    struct MonitorInfo {
+        public int size;
+        public Rect monitor, work;
+        public uint flags;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst=32)] public string device;
+    }
+    [DllImport("user32.dll")] static extern IntPtr MonitorFromWindow(IntPtr h, uint flags);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern bool GetMonitorInfo(IntPtr h, ref MonitorInfo info);
+    [DllImport("gdi32.dll",CharSet=CharSet.Unicode)] static extern IntPtr CreateDC(string driver, string device, string output, IntPtr init);
+    [DllImport("gdi32.dll")] static extern int GetDeviceCaps(IntPtr dc, int index);
+    [DllImport("gdi32.dll")] static extern bool DeleteDC(IntPtr dc);
+    // A nominal monitor setting, independent of host paints and observed pixel changes.
+    public static int NominalRate(IntPtr window) {
+        var info = new MonitorInfo { size=Marshal.SizeOf(typeof(MonitorInfo)) };
+        if (!GetMonitorInfo(MonitorFromWindow(window,2), ref info)) return 0;
+        var dc=CreateDC("DISPLAY",info.device,null,IntPtr.Zero);
+        if (dc == IntPtr.Zero) return 0;
+        try { return GetDeviceCaps(dc,116); } finally { DeleteDC(dc); }
+    }
     [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr window, out Rect rect);
     [DllImport("user32.dll")] static extern bool ClientToScreen(IntPtr h, ref Point pt);
     [DllImport("user32.dll")] static extern bool GetCursorPos(out Point pt);
@@ -201,6 +221,7 @@ try {
         Start-Sleep -Milliseconds 250
         if (![WallpaperScrollInput]::Focus($window.MainWindowHandle)) { throw 'Cannot foreground the benchmark window' }
     }
+    $nominalHz=[WallpaperScrollInput]::NominalRate($window.MainWindowHandle)
     $savedPointer=[WallpaperScrollInput]::PlaceWheel($window.MainWindowHandle)
     if ($RepeatedReversals) {
         Save-Gallery 'before-lead-in'
@@ -238,6 +259,10 @@ try {
     if (!$NoFrameMonitor -and $frames.Count -lt [Math]::Min(8,$Seconds-2)) { throw "Too few native frame samples. See $log" }
     $rates = @($frames | ForEach-Object { if ($_ -match '^fps (\d+)/(\d+)') { [int]$Matches[1] } } | Sort-Object)
     $result = [pscustomobject]@{ exe = $binary; inputMode = $InputMode; frameMonitor = !$NoFrameMonitor; displayHz = $null; medianFps = $null; sampleFps = $rates; samples = $frames }
+    if ($nominalHz -gt 1) {
+        $result | Add-Member NoteProperty nominalRefreshHz $nominalHz
+        $result.displayHz = $nominalHz
+    }
     if (!$NoFrameMonitor) {
         $result.displayHz = [int]($frames[0].Split(' ')[1].Split('/')[1])
         $result.medianFps = $rates[[int][Math]::Floor($rates.Count/2)]
@@ -250,6 +275,8 @@ try {
     }
     if (!$PresentOnly) {
         $result | Add-Member NoteProperty visibleFps $visible
+        $result | Add-Member NoteProperty firstVisibleFps $visible[0]
+        $result | Add-Member NoteProperty minimumIncludingStartAndEnd ([int](($visible | Measure-Object -Minimum).Minimum))
         $result | Add-Member NoteProperty observerSkippedFrames $lost
     }
     $result | Add-Member NoteProperty seconds $Seconds
@@ -277,7 +304,7 @@ try {
     }
     $result | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $out 'scroll.json') -Encoding utf8
     if($PresentOnly){ $result.displayed | Select-Object frames,averageFps,p99Ms,maxMs,missedRefreshes }
-    else { $result | Select-Object displayHz,medianVisibleFps,minimumVisibleFps,averageVisibleFps,observerSkippedAtMinimum }
+    else { $result | Select-Object displayHz,firstVisibleFps,medianVisibleFps,minimumVisibleFps,minimumIncludingStartAndEnd,averageVisibleFps,observerSkippedAtMinimum }
 } finally {
     if ($savedPointer) { [void][WallpaperScrollInput]::SetCursorPos($savedPointer[0],$savedPointer[1]) }
     if ($observer) { if (!$observer.HasExited) { $observer.Kill(); $observer.WaitForExit() }; $observer.Dispose() }

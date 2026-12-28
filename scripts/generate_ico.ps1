@@ -1,12 +1,13 @@
 param(
-    [string]$SourcePath = "ico/icon.ico",
+    [string]$SourcePath = "ico/brand.png",
     [string]$OutputPath = "ico/icon.ico",
-    [int[]]$Sizes = @(16, 24, 32, 48, 64, 72, 96, 128, 256)
+    [int[]]$Sizes = @(16, 20, 24, 28, 32, 36, 40, 44, 48, 56, 60, 64, 72, 80, 96, 128, 160, 192, 256),
+    [string]$DesktopPng
 )
 
 Add-Type -AssemblyName System.Drawing
 
-# 从原始 ico 中加载一张最大的位图作为重采样源（原图为 256x256）。
+# Keep the supplied RGBA master intact. Use the same PNG for the icon group and NSH.
 # 用 MemoryStream 加载，避免 Image.FromFile 对源文件保持句柄占用（当 Source == Output 时会冲突）。
 $sourceBytes = [System.IO.File]::ReadAllBytes((Resolve-Path $SourcePath))
 $sourceStream = New-Object System.IO.MemoryStream (, $sourceBytes)
@@ -30,6 +31,9 @@ foreach ($size in $Sizes) {
     $memoryStream = New-Object System.IO.MemoryStream
     $bitmap.Save($memoryStream, [System.Drawing.Imaging.ImageFormat]::Png)
     $pngBytes = $memoryStream.ToArray()
+    if ($DesktopPng -and $size -eq 256) {
+        [System.IO.File]::WriteAllBytes((Join-Path (Get-Location) $DesktopPng), $pngBytes)
+    }
     $memoryStream.Dispose()
     $bitmap.Dispose()
 

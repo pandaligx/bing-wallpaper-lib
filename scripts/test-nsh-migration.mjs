@@ -25,7 +25,7 @@ const sha = async (file) =>
 async function exercise(steps) {
   const cli = process.env.NSH_BIN || "nsh";
   const proc = spawn(cli, ["test", "desktop/App.tsx"], {
-    env: { ...process.env, BING_WALLPAPER_TEST_PROFILE: fixture },
+    env: { ...process.env, BING_WALLPAPER_NATIVE_UI: "1", BING_WALLPAPER_TEST_PROFILE: fixture },
     stdio: ["pipe", "inherit", "inherit"],
   });
   const end = once(proc, "exit");

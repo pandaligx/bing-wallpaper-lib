@@ -1,10 +1,14 @@
 //! Desktop host for a local, verified MP4. The player owns all HWNDs it changes.
 //! Nothing is injected into Explorer. No desktop, icon or wallpaper settings change.
-use super::{Control, requested};
+use super::super::watch::{Action, Recovery, Sample, Watch};
+use super::{Choice, Control};
+#[path = "composition.rs"]
+mod composition;
 use crate::platform::windows::list_monitors;
 use anyhow::{Context, Result, bail, ensure};
 use std::{
     path::Path,
+    rc::Rc,
     sync::{
         Arc,
         atomic::{AtomicI64, Ordering},
@@ -14,13 +18,15 @@ use std::{
 };
 use windows::{
     Win32::{
-        Foundation::{COLORREF, HWND, LPARAM, POINT, RECT, WPARAM},
-        Graphics::Gdi::ScreenToClient,
+        Foundation::{COLORREF, HINSTANCE, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM},
+        Graphics::Gdi::{BeginPaint, EndPaint, PAINTSTRUCT, ScreenToClient},
         Media::MediaFoundation::*,
         System::Com::{
             CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx,
             CoUninitialize,
         },
+        System::LibraryLoader::GetModuleHandleW,
+        System::Threading::GetCurrentThreadId,
         UI::{
             HiDpi::{DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, SetThreadDpiAwarenessContext},
             Shell::{
@@ -64,6 +70,7 @@ impl Drop for Apartment {
 }
 
 fn pump(ms: u32) -> Result<()> {
+    // SAFETY: handle only the current thread's messages, away from COM callbacks.
     unsafe {
         MsgWaitForMultipleObjectsEx(None, ms, QS_ALLINPUT, MWMO_INPUTAVAILABLE);
         let mut msg = MSG::default();
@@ -189,8 +196,66 @@ fn screens(target: &str) -> Result<Vec<Screen>> {
     ensure!(!outputs.is_empty(), "motion.display");
     Ok(outputs)
 }
+// A STATIC control erases its client area (and may draw its caption) when
+// Explorer invalidates the desktop. Own the child and repaint the most
+// recent media frame instead. Never draw black or erase before a new frame.
+const SURFACE_CLASS: windows::core::PCWSTR = w!("BingWallpaperLib.Motion.Surface");
+const NEEDS_PAINT: WINDOW_LONG_PTR_INDEX = WINDOW_LONG_PTR_INDEX(0);
+unsafe extern "system" fn video_proc(hwnd: HWND, message: u32, w: WPARAM, l: LPARAM) -> LRESULT {
+    // SAFETY: only our class uses this procedure. Its extra bytes hold
+    // a boolean, never a pointer, and no media or COM code is reentered.
+    unsafe {
+        match message {
+            WM_ERASEBKGND => return LRESULT(1),
+            WM_NCHITTEST => return LRESULT(HTTRANSPARENT as isize),
+            WM_PAINT => {
+                let mut paint = PAINTSTRUCT::default();
+                let _ = BeginPaint(hwnd, &mut paint);
+                let _ = EndPaint(hwnd, &paint);
+                SetWindowLongPtrW(hwnd, NEEDS_PAINT, 1);
+                return LRESULT(0);
+            }
+            WM_DWMCOMPOSITIONCHANGED | WM_DISPLAYCHANGE | WM_POWERBROADCAST | WM_SHOWWINDOW => {
+                SetWindowLongPtrW(hwnd, NEEDS_PAINT, 1);
+            }
+            _ => {}
+        }
+        DefWindowProcW(hwnd, message, w, l)
+    }
+}
+
+fn surface_instance() -> Result<HINSTANCE> {
+    static REGISTERED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    // SAFETY: the process owns this stable, private class and procedure.
+    let instance: HINSTANCE = unsafe { GetModuleHandleW(None)? }.into();
+    let registered = REGISTERED.get_or_init(|| {
+        let class = WNDCLASSW {
+            hInstance: instance,
+            lpszClassName: SURFACE_CLASS,
+            lpfnWndProc: Some(video_proc),
+            cbWndExtra: std::mem::size_of::<isize>() as i32,
+            ..Default::default()
+        };
+        unsafe { RegisterClassW(&class) != 0 }
+    });
+    ensure!(*registered, "motion.surface");
+    Ok(instance)
+}
+
 struct Surface(HWND);
 impl Surface {
+    // After Explorer destroys the desktop tree a recycled HWND might be
+    // valid again. Never write to, show or destroy another thread's window.
+    fn owned(&self) -> bool {
+        // SAFETY: these calls only query metadata. A live thread ID is
+        // system-wide unique, and each playback thread owns its children.
+        unsafe { GetWindowThreadProcessId(self.0, None) == GetCurrentThreadId() }
+    }
+
+    fn needs_paint(&self) -> bool {
+        // SAFETY: only the creating playback thread reads its paint marker.
+        self.owned() && unsafe { SetWindowLongPtrW(self.0, NEEDS_PAINT, 0) != 0 }
+    }
     fn new(host: Host, s: &Screen) -> Result<Self> {
         let mut origin = POINT { x: s.x, y: s.y };
         let mut ex = WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_TRANSPARENT;
@@ -205,7 +270,7 @@ impl Surface {
             let me = Self(
                 CreateWindowExW(
                     ex,
-                    w!("STATIC"),
+                    SURFACE_CLASS,
                     w!("BingWallpaperLib.Motion"),
                     WS_DISABLED | WS_CHILD | WS_CLIPSIBLINGS | WS_CLIPCHILDREN,
                     origin.x,
@@ -214,7 +279,7 @@ impl Surface {
                     s.h,
                     host.parent,
                     None,
-                    None,
+                    surface_instance()?,
                     None,
                 )
                 .context("motion.surface")?,
@@ -237,6 +302,8 @@ impl Surface {
         }
     }
     fn show(&self, host: Host) -> Result<()> {
+        ensure!(self.owned(), "motion.shell");
+        // SAFETY: position only our child, without focus or activation.
         unsafe {
             SetWindowPos(
                 self.0,
@@ -253,8 +320,11 @@ impl Surface {
 }
 impl Drop for Surface {
     fn drop(&mut self) {
-        unsafe {
-            let _ = DestroyWindow(self.0);
+        if self.owned() {
+            // SAFETY: the window still belongs to this playback thread.
+            unsafe {
+                let _ = DestroyWindow(self.0);
+            }
         }
     }
 }
@@ -267,12 +337,18 @@ impl IMFMediaEngineNotify_Impl for Notification_Impl {
     fn EventNotify(&self, event: u32, param1: usize, param2: u32) -> windows_core::Result<()> {
         if matches!(
             MF_MEDIA_ENGINE_EVENT(event as i32),
-            MF_MEDIA_ENGINE_EVENT_ERROR | MF_MEDIA_ENGINE_EVENT_STREAMRENDERINGERROR
+            MF_MEDIA_ENGINE_EVENT_ERROR
+                | MF_MEDIA_ENGINE_EVENT_STREAMRENDERINGERROR
+                | MF_MEDIA_ENGINE_EVENT_RESOURCELOST
         ) {
-            self.error.store(
-                ((param1 as i64) << 32 | i64::from(param2)).max(1),
-                Ordering::Release,
-            );
+            // Only ERROR documents both parameters. Record the event number
+            // for the others without logging arbitrary callback values.
+            let code = if event == MF_MEDIA_ENGINE_EVENT_ERROR.0 as u32 {
+                ((param1 as i64) << 32 | i64::from(param2)).max(1)
+            } else {
+                i64::from(event)
+            };
+            self.error.store(code, Ordering::Release);
         }
         Ok(())
     }
@@ -280,6 +356,9 @@ impl IMFMediaEngineNotify_Impl for Notification_Impl {
 struct Player {
     engine: IMFMediaEngine,
     error: Arc<AtomicI64>,
+    watch: Watch,
+    output: Option<composition::Output>,
+    device: Option<Rc<composition::Device>>,
     surface: Surface,
 }
 impl Drop for Player {
@@ -302,7 +381,7 @@ fn crop((w, h): (u32, u32), screen: &Screen) -> MFVideoNormalizedRect {
     }
 }
 impl Player {
-    fn new(path: &Path, surface: Surface) -> Result<Self> {
+    fn new(path: &Path, surface: Surface, device: Option<Rc<composition::Device>>) -> Result<Self> {
         let url = url::Url::from_file_path(path).map_err(|_| anyhow::anyhow!("motion.missing"))?;
         let error = Arc::new(AtomicI64::new(0));
         let callback: IMFMediaEngineNotify = Notification {
@@ -314,7 +393,12 @@ impl Player {
             MFCreateAttributes(&mut attributes, 2)?;
             let attributes = attributes.context("motion.media")?;
             attributes.SetUnknown(&MF_MEDIA_ENGINE_CALLBACK, &callback)?;
-            attributes.SetUINT64(&MF_MEDIA_ENGINE_PLAYBACK_HWND, surface.0.0 as usize as u64)?;
+            if let Some(video) = &device {
+                attributes.SetUnknown(&MF_MEDIA_ENGINE_DXGI_MANAGER, &video.manager)?;
+            } else {
+                attributes
+                    .SetUINT64(&MF_MEDIA_ENGINE_PLAYBACK_HWND, surface.0.0 as usize as u64)?;
+            }
             let factory: IMFMediaEngineClassFactory =
                 CoCreateInstance(&CLSID_MFMediaEngineClassFactory, None, CLSCTX_INPROC_SERVER)?;
             let me = Self {
@@ -322,6 +406,9 @@ impl Player {
                     .CreateInstance(0, &attributes)
                     .context("motion.engine")?,
                 surface,
+                watch: Watch::default(),
+                output: None,
+                device,
                 error,
             };
             me.engine.SetMuted(true)?;
@@ -340,22 +427,117 @@ impl Player {
             me.engine
                 .cast::<IMFMediaEngineEx>()?
                 .SetSourceFromByteStream(&stream, &BSTR::from(url.as_str()))?;
-            me.engine.Play()?;
+            if me.device.is_none() {
+                me.engine.Play()?;
+            }
             Ok(me)
+        }
+    }
+    fn attach(&mut self, screen: &Screen) -> Result<bool> {
+        self.check()?;
+        let Some(device) = &self.device else {
+            return Ok(true);
+        };
+        if self.output.is_some() {
+            return Ok(true);
+        }
+        // Only touch the video engine from this thread after metadata is
+        // ready. Reentrant calls from EventNotify can deadlock MediaEngine.
+        unsafe {
+            if self.engine.GetReadyState() < MF_MEDIA_ENGINE_READY_HAVE_METADATA.0 as u16
+                || !self.engine.HasVideo().as_bool()
+            {
+                return Ok(false);
+            }
+            let ex = self.engine.cast::<IMFMediaEngineEx>()?;
+            ex.EnableWindowlessSwapchainMode(true)?;
+            self.fit(screen)?;
+            self.output = Some(device.attach(self.surface.0, &ex)?);
+            self.engine.Play()?;
+        }
+        Ok(true)
+    }
+    fn repaint(&self) -> Result<()> {
+        // SAFETY: a null source, destination and border request a repaint
+        // of the last decoded picture, including when the player is paused.
+        unsafe {
+            self.engine
+                .cast::<IMFMediaEngineEx>()?
+                .UpdateVideoStream(None, None, None)?;
+        }
+        Ok(())
+    }
+    fn inspect(&mut self, now: Duration, paused: bool) -> Result<()> {
+        self.check()?;
+        if let Some(device) = &self.device {
+            device.validate()?
+        }
+        if paused {
+            self.watch.reset();
+            return Ok(());
+        }
+        // No timers on the UI thread, no pixel copies. Some decoders omit
+        // statistics. In that case use the media position for liveness.
+        let sample = unsafe {
+            let frames = self.rendered();
+            Sample {
+                position: self.engine.GetCurrentTime(),
+                frames,
+                ended: self.engine.IsEnded().as_bool(),
+                stopped: self.engine.IsPaused().as_bool(),
+            }
+        };
+        match self.watch.observe(now, sample, paused) {
+            Action::Keep => Ok(()),
+            Action::Rewind => {
+                unsafe {
+                    self.engine.SetCurrentTime(0.)?;
+                }
+                self.pause(false)
+            }
+            Action::Resume => self.pause(false),
+            Action::Repaint => {
+                self.repaint()?;
+                self.pause(false)
+            }
+            Action::Replace => bail!(
+                "motion.stalled · {} · time={:.2} · frames={:?}",
+                if self.device.is_some() {
+                    "dcomp"
+                } else {
+                    "hwnd"
+                },
+                sample.position,
+                sample.frames
+            ),
         }
     }
     fn check(&self) -> Result<()> {
         let error = self.error.load(Ordering::Acquire);
         ensure!(error == 0, "motion.decode {error:012x}");
-        ensure!(
-            unsafe { IsWindow(self.surface.0).as_bool() },
-            "motion.shell"
-        );
+        ensure!(self.surface.owned(), "motion.shell");
         Ok(())
+    }
+    fn rendered(&self) -> Option<u64> {
+        // SAFETY: COM objects are accessed in this player's apartment.
+        unsafe {
+            self.engine
+                .cast::<IMFMediaEngineEx>()
+                .ok()?
+                .GetStatistics(MF_MEDIA_ENGINE_STATISTIC_FRAMES_RENDERED)
+                .ok()
+                .and_then(|v| u64::try_from(&v).ok())
+        }
     }
     fn ready(&self) -> Result<bool> {
         self.check()?;
-        Ok(unsafe { self.engine.HasVideo().as_bool() && self.engine.GetCurrentTime() > 0.01 })
+        // Do not replace a working wallpaper just because a media clock
+        // has started. Keep a bounded allowance for drivers without stats.
+        Ok(unsafe {
+            self.engine.HasVideo().as_bool()
+                && self.engine.GetReadyState() >= MF_MEDIA_ENGINE_READY_HAVE_CURRENT_DATA.0 as u16
+                && (self.rendered().is_some_and(|n| n > 0) || self.engine.GetCurrentTime() >= 0.15)
+        })
     }
     fn fit(&self, screen: &Screen) -> Result<()> {
         let (mut w, mut h) = (0, 0);
@@ -396,18 +578,40 @@ fn idle() -> bool {
         Ok(QUNS_NOT_PRESENT | QUNS_RUNNING_D3D_FULL_SCREEN | QUNS_PRESENTATION_MODE)
     )
 }
-fn prepare(path: &Path, h: Host, outputs: &[Screen], control: &Control) -> Result<Vec<Player>> {
-    let players = outputs
+fn prepare(
+    path: &Path,
+    h: Host,
+    outputs: &[Screen],
+    control: &Control,
+    composed: bool,
+) -> Result<Vec<Player>> {
+    let device = if composed {
+        Some(Rc::new(composition::Device::create()?))
+    } else {
+        None
+    };
+    let mut players = outputs
         .iter()
-        .map(|s| Player::new(path, Surface::new(h, s)?))
+        .map(|s| Player::new(path, Surface::new(h, s)?, device.clone()))
         .collect::<Result<Vec<_>>>()?;
     let start = Instant::now();
-    while !players
-        .iter()
-        .try_fold(true, |ok, p| p.ready().map(|v| v && ok))?
-    {
+    let timeout = if composed {
+        Duration::from_secs(5)
+    } else {
+        Duration::from_secs(8)
+    };
+    loop {
+        let mut ready = true;
+        for (p, screen) in players.iter_mut().zip(outputs) {
+            if !p.attach(screen)? || !p.ready()? {
+                ready = false;
+            }
+        }
+        if ready {
+            break;
+        }
         ensure!(
-            !control.should_stop() && start.elapsed() < Duration::from_secs(10),
+            !control.should_stop() && start.elapsed() < timeout,
             "motion.decode"
         );
         pump(20)?;
@@ -417,6 +621,7 @@ fn prepare(path: &Path, h: Host, outputs: &[Screen], control: &Control) -> Resul
     }
     Ok(players)
 }
+
 // The compatibility path shares one decoder across monitors. Video memory is
 // borrowed from the isolated worker until each GDI transfer completes.
 struct Compatible {
@@ -481,6 +686,7 @@ impl Surface {
             BI_RGB, BITMAPINFO, BITMAPINFOHEADER, DIB_RGB_COLORS, GetDC, ReleaseDC, SRCCOPY,
             StretchDIBits,
         };
+        ensure!(self.owned(), "motion.shell");
         let (w, h) = (image.width as i32, image.height as i32);
         let rect = crop((image.width, image.height), screen);
         let x = (rect.left * w as f32).round() as i32;
@@ -536,27 +742,33 @@ impl Renderer {
         outputs: &[Screen],
         control: &Control,
         native: bool,
+        failures: u32,
     ) -> Result<Self> {
-        let err = if native {
-            match prepare(path, layer, outputs, control) {
-                Ok(players) => return Ok(Self::System(players)),
-                Err(err) => err,
+        let mut err = anyhow::anyhow!("motion.media");
+        // Prefer the compositor. A driver that cannot produce a composition
+        // surface may still support HWND rendering. On recurrent decode loss
+        // use an already installed compatibility decoder. Never install here.
+        let compatibility = failures >= 2 && super::super::component::installed();
+        if compatibility && super::super::component::activate().is_ok() {
+            match Compatible::open(path, layer, outputs) {
+                Ok(player) => return Ok(Self::Compatible(player)),
+                Err(e) if control.should_stop() || platform_error(&e) => return Err(e),
+                Err(e) => err = e,
             }
-        } else {
-            anyhow::anyhow!("motion.media")
-        };
-        // Keep shell/monitor errors distinct. A codec cannot repair Explorer.
-        if control.should_stop()
-            || err.chain().any(|cause| {
-                matches!(
-                    cause.to_string().as_str(),
-                    "motion.shell" | "motion.layer" | "motion.alpha" | "motion.surface"
-                )
-            })
-        {
-            return Err(err);
         }
-        if super::super::component::activate().is_err() {
+        if native {
+            for composed in [true, false] {
+                if composed && !failures.is_multiple_of(2) {
+                    continue;
+                }
+                match prepare(path, layer, outputs, control, composed) {
+                    Ok(players) => return Ok(Self::System(players)),
+                    Err(e) if control.should_stop() || platform_error(&e) => return Err(e),
+                    Err(e) => err = e,
+                }
+            }
+        }
+        if compatibility || super::super::component::activate().is_err() {
             return Err(err.context("motion.media"));
         }
         let compatible =
@@ -570,11 +782,9 @@ impl Renderer {
         }
     }
     fn alive(&self) -> bool {
-        // SAFETY: IsWindow does not dereference the handle in this process.
-        let exists = |s: &Surface| unsafe { IsWindow(s.0).as_bool() };
         match self {
-            Self::System(players) => players.iter().all(|p| exists(&p.surface)),
-            Self::Compatible(player) => player.surfaces.iter().all(exists),
+            Self::System(players) => players.iter().all(|p| p.surface.owned()),
+            Self::Compatible(player) => player.surfaces.iter().all(Surface::owned),
         }
     }
     fn step(
@@ -589,7 +799,11 @@ impl Renderer {
                 for p in players {
                     p.check()?;
                     if changed {
+                        p.watch.reset();
                         p.pause(paused)?;
+                    }
+                    if p.surface.needs_paint() || changed {
+                        p.repaint()?;
                     }
                 }
                 pump(130)
@@ -599,75 +813,284 @@ impl Renderer {
     }
 }
 
-pub(super) fn run(
-    path: &Path,
-    display: &str,
-    control: &Control,
-    tx: &SyncSender<Result<(), String>>,
-) -> Result<()> {
-    // SAFETY: this worker is dedicated to its own windows for its lifetime.
-    unsafe {
-        SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+fn platform_error(err: &anyhow::Error) -> bool {
+    err.chain().any(|cause| {
+        matches!(
+            cause.to_string().as_str(),
+            "motion.shell"
+                | "motion.layer"
+                | "motion.alpha"
+                | "motion.surface"
+                | "motion.display"
+                | "motion.layout"
+        )
+    })
+}
+
+impl Host {
+    /// Windows can recreate its icon view or reorder WorkerW without
+    /// destroying Progman. Only our own surfaces may be repositioned.
+    fn review(self, surface: &Surface) -> Result<()> {
+        // SAFETY: all calls inspect window metadata. We change the z-order
+        // only of a child still owned by this wallpaper process.
+        unsafe {
+            let shell = GetShellWindow();
+            ensure!(
+                !shell.0.is_null()
+                    && pid(self.parent) == pid(shell)
+                    && surface.owned()
+                    && GetParent(surface.0).ok() == Some(self.parent)
+                    && pid(surface.0) == std::process::id(),
+                "motion.shell"
+            );
+            let mut needs_show = GetWindowLongW(surface.0, GWL_STYLE) as u32 & WS_VISIBLE.0 == 0;
+            if !self.raised {
+                ensure!(layout(shell) == Some(self), "motion.shell");
+            } else {
+                ensure!(
+                    self.parent == shell
+                        && FindWindowExW(shell, None, w!("SHELLDLL_DefView"), None).ok()
+                            == Some(self.below),
+                    "motion.shell"
+                );
+                let wallpaper =
+                    FindWindowExW(shell, None, w!("WorkerW"), None).context("motion.shell")?;
+                let mut sibling = surface.0;
+                let mut found = false;
+                for _ in 0..256 {
+                    let Ok(prev) = GetWindow(sibling, GW_HWNDPREV) else {
+                        break;
+                    };
+                    if prev == wallpaper {
+                        break;
+                    }
+                    if prev == self.below {
+                        found = true;
+                        break;
+                    }
+                    sibling = prev;
+                }
+                needs_show |= !found;
+            }
+            if needs_show {
+                surface.show(self)?;
+            }
+        }
+        Ok(())
     }
-    let apartment = Apartment::start().ok();
-    let mut initial = true;
-    let mut reconnects = 0;
-    'connect: loop {
-        if control.should_stop() {
+}
+
+#[cfg(all(test, debug_assertions))]
+#[derive(Default)]
+pub(super) struct Probe {
+    fault: std::sync::atomic::AtomicU8,
+    generation: std::sync::atomic::AtomicUsize,
+    frames: std::sync::atomic::AtomicU64,
+    visible: std::sync::atomic::AtomicBool,
+}
+
+#[cfg(all(test, debug_assertions))]
+impl Probe {
+    fn sample(&self, renderer: &Renderer) -> Result<()> {
+        let Renderer::System(players) = renderer else {
+            return Ok(());
+        };
+        let p = &players[0];
+        self.frames
+            .store(p.rendered().unwrap_or_default(), Ordering::Release);
+        self.visible.store(
+            unsafe { IsWindowVisible(p.surface.0).as_bool() },
+            Ordering::Release,
+        );
+        match self.fault.swap(0, Ordering::AcqRel) {
+            // SAFETY: this is an isolated test's own child on its owner
+            // thread. Never touch its parent or any window in Explorer.
+            1 => unsafe {
+                DestroyWindow(p.surface.0)?;
+            },
+            2 => p.error.store(
+                MF_MEDIA_ENGINE_EVENT_RESOURCELOST.0.into(),
+                Ordering::Release,
+            ),
+            3 => p.pause(true)?,
+            4 => unsafe {
+                let _ = ShowWindow(p.surface.0, SW_HIDE);
+            },
+            _ => {}
+        }
+        Ok(())
+    }
+}
+
+struct Playback {
+    layer: Host,
+    outputs: Vec<Screen>,
+    renderer: Renderer,
+}
+
+impl Playback {
+    fn create(
+        path: &Path,
+        display: &str,
+        control: &Control,
+        native: bool,
+        failures: u32,
+    ) -> Result<Self> {
+        let layer = host()?;
+        let outputs = screens(display)?;
+        let renderer = Renderer::open(path, layer, &outputs, control, native, failures)?;
+        Ok(Self {
+            layer,
+            outputs,
+            renderer,
+        })
+    }
+
+    fn present(&mut self, choice: &Choice, control: &Control) -> Result<()> {
+        if control.should_stop() || !choice.selected()? {
             return Ok(());
         }
-        let layer = match host() {
-            Ok(host) => host,
-            Err(_) if !initial && reconnects < 10 => {
-                reconnects += 1;
-                pump(500)?;
-                continue;
-            }
-            Err(e) => return Err(e),
-        };
-        let outputs = screens(display)?;
-        let mut renderer = Renderer::open(path, layer, &outputs, control, apartment.is_some())?;
-        if initial {
-            tx.send(Ok(()))
-                .map_err(|_| anyhow::anyhow!("motion.replaced"))?;
-            while !control.active() {
-                if control.should_stop() {
-                    return Ok(());
-                }
-                pump(15)?;
-            }
-            initial = false;
-        }
-        renderer.show(layer)?;
+        let Self {
+            renderer,
+            layer,
+            outputs,
+        } = self;
+        renderer.show(*layer)?;
+        control.recovering.store(false, Ordering::Release);
+        #[cfg(all(test, debug_assertions))]
+        control.probe.generation.fetch_add(1, Ordering::AcqRel);
+        let start = Instant::now();
         let mut paused = false;
-        let mut last_check = Instant::now() - Duration::from_secs(1);
-        let mut refreshed = Instant::now();
+        let mut last_check = None::<Instant>;
+        let mut refreshed = start;
         loop {
             if control.should_stop() {
                 return Ok(());
             }
-            if last_check.elapsed() >= Duration::from_millis(850) {
-                last_check = Instant::now();
-                if requested()?.is_none() {
+            if last_check.is_none_or(|t| t.elapsed() >= Duration::from_millis(850)) {
+                let slept = last_check.is_some_and(|t| t.elapsed() > Duration::from_secs(4));
+                last_check = Some(Instant::now());
+                // A transient read failure (e.g. while settings are replaced)
+                // is not a decoder error. Keep the live video until confirmed.
+                if matches!(choice.selected(), Ok(false)) {
                     return Ok(());
                 }
                 control.idle.store(idle(), Ordering::Release);
-                if !unsafe { IsWindow(layer.parent).as_bool() } || !renderer.alive() {
-                    continue 'connect;
-                }
-                if refreshed.elapsed() >= Duration::from_secs(5) {
-                    reconnects = 0;
+                ensure!(
+                    unsafe { IsWindow(layer.parent).as_bool() } && renderer.alive(),
+                    "motion.shell"
+                );
+                let scan = slept || refreshed.elapsed() >= Duration::from_secs(4);
+                if scan {
                     refreshed = Instant::now();
-                    if screens(display)? != outputs {
-                        continue 'connect;
+                    ensure!(screens(&choice.display)? == *outputs, "motion.layout");
+                }
+                let hold = control.paused() || control.idle.load(Ordering::Acquire);
+                if let Renderer::System(players) = renderer {
+                    for player in players {
+                        if scan {
+                            layer.review(&player.surface)?;
+                        }
+                        if slept {
+                            player.repaint()?;
+                        }
+                        player.inspect(start.elapsed(), hold || paused)?;
+                    }
+                } else if scan && let Renderer::Compatible(current) = renderer {
+                    for s in &current.surfaces {
+                        layer.review(s)?;
                     }
                 }
             }
             let pause = control.paused() || control.idle.load(Ordering::Acquire);
-            renderer.step(&outputs, control, pause, paused != pause)?;
+            #[cfg(all(test, debug_assertions))]
+            control.probe.sample(renderer)?;
+            renderer.step(outputs, control, pause, paused != pause)?;
             paused = pause;
         }
     }
+}
+
+/// Keep ownership of the selected video while Explorer, the display or a
+/// decoder recovers. Never hide a missing monitor by switching to "all".
+pub(super) fn run(
+    path: &Path,
+    choice: &Choice,
+    restoring: bool,
+    control: &Control,
+    tx: &SyncSender<Result<(), String>>,
+) -> Result<()> {
+    unsafe {
+        SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+    }
+    let apartment = Apartment::start().ok();
+    let display = &choice.display;
+    let initial = match Playback::create(path, display, control, apartment.is_some(), 0) {
+        Ok(player) => Ok(player),
+        // Explorer or the saved monitor may still be starting at sign-in.
+        // Only a previously accepted choice can wait in the background.
+        Err(e) if restoring && platform_error(&e) => {
+            control.recovering.store(true, Ordering::Release);
+            Err(e)
+        }
+        Err(e) => return Err(e),
+    };
+    tx.send(Ok(()))
+        .map_err(|_| anyhow::anyhow!("motion.replaced"))?;
+    while !control.active() {
+        if control.should_stop() {
+            return Ok(());
+        }
+        pump(15)?;
+    }
+    let mut retry = Recovery::default();
+    let mut started = Instant::now();
+    let mut result = initial.and_then(|mut initial| initial.present(choice, control));
+    let mut failures = 0u32;
+    while let Err(err) = result {
+        if control.should_stop() || matches!(choice.selected(), Ok(false)) {
+            return Ok(());
+        }
+        // Remove a defective video surface during the wait. Explorer's static
+        // wallpaper stays intact. Prepare a new player out of sight first.
+        control.recovering.store(true, Ordering::Release);
+        let healthy = started.elapsed();
+        if healthy >= Duration::from_secs(60) {
+            failures = 0;
+        }
+        if !platform_error(&err) {
+            failures = failures.saturating_add(1);
+        }
+        let delay = retry.wait(healthy);
+        if retry.log_now() {
+            crate::diagnostics::record(&format!(
+                "motion.recover #{} · {}s · {}ms · {err:#}",
+                retry.attempts(),
+                healthy.as_secs(),
+                delay.as_millis()
+            ));
+        }
+        let start = Instant::now();
+        while start.elapsed() < delay {
+            if control.should_stop() {
+                return Ok(());
+            }
+            // Explorer may retire an old host while a replacement is pending.
+            // WM_QUIT from that layer must not permanently end the retry loop.
+            if pump(75).is_err() {
+                std::thread::sleep(Duration::from_millis(75));
+            }
+        }
+        started = Instant::now();
+        result = (|| {
+            if control.should_stop() || !choice.selected()? {
+                return Ok(());
+            }
+            let mut next = Playback::create(path, display, control, apartment.is_some(), failures)?;
+            next.present(choice, control)
+        })();
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -726,8 +1149,14 @@ mod tests {
             w: 480,
             h: 270,
         };
-        let playback = prepare(Path::new(&path), host, &[output], &Control::default())?;
-        let p = &playback[0];
+        let mut playback = prepare(
+            Path::new(&path),
+            host,
+            &[output],
+            &Control::default(),
+            std::env::var_os("MOTION_TEST_LEGACY").is_none(),
+        )?;
+        let p = &mut playback[0];
         p.surface.show(host)?;
         surface.show(Host {
             below: HWND_TOPMOST,
@@ -756,6 +1185,7 @@ mod tests {
                 changed += 1;
             }
             if last.elapsed() > Duration::from_millis(450) {
+                p.inspect(start.elapsed(), false)?;
                 use windows::Win32::Graphics::Gdi::{GetDC, GetPixel, ReleaseDC};
                 let mut sample = Vec::new();
                 unsafe {
@@ -772,7 +1202,9 @@ mod tests {
                         IsWindowVisible(p.surface.0)
                     });
                 }
-                marked.insert(sample);
+                if sample.iter().any(|&color| color != 0 && color != u32::MAX) {
+                    marked.insert(sample);
+                }
                 // Direct flip video overlays may not be exposed in the child DC.
                 let mut colors = Vec::new();
                 unsafe {
@@ -798,7 +1230,8 @@ mod tests {
                         &colors[..colors.len().min(6)]
                     );
                 }
-                if colors.len() > 40 {
+                if colors.len() > 40 && colors.iter().any(|&color| color != 0 && color != u32::MAX)
+                {
                     seen.insert(colors);
                 }
 
@@ -810,6 +1243,11 @@ mod tests {
             }
             prev = t;
         }
+        println!(
+            "dcomp={} frames_after_loop={:?}",
+            p.output.is_some(),
+            p.rendered()
+        );
         p.pause(true)?;
         for _ in 0..5 {
             pump(20)?;
@@ -870,7 +1308,7 @@ fn real_desktop_layer() -> Result<()> {
         }
     }
     let _cleanup = Cleanup;
-    let key = if available() {
+    let key = if available() && std::env::var_os("MOTION_TEST_4K").is_none() {
         "motion:7286:hd:starlit-landscape"
     } else {
         "motion:7286:4k:starlit-landscape"
@@ -879,6 +1317,9 @@ fn real_desktop_layer() -> Result<()> {
     std::thread::sleep(Duration::from_millis(1300));
     println!("{}", status());
     ensure!(status().contains(key));
+    if available() {
+        verify_repair()?;
+    }
     pause(true)?;
     ensure!(status().contains("\"paused\":true"));
     std::thread::sleep(Duration::from_millis(250));
@@ -902,6 +1343,74 @@ fn real_desktop_layer() -> Result<()> {
     ensure!(status().contains(key));
     on_static(&WallpaperTarget::All);
     ensure!(!marker()?.exists() && !status().contains(key));
+    // A saved display may be disconnected at sign-in. Preserve its target
+    // and pause state, then interrupt recovery by changing back to static.
+    let missing = Choice {
+        key: key.into(),
+        display: "nonexistent-display-for-test".into(),
+        paused: true,
+    };
+    super::write(&missing)?;
+    ensure!(restore()?);
+    let recovering = super::player()
+        .as_ref()
+        .context("pending player")?
+        .control
+        .clone();
+    std::thread::sleep(Duration::from_millis(550));
+    ensure!(recovering.recovering.load(Ordering::Acquire) && recovering.paused());
+    ensure!(super::requested()?.as_ref() == Some(&missing));
+    ensure!(recovering.probe.generation.load(Ordering::Acquire) == 0);
+    on_static(&WallpaperTarget::All);
+    std::thread::sleep(Duration::from_millis(1300));
+    ensure!(recovering.should_stop() && super::player().is_none());
+    ensure!(!marker()?.exists() && !status().contains(key));
+    println!("missing display: preserved target, interrupted retry, no unintended restart");
     ensure!(layout(unsafe { GetShellWindow() }) == Some(current));
+    Ok(())
+}
+
+#[cfg(all(test, debug_assertions))]
+fn verify_repair() -> Result<()> {
+    let control = super::player()
+        .as_ref()
+        .context("player missing")?
+        .control
+        .clone();
+    let probe = &control.probe;
+    let wait = |condition: &dyn Fn() -> bool| -> Result<()> {
+        let start = Instant::now();
+        while !condition() {
+            ensure!(
+                start.elapsed() < Duration::from_secs(16),
+                "recovery timeout"
+            );
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        Ok(())
+    };
+    let generation = || probe.generation.load(Ordering::Acquire);
+    let frames = || probe.frames.load(Ordering::Acquire);
+    wait(&|| generation() == 1 && frames() > 0)?;
+    for (fault, expected) in [(3, 1), (4, 1), (1, 2), (2, 3)] {
+        let start = Instant::now();
+        probe.fault.store(fault, Ordering::Release);
+        wait(&|| probe.fault.load(Ordering::Acquire) == 0)?;
+        if fault == 4 {
+            std::thread::sleep(Duration::from_secs(6));
+        } else if fault == 3 {
+            std::thread::sleep(Duration::from_secs(2));
+        }
+        wait(&|| generation() == expected && !control.recovering.load(Ordering::Acquire))?;
+        let initial = frames();
+        wait(&|| frames() != initial && frames() != 0 && probe.visible.load(Ordering::Acquire))?;
+        println!(
+            "fault={fault} recovered in {:?}, generation={} rendered={}",
+            start.elapsed(),
+            generation(),
+            frames()
+        );
+        ensure!(generation() == expected);
+    }
     Ok(())
 }

@@ -19,6 +19,8 @@ mod probe;
 mod site;
 #[cfg(test)]
 mod tests;
+#[cfg(any(windows, test))]
+mod watch;
 
 pub(crate) fn validate_key(key: &str) -> AppResult<()> {
     files::Key::parse(key).map(|_| ())
@@ -144,6 +146,27 @@ impl Motion {
     pub async fn poster(id: u32, name: String, cover: String) -> Result<String, String> {
         let token = media::request_tile(id);
         request(async move { media::poster(id, name, cover, token).await }).await
+    }
+    /// Only pass media handles to the embedded document. No file URLs.
+    pub async fn surface_poster(
+        session: String,
+        id: u32,
+        name: String,
+        cover: String,
+    ) -> Result<String, String> {
+        let src = Self::poster(id, name, cover).await?;
+        crate::surface::publish(&session, src, false)
+    }
+    /// The WebView has its own codecs. Use the identical checked MP4 as
+    /// the system player, independent of Media Foundation availability.
+    pub async fn surface_preview(
+        session: String,
+        id: u32,
+        name: String,
+        local: String,
+    ) -> Result<String, String> {
+        let src = request(media::preview(id, name, local)).await?;
+        media::publish(&session, id, src)
     }
     /// Do not keep fetching posters when cells leave the viewport.
     pub fn cancel_poster(id: u32) {

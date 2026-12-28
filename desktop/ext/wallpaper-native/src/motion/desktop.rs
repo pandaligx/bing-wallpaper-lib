@@ -30,6 +30,14 @@ struct Choice {
     paused: bool,
 }
 impl Choice {
+    // Pausing edits the marker, but keeps the same playback session. A static
+    // wallpaper or a new selection must prevent an older retry from resurfacing.
+    fn matches_selection(&self, current: Option<&Self>) -> bool {
+        current.is_some_and(|c| self.key == c.key && self.display == c.display)
+    }
+    fn selected(&self) -> Result<bool> {
+        Ok(self.matches_selection(requested()?.as_ref()))
+    }
     fn overlaps(&self, target: &WallpaperTarget) -> bool {
         match target {
             WallpaperTarget::All => true,
@@ -68,6 +76,10 @@ struct Control {
     paused: AtomicBool,
     active: AtomicBool,
     idle: AtomicBool,
+    #[cfg(windows)]
+    recovering: AtomicBool,
+    #[cfg(all(windows, test, debug_assertions))]
+    probe: backend::Probe,
 }
 impl Control {
     fn should_stop(&self) -> bool {
@@ -114,7 +126,7 @@ fn player() -> std::sync::MutexGuard<'static, Option<Session>> {
     }
     handle
 }
-fn startup(choice: &Choice, path: &Path, title: String) -> Result<Session> {
+fn startup(choice: &Choice, path: &Path, title: String, restoring: bool) -> Result<Session> {
     let control = Arc::new(Control::default());
     control.paused.store(choice.paused, Ordering::Release);
     let (tx, rx) = mpsc::sync_channel(1);
@@ -124,7 +136,7 @@ fn startup(choice: &Choice, path: &Path, title: String) -> Result<Session> {
     let handle = thread::Builder::new()
         .name("motion-desktop".into())
         .spawn(move || {
-            if let Err(e) = backend::run(&path, &selected.display, &flags, &tx) {
+            if let Err(e) = backend::run(&path, &selected, restoring, &flags, &tx) {
                 let msg = format!("{e:#}");
                 if tx.try_send(Err(msg.clone())).is_err() && flags.active() && !flags.should_stop()
                 {
@@ -149,7 +161,7 @@ fn set(choice: Choice, restoring: bool) -> Result<()> {
     let saved = files::find(&key)?.context("motion.missing")?;
     let path = std::path::absolute(saved.path)?;
     ensure!(path.is_file(), "motion.missing");
-    let mut candidate = startup(&choice, &path, saved.clip.card.title)?;
+    let mut candidate = startup(&choice, &path, saved.clip.card.title, restoring)?;
     // Another process can finish an auto-wallpaper job during decoder startup.
     if restoring {
         ensure!(requested()?.as_ref() == Some(&choice), "motion.replaced");
@@ -249,6 +261,10 @@ pub(super) fn status() -> String {
         state["display"] = s.choice.display.clone().into();
         state["paused"] = s.choice.paused.into();
         state["idle"] = s.control.idle.load(Ordering::Acquire).into();
+        #[cfg(windows)]
+        if s.control.recovering.load(Ordering::Acquire) {
+            state["recovering"] = true.into();
+        }
     } else if marker().is_ok_and(|p| p.is_file()) {
         // A removable drive or selected display may be temporarily absent.
         // Keep the user's choice and let them retry or remove it explicitly.
@@ -260,6 +276,23 @@ pub(super) fn status() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn retry_is_bound_to_the_selected_video_and_display() {
+        let selected = Choice {
+            key: "clip".into(),
+            display: "screen-1".into(),
+            paused: false,
+        };
+        let mut current = selected.clone();
+        current.paused = true;
+        assert!(selected.matches_selection(Some(&current)));
+        assert!(!selected.matches_selection(None));
+        current.key = "other".into();
+        assert!(!selected.matches_selection(Some(&current)));
+        current.key.clone_from(&selected.key);
+        current.display.clear();
+        assert!(!selected.matches_selection(Some(&current)));
+    }
     #[test]
     fn static_only_clears_overlapping_outputs() {
         let mut choice = Choice {

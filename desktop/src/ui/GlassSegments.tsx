@@ -1,7 +1,7 @@
 import { createMotion, effect, linkedSignal, reduceMotion, View } from "nsh";
 import type { Bounds, ViewRef } from "nsh";
 import { Radio, RadioGroup } from "nsh/base";
-import { glass, GlassFace } from "./Glass";
+import { glass, glassMotion } from "./Glass";
 import { Text } from "./Text";
 
 export function GlassSegments<T extends string>(props: {
@@ -20,8 +20,8 @@ export function GlassSegments<T extends string>(props: {
     const animate = current !== undefined && current !== value && !reduceMotion();
     current = value;
     if (animate) {
-      void motion.translateX.spring(x, { stiffness: 480, damping: 34 });
-      void motion.translateY.spring(y, { stiffness: 480, damping: 34 });
+      void motion.translateX.spring(x, glassMotion.lens);
+      void motion.translateY.spring(y, glassMotion.lens);
     } else {
       motion.translateX.set(x);
       motion.translateY.set(y);
@@ -31,13 +31,14 @@ export function GlassSegments<T extends string>(props: {
 
   return <RadioGroup accessibilityLabel={props.label}
     class={"self-start min-w-0 max-w-full flex-row flex-wrap items-center p-1 " + (props.floating ? "rounded-full" : "rounded-2xl")}
-    style={props.floating ? glass("floating") : undefined}>
-    <If when={!props.floating}><GlassFace finish="field" radius={16} /></If>
+    style={glass(props.floating ? "floating" : "well")}>
     <If when={selection()}>
       {(box) => <View importantForAccessibility="no-hide-descendants" class="absolute left-0 top-0" style={{
         pointerEvents: "none", width: box().size.width, height: box().size.height,
         transform: [{ translateX: motion.translateX }, { translateY: motion.translateY }],
-      }}>{props.floating ? <View class="absolute inset-0 rounded-full bg-background" style={glass("button")} /> : <GlassFace radius={14} />}</View>}
+      }}>
+        <View class="absolute inset-0 rounded-full" style={glass("selection")} />
+      </View>}
     </If>
     <Each of={props.options}>
       {(option) => {
@@ -53,7 +54,8 @@ export function GlassSegments<T extends string>(props: {
             layout.set(option(), bounds);
             if (props.value === option()) selection.set(bounds);
           }}
-          class="min-h-7 min-w-0 items-center justify-center rounded-full px-2 hover:bg-accent/40 active:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring">
+          class="min-h-7 min-w-0 items-center justify-center rounded-full px-2 focus-visible:ring-2 focus-visible:ring-ring"
+          hoverStyle={glass("hover")} activeStyle={glass("pressed")}>
           <Text class="text-xs text-foreground">{props.title(option())}</Text>
         </Radio>;
       }}

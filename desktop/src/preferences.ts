@@ -1,34 +1,10 @@
+import type { Preferences } from "./contracts";
+export type { Preferences } from "./contracts";
 import { motionLabels, topicNames } from "./motionLabels";
 import { computed, locale, localeSettings, reduceMotion, setColorScheme, setTheme, signal } from "nsh";
 import { setLocale } from "nsh/i18n";
 import { Library } from "wallpaper-native";
 
-export interface Preferences {
-  language: string;
-  ui_font_size?: number;
-  smooth_wheel?: boolean;
-  show_fps?: boolean;
-  photo_motion?: "full" | "system" | "off";
-  auto_update_enabled?: boolean;
-  theme_preference: "system" | "light" | "dark";
-  download_dir: string | null;
-  download_resolution: string;
-  download_filename?: string;
-  wallpaper_target: { type: string; monitor_id?: string };
-  startup_enabled: boolean;
-  background_resident_enabled: boolean;
-  auto_wallpaper_enabled: boolean;
-  auto_wallpaper_source: string;
-  auto_wallpaper_hour: number;
-  auto_wallpaper_minute: number;
-  auto_wallpaper_exit_after_done: boolean;
-  last_auto_wallpaper_date?: string | null;
-  last_daily_wallpaper_completion?: string | null;
-  periodic_task_enabled: boolean;
-  periodic_interval_minutes: number;
-  periodic_daily_first_latest: boolean;
-  periodic_wallpaper_source: string;
-}
 
 export const preferences = signal<Preferences | null>(null);
 export const smoothWheel = () => preferences()?.smooth_wheel ?? true;
@@ -78,11 +54,14 @@ keys.push("Speed", "Remaining");
 export const monthNames = "January February March April May June July August September October November December".split(" ");
 const extras: Record<string, string[]> = {
   ...motionLabels,
+  "Start date": ["开始日期", "開始日", "시작일", "Дата начала", "Date de début"],
+  "End date": ["结束日期", "終了日", "종료일", "Дата окончания", "Date de fin"],
   "Search wallpapers": ["搜索壁纸", "壁紙を検索", "배경 화면 검색", "Поиск обоев", "Rechercher un fond d’écran"],
   "Title, place or date": ["标题、地点或日期", "タイトル、場所、日付", "제목, 장소 또는 날짜", "Название, место или дата", "Titre, lieu ou date"],
   "File name": ["文件名", "ファイル名", "파일 이름", "Имя файла", "Nom du fichier"],
   "Bing and Spotlight": ["必应与聚焦", "Bing とスポットライト", "Bing 및 추천", "Bing и «Интересное»", "Bing et À la une"],
   "Search both galleries": ["同时搜索必应与聚焦", "両方のギャラリーを検索", "두 갤러리 모두 검색", "Искать в обеих галереях", "Rechercher dans les deux galeries"],
+  "Clear": ["清空", "クリア", "지우기", "Очистить", "Effacer"],
   "Clear search": ["清空搜索", "検索をクリア", "검색어 지우기", "Очистить поиск", "Effacer la recherche"],
   "Close search": ["关闭搜索", "検索を閉じる", "검색 닫기", "Закрыть поиск", "Fermer la recherche"],
   "No matching wallpapers": ["没有匹配的壁纸", "一致する壁紙がありません", "일치하는 배경 화면이 없습니다", "Обои не найдены", "Aucun fond d’écran trouvé"],
@@ -109,6 +88,7 @@ const extras: Record<string, string[]> = {
   Sat: ["六", "土", "토", "Сб", "sam."],
   "Previous page": ["上一页", "前のページ", "이전 페이지", "Предыдущая страница", "Page précédente"],
   "Next page": ["下一页", "次のページ", "다음 페이지", "Следующая страница", "Page suivante"],
+  "Use screen reader controls": ["切换到读屏界面", "スクリーンリーダー対応画面に切り替える", "화면 읽기 프로그램용 화면으로 전환", "Включить интерфейс для экранного диктора", "Activer les commandes pour lecteur d’écran"],
   "Show FPS": ["显示 FPS", "FPS を表示", "FPS 표시", "Показывать FPS", "Afficher les FPS"],
   "Smooth mouse wheel": [
     "平滑滚轮",
@@ -274,7 +254,7 @@ export function motionSearch(input:string) {
   return input;
 }
 const languageChoice = computed(() => preferences()?.language);
-const translations = computed(() => {
+export const translations = computed(() => {
   const choice = languageChoice();
   if (!choice) return { locale: "", labels: {} as Record<string, string> };
   // The host can restore the system locale asynchronously after an override.

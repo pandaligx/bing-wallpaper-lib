@@ -3,7 +3,7 @@ import { Text } from "./Text";
 import { Icon } from "./Icon";
 import { Input, Select, Slider, Switch, type InputProps } from "nsh/base";
 import { run, uiFontSize } from "../preferences";
-import { GlassFace, glass, menuItemClass, opaqueMaterials, popupClass } from "./Glass";
+import { GlassFace, GlassSelectTrigger, glass, menuItemClass, opaqueMaterials, popupClass } from "./Glass";
 import { ActionHint } from "./Action";
 import type { IconName } from "./Icon";
 
@@ -13,8 +13,8 @@ export function FieldLabel(props: { label: string }) {
 
 export function GlassInput(props: Pick<InputProps, "value" | "onChange" | "accessibilityLabel" | "testID" | "placeholder" | "maxLength" | "onSubmit"> & { grow?: boolean }) {
   return (
-    <View class={props.grow ? "h-7 min-w-20 flex-1" : "h-7"} style={props.grow ? undefined : { width: 84 }}>
-      <GlassFace finish="field" radius={14} />
+    <View class={"h-7 rounded-full " + (props.grow ? "min-w-20 flex-1" : "")}
+      style={[glass("well"), props.grow ? undefined : { width: 84 }]}>
       <Input testID={props.testID} autoCorrect={false} autoCapitalize="none"
         placeholder={props.placeholder} maxLength={props.maxLength} onSubmit={props.onSubmit}
         accessibilityLabel={props.accessibilityLabel} value={props.value} onChange={props.onChange}
@@ -28,16 +28,17 @@ export type Choice = { title: string; value: string; disabled?: boolean };
 export function ToolbarChoice(props: {
   id: string; label: string; icon: IconName; items: Choice[]; value: string; choose: (v: string) => void;
 }) {
+  const expanded = signal(false);
   return (
-    <Select testID={"toolbar-" + props.id} accessibilityLabel={props.label}
+    <Select onOpenChange={({open}) => expanded.set(open)} testID={"toolbar-" + props.id} accessibilityLabel={props.label}
       class="rounded-full focus-visible:ring-2 focus-visible:ring-ring"
       tooltip={<ActionHint id={"hint-" + props.id} label={props.label} />}
       items={props.items} value={props.value} onChange={({ value }) => { if (value) props.choose(value); }}
       popupClass={popupClass + " p-1"} popupStyle={{ ...glass("popup"), minWidth: 152 }}
       itemClass={menuItemClass} trigger={
-        <View class="h-7 w-7 items-center justify-center rounded-full hover:bg-accent">
+        <GlassSelectTrigger iconOnly expanded={expanded()}>
           <Icon name={props.icon} size={14} />
-        </View>
+        </GlassSelectTrigger>
       } renderItem={(item) => <Text class="text-xs text-foreground">{item.title}</Text>} />
   );
 }
@@ -49,12 +50,15 @@ export function ChoiceField(props: {
   value: string;
   choose: (v: string) => void;
 }) {
+  const expanded = signal(false);
   return (
     <View class="min-h-8 flex-row items-center gap-2">
       <If when={!props.hideLabel}>
         <FieldLabel label={props.label} />
       </If>
       <Select
+        onOpenChange={({open}) => expanded.set(open)}
+        class="rounded-full focus-visible:ring-2 focus-visible:ring-ring"
         testID={props.id}
         items={props.items}
         value={props.value}
@@ -66,13 +70,12 @@ export function ChoiceField(props: {
         popupStyle={glass("popup")}
         itemClass={menuItemClass}
         trigger={
-          <View class="min-h-7 min-w-0 flex-row items-center gap-2 rounded-full px-2 hover:bg-accent">
-            <GlassFace finish="field" radius={14} />
+          <GlassSelectTrigger id={props.id && props.id+"-button"} expanded={expanded()}>
             <Text class="min-w-0 shrink text-xs text-foreground line-clamp-1">
               {props.items.find((i) => i.value === props.value)?.title ?? props.value}
             </Text>
             <Icon name="chevron-down" ink="muted-foreground" />
-          </View>
+          </GlassSelectTrigger>
         }
         renderItem={(item) => <Text class="text-xs text-foreground">{item.title}</Text>}
       />
@@ -118,7 +121,8 @@ export function FontSizeSlider(props: { label: string; save: (size: number) => v
     onTouchCancelCapture={() => press(false)}>
     <Slider testID="font-size" min={10} max={20} step={1} value={uiFontSize()}
       accessibilityLabel={props.label} class="w-full"
-      trackClass="h-8 justify-center" indicatorClass="h-1.5 rounded-full bg-muted" rangeClass="rounded-full bg-primary"
+      trackClass="h-8 justify-center" indicatorClass="h-1.5 rounded-full" indicatorStyle={glass("progressRail")}
+      rangeClass="rounded-full" rangeStyle={glass("progressInk")}
       thumbClass={"rounded-full focus-visible:ring-2 focus-visible:ring-ring " + (lens() ? "bg-transparent" : "bg-white")}
       thumbStyle={{ width: 24, height: 16, ...(lens() ? {} : glass("thumb")) }}
       renderThumb={() => <If when={lens()}>
@@ -173,7 +177,7 @@ function SwitchTrack(props: ToggleProps) {
     <View testID={props.id && props.id + "-thumb"} class="absolute" style={{ pointerEvents: "none",
       width: thumbWidth, height: thumbHeight, top: (16 - thumbHeight) / 2,
       left: (-21.95 + 146 * (1 - 0.65) / 2) * unit, borderRadius: thumbHeight / 2,
-      boxShadow: "inset 0 0 0 0.5px rgba(255,255,255,.70), 0 0 2px rgba(0,0,0,.22)",
+      ...glass("thumb"),
       transform: [{ translateX: x }, { scale }] }}>
       <If when={lens() && !opaqueMaterials()}><GlassFace finish="thumb" radius={thumbHeight / 2} /></If>
       <View class="absolute inset-0 rounded-full bg-white" style={{ opacity: opaqueMaterials() ? 1 : face }} />

@@ -11,6 +11,7 @@ mod spotlight;
 mod spotlight_media;
 mod spotlight_origin;
 mod spotlight_pack;
+mod surface;
 pub use installer::supervise as install_update;
 mod local;
 #[path = "../../../../src/local_thumbnails.rs"]
@@ -224,6 +225,39 @@ pub struct Library;
 
 #[module]
 impl Library {
+    /// Keep native navigation available on devices without a compatible web engine.
+    pub fn surface_available() -> bool {
+        #[cfg(windows)]
+        if platform::screen_reader_requested() {
+            return false;
+        }
+        surface::available()
+            && std::env::var_os("BING_WALLPAPER_NATIVE_UI").is_none()
+            && !std::env::args_os().any(|arg| arg == "--native-ui")
+    }
+    /// Open the private read-only origin for the foreground NSH WebView.
+    pub fn begin_surface() -> String {
+        spotlight_media::configure();
+        surface::begin().unwrap_or_default()
+    }
+    /// Close this view only. Stale cleanup must not stop a newer window.
+    pub fn end_surface(session: String) {
+        surface::end(&session);
+    }
+    /// File locations originate in the verified image cache, never from JS.
+    pub async fn surface_picture(
+        session: String,
+        id: String,
+        large: bool,
+    ) -> Result<String, String> {
+        let src = if large {
+            Self::spotlight_preview(id).await?
+        } else {
+            Self::spotlight_thumbnail(id).await?
+        };
+        surface::publish(&session, src, false)
+    }
+
     /// Record a UI operation failure in the local rotating log.
     pub async fn log_error(text: String) -> Result<(), String> {
         disk("记录诊断信息", move || {

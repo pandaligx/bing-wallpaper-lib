@@ -77,7 +77,7 @@ function CardsHeader(props: Shortcuts & { width:number; stale:boolean; busy:bool
       ...more.map(item => ({ ...item, group:additional })),
     ];
   });
-  const controls = () => <GlassToolbar label={t("Live wallpapers")} plain>
+  const controls = () => <GlassToolbar label={t("Live wallpapers")} id="motion-actions">
     <Action small id="motion-import" icon="plus" label={t(importing() ? "Importing videos" : "Import videos")}
       disabled={importing()} press={props.importLocal} />
     <Action small id="motion-saved" icon="heart" label={t("Favorites")} press={() => props.navigate("favorites")} />
@@ -110,11 +110,11 @@ function CardsHeader(props: Shortcuts & { width:number; stale:boolean; busy:bool
     </If>
     </If>
     <If when={player().key || player().restorePending}>
-      <View class="h-8 flex-row items-center gap-2 rounded-xl pl-3 pr-1" style={glass("cell")}>
+      <View class="h-8 flex-row items-center gap-2 rounded-xl pl-3 pr-1" style={glass("strip")}>
         <Icon name="video-frame" size={15} />
         <Text class="min-w-0 flex-1 text-xs text-foreground line-clamp-1">{player().restorePending
           ? t("Saved video unavailable")
-          : t(player().paused ? "Paused" : player().idle ? "Paused automatically" : "Playing on desktop") + " · " + player().title}</Text>
+          : t(player().recovering ? "Restoring playback" : player().paused ? "Paused" : player().idle ? "Paused automatically" : "Playing on desktop") + " · " + player().title}</Text>
         <Action small id="motion-desktop-toggle" icon={player().restorePending ? "rotate-ccw" : player().paused ? "play" : "pause"} disabled={playerBusy()}
           label={t(player().restorePending ? "Retry" : player().paused ? "Resume live wallpaper" : "Pause live wallpaper")} press={() => void controlPlayer(false)} />
         <Action small id="motion-desktop-stop" icon="stop-video" disabled={playerBusy()} label={t("Stop live wallpaper")} press={() => void controlPlayer(true)} />
@@ -166,7 +166,7 @@ function MotionTile(props: { item:VideoCard; open:(card:VideoCard, opener?:ViewR
     <If when={hovered() && !!image() && !missing()}>
       <View class="absolute inset-0 items-center justify-center" style={{ pointerEvents:"none" }}>
         <View class="h-9 w-9 items-center justify-center rounded-full">
-          <PhotoLens pressed={false} />
+          <PhotoLens large />
           <Icon name="play" ink="white" size={17} />
         </View>
       </View>
@@ -174,7 +174,7 @@ function MotionTile(props: { item:VideoCard; open:(card:VideoCard, opener?:ViewR
     <View class="absolute bottom-0 inset-x-0 flex-row items-center gap-1 px-2 pt-5 pb-2" style={captionShade}>
       <Text class="min-w-0 flex-1 text-xs text-white line-clamp-1">{props.item.title}</Text>
       <If when={!!props.item.badge}>
-        <View class="rounded-full border border-white/30 bg-black/20 px-1">
+        <View class="rounded-full px-1.5" style={glass("photoBadge")}>
           <Text class="text-xs text-white">{props.item.badge}</Text>
         </View>
       </If>

@@ -32,7 +32,7 @@
 
 ## Windows 播放
 
-1. 系统可播放时，预览使用 NSH 原生 Video，桌面层使用 Media Foundation。桌面播放器按 UTF-16 路径打开文件，再将字节流交给媒体引擎，支持带中文、空格和符号的本地路径。应用只创建和移除自己的子窗口。可选单个显示器或所有显示器。当前只保存一组视频与输出选择。新文件通过解码检查后才替换旧层。
+1. 内嵌页面从本次预览授权的只读地址播放视频。浏览器不支持该格式时，转交 NSH 原生 Video。桌面播放器独立使用 Media Foundation。桌面播放器按 UTF-16 路径打开文件，再将字节流交给媒体引擎，支持带中文、空格和符号的本地路径。应用只创建和移除自己的子窗口。可选单个显示器或所有显示器。当前只保存一组视频与输出选择。新文件通过解码检查后才替换旧层。
 2. 缺少媒体功能或当前视频解码失败时，出现“一键安装并播放”。用户选择后 Rust 从既定地区的发行站获取固定版本的组件。若地区未知，则让用户选择来源。校验 ZIP 和 DLL 的长度、SHA-256，再提交到 `%LOCALAPPDATA%\BingWallpaperLib\components\ef5ad4b3816f9bd8`。仅安装库和许可文件。不会执行安装脚本、安装系统 AppX 或更改文件关联。取消后仍可下载 MP4。
 3. 首次安装完成后自动重试当前预览或桌面操作。已安装且仍然解码失败时，保留原文件并提示换清晰度。重启后失联的显示器或移动盘可以重试，也可以停止恢复该项选择。
 4. 兼容播放器仅接受应用授权的本地视频。库使用 FFmpeg 9.1，支持 H.264、HEVC 和 VP9。解码优先使用适合当前任务的 D3D11VA 或软件路径。该组件仅供 Windows x64 版使用。系统不支持某种编解码格式时仍可能播放失败。
@@ -41,13 +41,20 @@
 
 构建方法见 [BUILD.txt](codec/BUILD.txt) 和 [build-libraries.sh](codec/build-libraries.sh)。使用 [FFmpeg 官方源码及分离签名](https://ffmpeg.org/download.html)，核验后在空目录编译。准备好 DLL、封装源文件、构建配置、FFmpeg 源码和签名后，从项目根目录运行 `python desktop/codec/package.py <构建目录> --out <包目录>`。它会生成 ZIP 和校验常量。分发前核对许可、来源、两站匿名下载结果及 [FFmpeg 许可说明](https://ffmpeg.org/legal.html)。
 
+### 长时间桌面播放
+
+- `composition.rs` 为 Media Engine 和合成层提供同一台 D3D11 设备。窗口临时遮挡或播放器暂停时保留已有画面。检测设备状态、渲染资源、窗口所属线程、Explorer 宿主和屏幕位置。合成不可用时保留 HWND 播放和用户已安装的兼容解码路径。
+- `watch.rs` 根据实际渲染帧计数和播放时间判断进度，允许循环时计数归零。主动暂停、睡眠造成的长时间间隔不计入停滞。播放时约每 850 毫秒观察一次，停滞 3 秒后尝试恢复，持续 8 秒后重建。重复失败逐步延长重试间隔，最长 30 秒。用户主动停止或另选文件会使先前的重试失效。
+- 验收时使用实际下载的 4K 视频，记录循环次数、渲染帧、丢弃帧、窗口层是否存在、进程树私有工作集。预览和桌面播放器分开计量。计数器可用于定位停播，显示器是否闪黑还要在相应机器上观察。
+- 实现参考 [Microsoft Media Engine 合成示例](https://github.com/microsoft/media-foundation/blob/3939189dd0d02df746f9011d8ec0380ba343083b/samples/MediaEngineDCompWin32Sample/src/media/MediaEngineWrapper.cpp)、[Lively 桌面宿主](https://github.com/lively-community/lively/blob/bbffe033a85e5b4b6f65e127bd01efef72ffa703/src/Lively/Lively/Core/WinDesktopCore.cs)和[循环播放管理](https://github.com/lively-community/lively/blob/bbffe033a85e5b4b6f65e127bd01efef72ffa703/src/Lively/Lively/Core/Wallpapers/VideoMpvPlayer.cs)。
+
 ## Linux
 
 预览依赖可用的 GTK 媒体后端与视频解码器。Wayland 桌面层需要兼容 layer-shell 的合成器与 mpvpaper。GNOME Wayland 不开放桌面视频操作。X11 需要 xwinwrap 和 mpv。当前只支持全屏输出。原静态壁纸、收藏及下载独立可用。Windows 播放组件不会安装到 Linux。运行时检测不能替代 GNOME、KDE 及显卡驱动组合的实机测试。
 
 ## 常驻与资源回收
 
-退出对话框选择「最小化到托盘」时，应用先保存常驻设置。没有可用托盘或保存失败时保留主窗口。窗口隐藏或最小化后停止轮播、预览和播放器状态轮询，保留桌面播放。快速切回沿用已解码资源。持续隐藏时清理图库图片、缩略图和索引缓存。Windows 宿主等待 NSH 回收已卸载节点，再执行一次内存回收。还原窗口或再次双击应用时会刷新播放状态。
+退出对话框选择「最小化到托盘」时，应用先保存常驻设置。没有可用托盘或保存失败时保留主窗口。窗口隐藏或最小化后停止轮播、预览和播放器状态轮询，保留桌面播放。快速切回沿用已解码资源。隐藏超过 1.2 秒就卸载内嵌页面，撤销媒体地址。重新打开时恢复导航、筛选和浏览位置。持续隐藏时清理图库图片、缩略图和索引缓存。Windows 宿主等待 NSH 回收已卸载节点，再执行一次内存回收。还原窗口或再次双击应用时会刷新播放状态。
 
 ## 复测入口
 

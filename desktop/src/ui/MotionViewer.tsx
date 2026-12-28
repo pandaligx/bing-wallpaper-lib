@@ -6,7 +6,7 @@ import { friendly, motionError, motionHidden, imagesSuspended, offerPlayer, repa
   savedVersion, videoKey, type Clip, type VideoCard } from "../motion";
 import { photoMotion, preferences, t, uiFontSize } from "../preferences";
 import { Action, GlassAction } from "./Action";
-import { captionShade, glass, GlassFace, useDialogBackdrop } from "./Glass";
+import { captionShade, glass, GlassGroup, useDialogBackdrop } from "./Glass";
 import { Icon } from "./Icon";
 import { MotionPicker } from "./MotionPicker";
 import { Text } from "./Text";
@@ -186,7 +186,7 @@ export function MotionViewer(props: {
         <If when={loaded() && !error()}>
           <Button class="absolute inset-0 items-center justify-center focus-visible:ring-2 focus-visible:ring-ring" testID="motion-video-surface"
             accessibilityLabel={playLabel()} onPress={toggle}>
-            <If when={paused()}><View class="items-center justify-center rounded-full bg-black/30 h-10 w-10"><Icon name="play" size={22} ink="white" /></View></If>
+            <If when={paused()}><View class="items-center justify-center rounded-full h-10 w-10" style={glass("photoBadge")}><Icon name="play" size={22} ink="white" /></View></If>
           </Button>
         </If>
         <If when={size()>295 || !error()}>
@@ -202,34 +202,35 @@ export function MotionViewer(props: {
         </View>
       </View>
       <If when={job()?.error && job()?.state !== "Active"}>
-        <View class="mt-1 rounded-lg bg-black/60 px-2 py-1" style={{maxWidth:size()}}>
+        <View class="mt-1 rounded-lg px-2 py-1" style={{...glass("photoBadge"),maxWidth:size()}}>
           <Text class="text-xs text-white text-center line-clamp-2" accessibilityLiveRegion="polite">{job()?.error}</Text>
         </View>
       </If>
       <View class="mt-2 items-center gap-1">
         <If when={narrow()}>{qualityField()}</If>
-        <View class="flex-row items-center justify-center rounded-full p-1">
-          <GlassFace finish="field" radius={20} refraction={false} />
-          <If when={!tiny()}><Action id="motion-prev" icon="chevron-left" label={t("Previous")} disabled={!props.previous} press={() => props.step(-1)} /></If>
-          <Action id="motion-play" icon={paused() ? "play" : "pause"} label={playLabel()} press={toggle} disabled={!loaded() || !!error()} />
-          <If when={!tiny()}><Action id="motion-next" icon="chevron-right" label={t("Next")} disabled={!props.next} press={() => props.step(1)} /></If>
-          <If when={!narrow()}>{qualityField()}</If>
-          <Action id="motion-favorite" icon="heart" filled={saved()} label={t(saved() ? "Cancel favorite" : "Favorite")}
-            disabled={(!clip() && !saved()) || saving()} press={() => void favorite()} />
-          <If when={!!props.card.localKey || !!job()?.path}>
-            <Action id="motion-folder" icon="folder-open" label={t("Show in folder")}
-              press={() => revealVideo(props.card.localKey || selected())} />
-          </If>
-          <If when={!props.card.localKey || (!!selected() && selected() !== props.card.localKey)}>
-            <Action id="motion-download" icon={job()?.path ? "circle-check" : "download"} label={t("Download")}
-              disabled={!choice() || running()} press={() => save(false)} />
-          </If>
-          <If when={player().available && player().individual} else={
-            <Action id="motion-apply-all" icon="monitor" label={t(player().available ? "Set as wallpaper" : "Desktop video unavailable")}
-              disabled={!player().available || !choice() || running() || playerBusy()} press={() => save(true,"")} />
-          }>
-            <WallpaperAction id="motion-apply" disabled={!choice() || running() || playerBusy()} apply={id => save(true,id)} />
-          </If>
+        <View class="flex-row items-center justify-center rounded-full p-1" style={glass("previewBar")}>
+          <GlassGroup.Provider value={true}>
+            <If when={!tiny()}><Action id="motion-prev" icon="chevron-left" label={t("Previous")} disabled={!props.previous} press={() => props.step(-1)} /></If>
+            <Action id="motion-play" icon={paused() ? "play" : "pause"} label={playLabel()} press={toggle} disabled={!loaded() || !!error()} />
+            <If when={!tiny()}><Action id="motion-next" icon="chevron-right" label={t("Next")} disabled={!props.next} press={() => props.step(1)} /></If>
+            <If when={!narrow()}>{qualityField()}</If>
+            <Action id="motion-favorite" icon="heart" filled={saved()} label={t(saved() ? "Cancel favorite" : "Favorite")}
+              disabled={(!clip() && !saved()) || saving()} press={() => void favorite()} />
+            <If when={!!props.card.localKey || !!job()?.path}>
+              <Action id="motion-folder" icon="folder-open" label={t("Show in folder")}
+                press={() => revealVideo(props.card.localKey || selected())} />
+            </If>
+            <If when={!props.card.localKey || (!!selected() && selected() !== props.card.localKey)}>
+              <Action id="motion-download" icon={job()?.path ? "circle-check" : "download"} label={t("Download")}
+                disabled={!choice() || running()} press={() => save(false)} />
+            </If>
+            <If when={player().available && player().individual} else={
+              <Action id="motion-apply-all" icon="monitor" label={t(player().available ? "Set as wallpaper" : "Desktop video unavailable")}
+                disabled={!player().available || !choice() || running() || playerBusy()} press={() => save(true,"")} />
+            }>
+              <WallpaperAction id="motion-apply" disabled={!choice() || running() || playerBusy()} apply={id => save(true,id)} />
+            </If>
+          </GlassGroup.Provider>
         </View>
       </View>
     </View>

@@ -1,8 +1,7 @@
 import { TransferProgress } from "./TransferProgress";
 import { computed, List, signal, View, windowSize } from "nsh";
 import { Text } from "./Text";
-import { GlassDialog, GlassFace, dialogClass, glass } from "./Glass";
-import { Button } from "nsh/base";
+import { GlassDialog, GlassGroup, dialogClass, glass } from "./Glass";
 import { Library } from "wallpaper-native";
 import { revealVideo } from "../motion";
 import { Icon } from "./Icon";
@@ -23,7 +22,7 @@ function Task(props: { job: Job }) {
       ? transfers().find((tr) => tr.date === photoKey(job().photo) && tr.state === "active")
       : undefined;
   return (
-    <View class="min-h-10 gap-1 rounded-lg border-b border-border bg-card px-2 py-1" style={glass("cell")}>
+    <View class="min-h-10 gap-1 rounded-lg border-b border-border px-2 py-1" style={glass("cell")}>
       <View class="flex-row items-center gap-2">
         <Icon name={job().photo.video ? "video-frame" : "images"} size={16} ink="muted-foreground" />
         <View class="min-w-0 flex-1 gap-1">
@@ -32,49 +31,51 @@ function Task(props: { job: Job }) {
             {job().photo.date} · {t(job().state)}
           </Text>
         </View>
-        <View class="flex-row items-center gap-1">
-          <If when={job().path}>
-            <Action id={"folder-" + photoKey(job().photo)} icon="folder-open" label={t("Show in folder")}
-              press={() => job().photo.video ? revealVideo(photoKey(job().photo)) : void run(() => Library.openLocation("folder"))} />
-            <Action
-              id={"details-" + photoKey(job().photo)}
-              icon="info"
-              label={t("File location")}
-              press={() => details.set(!details())}
-            />
-          </If>
-          <If when={job().state === "Waiting" || job().state === "Active"}>
-            <Action
-              icon="pause"
-              id={"pause-" + photoKey(job().photo)}
-              label={t("Pause")}
-              press={() => void stopJob(job(), false)}
-            />
-          </If>
-          <If when={job().state === "Waiting" || job().state === "Active" || job().state === "Pause"}>
-            <Action
-              icon="x"
-              id={"cancel-" + photoKey(job().photo)}
-              label={t("Cancel")}
-              press={() => void stopJob(job(), true)}
-            />
-          </If>
-          <If when={job().state === "Failed" || job().state === "Pause" || job().state === "Cancelled"}>
-            <Action
-              icon={job().state === "Pause" ? "play" : "rotate-ccw"}
-              id={"retry-" + photoKey(job().photo)}
-              label={t(job().state === "Pause" ? "Resume" : "Retry")}
-              press={() => enqueue([job().photo], job().apply, job().monitor)}
-            />
-          </If>
-          <If when={!["Active", "Waiting"].includes(job().state)}>
-            <Action
-              id={"remove-" + photoKey(job().photo)}
-              icon="trash-2"
-              label={t("Remove task")}
-              press={() => removeJobs([photoKey(job().photo)])}
-            />
-          </If>
+        <View class="flex-row items-center gap-1 rounded-full" style={glass("strip")}>
+          <GlassGroup.Provider value={true}>
+            <If when={job().path}>
+              <Action id={"folder-" + photoKey(job().photo)} icon="folder-open" label={t("Show in folder")}
+                press={() => job().photo.video ? revealVideo(photoKey(job().photo)) : void run(() => Library.openLocation("folder"))} />
+              <Action
+                id={"details-" + photoKey(job().photo)}
+                icon="info"
+                label={t("File location")}
+                press={() => details.set(!details())}
+              />
+            </If>
+            <If when={job().state === "Waiting" || job().state === "Active"}>
+              <Action
+                icon="pause"
+                id={"pause-" + photoKey(job().photo)}
+                label={t("Pause")}
+                press={() => void stopJob(job(), false)}
+              />
+            </If>
+            <If when={job().state === "Waiting" || job().state === "Active" || job().state === "Pause"}>
+              <Action
+                icon="x"
+                id={"cancel-" + photoKey(job().photo)}
+                label={t("Cancel")}
+                press={() => void stopJob(job(), true)}
+              />
+            </If>
+            <If when={job().state === "Failed" || job().state === "Pause" || job().state === "Cancelled"}>
+              <Action
+                icon={job().state === "Pause" ? "play" : "rotate-ccw"}
+                id={"retry-" + photoKey(job().photo)}
+                label={t(job().state === "Pause" ? "Resume" : "Retry")}
+                press={() => enqueue([job().photo], job().apply, job().monitor)}
+              />
+            </If>
+            <If when={!["Active", "Waiting"].includes(job().state)}>
+              <Action
+                id={"remove-" + photoKey(job().photo)}
+                icon="trash-2"
+                label={t("Remove task")}
+                press={() => removeJobs([photoKey(job().photo)])}
+              />
+            </If>
+          </GlassGroup.Provider>
         </View>
       </View>
       <If when={job().error || (details() && job().path)}>
@@ -208,21 +209,10 @@ export function DownloadCenter() {
               }
             }}
           >
-            <Button
-              testID="range-picker"
-              ref={(node) => {
-                rangeButton = node;
-              }}
-              disabled={!max()}
-              accessibilityLabel={t("Select a date range")}
-              onPress={() => calendarOpen.set(true)}
-              class="min-h-7 justify-center rounded-full px-3 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <GlassFace finish="field" radius={14} />
-              <Text class="text-xs text-foreground">
-                {span()[0] ? span()[0] + " — " + span()[1] : t("Select a date range")}
-              </Text>
-            </Button>
+            <Action id="range-picker" buttonRef={node => { rangeButton = node; }}
+              disabled={!max()} selected={scope() === "range"} label={t("Select a date range")}
+              shortLabel={span()[0] ? span()[0] + " — " + span()[1] : t("Select a date range")}
+              press={() => calendarOpen.set(true)} />
           </View>
           <Action
             row

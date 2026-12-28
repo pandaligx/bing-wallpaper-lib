@@ -1,47 +1,10 @@
+import type { VideoCard, Topic, VideoPage, Track, Clip, DesktopState } from "./contracts";
+export type { VideoCard, Topic, VideoPage, Track, Clip, DesktopState } from "./contracts";
 import { effect, signal } from "nsh";
 import { Library, Motion } from "wallpaper-native";
 import { FileDialog } from "nsh/desktop";
 import { applied, notify, reportError, t } from "./preferences";
 
-export interface VideoCard {
-  slug: string;
-  title: string;
-  cover: string;
-  badge: string;
-  stamp?: string;
-  posterUri?: string;
-  localKey: string;
-}
-export interface Topic { key: string; title: string; children: Topic[] }
-export interface VideoPage {
-  items: VideoCard[];
-  groups: Topic[];
-  more: boolean;
-  total: number | null;
-  directorySize?: number;
-  stale: boolean;
-}
-export interface Track { format: string; width: number; height: number; size: string }
-export interface Clip {
-  card: VideoCard;
-  id: number;
-  tracks: Track[];
-  topics: string[];
-}
-interface DesktopState {
-  available: boolean;
-  system?: boolean;
-  installed?: boolean;
-  restorePending?: boolean;
-  installable?: boolean;
-  packageBytes?: number;
-  individual: boolean;
-  key?: string;
-  title?: string;
-  display?: string;
-  paused?: boolean;
-  idle?: boolean;
-}
 
 export const player = signal<DesktopState>({ available: false, individual: false });
 export const playerBusy = signal(false);

@@ -1,3 +1,4 @@
+import { DesktopGlass } from "./src/web/DesktopGlass";
 import { ReleaseNotes } from "./src/ui/ReleaseNotes";
 import { MotionInstall } from "./src/ui/MotionInstall";
 import { MotionGallery } from "./src/ui/MotionGallery";
@@ -9,7 +10,6 @@ import { computed, effect, Image, keymap, mount, perfStats, Scroll, setFpsEnable
 import { Text } from "./src/ui/Text";
 import { closeSearch, searchDraft, searchOpen, watchSearch } from "./src/search";
 import { SearchBox } from "./src/ui/SearchBox";
-import { Toolbar } from "nsh/base";
 import { Application, currentWindow, displays, Tray, Window } from "nsh/desktop";
 import { Library } from "wallpaper-native";
 import {
@@ -63,7 +63,7 @@ import {
 } from "./src/preferences";
 import { Icon } from "./src/ui/Icon";
 import { Action, AlertActions } from "./src/ui/Action";
-import { GlassDialog, GlassToolbar, dialogClass, glass, opaqueMaterials, windowBlurRadius } from "./src/ui/Glass";
+import { desktopBackdrop, GlassDialog, GlassGroup, GlassToolbar, dialogClass, glass, opaqueMaterials, windowBlurRadius } from "./src/ui/Glass";
 import { ToolbarChoice } from "./src/ui/WallpaperOptions";
 import { Gallery, Preview } from "./src/ui/Gallery";
 import { LocalGallery, localDialog } from "./src/ui/LocalGallery";
@@ -139,6 +139,14 @@ const cursor = signal(0),
 
 function App() {
   const win = currentWindow();
+  const browser = signal(Library.surfaceAvailable());
+  const documentReady = signal(false);
+  const activated = signal(false);
+  function nativeFallback(reason:string) {
+    if(!browser())return;
+    browser.set(false);
+    void Library.logError("WebView · "+reason).catch(()=>{});
+  }
   const galleryArea = computed(() => {
     const { width, height } = windowSize();
     return Math.max(1, Math.ceil((width * height) / 1_000_000));
@@ -184,6 +192,7 @@ function App() {
     if (away === motionHidden()) return;
     motionHidden.set(away);
     if (!away) {
+      if (preferences()) activated.set(true);
       imagesSuspended.set(false);
       if (player().key) void refreshPlayer().catch(reportError);
     }
@@ -315,7 +324,7 @@ function App() {
     searchOpener?.focus();
   }
   effect(() => {
-    if (selected() || viewer() || localDialog() || repair() || confirmingExit() || installed() || showUpdate()) return;
+    if (browser() || selected() || viewer() || localDialog() || repair() || confirmingExit() || installed() || showUpdate()) return;
     return keymap.bind("mod+f", startSearch);
   });
   effect(() => {
@@ -391,7 +400,6 @@ function App() {
     if (photos()[0]) expanded.set([photos()[0].date.slice(0, 4)]);
     if (photos().length)
       setTimeout(() => {
-        Library.windowReady();
         run(() => Library.repairTasks());
         run(async () => {
           const error = await Library.lastUpdateError();
@@ -405,8 +413,14 @@ function App() {
     }
   });
   run(async () => {
-    await loadPreferences();
+    try {
+      await loadPreferences();
+    } catch (error) {
+      nativeFallback("Unable to read the desktop preferences");
+      throw error;
+    }
     if (Library.backgroundLaunch() && canHide()) hide();
+    else activated.set(true);
   });
   const automaticUpdates = computed(() => preferences()?.auto_update_enabled ?? !!preferences());
   effect(() => {
@@ -465,6 +479,15 @@ function App() {
     const timer = setInterval(() => void refresh(), 30 * 60 * 1000);
     return () => clearInterval(timer);
   });
+  // A portable upgrade is healthy only once its actual foreground has
+  // rendered or a valid background launch has finished loading the library.
+  let acknowledged=false;
+  effect(()=>{
+    if(acknowledged || !ready() || !photos().length)return;
+    if(browser() && !documentReady() && !motionHidden())return;
+    acknowledged=true;
+    setTimeout(()=>Library.windowReady(),0);
+  });
   const narrow = () => windowSize().width < 800;
   const expandedRail = () => (narrow() ? drawer() : !sidebarCollapsed());
   const sidebarWidth = () =>
@@ -497,7 +520,7 @@ function App() {
             ? "Wallpaper library"
             : destinations.find((d) => d.key === page())?.label || "Home",
         );
-  return (
+  const native = () => (
     <View
       testID="window-surface"
       class="flex-1 text-xs text-foreground"
@@ -528,7 +551,7 @@ function App() {
             </View>
             <Scroll smoothWheel={smoothWheel()} testID={expandedRail() ? "sidebar" : "sidebar-icons"} class="flex-1">
             <View class={windowSize().height < 260 ? "px-2" : "gap-1 px-2 py-1"}>
-              <Action row={expandedRail()} id="nav-home" icon="house" label={t("Home")}
+              <Action navigation row={expandedRail()} id="nav-home" icon="house" label={t("Home")}
                 count={expandedRail() ? badgeCount("home") : undefined}
                 disclosure={expandedRail() ? homeExpanded() : undefined}
                 selected={page() === "home" && !(expandedRail() && homeExpanded())}
@@ -543,22 +566,22 @@ function App() {
               <If when={expandedRail() && homeExpanded()}>
                 <View class="ml-4 border-l border-sidebar-border pl-1">
                   <Each of={["bing", "spotlight"] as const}>{(kind) =>
-                    <Action row id={"collection-" + kind()} wrapLabel count={kind() === "bing" ? bingTotal() : catalog().length - bingTotal()}
+                    <Action navigation row id={"collection-" + kind()} wrapLabel count={kind() === "bing" ? bingTotal() : catalog().length - bingTotal()}
                       label={t(kind() === "bing" ? "Bing wallpapers" : "Spotlight wallpapers")}
                       selected={page() === "home" && collection() === kind()}
                       press={() => go("home", "", kind())} />
                   }</Each>
-                  <Action row id="collection-motion" count={directorySize()} wrapLabel label={t("Live wallpapers")} selected={page() === "motion"}
+                  <Action navigation row id="collection-motion" count={directorySize()} wrapLabel label={t("Live wallpapers")} selected={page() === "motion"}
                     press={() => go("motion")} />
                 </View>
               </If>
               <If when={!expandedRail() || !homeExpanded()}>
-                <Action row={expandedRail()} id="nav-motion" count={expandedRail() ? directorySize() : undefined} icon="video-frame" label={t("Live wallpapers")}
+                <Action navigation row={expandedRail()} id="nav-motion" count={expandedRail() ? directorySize() : undefined} icon="video-frame" label={t("Live wallpapers")}
                   selected={page() === "motion"} press={() => go("motion")} />
               </If>
               <Each of={destinations.slice(1, 4)}>
                 {(entry) => (
-                  <Action
+                  <Action navigation
                     count={expandedRail() ? badgeCount(entry().key) : undefined}
                     row={expandedRail()}
                     icon={entry().icon}
@@ -578,7 +601,7 @@ function App() {
                 <Each of={index()}>
                   {(group) => (
                     <View>
-                      <Action
+                      <Action navigation
                         row
                         icon={expanded().includes(group()[0]) ? "chevron-down" : "chevron-right"}
                         id={"year-" + group()[0]}
@@ -594,7 +617,7 @@ function App() {
                         <View class="ml-4 border-l border-sidebar-border pl-1">
                           <Each of={group()[1]}>
                             {(ym) => (
-                              <Action
+                              <Action navigation
                                 row
                                 id={"month-" + ym()}
                                 label={ym()}
@@ -615,7 +638,7 @@ function App() {
             </If>
             </Scroll>
             <View class={"border-t border-sidebar-border " + (windowSize().height < 260 ? "px-2" : "p-2")}>
-              <Action
+              <Action navigation
                 row={expandedRail()}
                 icon="settings-2"
                 id="nav-settings"
@@ -636,8 +659,8 @@ function App() {
               paddingLeft: Math.max(12, win.titleBar().left - sidebarWidth() + 8),
             }}
           >
-            <Toolbar accessibilityLabel={t("Navigation")} class="shrink-0 flex-row items-center gap-1">
-              <Action
+            <GlassToolbar id="navigation-glass" titlebar label={t("Navigation")}>
+              <Action navigation
                 icon="chevron-left"
                 id="nav-back"
                 small
@@ -645,7 +668,7 @@ function App() {
                 disabled={cursor() === 0}
                 press={() => travel(-1)}
               />
-              <Action
+              <Action navigation
                 icon="chevron-right"
                 id="nav-forward"
                 small
@@ -653,7 +676,7 @@ function App() {
                 disabled={cursor() >= latest()}
                 press={() => travel(1)}
               />
-              <Action
+              <Action navigation
                 icon="panel-left"
                 id="navigation"
                 small
@@ -673,12 +696,12 @@ function App() {
                 items={languages.map(([value, label]) => ({ value, title: t(label) }))}
                 value={preferences()?.language ?? "system"}
                 choose={(id) => run(() => configure({ language: id }))} />
-            </Toolbar>
-            <If when={preferences()?.show_fps === true && !motionHidden()}><FrameCounter /></If>
-            <Action id="toolbar-search" small icon="search" selected={searchOpen()}
+              <If when={preferences()?.show_fps === true && !motionHidden()}><FrameCounter /></If>
+              <Action navigation id="toolbar-search" small icon="search" selected={searchOpen()}
               buttonRef={node => { searchOpener = node; }}
               label={t("Search wallpapers") + " (Ctrl+F)"}
               press={() => searchOpen() ? endSearch() : startSearch()} />
+            </GlassToolbar>
             <If when={searchOpen() && !separateSearch()}>
               <View class="min-w-0 shrink flex-row" style={{ width: 304 }}>{searchBox()}</View>
             </If>
@@ -746,7 +769,7 @@ function App() {
             </If>
             <If when={!!status()}>
               <View
-                class="flex-row items-center gap-2 rounded-xl border border-border bg-card px-2 py-1"
+                testID="glass-status" class="flex-row items-center gap-2 rounded-2xl px-2 py-1"
                 style={glass("floating")}
                 accessibilityLiveRegion={isError() ? "assertive" : "polite"}
               >
@@ -760,6 +783,7 @@ function App() {
                 >
                   {status()}
                 </Text>
+                <GlassGroup.Provider value={true}>
                 <If when={retryNotice()}>
                   {(retry) => (
                     <Action
@@ -775,6 +799,7 @@ function App() {
                   )}
                 </If>
                 <Action id="dismiss-status" icon="x" label={t("Close")} press={() => notify("")} />
+                </GlassGroup.Provider>
               </View>
             </If>
           </View>
@@ -892,6 +917,29 @@ function App() {
       </If>
     </View>
   );
+  // A single WebView occupies the client area. No native dialog or menu
+  // is drawn on top of it. The caption remains an OS drag/resize surface.
+  const actions = {
+    go: (route: import("./src/contracts").Calls["page"][0]) => go(route.key,route.month,route.collection,route.media),
+    travel,
+    importFiles: importLocal,
+    closeNotes: () => installed.set(null),
+    exit: (answer: import("./src/contracts").Calls["exit"][0]) => {
+      if(answer==="ask") requestWindowClose();
+      else if(confirmingExit() && !saveTray()){
+        if(answer==="cancel")confirmingExit.set(false);
+        if(answer==="tray")void rememberTray();
+        if(answer==="quit")Application.quit();
+      }
+    },
+  };
+  return <If when={browser() && !viewer()} else={native()}>
+    <If when={activated()}>
+      <DesktopGlass ready={ready()} fail={nativeFallback} actions={actions} useNative={()=>browser.set(false)}
+        back={cursor()>0} forward={cursor()<latest()} installed={installed()}
+        exit={{confirm:confirmingExit(),saving:saveTray()}} painted={()=>documentReady.set(true)}/>
+    </If>
+  </If>;
 }
 function initialSize() {
   const work = displays().find((display) => display.primary)?.visibleBounds.size;
@@ -903,6 +951,7 @@ function initialSize() {
 mount(() => (
   <Window
     id="main"
+    backdrop={desktopBackdrop}
     title="必应每日壁纸库"
     defaultSize={initialSize()}
     defaultPosition="center"
