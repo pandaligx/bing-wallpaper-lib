@@ -2,6 +2,20 @@
   "version": 1,
   "images": [
     {
+      "id": "spotlight-5dcef84e148648e8e20d929f86c849955cc9469df40f077f7c7cf03562e3b726",
+      "date": "2026-12-28",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3046a116-453d-4924-f7da-29f5201a11d6_desktop-b025_ds_eldwayenparkpismo_gettyimages-1169061464_3840x2160.jpg",
+      "width": 3840,
+      "height": 2160,
+      "markets": [
+        "CA"
+      ],
+      "title": "A perfect Pismo pit stop",
+      "description": "If you're road tripping between San Francisco and Los Angeles, the quickest route is a long, inland stretch of I-5, but where's the fun in that? If you've got all day, the scenic route is the way to go – 800 kilometres of the beautiful Pacific Coast Highway connect the two biggest urban centres in the US state of California. Roadside attractions vary from Big Sur's stunning seaside cliffs to the dozens of charming beach communities lining the coast at sea level. This low-tide shot was taken at Eldwayen Ocean Park in the town of Pismo Beach, just a few blocks off the storied highway.",
+      "copyright": "© Nature, food, landscape, travel / iStock / Getty Images Plus",
+      "card": "14cd03662f2f0a9c142ad9fb117b5721e54582bd4ada202787d04b7e16e32544"
+    },
+    {
       "id": "spotlight-c9c75ada32bbdfe32d58dfdb5ad79d7a2b2aefc70ba928fc7d054f1421bb32eb",
       "date": "2026-12-24",
       "url": "https://res.public.onecdn.static.microsoft/creativeservice/ad175f4c-19f8-5e0d-5d93-b57cc5633eaf_desktop-b023_ds_flamingosizmir_gettyimages-1275764822_3840x2160.jpg",
@@ -164,6 +178,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "HK",
         "IN",
         "KR"
@@ -219,6 +234,7 @@
         "AT",
         "CN",
         "KR",
+        "NO",
         "SE"
       ],
       "title": "绿洲前哨",
@@ -235,6 +251,7 @@
       "markets": [
         "BR",
         "CH",
+        "CN",
         "TW"
       ],
       "title": "Windows 焦點",
@@ -630,7 +647,7 @@
     {
       "id": "spotlight-fbfc49ae5e673ec0ebc8f1e1edd43a31462277c77361962e580bdfb87ec8722d",
       "date": "2026-12-14",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e4c0b887-6b1d-7c8d-febd-02463a015df8_desktop-b026_ds_rippleaustria_gettyimages-108327817_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d552bd75-c1e3-2292-f09a-831f3e4d8287_desktop-b026_ds_rippleaustria_gettyimages-108327817_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -639,7 +656,8 @@
         "GB",
         "IN",
         "KR",
-        "MX"
+        "MX",
+        "US"
       ],
       "title": "Kräuselwelle in stillem Wasser",
       "description": "In der Wissenschaftssprache werden Kräuselwellen auch Kapillarwellen genannt, und sie sind nur eines von vielen Themen im weiten Feld der Fluiddynamik. Sie sind zart und empfindlich: Wird die Wellenlänge einer Kräuselwelle zu groß, wirken die Kräfte der Schwerkraft stark genug, um die Symmetrie zu stören. Selbst ungestört ist eine Kräuselwelle nie vollkommen kreisrund. Das können wir hier am Plansee sehen, einem kristallklaren Alpensee in Österreich, wo sanfte Winde kurze, subtile Wellen formen und unserer Kräuselwelle eine leicht zitternde Kontur verleihen.",
@@ -1356,6 +1374,7 @@
         "HK",
         "IT",
         "NL",
+        "NO",
         "SE"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
@@ -1720,6 +1739,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "CN",
         "GB",
         "US"
@@ -3187,6 +3207,7 @@
       "height": 2160,
       "markets": [
         "BE",
+        "BR",
         "CA",
         "CN",
         "HK",
@@ -4566,6 +4587,7 @@
       "height": 2160,
       "markets": [
         "AU",
+        "CA",
         "CN",
         "US"
       ],
@@ -5054,6 +5076,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "CH",
         "CN",
         "IT",
@@ -5979,6 +6002,7 @@
         "CN",
         "HK",
         "MX",
+        "NO",
         "NZ",
         "US"
       ],
@@ -6123,10 +6147,11 @@
       "title": "Lake or spelling test?",
       "description": "More than 400 lakes lurk in the rugged folds of Bolivia's stark Andean topography, and if their sheer numbers weren't tough enough to keep track of, their many names are liable to bamboozle the unprepared traveler. This lake's name is variously written as Huayna Khota, Chojña Qota, Ch'uxña Quta, and a variety of spellings in between. For place names in Bolivia, this is a common phenomenon: Officially styled as the Plurinational State of Bolivia, the nation constitutionally enshrines dozens of Indigenous tongues and dialects as languages of the law.",
       "copyright": "© Alfredo Santamaria / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/110a1cf7-6d5a-9aca-e820-69f2f7e8e49d_desktop-b022_ds_huaynakhotabolivia_gettyimages-1506077256_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f1800edf-92f3-fdd5-6562-ec16141bdf05_desktop-b022_ds_huaynakhotabolivia_gettyimages-1506077256_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "CN",
         "ES",
         "IN",
@@ -6379,7 +6404,7 @@
       "title": "Buffalo in Belgium?",
       "description": "It's believed that the city of Ghent got its name from an old Celtic word for 'confluence,' and that description is especially appropriate today. When Stone Age people first settled the area, two rivers met here, now called the Scheldt and the Lys. Millennia of human modification later, Ghent is intercut with an intricate network of countless canals. Of course, with many watercourses comes the need for many bridges—more than 250 of them. This one, the cable-stayed Ottergem Bridge, spans the Ringvaart (a sort of uber-canal connecting most of the city's waterways) next to the home stadium of soccer club K.A.A. Gent. Since the team's nickname is the Buffalos—in homage to an early-1900s visit by Buffalo Bill's Wild West show—the bridge is popularly called the 'Buffalo Bridge.'",
       "copyright": "© kim lequeux / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5a0d06f2-5780-9363-e067-790c94b2ef4b_desktop-b021_ds_ottergembrugbelgium_shutterstock_1231770889_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/616b7dc1-c2bd-3b4b-63a3-f343553ebe31_desktop-b021_ds_ottergembrugbelgium_shutterstock_1231770889_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -7109,6 +7134,7 @@
       "markets": [
         "CN",
         "NL",
+        "NO",
         "NZ",
         "SE",
         "US"
