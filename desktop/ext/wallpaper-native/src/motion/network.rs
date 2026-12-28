@@ -26,9 +26,11 @@ static PAGES: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(4);
 static COVERS: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(6);
 
 struct Network {
+    proxy: bool,
+    observed: Instant,
     checked: Instant,
     // The egress address changes as the user switches adapters. Never persisted.
-    paths: Vec<(SocketAddr, IpAddr)>,
+    paths: Vec<Path>,
     clients: Vec<Route>,
 }
 
@@ -44,6 +46,7 @@ struct Stats {
     // Estimated seconds to receive a 1 MiB segment, including first byte.
     cost: Option<(Instant, f64)>,
     media_cost: Option<(Instant, f64)>,
+    sustained: Option<(Instant, f64)>,
     failed: Option<Instant>,
 }
 
@@ -93,6 +96,19 @@ impl Route {
             .filter(|(t, _)| t.elapsed() < SAMPLE_TTL)
             .map_or(cost, |(_, old)| 0.65 * cost + 0.35 * old);
         *slot = Some((Instant::now(), smooth));
+        if media || stats.media_cost.is_none() {
+            stats.failed = None;
+        }
+    }
+    // A range probe is only a hint. Give sustained bytes priority for the
+    // next download without counting queue time, hashing or resumed bytes.
+    pub fn transferred(&self, elapsed: Duration, bytes: u64) {
+        if bytes < 512 * 1024 {
+            return;
+        }
+        let estimate = elapsed.as_secs_f64() * (1_048_576.0 / bytes as f64);
+        let mut stats = self.stats.lock().unwrap_or_else(|e| e.into_inner());
+        stats.sustained = Some((Instant::now(), estimate));
         stats.failed = None;
     }
     pub fn failed(&self) {
@@ -100,16 +116,22 @@ impl Route {
     }
     pub fn warm(&self) -> bool {
         let s = self.stats.lock().unwrap_or_else(|e| e.into_inner());
-        s.media_cost.is_some_and(|(t, _)| t.elapsed() < SAMPLE_TTL)
+        [s.media_cost, s.sustained]
+            .into_iter()
+            .flatten()
+            .any(|(t, _)| t.elapsed() < SAMPLE_TTL)
             && !s.failed.is_some_and(|t| t.elapsed() < RETRY_DELAY)
     }
     pub fn rank(&self) -> (bool, u64) {
         let s = self.stats.lock().unwrap_or_else(|e| e.into_inner());
-        let cost = s
-            .media_cost
-            .filter(|(t, _)| t.elapsed() < SAMPLE_TTL)
-            .or_else(|| s.cost.filter(|(t, _)| t.elapsed() < SAMPLE_TTL))
-            .map_or(u64::MAX, |(_, v)| (v * 1e6) as u64);
+        let current = |(t, _): &(Instant, f64)| t.elapsed() < SAMPLE_TTL;
+        let probe = s.media_cost.filter(current);
+        let score = match (probe, s.sustained.filter(current)) {
+            (Some((_, sample)), Some((_, rate))) => Some(0.3 * sample + 0.7 * rate),
+            (Some((_, sample)), None) | (None, Some((_, sample))) => Some(sample),
+            (None, None) => s.cost.filter(current).map(|(_, value)| value),
+        };
+        let cost = score.map_or(u64::MAX, |v| (v * 1e6) as u64);
         (s.failed.is_some_and(|t| t.elapsed() < RETRY_DELAY), cost)
     }
     #[cfg(test)]
@@ -156,74 +178,132 @@ fn proxy_configured() -> bool {
         .is_ok_and(|url| rules.intercept(&url).is_some())
 }
 
-async fn resolve() -> Vec<(SocketAddr, IpAddr)> {
-    if proxy_configured() {
-        return vec![];
+fn egress(remote: SocketAddr) -> Option<IpAddr> {
+    // UDP connect only asks the OS for a route, no packets or IP lookups.
+    let addr = if remote.is_ipv4() {
+        "0.0.0.0:0"
+    } else {
+        "[::]:0"
+    };
+    let socket = std::net::UdpSocket::bind(addr).ok()?;
+    socket.connect(remote).ok()?;
+    Some(socket.local_addr().ok()?.ip())
+}
+
+type Path = (SocketAddr, IpAddr);
+
+fn order_paths(paths: &mut [Path]) {
+    // Respect the system's first choice, but include the other address
+    // family in a two-way race when the network supports both.
+    if let Some((preferred, _)) = paths.first()
+        && let Some(n) = paths
+            .iter()
+            .position(|(peer, _)| peer.is_ipv4() != preferred.is_ipv4())
+    {
+        paths[1..=n].rotate_right(1);
     }
+}
+async fn resolve() -> Vec<Path> {
     let Ok(Ok(addrs)) =
         tokio::time::timeout(Duration::from_secs(3), tokio::net::lookup_host((HOST, 443))).await
     else {
         return vec![];
     };
     let mut seen = HashSet::new();
-    let mut paths = vec![];
+    let mut paths: Vec<Path> = vec![];
     for remote in addrs {
+        // Split DNS, transparent proxy and VPN records stay on system routing.
         if !public(remote.ip()) {
             return vec![];
         }
-        if !seen.insert(remote)
-            || paths
+        if seen.insert(remote)
+            && paths
                 .iter()
-                .filter(|(a, _): &&(SocketAddr, IpAddr)| a.is_ipv4() == remote.is_ipv4())
+                .filter(|(a, _)| a.is_ipv4() == remote.is_ipv4())
                 .count()
-                >= 2
+                < 2
+            && let Some(local) = egress(remote)
         {
-            continue;
-        }
-        // UDP connect performs a local route lookup, never a send.
-        if let Ok(sock) = std::net::UdpSocket::bind(if remote.is_ipv4() {
-            "0.0.0.0:0"
-        } else {
-            "[::]:0"
-        }) && sock.connect(remote).is_ok()
-            && let Ok(local) = sock.local_addr()
-        {
-            paths.push((remote, local.ip()));
+            paths.push((remote, local));
         }
     }
-    paths.sort_unstable();
+    order_paths(&mut paths);
     paths
 }
 
+impl Network {
+    fn matches(&self, paths: &[Path]) -> bool {
+        !paths.is_empty()
+            && paths.len() == self.paths.len()
+            && paths.iter().all(|p| self.paths.contains(p))
+    }
+
+    fn needs_lookup(&self, proxy: bool) -> bool {
+        self.proxy != proxy
+            || self.checked.elapsed() >= DNS_TTL
+            || self
+                .paths
+                .iter()
+                .any(|(remote, local)| egress(*remote) != Some(*local))
+            || self.clients.iter().all(|route| route.rank().0)
+    }
+}
+
 pub(super) async fn routes() -> Result<Vec<Route>> {
+    routes_for(true).await
+}
+
+async fn routes_for(media: bool) -> Result<Vec<Route>> {
     available()?;
     let mut net = ROUTES.lock().await;
-    if net.as_ref().is_none_or(|n| n.checked.elapsed() > DNS_TTL) {
-        let paths = resolve().await;
-        if let Some(old) = net.as_mut()
-            && old.paths == paths
-            && !paths.is_empty()
-        {
-            old.checked = Instant::now();
-        } else {
-            let mut clients = Vec::new();
-            if paths.len() > 1 {
-                for (remote, _) in &paths {
-                    clients.push(Route::build(Some(*remote))?);
-                }
+    // Covers share checks. A new download/preview validates the outgoing
+    // interface immediately, not after a DNS cache timeout.
+    if media
+        || net
+            .as_ref()
+            .is_none_or(|n| n.observed.elapsed() >= Duration::from_secs(2))
+    {
+        let proxy = proxy_configured();
+        if net.as_ref().is_none_or(|n| n.needs_lookup(proxy)) {
+            let paths = if proxy { vec![] } else { resolve().await };
+            if let Some(old) = net.as_mut()
+                && old.matches(&paths)
+                && !old.clients.iter().all(|route| route.rank().0)
+            {
+                old.checked = Instant::now();
             } else {
-                clients.push(Route::build(None)?);
+                let mut clients = Vec::new();
+                if paths.len() > 1 {
+                    for (remote, _) in &paths {
+                        clients.push(Route::build(Some(*remote))?);
+                    }
+                } else {
+                    clients.push(Route::build(None)?);
+                }
+                *net = Some(Network {
+                    paths,
+                    clients,
+                    proxy,
+                    checked: Instant::now(),
+                    observed: Instant::now(),
+                });
             }
-            *net = Some(Network {
-                paths,
-                clients,
-                checked: Instant::now(),
-            });
+        }
+        if let Some(active) = net.as_mut() {
+            active.observed = Instant::now();
         }
     }
     let mut result = net.as_ref().context("motion.network")?.clients.clone();
-    result.sort_by_key(Route::rank);
+    // Rank a snapshot, not mutexes changing while another task is sorting.
+    result.sort_by_cached_key(Route::rank);
     Ok(result)
+}
+
+/// Active requests hold their own clients. Only drop idle pools on hide.
+pub(super) fn trim() {
+    if let Ok(mut cache) = ROUTES.try_lock() {
+        *cache = None;
+    }
 }
 
 pub(super) fn available() -> Result<()> {
@@ -296,66 +376,8 @@ pub(super) async fn body(mut response: Response, limit: usize) -> Result<Vec<u8>
     Ok(data)
 }
 
-#[derive(Clone, Copy)]
-pub(super) enum Asset {
-    Page,
-    Cover,
-    Preview,
-}
-
-/// Covers and metadata have independent limits. Opening a video never waits
-/// behind dozens of recycled thumbnail cells.
-pub(super) async fn get(path: &str, kind: Asset, limit: usize) -> Result<Vec<u8>> {
-    ensure!(
-        path.starts_with('/') && !path.starts_with("//") && !path.contains(".."),
-        "motion.url"
-    );
-    let _permit = match kind {
-        Asset::Page => Some(PAGES.acquire().await?),
-        Asset::Cover => Some(COVERS.acquire().await?),
-        Asset::Preview => None,
-    };
-    let mut last = anyhow::anyhow!("motion.network");
-    let list = routes().await?;
-    for (attempt, route) in list.iter().cycle().take(list.len().max(2)).enumerate() {
-        available()?;
-        if attempt > 0 && list.len() == 1 {
-            tokio::time::sleep(Duration::from_millis(350)).await;
-        }
-        let fetch = async {
-            let now = Instant::now();
-            let response = route
-                .client
-                .get(format!("{ORIGIN}{path}"))
-                .header(header::REFERER, format!("{ORIGIN}/"))
-                .timeout(Duration::from_secs(if matches!(kind, Asset::Preview) {
-                    65
-                } else {
-                    18
-                }))
-                .send()
-                .await?;
-            let first = now.elapsed();
-            status(&response)?;
-            ensure!(response.status() == StatusCode::OK, "motion.truncated");
-            let data = body(response, limit).await?;
-            route.measured(first, now.elapsed(), data.len() as u64);
-            Ok::<_, anyhow::Error>(data)
-        };
-        match fetch.await {
-            Ok(value) => return Ok(value),
-            Err(err) if can_retry(&err) => {
-                route.failed();
-                last = err;
-            }
-            Err(err) => return Err(err),
-        }
-    }
-    if let Ok(mut n) = ROUTES.try_lock() {
-        *n = None;
-    }
-    Err(last)
-}
+mod assets;
+pub(super) use assets::{Asset, get, preview};
 
 #[cfg(test)]
 mod tests {
@@ -404,5 +426,80 @@ mod tests {
         assert!(a.rank() > b.rank());
         a.measured(Duration::from_millis(40), Duration::from_millis(44), 65536);
         assert!(a.rank() < b.rank());
+    }
+    fn path(remote: &str, local: &str) -> Path {
+        (
+            SocketAddr::new(remote.parse().unwrap(), 443),
+            local.parse().unwrap(),
+        )
+    }
+
+    #[test]
+    fn system_preference_and_alternate_family_share_first_pair() {
+        let v4 = path("192.0.2.10", "10.0.0.1");
+        let v4b = path("192.0.2.11", "10.0.0.1");
+        let v6 = path("2001:db8::10", "2001:db8::1");
+        let v6b = path("2001:db8::11", "2001:db8::1");
+        for (a, b, c, d) in [(v4, v4b, v6, v6b), (v6, v6b, v4, v4b)] {
+            let mut both = [a, b, c, d];
+            order_paths(&mut both);
+            order_paths(&mut both);
+            assert_eq!(both, [a, c, b, d]);
+            let mut single = [a, b];
+            order_paths(&mut single);
+            assert_eq!(single, [a, b]);
+        }
+        order_paths(&mut []);
+    }
+
+    #[test]
+    fn rotating_resolver_order_keeps_samples_but_new_egress_drops_them() {
+        let a = path("192.0.2.10", "10.10.0.1");
+        let b = path("192.0.2.11", "10.10.0.1");
+        let network = Network {
+            proxy: false,
+            observed: Instant::now(),
+            checked: Instant::now(),
+            paths: vec![a, b],
+            clients: vec![Route::fixture(), Route::fixture()],
+        };
+        assert!(network.matches(&[b, a]));
+        assert!(!network.matches(&[a]));
+        assert!(!network.matches(&[b, path("192.0.2.10", "10.20.0.1")]));
+        assert!(!network.matches(&[b, path("192.0.2.20", "10.10.0.1")]));
+        assert!(!network.matches(&[]));
+        assert!(network.needs_lookup(true));
+    }
+
+    #[test]
+    fn measured_download_overrides_bursty_probe_until_samples_expire() {
+        let burst = Route::fixture();
+        let steady = Route::fixture();
+        let ms = Duration::from_millis;
+        burst.measured_video(ms(25), ms(30), 65_536);
+        steady.measured_video(ms(60), ms(75), 65_536);
+        assert!(burst.rank() < steady.rank());
+        let before = burst.rank();
+        burst.transferred(ms(550), 8192);
+        assert_eq!(burst.rank(), before);
+        burst.transferred(ms(6000), 2_097_152);
+        steady.transferred(ms(400), 2_097_152);
+        assert!(steady.rank() < burst.rank());
+        steady.failed();
+        assert!(!steady.warm());
+        assert!(steady.rank() > burst.rank());
+        steady.measured(ms(2), ms(5), 8192);
+        assert!(steady.rank().0);
+        steady.stats.lock().unwrap().failed = Some(Instant::now() - RETRY_DELAY);
+        assert!(steady.warm());
+        {
+            let mut s = steady.stats.lock().unwrap();
+            let old = Some((Instant::now() - SAMPLE_TTL, 0.01));
+            s.media_cost = old;
+            s.sustained = old;
+            s.cost = old;
+        }
+        assert!(!steady.warm());
+        assert_eq!(steady.rank(), (false, u64::MAX));
     }
 }

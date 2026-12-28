@@ -119,6 +119,7 @@ async fn stream(req: &Request, route: &Route, mut r: reqwest::Response) -> Resul
     ensure!(total.is_none_or(|v| v <= mp4::MAX_VIDEO), "motion.limit");
     files::clean(&req.work)?;
     let mut output = tokio::fs::File::create_new(&req.work).await?;
+    let started = Instant::now();
     let mut meter = Meter::new(&req.key, 0);
     let mut count = 0;
     let mut last = Instant::now();
@@ -138,6 +139,7 @@ async fn stream(req: &Request, route: &Route, mut r: reqwest::Response) -> Resul
         total.is_none_or(|n| n == count) && count > 0,
         "motion.truncated"
     );
+    route.transferred(started.elapsed(), count);
     output.flush().await?;
     output.sync_all().await?;
     Ok(())
@@ -187,6 +189,7 @@ async fn segmented(
     let retry = RetryPolicy::new(2, 400, 2500);
     let headers = [("Referer".to_owned(), req.referer.clone())];
     network::available()?;
+    let started = Instant::now();
     let run = engine.start(
         &route.client,
         network::UA,
@@ -255,10 +258,12 @@ async fn segmented(
         }
         return Err(err.into());
     }
+    let elapsed = started.elapsed();
     ensure!(
         engine.is_complete() && id.matches(&req.work)?,
         "motion.changed"
     );
+    route.transferred(elapsed, id.length.saturating_sub(resumed));
     let _ = fs::remove_file(req.work.with_extension("resume"));
     Ok(Report {
         lanes,
@@ -281,7 +286,7 @@ pub(super) async fn fetch(
                 Ok(())
             })
             .await?;
-            routes.sort_by_key(Route::rank);
+            routes.sort_by_cached_key(Route::rank);
         }
         let (route, probe) =
             match interrupt(rx, probe::fastest(routes.clone(), &req.url, &req.referer)).await {

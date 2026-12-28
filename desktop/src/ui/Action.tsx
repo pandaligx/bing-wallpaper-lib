@@ -88,7 +88,7 @@ export function Action(props: ActionProps) {
       activeStyle={response(true)}
       hoverStyle={response(false)}
       class={
-        "flex-row items-center rounded-full focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40 " +
+        "flex-row items-center rounded-full focus-visible:ring-1 focus-visible:ring-muted-foreground/60 disabled:opacity-40 " +
         (props.dialogLayout === "row" ? "flex-1 min-w-0 " : props.dialogLayout === "column" ? "self-stretch " : "") +
         (props.row
           ? (props.wrapLabel ? "min-h-7 " : "h-7 ") + "min-w-0 gap-2 px-2"

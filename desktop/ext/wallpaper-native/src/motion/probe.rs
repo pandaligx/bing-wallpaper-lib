@@ -156,13 +156,18 @@ pub(super) async fn fastest(
 ) -> Result<(Route, Probe)> {
     let mut tests = tokio::task::JoinSet::new();
     let warm = routes.first().is_some_and(Route::warm);
+    let expedite = std::sync::Arc::new(tokio::sync::Notify::new());
     for (i, client) in routes.into_iter().enumerate() {
         let url = url.to_string();
         let referer = referer.to_string();
+        let wake = expedite.clone();
         tests.spawn(async move {
             if i > 0 {
-                let delay = if warm { 1100 } else { 35 };
-                tokio::time::sleep(Duration::from_millis(i as u64 * delay)).await;
+                let delay = if warm { 320 } else { 15 };
+                tokio::select! {
+                    _=wake.notified()=>{},
+                    _=tokio::time::sleep(Duration::from_millis(i as u64 * delay))=>{}
+                }
             }
             // Keep parallel probes bounded even for a full queue.
             static PROBES: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(4);
@@ -179,12 +184,40 @@ pub(super) async fn fastest(
         });
     }
     let mut last = anyhow::anyhow!("motion.network");
-    while let Some(result) = tests.join_next().await {
+    let mut winner: Option<(Route, Probe)> = None;
+    let mut deadline = None;
+    // A low RTT can hide very low sustained throughput. Leave a short,
+    // bounded window for the other verified samples on a cold network.
+    // A server ignoring Range is already streaming: do not start it twice.
+    loop {
+        let result = if let Some(until) = deadline {
+            tokio::time::timeout_at(until, tests.join_next())
+                .await
+                .unwrap_or_default()
+        } else {
+            tests.join_next().await
+        };
+        let Some(result) = result else {
+            break;
+        };
         match result? {
-            Ok(value) => return Ok(value),
-            Err(err) if network::can_retry(&err) => last = err,
+            Ok(value) if warm || matches!(value.1, Probe::Stream(_)) => return Ok(value),
+            Ok(value) => {
+                if winner
+                    .as_ref()
+                    .is_none_or(|(best, _)| value.0.rank() < best.rank())
+                {
+                    winner = Some(value);
+                }
+                deadline
+                    .get_or_insert_with(|| tokio::time::Instant::now() + Duration::from_millis(85));
+            }
+            Err(err) if network::can_retry(&err) => {
+                expedite.notify_one();
+                last = err;
+            }
             Err(err) => return Err(err),
         }
     }
-    Err(last)
+    winner.ok_or(last)
 }

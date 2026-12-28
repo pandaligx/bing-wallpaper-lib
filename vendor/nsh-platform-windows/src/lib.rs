@@ -49,7 +49,7 @@ mod gpu_view;
 mod headless;
 mod image;
 pub use fps::{window_frame_rate, window_graphics_report};
-pub use image::release_image;
+pub use image::{release_image, set_embedded_image_reader};
 mod input;
 mod keyboard;
 mod keymap;

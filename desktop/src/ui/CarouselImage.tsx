@@ -39,16 +39,12 @@ export function CarouselImage(props: { photo: Photo; side?: boolean; shown?: (ph
     // Show the small card immediately. Keep it under the full-size image on a slow
     // connection and never ask for an original just to blur a side panel.
     const poster = Library.spotlightPoster(id);
-    if (poster) show(next, poster);
+    if (poster) { show(next, poster); return; }
     void requestTile(id).then((url) => {
       if (!mounted || layers[next]()?.id !== id) return;
-      if (poster) {
-        if (url && url !== poster) sources[next].set(url);
-        return;
-      }
       if (wanted.id !== id) { loading = -1; advance(); return; }
       show(next, url);
-    }).catch(() => { if (!poster && mounted && layers[next]()?.id === id) failed(next); });
+    }).catch(() => { if (mounted && layers[next]()?.id === id) failed(next); });
   }
 
   function ready(slot: number) {

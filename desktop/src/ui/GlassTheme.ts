@@ -29,7 +29,7 @@ function palette(night: boolean, solid: boolean) {
   const cast = night ? "#00000054" : "#24386025";
   const mist = night ? "#343b47b0" : "#f9fcffb0";
   const neutral = night ? "#ffffff0e" : "#ffffff5c";
-  const selected = night ? "#465c75d9" : "#d9ebffe8";
+  const selected = night ? "#526071a8" : "#f9fbffca";
   const topLight = night ? "#f0f8ff1c" : "#ffffffaf";
   const blue = night ? "#0068bc" : "#005bb9";
   const lit = (start: string, end: string) =>
@@ -39,7 +39,7 @@ function palette(night: boolean, solid: boolean) {
   const ridge = `${edge}, 0 1px 3px ${shadow}`;
   const rim = `inset 0 1px 0 ${lip}, inset 0 -1px 0 ${reverse}, inset 0 0 0 0.75px ${border}, 0 2px 5px ${shadow}`;
   const elevated = `${edge}, 0 6px 20px ${cast}, 0 1px 3px ${shadow}`;
-  const accentEdge = night ? "#bae3ff59" : "#4e87c74a";
+  const accentEdge = night ? "#e2edff38" : "#39496926";
   const pressed = night ? "#ffffff31" : "#355e8b29";
   const hover = night ? "#ffffff1a" : "#416e9918";
   const pane = (tint: string, fallback: string, sides = ridge, gradient = brighten): ViewStyle => ({
@@ -77,11 +77,13 @@ function palette(night: boolean, solid: boolean) {
     danger: emphasis(night ? "#b32734" : "#ba2333"),
     dangerHover: {backgroundColor:"#cd3040"},
     dangerDown: {backgroundColor:"#9b1e2b"},
-    selection: pane(selected, night ? "#3f5068" : "#d4e9ff",
+    openField: pane(night ? "#ffffff1a" : "#46587813", night ? "#424955" : "#e3e8ef",
+      edge, lit(night ? "#ffffff11" : "#ffffff52", "#ffffff03")),
+    selection: pane(selected, night ? "#485261" : "#f8fbff",
       `inset 0 1px 0 ${lip}, inset 0 0 0 0.75px ${accentEdge}, 0 1px 3px ${shadow}`,
-      lit(night ? "#cbeaff29" : "#ffffffbc", night ? "#70cdff16" : "#3f97fb24")),
-    selectedHover: {backgroundColor: night ? "#536c89" : "#cbe5ff"},
-    selectedDown: {backgroundColor: night ? "#5f738e" : "#b6d9ff"},
+      lit(night ? "#f3f8ff21" : "#ffffffb3", night ? "#c7d8f309" : "#dae5f516")),
+    selectedHover: {backgroundColor: night ? "#586575" : "#f1f5fb"},
+    selectedDown: {backgroundColor: night ? "#596779" : "#e2e8f0"},
     counter: {backgroundColor: solid ? (night ? "#373b41" : "#e7ebf1") : night ? "#d7e8ff13" : "#46638c11",
       boxShadow: night ? "inset 0 0 0 0.5px #dceaff22" : "inset 0 0 0 0.5px #405b821a" },
     selectedCount: {backgroundColor: night ? "#1b28394d" : "#ffffff91"},

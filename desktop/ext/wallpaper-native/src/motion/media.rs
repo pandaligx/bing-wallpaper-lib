@@ -54,7 +54,36 @@ pub(super) async fn poster(
     result
 }
 
-static VIEWER: Mutex<Option<(u32, CancellationToken)>> = Mutex::new(None);
+struct Viewer {
+    id: u32,
+    stop: CancellationToken,
+    received: u32,
+    total: u32,
+}
+static VIEWER: Mutex<Option<Viewer>> = Mutex::new(None);
+
+// The NSH overlay reads a single sample while the decoder is waiting. A
+// retired network request or blocking file worker cannot update its successor.
+fn report(id: u32, received: u64, total: u64) {
+    if let Some(item) = VIEWER.lock().unwrap_or_else(|e| e.into_inner()).as_mut()
+        && item.id == id
+    {
+        item.received = received.min(u32::MAX as u64) as u32;
+        item.total = total.min(u32::MAX as u64) as u32;
+    }
+}
+pub(super) fn progress(id: u32) -> Vec<u32> {
+    VIEWER
+        .try_lock()
+        .ok()
+        .and_then(|guard| {
+            guard
+                .as_ref()
+                .filter(|item| item.id == id)
+                .map(|item| vec![item.received, item.total])
+        })
+        .unwrap_or_default()
+}
 static TRIM: Mutex<Option<Instant>> = Mutex::new(None);
 static TILE_LIMIT: LazyLock<tokio::sync::Semaphore> =
     LazyLock::new(|| tokio::sync::Semaphore::new(5));
@@ -63,18 +92,23 @@ pub(super) fn focus(id: u32) {
     let mut active = VIEWER.lock().unwrap_or_else(|e| e.into_inner());
     #[cfg(windows)]
     bwl_motion_runtime::clear_preview();
-    if let Some((_, previous)) = active.take() {
-        previous.cancel();
+    if let Some(previous) = active.take() {
+        previous.stop.cancel();
     }
     if id != 0 {
-        *active = Some((id, CancellationToken::new()));
+        *active = Some(Viewer {
+            id,
+            stop: CancellationToken::new(),
+            received: 0,
+            total: 0,
+        });
     }
 }
 #[cfg(windows)]
 pub(super) fn bind(id: u32, src: &str) -> Result<()> {
     let guard = VIEWER.lock().unwrap_or_else(|e| e.into_inner());
     ensure!(
-        guard.as_ref().is_some_and(|(n, _)| *n == id),
+        guard.as_ref().is_some_and(|item| item.id == id),
         "motion.closed"
     );
     let file = url::Url::parse(src)?
@@ -89,8 +123,8 @@ pub(super) fn bind(id: u32, src: &str) -> Result<()> {
 fn cancel(id: u32) -> Result<CancellationToken> {
     let a = VIEWER.lock().unwrap_or_else(|e| e.into_inner());
     a.as_ref()
-        .filter(|(n, _)| *n == id)
-        .map(|(_, token)| token.clone())
+        .filter(|item| item.id == id)
+        .map(|item| item.stop.clone())
         .context("motion.closed")
 }
 fn uri(path: &Path) -> Result<String> {
@@ -237,6 +271,7 @@ pub(super) async fn thumbnail(name: String, cover: String) -> Result<String> {
 }
 
 fn copy_for_player(
+    id: u32,
     src: &Path,
     dir: &Path,
     hash: &str,
@@ -245,7 +280,10 @@ fn copy_for_player(
 ) -> Result<PathBuf> {
     use super::files::read_video;
 
-    let cancelled = || stop.is_cancelled();
+    let cancelled = |done| {
+        report(id, done, length);
+        stop.is_cancelled()
+    };
     ensure!(
         hash.len() == 64 && hash.bytes().all(|c| c.is_ascii_hexdigit()),
         "motion.cache"
@@ -254,23 +292,30 @@ fn copy_for_player(
     if target
         .symlink_metadata()
         .is_ok_and(|m| m.is_file() && m.len() == length)
-        && read_video(&target, length, std::io::sink(), cancelled).is_ok_and(|h| h == hash)
+        && read_video(&target, length, std::io::sink(), |done| {
+            report(id, done, 2 * length);
+            stop.is_cancelled()
+        })
+        .is_ok_and(|h| h == hash)
     {
         // A cache hit cannot hide an original replaced after import.
-        let current = read_video(src, length, std::io::sink(), cancelled)?;
+        let current = read_video(src, length, std::io::sink(), |done| {
+            report(id, length + done, 2 * length);
+            stop.is_cancelled()
+        })?;
         ensure!(current == hash, "motion.changed");
         return Ok(target);
     }
-    ensure!(!cancelled(), "motion.closed");
+    ensure!(!stop.is_cancelled(), "motion.closed");
     let mut tmp = tempfile::NamedTempFile::new_in(dir)?;
     let actual = read_video(src, length, &mut tmp, cancelled)?;
     ensure!(actual == hash, "motion.changed");
-    ensure!(!cancelled(), "motion.closed");
+    ensure!(!stop.is_cancelled(), "motion.closed");
     tmp.persist(&target)?;
     Ok(target)
 }
 
-async fn clip(name: String, local: String, stop: CancellationToken) -> Result<String> {
+async fn clip(id: u32, name: String, local: String, stop: CancellationToken) -> Result<String> {
     if !local.is_empty() {
         let key = super::files::Key::library(&local)?;
         ensure!(key.name == name, "motion.mismatch");
@@ -279,6 +324,7 @@ async fn clip(name: String, local: String, stop: CancellationToken) -> Result<St
             let _guard = guard;
             let entry = super::files::metadata(&key)?.context("motion.missingLocal")?;
             let path = copy_for_player(
+                id,
                 &entry.path,
                 &catalog::root()?,
                 &entry.sha256,
@@ -297,10 +343,16 @@ async fn clip(name: String, local: String, stop: CancellationToken) -> Result<St
     );
     let _guard = catalog::lock(&src).await;
     let path = catalog::root()?.join(format!("clip-{}.mp4", catalog::digest(&src)));
-    if mp4::file(&path).is_err() {
-        let data = network::get(&src, Asset::Preview, mp4::MAX_PREVIEW).await?;
-        mp4::preview(&data)?;
-        crate::paths::write_atomic(&path, &data)?;
+    let cached = path.clone();
+    let ready = tokio::task::spawn_blocking(move || {
+        cached
+            .symlink_metadata()
+            .is_ok_and(|meta| meta.is_file() && meta.len() <= mp4::MAX_PREVIEW as u64)
+            && mp4::file(&cached).is_ok()
+    })
+    .await?;
+    if !ready {
+        network::preview(&src, &path, |received, total| report(id, received, total)).await?;
     }
     uri(&path)
 }
@@ -311,7 +363,7 @@ pub(super) async fn preview(id: u32, name: String, local: String) -> Result<Stri
     tokio::select! {
         biased;
         _=stop.cancelled()=>anyhow::bail!("motion.closed"),
-        result=clip(name,local,stop.clone())=>result
+        result=clip(id,name,local,stop.clone())=>result
     }
 }
 
@@ -355,7 +407,7 @@ mod tests {
         fs::write(&src, &bytes)?;
         let hash = crate::naming::digest(&src)?;
         let stop = CancellationToken::new();
-        let play = || copy_for_player(&src, &cache, &hash, bytes.len() as u64, &stop);
+        let play = || copy_for_player(0, &src, &cache, &hash, bytes.len() as u64, &stop);
         let stored = play()?;
         assert_eq!(fs::read(&stored)?, bytes);
         fs::write(&stored, &changed)?;
@@ -370,7 +422,7 @@ mod tests {
         let mut part = Vec::new();
         let calls = std::cell::Cell::new(0);
         let interrupted =
-            super::super::files::read_video(&src, bytes.len() as u64, &mut part, || {
+            super::super::files::read_video(&src, bytes.len() as u64, &mut part, |_| {
                 calls.set(calls.get() + 1);
                 calls.get() > 1
             });
@@ -387,9 +439,14 @@ mod tests {
     fn cancelling_an_old_viewer_does_not_own_the_download() {
         focus(7);
         let first = cancel(7).unwrap();
+        report(7, 64, 1024);
+        assert_eq!(progress(7), [64, 1024]);
         focus(8);
         assert!(first.is_cancelled());
         assert!(!cancel(8).unwrap().is_cancelled());
+        report(7, 1024, 1024);
+        assert!(progress(7).is_empty());
+        assert_eq!(progress(8), [0, 0]);
         focus(0);
         assert!(cancel(8).is_err());
     }

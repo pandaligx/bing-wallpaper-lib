@@ -21,14 +21,25 @@ FAVORITES = "offline_favorites_are_idempotent_and_keep_imported_identity"
 CLEANUP = "cleanup_is_bound_to_one_file_and_one_parent"
 RELEASE = "fixed_windows_name_keeps_legacy_alias_and_is_never_a_path"
 CACHE = "player_cache_rechecks_both_files_and_cancellation"
+REMOVAL = "motion/removal.rs"
+STALE = "cancelled_stale_or_replaced_download_is_kept"
 CASES = [
+    ("import-ownership", REMOVAL, "key.id != 0 || r.copied", "true", "removing_imports_never_unlinks_an_original_or_an_unknown_legacy_file"),
+    ("delete-stale-confirmation", REMOVAL, "selection.token == token", "!token.is_empty()", STALE),
+    ("receipt-changed", REMOVAL, "current.token == self.selection.token", "true", STALE),
+    ("read-only-stop", REMOVAL, "!current.managed || !m.permissions().readonly()", "true", "read_only_file_stays_in_the_library_after_a_failed_deletion"),
+    ("poster-low-resolution", "spotlight_media.rs", "size.width >= 320 || size.height >= 180", "size.width >= 128", "a_legacy_placeholder_is_not_a_gallery_card"),
+    ("route-egress", "motion/network.rs", "self.paths.contains(p)", "self.paths.iter().any(|q| q.0 == p.0)", "rotating_resolver_order_keeps_samples_but_new_egress_drops_them"),
+    ("route-throughput", "motion/network.rs", "0.3 * sample + 0.7 * rate", "sample", "measured_download_overrides_bursty_probe_until_samples_expire"),
+    ("route-family", "motion/network.rs", "paths[1..=n].rotate_right(1)", "paths[1..=n].rotate_right(0)", "system_preference_and_alternate_family_share_first_pair"),
+    ("stalled-body", "motion/network/assets.rs", "if routes.is_empty() || kind == Asset::Cover", "if true", "preview_races_a_stalled_body_but_never_duplicates_a_fast_path"),
     ("changed-output", "motion/desktop.rs", "self.key == c.key && self.display == c.display", "self.key == c.key", "retry_is_bound_to_the_selected_video_and_display"),
     ("changed-video", "motion/desktop.rs", "self.key == c.key && self.display == c.display", "self.display == c.display", "retry_is_bound_to_the_selected_video_and_display"),
     ("poster-crop", "motion/media.rs", "src.rsplit_once(\"/media/\").map(|(_, media)| media)", "Some(src)", "favorites_reuse_only_matching_verified_poster_crops_offline"),
     ("poster-corrupt", "motion/media.rs", "catalog::read(path, POSTER_LIMIT).is_some_and(|data| tile_valid(&data))", "path.is_file()", "favorites_reuse_only_matching_verified_poster_crops_offline"),
     ("stale-original", "motion/media.rs", "current == hash", "current.len() == hash.len()", CACHE),
     ("cache-poison", "motion/media.rs", "actual == hash", "actual.len() == hash.len()", CACHE),
-    ("cancelled-read", IMPORT, 'ensure!(!cancelled(), "motion.closed");', 'let _ = cancelled();', CACHE),
+    ("cancelled-read", IMPORT, 'ensure!(!cancelled(total), "motion.closed");', 'let _ = cancelled(total);', CACHE),
     ("extension", IMPORT, "&& video_extension(src)", "", INVALID),
     ("landscape", "motion/mp4.rs", "super::site::landscape(width, height)", "width > 0 && height > 0", INVALID),
     ("codec", IMPORT, 'b"mp4v"', 'b"mp4v" | b"zzzz"', INVALID),

@@ -531,7 +531,8 @@ test("shares one pending Spotlight tile between the grid, carousel and viewer", 
     platform: "windows", clock: {}, reducedMotion: true,
     modules: { "wallpaper-native": {
       "Library.source": "", "Library.catalog": JSON.stringify([item]), "Library.favorites": "[]",
-      "Library.spotlightPoster": pixel, "Library.spotlightPreview": () => pixel,
+      // A post-release photo has no bundled card.
+      "Library.spotlightPoster": "", "Library.spotlightPreview": () => pixel,
       "Library.spotlightThumbnail": () => { calls++; return tile; },
     } },
   });

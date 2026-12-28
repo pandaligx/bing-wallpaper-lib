@@ -68,3 +68,7 @@ idle collector time to visit detached nodes (300 ms of quiet and one second
 between collections) before trimming the working set. Restore and rapid
 minimize/restore must preserve the independent desktop player. Recheck both
 private bytes and the working set after any change to this ordering.
+
+## Embedded gallery images
+
+The portable host installs one immutable NSH `ReadAsset` callback before opening the bundled window. The application maps only an indexed Spotlight image ID to a byte slice. The Windows image loader and the release hook share this callback’s identity so they derive the same cache key. Directory and development server bases keep priority. Confirm that a cold, offline gallery renders after rebasing `src/image.rs`, including cards far outside the first page.

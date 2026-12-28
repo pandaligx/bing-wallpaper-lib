@@ -48,6 +48,9 @@ use std::{
 use tokio::runtime::Runtime;
 
 #[cfg(windows)]
+pub use spotlight_media::embedded_image;
+
+#[cfg(windows)]
 static PORTABLE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 #[cfg(windows)]
 pub fn mark_portable() {
@@ -249,13 +252,28 @@ impl Library {
     pub async fn can_apply_wallpaper() -> Result<bool, String> {
         disk("检查桌面壁纸支持", || Ok(platform::available())).await
     }
-    /// Adjust idle image retention. NSH keeps in-use images leased at any limit.
+    /// Zero denotes a suspended gallery, after its images have unmounted.
+    /// Keep leased resources (including any currently displayed surface).
+    /// A late decode must not silently repopulate the two idle cache tiers.
     pub fn gallery_viewport(megapixels: u32) {
-        static HOST_LIMIT: OnceLock<usize> = OnceLock::new();
+        static HOST: OnceLock<(usize, usize)> = OnceLock::new();
         let budget = nsh_core::image::budget();
-        let limit = gallery_budget(megapixels, *HOST_LIMIT.get_or_init(|| budget.limit()));
-        if budget.limit() != limit {
-            budget.set_limit(limit);
+        let loader = nsh_core::image::loader::loader();
+        let &(pixels, encoded) = HOST.get_or_init(|| (budget.limit(), loader.encoded_limit()));
+        let (pixels, encoded) = if megapixels == 0 {
+            (0, 0)
+        } else {
+            (gallery_budget(megapixels, pixels), encoded)
+        };
+        if loader.encoded_limit() != encoded {
+            loader.set_encoded_limit(encoded);
+        }
+        if budget.limit() != pixels {
+            budget.set_limit(pixels);
+        }
+        if megapixels == 0 {
+            loader.clear();
+            Self::trim_images();
         }
     }
     /// Drop unused decoded images while keeping leases for visible views.
@@ -424,12 +442,12 @@ impl Library {
             .map_err(message)
     }
 
-    /// Resolve the first frame synchronously from the embedded WebP index.
+    /// Resolve the first frame synchronously from the indexed gallery JPEG.
     pub fn spotlight_poster(id: String) -> String {
         spotlight_media::poster(&id).unwrap_or_default()
     }
 
-    /// Upgrade a visible tile to the regional high-resolution gallery image.
+    /// Fetch a full gallery card for a new arrival outside the bundled snapshot.
     pub async fn spotlight_thumbnail(id: String) -> Result<String, String> {
         runtime()
             .map_err(message)?

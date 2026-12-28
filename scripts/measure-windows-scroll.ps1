@@ -4,7 +4,7 @@ param([Parameter(Mandatory)][string]$Exe, [Parameter(Mandatory)][string]$OutputD
       [ValidateRange(5,180)][int]$Seconds = 12, [ValidateRange(0.1,180)][double]$ReverseEverySeconds = 2, [ValidateRange(0,120)][int]$WarmupSeconds = 4,
       [ValidateRange(1,60)][int]$NotchesPerSecond = 24, [switch]$RepeatedReversals,
       [ValidateRange(30,1000)][int]$PrecisionEventsPerSecond = 150, [switch]$NoFrameMonitor, [switch]$PresentOnly, [string]$PresentMon, [switch]$TrackByName, [switch]$Maximized, [switch]$CaptureGallery,
-      [switch]$TraceTimeline, [switch]$PairedPrecision)
+      [switch]$TraceTimeline, [switch]$PairedPrecision, [switch]$Spotlight)
 $ErrorActionPreference = 'Stop'
 function Measure-DisplayedFrames([string]$Csv, [int]$Duration) {
     if (!(Test-Path -LiteralPath $Csv)) { throw "PresentMon did not write $Csv" }
@@ -229,6 +229,28 @@ try {
         [void][WallpaperScrollInput]::ShowWindow($window.MainWindowHandle, 3)
         if (![WallpaperScrollInput]::IsZoomed($window.MainWindowHandle)) { throw 'Benchmark window did not maximize' }
     }
+    if ($Spotlight) {
+        Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+        . (Join-Path $PSScriptRoot 'windows-uia-read.ps1')
+        $tab = [Windows.Automation.PropertyCondition]::new(
+            [Windows.Automation.AutomationElement]::AutomationIdProperty, 'collection-spotlight')
+        $limit = [datetime]::UtcNow.AddSeconds(12)
+        do {
+            $control = Read-WindowTree -App $window -Condition $tab -First
+            if ($control -and $control.Current.IsEnabled -and !$control.Current.IsOffscreen) { break }
+            if ([datetime]::UtcNow -ge $limit) { throw 'Spotlight selector unavailable' }
+            Start-Sleep -Milliseconds 140
+        } while ($true)
+        $control.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+        # Do not measure the default Bing gallery if the invocation failed.
+        $limit = [datetime]::UtcNow.AddSeconds(12)
+        do {
+            Start-Sleep -Milliseconds 160
+            $rows = Read-WindowTree -App $window -Condition ([Windows.Automation.Condition]::TrueCondition)
+            if ($rows | Where-Object { $_.Current.AutomationId -like 'hero-apply-spotlight-*' }) { break }
+            if ([datetime]::UtcNow -ge $limit) { throw 'No Spotlight gallery after switching' }
+        } while ($true)
+    }
     Start-Sleep -Seconds $WarmupSeconds
     $window.Refresh()
     if (![WallpaperScrollInput]::Focus($window.MainWindowHandle)) {
@@ -321,6 +343,7 @@ try {
         $result | Add-Member NoteProperty qpcFrequency $hz
         $result | Add-Member NoteProperty beforeInputMs (($posted[0] - $begin) * 1000.0 / $hz)
     }
+    $result | Add-Member NoteProperty collection $(if ($Spotlight) { 'spotlight' } else { 'bing' })
     $result | Add-Member NoteProperty seconds $Seconds
     $result | Add-Member NoteProperty reverseEverySeconds $ReverseEverySeconds
     $result | Add-Member NoteProperty maximized ([bool]$Maximized)

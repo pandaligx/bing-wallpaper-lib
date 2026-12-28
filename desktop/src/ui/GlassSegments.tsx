@@ -54,7 +54,7 @@ export function GlassSegments<T extends string>(props: {
             layout.set(option(), bounds);
             if (props.value === option()) selection.set(bounds);
           }}
-          class="min-h-7 min-w-0 items-center justify-center rounded-full px-2 focus-visible:ring-2 focus-visible:ring-ring"
+          class="min-h-7 min-w-0 items-center justify-center rounded-full px-2 focus-visible:ring-1 focus-visible:ring-muted-foreground/60"
           hoverStyle={glass("hover")} activeStyle={glass("pressed")}>
           <Text class="text-xs text-foreground">{props.title(option())}</Text>
         </Radio>;

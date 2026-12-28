@@ -18,7 +18,7 @@ export function GlassInput(props: Pick<InputProps, "value" | "onChange" | "acces
       <Input testID={props.testID} autoCorrect={false} autoCapitalize="none"
         placeholder={props.placeholder} maxLength={props.maxLength} onSubmit={props.onSubmit}
         accessibilityLabel={props.accessibilityLabel} value={props.value} onChange={props.onChange}
-        class="h-full w-full rounded-full bg-transparent px-2 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+        class="h-full w-full rounded-full bg-transparent px-2 text-xs text-foreground"
         style={{ fontSize: uiFontSize() }} />
     </View>
   );
@@ -31,15 +31,15 @@ export function ToolbarChoice(props: {
   const expanded = signal(false);
   return (
     <Select onOpenChange={({open}) => expanded.set(open)} testID={"toolbar-" + props.id} accessibilityLabel={props.label}
-      class="rounded-full focus-visible:ring-2 focus-visible:ring-ring"
+      class="rounded-full focus-visible:ring-1 focus-visible:ring-muted-foreground/60"
       tooltip={<ActionHint id={"hint-" + props.id} label={props.label} />}
       items={props.items} value={props.value} onChange={({ value }) => { if (value) props.choose(value); }}
       popupClass={popupClass + " p-1"} popupStyle={{ ...glass("popup"), minWidth: 152 }}
-      itemClass={menuItemClass} trigger={
+      itemClass={menuItemClass} itemStyle={{ fontSize: uiFontSize() }} trigger={
         <GlassSelectTrigger iconOnly expanded={expanded()}>
           <Icon name={props.icon} size={14} />
         </GlassSelectTrigger>
-      } renderItem={(item) => <Text class="text-xs text-foreground">{item.title}</Text>} />
+      } />
   );
 }
 export function ChoiceField(props: {
@@ -58,7 +58,7 @@ export function ChoiceField(props: {
       </If>
       <Select
         onOpenChange={({open}) => expanded.set(open)}
-        class="rounded-full focus-visible:ring-2 focus-visible:ring-ring"
+        class="rounded-full focus-visible:ring-1 focus-visible:ring-muted-foreground/60"
         testID={props.id}
         items={props.items}
         value={props.value}
@@ -68,7 +68,7 @@ export function ChoiceField(props: {
         }}
         popupClass={popupClass + " p-1"}
         popupStyle={glass("popup")}
-        itemClass={menuItemClass}
+        itemClass={menuItemClass} itemStyle={{ fontSize: uiFontSize() }}
         trigger={
           <GlassSelectTrigger id={props.id && props.id+"-button"} expanded={expanded()}>
             <Text class="min-w-0 shrink text-xs text-foreground line-clamp-1">
@@ -77,7 +77,6 @@ export function ChoiceField(props: {
             <Icon name="chevron-down" ink="muted-foreground" />
           </GlassSelectTrigger>
         }
-        renderItem={(item) => <Text class="text-xs text-foreground">{item.title}</Text>}
       />
     </View>
   );
@@ -123,7 +122,7 @@ export function FontSizeSlider(props: { label: string; save: (size: number) => v
       accessibilityLabel={props.label} class="w-full"
       trackClass="h-8 justify-center" indicatorClass="h-1.5 rounded-full" indicatorStyle={glass("progressRail")}
       rangeClass="rounded-full" rangeStyle={glass("progressInk")}
-      thumbClass={"rounded-full focus-visible:ring-2 focus-visible:ring-ring " + (lens() ? "bg-transparent" : "bg-white")}
+      thumbClass={"rounded-full focus-visible:ring-1 focus-visible:ring-muted-foreground/60 " + (lens() ? "bg-transparent" : "bg-white")}
       thumbStyle={{ width: 24, height: 16, ...(lens() ? {} : glass("thumb")) }}
       renderThumb={() => <If when={lens()}>
         <View testID="font-size-lens" class="absolute inset-0 rounded-full" importantForAccessibility="no-hide-descendants"
@@ -204,7 +203,7 @@ export function Toggle(props: ToggleProps) {
         accessibilityLabel={props.label}
         onChange={({ checked }) => change(checked)}
         trackClass="hidden"
-        class="min-h-8 flex-row items-center gap-2 rounded-lg focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-45"
+        class="min-h-8 flex-row items-center gap-2 rounded-lg focus-visible:ring-1 focus-visible:ring-muted-foreground/60 disabled:opacity-45"
     >
       <FieldLabel label={props.label} />
       <SwitchTrack id={props.id} label={props.label} value={checked()} disabled={props.disabled} change={change} />

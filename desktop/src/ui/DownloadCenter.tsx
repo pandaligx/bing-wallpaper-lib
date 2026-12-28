@@ -1,3 +1,4 @@
+import { requestVideoRemoval } from "./VideoRemoval";
 import { TransferProgress } from "./TransferProgress";
 import { computed, List, signal, View, windowSize } from "nsh";
 import { Text } from "./Text";
@@ -28,7 +29,7 @@ function Task(props: { job: Job }) {
         <View class="min-w-0 flex-1 gap-1">
           <Text class="text-xs text-foreground line-clamp-1">{job().photo.headline || job().photo.date}</Text>
           <Text class="text-xs text-muted-foreground line-clamp-1">
-            {job().photo.date} · {t(job().state)}
+            {job().photo.date} · {t(job().photo.video && job().path && job().state === "Skipped" ? "Already downloaded" : job().state)}
           </Text>
         </View>
         <View class="flex-row items-center gap-1 rounded-full" style={glass("strip")}>
@@ -42,6 +43,10 @@ function Task(props: { job: Job }) {
                 label={t("File location")}
                 press={() => details.set(!details())}
               />
+            </If>
+            <If when={job().photo.video && !!job().path && (job().state === "Done" || job().state === "Skipped")}>
+              <Action id={"delete-video-file-" + photoKey(job().photo)} icon="trash-2"
+                label={t("Delete local video")} press={() => void requestVideoRemoval(photoKey(job().photo), job().path)} />
             </If>
             <If when={job().state === "Waiting" || job().state === "Active"}>
               <Action
@@ -70,8 +75,8 @@ function Task(props: { job: Job }) {
             <If when={!["Active", "Waiting"].includes(job().state)}>
               <Action
                 id={"remove-" + photoKey(job().photo)}
-                icon="trash-2"
-                label={t("Remove task")}
+                icon={job().photo.video && job().path ? "x" : "trash-2"}
+                label={t(job().photo.video && job().path ? "Remove record only" : "Remove task")}
                 press={() => removeJobs([photoKey(job().photo)])}
               />
             </If>

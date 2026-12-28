@@ -40,6 +40,7 @@ function fixture(missing: "preview" | "desktop" | "unsupported" | "" = "") {
     }),
     "Motion.reveal":null, "Motion.poster":()=>"", "Motion.cancelPoster":(n:number)=>closed.push(n),
     "Motion.preview":(_ticket:number,name:string)=>{ opens.push(name); if ((missing==="preview"&&!installed)||missing==="unsupported") throw new Error("motion.media"); return ""; },
+    "Motion.previewProgress":[],
     "Motion.focus":(n:number)=>{ if (!n) closed.push(0); },
     "Motion.favorite":(_name:string,_local:string,value:boolean)=>{ favorite=value; return favorite; },
     "Motion.download":(key:string)=>{
@@ -443,4 +444,129 @@ test("Live navigation shows an offline inventory, refreshes the full count and k
     await app.waitFor("motion-back-top",{state:"gone"});
     await app.waitFor("motion-card-home-0");
   }
+});
+
+test("A completed video has separate task and file actions and deleting HD keeps 4K",async()=>{
+  const f=fixture();
+  const reviews:string[][]=[], removed:(string|boolean)[][]=[];
+  const hd="motion:217:hd:home-0";
+  const modules={"wallpaper-native":{...f.modules["wallpaper-native"],
+    "Motion.reviewRemoval":(key:string,expected:string)=>{
+      reviews.push([key,expected]);
+      return JSON.stringify({name:"Moon HD.mp4",token:"receipt",managed:true,playing:false});
+    },
+    "Motion.removeVideo":(key:string,token:string,stop:boolean)=>{removed.push([key,token,stop]);},
+  }};
+  const app=await open("./App.tsx",{width:960,height:620,locale:"en-US",platform:"windows",modules});
+  await app.waitFor("latest-photo");
+  await app.press("collection-motion");
+  await app.waitFor("motion-card-home-0");
+  await app.press("motion-card-home-0");
+  await app.waitFor("motion-download");
+  await app.press("motion-download");
+  await app.waitFor("motion-delete");
+  await app.press("motion-quality");
+  await app.press("label:1920×1080 · 4 MiB");
+  await app.waitFor("motion-download");
+  expect(app.layout("motion-delete")).toBe(null);
+  await app.press("motion-download");
+  await app.waitFor("motion-delete");
+  await app.press("motion-close");
+  await app.press("nav-downloads");
+  await app.waitFor("id:delete-video-file-"+hd);
+  await app.press("id:delete-video-file-"+hd);
+  await app.waitFor("cancel-video-delete");
+  await app.press("cancel-video-delete");
+  await app.waitFor("confirm-video-delete",{state:"gone"});
+  expect(removed).toEqual([]);
+  expect(reviews).toEqual([[hd,"fixture/video.mp4"]]);
+  await app.press("id:delete-video-file-"+hd);
+  await app.waitFor("confirm-video-delete");
+  await app.press("confirm-video-delete");
+  await app.waitFor("id:delete-video-file-"+hd,{state:"gone"});
+  expect(removed).toEqual([[hd,"receipt",false]]);
+  await app.waitFor("id:folder-"+id);
+  await app.waitUntil(()=>f.history().includes(id) && !f.history().includes(hd));
+  await app.press("id:remove-"+id);
+  await app.waitUntil(()=>JSON.parse(f.history()).length===0);
+  expect(removed.length).toBe(1);
+});
+
+test("Local card and preview share one safe dialog, guard the active video and show stale-file errors",async()=>{
+  const f=fixture();
+  const card={slug:"home-0",localKey:id,title:"Moon",badge:"3840×2160",cover:""};
+  let present=true, changed=true, attempts=0;
+  const removed:(string|boolean)[][]=[];
+  const modules={"wallpaper-native":{...f.modules["wallpaper-native"],
+    "Library.source":"GitHub","Library.localFiles":JSON.stringify({folder:"C:/Movies",names:[]}),
+    "Motion.inventory":()=>JSON.stringify({local:present?1:0,keys:present?[id]:[],saved:0}),
+    "Motion.list":()=>JSON.stringify({items:present?[card]:[],more:false,groups:[],total:present?1:0,stale:false}),
+    "Motion.reviewRemoval":()=>JSON.stringify({name:"Moon 4K.mp4",token:"file-1",managed:true,playing:true}),
+    "Motion.removeVideo":(key:string,token:string,stop:boolean)=>{
+      attempts++;
+      if (changed) throw new Error("motion.changed");
+      removed.push([key,token,stop]);present=false;
+    },
+  }};
+  const app=await open("./App.tsx",{width:880,height:580,locale:"en-US",platform:"windows",modules});
+  await app.waitFor("latest-photo");
+  await app.press("nav-local");
+  await app.waitFor("library-videos");
+  await app.press("library-videos");
+  await app.waitFor("id:delete-video-"+id);
+  await app.press("id:delete-video-"+id);
+  await app.waitFor("confirm-video-delete");
+  expect(app.layout("motion-close")).toBe(null);
+  expect(app.texts("confirm-video-delete")).toContain("Stop and delete");
+  await app.keyboard.press("escape");
+  await app.waitFor("cancel-video-delete",{state:"gone"});
+  expect(attempts).toBe(0);
+  await app.press("id:motion-card-"+id);
+  await app.waitFor("motion-delete");
+  await app.press("motion-delete");
+  await app.waitFor("confirm-video-delete");
+  await app.press("confirm-video-delete");
+  await app.waitFor("cancel-video-delete",{state:"gone"});
+  expect(removed).toEqual([]);
+  expect(attempts).toBe(1);
+  await app.waitFor("motion-delete");
+  changed=false;
+  await app.press("motion-delete");
+  await app.waitFor("confirm-video-delete");
+  await app.press("confirm-video-delete");
+  await app.waitFor("motion-close",{state:"gone"});
+  await app.waitFor("id:motion-card-"+id,{state:"gone"});
+  expect(removed).toEqual([[id,"file-1",true]]);
+  expect(f.downloads).toEqual([]);
+});
+
+test("Video pending bytes drive the centered photo loading ring until close",async()=>{
+  const f=fixture();
+  let resolve!:(value:string)=>void;
+  const preview=new Promise<string>(done=>{resolve=done;});
+  const modules={"wallpaper-native":{...f.modules["wallpaper-native"],
+    "Motion.preview":()=>preview,
+    // A value stands in for a synchronous export. Function mocks are promises.
+    "Motion.previewProgress":[2500,4000],
+  }};
+  const app=await open("./App.tsx",{width:1024,height:700,locale:"en-US",platform:"windows",clock:{},modules});
+  await app.waitFor("latest-photo");
+  await app.press("collection-motion");
+  await app.waitFor("motion-card-home-0");
+  await app.press("motion-card-home-0");
+  await app.waitFor("motion-loading-value");
+  expect(app.texts("motion-loading-value")).toContain("0%");
+  await app.clock!.runFor(300);
+  await app.waitUntil(()=>app.texts("motion-loading-value").includes("62%"));
+  expect(app.texts("motion-loading-value")).toContain("62%");
+  const ring=app.layout("motion-loading")!, number=app.layout("motion-loading-value")!;
+  expect(ring.width).toBe(54);
+  expect(ring.height).toBe(54);
+  expect(Math.abs(number.x+number.width/2-ring.x-ring.width/2)).toBeLessThan(1.1);
+  expect(Math.abs(number.y+number.height/2-ring.y-ring.height/2)).toBeLessThan(1.1);
+  await app.press("motion-close");
+  await app.waitFor("motion-loading",{state:"gone"});
+  resolve("");
+  await app.clock!.runFor(500);
+  expect(app.layout("motion-loading-value")).toBe(null);
 });

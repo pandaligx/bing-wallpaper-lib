@@ -5,7 +5,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-// Flatten the archive's immutable WebP pages once at build time. A sorted
+// Flatten the archive's verified gallery JPEG pages once at build time. A sorted
 // directory makes every poster available without opening a file or expanding
 // the entire catalogue into memory during a fling.
 fn digest(hex: &str) -> [u8; 32] {
@@ -21,27 +21,24 @@ fn bundle_posters(out: &Path, index: &BTreeMap<[u8; 32], String>) {
     let pages: BTreeSet<_> = index.values().collect();
     let mut tiles = BTreeMap::new();
     for key in pages {
-        let path = format!("../../../assets/data/spotlight-cards/{key}.tiny");
+        let path = format!("../../../assets/data/spotlight-cards/{key}.bin");
         println!("cargo:rerun-if-changed={path}");
         let page =
             fs::read(&path).expect("missing Spotlight posters, run scripts/spotlight_cards.py");
-        assert!(page.len() > 36 && page.starts_with(b"SPT1"), "{path}");
-        let mut hash = Sha256::new();
-        hash.update(digest(key));
-        hash.update(&page[36..]);
-        assert_eq!(hash.finalize()[..], page[4..36], "{path}");
-        let mut tail = &page[36..];
+        assert!(page.len() > 40 && page.starts_with(b"SPC1"), "{path}");
+        assert_eq!(Sha256::digest(&page)[..], digest(key), "{path}");
+        let mut tail = &page[4..];
         while !tail.is_empty() {
             assert!(tail.len() >= 36, "truncated poster: {path}");
             let id: [u8; 32] = tail[..32].try_into().unwrap();
             let len = u32::from_le_bytes(tail[32..36].try_into().unwrap()) as usize;
             assert!(
-                (12..=96 * 1024).contains(&len) && len <= tail.len() - 36,
+                (12..=512 * 1024).contains(&len) && len <= tail.len() - 36,
                 "{path}"
             );
             let tile = &tail[36..36 + len];
             assert!(
-                tile.starts_with(b"RIFF") && &tile[8..12] == b"WEBP",
+                tile.starts_with(b"\xff\xd8") && tile.ends_with(b"\xff\xd9"),
                 "{path}"
             );
             assert_eq!(
@@ -81,7 +78,7 @@ fn bundle_posters(out: &Path, index: &BTreeMap<[u8; 32], String>) {
         payload.extend(bytes);
     }
     fs::write(out.join("spotlight-posters.idx"), directory).unwrap();
-    fs::write(out.join("spotlight-posters.webp"), payload).unwrap();
+    fs::write(out.join("spotlight-posters.jpg"), payload).unwrap();
 }
 
 fn main() {

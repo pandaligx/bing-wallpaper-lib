@@ -2,7 +2,7 @@ import type { Photo, Update, Job, Transfer } from "./contracts";
 export type { Photo, Update, Job, Transfer } from "./contracts";
 import { computed, linkedSignal, signal } from "nsh";
 import { Library, Motion } from "wallpaper-native";
-import { applyVideo, offerPlayer, friendly, localVersion, motionError, player, refreshPlayer } from "./motion";
+import { applyVideo, offerPlayer, friendly, localVideoKeys, localVersion, motionError, player, refreshPlayer } from "./motion";
 import { Application } from "nsh/desktop";
 import { applied, isError, notify, reportError, t } from "./preferences";
 export { status } from "./preferences";
@@ -221,7 +221,7 @@ let dirty = false;
 let writing: Promise<void> | null = null;
 export function flushHistory(): Promise<void> {
   if (saveTimer) clearTimeout(saveTimer);
-  if (writing) return writing;
+  if (writing) return writing.then(() => dirty ? flushHistory() : undefined);
   writing = (async () => {
     while (dirty) {
       dirty = false;
@@ -237,6 +237,12 @@ export function flushHistory(): Promise<void> {
       writing = null;
     });
   return writing;
+}
+// A deleted row and its dialog are unmounted immediately. A timer owned by
+// either can disappear along with them, so persist a removal before closing.
+function commitRemoval() {
+  dirty = true;
+  return flushHistory();
 }
 function saveHistory() {
   dirty = true;
@@ -299,6 +305,7 @@ async function worker() {
         );
         change(date, { state: result.reused ? "Skipped" : "Done", path: result.path });
         if (job.photo.video) {
+          localVideoKeys.update(known => new Set(known).add(date));
           localVersion.update(v => v + 1);
           if (job.apply === true) {
             try {
@@ -403,6 +410,17 @@ export function pauseJobs(items: Job[]) {
   }
   for (const job of items) if (active().includes(photoKey(job.photo))) void stopJob(job, false);
 }
+// Removing a file also retires its completed row. A queued retry, a paused
+// transfer and a new download of the same key must keep their checkpoints.
+export function forgetVideoDownload(key: string) {
+  const before = jobs();
+  const after = before.filter(job => !(job.photo.video && job.path && photoKey(job.photo) === key &&
+    (job.state === "Done" || job.state === "Skipped")));
+  if (before.length !== after.length) {
+    jobs.set(after);
+    return commitRemoval();
+  }
+}
 export function removeJobs(dates: string[]) {
   const remove = new Set(dates);
   for (const job of jobs()) {
@@ -422,7 +440,7 @@ export function removeJobs(dates: string[]) {
         (stopping.has(photoKey(job.photo)) && !job.photo.video),
     ),
   );
-  saveHistory();
+  void commitRemoval();
 }
 export function download(photo: Photo, apply: Job["apply"], monitor?: string) {
   enqueue([photo], apply, monitor);

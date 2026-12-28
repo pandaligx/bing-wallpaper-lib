@@ -18,7 +18,7 @@ export function SearchBox(props: { composing: (state: boolean) => void; input: (
       <Input testID="search-input" autoFocus maxLength={96} autoCorrect={false} autoCapitalize="none"
         ref={node => { field = node; props.input(node); }}
         accessibilityLabel={t("Search wallpapers")} placeholder={hint()}
-        class="h-full min-w-0 flex-1 rounded-full bg-transparent px-1 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+        class="h-full min-w-0 flex-1 rounded-full bg-transparent px-1 text-xs text-foreground"
         onCompositionChange={({composing}) => props.composing(composing)}
         value={searchDraft()} onChange={({value}) => searchDraft.set(value)}
         style={{ fontSize: uiFontSize() }} />

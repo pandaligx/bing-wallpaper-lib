@@ -111,6 +111,7 @@ pub(super) fn file(path: &Path) -> Result<Video> {
     ensure!(meta.is_file(), INVALID);
     inspect(File::open(path)?, meta.len())
 }
+#[cfg(test)]
 pub(super) fn preview(data: &[u8]) -> Result<Video> {
     ensure!(data.len() <= MAX_PREVIEW, INVALID);
     inspect(Cursor::new(data), data.len() as u64)

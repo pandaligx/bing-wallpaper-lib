@@ -1,7 +1,9 @@
 import { ReleaseNotes } from "./src/ui/ReleaseNotes";
 import { MotionInstall } from "./src/ui/MotionInstall";
-import { MotionGallery } from "./src/ui/MotionGallery";
+import { MotionGallery, trimMotionPages } from "./src/ui/MotionGallery";
+import { forgetTiles } from "./src/ui/Thumbnail";
 import { GlassSegments } from "./src/ui/GlassSegments";
+import { VideoRemovalDialog, removingVideo } from "./src/ui/VideoRemoval";
 import { directorySize, repair, initPlayer, motionHidden, imagesSuspended, player, viewer, controlPlayer, watchPlayer,
   refreshPlayer, refreshInventory, inventory, savedVersion, localVersion, importing, importVideos } from "./src/motion";
 import { TransferProgress } from "./src/ui/TransferProgress";
@@ -151,6 +153,7 @@ function App() {
   });
   let appliedArea = 0;
   effect(() => {
+    if (imagesSuspended()) return;
     const area = galleryArea();
     if (area === appliedArea) return;
     const apply = () => {
@@ -203,7 +206,15 @@ function App() {
     // Avoid decoder churn for a quick task switch. Drop hidden leases before
     // evicting decoded pixels. The desktop player has its own lifetime.
     const grace = setTimeout(() => imagesSuspended.set(true), 420);
-    const trim = setTimeout(() => Library.trimImages(), 600);
+    const trim = setTimeout(() => {
+      if (!imagesSuspended()) return;
+      // No references to large image URIs or old topic pages while the
+      // desktop player runs. Resume restores both NSH budgets immediately.
+      forgetTiles();
+      trimMotionPages();
+      Library.galleryViewport(0);
+      appliedArea = 0;
+    }, 600);
     return () => { clearTimeout(grace); clearTimeout(trim); };
   });
   const show = () => {
@@ -286,7 +297,7 @@ function App() {
   const importLocal = (dropped?:string[]) => {
     const route = history[cursor()];
     void importVideos(() => {
-      if (history[cursor()]!==route || viewer() || selected() || localDialog() || confirmingExit()) return false;
+      if (history[cursor()]!==route || viewer() || selected() || localDialog() || removingVideo() || confirmingExit()) return false;
       goVideos("local");
       return true;
     },dropped);
@@ -321,11 +332,11 @@ function App() {
     searchOpener?.focus();
   }
   effect(() => {
-    if (selected() || viewer() || localDialog() || repair() || confirmingExit() || installed() || showUpdate()) return;
+    if (selected() || viewer() || localDialog() || removingVideo() || repair() || confirmingExit() || installed() || showUpdate()) return;
     return keymap.bind("mod+f", startSearch);
   });
   effect(() => {
-    if (!searchOpen() || composingSearch() || selected() || viewer() || localDialog() || repair() || confirmingExit() || installed() || showUpdate()) return;
+    if (!searchOpen() || composingSearch() || selected() || viewer() || localDialog() || removingVideo() || repair() || confirmingExit() || installed() || showUpdate()) return;
     return keymap.bind("escape", endSearch, { when: "always", forFocus: true });
   });
   Application.on("reopen", show);
@@ -755,6 +766,7 @@ function App() {
         </View>
       </View>
       <If when={!imagesSuspended() ? selected() : null}>{(photo) => <Preview photo={photo()} />}</If>
+      <VideoRemovalDialog />
       <If when={showUpdate() ? update() : null}>
         {(item) => (
           <GlassDialog

@@ -71,7 +71,7 @@ use nsh_core::{
     image::{
         DiskCache, Frames, Images, Key, Lease, Natural, Request, Target, Want,
         animation::{self, Animation},
-        loader::{Context, Priority, Ticket, loader},
+        loader::{Context, Priority, ReadAsset, Ticket, loader},
     },
 };
 use rustc_hash::FxHashMap;
@@ -132,6 +132,17 @@ use crate::{
 /// this big, and one this size already takes 256 MB).
 const MAX_DIMENSION: u32 = 8192;
 
+// A single stable reader identity keeps NSH's encoded and decoded keys
+// identical across windows and on release. Its bytes are read on demand,
+// never embedded in the TSX tree as a large data URI.
+static EMBEDDED_IMAGES: OnceLock<ReadAsset> = OnceLock::new();
+
+/// Supply the standalone host's immutable images before starting the app.
+/// Explicit asset bases (including the development server) take precedence.
+pub fn set_embedded_image_reader(read: fn(&str) -> Result<Vec<u8>, String>) {
+    EMBEDDED_IMAGES.get_or_init(|| Arc::new(read));
+}
+
 /// Reads `asset:/…` files for the engine (fonts), on the engine thread.
 pub(crate) struct AssetReader(pub(crate) Option<AssetBase>);
 
@@ -142,6 +153,7 @@ impl nsh_engine::Assets for AssetReader {
         }
         let context = Context {
             asset_base: self.0.clone(),
+            read_asset: EMBEDDED_IMAGES.get().cloned(),
             ..Context::default()
         };
         match context.resolve(uri) {
@@ -176,7 +188,7 @@ fn context(surface: &Surface, uri: &str) -> Context {
     let remote = uri.starts_with("http://") || uri.starts_with("https://");
     Context {
         asset_base: surface.asset_base.borrow().clone(),
-        read_asset: None,
+        read_asset: EMBEDDED_IMAGES.get().cloned(),
         access: surface.native.access(),
         media_files: surface.media_files.borrow().clone(),
         disk: remote
@@ -820,7 +832,16 @@ type Done = Box<dyn FnOnce(Result<(Picture, Lease), String>)>;
 /// Discard the decoded size variants of a retired gallery URL. The encoded
 /// HTTP response stays available when the user revisits this photograph.
 pub fn release_image(uri: &str) {
-    let Some(location) = nsh_core::image::loader::resolve(uri, None) else {
+    let location = if uri.starts_with("asset:/") {
+        Context {
+            read_asset: EMBEDDED_IMAGES.get().cloned(),
+            ..Context::default()
+        }
+        .resolve(uri)
+    } else {
+        nsh_core::image::loader::resolve(uri, None)
+    };
+    let Some(location) = location else {
         return;
     };
     let source = location.key();

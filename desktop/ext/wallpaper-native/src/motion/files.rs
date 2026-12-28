@@ -89,6 +89,8 @@ struct Receipt {
     sha256: String,
     length: u64,
     saved: i64,
+    #[serde(default)]
+    copied: bool,
 }
 pub(super) struct Entry {
     pub path: PathBuf,
@@ -192,6 +194,9 @@ fn existing(root: &Path, key: &Key) -> Result<Option<Entry>> {
     Ok((naming::digest(&entry.path)? == entry.sha256).then_some(entry))
 }
 
+#[path = "removal.rs"]
+pub(super) mod removal;
+
 #[path = "import.rs"]
 mod import;
 pub(super) use import::{import_video, read_video, selected_path};
@@ -272,6 +277,7 @@ impl Destination {
                         name,
                         sha256,
                         length,
+                        copied: true,
                         saved: chrono::Utc::now().timestamp_millis(),
                     };
                     paths::write_atomic(

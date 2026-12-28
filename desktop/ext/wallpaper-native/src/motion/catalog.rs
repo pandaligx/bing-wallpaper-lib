@@ -29,6 +29,9 @@ pub(super) fn configure() {
         let _ = ROOT.set(path.join("motion-media"));
     }
 }
+pub(super) fn configured_root() -> Option<&'static Path> {
+    ROOT.get().map(PathBuf::as_path)
+}
 pub(super) fn root() -> Result<PathBuf> {
     let dir = match ROOT.get() {
         Some(d) => d.clone(),

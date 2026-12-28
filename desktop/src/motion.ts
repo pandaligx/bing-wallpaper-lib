@@ -15,6 +15,7 @@ export const motionHidden = signal(false);
 export const imagesSuspended = signal(false);
 export const imported = signal<VideoCard | null>(null);
 export const importing = signal(false);
+export const localVideoKeys = signal(new Set<string>());
 export const inventory = signal({ local: 0, saved: 0 });
 let inventoryTurn = 0;
 export async function refreshInventory() {
@@ -22,7 +23,8 @@ export async function refreshInventory() {
   const turn = ++inventoryTurn;
   const raw = await Motion.inventory();
   if (!raw || turn !== inventoryTurn) return;
-  const { local, saved, directory } = JSON.parse(raw);
+  const { local, saved, directory, keys } = JSON.parse(raw);
+  if (keys) localVideoKeys.set(new Set<string>(keys));
   inventory.set({ local, saved });
   if (directory && !directorySize()) directorySize.set(directory);
 }
@@ -52,6 +54,8 @@ export function friendly(error: unknown) {
   if (desktopFailure.test(detail)) return t("The selected desktop is unavailable");
   if (/motion\.(decode|media|runtime)|0xc00d/i.test(detail)) return t("Cannot play this video. Try another resolution.");
   if (/motion\.missingLocal|motion\.missing\b|motion\.changed/.test(detail)) return t("File unavailable or changed");
+  if (/motion\.(busy|playing)\b/.test(detail)) return t("Video is in use. Try again.");
+  if (detail.includes("motion.cannotDelete")) return t("Cannot delete this video");
   if (detail.includes("motion.tooLarge")) return t("Choose a video up to 1 GiB");
   if (detail.includes("motion.folder")) return t("Cannot open folder");
   if (detail.includes("motion.replaced")) return t("Desktop selection changed");

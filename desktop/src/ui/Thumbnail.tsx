@@ -30,6 +30,7 @@ const tiles = new Map<string, string>();
 const requests = new Map<string, Promise<string>>();
 export function forgetTiles() {
   tiles.clear();
+  for (const url of recent) if (!visible.has(url)) recent.delete(url);
 }
 export function requestTile(id: string): Promise<string> {
   const pending = requests.get(id);
@@ -69,22 +70,23 @@ function DecodedThumbnail(props: { src: string; spotlightId?: string; fade?: boo
   effect(() => {
     const id = props.spotlightId;
     if (!id || warm()) return;
-    const immediate = poster();
+    // All shipped Spotlight cards already contain a complete 384px JPEG.
+    // Only photos published after this build need an asynchronous lookup.
+    if (poster()) return;
     let mounted = true;
     const load = async () => {
       try {
         const value = await requestTile(id);
         if (mounted && value) src.set(value);
       } catch {
-        if (mounted && !immediate) props.failed?.();
+        if (mounted) props.failed?.();
       }
     };
     const enqueue = () => { pending.push(load); pump(); };
-    const timer = immediate ? setTimeout(enqueue, 85) : undefined;
-    if (!immediate) enqueue();
+    const timer = setTimeout(enqueue, 32);
     return () => {
       mounted = false;
-      if (timer !== undefined) clearTimeout(timer);
+      clearTimeout(timer);
       const i = pending.indexOf(load);
       if (i >= 0) pending.splice(i, 1);
     };

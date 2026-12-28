@@ -83,7 +83,7 @@ fn track(path: &Path) -> Result<mp4::Video> {
 /// file dialog and commit must not be treated as a successful import.
 fn snapshot(path: &Path, work: &Path, length: u64) -> Result<(tempfile::NamedTempFile, String)> {
     let mut output = tempfile::NamedTempFile::new_in(work)?;
-    let hash = read_video(path, length, &mut output, || false)?;
+    let hash = read_video(path, length, &mut output, |_| false)?;
     output.as_file().sync_all()?;
     Ok((output, hash))
 }
@@ -94,7 +94,7 @@ pub(crate) fn read_video(
     path: &Path,
     length: u64,
     mut output: impl Write,
-    cancelled: impl Fn() -> bool,
+    cancelled: impl Fn(u64) -> bool,
 ) -> Result<String> {
     ensure!(length <= mp4::MAX_VIDEO, "motion.tooLarge");
     let mut input = fs::File::open(path)?;
@@ -102,7 +102,7 @@ pub(crate) fn read_video(
     let mut total = 0u64;
     let mut chunk = vec![0; 256 * 1024];
     loop {
-        ensure!(!cancelled(), "motion.closed");
+        ensure!(!cancelled(total), "motion.closed");
         let n = input.read(&mut chunk)?;
         if n == 0 {
             break;
@@ -218,6 +218,7 @@ pub(crate) fn import_video(src: &Path, settings: &AppSettings) -> Result<Card> {
         name,
         sha256,
         length: meta.len(),
+        copied: !adopt,
         saved: chrono::Utc::now().timestamp_millis(),
     };
     paths::write_atomic(

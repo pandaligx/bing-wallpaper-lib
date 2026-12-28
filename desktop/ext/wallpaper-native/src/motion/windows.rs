@@ -401,10 +401,19 @@ impl Player {
             }
             let factory: IMFMediaEngineClassFactory =
                 CoCreateInstance(&CLSID_MFMediaEngineClassFactory, None, CLSCTX_INPROC_SERVER)?;
+            // Limit buffered frames on the composited desktop. The regular
+            // HWND path stays available if a driver cannot use low latency.
+            // This only affects wallpaper playback, never the preview UI.
+            let engine = if device.is_some() {
+                factory
+                    .CreateInstance(MF_MEDIA_ENGINE_REAL_TIME_MODE.0 as u32, &attributes)
+                    .or_else(|_| factory.CreateInstance(0, &attributes))
+            } else {
+                factory.CreateInstance(0, &attributes)
+            }
+            .context("motion.engine")?;
             let me = Self {
-                engine: factory
-                    .CreateInstance(0, &attributes)
-                    .context("motion.engine")?,
+                engine,
                 surface,
                 watch: Watch::default(),
                 output: None,

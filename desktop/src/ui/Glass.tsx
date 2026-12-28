@@ -47,7 +47,9 @@ export function GlassDialog(props: DialogProps & { accessibilityLabel: string })
     {props.children}
   </Dialog>;
 }
-export const menuItemClass = "min-h-7 justify-center rounded-lg px-2 hover:bg-accent/70 active:bg-sidebar-accent focus:bg-accent selected:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring";
+// Let Select lay out its native title. A flex-auto Text from renderItem
+// stretches to the row height but still draws on the first baseline.
+export const menuItemClass = "min-h-7 justify-center rounded-lg px-2 text-xs text-foreground hover:bg-foreground/5 focus:bg-foreground/10 selected:bg-foreground/10 active:bg-foreground/15 focus-visible:ring-1 focus-visible:ring-muted-foreground/25";
 export const GlassGroup = context(false);
 export function gleam() {
   let width = 1, height = 1;
@@ -81,9 +83,9 @@ export function GlassSelectTrigger(props: {
   return <View testID={props.id}
     class={"h-7 min-w-0 flex-row items-center rounded-full " +
       (props.iconOnly ? "w-7 justify-center" : "gap-1 pl-3 pr-2")}
-    style={[props.expanded ? glass("selection") : grouped ? undefined : glass("field"),
+    style={[props.expanded ? glass("openField") : grouped ? undefined : glass("field"),
       props.width ? {width:props.width} : undefined, feedback()]}
-    hoverStyle={props.disabled ? undefined : glass(grouped ? "hover" : "buttonHover")}
+    hoverStyle={props.disabled || props.expanded ? undefined : glass(grouped ? "hover" : "buttonHover")}
     activeStyle={props.disabled ? undefined : glass("pressed")}
     onLayout={light ? ({bounds}) => light.size(bounds.size.width, bounds.size.height) : undefined}
     onMouseMove={props.disabled ? undefined : light?.move} onMouseLeave={light?.reset}>

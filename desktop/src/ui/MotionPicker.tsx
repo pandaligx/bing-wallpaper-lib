@@ -13,7 +13,7 @@ export function MotionPicker(props: {
   const current = computed(() => props.items.find(i => i.value === props.value)?.title ?? props.label);
   const expanded = signal(false);
   return <Select onOpenChange={({open}) => expanded.set(open)}
-    class="rounded-full focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+    class="rounded-full focus-visible:ring-1 focus-visible:ring-muted-foreground/60 disabled:opacity-60"
     testID={props.id} accessibilityLabel={props.label}
     items={props.items} value={props.value || null}
     searchable={props.searchable} disabled={props.disabled}
@@ -26,9 +26,9 @@ export function MotionPicker(props: {
       maxWidth: Math.max(150, windowSize().width - 22),
     }]}
     listStyle={{ maxHeight: Math.max(78, Math.min(336, windowSize().height - 120)) }}
-    searchClass="h-8 rounded-lg text-xs text-foreground px-2 focus-visible:ring-2 focus-visible:ring-ring"
+    searchClass="h-8 rounded-lg text-xs text-foreground px-2"
     searchStyle={{...glass("well"), fontSize:uiFontSize()}}
-    itemClass={menuItemClass + " text-xs text-foreground"}
+    itemClass={menuItemClass}
     itemStyle={{ fontSize: uiFontSize() }}
     groupClass="px-2 py-1 text-xs text-muted-foreground"
     empty={<Text class="p-2 text-xs text-muted-foreground">{t("No videos found")}</Text>}

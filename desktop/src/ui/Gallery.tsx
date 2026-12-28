@@ -1,6 +1,7 @@
+import { LoadingRing, loadingLabel } from "./LoadingRing";
 import { recentSlides } from "../slides";
 import { TransferProgress } from "./TransferProgress";
-import { computed, createMotion, effect, Image, keymap, linkedSignal, List, signal, Text as NativeText, View, windowSize } from "nsh";
+import { computed, createMotion, effect, Image, keymap, linkedSignal, List, signal, View, windowSize } from "nsh";
 import { currentWindow } from "nsh/desktop";
 import { Text } from "./Text";
 import type { ListRef, ReadonlyListSource, ViewRef } from "nsh";
@@ -357,43 +358,6 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
     </View>
   );
 }
-// The image zooms underneath this status layer. The ring stays small and
-// centered, and its native clock exists only while the request is pending.
-function LoadingRing(props: { label: string }) {
-  const spin = createMotion();
-  effect(() => {
-    // The small activity indicator conveys progress even with Windows
-    // client-area effects off. Leave photo and dialog motion preferences alone.
-    void spin.play({
-      keyframes: [{ rotate: 0 }, { rotate: 360 }],
-      duration: 900, iterations: "infinite", easing: "linear", ignoreReduceMotion: true,
-    });
-    return () => spin.stop();
-  });
-  return (
-    <View class="absolute inset-0 items-center justify-center" style={{ pointerEvents: "none" }}>
-      <View testID="preview-loading" role="progressbar" accessibilityLabel={t("Loading full image")}
-        accessibilityValue={{ text: props.label }}
-        class="items-center justify-center rounded-full" style={{ width: 54, height: 54, ...glass("photoBadge") }}>
-        <View class="absolute inset-0 items-center justify-center" style={{ transform: [{ rotate: spin.rotate }] }}>
-          <Icon name="loading-ring" ink="white" size={52} />
-        </View>
-        <NativeText testID="preview-loading-value" class="text-white font-medium text-center"
-          style={{ fontSize: 11 }}>{props.label}</NativeText>
-      </View>
-    </View>
-  );
-}
-
-// Reserve completion for the image's onLoad. No clock-based percentages.
-function loadingLabel(received: number, total: number) {
-  if (!(received > 0)) return "0%";
-  if (total > 0) return Math.min(99, Math.floor(100 * received / total)) + "%";
-  if (received < 1024) return received + "B";
-  if (received < 1048576) return Math.floor(received / 1024) + "K";
-  return (received / 1048576).toFixed(1) + "M";
-}
-
 type PreviewAsset = {
   url: string;
   progress: (received: number, total: number) => void;
@@ -405,10 +369,11 @@ export function Preview(props: { photo: Photo }) {
   const attempt = signal(0);
   const request = computed(() => ({ photo: props.photo, attempt: attempt() }));
   const assets = linkedSignal<PreviewAsset[]>(() => { void request(); return []; });
-  const placeholder = linkedSignal(() => {
+  const firstFrame = computed(() => {
     const { id, preview, thumbnail } = request().photo;
     return id ? Library.spotlightPoster(id) : thumbnail === preview ? "" : thumbnail;
   });
+  const placeholder = linkedSignal(() => firstFrame());
   const state = linkedSignal<"pending" | "loading" | "ready" | "error">(() => {
     void request();
     return "pending";
@@ -450,7 +415,7 @@ export function Preview(props: { photo: Photo }) {
     }
     if (id) {
       Library.focusSpotlight(id);
-      void requestTile(id).then((value) => {
+      if (!firstFrame()) void requestTile(id).then((value) => {
         if (current && !settled && !displayed && value) placeholder.set(value);
       }).catch(() => {});
       void Library.spotlightPreview(id).then(display).catch((error) => finish(false, error));
@@ -478,7 +443,7 @@ export function Preview(props: { photo: Photo }) {
       closeId="close-preview"
       overlay={() => (
         <View class="absolute inset-0" style={{ pointerEvents: "box-none" }}>
-          <If when={state() === "loading"}><LoadingRing label={label()} /></If>
+          <If when={state() === "loading"}><LoadingRing id="preview-loading" description={t("Loading full image")} label={label()} /></If>
           <If when={state() === "error"}>
             <View class="absolute inset-0 items-center justify-center" style={{ pointerEvents: "box-none" }}>
               <Action id="retry-preview" icon="rotate-ccw" onGlass withLabel

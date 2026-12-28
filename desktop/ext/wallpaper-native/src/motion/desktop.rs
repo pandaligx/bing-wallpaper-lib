@@ -214,6 +214,50 @@ pub(super) fn pause(paused: bool) -> Result<()> {
     session.control.paused.store(paused, Ordering::Release);
     Ok(())
 }
+fn owns_video(key: &str) -> Result<bool> {
+    let active = player().as_ref().is_some_and(|s| s.choice.key == key);
+    Ok(active || requested()?.is_some_and(|choice| choice.key == key))
+}
+
+pub(super) fn describe_removal(key: &str, expected: &str) -> Result<String> {
+    let mut review = files::removal::describe(&files::Key::library(key)?, expected)?;
+    review.playing = owns_video(key)?;
+    Ok(serde_json::to_string(&review)?)
+}
+
+pub(super) fn remove_video(key: &str, token: &str, allow_stop: bool) -> Result<()> {
+    let id = files::Key::library(key)?;
+    let verified = files::removal::Removal::verify(&id, token, &crate::preferences::load()?)?;
+    let _lock = CHANGE.lock().unwrap_or_else(|e| e.into_inner());
+    let root = crate::preferences::load()?.effective_download_dir()?;
+    if owns_video(key)? {
+        // Never allow an older dialog to stop a newly selected desktop.
+        ensure!(allow_stop, "motion.playing");
+        verified.recheck(&id, &root)?;
+        if let Some(choice) = requested()?
+            && choice.key == key
+        {
+            forget()?;
+        }
+        let removed = {
+            let mut active = player();
+            if active.as_ref().is_some_and(|s| s.choice.key == key) {
+                active.take()
+            } else {
+                None
+            }
+        };
+        drop(removed);
+    }
+    verified.commit(&id, &root)?;
+    if id.id == 0
+        && let Err(err) = catalog::favorite(key, None)
+    {
+        crate::diagnostics::record(&format!("Video favorite cleanup: {err}"));
+    }
+    Ok(())
+}
+
 pub(super) fn stop() -> Result<()> {
     let _lock = CHANGE.lock().unwrap_or_else(|e| e.into_inner());
     forget()?;

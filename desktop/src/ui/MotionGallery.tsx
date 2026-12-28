@@ -1,3 +1,4 @@
+import { requestVideoRemoval } from "./VideoRemoval";
 import { computed, effect, linkedSignal, List, signal, View, windowSize } from "nsh";
 import type { ListRef, ViewRef } from "nsh";
 import { Button } from "nsh/base";
@@ -28,6 +29,13 @@ const label = (tag: string) => tag.replace(/^tag:/, "").split("-").map(s => s.sl
 const group = computed(() => groups().find(item => item.key === category()));
 const scope = computed(() => shelf() || subcategory() || category());
 const memory = new Map<string, { items: VideoCard[]; at: number; more: boolean; page: number; stale: boolean; time: number }>();
+
+// Also invoked when this page is no longer mounted. Keep the selected
+// screen, query and scroll anchor. Obsolete topic pages can be read again.
+export function trimMotionPages() {
+  memory.clear();
+  if (!isTag(subcategory())) tags.set([]);
+}
 
 async function fetchTags() {
   if (tags().length || fetchingTags()) return;
@@ -149,10 +157,11 @@ function MotionTile(props: { item:VideoCard; open:(card:VideoCard, opener?:ViewR
       if (started) Motion.cancelPoster(id);
     };
   });
-  return <Button ref={node => { opener = node; }} testID={"motion-card-" + current()}
+  return <View class="min-w-0" style={{ aspectRatio:16/9, width:"100%" }}>
+    <Button ref={node => { opener = node; }} testID={"motion-card-" + current()}
     class="min-w-0 overflow-hidden rounded-xl border border-border bg-card focus-visible:ring-2 focus-visible:ring-ring active:opacity-90"
     accessibilityLabel={t("Preview") + " · " + props.item.title + (props.item.badge ? " · " + props.item.badge : "")}
-    style={[glass("cell"), { aspectRatio:16/9, width:"100%" }]}
+    style={[glass("cell"), { width:"100%", height:"100%" }]}
     onMouseEnter={() => hovered.set(true)} onMouseLeave={() => hovered.set(false)}
     onPress={() => props.open({...props.item, posterUri: missing() ? "" : image()},opener)}>
     <If when={!!image()}>
@@ -179,7 +188,14 @@ function MotionTile(props: { item:VideoCard; open:(card:VideoCard, opener?:ViewR
         </View>
       </If>
     </View>
-  </Button>;
+    </Button>
+    <If when={!!props.item.localKey}>
+      <View class="absolute right-2 top-2">
+        <Action onGlass small id={"delete-video-" + current()} icon="trash-2" label={t("Delete local video")}
+          press={() => void requestVideoRemoval(props.item.localKey)} />
+      </View>
+    </If>
+  </View>;
 }
 
 export function MotionGallery(props: Shortcuts & {sidebarWidth:number}) {
@@ -292,9 +308,6 @@ export function MotionGallery(props: Shortcuts & {sidebarWidth:number}) {
     if (shelf()) return;
     const timer=setTimeout(refreshDirectory, 300);
     return () => clearTimeout(timer);
-  });
-  effect(() => {
-    if (imagesSuspended()) memory.clear();
   });
   effect(() => {
     const cols=count();

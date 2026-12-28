@@ -27,6 +27,7 @@ pub(crate) fn validate_key(key: &str) -> AppResult<()> {
 }
 pub(crate) fn trim() {
     catalog::trim_index();
+    network::trim();
 }
 pub(crate) fn progress() -> Vec<serde_json::Value> {
     download::progress()
@@ -86,10 +87,15 @@ impl Motion {
     pub async fn inventory() -> Result<String, String> {
         catalog::configure();
         disk("Video library", || {
+            let keys: Vec<_> = files::local()?
+                .into_iter()
+                .map(|card| card.local_key)
+                .collect();
             Ok(serde_json::json!({
                 "directory":catalog::directory_count(),
                 "saved":catalog::saved_count()?,
-                "local":files::local()?.len()
+                "local":keys.len(),
+                "keys":keys
             })
             .to_string())
         })
@@ -105,6 +111,20 @@ impl Motion {
             let source = files::selected_path(&path)?;
             let item = files::import_video(&source, &crate::preferences::load()?)?;
             Ok(serde_json::to_string(&item)?)
+        })
+        .await
+    }
+    /// Resolve a local copy and bind confirmation to this edition and folder.
+    pub async fn review_removal(key: String, expected_path: String) -> Result<String, String> {
+        disk("Video", move || {
+            desktop::describe_removal(&key, &expected_path)
+        })
+        .await
+    }
+    /// Remove one confirmed video. An imported original stays in its original location.
+    pub async fn remove_video(key: String, token: String, allow_stop: bool) -> Result<(), String> {
+        disk("Video", move || {
+            desktop::remove_video(&key, &token, allow_stop)
         })
         .await
     }
@@ -154,6 +174,10 @@ impl Motion {
     /// Set the single active preview. Zero cancels the previous request.
     pub fn focus(id: u32) {
         media::focus(id);
+    }
+    /// Current bytes and total (zero when the server did not send a length).
+    pub fn preview_progress(id: u32) -> Vec<u32> {
+        media::progress(id)
     }
     /// Serve only a checked, local MP4 from the preview cache.
     pub async fn preview(
