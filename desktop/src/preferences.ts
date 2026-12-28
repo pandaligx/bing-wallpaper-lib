@@ -37,14 +37,18 @@ export function photoMotion() {
   return preference === "system" ? (reduceMotion() ? "reduced" : "full") : preference;
 }
 export const uiFontSize = signal(12);
-export const status = signal("");
+const notice = signal<string | { label: string }>("");
+export function status() {
+  const value = notice();
+  return typeof value === "string" ? value : t(value.label);
+}
 export const isError = signal(false);
 export const retryNotice = signal<(() => void) | null>(null);
 let noticeTimer: ReturnType<typeof setTimeout> | undefined;
 function expireNotice(delay: number) {
   clearTimeout(noticeTimer);
   noticeTimer = setTimeout(() => {
-    status.set("");
+    notice.set("");
     retryNotice.set(null);
     isError.set(false);
   }, delay);
@@ -53,14 +57,14 @@ export function notify(message: string) {
   expireNotice(4000);
   retryNotice.set(null);
   isError.set(false);
-  status.set(message);
+  notice.set(message);
 }
-export function reportError(error: unknown, retry?: () => void) {
+export function reportError(error: unknown, retry?: () => void, summary?: string) {
   expireNotice(12000);
   retryNotice.set(retry ?? null);
   isError.set(true);
   const reason = error instanceof Error ? error.message : String(error);
-  status.set(reason.replace(/^(?:Error:\s*)+/, "").trim() || t("Failed"));
+  notice.set(summary ? { label: summary } : reason.replace(/^(?:Error:\s*)+/, "").trim() || t("Failed"));
   void Promise.resolve(Library.logError(reason)).catch(() => {});
 }
 export const applied = signal(false);
@@ -216,6 +220,10 @@ const extras: Record<string, string[]> = {
   Cancelled: ["已取消", "キャンセル済み", "취소됨", "Отменено", "Annulé"],
   Pause: ["暂停", "一時停止", "일시 정지", "Пауза", "Pause"],
   Retry: ["重试", "再試行", "재시도", "Повторить", "Réessayer"],
+  "Some wallpaper sources are unavailable": [
+    "部分壁纸来源暂时无法连接", "一部の壁紙の配信元に接続できません", "일부 배경화면 서버에 연결할 수 없습니다",
+    "Некоторые источники обоев недоступны", "Certaines sources de fonds d’écran sont indisponibles",
+  ],
   "Retry after": ["可重试时间", "再試行可能時刻", "다시 시도 가능 시간", "Повторите после", "Réessayer après"],
   "Insert field": ["插入字段", "項目を挿入", "필드 삽입", "Вставить поле", "Insérer un champ"],
   "Date and title": ["日期和标题", "日付とタイトル", "날짜 및 제목", "Дата и название", "Date et titre"],

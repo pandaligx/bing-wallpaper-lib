@@ -304,6 +304,41 @@ test("copies the displayed diagnostic log and opens only the requested destinati
   await app.press("close-diagnostics");
 });
 
+test("keeps offline diagnostics out of the gallery and retries from the current locale", async () => {
+  const reason = "GitCode · https://api.gitcode.com/archive / https://cn.bing.com/HPImageArchive.aspx";
+  const logs: string[] = [];
+  let attempts = 0;
+  const app = await open("./App.tsx", { platform:"windows", locale:"en-US", width:520, height:390,
+    modules:{"wallpaper-native":{
+      "Library.source":"GitCode",
+      "Library.preferences":JSON.stringify({language:"system",auto_update_enabled:false}),
+      "Library.refresh": () => {
+        attempts++;
+        if (attempts === 1) throw Error(reason);
+        return attempts === 2 ? reason : "";
+      },
+      "Library.logError": (msg:string) => logs.push(msg),
+    }},
+  });
+  await app.waitFor("retry-status");
+  for (const [tag,label] of [
+    ["zh-CN","部分壁纸来源暂时无法连接"], ["ja-JP","一部の壁紙の配信元に接続できません"],
+    ["ko-KR","일부 배경화면 서버에 연결할 수 없습니다"], ["ru-RU","Некоторые источники обоев недоступны"],
+    ["fr-FR","Certaines sources de fonds d’écran sont indisponibles"], ["en-US","Some wallpaper sources are unavailable"],
+  ]) {
+    await app.setLocaleSettings({languages:[tag]});
+    await app.waitUntil(()=>app.texts("status").includes(label));
+    expect(app.texts().join(" ").includes("https://")).toBe(false);
+  }
+  await app.press("retry-status");
+  await app.waitUntil(()=>attempts===2 && logs.length===2);
+  await app.waitFor("retry-status");
+  expect(logs.every(entry=>entry.includes(reason))).toBe(true);
+  await app.press("retry-status");
+  await app.waitUntil(()=>attempts===3);
+  await app.waitFor("status",{state:"gone"});
+});
+
 test("automatically stages an available update and waits for the user to restart", async () => {
   const requests: boolean[] = [];
   const app = await open("./App.tsx", {platform:"windows", modules:{"wallpaper-native":{

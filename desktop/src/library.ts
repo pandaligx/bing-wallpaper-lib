@@ -207,13 +207,21 @@ let refreshing = false;
 export async function refresh() {
   if (refreshing) return;
   const requested = source();
+  function warn(error: unknown) {
+    if (requested !== source()) return;
+    // A failed refresh can contain several full request URLs. Keep the detail
+    // in Diagnostics and preserve local file errors that need action.
+    const summary = /https?:\/\/|error sending request|operation timed out/i.test(String(error))
+      ? "Some wallpaper sources are unavailable" : undefined;
+    reportError(error, () => void refresh(), summary);
+  }
   refreshing = true;
   try {
     const warnings = await Library.refresh();
     await loadCatalog();
-    if (warnings) reportError(warnings, () => void refresh());
+    if (warnings) warn(warnings);
   } catch (error) {
-    reportError(error, () => void refresh());
+    warn(error);
   } finally {
     refreshing = false;
     if (source() && source() !== requested) void refresh();
