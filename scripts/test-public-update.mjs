@@ -10,11 +10,11 @@ import {
 } from "node:fs/promises";
 import { join, resolve } from "node:path";
 
-const [tag, keyFile] = process.argv.slice(2);
+const [tag, keyFile, mode] = process.argv.slice(2);
 const version = /^v(\d+\.\d+\.\d+)(?:-rc\.\d+)?$/.exec(tag || "")?.[1];
 assert(
-  version && keyFile,
-  "Usage: node scripts/test-public-update.mjs vX.Y.Z[-rc.N] PUBLIC_KEY_FILE",
+  version && keyFile && (!mode || (mode === "--latest" && tag === "v" + version)),
+  "Usage: node scripts/test-public-update.mjs vX.Y.Z[-rc.N] PUBLIC_KEY_FILE [--latest]",
 );
 const key = (await readFile(keyFile, "utf8")).trim();
 assert.match(key, /^[A-Za-z0-9_-]{43}$/);
@@ -57,16 +57,24 @@ for (const config of ["Cargo.toml", "Cargo.lock"]) {
   );
 }
 const file = join(native, "src/release.rs");
-await substitute(
-  file,
-  ".filter(|r| !r.draft && !r.prerelease)",
-  '.filter(|r| !r.draft && ' + (tag === "v" + version ? "!" : "") + 'r.prerelease && r.tag_name == "' + tag + '")',
-);
-await substitute(
-  file,
-  "version(&r.tag_name).map(|v| (v, r))",
-  'version("' + version + '").map(|v| (v, r))',
-);
+if (mode !== "--latest") {
+  await substitute(file, "latest/download/signed-release.json", "download/" + tag + "/signed-release.json");
+}
+if (tag !== "v" + version) {
+  await substitute(file, "/download/v{expected}/{filename}", "/download/" + tag + "/{filename}");
+}
+if (mode !== "--latest") {
+  await substitute(
+    file,
+    ".filter(|r| !r.draft && !r.prerelease)",
+    '.filter(|r| !r.draft && ' + (tag === "v" + version ? "!" : "") + 'r.prerelease && r.tag_name == "' + tag + '")',
+  );
+  await substitute(
+    file,
+    "version(&r.tag_name).map(|v| (v, r))",
+    'version("' + version + '").map(|v| (v, r))',
+  );
+}
 await appendFile(
   file,
   `
@@ -81,6 +89,7 @@ fn exercise_public_candidate() -> anyhow::Result<()> {
         let available: serde_json::Value = serde_json::from_str(&runtime.block_on(check(source, false))?)?;
         assert_eq!(available["state"], "available");
         assert_eq!(available["provider"], site.name());
+        assert_eq!(available["version"], version);
         let staged: serde_json::Value = serde_json::from_str(&runtime.block_on(check(source, true))?)?;
         assert_eq!(staged["state"], "staged");
         let mut destination = tempfile::NamedTempFile::new_in(crate::paths::app_data_dir()?)?;

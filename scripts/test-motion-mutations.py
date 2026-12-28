@@ -36,6 +36,8 @@ CASES = [
     ("local-id-size", FILES, "hash.len() == 64", "hash.len() >= 63", INVALID),
     ("keep-local-link", "motion/catalog.rs", 'if !name.starts_with("video:") {', 'if name.starts_with("video:") {', FAVORITES),
     ("unsave", "motion/catalog.rs", "all.retain(|a| a.slug != name)", "all.retain(|a| a.slug == name)", FAVORITES),
+    ("prerelease", "release.rs", "release.pre.is_empty() && release.build.is_empty()", "release.build.is_empty()", "github_latest_checks_the_signature_and_pins_a_stable_tag"),
+    ("moving-exe", "release.rs", "/download/v{expected}/{filename}", "/latest/download/{filename}", "github_latest_checks_the_signature_and_pins_a_stable_tag"),
     ("duplicate-platform", "release.rs", "candidates.next().is_none()", "true", RELEASE),
     ("legacy-version", "release.rs", "windows && asset.filename == versioned", "windows", RELEASE),
     ("rollback", "installer.rs", "if let Err(e) = launch(current)", "if let Err(e) = launch(current).or(Ok::<(), anyhow::Error>(()))", "failed_launch_restores_original_and_keeps_unrelated_files"),

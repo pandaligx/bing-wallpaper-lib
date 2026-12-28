@@ -12,6 +12,10 @@ use serde::Deserialize;
 use std::time::Duration;
 
 const LIMIT: usize = 2 * 1024 * 1024;
+const GITHUB_RELEASES: &str = "https://github.com/pandaligx/bing-wallpaper-lib/releases";
+const GITHUB_MANIFEST: &str = "latest/download/signed-release.json";
+const GITCODE_RELEASES: &str =
+    "https://api.gitcode.com/api/v5/repos/gcw_qWIjmve7/bing-wallpaper-lib/releases?per_page=50";
 
 #[derive(Deserialize)]
 struct Release {
@@ -104,7 +108,7 @@ async fn read(client: &Client, source: Source, path: &str) -> Result<Vec<u8>> {
     Ok(body)
 }
 
-fn verified(envelope: &[u8], key: &[u8], expected: &Version) -> Result<Manifest> {
+fn authenticate(envelope: &[u8], key: &[u8]) -> Result<(Version, Manifest)> {
     let signed: Envelope = serde_json::from_slice(envelope)?;
     let payload = STANDARD.decode(signed.payload)?;
     let signature = STANDARD.decode(signed.signature)?;
@@ -112,10 +116,17 @@ fn verified(envelope: &[u8], key: &[u8], expected: &Version) -> Result<Manifest>
         .verify(&payload, &signature)
         .map_err(|_| anyhow::anyhow!("发行清单签名无效"))?;
     let manifest: Manifest = serde_json::from_slice(&payload)?;
+    let release = Version::parse(&manifest.version)?;
     ensure!(
-        manifest.format == 1 && Version::parse(&manifest.version)? == *expected,
+        manifest.format == 1 && release.pre.is_empty() && release.build.is_empty(),
         "发行清单版本不匹配"
     );
+    Ok((release, manifest))
+}
+
+fn verified(envelope: &[u8], key: &[u8], expected: &Version) -> Result<Manifest> {
+    let (actual, manifest) = authenticate(envelope, key)?;
+    ensure!(&actual == expected, "发行清单版本不匹配");
     Ok(manifest)
 }
 
@@ -175,6 +186,12 @@ pub async fn check(source: Source, download: bool) -> Result<String> {
     }
 }
 
+// Pin the binary to the authenticated version, even if the publisher
+// advances the latest release between checking and downloading.
+fn github_download(expected: &Version, filename: &str) -> String {
+    format!("{GITHUB_RELEASES}/download/v{expected}/{filename}")
+}
+
 async fn check_release(source: Source, download: bool) -> Result<String> {
     let client = Client::builder()
         .timeout(Duration::from_secs(25))
@@ -187,35 +204,48 @@ async fn check_release(source: Source, download: bool) -> Result<String> {
             }
         }))
         .build()?;
-    let url = match source {
+    let current = Version::parse(env!("CARGO_PKG_VERSION"))?;
+    let up_to_date = || serde_json::json!({"state":"current","provider":source.name()}).to_string();
+    let (bytes, listing) = match source {
+        // Public release assets are independent of the shared anonymous REST
+        // quota. Only the signed envelope is read through the moving alias.
         Source::GitHub => {
-            "https://api.github.com/repos/pandaligx/bing-wallpaper-lib/releases?per_page=50"
+            let url = format!("{GITHUB_RELEASES}/{GITHUB_MANIFEST}");
+            (read(&client, source, &url).await?, None)
         }
         Source::GitCode => {
-            "https://api.gitcode.com/api/v5/repos/gcw_qWIjmve7/bing-wallpaper-lib/releases?per_page=50"
+            let releases: Vec<Release> =
+                serde_json::from_slice(&read(&client, source, GITCODE_RELEASES).await?)?;
+            let candidate = releases
+                .into_iter()
+                .filter(|r| !r.draft && !r.prerelease)
+                .filter_map(|r| version(&r.tag_name).map(|v| (v, r)))
+                .filter(|(v, _)| v.pre.is_empty() && v.build.is_empty() && *v > current)
+                .max_by(|a, b| a.0.cmp(&b.0));
+            let Some((expected, release)) = candidate else {
+                return Ok(up_to_date());
+            };
+            let url = attachment(&release, "signed-release.json")?;
+            (read(&client, source, url).await?, Some((expected, release)))
         }
     };
-    let releases: Vec<Release> = serde_json::from_slice(&read(&client, source, url).await?)?;
-    let current = Version::parse(env!("CARGO_PKG_VERSION"))?;
-    let candidate = releases
-        .into_iter()
-        .filter(|r| !r.draft && !r.prerelease)
-        .filter_map(|r| version(&r.tag_name).map(|v| (v, r)))
-        .filter(|(v, _)| v.pre.is_empty() && *v > current)
-        .max_by(|a, b| a.0.cmp(&b.0));
-    let Some((expected, release)) = candidate else {
-        return Ok(serde_json::json!({"state":"current","provider":source.name()}).to_string());
-    };
-    let url = attachment(&release, "signed-release.json")?;
-    let bytes = read(&client, source, url).await?;
     let key = option_env!("BING_WALLPAPER_UPDATE_PUBLIC_KEY")
         .filter(|s| !s.is_empty())
         .context("此测试构建未配置正式更新公钥")?;
-    let manifest = verified(&bytes, &URL_SAFE_NO_PAD.decode(key)?, &expected)?;
+    let (expected, manifest) = authenticate(&bytes, &URL_SAFE_NO_PAD.decode(key)?)?;
+    if let Some((tag, _)) = &listing {
+        ensure!(tag == &expected, "发行清单版本不匹配");
+    }
+    if expected <= current {
+        return Ok(up_to_date());
+    }
     let (asset, filename) = platform_asset(&manifest, &expected, platform_package()?)?;
-    let download_url = attachment(&release, filename)?;
+    let download_url = match listing {
+        Some((_, release)) => attachment(&release, filename)?.to_owned(),
+        None => github_download(&expected, filename),
+    };
     ensure!(
-        allowed(source, &Url::parse(download_url)?),
+        allowed(source, &Url::parse(&download_url)?),
         "发行附件来自其他地区"
     );
     let notes = match source {
@@ -250,7 +280,7 @@ async fn check_release(source: Source, download: bool) -> Result<String> {
                     .to_string(),
             );
         }
-        let origin = crate::transfer::probe(&client, download_url, Some(expected_bytes)).await?;
+        let origin = crate::transfer::probe(&client, &download_url, Some(expected_bytes)).await?;
         let staging = crate::transfer::fetch(&origin, &root, "update.partial").await?;
         let path = tokio::task::spawn_blocking(move || {
             let temporary = tempfile::TempPath::try_from_path(staging)?;
@@ -453,6 +483,36 @@ mod tests {
             )
             .is_err()
         );
+    }
+    #[test]
+    fn github_latest_checks_the_signature_and_pins_a_stable_tag() {
+        let doc = Ed25519KeyPair::generate_pkcs8(&SystemRandom::new()).unwrap();
+        let pair = Ed25519KeyPair::from_pkcs8(doc.as_ref()).unwrap();
+        let key = pair.public_key().as_ref();
+        let envelope = |number: &str| {
+            let payload = serde_json::to_vec(&serde_json::json!({
+                "format":1, "version":number, "artifacts":[]
+            }))
+            .unwrap();
+            serde_json::to_vec(&serde_json::json!({
+                "payload":STANDARD.encode(&payload),
+                "signature":STANDARD.encode(pair.sign(&payload).as_ref())
+            }))
+            .unwrap()
+        };
+        let bytes = envelope("0.3.6");
+        let (version, _) = authenticate(&bytes, key).unwrap();
+        assert!(authenticate(&bytes, &[0; 32]).is_err());
+        for v in ["0.3.6-test.1", "0.3.6+build.1", "0.3.6/invalid", "latest"] {
+            assert!(authenticate(&envelope(v), key).is_err(), "{v}");
+        }
+        let url = github_download(&version, WINDOWS_EXE);
+        assert_eq!(
+            url,
+            "https://github.com/pandaligx/bing-wallpaper-lib/releases/download/v0.3.6/BingWallpaperLib.exe"
+        );
+        assert!(allowed(Source::GitHub, &Url::parse(&url).unwrap()));
+        assert!(!allowed(Source::GitCode, &Url::parse(&url).unwrap()));
     }
     #[test]
     fn forbids_switching_providers_on_redirect() {
