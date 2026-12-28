@@ -615,8 +615,15 @@ mod tests {
             "retired HD posters were bundled"
         );
         let start = std::time::Instant::now();
+        let runtime = crate::runtime().unwrap();
         for id in &ids {
+            use base64::{Engine, engine::general_purpose::STANDARD};
             let tile = poster_bytes(id).unwrap_or_else(|| panic!("no poster for {id}"));
+            // The development, Linux and macOS hosts request an inline card,
+            // even after the original has been saved in the user's library.
+            let inline = runtime.block_on(show(id.clone(), false)).unwrap();
+            let data = inline.strip_prefix("data:image/jpeg;base64,").unwrap();
+            assert_eq!(STANDARD.decode(data).unwrap(), tile);
             let uri = format!("{POSTER_PREFIX}{id}.jpg");
             assert_eq!(embedded_image(&uri).unwrap(), tile);
             let img = image::load_from_memory_with_format(tile, image::ImageFormat::Jpeg).unwrap();
@@ -639,11 +646,6 @@ mod tests {
         }
         assert!(poster("../dummy").is_none());
         assert!(poster(&id(0)).is_none());
-        assert!(
-            poster(ids.first().unwrap())
-                .unwrap()
-                .starts_with("data:image/jpeg;base64,")
-        );
     }
 
     #[test]
