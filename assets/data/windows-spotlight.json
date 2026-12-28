@@ -805,10 +805,11 @@
     {
       "id": "spotlight-3e38ae68be756451e9bdcef01f15ba5336c8dec731f2e9df96df1fb22cebc8c4",
       "date": "2026-12-14",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d5f76dc5-71b5-3deb-a3c3-b1d27802bc8a_desktop-b025_ds_matterhornstars_gettyimages-2207837072_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/cd891854-28db-4cc9-4856-61a97ffbc12b_desktop-b025_ds_matterhornstars_gettyimages-2207837072_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "ES",
         "MX",
         "US"
       ],
@@ -3431,6 +3432,7 @@
         "CH",
         "CN",
         "GB",
+        "SE",
         "US"
       ],
       "card": "ffeddd4a5628e378dd18e9188c951557ff1639c1b01e8651b01176ce09fce53b"
@@ -3672,13 +3674,14 @@
       "title": "轮子？谁还用得上？",
       "description": "天空常年阴霾，山丘光秃秃没有树木，五彩斑斓的滨海小屋错落其间 - 这片岛屿地区明明远在斯堪的纳维亚半岛 (Scandinavia) 以南，却自带浓郁北欧格调。这里是德国赫尔戈兰群岛 (Heligoland)，约 1,300 名居民全都聚居在主岛上。拉远视角，整座岛屿仿佛被劈成两半：镜头下的这一侧是缓坡山丘，而岛屿西侧则是垂直坠入北海的陡峭绝壁。算上东部无人居住但用作机场的迪讷岛 (Düne)，赫尔戈兰总面积仅 4.1 平方公里，是徒步爱好者的天堂：除了少量应急车辆和骑单车巡逻的警察外，全岛禁止一切轮式交通，完全步行化。",
       "copyright": "© Frans Sellies / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b3591159-b460-4f5a-60f4-672b22f5abe8_desktop-b027_ds_heligolandgermany_gettyimages-2211326256_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/bd8972b1-ff86-e5bd-859c-0cf6de6f1cde_desktop-b027_ds_heligolandgermany_gettyimages-2211326256_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CA",
         "CH",
         "CN",
+        "FR",
         "HK",
         "NZ",
         "US"
@@ -4022,6 +4025,7 @@
       "markets": [
         "BE",
         "CN",
+        "SE",
         "US"
       ],
       "card": "3c9e9f7f465eaf12616d28ce33b71d5a0b63c06cc229c0106a78661fc35e795c"
@@ -4593,13 +4597,14 @@
       "title": "一天内经历四季更迭的城市",
       "description": "这里位于越南大叻附近，群山被浓雾所笼罩。大叻是越南中央高地的文化和经济中心，气候温和而非炎热，与该国其他城市形成鲜明对比。像这样雾气缭绕的早晨常常会迎来阳光明媚的午后、凉爽的傍晚和寒冷的夜晚，因此有人说大叻通常在一天之内就能经历四季。",
       "copyright": "© Khanh Bui / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3c59fce0-921a-a3fc-f047-ad9038d4ae29_desktop-b018_ds_dalatlandscape_gettyimages-2150523963_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/552e84d9-bfb6-f7e0-a56e-164d1a2cf666_desktop-b018_ds_dalatlandscape_gettyimages-2150523963_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
         "CA",
         "CN",
+        "ES",
         "NO",
         "US",
         "ZA"
@@ -5103,6 +5108,7 @@
       "markets": [
         "BR",
         "CN",
+        "FR",
         "GB",
         "IT",
         "NO",
@@ -5171,12 +5177,13 @@
       "title": "Sea of snow?",
       "description": "At a quick glance, you might mistake these southern New Mexico dunes for massive snowdrifts. Although they do make for great sledding, the tiny crystals that form White Sands National Park are not ice but gypsum, a soft mineral often used in plaster and chalk. The pearly sands compose part of the largest gypsum field in the world, at 176,000 acres and more than 4 billion tons of sand. Extensive as it is, this sea of alabaster covers just a fraction of the Tularosa Basin, a vast desert valley that's larger than some US states at roughly 6,500 square miles.",
       "copyright": "© Galyna Andrushko / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0cd8a59f-b820-c8cc-28a6-36c19db199bb_desktop-b023_ds_whitesandsnm_shutterstock_529281184_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/200e2e62-bd57-bf68-7ff0-93a2fe70668b_desktop-b023_ds_whitesandsnm_shutterstock_529281184_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "GB",
+        "SE",
         "US"
       ],
       "card": "b63fd4e4637346f73fec61a3fe0b78092dc292d6b08fb92f3085023a67a0bc40"
@@ -5298,12 +5305,13 @@
       "title": "Elevated peace",
       "description": "Situated amid imposing Himalayan peaks, Gurudongmar Lake is one of the highest bodies of water in the world, with its surface about 17,000 feet above sea level. Part of the multiethnic Indian state of Sikkim—a rugged patch between Nepal and Bhutan that remained an independent kingdom until 1975—the lake is held sacred by both Buddhists and Sikhs. That this place is good for the spirit is hard to deny: Whether you're here under a clear summer sky and the shade of Khangchengyao's peak, or wandering amid mists that hug Gurudongmar's frozen shores, there's hardly a more solemn place on planet Earth.",
       "copyright": "© Sumit Chakraborty Photography / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/bc3fd5cb-096a-c31a-7498-25d08712140c_desktop-b021_ds_gurudongmarlakesikkim_gettyimages-814162960_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4b5050a6-44fd-1c10-941e-d63fdc465c13_desktop-b021_ds_gurudongmarlakesikkim_gettyimages-814162960_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "ES",
+        "HK",
         "IN",
         "NL",
         "SE",
@@ -5835,11 +5843,12 @@
       "title": "夜色中的山谷",
       "description": "二十多处已命名的山谷（在英语中称为“valley”或“dale”），构成了英格兰北部这片名为约克郡谷地 (Yorkshire Dales) 的静谧地带，图中展示的即是山谷映照在罕见极光下的动人美景。其中一些山谷的名字因其他事物而为人熟知，比如因毛发蓬乱的大型梗犬而闻名的艾尔谷 (Airedale)，或者以淡味奶酪而著称的温斯利代尔山谷 (Wensleydale)。还有一些山谷的名字则较为直白，比如因银灰色桦木林而得名的银谷 (Silverdale)，或者以幽深地势而命名的深谷 (Deepdale)。图中这片略显诡谲的景观位于里布尔河谷 (Ribblesdale)，其名字源于里布尔河 (River Ribble) - 这条河从附近的里布尔黑德高架桥 (Ribblehead Viaduct) 的奔流而下，蜿蜒 120 公里，最终汇入爱尔兰海 (Irish Sea)。好奇“Ribble”一词的由来吗？虽然它的起源已无从考证，但一些语言学家推测它源于古英语中的“ripel”，意为“裂口”，或许是指这条河在其流经地貌上撕开的一道绵长裂谷。",
       "copyright": "© Alexander W Helin / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f2eecb43-7e4e-fbde-2ce1-4c4a8aacb611_desktop-b025_ds_auroratreeuk_gettyimages-2207121356_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b4b76c4f-0f2e-30b1-1433-b7817e47d719_desktop-b025_ds_auroratreeuk_gettyimages-2207121356_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "ES",
         "US"
       ],
       "card": "4ddc1befebc45c45c4d0094b890033f6d65e840e9c46d30746a8468cdde251e2"
@@ -6006,6 +6015,7 @@
         "BR",
         "CH",
         "CN",
+        "ES",
         "MX",
         "NZ",
         "US",
@@ -6053,7 +6063,7 @@
       "title": "A gorge-spanning sanctuary",
       "description": "As breathtaking as any of Europe's grand basilicas, this canyon-crossing landmark lies an ocean away from the 'Old World.' Rising 330 feet above the Guáitara River in the wilds of southwestern Colombia, the Sanctuary of Las Lajas is built against a rock face that serves as the interior's back wall and bears a mural of Mary, which long predates the sanctuary and is claimed by some to be miraculous in origin. While no one knows who painted the mural or exactly how long it's been there, the site has drawn pious South American pilgrims since the 18th century, and was home to a series of small shrines and chapels before the current basilica was finished in 1949.",
       "copyright": "© hector campoy cifuentes / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/986c0dc5-40cb-7c5e-b3ad-9d69dd915334_desktop-b021_ds_laslajassanctuary_gettyimages-1963021782_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/eeac2d35-8bee-0707-5f09-168755653d43_desktop-b021_ds_laslajassanctuary_gettyimages-1963021782_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -6062,6 +6072,7 @@
         "DE",
         "IN",
         "NZ",
+        "SE",
         "US",
         "ZA"
       ],
@@ -6315,12 +6326,13 @@
       "title": "条纹科学",
       "description": "为什么斑马有条纹？科学给出的答案丰富多样。最初人们认为，条纹能让斑马在稀树草原（比如坦桑尼亚的这片草原）高高的草丛中伪装自己。但其他研究表明，条纹还可以迷惑捕食者，减少阳光辐射对斑马的影响，甚至还能驱赶昆虫。可以确定的是：条纹能帮助我们辨别斑马物种（比如腹部条纹是图中格兰特斑马的特点），甚至还能辨别个体，因为每只斑马的条纹图案就像人类指纹一样独一无二。",
       "copyright": "© Gary van Eijk / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a017629f-cae3-372f-61c0-500e4f8860f8_desktop-b023_ds_grantszebra_gettyimages-1475579427_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f9151e49-2105-dc6f-4b76-b51074f33d79_desktop-b023_ds_grantszebra_gettyimages-1475579427_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
-        "CN"
+        "CN",
+        "FR"
       ],
       "card": "4ddc1befebc45c45c4d0094b890033f6d65e840e9c46d30746a8468cdde251e2"
     },
@@ -6543,6 +6555,7 @@
       "markets": [
         "CH",
         "FR",
+        "HK",
         "JP"
       ],
       "card": "860aa9215d20a162c34d7f65ec80c43e62570c5a628c2aaa8b3384a96a5fe521"
@@ -6792,7 +6805,7 @@
       "title": "A beacon reborn",
       "description": "On this North Carolina island best known for a 16th-century colony that mysteriously vanished, a lost lighthouse lives on in replica. The Roanoke Marshes Lighthouse is a reconstruction of a screw-pile light that stood from 1877 to 1955 in the middle of Croatan Sound, several miles from here on Roanoke Island's opposite side. After its decommissioning, a failed attempt at moving the light sent it sinking to the bottom of the sound. Completed by history-conscious locals in 2004, the reconstructed light now houses a free museum and features a Fresnel lens similar to the original beacon's.",
       "copyright": "© jared lloyd / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/515c9c5b-d9bc-8da8-c12d-150871154fc9_desktop-b021_ds_roanokemarsheslight_gettyimages-2200984776_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c7091e40-80a7-a955-df51-93131a73321a_desktop-b021_ds_roanokemarsheslight_gettyimages-2200984776_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -6819,6 +6832,7 @@
       "markets": [
         "BE",
         "CN",
+        "HK",
         "NL",
         "NZ",
         "TW",
@@ -6941,7 +6955,7 @@
       "title": "Un haut degré d’ingéniosité",
       "description": "En regardant cet escalier multidirectionnel, on pourrait croire qu’une illusion d’optique de M.C. Escher s’est frayé un chemin jusque dans la réalité, mais ces marches apparemment infinies avaient autrefois un but tout a fait pratique. Connu sous le nom de baori, vav ou puits à degrés, ce type de fosse était creusé assez profondément pour atteindre la nappe phréatique et se remplir comme un puits. Pendant les périodes sèches, lorsque le niveau baissait, les gens pouvaient utiliser les escaliers pour trouver l’eau loin en contrebas. Inventés au VIIe siècle, les puits à degrés sont présents sous différentes formes et tailles dans tout l’ouest de l’Inde et d’autres régions arides de l’Asie du Sud. Cette photo du Panna Meena Ka Kund, un puits à degrés du XVIe siècle situé à Jaipur, est un exemple classique de l’architecture géométrique utilisée dans ces ouvrages d’art publics.",
       "copyright": "© Daniel Osterkamp / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6208892f-816a-5793-44a9-7cf77c0dee44_desktop-b021_ds_pannameenajaipur_gettyimages-1770526714_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b6fcac86-0f64-d92b-252d-fa37a0ba831b_desktop-b021_ds_pannameenajaipur_gettyimages-1770526714_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -7290,7 +7304,7 @@
       "title": "泾渭分明的蜿蜒山路",
       "description": "穿过安尼尔山脊的公路沿着阿尔卑斯山脉的轮廓蜿蜒盘桓，宛如一条铺展在石壁上的丝带。这条高海拔山道是欧洲最高的山道之一，海拔超过 2,700 米，连接着意大利皮埃蒙特大区和法国。清晨时分，阳光洒在崎岖的地形上，在山的一侧投下长长的阴影，同时将另一侧染上金色的光辉。这条山道不仅风景优美，还承载着一段历史：据说，汉尼拔在公元前 218 年率领他的象兵军团翻越阿尔卑斯山进军罗马时，曾途经安尼尔山脊。",
       "copyright": "© Manfred Bortoli / Sime / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6f54119a-709e-1e87-d4ab-1e7bd8b8f7ce_desktop-b020_ds_colagnelitaly_estockphoto_2001-478489-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f847f315-9a3c-1913-2e27-a26d8c6be98c_desktop-b020_ds_colagnelitaly_estockphoto_2001-478489-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -7421,12 +7435,13 @@
       "title": "一捧繁花，一身锋芒",
       "description": "无论是伐木啮齿动物（海狸）的真实尾巴，还是加拿大经典甜点海狸尾，通常都与海狸鼠尾仙人掌的沙漠生长地相距甚远。虽然海狸确实生活在西南部地区，但它们往往栖息在河流和湿地附近，而海狸鼠尾仙人掌则偏爱沙砾或碎石等干燥的基质。谈及甘美之物，这种多肉植物也有不少馈赠：鲜艳的洋红色花朵既吸引着传粉昆虫，也让赏花人流连忘返；而且作为刺梨仙人掌家族的一员，它甚至能结出可食用的果实。不过要小心那些“尾巴”，虽然它们通常不长尖刺，但表面覆盖着微小的刚毛簇（称为芒刺），扎进皮肤里同样会让人疼痛不已。",
       "copyright": "© MarieKazPhoto / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/195b595c-231b-309f-7ca6-7617f1929f84_desktop-b027_ds_beavertailcactus_gettyimages-1163612295_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7e09f8cb-5dcf-8938-7dc4-a71337e591a4_desktop-b027_ds_beavertailcactus_gettyimages-1163612295_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
         "CN",
+        "FR",
         "GB",
         "KR",
         "US"
