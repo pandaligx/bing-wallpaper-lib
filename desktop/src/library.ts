@@ -2,7 +2,7 @@ import type { Photo, Update, Job, Transfer } from "./contracts";
 export type { Photo, Update, Job, Transfer } from "./contracts";
 import { computed, linkedSignal, signal } from "nsh";
 import { Library, Motion } from "wallpaper-native";
-import { applyVideo, offerPlayer, friendly, localVideoKeys, localVersion, motionError, player, refreshPlayer } from "./motion";
+import { applyVideo, offerPlayer, friendly, localVideoKeys, localVersion, motionError, motionHidden, player, refreshPlayer } from "./motion";
 import { Application } from "nsh/desktop";
 import { applied, isError, notify, reportError, t } from "./preferences";
 export { status } from "./preferences";
@@ -148,14 +148,19 @@ export function pollTransfers() {
   }
 }
 let lastCatalogRevision: number | undefined;
-async function loadCatalog() {
+export async function loadCatalog() {
+  // Rust keeps syncing to disk in the tray. Only the initial load is needed
+  // for startup readiness. On restore, read just the newest native revision.
+  const suspended = () => lastCatalogRevision !== undefined && motionHidden();
+  if (suspended()) return;
   const revision = Library.catalogRevision();
-  if (lastCatalogRevision !== undefined && revision === lastCatalogRevision) return;
-  const next: Photo[] = JSON.parse(await Library.catalog());
-  if (lastCatalogRevision === undefined || revision > lastCatalogRevision) {
-    lastCatalogRevision = revision;
-    catalog.set(next);
-  }
+  if (revision === lastCatalogRevision) return;
+  const raw = await Library.catalog();
+  // The window may have been hidden again while the native read was pending.
+  if (suspended() || (lastCatalogRevision !== undefined && revision <= lastCatalogRevision)) return;
+  const next: Photo[] = JSON.parse(raw);
+  lastCatalogRevision = revision;
+  catalog.set(next);
 }
 // Serialize both reads and toggles. A slow disk must neither stall scrolling
 // nor let an earlier load replace a later favorite or a rapid second press.

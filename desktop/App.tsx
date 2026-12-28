@@ -31,6 +31,7 @@ import {
   scanLocalFiles,
   installUpdate,
   load,
+  loadCatalog,
   month,
   page,
   photos,
@@ -194,6 +195,7 @@ function App() {
     motionHidden.set(away);
     if (!away) {
       imagesSuspended.set(false);
+      if (ready()) run(loadCatalog);
       if (player().key) void refreshPlayer().catch(reportError);
     }
   }

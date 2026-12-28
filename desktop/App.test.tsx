@@ -466,6 +466,37 @@ test("keeps a fresh toolbar clear when automatic updates are off and opens the r
   }
 });
 
+test("tray sync keeps fetching new days without rebuilding the hidden gallery", async () => {
+  let reads = 0, revisionChecks = 0, syncs = 0;
+  const app = await open("./App.tsx", { platform: "windows", width: 920, height: 680, clock: {},
+    modules: { "wallpaper-native": {
+      "Library.source": "GitHub", "Library.trayAvailable": true,
+      "Library.preferences": JSON.stringify({ background_resident_enabled: true, auto_update_enabled: false }),
+      // NSH function mocks return promises, even for synchronous exports.
+      // Observe bridge accesses here. Actual revisions are tested on Windows.
+      "Library.catalogRevision": () => ++revisionChecks,
+      "Library.catalog": () => {
+        reads++;
+        return JSON.stringify([{ date: "2026-12-01", headline: "Day",
+          description: "", thumbnail: "", preview: "" }]);
+      },
+      "Library.refresh": () => { syncs++; return ""; },
+    } },
+  });
+  await app.waitFor("latest-photo");
+  const period = 30 * 60 * 1000 + 1;
+  await app.waitUntil(() => syncs === 1 && revisionChecks === 2);
+  await app.clock!.fastForward(period);
+  await app.waitUntil(() => syncs === 2 && revisionChecks === 3);
+  const visibleReads = reads;
+  await app.window("main").pressClose();
+  await app.waitUntil(() => app.window("main").state()?.visible === false);
+  for (let i = 0; i < 2; i++) await app.clock!.fastForward(period);
+  expect(syncs).toBe(4);
+  expect(revisionChecks).toBe(3);
+  expect(reads).toBe(visibleReads);
+});
+
 test("minimize to tray persists residency before hiding and keeps the window recoverable if saving fails", async () => {
   let resident=false, writes=0, fail=true;
   const prefs=()=>JSON.stringify({background_resident_enabled:resident,language:"english",theme_preference:"system",auto_update_enabled:false});
