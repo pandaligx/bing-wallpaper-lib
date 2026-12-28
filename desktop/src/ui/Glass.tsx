@@ -31,8 +31,10 @@ function materials(dark: boolean) {
     thumb: { boxShadow: "inset 0 0 0 0.5px rgba(255,255,255,.70), 0 1px 3px rgba(0,0,0,.22)" },
     floating: { boxShadow: raised, backdropFilter: "blur(16px) saturate(150%)",
       backgroundColor: dark ? "rgba(36,42,53,.72)" : "rgba(252,254,255,.74)" },
+    // Native menus can live above the photo compositor. Keep labels legible
+    // even when that overlay cannot sample the blurred photo behind it.
     popup: { backdropFilter: "blur(16px) saturate(150%)", boxShadow: raised,
-      backgroundColor: dark ? "rgba(29,33,42,.90)" : "rgba(251,253,255,.91)" },
+      backgroundColor: dark ? "rgba(32,36,44,.975)" : "rgba(248,250,253,.978)" },
     scrim: { backdropFilter: "blur(8px)", backgroundColor: "rgba(0,0,0,.24)" },
     photoScrim: { backdropFilter: "blur(18px)", backgroundColor: dark ? "rgba(15,15,17,.68)" : "rgba(56,56,60,.46)" },
   } satisfies Record<string, ViewStyle>;

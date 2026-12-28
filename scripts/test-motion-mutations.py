@@ -22,6 +22,8 @@ CLEANUP = "cleanup_is_bound_to_one_file_and_one_parent"
 RELEASE = "fixed_windows_name_keeps_legacy_alias_and_is_never_a_path"
 CACHE = "player_cache_rechecks_both_files_and_cancellation"
 CASES = [
+    ("poster-crop", "motion/media.rs", "src.rsplit_once(\"/media/\").map(|(_, media)| media)", "Some(src)", "favorites_reuse_only_matching_verified_poster_crops_offline"),
+    ("poster-corrupt", "motion/media.rs", "catalog::read(path, POSTER_LIMIT).is_some_and(|data| tile_valid(&data))", "path.is_file()", "favorites_reuse_only_matching_verified_poster_crops_offline"),
     ("stale-original", "motion/media.rs", "current == hash", "current.len() == hash.len()", CACHE),
     ("cache-poison", "motion/media.rs", "actual == hash", "actual.len() == hash.len()", CACHE),
     ("cancelled-read", IMPORT, 'ensure!(!cancelled(), "motion.closed");', 'let _ = cancelled();', CACHE),

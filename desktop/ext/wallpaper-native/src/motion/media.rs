@@ -157,8 +157,36 @@ fn tile_valid(data: &[u8]) -> bool {
     size.width > 0 && size.height > 0 && size.width <= 4096 && size.height <= 4096
 }
 
+const POSTER_LIMIT: usize = 3 * 1024 * 1024;
+
+// Lists, details and receipts use different crops of the same poster. Keep
+// the exact numeric directory and filename, but share one cache and one lock.
+fn poster_key(src: &str) -> Option<&str> {
+    site::media_id(src, false)?;
+    if !src.ends_with(".jpg") {
+        return None;
+    }
+    src.rsplit_once("/media/").map(|(_, media)| media)
+}
+
+fn poster_path(dir: &Path, key: &str) -> PathBuf {
+    dir.join(format!("thumb-{}.jpg", catalog::digest(key)))
+}
+
+fn cached_poster(dir: &Path, key: &str) -> Option<PathBuf> {
+    // Read old URL-keyed files in place. Never synthesize a remote URL.
+    let valid =
+        |path: &PathBuf| catalog::read(path, POSTER_LIMIT).is_some_and(|data| tile_valid(&data));
+    std::iter::once(poster_path(dir, key))
+        .chain(
+            ["/i/c/364x205", "/i/c/546x308", "/i/c/960x540", ""]
+                .into_iter()
+                .map(|crop| poster_path(dir, &format!("{crop}/media/{key}"))),
+        )
+        .find(valid)
+}
+
 pub(super) async fn thumbnail(name: String, cover: String) -> Result<String> {
-    const LIMIT: usize = 3 * 1024 * 1024;
     let _permit = TILE_LIMIT.acquire().await?;
     if name.starts_with("video:") || name.starts_with("motion:") {
         let key = super::files::Key::library(&name)?;
@@ -170,14 +198,14 @@ pub(super) async fn thumbnail(name: String, cover: String) -> Result<String> {
             let entry = super::files::metadata(&key)?.context("motion.missingLocal")?;
             let dir = catalog::root()?;
             let original = &entry.clip.card.cover;
-            if site::media_id(original, false) == Some(key.id) {
-                let cached = dir.join(format!("thumb-{}.jpg", catalog::digest(original)));
-                if catalog::read(&cached, LIMIT).is_some_and(|data| tile_valid(&data)) {
-                    return uri(&cached);
-                }
+            if site::media_id(original, false) == Some(key.id)
+                && let Some(key) = poster_key(original)
+                && let Some(path) = cached_poster(&dir, key)
+            {
+                return uri(&path);
             }
             let path = dir.join(format!("thumb-{}.jpg", entry.sha256));
-            if !catalog::read(&path, LIMIT).is_some_and(|data| tile_valid(&data)) {
+            if !catalog::read(&path, POSTER_LIMIT).is_some_and(|data| tile_valid(&data)) {
                 let data = super::local_video::poster(&entry.path)?;
                 ensure!(tile_valid(&data), "motion.cover");
                 crate::paths::write_atomic(&path, &data)?;
@@ -194,17 +222,16 @@ pub(super) async fn thumbnail(name: String, cover: String) -> Result<String> {
     } else {
         cover
     };
-    ensure!(
-        site::media_id(&src, false).is_some() && src.ends_with(".jpg"),
-        "motion.cover"
-    );
-    let _guard = catalog::lock(&src).await;
-    let path = catalog::root()?.join(format!("thumb-{}.jpg", catalog::digest(&src)));
-    if !catalog::read(&path, LIMIT).is_some_and(|data| tile_valid(&data)) {
-        let data = network::get(&src, Asset::Cover, LIMIT).await?;
-        ensure!(tile_valid(&data), "motion.cover");
-        crate::paths::write_atomic(&path, &data)?;
+    let key = poster_key(&src).context("motion.cover")?;
+    let _guard = catalog::lock(key).await;
+    let dir = catalog::root()?;
+    if let Some(cached) = cached_poster(&dir, key) {
+        return uri(&cached);
     }
+    let data = network::get(&src, Asset::Cover, POSTER_LIMIT).await?;
+    ensure!(tile_valid(&data), "motion.cover");
+    let path = poster_path(&dir, key);
+    crate::paths::write_atomic(&path, &data)?;
     schedule_trim();
     uri(&path)
 }
@@ -291,6 +318,32 @@ pub(super) async fn preview(id: u32, name: String, local: String) -> Result<Stri
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn favorites_reuse_only_matching_verified_poster_crops_offline() -> Result<()> {
+        let temp = tempfile::tempdir()?;
+        let dir = temp.path();
+        let listed = "/i/c/364x205/media/10635/winter.3840x2160.jpg";
+        let saved = "/i/c/960x540/media/10635/winter.3840x2160.jpg";
+        let key = poster_key(saved).unwrap();
+        assert_eq!(poster_key(listed), Some(key));
+        assert_eq!(poster_key("/media/10635/winter.3840x2160.jpg"), Some(key));
+        assert_ne!(poster_key("/media/10636/winter.3840x2160.jpg"), Some(key));
+        assert_ne!(poster_key("/media/10635/summer.3840x2160.jpg"), Some(key));
+        assert!(poster_key("/i/c/205x364/media/10635/winter.jpg").is_none());
+        assert!(poster_key("/media/10635/../winter.jpg").is_none());
+        assert!(poster_key("/media/10635/winter.webp").is_none());
+        assert!(poster_key("https://example.org/media/10635/winter.jpg").is_none());
+        let legacy = poster_path(dir, listed);
+        let shared = poster_path(dir, key);
+        fs::write(&shared, b"truncated JPEG")?;
+        assert!(cached_poster(dir, key).is_none());
+        image::RgbImage::new(64, 36).save(&legacy)?;
+        assert_eq!(cached_poster(dir, key), Some(legacy.clone()));
+        fs::copy(&legacy, &shared)?;
+        assert_eq!(cached_poster(dir, key), Some(shared));
+        Ok(())
+    }
+
     #[test]
     fn player_cache_rechecks_both_files_and_cancellation() -> Result<()> {
         let root = tempfile::tempdir()?;

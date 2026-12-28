@@ -22,7 +22,7 @@ export function MotionPicker(props: {
       minWidth: Math.min(props.searchable ? 218 : 136, windowSize().width - 22),
       maxWidth: Math.max(150, windowSize().width - 22),
     }]}
-    listStyle={{ maxHeight: Math.max(78, Math.min(354, windowSize().height - 120)) }}
+    listStyle={{ maxHeight: Math.max(78, Math.min(336, windowSize().height - 120)) }}
     searchClass="h-8 rounded-lg border border-border bg-card text-xs text-foreground px-2"
     searchStyle={{fontSize:uiFontSize()}}
     itemClass={menuItemClass + " text-xs text-foreground"}
