@@ -187,6 +187,7 @@ mod tests {
         let url = photo.download_url(settings.download_resolution);
         assert!(url.ends_with("_UHD.jpg"));
         crate::runtime().unwrap().block_on(async {
+            transfer::init_live_test_engine().await;
             let (path, reused) = transfer::download_with_status(photo.clone(), settings.clone())
                 .await
                 .unwrap();
