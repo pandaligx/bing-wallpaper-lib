@@ -23,7 +23,11 @@ RELEASE = "fixed_windows_name_keeps_legacy_alias_and_is_never_a_path"
 CACHE = "player_cache_rechecks_both_files_and_cancellation"
 REMOVAL = "motion/removal.rs"
 STALE = "cancelled_stale_or_replaced_download_is_kept"
+UNCHANGED = "a_quiet_refresh_requires_the_same_source_full_recent_window_and_unchanged_file"
 CASES = [
+    ("refresh-region", "catalog.rs", "self.source == source", "true", UNCHANGED),
+    ("refresh-window", "catalog.rs", "self.recent == recent", "self.recent.first() == recent.first()", UNCHANGED),
+    ("refresh-content", "catalog.rs", "crate::naming::digest(cache).is_ok_and(|hash| hash == self.cache_sha256)", "cache.is_file()", UNCHANGED),
     ("import-ownership", REMOVAL, "key.id != 0 || r.copied", "true", "removing_imports_never_unlinks_an_original_or_an_unknown_legacy_file"),
     ("delete-stale-confirmation", REMOVAL, "selection.token == token", "!token.is_empty()", STALE),
     ("receipt-changed", REMOVAL, "current.token == self.selection.token", "true", STALE),

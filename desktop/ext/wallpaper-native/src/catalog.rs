@@ -173,9 +173,27 @@ async fn read_archive(mut response: reqwest::Response) -> Result<String> {
     String::from_utf8(data).context("归档不是 UTF-8")
 }
 
+// Only remember the small official window and the digest of the file we
+// actually committed in this process. A task or a legacy client may replace
+// the archive between checks, including with the same length and timestamp.
+struct BingRefresh {
+    source: Source,
+    recent: Vec<WallpaperEntry>,
+    cache_sha256: String,
+}
+
+impl BingRefresh {
+    fn unchanged(&self, source: Source, recent: &[WallpaperEntry], cache: &Path) -> bool {
+        self.source == source
+            && !recent.is_empty()
+            && self.recent == recent
+            && crate::naming::digest(cache).is_ok_and(|hash| hash == self.cache_sha256)
+    }
+}
+
 pub async fn refresh(source: Source) -> Result<String> {
-    static REFRESH: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
-    let _lock = REFRESH.lock().await;
+    static REFRESH: tokio::sync::Mutex<Option<BingRefresh>> = tokio::sync::Mutex::const_new(None);
+    let mut last = REFRESH.lock().await;
     if crate::region::selected()? != Some(source) {
         return Ok(String::new());
     }
@@ -217,8 +235,8 @@ pub async fn refresh(source: Source) -> Result<String> {
     // The project archive updates every four hours. Bing's recent window
     // continues on its own half-hour cadence.
     let now = chrono::Utc::now().timestamp();
-    let last = crate::regional_http::timestamp(&timestamp)?;
-    let due = !cache.is_file() || last > now || now.saturating_sub(last) >= 4 * 3600;
+    let fetched_at = crate::regional_http::timestamp(&timestamp)?;
+    let due = !cache.is_file() || fetched_at > now || now.saturating_sub(fetched_at) >= 4 * 3600;
     let (remote, spotlight) = tokio::join!(
         async {
             if due {
@@ -229,9 +247,7 @@ pub async fn refresh(source: Source) -> Result<String> {
         },
         crate::spotlight::refresh(&client, source),
     );
-    let mut entries = archive::local_entries();
-    let mut updated = false;
-    let mut fetched_archive = false;
+    let mut archive_rows = Vec::new();
     let mut errors = Vec::new();
     let spotlight_changed = spotlight.unwrap_or_else(|e| {
         crate::diagnostics::record(&format!("{} 聚焦归档：{e:#}", source.name()));
@@ -241,9 +257,7 @@ pub async fn refresh(source: Source) -> Result<String> {
         Some(Ok(json)) => {
             let data = archive::parse_zxyongyo_archive(&json);
             if !data.is_empty() {
-                entries = archive::merge_entries_prefer_primary(data, entries);
-                updated = true;
-                fetched_archive = true;
+                archive_rows = data;
             } else {
                 errors.push(format!("{} 归档为空", source.name()));
             }
@@ -252,8 +266,8 @@ pub async fn refresh(source: Source) -> Result<String> {
         Some(Err(e)) => errors.push(format!("{} 归档：{e}", source.name())),
         None => {}
     }
+    let mut recent = Vec::new();
     for host in ["cn.bing.com", "www.bing.com"] {
-        let mut recent = Vec::new();
         for idx in [0, 8] {
             let url = format!(
                 "https://{host}/HPImageArchive.aspx?format=js&idx={idx}&n=8&mkt=zh-CN&cc=cn"
@@ -267,20 +281,37 @@ pub async fn refresh(source: Source) -> Result<String> {
             }
         }
         if !recent.is_empty() {
-            entries = archive::merge_entries_prefer_primary(recent, entries);
-            updated = true;
             break;
         }
     }
-    if !updated && spotlight_changed {
+    let fetched_archive = !archive_rows.is_empty();
+    if !fetched_archive && recent.is_empty() {
+        ensure!(spotlight_changed, "{}", errors.join(" / "));
         return Ok(errors.join(" / "));
     }
-    ensure!(updated, "{}", errors.join(" / "));
+    // Poll at the usual cadence. On an unchanged half-hour check we can
+    // skip the multi-thousand-row parse, merge, backup check and rewrite.
+    // The independent Spotlight refresh has already published any changes.
+    if !due
+        && last
+            .as_ref()
+            .is_some_and(|prior| prior.unchanged(source, &recent, &cache))
+    {
+        return Ok(errors.join(" / "));
+    }
+    let mut entries = archive::local_entries();
+    if fetched_archive {
+        entries = archive::merge_entries_prefer_primary(archive_rows, entries);
+    }
+    if !recent.is_empty() {
+        entries = archive::merge_entries_prefer_primary(recent.clone(), entries);
+    }
     let entries = archive::apply_bundled_corrections(entries);
     if crate::region::selected()? != Some(source) {
         return Ok(String::new());
     }
-    if let Some(backup) = save_cache(&cache, &entries)? {
+    let (backup, cache_sha256) = save_cache(&cache, &entries)?;
+    if let Some(backup) = backup {
         errors.push(format!("已保留无法解析的原归档：{backup}"));
     }
     if fetched_archive {
@@ -291,10 +322,15 @@ pub async fn refresh(source: Source) -> Result<String> {
         *current = entries;
         REVISION.fetch_add(1, Ordering::Release);
     }
+    *last = Some(BingRefresh {
+        source,
+        recent,
+        cache_sha256,
+    });
     Ok(errors.join(" / "))
 }
 
-fn save_cache(path: &Path, entries: &[WallpaperEntry]) -> Result<Option<String>> {
+fn save_cache(path: &Path, entries: &[WallpaperEntry]) -> Result<(Option<String>, String)> {
     let mut backup = None;
     match fs::read(path) {
         Ok(bytes) if serde_json::from_slice::<Vec<WallpaperEntry>>(&bytes).is_err() => {
@@ -307,8 +343,9 @@ fn save_cache(path: &Path, entries: &[WallpaperEntry]) -> Result<Option<String>>
         Err(e) if e.kind() != ErrorKind::NotFound => return Err(e).context("读取原归档失败"),
         _ => {}
     }
-    paths::write_atomic(path, &serde_json::to_vec(entries)?)?;
-    Ok(backup)
+    let bytes = serde_json::to_vec(entries)?;
+    paths::write_atomic(path, &bytes)?;
+    Ok((backup, format!("{:x}", Sha256::digest(&bytes))))
 }
 
 #[cfg(test)]
@@ -512,15 +549,45 @@ mod tests {
     }
 
     #[test]
+    fn a_quiet_refresh_requires_the_same_source_full_recent_window_and_unchanged_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let cache = dir.path().join("wallpapers_cache.json");
+        let recent = archive::bundled_entries()
+            .into_iter()
+            .take(16)
+            .collect::<Vec<_>>();
+        assert_eq!(recent.len(), 16);
+        let (_, cache_sha256) = save_cache(&cache, &recent).unwrap();
+        let prior = BingRefresh {
+            source: Source::GitHub,
+            recent: recent.clone(),
+            cache_sha256,
+        };
+        assert!(prior.unchanged(Source::GitHub, &recent, &cache));
+        assert!(!prior.unchanged(Source::GitCode, &recent, &cache));
+        assert!(!prior.unchanged(Source::GitHub, &[], &cache));
+        assert!(!prior.unchanged(Source::GitHub, &recent[..8], &cache));
+        let mut changed = recent.clone();
+        changed[15].title.push('!');
+        assert!(!prior.unchanged(Source::GitHub, &changed, &cache));
+        let mut bytes = fs::read(&cache).unwrap();
+        bytes[0] ^= 1;
+        fs::write(&cache, &bytes).unwrap();
+        assert!(!prior.unchanged(Source::GitHub, &recent, &cache));
+        fs::remove_file(&cache).unwrap();
+        assert!(!prior.unchanged(Source::GitHub, &recent, &cache));
+    }
+
+    #[test]
     fn repaired_archive_retains_exact_damaged_bytes_across_refreshes() {
         let dir = tempfile::tempdir().unwrap();
         let cache = dir.path().join("wallpapers_cache.json");
         let torn = b"[{\"date\":\"2018-";
         fs::write(&cache, torn).unwrap();
-        let backup = save_cache(&cache, &[]).unwrap().unwrap();
+        let backup = save_cache(&cache, &[]).unwrap().0.unwrap();
         assert_eq!(fs::read(dir.path().join(backup)).unwrap(), torn);
         assert_eq!(fs::read(&cache).unwrap(), b"[]");
-        assert!(save_cache(&cache, &[]).unwrap().is_none());
+        assert!(save_cache(&cache, &[]).unwrap().0.is_none());
         assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 2);
     }
 }

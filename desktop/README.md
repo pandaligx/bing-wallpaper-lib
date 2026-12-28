@@ -50,7 +50,9 @@ The GTK backend under `linux/nsh-platform-linux` comes from the pinned `nsh-plat
 
 Windows reads the existing user archive, favourites and download settings from `%LOCALAPPDATA%/BingWallpaperLib`. The project archive provider is GitCode for mainland China and GitHub elsewhere. Images and recent records are supplied by Bing. Verify both mirrors anonymously before opening the update channel.
 
-The project archive is refreshed every four hours after a successful cache write. Bing's recent entries are checked every 30 minutes. A GitCode API 429 puts both archive and release checks on hold until `Retry-After`, or for 30 minutes when that header is missing. This deadline survives a restart. The local archive stays available throughout.
+The project archive is refreshed every four hours after a successful cache write. Bing's recent entries are checked every 30 minutes. Between full archive updates, a matching provider, recent response and on-disk SHA-256 let the process skip reloading and rewriting thousands of unchanged rows. A damaged, missing or externally edited cache goes through the regular merge and backup path. Spotlight checks run independently.
+
+A GitCode API 429 puts both archive and release checks on hold until `Retry-After`, or for 30 minutes when that header is missing. This deadline survives a restart. The local archive stays available throughout.
 
 The migration baseline is the repository commit `e6ce419`. The root Cargo project builds the previous Windows implementation for side-by-side testing. Do not promote the prototype to the existing release channel before desktop, migration and update acceptance tests are complete.
 
