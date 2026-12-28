@@ -128,7 +128,7 @@
     {
       "id": "spotlight-b854d3273ce12595a589531e24c34e7b5b5a985c37c3359ff9fc64766248af13",
       "date": "2026-12-19",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d72d49d1-9cb8-4b16-0ce4-c55f7ca96746_desktop-b025_ds_archesmilkyway_gettyimages-519651692_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/07b6505c-1e72-ee4f-bd3e-342767dd6610_desktop-b025_ds_archesmilkyway_gettyimages-519651692_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -1118,6 +1118,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "US"
       ],
       "title": "A study in…scallops?",
@@ -1183,11 +1184,12 @@
     {
       "id": "spotlight-10a27adc791a5812677d1020b91ea4ae1cc84c376104d19aadab574c2ad8508f",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e705ee59-dae8-4a9b-50ff-70c3908d4420_desktop-b026_ds_mountainroaditaly_gettyimages-1205068599_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c1309742-80c6-6261-2105-91257593720f_desktop-b026_ds_mountainroaditaly_gettyimages-1205068599_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
+        "CH",
         "CN",
         "GB",
         "IN",
@@ -1530,10 +1532,11 @@
     {
       "id": "spotlight-b2624a8c91cf2cfcadcb57d4b4692cf01f8c8cc2f115b04cf7a5b56bb0ee4e29",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/449394f5-f7a8-d8bf-580e-56c9e13d6c0a_desktop-b019_ds_commonmerganser_gettyimages-2185652772_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/df05648b-b88d-b057-a98a-666af56ff2ec_desktop-b019_ds_commonmerganser_gettyimages-2185652772_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "BR",
         "CN",
         "IT",
@@ -2419,6 +2422,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "BE",
         "CN",
         "GB",
@@ -2452,7 +2456,7 @@
       "title": "Haze on the waves",
       "description": "Home to barely over 100,000 people across 115 small islands, Seychelles is considered the smallest African country by both population and area. About 800 miles of Indian Ocean waves separate Seychelles from the second-largest continent, and the island group's granite bedrock (seen here in the form of protruding coastal boulders) is unusual in a place this far from any mainland—long cited as evidence for continental drift. These particular rocks peek through ocean mists along the coast of Praslin, the country's second-largest island after the main one, Mahé.",
       "copyright": "© Luca Scamporlino / Sime / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c73d9904-bb10-e0ef-8c3f-d709f3a69bd4_desktop-b026_ds_praslinseychelles_estockphoto_2001-477069-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ea6419e2-b580-b228-82da-9e8229ae1338_desktop-b026_ds_praslinseychelles_estockphoto_2001-477069-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3604,7 +3608,7 @@
       "title": "瀑布最底层",
       "description": "这个被秋色环绕的阶梯式瀑布由多个层级组成，目前我们看到的是它的最底层。虽然关西瀑布的主瀑不在画面中，但闭上眼睛，仿佛可以听到它从 60 米高出倾泻而下，坠入上方水潭时发出的轰鸣声。在较低的层级，瀑布通常水流平缓，最终汇入宁静的蓝绿色水潭。如果你碰巧在炎热潮湿的夏季来到老挝，那么有个好消息：部分水潭可以游泳，让你在观光之余尽享清凉。",
       "copyright": "© Casanowe / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5eefdd5d-3038-9fe5-af07-8ffa39452e17_desktop-b019_ds_tatkuangsilaos_gettyimages-485381038_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e5e729f1-c1fe-7d19-283d-67d698befa19_desktop-b019_ds_tatkuangsilaos_gettyimages-485381038_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3803,7 +3807,7 @@
       "title": "Tree hugger in training",
       "description": "Three-toed sloth cubs are born complete with claws and a scratchy fur coat, clinging to their mothers for about 5 months after their birth. While they nurse constantly for about the first month, they also get an early intro to adult sloths' vegetarian diet by licking leftover leaf fragments from their mother's mouth. Sounds a little gross, but this helps the cub learn which leaf varieties are safe to eat—a skill that'll serve it well for a long time to come, since wild sloths can live 30 years or more.",
       "copyright": "© Kevin Schafer / The Image Bank / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0a4a8f07-ac7c-58db-2d65-eb3ac856caeb_desktop-b025_ds_slothmotherandcub_gettyimages-528127160_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3637dc88-c25b-8c47-0c8c-5d95196f76bb_desktop-b025_ds_slothmotherandcub_gettyimages-528127160_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -4280,13 +4284,14 @@
       "title": "Of piers and pangas",
       "description": "Opened in 2013, the sleek, stylish Los Muertos Pier serves Puerto Vallarta, Mexico, as the flashier sequel to two much simpler predecessors. The first was a ramshackle wooden structure built to ferry camera equipment for the 1964 film 'The Night of the Iguana,' later replaced by a simple, sturdy concrete outcrop. The latest pier is a tourist attraction in itself, but it's also a gateway to further fun in the sun: Small skiffs known as pangas flock to and from the lower dock, offering passage directly from the pier to many of the region's beaches. Once the bustle dies down in the evening, the fleet can be seen anchored near the pier, typically framed by one of the city's signature sunsets.",
       "copyright": "© Frank Fell / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ca2770a3-2f83-7b91-a671-86c3f046f040_desktop-b025_ds_losmuertospier_gettyimages-678399005_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/dad636ca-babb-ee71-bc85-174302eb2c42_desktop-b025_ds_losmuertospier_gettyimages-678399005_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CA",
         "CN",
         "IN",
+        "NL",
         "TW",
         "US"
       ],
@@ -4315,7 +4320,7 @@
       "title": "An Old Town aglow",
       "description": "Streetlights brighten the byways and plazas of this pleasant peninsula-on-a-peninsula-on-a-peninsula. Rovinj, Croatia, is encircled by the mild Adriatic Sea on the west coast of Istria, a large peninsula jutting off the much larger Balkan Peninsula. Perusing the Old Town's many streets and alleys, you'll hear chitchat in Croatian, a bit of Italian, and maybe even a smidge of Istriot—a now-rare Romance language once widely spoken in this diverse region of Europe.",
       "copyright": "© Vicki Jauron, Babylon and Beyond Photography / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/77c912a2-a46d-1a18-1371-d3b4c1e6084e_desktop-b017_ds_rovinjoldtowncroatia_gettyimages-1698558920_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f19d42d7-cb24-d6a0-6ad2-fce42d78f414_desktop-b017_ds_rovinjoldtowncroatia_gettyimages-1698558920_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -4323,6 +4328,7 @@
         "CN",
         "KR",
         "MX",
+        "NL",
         "NZ",
         "SE",
         "US",
@@ -5272,7 +5278,7 @@
       "title": "Between the tides",
       "description": "On the southern coast of Western Australia, Wylie Bay offers a surreal blend of white sand, turquoise surf, and rugged granite outcrops. This aerial view captures the freedom of beach driving, a popular pastime here in Esperance, where the sand is packed solid enough to support vehicles and the scenery is simply spectacular. Just be sure to check the tides before you go lest you get stuck on a sandbar or swamped in rising seawater. Missed your low-tide time window? Nearby Wylie Bay Rock offers a different angle, rewarding those who hike to the top with an oceanic panorama.",
       "copyright": "© Amazing Aerial Premium / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f0e2db22-54a7-9d08-7296-c8932524b9f3_desktop-b022_ds_wyliebayaustralia_shutterstock_offset_2330508429_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ae740584-b271-0e3f-41da-b3db51844a26_desktop-b022_ds_wyliebayaustralia_shutterstock_offset_2330508429_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5285,6 +5291,7 @@
         "FR",
         "HK",
         "IT",
+        "NL",
         "TW",
         "US"
       ],
@@ -6555,10 +6562,11 @@
       "title": "令人惊叹的山丘",
       "description": "在这片遥远的红岩天堂中，醒目的沉积岩条纹描绘出一幅幅远古时代的画卷。亚利桑那州的红崖国家保护区占地 113,000 公顷，涵盖众多受保护的荒野地区，包括此处所见的狼丘。从空中俯瞰，这里美不胜收，但最令人称奇的景观深藏于保护区的峡谷和沟壑之中：在布满条纹的石林中沿着一条崎岖小径走到尽头，会发现一处名为“波浪谷”的螺旋状砂岩地貌。不过，出行前记得做好充分准备 - 这条路线几乎没有明显路径，需要携带充足的水和补给品，此外还需要一份徒步许可证（每日仅限量发放，需通过抽签获得）。",
       "copyright": "© JTBaskinphoto / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/96460f4e-65fa-f5b0-a32a-bcc13b1ae8c6_desktop-b021_ds_coyotebuttesarizona_gettyimages-507916864_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6db9a20d-5a16-e869-4902-2e28b25ff80c_desktop-b021_ds_coyotebuttesarizona_gettyimages-507916864_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "CN",
         "DE",
         "IN",
@@ -6686,13 +6694,14 @@
       "title": "A gesticulating gull",
       "description": "We're not sure if this European herring gull is conducting a symphony, describing the size of a fish that got away or just shaking the water off its wings. In fact, there's a lot that's unsure about the Larus genus of seabirds. Because these gulls breed in a ring pattern circling the Northern Hemisphere, scientists disagree on whether European, American and Asian gull populations are distinct species or subspecies. Whatever their taxonomy, just make sure that you close your beach basket when you see these birds about.",
       "copyright": "© Roberto Moiola / Sysaworld / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/08cc3e7b-6c4e-a418-c213-dff956867cd9_desktop-b017_ds_herringgull_gettyimages-1793532035_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e9d1c73b-faf5-a56e-a8fe-7ab318c133bf_desktop-b017_ds_herringgull_gettyimages-1793532035_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "GB",
         "IN",
         "KR",
+        "NL",
         "US"
       ],
       "card": "860aa9215d20a162c34d7f65ec80c43e62570c5a628c2aaa8b3384a96a5fe521"
@@ -6739,11 +6748,12 @@
       "title": "A volcanic view",
       "description": "To the south and west of Central America's deepest lake, a trio of stratovolcanoes dominate the serrated mountain skyline. We're seeing Volcán San Pedro from the small inlet of Lake Atitlán that separates it from the other two of the triplets – Volcán Tolimán and Volcán Atitlán. Long regarded as one of Guatemala's can't-miss sights, Lake Atitlán is terrifically beautiful but troubled – serious pollution problems developed here throughout the 20th century, culminating in the 2000s with harmful cyanobacteria blooms. Efforts to clean Atitlán's shores and divert wastewater from the lake are ongoing, largely led by indigenous Maya people. Tourists are always welcome to help – grab a garbage bag!",
       "copyright": "© Simon Dannhauer / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2a9a1010-28f9-5bdb-3a5a-9fbfaa2742fb_desktop-b021_ds_lakeatitlanvolcano_shutterstock_748445515_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/03226f5f-2998-0ab6-70f2-6c70377450e5_desktop-b021_ds_lakeatitlanvolcano_shutterstock_748445515_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CA",
+        "CH",
         "CN",
         "US"
       ],
@@ -6889,12 +6899,13 @@
       "title": "A petal-topped temple",
       "description": "Elegant building design is a hallmark of the Bahá'í Faith, and this might be the grandest example. The Lotus Temple, located in the Indian capital of New Delhi, shares characteristics with other Bahá'í Houses of Worship, like its nine-sided floor plan and austere interior free of pictures or other likenesses—not to mention its racking up of design awards since its 1986 opening. Its architect Fariborz Sahba modeled the structure after the lotus blossom, a national symbol of India sacred to both Hindus and Buddhists, and the 'petals' are clad in Greek marble quarried from the same source as the Parthenon. The Bahá'í interfaith tradition welcomes all people inside, and up to 5 million admirers and worshippers visit each year.",
       "copyright": "© extradeda / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5145b22c-33b7-678a-b2bb-8e2273c399d1_desktop-b022_ds_lotustempleindia_shutterstock_2519740549_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e68d3564-c5ea-1967-5462-8aadc07fbdea_desktop-b022_ds_lotustempleindia_shutterstock_2519740549_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
         "CA",
+        "CH",
         "CN",
         "FR",
         "HK",
