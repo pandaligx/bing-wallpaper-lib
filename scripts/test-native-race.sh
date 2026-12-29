@@ -44,7 +44,11 @@ fn main() {
     });
 }
 RS
-export TSAN_OPTIONS=halt_on_error=1:exitcode=66
+# The external runtime cannot infer the GitHub runner's versioned symbolizer.
+# Record both sides of a lock cycle with source locations, including the first
+# acquisition. Do not filter races or disable the deadlock detector.
+symbolizer=$(command -v llvm-symbolizer || command -v llvm-symbolizer-18 || command -v addr2line)
+export TSAN_OPTIONS="halt_on_error=1:exitcode=66:second_deadlock_stack=1:allow_addr2line=1:external_symbolizer_path=$symbolizer"
 export RUSTFLAGS='-Zsanitizer=thread -Cforce-frame-pointers=yes'
 # LLVM 23 does not track fcntl(F_DUPFD_CLOEXEC) on mio's duplicate
 # epoll descriptor. Use the runtime containing llvm/llvm-project#221064.
@@ -152,7 +156,8 @@ cargo +nightly build -Zbuild-std --target "$target" --manifest-path "$work/Cargo
 status=0
 "$CARGO_TARGET_DIR/$target/debug/race-positive-control" >"$report/positive-control.log" 2>&1 || status=$?
 printf 'positive control exit=%s\n' "$status" | tee -a "$report/toolchain.log"
-if [[ $status != 66 ]] || ! grep -Fq 'ThreadSanitizer: data race' "$report/positive-control.log"; then
+if [[ $status != 66 ]] || ! grep -Fq 'ThreadSanitizer: data race' "$report/positive-control.log" ||
+    ! grep -Eq 'control\.rs:[0-9]+' "$report/positive-control.log"; then
   cat "$report/positive-control.log"
   exit 1
 fi
