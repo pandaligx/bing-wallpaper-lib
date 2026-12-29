@@ -391,6 +391,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "GB",
         "IN",
         "KR",
@@ -1212,11 +1213,12 @@
     {
       "id": "spotlight-0c9de5ea5fd6dc59d81cd6133f29a9f070234cc366da3a10ce886a784bc6b1f6",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/04b4655d-d10b-8d65-a7ca-50556a6e5ef2_desktop-b026_ds_cameronhighlands_superstock_6188-64717902_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a4492c6c-b1bf-bf9f-5efa-502ab24c3b86_desktop-b026_ds_cameronhighlands_superstock_6188-64717902_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "ES",
         "GB",
         "US",
         "ZA"
@@ -2816,7 +2818,7 @@
       "title": "Wet and wild",
       "description": "The southwesternmost stretch of the Indian subcontinent has been known as the Malabar Coast for more than a millennium. Crossing four modern Indian states (including this one, Kerala), the beachy strip between the Western Ghats mountain range and the frothy Indian Ocean is one of the wettest parts of the country, and the first to receive monsoon rains each year. The extreme seasonal weather powers the Western Ghats' rich rainforests, home to 30% of all plant and animal species found in India—including more than 300 threatened ones. Another regional rarity: a special coffee variety known as Monsooned Malabar. These coffee trees are exposed to heavy rain and winds for months, resulting in a swollen, pale bean with almost no acidity.",
       "copyright": "© Anantha Krishnan / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c87fe7e5-beb0-1803-7358-1c7ceb8dfebd_desktop-b021_ds_keralaindiacoast_gettyimages-1425265015_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9c0d65da-7cbd-8311-e491-5b6c627272b2_desktop-b021_ds_keralaindiacoast_gettyimages-1425265015_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3227,7 +3229,7 @@
       "title": "地表之下的灯光秀",
       "description": "广西的绚丽美景甚至延伸到了地表之下，其陡峭的喀斯特地貌中隐藏着一个神奇的地下世界。虽然芦笛岩的壮丽景观由自然雕琢而成，但也得到了一点人类的助力：该岩洞自第二次世界大战后首次引入人工照明，如今布满五彩斑斓的电灯，照亮了洞内的天然镜池，为本就奇幻的氛围更添几分神秘色彩。芦笛岩之名并非源于洞内宛如笛子般的钟乳石和石笋（甚至还有图中这样的石柱），而是源于洞外生长的竹状芦苇，这种芦苇长久以来被用来制作传统乐器箫。",
       "copyright": "© Maciej Bledowski / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/76e6c49e-9441-7376-2a1f-1e4c491f2628_desktop-b021_ds_reedflutecavechina_shutterstock_752725777_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8f5e087d-3c85-763f-710f-9cab22b18f3c_desktop-b021_ds_reedflutecavechina_shutterstock_752725777_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3235,6 +3237,7 @@
         "BR",
         "CA",
         "CN",
+        "ES",
         "HK",
         "US"
       ],
@@ -3779,12 +3782,13 @@
       "title": "“逍遥城”中的大桥",
       "description": "尽管密西西比河在新奥尔良市蜿蜒流经 30 多公里的区域，但这座城市仅有一座桥梁横跨这条浩瀚的河流。好吧，确切地说，是两座。新月城大桥 (Crescent City Connection) 由两座桥组成，一座是西行桥，一座是东行桥，将新奥尔良市中心与该市的第 15 区连接起来。这个位于城市东南部的区域更为人所知的名字是阿尔及尔 (Algiers)，承载着厚重的历史 - 从奴隶贸易中心转变为独特的非裔美国人和克里奥尔文化中心，尤其以音乐而闻名。19 世纪 70 年代，铜管乐队率先在这里的街道上巡游，而众多出生于阿尔及尔的音乐家对爵士乐的形成起到了关键作用。",
       "copyright": "© Cavan Images / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/00791d72-6206-6996-6009-0d60001818bc_desktop-b022_ds_crescentcityconnection_superstock_5514-17823061_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d0e58297-c798-4986-d5d2-cdd4c0c9f5c0_desktop-b022_ds_crescentcityconnection_superstock_5514-17823061_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CA",
         "CN",
+        "FR",
         "GB"
       ],
       "card": "3c9e9f7f465eaf12616d28ce33b71d5a0b63c06cc229c0106a78661fc35e795c"
@@ -4173,12 +4177,13 @@
       "title": "海滨城堡",
       "description": "埃尔莫罗堡垒 (El Morro Fortress) 外观饱经风霜，透着悠远古朴的气息，但其最近一次用作军事设施其实是在 1961 年。这座位于圣胡安 (San Juan) 海岸的防御瞭望堡垒的确拥有数百年历史，始建于 1539 年，彼时波多黎各仍属西班牙统治，而当时西班牙的君主正是神圣罗马帝国皇帝查理五世 (Charles V)。尽管此后欧洲政局几经动荡，西班牙始终掌控着波多黎各，直至 1898 年美西战争结束。自此，这座扼守加勒比海的关键战略门户成为美国领地。美军将此地停用且不再作为军事基地后，堡垒交由美国国家公园管理局管理，并于 1983 年被列入联合国教科文组织世界遗产。",
       "copyright": "© Félix Bahamonde / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/96d7eb2b-662f-03ac-4ff0-1d2d72bb0190_desktop-b027_ds_elmorrosanjuan_gettyimages-995992070_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b44a291f-0493-d58a-0f78-e9fcf25b9aca_desktop-b027_ds_elmorrosanjuan_gettyimages-995992070_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "IN",
+        "SE",
         "US"
       ],
       "card": "5ee2423f92ffb569e91178a027e2add4c8c7c97541054cee9cb005ff72700f52"
@@ -4392,6 +4397,7 @@
       "height": 2160,
       "markets": [
         "DE",
+        "ES",
         "IN",
         "US"
       ],
@@ -4403,13 +4409,15 @@
       "title": "一座高耸的灯塔",
       "description": "放大到这个比例，你可能看不出这张图片展示的是美国最高的灯塔。哈特拉斯角灯塔从基座到顶端高度超过 60 米，拥有独特的双色条纹漆面图案，曾矗立在距离外滩群岛沙滩海岸仅几步之遥的地方。但在 1999 年，由于沙地不稳定，人们不得不将它迁移到距离海岸 457 米的内陆。这座至今仍在运作的北卡罗莱纳州标志性建筑是有史以来被移动过的最高结构之一。",
       "copyright": "© LauraTabor / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/98851fb2-42e0-1a66-caba-66ca52d6760e_desktop-b019_ds_hatteraslightcloseup_gettyimages-804774568_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/267ec167-8550-c70f-fcf8-8a72a82c91cf_desktop-b019_ds_hatteraslightcloseup_gettyimages-804774568_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
         "CN",
-        "SE"
+        "ES",
+        "SE",
+        "US"
       ],
       "card": "5ee2423f92ffb569e91178a027e2add4c8c7c97541054cee9cb005ff72700f52"
     },
@@ -4540,7 +4548,7 @@
       "title": "Staggering crags",
       "description": "Sitting in the cold North Atlantic Ocean between Iceland and Norway, the Faroe Islands are certainly off the beaten path. Indeed, their surreal and colossal landscapes possess a transcendent, dreamlike quality. One of the best places to experience the Faroes' staggering sense of wonder is a spot just off the coast of Vágar, one of the archipelago's 18 islands. The islet of Tindhólmur is indeed spectacular, even by the Faroe's high standards: Its shape appears sculpted by a giant cleaver and it boasts not one, but five serrated peaks. The island is uninhabited and privately owned, so visitors need permission, a hired guide, and a sturdy boat to reach this otherworldly locale.",
       "copyright": "© Roberto Moiola / Sysaworld / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ab3948de-ce2d-5bae-ce14-5262c850e0ea_desktop-b022_ds_tindholmurfaroeislands_gettyimages-1053572802_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/86bb9657-7673-aad9-0746-be6c1c7de3ff_desktop-b022_ds_tindholmurfaroeislands_gettyimages-1053572802_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -4693,7 +4701,7 @@
       "title": "在我们中间潜行？",
       "description": "这种猫科动物行踪隐秘且多在黄昏时分活动，因此难得一见。但你看不到它们，并不意味着它们不存在。短尾猫的栖息地几乎遍及整个美国，加上墨西哥的大部分地区以及加拿大的一大片地区。因此，如果你住在北美洲，短尾猫很可能就在你的后院潜行 - 实际情况可能真的是这样。虽然这种动物大多生活在荒野深处，但越来越多的短尾猫开始在市区郊外的林地安家。",
       "copyright": "© Kevin Schafer / The Image Bank / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9567bf1f-9742-5952-77ac-423d53885529_desktop-b018_ds_bobcatuintanf_gettyimages-128114147_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c842e279-c382-dec0-a0c6-efa13fc9e8b3_desktop-b018_ds_bobcatuintanf_gettyimages-128114147_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5146,12 +5154,13 @@
       "title": "Alberta altitude",
       "description": "From March to October, the Jasper SkyTram takes visitors from lowlands outside the town of Jasper to a 7,500-foot-high station near the top of The Whistlers, an imposing mountain that forms a familiar backdrop to the town. The peak's oddly pluralized name refers to the noise made by a multitude that populates these slopes: hoary marmots. You can count on hearing this Rocky Mountain rodents' shrill serenade if you choose to continue after your excursion on Canada's highest cable car—a handy hiking trail leads from the SkyTram's stopping point to the summit, which stands about 600 feet higher in elevation.",
       "copyright": "© Mekdet / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a91e6297-0ec0-2f01-e561-048df19841e8_desktop-b026_ds_jasperalberta_gettyimages-1207069757_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/44b51bb2-23af-edc4-ba02-8ec5dd8164c7_desktop-b026_ds_jasperalberta_gettyimages-1207069757_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
         "BR",
+        "FR",
         "US"
       ],
       "card": "b63fd4e4637346f73fec61a3fe0b78092dc292d6b08fb92f3085023a67a0bc40"
@@ -5386,11 +5395,12 @@
       "title": "Phu Prao phosphorescence",
       "description": "While the province of Ubon Ratchathani in northeast Thailand is renowned for its abundance of natural beauty, one of the more spectacular sights is a glowing tribute to human creativity. Visit Wat Sirindhorn Wararam Phu Prao (or Phu Prao Temple) during the day and you'll find a Buddhist temple combining traditional Thai and Lao architecture, as well as breathtaking views from its hilltop perch above the Mekong River. Stick around after sunset for the lightshow: Phosphorescent paint, after absorbing the day's sunshine, radiates blue and green glows in swirling designs. On the ground are spirals, vines, and floral motifs, and on the side of the temple itself is the central artwork—a large and lustrous Tree of Life.",
       "copyright": "© nuwatphoto / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6afdd296-3ef9-9f46-02de-8cde30e15d96_desktop-b026_ds_phupraotemple_gettyimages-1264062546_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/52b0a130-98c7-ab5f-6f95-9d5bd5ab2769_desktop-b026_ds_phupraotemple_gettyimages-1264062546_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CA",
+        "FR",
         "JP",
         "TW",
         "US"
@@ -5745,12 +5755,13 @@
       "title": "具有历史意义的岬角",
       "description": "波特兰灯塔并非位于同名的缅因州城市，而是矗立在附近伊丽莎白角的一处岩石岬角上。这座灯塔比缅因州本身还要古老：它于 1791 年首次点亮，当时缅因州仍是马萨诸塞州的一部分，时任总统为乔治·华盛顿，灯塔所用的燃料为鲸油。波特兰灯塔是美国联邦政府最早资助的项目之一，在华盛顿总统的敦促下，国会通过了 1,500 美元的拨款，建成了这座灯塔。",
       "copyright": "© Haizhan Zheng / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/07f1e806-3ab2-2b2e-2226-375c7fe50560_desktop-b019_ds_portlandheadlight_gettyimages-845573574_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/32517185-ca03-c11e-e922-b722e3756391_desktop-b019_ds_portlandheadlight_gettyimages-845573574_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
-        "JP"
+        "JP",
+        "SE"
       ],
       "card": "89076667c092dfcda72c9ad19fcf569ffcdb608688d097e4175ac7abf61338e3"
     },
@@ -6063,6 +6074,7 @@
       "markets": [
         "CA",
         "CN",
+        "HK",
         "NZ",
         "TW",
         "US"
@@ -6245,7 +6257,7 @@
       "title": "A bug's bane",
       "description": "The colourful plumage, the winter layovers in the tropics – who doesn't love the European bee-eater? Bees. Bee-eaters really do eat bees, and other insects as well. They catch bugs midair, carry them to a perch and pound them to rub out most or all of the venom, making them safe to eat. You can find these jewel-toned birds throughout much of Europe, especially in nature reserves and parks. It's easy to see why they're a favourite subject of photographers, whether perching, flying, hunting or (as it seems here) bragging about their daily haul of bees.",
       "copyright": "© Martin Demmel / ImageBROKER on Offset",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/86b60734-c9d0-6ad0-dc23-3ba463828803_desktop-b024_ds_beeeatersspain_shutterstock_offset_1877629123.jpg_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ef329879-3551-3527-9244-ad6cd9315292_desktop-b024_ds_beeeatersspain_shutterstock_offset_1877629123.jpg_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -6255,6 +6267,7 @@
         "FR",
         "NL",
         "NZ",
+        "SE",
         "US"
       ],
       "card": "4ddc1befebc45c45c4d0094b890033f6d65e840e9c46d30746a8468cdde251e2"
@@ -6880,7 +6893,7 @@
       "title": "A beacon reborn",
       "description": "On this North Carolina island best known for a 16th-century colony that mysteriously vanished, a lost lighthouse lives on in replica. The Roanoke Marshes Lighthouse is a reconstruction of a screw-pile light that stood from 1877 to 1955 in the middle of Croatan Sound, several miles from here on Roanoke Island's opposite side. After its decommissioning, a failed attempt at moving the light sent it sinking to the bottom of the sound. Completed by history-conscious locals in 2004, the reconstructed light now houses a free museum and features a Fresnel lens similar to the original beacon's.",
       "copyright": "© jared lloyd / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c7091e40-80a7-a955-df51-93131a73321a_desktop-b021_ds_roanokemarsheslight_gettyimages-2200984776_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/515c9c5b-d9bc-8da8-c12d-150871154fc9_desktop-b021_ds_roanokemarsheslight_gettyimages-2200984776_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -7078,6 +7091,7 @@
         "AU",
         "CN",
         "FR",
+        "HK",
         "MX",
         "US"
       ],
