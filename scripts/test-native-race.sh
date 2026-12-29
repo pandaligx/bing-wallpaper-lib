@@ -45,9 +45,25 @@ fn main() {
 }
 RS
 export TSAN_OPTIONS=halt_on_error=1:exitcode=66
-rustc +nightly --edition 2024 --target "$target" -g -Zsanitizer=thread "$work/control.rs" -o "$work/control"
+export RUSTFLAGS='-Zsanitizer=thread -Cforce-frame-pointers=yes'
+# The sanitizer changes Rust's ABI. Build std even for this tiny fixture,
+# using the very same target and instrumentation as the native library.
+cat >"$work/Cargo.toml" <<'TOML'
+[workspace]
+[package]
+name = "race-positive-control"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "race-positive-control"
+path = "control.rs"
+TOML
+cargo +nightly build -Zbuild-std --target "$target" --manifest-path "$work/Cargo.toml" \
+  2>&1 | tee "$report/control-build.log"
 status=0
-"$work/control" >"$report/positive-control.log" 2>&1 || status=$?
+"$CARGO_TARGET_DIR/$target/debug/race-positive-control" >"$report/positive-control.log" 2>&1 || status=$?
 printf 'positive control exit=%s\n' "$status" | tee -a "$report/toolchain.log"
 if [[ $status != 66 ]] || ! grep -Fq 'ThreadSanitizer: data race' "$report/positive-control.log"; then
   cat "$report/positive-control.log"
@@ -55,7 +71,6 @@ if [[ $status != 66 ]] || ! grep -Fq 'ThreadSanitizer: data race' "$report/posit
 fi
 echo 'TSan positive control detected the intentional race and returned 66.'
 
-export RUSTFLAGS='-Zsanitizer=thread -Cforce-frame-pointers=yes'
 args=(+nightly test -Zbuild-std --locked --target "$target" --manifest-path desktop/ext/wallpaper-native/Cargo.toml --lib)
 cargo "${args[@]}" -- --test-threads=1 2>&1 | tee "$report/native.log"
 grep -E 'test result: ok\. [1-9][0-9]{2,} passed; 0 failed' "$report/native.log"
