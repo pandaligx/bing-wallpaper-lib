@@ -402,6 +402,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Instrument Rust including std and run controlled and randomized concurrency tests
+        env:
+          BWL_COMPARE_TSAN: ${{ inputs.race_only }}
         run: bash scripts/test-native-race.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

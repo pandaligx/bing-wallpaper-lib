@@ -46,6 +46,93 @@ fn main() {
 RS
 export TSAN_OPTIONS=halt_on_error=1:exitcode=66
 export RUSTFLAGS='-Zsanitizer=thread -Cforce-frame-pointers=yes'
+# LLVM 23 does not track fcntl(F_DUPFD_CLOEXEC) on mio's duplicate
+# epoll descriptor. Use the runtime containing llvm/llvm-project#221064.
+# Pin the Ubuntu Noble deb from the signed LLVM index, extract it without
+# installing anything, and check both its digest and the interceptor.
+deb=libclang-rt-24-dev_24~++20261219082410+f11cb31a3155-1~exp1~20261219202423.2003_amd64.deb
+digest=6ff0e3b4c522f60848688ba6f20ee0e3bbad8938203a04d165afe97bc75f3141
+curl --fail --show-error --silent --retry 4 --max-time 90 \
+  "https://apt.llvm.org/noble/pool/main/l/llvm-toolchain-snapshot/$deb" -o "$work/$deb"
+printf '%s  %s\n' "$digest" "$work/$deb" | sha256sum --check
+dpkg-deb --extract "$work/$deb" "$work/llvm"
+rt="$work/llvm/usr/lib/llvm-24/lib/clang/24/lib/linux/libclang_rt.tsan-x86_64.a"
+nm --defined-only --extern-only "$rt" >"$work/symbols" 2>"$work/nm.log"
+{
+  sha256sum "$work/$deb" "$rt"
+  grep -E ' __+interceptor_fcntl(64)?$' "$work/symbols"
+} | tee -a "$report/toolchain.log"
+
+# A negative control uses only Tokio and a loopback socket. Compare the
+# bundled runtime in diagnostic mode. Never allow a warning from the
+# selected runtime or any warning from the actual library to pass.
+mkdir "$work/io"
+cp desktop/ext/wallpaper-native/Cargo.lock "$work/io/Cargo.lock"
+python3 - "$work/io" <<'PY'
+import sys, tomllib
+from pathlib import Path
+path = Path(sys.argv[1])
+packages = tomllib.loads((path / 'Cargo.lock').read_text())['package']
+def locked(name):
+    version, = [p['version'] for p in packages if p['name'] == name]
+    return version
+(path / 'Cargo.toml').write_text(f"""[workspace]
+[package]
+name = "io-control"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+tokio = {{ version = "={locked('tokio')}", features = ["net", "rt-multi-thread", "time"] }}
+mio = "={locked('mio')}"
+
+[[bin]]
+name = "io-control"
+path = "io.rs"
+""")
+PY
+cat >"$work/io/io.rs" <<'RS'
+fn main() {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(2).enable_all().build().unwrap();
+    runtime.block_on(async {
+        for _ in 0..32 {
+            let client = tokio::time::timeout(
+                std::time::Duration::from_secs(5),
+                tokio::net::TcpStream::connect(listener.local_addr().unwrap()),
+            ).await.unwrap().unwrap();
+            let (_, peer) = listener.accept().unwrap();
+            assert_eq!(peer, client.local_addr().unwrap());
+        }
+    });
+    println!("32 loopback connections passed");
+}
+RS
+io=(+nightly build -Zbuild-std --target "$target" --manifest-path "$work/io/Cargo.toml")
+if [[ ${BWL_COMPARE_TSAN:-false} == true ]]; then
+  cargo "${io[@]}" 2>&1 | tee "$report/bundled-build.log"
+  status=0
+  "$CARGO_TARGET_DIR/$target/debug/io-control" >"$report/bundled-io.log" 2>&1 || status=$?
+  printf 'bundled io control exit=%s\n' "$status" | tee -a "$report/toolchain.log"
+  if [[ $status == 66 ]]; then
+    grep -F 'ThreadSanitizer: data race' "$report/bundled-io.log"
+    grep -Fq 'ScheduledIo' "$report/bundled-io.log"
+    grep -Fq 'RegistrationSet' "$report/bundled-io.log"
+  else
+    [[ $status == 0 ]]
+    grep -Fx '32 loopback connections passed' "$report/bundled-io.log"
+  fi
+fi
+# Keep rustc instrumentation, including std. Replace only compiler-rt.
+export RUSTFLAGS="$RUSTFLAGS -Zexternal-clangrt -Clink-arg=-Wl,--whole-archive,$rt,--no-whole-archive -Clink-arg=-Wl,--dynamic-list=$rt.syms -Clink-arg=-lpthread -Clink-arg=-lrt -Clink-arg=-lm -Clink-arg=-ldl -Clink-arg=-lresolv"
+printf 'RUSTFLAGS=%s\nTSAN_OPTIONS=%s\n' "$RUSTFLAGS" "$TSAN_OPTIONS" | tee -a "$report/toolchain.log"
+cargo "${io[@]}" 2>&1 | tee "$report/io-build.log"
+"$CARGO_TARGET_DIR/$target/debug/io-control" 2>&1 | tee "$report/io-control.log"
+grep -Fx '32 loopback connections passed' "$report/io-control.log"
+if grep -E '(WARNING|FATAL): ThreadSanitizer' "$report/io-control.log"; then exit 1; fi
+
 # The sanitizer changes Rust's ABI. Build std even for this tiny fixture,
 # using the very same target and instrumentation as the native library.
 cat >"$work/Cargo.toml" <<'TOML'
