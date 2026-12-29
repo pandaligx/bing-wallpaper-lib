@@ -24,10 +24,10 @@ fn read_limited(path: &Path) -> Result<Vec<u8>> {
 fn preserve(dir: &Path, bytes: &[u8]) -> Result<PathBuf> {
     let path = dir.join(format!("download-history-{:x}.bak", Sha256::digest(bytes)));
     if !path.try_exists()? {
-        let mut temp = tempfile::NamedTempFile::new_in(dir)?;
+        let mut temp = tempfile::NamedTempFile::new_in(crate::paths::native_path(dir)?)?;
         temp.write_all(bytes)?;
         temp.as_file().sync_all()?;
-        match temp.persist_noclobber(&path) {
+        match temp.persist_noclobber(crate::paths::native_path(&path)?) {
             Ok(_) => return Ok(path),
             Err(e) if e.error.kind() == io::ErrorKind::AlreadyExists => {}
             Err(e) => return Err(e.error.into()),

@@ -283,9 +283,11 @@ async fn check_release(source: Source, download: bool) -> Result<String> {
         let origin = crate::transfer::probe(&client, &download_url, Some(expected_bytes)).await?;
         let staging = crate::transfer::fetch(&origin, &root, "update.partial").await?;
         let path = tokio::task::spawn_blocking(move || {
-            let temporary = tempfile::TempPath::try_from_path(staging)?;
+            let temporary = tempfile::TempPath::try_from_path(
+                crate::paths::native_path(&staging)?.into_owned(),
+            )?;
             verify_file(&temporary, expected_bytes, &expected_hash)?;
-            temporary.persist_noclobber(&target)?;
+            temporary.persist_noclobber(crate::paths::native_path(&target)?)?;
             Ok::<_, anyhow::Error>(target)
         })
         .await??;

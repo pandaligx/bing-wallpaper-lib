@@ -169,7 +169,16 @@ async fn download_image(
                 let file = path.clone();
                 tokio::task::spawn_blocking(move || destination.apply(&file, target)).await??;
             }
-            Ok::<_, anyhow::Error>(serde_json::json!({"path":path,"reused":reused}).to_string())
+            // The UI may have selected a different desktop while the file
+            // downloaded. Return native path components so it can apply the
+            // winner through the same folder checks as the local gallery.
+            Ok::<_, anyhow::Error>(
+                serde_json::json!({
+                    "path": path, "reused": reused, "folder":path.parent(),
+                    "name":path.file_name().and_then(|v| v.to_str())
+                })
+                .to_string(),
+            )
         })
         .await
         .map_err(|e| e.to_string())?

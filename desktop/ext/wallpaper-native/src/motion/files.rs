@@ -282,7 +282,8 @@ impl Destination {
         let sha256 = naming::digest(&self.work)?;
         let revision = crate::file_guard::revision(&self.work)?;
         queue::commit(tx)?;
-        let mut temp = tempfile::TempPath::try_from_path(self.work.clone())?;
+        let mut temp =
+            tempfile::TempPath::try_from_path(paths::native_path(&self.work)?.into_owned())?;
         for n in 0..10000 {
             let name = if n == 0 {
                 filename.clone()
@@ -290,7 +291,7 @@ impl Destination {
                 format!("{} ({n}).mp4", filename.trim_end_matches(".mp4"))
             };
             let target = self.root.join(&name);
-            match temp.persist_noclobber(&target) {
+            match temp.persist_noclobber(paths::native_path(&target)?) {
                 Ok(()) => {
                     let receipt = Receipt {
                         key: key.text(),

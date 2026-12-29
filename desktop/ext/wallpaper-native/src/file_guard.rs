@@ -73,8 +73,8 @@ mod win {
                 .chain([0])
                 .collect::<Vec<u16>>()
         };
-        let from = wide(from);
-        let to = wide(to);
+        let from = wide(&crate::paths::native_path(from)?);
+        let to = wide(&crate::paths::native_path(to)?);
         // SAFETY: both buffers are NUL-terminated and kept alive until return.
         // MoveFileW rejects a destination that was concurrently created.
         unsafe { MoveFileW(PCWSTR(from.as_ptr()), PCWSTR(to.as_ptr()))? };

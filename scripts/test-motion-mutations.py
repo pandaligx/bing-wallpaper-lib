@@ -89,6 +89,10 @@ CASES = [
 ]
 if os.name == "nt":
     CASES += [
+        ("long-staging", "naming.rs", "paths::native_temp(temp)?", "temp", "long_spotlight_staging_preserves_the_origin_and_receipt"),
+        ("long-photo", "naming.rs", "paths::native_path(&path)?", "&path", "long_user_filename_does_not_replace_an_existing_photo"),
+        ("long-import", IMPORT, "crate::paths::native_path(&root.join(&name))?", "root.join(&name)", "long_import_keeps_the_existing_video_before_choosing_a_suffix"),
+        ("long-backup", "file_guard.rs", "wide(&crate::paths::native_path(to)?)", "wide(to)", "long_settings_and_staging_paths_are_atomic_and_never_clobber"),
         ("windows-lock-conflict", "schedule.rs", "Some(code) == fs2::lock_contended_error().raw_os_error()", "false", "contended_schedule_lock_is_a_benign_skip_for_os_triggers"),
         ("playback-backoff-reset", "motion/watch.rs", "healthy >= Duration::from_secs(60)", "healthy > Duration::from_secs(60)", "repeated_losses_back_off_with_no_restart_storm"),
         ('retry-cap', 'motion/watch.rs', '_ => 30_000,', '_ => 250,', 'repeated_losses_back_off_with_no_restart_storm'),

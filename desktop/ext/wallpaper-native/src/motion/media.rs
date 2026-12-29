@@ -307,11 +307,11 @@ fn copy_for_player(
         return Ok(target);
     }
     ensure!(!stop.is_cancelled(), "motion.closed");
-    let mut tmp = tempfile::NamedTempFile::new_in(dir)?;
+    let mut tmp = tempfile::NamedTempFile::new_in(crate::paths::native_path(dir)?)?;
     let actual = read_video(src, length, &mut tmp, cancelled)?;
     ensure!(actual == hash, "motion.changed");
     ensure!(!stop.is_cancelled(), "motion.closed");
-    tmp.persist(&target)?;
+    tmp.persist(crate::paths::native_path(&target)?)?;
     Ok(target)
 }
 

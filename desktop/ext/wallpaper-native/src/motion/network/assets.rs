@@ -244,7 +244,9 @@ async fn stream(
             let target = output.to_path_buf();
             tokio::task::spawn_blocking(move || {
                 mp4::file(&path)?;
-                path.persist(target).map_err(|e| e.error)?;
+                crate::paths::native_temp(path)?
+                    .persist(crate::paths::native_path(&target)?)
+                    .map_err(|e| e.error)?;
                 Ok::<_, anyhow::Error>(())
             })
             .await??;

@@ -12,6 +12,7 @@ import { PhotoViewer } from "./PhotoViewer";
 import { deleteLocalFiles, localDeletion, localFolder, page, scanLocalFiles, type LocalDeletion } from "../library";
 import { columns } from "./Gallery";
 import { imagesSuspended } from "../motion";
+import { selectDesktop } from "../desktopSelection";
 import { Action, AlertActions, BackToTop } from "./Action";
 
 function LocalImage(props: {
@@ -222,9 +223,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
   }
   function applyLocal(name: string, monitor?: string) {
     run(async () => {
-      if (monitor === undefined) await Library.applyLocal(name, localFolder());
-      else await Library.applyLocalToMonitor(name, monitor, localFolder());
-      notify(t("Applied"));
+      if (await selectDesktop(monitor).photo(name, localFolder())) notify(t("Applied"));
     });
   }
   const lockBusy = signal(false);

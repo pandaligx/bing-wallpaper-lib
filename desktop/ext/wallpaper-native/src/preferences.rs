@@ -86,10 +86,10 @@ pub(crate) fn edit(dir: &Path, changes: &serde_json::Map<String, Value>) -> Resu
     if let Some(bytes) = original {
         let backup = dir.join("settings.pre-nsh.json");
         if !backup.try_exists()? {
-            let mut temp = tempfile::NamedTempFile::new_in(dir)?;
+            let mut temp = tempfile::NamedTempFile::new_in(paths::native_path(dir)?)?;
             temp.write_all(&bytes)?;
             temp.as_file().sync_all()?;
-            temp.persist_noclobber(backup)?;
+            temp.persist_noclobber(paths::native_path(&backup)?)?;
         }
     }
     paths::write_atomic(

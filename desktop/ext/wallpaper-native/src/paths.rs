@@ -56,9 +56,61 @@ pub fn config_dir() -> Result<PathBuf> {
     )
 }
 
+// tempfile and our Windows no-replace rename call Win32 directly. In a
+// portable process those calls can reject a path which std::fs just wrote.
+// Extend only the I/O arguments. Keep the display name, profile, receipt,
+// and engine's resume key unchanged. Do not resolve links on either side.
+pub(crate) fn native_path(
+    path: &std::path::Path,
+) -> std::io::Result<std::borrow::Cow<'_, std::path::Path>> {
+    use std::borrow::Cow;
+    #[cfg(windows)]
+    {
+        use std::ffi::OsString;
+        use std::os::windows::ffi::{OsStrExt, OsStringExt};
+        use std::path::{Component, Prefix};
+        // The threshold also leaves room for the atomic writer's .tmp name.
+        if path.as_os_str().len() >= 230 || !path.is_absolute() {
+            let absolute = std::path::absolute(path)?;
+            let Some(Component::Prefix(prefix)) = absolute.components().next() else {
+                return Err(std::io::ErrorKind::InvalidInput.into());
+            };
+            let mut extended = OsString::from(r"\\?\");
+            match prefix.kind() {
+                Prefix::Disk(_) => extended.push(&absolute),
+                Prefix::UNC(_, _) => {
+                    extended.push(r"UNC\");
+                    let tail: Vec<_> = absolute.as_os_str().encode_wide().skip(2).collect();
+                    extended.push(OsString::from_wide(&tail));
+                }
+                Prefix::VerbatimDisk(_) | Prefix::VerbatimUNC(_, _) | Prefix::Verbatim(_) => {
+                    return Ok(Cow::Borrowed(path));
+                }
+                Prefix::DeviceNS(_) => return Err(std::io::ErrorKind::InvalidInput.into()),
+            }
+            return Ok(Cow::Owned(PathBuf::from(extended)));
+        }
+    }
+    Ok(Cow::Borrowed(path))
+}
+
+// An engine path can exceed MAX_PATH even when the final photo name is
+// short. Transfer cleanup ownership once, before the first rename attempt.
+pub(crate) fn native_temp(temp: tempfile::TempPath) -> std::io::Result<tempfile::TempPath> {
+    #[cfg(windows)]
+    if let std::borrow::Cow::Owned(extended) = native_path(&temp)? {
+        let converted = tempfile::TempPath::try_from_path(extended)?;
+        let mut old = temp;
+        old.disable_cleanup(true);
+        return Ok(converted);
+    }
+    Ok(temp)
+}
+
 pub fn write_atomic(path: &std::path::Path, data: &[u8]) -> Result<()> {
     use std::io::Write;
-    let mut temp = tempfile::NamedTempFile::new_in(path.parent().context("缺少父目录")?)
+    let destination = native_path(path)?;
+    let mut temp = tempfile::NamedTempFile::new_in(destination.parent().context("缺少父目录")?)
         .with_context(|| format!("创建临时文件以写入 {}", path.display()))?;
     let context = || format!("保存文件 {}", path.display());
     // NamedTempFile::write wraps an OS error in another io::Error with
@@ -72,7 +124,7 @@ pub fn write_atomic(path: &std::path::Path, data: &[u8]) -> Result<()> {
         // Retry the same flushed file on the settings worker. Never delete or
         // truncate the previous settings and never delay the success path.
         for delay in [5, 10, 20, 40, 80, 160] {
-            match temp.persist(path) {
+            match temp.persist(&destination) {
                 Ok(_) => return Ok(()),
                 // ERROR_ACCESS_DENIED, ERROR_SHARING_VIOLATION, ERROR_LOCK_VIOLATION.
                 Err(e) if matches!(e.error.raw_os_error(), Some(5 | 32 | 33)) => {
@@ -83,7 +135,7 @@ pub fn write_atomic(path: &std::path::Path, data: &[u8]) -> Result<()> {
             }
         }
     }
-    temp.persist(path)
+    temp.persist(&destination)
         .map_err(|e| e.error)
         .with_context(context)?;
     Ok(())
@@ -105,4 +157,49 @@ pub(crate) fn bundled_bing() -> String {
         log::error!("{error}");
         String::new()
     })
+}
+
+#[cfg(all(test, windows))]
+mod tests {
+    use super::*;
+    use std::path::Path;
+
+    #[test]
+    fn long_names_are_extended_once_without_following_links() -> Result<()> {
+        let long = "图库".repeat(122);
+        let unc = format!(r"\\server\share\archive\..\{long}\video.mp4");
+        let actual = native_path(Path::new(&unc))?;
+        assert_eq!(
+            actual.as_os_str(),
+            Path::new(&format!(r"\\?\UNC\server\share\{long}\video.mp4")).as_os_str()
+        );
+        assert_eq!(native_path(&actual)?.as_os_str(), actual.as_os_str());
+        let disk = format!("C:/gallery/./{long}/photo.jpg");
+        assert_eq!(
+            native_path(Path::new(&disk))?.as_os_str(),
+            Path::new(&format!(r"\\?\C:\gallery\{long}\photo.jpg")).as_os_str()
+        );
+        let short = Path::new(r"C:\photos\short.jpg");
+        assert!(matches!(native_path(short)?, std::borrow::Cow::Borrowed(_)));
+        Ok(())
+    }
+
+    #[test]
+    fn long_settings_and_staging_paths_are_atomic_and_never_clobber() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let folder = dir.path().join("user".repeat(35)).join("data".repeat(32));
+        std::fs::create_dir_all(&folder)?;
+        let file = folder.join("settings.json");
+        let target = folder.join("original.json");
+        write_atomic(&file, b"first")?;
+        write_atomic(&file, b"last")?;
+        write_atomic(&target, b"unrelated")?;
+        assert!(crate::file_guard::move_new(&file, &target).is_err());
+        assert_eq!(std::fs::read(&target)?, b"unrelated");
+        let backup = folder.join("rollback.json");
+        crate::file_guard::move_new(&file, &backup)?;
+        assert_eq!(std::fs::read(&backup)?, b"last");
+        assert_eq!(std::fs::read_dir(&folder)?.count(), 2);
+        Ok(())
+    }
 }

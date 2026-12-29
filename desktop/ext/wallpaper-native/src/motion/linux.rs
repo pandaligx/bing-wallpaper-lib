@@ -4,7 +4,7 @@ use super::{Choice, Control};
 use anyhow::{Context, Result, ensure};
 use std::{
     env, fs,
-    io::{BufRead, BufReader, Write},
+    io::{BufRead, BufReader, ErrorKind, Read, Write},
     os::unix::{fs::PermissionsExt, net::UnixStream, process::CommandExt},
     path::{Path, PathBuf},
     process::{Child, Command, Stdio},
@@ -144,21 +144,61 @@ struct Ipc(BufReader<UnixStream>);
 impl Ipc {
     fn connect(socket: &Path) -> Result<Self> {
         let s = UnixStream::connect(socket)?;
-        s.set_read_timeout(Some(Duration::from_millis(600)))?;
+        s.set_read_timeout(Some(Duration::from_millis(125)))?;
         s.set_write_timeout(Some(Duration::from_millis(600)))?;
         Ok(Self(BufReader::new(s)))
     }
-    fn request(&mut self, args: serde_json::Value) -> Result<serde_json::Value> {
+    // mpv may publish the socket before it finishes starting its video output.
+    // A socket timeout is a chance to check for stop, not a failed decode. Never
+    // re-send a command or drop a partial UTF-8 line while waiting for its reply.
+    fn request_until(
+        &mut self,
+        args: serde_json::Value,
+        deadline: Instant,
+        control: &Control,
+    ) -> Result<serde_json::Value> {
+        const MAX_LINE: u64 = 256 * 1024;
+        ensure!(
+            Instant::now() < deadline && !control.should_stop(),
+            "motion.decode"
+        );
         let packet = serde_json::json!({"command":args,"request_id":1});
         writeln!(self.0.get_mut(), "{packet}")?;
+        let mut line = Vec::new();
         loop {
-            let mut line = String::new();
-            ensure!(self.0.read_line(&mut line)? > 0, "motion.decode");
-            let msg: serde_json::Value = serde_json::from_str(&line)?;
+            ensure!(
+                Instant::now() < deadline && !control.should_stop(),
+                "motion.decode"
+            );
+            let remaining = MAX_LINE - line.len() as u64;
+            ensure!(remaining > 0, "motion.decode");
+            match self.0.by_ref().take(remaining).read_until(b'\n', &mut line) {
+                Err(e)
+                    if matches!(
+                        e.kind(),
+                        ErrorKind::WouldBlock | ErrorKind::TimedOut | ErrorKind::Interrupted
+                    ) =>
+                {
+                    continue;
+                }
+                Err(e) => return Err(e.into()),
+                Ok(0) => anyhow::bail!("motion.decode"),
+                Ok(_) => ensure!(line.last() == Some(&b'\n'), "motion.decode"),
+            }
+            let msg: serde_json::Value = serde_json::from_slice(&line)?;
             if msg["request_id"] == 1 {
                 return Ok(msg);
             }
+            line.clear();
         }
+    }
+    #[cfg(test)]
+    fn request(&mut self, args: serde_json::Value) -> Result<serde_json::Value> {
+        self.request_until(
+            args,
+            Instant::now() + Duration::from_secs(11),
+            &Control::default(),
+        )
     }
 }
 impl Drop for Ipc {
@@ -199,7 +239,11 @@ pub(super) fn run(
         thread::sleep(Duration::from_millis(75));
     };
     loop {
-        let reply = ipc.request(serde_json::json!(["get_property", "video-params/w"]))?;
+        let reply = ipc.request_until(
+            serde_json::json!(["get_property", "video-params/w"]),
+            start + Duration::from_secs(11),
+            control,
+        )?;
         if reply["data"].as_u64().unwrap_or(0) > 0 {
             break;
         }
@@ -223,7 +267,11 @@ pub(super) fn run(
         }
         let next = control.paused();
         if paused != next {
-            let reply = ipc.request(serde_json::json!(["set_property", "pause", next]))?;
+            let reply = ipc.request_until(
+                serde_json::json!(["set_property", "pause", next]),
+                Instant::now() + Duration::from_secs(3),
+                control,
+            )?;
             ensure!(reply["error"] == "success", "motion.media");
             paused = next;
         }
@@ -236,6 +284,68 @@ pub(super) fn run(
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn cold_player_keeps_one_request_through_partial_replies() -> Result<()> {
+        let (client, mut other) = UnixStream::pair()?;
+        client.set_read_timeout(Some(Duration::from_millis(75)))?;
+        other.set_read_timeout(Some(Duration::from_secs(4)))?;
+        let mut ipc = Ipc(BufReader::new(client));
+        thread::scope(|scope| -> Result<()> {
+            let receiver = scope.spawn(move || -> Result<()> {
+                let mut line = String::new();
+                BufReader::new(&other).read_line(&mut line)?;
+                let packet: serde_json::Value = serde_json::from_str(&line)?;
+                assert_eq!(packet["command"], json!(["get_property", "video-params/w"]));
+                other.write_all(b"{\"event\":\"start-file\"}\n{\"data\":6")?;
+                thread::sleep(Duration::from_millis(750));
+                other.write_all(b"40,\"request_id\":1,\"error\":\"success\"}\n")?;
+                line.clear();
+                BufReader::new(&other).read_line(&mut line)?;
+                assert_eq!(
+                    serde_json::from_str::<serde_json::Value>(&line)?["command"],
+                    json!(["quit"])
+                );
+                Ok(())
+            });
+            let reply = ipc.request(json!(["get_property", "video-params/w"]));
+            drop(ipc);
+            assert_eq!(reply?["data"], 640);
+            receiver.join().unwrap()
+        })
+    }
+
+    #[test]
+    fn stalled_provider_obeys_stop_and_deadline() -> Result<()> {
+        for stop in [true, false] {
+            let (client, _other) = UnixStream::pair()?;
+            client.set_read_timeout(Some(Duration::from_millis(75)))?;
+            let mut ipc = Ipc(BufReader::new(client));
+            let control = Control::default();
+            let started = Instant::now();
+            let budget = if stop {
+                Duration::from_secs(10)
+            } else {
+                Duration::from_millis(230)
+            };
+            thread::scope(|scope| {
+                if stop {
+                    scope.spawn(|| {
+                        thread::sleep(Duration::from_millis(180));
+                        control
+                            .quit
+                            .store(true, std::sync::atomic::Ordering::Release);
+                    });
+                }
+                let result =
+                    ipc.request_until(json!(["get_property", "pid"]), started + budget, &control);
+                assert_eq!(result.unwrap_err().to_string(), "motion.decode");
+            });
+            assert!(started.elapsed() >= Duration::from_millis(180));
+            assert!(started.elapsed() < Duration::from_secs(5));
+        }
+        Ok(())
+    }
 
     #[test]
     #[ignore = "Disposable X11 session with mpv, xwinwrap and a silent fixture"]

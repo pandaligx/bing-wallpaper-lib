@@ -3,6 +3,7 @@ export type { Photo, Update, Job, Transfer } from "./contracts";
 import { computed, linkedSignal, signal } from "nsh";
 import { Library, Motion } from "wallpaper-native";
 import { applyVideo, offerPlayer, friendly, localVideoKeys, localVersion, motionError, motionHidden, player, refreshPlayer } from "./motion";
+import { selectDesktop } from "./desktopSelection";
 import { Application } from "nsh/desktop";
 import { applied, isError, notify, reportError, t } from "./preferences";
 export { status } from "./preferences";
@@ -227,7 +228,7 @@ export function favorite(photo: Photo) {
 
 export const jobs = signal<Job[]>([]);
 let workers = 0;
-const pending: Job[] = [];
+const pending: (Job & { selection?: ReturnType<typeof selectDesktop> })[] = [];
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
 let dirty = false;
 let writing: Promise<void> | null = null;
@@ -334,23 +335,23 @@ async function worker() {
         const result = JSON.parse(
           job.photo.video ? await Motion.download(date)
           : job.apply === "lockScreen" ? await Library.downloadToLockScreen(date)
-          : job.apply && job.monitor !== undefined
-            ? await Library.downloadToMonitor(date, job.monitor)
-            : await Library.download(date, job.apply),
+          : await Library.download(date, false),
         );
         change(date, { state: result.reused ? "Skipped" : "Done", path: result.path });
+        const selection = job.selection;
         if (job.photo.video) {
           localVideoKeys.update(known => new Set(known).add(date));
           localVersion.update(v => v + 1);
-          if (job.apply === true) {
+          if (selection?.current()) {
             try {
-              await applyVideo(date, job.monitor);
+              if (!await selection.run(id => applyVideo(date, id))) continue;
               applied.set(true);
               notify(t("Applied"));
             } catch (error) {
+              if (!selection.current()) continue;
               // Keep a successful original even on a system with no HEVC decoder.
               const retry = async () => {
-                await applyVideo(date,job.monitor);
+                if (!await selection.run(id => applyVideo(date, id))) return;
                 change(date,{error:undefined});
                 applied.set(true);
                 notify(t("Applied"));
@@ -361,12 +362,20 @@ async function worker() {
                 motionError(error, () => void retry().catch(motionError));
               }
             }
-          } else if (!pending.length && !isError()) notify(result.path);
+          } else if (!job.apply && !pending.length && !isError()) notify(result.path);
         } else if (job.apply === "lockScreen") notify(t("Lock screen updated"));
-        else if (job.apply) {
-          if (player().key || player().restorePending) void refreshPlayer().catch(motionError);
-          applied.set(true);
-          notify(t("Applied"));
+        else if (selection) {
+          try {
+            if (!await selection.photo(result.name, result.folder)) continue;
+            if (player().key || player().restorePending) void refreshPlayer().catch(motionError);
+            applied.set(true);
+            notify(t("Applied"));
+          } catch (error) {
+            // Applying the image can fail independently of a verified transfer.
+            if (!selection.current()) continue;
+            change(date, { error: String(error) });
+            reportError(error);
+          }
         } else if (!pending.length && !isError()) notify(result.path);
       } catch (err) {
         if (String(err).includes("queue:paused")) change(date, { state: "Pause" });
@@ -412,7 +421,11 @@ function enqueueRequests(requests: Pick<Job,"photo"|"apply"|"monitor">[]) {
   const added = new Set(add.map((j) => photoKey(j.photo)));
   jobs.update((list) => [...add, ...list.filter((j) => !added.has(photoKey(j.photo)))]);
   saveHistory();
-  pending.push(...add);
+  for (const job of add) {
+    pending.push(job.apply === true
+      ? { ...job, selection: selectDesktop(job.monitor, !!job.photo.video) }
+      : job);
+  }
   while (workers < 4 && pending.length) void worker();
 }
 const stopping = new Set<string>();

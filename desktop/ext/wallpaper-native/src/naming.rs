@@ -333,9 +333,10 @@ impl Output {
     /// and identical templates may be finishing on different worker threads.
     pub(crate) fn publish(
         &self,
-        mut temp: TempPath,
+        temp: TempPath,
         control: &tokio::sync::watch::Sender<queue::State>,
     ) -> Result<PathBuf> {
+        let mut temp = paths::native_temp(temp)?;
         let sha256 = digest(&temp)?;
         ensure!(
             self.expected.as_ref().is_none_or(|s| s == &sha256),
@@ -368,7 +369,7 @@ impl Output {
             if local_thumbnails::is_downloading(&path) || path.symlink_metadata().is_ok() {
                 continue;
             }
-            match temp.persist_noclobber(&path) {
+            match temp.persist_noclobber(paths::native_path(&path)?) {
                 Ok(()) => {
                     if let Ok(mut hint) = HINT.lock() {
                         *hint = Some((self.path.clone(), n + 1));
@@ -398,7 +399,10 @@ impl Output {
                 Err(error) if error.error.kind() == io::ErrorKind::AlreadyExists => {
                     temp = error.path
                 }
-                Err(error) => return Err(error.error).context("无法保存下载的壁纸"),
+                Err(error) => {
+                    return Err(error.error)
+                        .with_context(|| format!("无法保存下载的壁纸 {}", path.display()));
+                }
             }
         }
         bail!("同名文件过多，请在命名规则中加入日期或标题")
@@ -526,6 +530,72 @@ mod tests {
             .into_temp_path();
         fs::write(&temp, payload).unwrap();
         temp
+    }
+
+    #[cfg(windows)]
+    fn long_gallery(dir: &Path, target: usize) -> Result<PathBuf> {
+        use std::os::windows::ffi::OsStrExt;
+        let mut root = dir.to_path_buf();
+        let length = |p: &Path| p.as_os_str().encode_wide().count();
+        while length(&root) < target {
+            root.push("图库".repeat(((target - length(&root)) / 2).clamp(1, 32)));
+        }
+        fs::create_dir_all(root.join(".bing-downloads"))?;
+        Ok(root)
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn long_spotlight_staging_preserves_the_origin_and_receipt() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let payload = b"verified 4k JPEG placeholder";
+        let mut photo = spotlight::entry(ISSUE_SIX)?;
+        photo.id = format!("spotlight-{:x}", Sha256::digest(payload));
+        for size in [70, 148, 192, 278] {
+            let root = long_gallery(dir.path(), size)?;
+            let input = root
+                .join(".bing-downloads")
+                .join(format!("{}-res.cdn.office.net.part", photo.id));
+            fs::write(&input, payload)?;
+            let target = Output::plan(
+                &root,
+                &ImageSource::Spotlight(photo.clone()),
+                "",
+                Original,
+                None,
+            )?;
+            let (control, _) = tokio::sync::watch::channel(queue::State::Running);
+            let result = target.publish(TempPath::try_from_path(&input)?, &control);
+            println!(
+                "input={} target={} result={:?}",
+                input.to_string_lossy().encode_utf16().count(),
+                target.path.to_string_lossy().encode_utf16().count(),
+                result.as_ref().err()
+            );
+            let saved = result?;
+            assert_eq!(saved, target.path);
+            assert!(!input.try_exists()?);
+            assert_eq!(fs::read(&saved)?, payload);
+            assert_eq!(target.existing(), Some(saved.clone()));
+            assert_eq!(local_original(&root, &photo), saved);
+        }
+        Ok(())
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn long_user_filename_does_not_replace_an_existing_photo() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let root = long_gallery(dir.path(), 182)?;
+        let title = "video".repeat(22);
+        let target = Output::plan(&root, &bing(), &title, FourK, None)?;
+        fs::write(&target.path, b"keep me")?;
+        let (control, _) = tokio::sync::watch::channel(queue::State::Running);
+        let result = target.publish(incoming(&root, b"original"), &control)?;
+        assert_eq!(result, root.join(format!("{title} (2).jpg")));
+        assert_eq!(fs::read(&target.path)?, b"keep me");
+        assert_eq!(target.existing(), Some(result));
+        Ok(())
     }
 
     #[test]

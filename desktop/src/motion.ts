@@ -4,6 +4,7 @@ import { effect, signal } from "nsh";
 import { Library, Motion } from "wallpaper-native";
 import { FileDialog } from "nsh/desktop";
 import { applied, notify, reportError, t } from "./preferences";
+import { cancelPendingVideo, selectDesktop } from "./desktopSelection";
 
 
 export const player = signal<DesktopState>({ available: false, individual: false });
@@ -105,13 +106,15 @@ export async function importVideos(openLocal: () => boolean, dropped?: string[])
 }
 export async function setLocalVideo(key:string, display?:string) {
   if (playerBusy()) return;
+  const selection = selectDesktop(display, true);
   const play = async () => {
-    await applyVideo(key,display);
+    if (!await selection.run(id => applyVideo(key, id))) return;
     applied.set(true);
     notify(t("Applied"));
   };
   try { await play(); }
   catch (error) {
+    if (!selection.current()) return;
     if (!offerPlayer(error, {reason:"desktop",resume:play})) motionError(error, () => void play().catch(motionError));
   }
 }
@@ -146,6 +149,7 @@ export function watchPlayer() {
 }
 export async function controlPlayer(stop: boolean) {
   if (playerBusy()) return;
+  cancelPendingVideo();
   playerBusy.set(true);
   try {
     if (stop) await Motion.stop();

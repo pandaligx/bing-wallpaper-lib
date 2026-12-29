@@ -540,6 +540,90 @@ test("Local card and preview share one safe dialog, guard the active video and s
   expect(f.downloads).toEqual([]);
 });
 
+test("a late static download must not replace a newer live desktop", async () => {
+  const f = fixture();
+  const applied: string[] = [];
+  const completed: string[] = [];
+  let finish!: () => void;
+  const blocked = new Promise<void>(resolve => { finish = resolve; });
+  let started = false;
+  const modules = {"wallpaper-native":{
+    ...f.modules["wallpaper-native"],
+    "Library.canApplyWallpaper":true,
+    "Library.download":async (date:string, apply:boolean) => {
+      started = true;
+      await blocked;
+      if (apply) applied.push(date);
+      return JSON.stringify({ path:"fixture/bing.jpg", name:"bing.jpg", folder:"fixture", reused:false });
+    },
+    "Library.applyLocal":(name:string) => { applied.push(name); },
+    "Library.applyLocalToMonitor":(name:string) => { applied.push(name); },
+    "Library.finishDownload":(key:string) => { completed.push(key); },
+  }};
+  const app = await open("./App.tsx",{width:1100,height:740,platform:"windows",locale:"en-US",modules});
+  await app.waitFor("latest-photo");
+  await app.press("hero-apply-" + photo.date);
+  await app.waitUntil(() => started);
+  await app.press("collection-motion");
+  await app.waitFor("motion-card-home-0");
+  await app.press("motion-card-home-0");
+  await app.waitFor("motion-apply");
+  await app.press("motion-apply");
+  await app.waitUntil(() => completed.includes(id));
+  finish();
+  await app.waitUntil(() => completed.includes(photo.date));
+  expect(f.applied).toEqual([id]);
+  expect(applied).toEqual([]);
+  await app.waitUntil(() => JSON.parse(f.history()).length === 2 &&
+    JSON.parse(f.history()).every((row:{path?:string}) => !!row.path));
+});
+
+for (const stop of [false,true]) {
+  test("a late video download respects the newer " + (stop ? "stop command" : "desktop selection"), async () => {
+    const f = fixture();
+    const second = "motion:217:4k:home-1";
+    let finish!: () => void;
+    const blocked = new Promise<void>(resolve => {finish = resolve;});
+    const native = f.modules["wallpaper-native"];
+    const completed: string[] = [];
+    const modules = {"wallpaper-native":{
+      ...native,
+      "Motion.download":async (key: string) => {
+        const result = native["Motion.download"](key);
+        if (key === id) await blocked;
+        return result;
+      },
+      "Library.finishDownload":(key: string) => { completed.push(key); },
+    }};
+    const app = await open("./App.tsx",{width:1100,height:740,platform:"windows",locale:"en-US",modules});
+    await app.waitFor("latest-photo");
+    await app.press("collection-motion");
+    await app.waitFor("motion-card-home-0");
+    await app.press("motion-card-home-0");
+    await app.waitFor("motion-apply");
+    await app.press("motion-apply");
+    await app.waitUntil(() => f.downloads.length === 1);
+    await app.press("motion-next");
+    await app.waitUntil(() => f.opens.includes("home-1"));
+    await app.waitFor("motion-apply");
+    await app.press("motion-apply");
+    await app.waitUntil(() => completed.includes(second));
+    await app.press("motion-close");
+    await app.waitFor("motion-desktop-stop");
+    if (stop) {
+      await app.press("motion-desktop-stop");
+      await app.waitFor("motion-desktop-stop",{state:"gone"});
+    }
+    finish();
+    await app.waitUntil(() => completed.includes(id));
+    expect(f.downloads).toEqual([id,second]);
+    expect(f.applied).toEqual([second]);
+    expect(!!app.layout("motion-desktop-stop")).toBe(!stop);
+    await app.waitUntil(() => JSON.parse(f.history()).length === 2 &&
+      JSON.parse(f.history()).every((row:{path?:string}) => !!row.path));
+  });
+}
+
 test("a second click cannot requeue the committed video while the player is opening",async()=>{
   const f = fixture();
   let started = false;

@@ -128,14 +128,15 @@ pub(crate) fn read_video(
     Ok(format!("{:x}", sha.finalize()))
 }
 
-fn deliver(mut temp: tempfile::TempPath, root: &Path, stem: &str, ext: &str) -> Result<String> {
+fn deliver(temp: tempfile::TempPath, root: &Path, stem: &str, ext: &str) -> Result<String> {
+    let mut temp = crate::paths::native_temp(temp)?;
     for n in 0..10000 {
         let name = if n == 0 {
             format!("{stem}.{ext}")
         } else {
             format!("{stem} ({n}).{ext}")
         };
-        match temp.persist_noclobber(root.join(&name)) {
+        match temp.persist_noclobber(crate::paths::native_path(&root.join(&name))?) {
             Ok(_) => return Ok(name),
             Err(e) if e.error.kind() == std::io::ErrorKind::AlreadyExists => temp = e.path,
             Err(e) => return Err(e.error.into()),
@@ -247,6 +248,27 @@ mod tests {
             download_dir: Some(dir.to_path_buf()),
             ..Default::default()
         }
+    }
+
+    #[test]
+    #[cfg(windows)]
+    fn long_import_keeps_the_existing_video_before_choosing_a_suffix() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let root = dir
+            .path()
+            .join("视频".repeat(40))
+            .join("library".repeat(14));
+        fs::create_dir_all(&root)?;
+        let stem = "clip".repeat(24);
+        let name = format!("{stem}.mp4");
+        fs::write(root.join(&name), b"existing")?;
+        let file = tempfile::NamedTempFile::new_in(&root)?.into_temp_path();
+        fs::write(&file, b"verified content")?;
+        let actual = deliver(file, &root, &stem, "mp4")?;
+        assert_eq!(actual, format!("{stem} (1).mp4"));
+        assert_eq!(fs::read(root.join(name))?, b"existing");
+        assert_eq!(fs::read(root.join(actual))?, b"verified content");
+        Ok(())
     }
 
     #[test]
