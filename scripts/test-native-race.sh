@@ -16,7 +16,13 @@ rustup toolchain install nightly --profile minimal --component rust-src
   uname -smr
   rustc +nightly -Vv
   cargo +nightly --version
-  cat /proc/sys/vm/mmap_rnd_bits
+  # Some hosted kernels restrict this diagnostic to root. Never change the
+  # host configuration. The positive control below checks TSan itself.
+  if bits=$(cat /proc/sys/vm/mmap_rnd_bits 2>/dev/null); then
+    printf 'mmap_rnd_bits=%s\n' "$bits"
+  else
+    echo 'mmap_rnd_bits=unavailable'
+  fi
   sha256sum desktop/ext/wallpaper-native/Cargo.lock
 } | tee "$report/toolchain.log"
 
@@ -42,6 +48,7 @@ export TSAN_OPTIONS=halt_on_error=1:exitcode=66
 rustc +nightly --edition 2024 --target "$target" -g -Zsanitizer=thread "$work/control.rs" -o "$work/control"
 status=0
 "$work/control" >"$report/positive-control.log" 2>&1 || status=$?
+printf 'positive control exit=%s\n' "$status" | tee -a "$report/toolchain.log"
 if [[ $status != 66 ]] || ! grep -Fq 'ThreadSanitizer: data race' "$report/positive-control.log"; then
   cat "$report/positive-control.log"
   exit 1

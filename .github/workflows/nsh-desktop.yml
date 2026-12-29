@@ -6,6 +6,10 @@ on:
         description: "Only retest an unchanged Linux package (original run ID and AppImage SHA-256 separated by a colon)"
         type: string
         default: ""
+      race_only:
+        description: "Diagnose the Linux race detector on the 0.3.6 development branch, without packaging"
+        type: boolean
+        default: false
       distribution:
         description: Build signed production artifacts from a version tag
         type: boolean
@@ -33,7 +37,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   package:
-    if: inputs.offline_recheck == '' || inputs.distribution
+    if: >-
+      inputs.distribution || (inputs.offline_recheck == '' &&
+      !(inputs.race_only && github.ref == 'refs/heads/codex/motion-wallpapers-036'))
     strategy:
       fail-fast: false
       matrix:
@@ -386,7 +392,11 @@ jobs:
 
   native-race:
     needs: [package, offline-appimage, daily-settings, installed-desktops, classic-migration, packaged-library]
-    if: github.ref == 'refs/heads/codex/motion-wallpapers-036' && github.event_name == 'workflow_dispatch' && !inputs.distribution
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/codex/motion-wallpapers-036' &&
+      github.event_name == 'workflow_dispatch' && !inputs.distribution && inputs.offline_recheck == '' &&
+      ((inputs.race_only && needs.package.result == 'skipped') ||
+      (!inputs.race_only && success() && needs.package.result == 'success'))
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
