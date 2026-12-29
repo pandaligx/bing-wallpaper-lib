@@ -101,7 +101,8 @@
       "markets": [
         "BR",
         "CN",
-        "JP"
+        "JP",
+        "MX"
       ],
       "title": "美丽的稻田",
       "description": "大米是全球过半人口的主食，印度尼西亚也不例外。该国不仅是世界人口第四大国，同时也是全球第四大稻米生产国，大规模种植这种微小谷物，年产量高达 5,500 万吨。和许多丘陵稻米产区一样，这里的稻田呈阶梯状分布，依靠雨水流动和重力完成大部分灌溉工作。在苏门答腊岛 (Sumatra) 明古鲁省 (Bengkulu Province)，许多农民采用一种结合牲畜的资源循环利用系统：牛群以水稻植株的草质稻秆为食，而其产生的粪便则成为农田的天然肥料。",
@@ -117,6 +118,7 @@
       "markets": [
         "BE",
         "KR",
+        "MX",
         "US",
         "ZA"
       ],
@@ -159,10 +161,11 @@
     {
       "id": "spotlight-5b2725d256a470e2a7942b218b7410c109df48388d4047c40bf9c36c90cab06a",
       "date": "2026-12-18",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e3918394-485b-1de8-b481-743e377b085c_desktop-b027_ds_seattleskyline_gettyimages-2054239183_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0c1e023a-1a80-995b-8975-7fd06ecb1519_desktop-b027_ds_seattleskyline_gettyimages-2054239183_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "FR",
         "KR"
       ],
@@ -996,13 +999,14 @@
     {
       "id": "spotlight-a4cb4c37380279e51f872d0d36d60c66261a132894b399cd3457f8c27e6ef08e",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d5658b4d-ad5a-13ae-8902-4ca282c818e9_desktop-b023_ds_paintedstorkindia_gettyimages-1368460815_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8e877dd4-b4b4-ade7-ad3c-ebbb932804fb_desktop-b023_ds_paintedstorkindia_gettyimages-1368460815_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CA",
         "CN",
         "FR",
+        "IT",
         "JP",
         "US"
       ],
@@ -1892,7 +1896,7 @@
     {
       "id": "spotlight-620e5de017569a598764f1ced5f764a02c1dbcaf63065317d2dacf804292cf17",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/dc49455b-beb8-f1ba-331d-fb6fab9eba37_desktop-b024_ds_pointreyesca_superstock_7105-70370823_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6d175af5-5e6e-fdf4-23e3-15e2f267c592_desktop-b024_ds_pointreyesca_superstock_7105-70370823_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -2571,6 +2575,7 @@
         "BE",
         "CA",
         "CN",
+        "MX",
         "NL",
         "US"
       ],
@@ -2752,7 +2757,8 @@
       "height": 2160,
       "markets": [
         "CN",
-        "US"
+        "US",
+        "ZA"
       ],
       "card": "c9bf974f81ac5f66c8453b1b55fad7cb67125f3ac829241fa439f40d5f69862b"
     },
@@ -3116,12 +3122,13 @@
       "title": "Puma power",
       "description": "What we call the species Puma concolor depends on where we live. In North America, these cats are usually called cougars or mountain lions. Here in South America's Torres del Paine National Park, they're pumas. This national park stretches across 935 square miles in the southern Patagonia region of Chile and provides a great habitat for pumas, which hunt guanacos and the other deer-like ruminants that munch on the grassy plains of the park. Scientists frequent Torres del Paine to study the pumas, as the large population presents a good opportunity for easy observation.",
       "copyright": "© Jami Tarris / Stone / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/efc8e99e-45b9-4f4e-a84c-77237cddf51f_desktop-b022_ds_pumachile_gettyimages-520929694_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ce117e99-ca06-ffea-52d7-ab08fe9792ed_desktop-b022_ds_pumachile_gettyimages-520929694_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
         "ES",
+        "IT",
         "MX",
         "NL",
         "NO",
@@ -3400,6 +3407,7 @@
         "AT",
         "CH",
         "FR",
+        "IT",
         "US"
       ],
       "card": "ffeddd4a5628e378dd18e9188c951557ff1639c1b01e8651b01176ce09fce53b"
@@ -3552,7 +3560,7 @@
       "title": "辫状水域上的桥梁",
       "description": "Markarfljót 河蜿蜒流经冰岛南部高地，在火山平原上冲刷出一条辫状河道。这张鸟瞰图捕捉到了这条河的众多汊道，以及横跨在其上的桥梁，桥址靠近名为索斯莫克 (Þórsmörk) 的偏远山谷 - 此地以北欧神话中的雷神托尔 (Thor) 命名。Markarfljót 河由冰川融水供水，两侧是崎岖的地形，既是自然奇观，也是串联起冰岛壮丽地貌的至关重要的纽带。穿过这座桥的游客通常会前往塞里雅兰瀑布 (Seljalandsfoss)，该瀑布从一个洞穴口倾泻而下，那些敢于冒险进入洞内的人将欣赏到令人惊叹的壮丽美景。",
       "copyright": "© HRAUN / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0dd24dc0-6ed9-1697-e511-b942fa698051_desktop-b022_ds_markarfljotriveraerial_gettyimages-1071052284_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3c56362b-a3cd-0e55-fc00-fd474c4c201a_desktop-b022_ds_markarfljotriveraerial_gettyimages-1071052284_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3561,7 +3569,8 @@
         "JP",
         "NO",
         "SE",
-        "US"
+        "US",
+        "ZA"
       ],
       "card": "3c9e9f7f465eaf12616d28ce33b71d5a0b63c06cc229c0106a78661fc35e795c"
     },
@@ -4320,7 +4329,7 @@
       "title": "An Old Town aglow",
       "description": "Streetlights brighten the byways and plazas of this pleasant peninsula-on-a-peninsula-on-a-peninsula. Rovinj, Croatia, is encircled by the mild Adriatic Sea on the west coast of Istria, a large peninsula jutting off the much larger Balkan Peninsula. Perusing the Old Town's many streets and alleys, you'll hear chitchat in Croatian, a bit of Italian, and maybe even a smidge of Istriot—a now-rare Romance language once widely spoken in this diverse region of Europe.",
       "copyright": "© Vicki Jauron, Babylon and Beyond Photography / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f19d42d7-cb24-d6a0-6ad2-fce42d78f414_desktop-b017_ds_rovinjoldtowncroatia_gettyimages-1698558920_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/77c912a2-a46d-1a18-1371-d3b4c1e6084e_desktop-b017_ds_rovinjoldtowncroatia_gettyimages-1698558920_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -4663,7 +4672,7 @@
       "title": "在我们中间潜行？",
       "description": "这种猫科动物行踪隐秘且多在黄昏时分活动，因此难得一见。但你看不到它们，并不意味着它们不存在。短尾猫的栖息地几乎遍及整个美国，加上墨西哥的大部分地区以及加拿大的一大片地区。因此，如果你住在北美洲，短尾猫很可能就在你的后院潜行 - 实际情况可能真的是这样。虽然这种动物大多生活在荒野深处，但越来越多的短尾猫开始在市区郊外的林地安家。",
       "copyright": "© Kevin Schafer / The Image Bank / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c842e279-c382-dec0-a0c6-efa13fc9e8b3_desktop-b018_ds_bobcatuintanf_gettyimages-128114147_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9567bf1f-9742-5952-77ac-423d53885529_desktop-b018_ds_bobcatuintanf_gettyimages-128114147_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5531,11 +5540,12 @@
       "title": "An Arctic archipelago",
       "description": "At any time of the year, the Lofoten archipelago is a fantastic panorama of craggy peaks, steep cliffs, scattered islands, and gem-like water. The scene gets even more unearthly when autumn and the first snows arrive. Cod fishing is still a key industry here in the Lofoten area of northwestern Norway, but tourism is a growing trade, even after the summer crowds have departed. A series of bridges (one of which is seen in our image) connect the area's small, isolated fishing villages, and they also help visitors explore this extraordinary landscape no matter the season.",
       "copyright": "© den-belitsky / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0575e2e5-45dc-dbc8-58e1-6c3b8f52e067_desktop-b023_ds_lofotenmountainbridge_gettyimages-1783928015_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/329994c0-538c-6d6e-d476-a45bf6925dc2_desktop-b023_ds_lofotenmountainbridge_gettyimages-1783928015_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CH",
+        "CN",
         "HK",
         "NL",
         "US"
@@ -5839,7 +5849,7 @@
       "title": "奇妙的金刚鹦鹉",
       "description": "图中这只五彩金刚鹦鹉拍摄于伯利兹，其分布范围从墨西哥南部延伸到玻利维亚。虽然由于栖息地破坏或被捕捉用于宠物交易，这种鸟从一些地方消失了，但在其大部分分布区域内，它们仍然较为常见。此外，它们很容易辨认：与普通鹦鹉不同的是，金刚鹦鹉的面部有白色或浅色斑块，如果算上其标志性尾羽，体长可达近 1 米。甚至在佛罗里达州等一些更靠北的地方，也能发现它们的身影 - 一些逃逸的外来宠物物种已经在这些地区形成了野生种群，五彩金刚鹦鹉就是其中之一。",
       "copyright": "© Kevin Schafer / The Image Bank / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4c5e916e-94c4-7d07-6e13-e1654b6c96f8_desktop-b018_ds_scarletmacaw_gettyimages-490367-001_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0aa0476f-a7ef-9c8c-1cf8-427804648a7f_desktop-b018_ds_scarletmacaw_gettyimages-490367-001_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5847,7 +5857,8 @@
         "CN",
         "JP",
         "KR",
-        "US"
+        "US",
+        "ZA"
       ],
       "card": "4ddc1befebc45c45c4d0094b890033f6d65e840e9c46d30746a8468cdde251e2"
     },
@@ -5910,13 +5921,14 @@
       "title": "Neiges écossaises",
       "description": "Réfléchissant des nuages en forme de meringues avec pour toile de fond les sommets saupoudrés de sucre glace de la chaîne des Cairngorm, le Loch Morlich est l’endroit rêvé pour observer la nature écossaise. À cette période de l’année, le parc national des Cairngorms peut connaître certains des hivers les plus rigoureux de Grande-Bretagne. Ses hauts plateaux sont alors soumis à de fortes chutes de neige et de brusques variations météorologiques. Bien que l’on puisse trouver quelques lochs plus vastes parmi les sommets éloignés du parc, le Morlich est particulièrement apprécié pour sa facilité d’accès et sa largeur, qui en font une destination prisée pour des sports nautiques comme la planche à voile, lorsque le temps le permet.",
       "copyright": "© Westend61 / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/df0c8da7-6496-1603-f1c5-4431bfc2fc4e_desktop-b024_ds_lochmorlichscotland_gettyimages-1140200273_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a8e91376-f485-c704-9864-45cdc2fe1341_desktop-b024_ds_lochmorlichscotland_gettyimages-1140200273_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
         "CN",
-        "ES"
+        "ES",
+        "JP"
       ],
       "card": "4ddc1befebc45c45c4d0094b890033f6d65e840e9c46d30746a8468cdde251e2"
     },
@@ -6077,7 +6089,7 @@
       "title": "渴了吗？",
       "description": "不妨将这张汹涌的阿尔卑斯山急流照片保存下来，每天提醒你补充水分。我们眼前的河流名为 Gelgia，从马尔莫雷拉湖奔涌而下，该湖是位于瑞士格劳宾登州高海拔地区的水库。瑞士素有“欧洲水塔”之称，拥有巨大的淡水储量，占欧洲大陆饮用水供应量的 6%。除此之外，欧洲最重要的两条城市河流 - 莱茵河和罗讷河 - 均发源于瑞士，其源头都是像 Gelgia 河这样的不起眼的山间溪流。",
       "copyright": "© Abstract Aerial Art / Digital Vision / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/fcb2c947-6dab-8ab1-c50d-a13d30350618_desktop-b019_ds_laidamarmorera_gettyimages-1166021145_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0c80096d-03ab-7162-8d56-6b1d7cc9355b_desktop-b019_ds_laidamarmorera_gettyimages-1166021145_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -6489,13 +6501,14 @@
       "title": "Small Isles, big views",
       "description": "We're both seeing and standing on the Small Isles – so known even though they make many of the Hebrides' rocky islets and outcrops look even tinier. Standing on the long, flat tidelands of the isle of Eigg, we're seeing the distant sawtooth hills of its big sister Rùm. These two, plus a handful of smaller islands, form an archipelago that's home to about 150 people. A remote region indeed, but it's hardly Robinson Crusoe for these scrappy Scots: the Small Isles lie near Great Britain's westernmost tip, so ferries from the mainland make regular trips.",
       "copyright": "© andiz275 / Adobe Stock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3ac7792e-c1ce-c6c5-3b5d-72c8650d98c0_desktop-b017_ds_isleofrumscotland_gettyimages-1193132257_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/59af6379-0ef7-5931-f101-a437e6adf2b8_desktop-b017_ds_isleofrumscotland_gettyimages-1193132257_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "GB",
         "HK",
+        "IT",
         "TW",
         "US"
       ],
@@ -6526,12 +6539,13 @@
       "title": "从火山喷发到生态胜景",
       "description": "这片“冰与火之地”同样水意盎然，环绕峡湾海岸的大海只是其中一部分。画面中这片弯钩状沙嘴，从米湖 (Mývatn) 众多形状奇特的湖中小岛之一延伸而出。米湖是冰岛北部的一处浅水湖泊，地处大型火山克拉夫拉 (Krafla) 的荫庇之下，约于 2,300 年前由一次玄武岩喷发形成；湖内与湖畔遍布大小不一的无根火山锥，既有巨大的凹陷坑，也有丘疹状小巧的凸起丘。这里不只是地质爱好者的胜地，观鸟者、垂钓爱好者与运动爱好者同样能在此寻得乐趣：数十种鸭类常年栖息于此，鳟鱼与三文鱼的垂钓体验极佳，每年夏天还会举办环绕米湖岸线的马拉松赛事。",
       "copyright": "© Perszing1982 / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0118adef-30cd-ac71-73b8-7d572fdc811d_desktop-b027_ds_myvatniceland_gettyimages-1175510930_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/724125ae-4fcb-6253-8382-a640183e046a_desktop-b027_ds_myvatniceland_gettyimages-1175510930_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "FR",
+        "MX",
         "NL",
         "TW",
         "US"
