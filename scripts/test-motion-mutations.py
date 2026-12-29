@@ -162,9 +162,13 @@ def exercise(directory, report):
         finally:
             source.write_bytes(original)
         failed = f"::{test} ... FAILED" in output and "test result: FAILED" in output
+        details = output.partition("panicked at ")[2].splitlines()
+        if not details:
+            # A test returning Result reports its assertion via the test harness.
+            details = [line for line in output.splitlines() if line.startswith("Error: ")]
         if status is None:
             result = "timeout"
-        elif status and failed and "0 passed; 1 failed" in output:
+        elif status == 101 and failed and "0 passed; 1 failed" in output and details:
             result = "killed"
         elif not status and f"::{test} ... ok" in output:
             result = "survived"
@@ -172,7 +176,6 @@ def exercise(directory, report):
             result = "build-error"
         else:
             result = "inconclusive"
-        details = output.partition("panicked at ")[2].splitlines()
         rows.append(dict(name=name, file=file, test=test, result=result,
                          mutated_sha256=hashlib.sha256(mutant).hexdigest(),
                          diagnostic=" ".join(details[:2]).replace(str(directory), "<test>")[:500],
