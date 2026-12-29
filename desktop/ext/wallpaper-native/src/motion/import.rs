@@ -1,7 +1,7 @@
 //! Import a user-selected video into the same library as completed downloads.
 //! Source files are read-only. A receipt never contains an arbitrary source path.
 use super::{Card, Clip, Destination, Key, Receipt, Track, folder, load, mp4};
-use crate::{naming, paths, settings::AppSettings};
+use crate::{naming, settings::AppSettings};
 use anyhow::{Context, Result, ensure};
 use sha2::{Digest, Sha256};
 use std::{
@@ -33,7 +33,14 @@ pub(super) fn ordinary(meta: &fs::Metadata) -> bool {
 /// Native dialogs return paths. Desktop drops arrive as percent-escaped local
 /// file URIs. Never follow a browser URL or a remote drag target.
 pub(crate) fn selected_path(raw: &str) -> Result<std::path::PathBuf> {
-    let path = if raw.starts_with("file:") {
+    let path = if let Some(uri) = raw.strip_prefix("file:") {
+        // The URL parser collapses file:////server/share to file:///server/share.
+        // POSIX then considers it a valid absolute path. Inspect the original
+        // separators before normalization, and the decoded local path below.
+        ensure!(
+            !uri.starts_with("////") && !uri.contains('\\') && !uri.chars().any(char::is_control),
+            INVALID
+        );
         let value = url::Url::parse(raw)?;
         ensure!(
             value.host().is_none()
@@ -47,6 +54,11 @@ pub(crate) fn selected_path(raw: &str) -> Result<std::path::PathBuf> {
         std::path::PathBuf::from(raw)
     };
     ensure!(path.is_absolute(), INVALID);
+    #[cfg(unix)]
+    ensure!(
+        !path.as_os_str().as_encoded_bytes().starts_with(b"//"),
+        INVALID
+    );
     #[cfg(windows)]
     {
         use std::path::{Component, Prefix};
@@ -116,12 +128,7 @@ pub(crate) fn read_video(
     Ok(format!("{:x}", sha.finalize()))
 }
 
-fn deliver(
-    mut temp: tempfile::NamedTempFile,
-    root: &Path,
-    stem: &str,
-    ext: &str,
-) -> Result<String> {
+fn deliver(mut temp: tempfile::TempPath, root: &Path, stem: &str, ext: &str) -> Result<String> {
     for n in 0..10000 {
         let name = if n == 0 {
             format!("{stem}.{ext}")
@@ -130,7 +137,7 @@ fn deliver(
         };
         match temp.persist_noclobber(root.join(&name)) {
             Ok(_) => return Ok(name),
-            Err(e) if e.error.kind() == std::io::ErrorKind::AlreadyExists => temp = e.file,
+            Err(e) if e.error.kind() == std::io::ErrorKind::AlreadyExists => temp = e.path,
             Err(e) => return Err(e.error.into()),
         }
     }
@@ -172,6 +179,11 @@ pub(crate) fn import_video(src: &Path, settings: &AppSettings) -> Result<Card> {
             return Ok(card(receipt.clip, receipt.key));
         }
     }
+    let copy = copy.map(tempfile::NamedTempFile::into_temp_path);
+    let copied_revision = copy
+        .as_deref()
+        .map(crate::file_guard::revision)
+        .transpose()?;
     let name = if let Some(temp) = copy {
         let stem = if naming::safe_legacy_name(src) && !original.starts_with('.') {
             src.file_stem()
@@ -221,10 +233,7 @@ pub(crate) fn import_video(src: &Path, settings: &AppSettings) -> Result<Card> {
         copied: !adopt,
         saved: chrono::Utc::now().timestamp_millis(),
     };
-    paths::write_atomic(
-        &dest.work.with_extension("json"),
-        &serde_json::to_vec(&receipt)?,
-    )?;
+    dest.record(&receipt, copied_revision.as_deref())?;
     Ok(card(receipt.clip, receipt.key))
 }
 
@@ -259,10 +268,43 @@ mod tests {
             r"C:\videos\frame.txt:hidden.mp4",
             "https://example.com/a.mp4",
             "file:////remote/share/a.mp4",
+            "file:////C:/videos/a.mp4",
+            "file://///remote/share/a.mp4",
+            r"file:///\\remote/share/a.mp4",
+            #[cfg(unix)]
+            "file:///%2Fremote/share/a.mp4",
+            #[cfg(unix)]
+            "//remote/share/a.mp4",
             "../temp.mp4",
         ] {
-            assert!(selected_path(raw).is_err());
+            assert!(
+                selected_path(raw).is_err(),
+                "unexpected local drop: {raw:?}"
+            );
         }
+        Ok(())
+    }
+    #[test]
+    fn an_unwritable_import_receipt_keeps_both_adopted_and_external_originals() -> Result<()> {
+        let tmp = tempfile::tempdir()?;
+        let root = tmp.path().join("library");
+        let work = folder(&root)?;
+        let settings = library(&root);
+        let external = tmp.path().join("lake.mp4");
+        let adopted = root.join("lake.mp4");
+        let data = mp4::sample(8192);
+        fs::write(&external, &data)?;
+        let key = Key::library(&format!("video:{}", naming::digest(&external)?))?;
+        let receipt = work.join(key.filename()).with_extension("json");
+        fs::create_dir(&receipt)?;
+        assert!(import_video(&external, &settings).is_err());
+        assert!(!adopted.exists());
+        assert_eq!(fs::read(&external)?, data);
+        fs::copy(&external, &adopted)?;
+        assert!(import_video(&adopted, &settings).is_err());
+        assert_eq!(fs::read(&adopted)?, data);
+        fs::remove_dir(receipt)?;
+        assert_eq!(import_video(&adopted, &settings)?.slug, key.text());
         Ok(())
     }
     #[test]

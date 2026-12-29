@@ -167,6 +167,58 @@ mod tests {
     }
 
     #[test]
+    fn invalid_or_truncated_existing_settings_are_never_reset_by_an_edit() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let path = dir.path().join("settings.json");
+        let change = json!({"show_fps":true});
+        for before in [
+            r#"{"future_setting":2,"ui_font_size":"#,
+            "[]",
+            "null",
+            r#"{"show_fps":true,"language":1}"#,
+        ] {
+            fs::write(&path, before)?;
+            assert!(edit(dir.path(), change.as_object().unwrap()).is_err());
+            assert_eq!(fs::read(&path)?, before.as_bytes());
+            assert!(!dir.path().join("settings.pre-nsh.json").try_exists()?);
+        }
+        Ok(())
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    #[ignore = "Requires a dedicated empty 1 MiB tmpfs in the CI runner"]
+    fn out_of_space_does_not_truncate_existing_settings() -> Result<()> {
+        let parent = std::env::var_os("BWL_FULL_DISK_TEST").context("test volume")?;
+        let temp = tempfile::tempdir_in(parent)?;
+        let root = temp.path();
+        let path = root.join("settings.json");
+        fs::write(&path, br#"{"show_fps":false,"preserve":"user"}"#)?;
+        let change = json!({"show_fps":true});
+        edit(root, change.as_object().unwrap())?;
+        let good = fs::read(&path)?;
+        let original = fs::read(root.join("settings.pre-nsh.json"))?;
+        let fill = root.join("fill");
+        let full = fs::write(&fill, vec![0x12u8; 2 * 1024 * 1024]).unwrap_err();
+        assert_eq!(full.raw_os_error(), Some(libc::ENOSPC));
+        let second = json!({"show_fps":false});
+        let e = edit(root, second.as_object().unwrap()).unwrap_err();
+        assert_eq!(
+            e.downcast_ref::<std::io::Error>()
+                .and_then(std::io::Error::raw_os_error),
+            Some(libc::ENOSPC)
+        );
+        assert_eq!(fs::read(&path)?, good);
+        fs::remove_file(fill)?;
+        edit(root, second.as_object().unwrap())?;
+        let (_, state) = read(root)?;
+        assert_eq!(state["show_fps"], false);
+        assert_eq!(state["preserve"], "user");
+        assert_eq!(fs::read(root.join("settings.pre-nsh.json"))?, original);
+        Ok(())
+    }
+
+    #[test]
     fn backup_is_byte_identical_and_repeat_edits_preserve_unknown_fields() {
         let temp = tempfile::tempdir().unwrap();
         let original = br#"{ "startup_enabled": true, "future_setting": 9 }"#;

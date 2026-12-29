@@ -10,6 +10,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import time
 
 ROOT = Path(__file__).resolve().parents[1]
 NATIVE = Path("desktop/ext/wallpaper-native")
@@ -62,9 +63,31 @@ CASES = [
     ("rollback", "installer.rs", "if let Err(e) = launch(current)", "if let Err(e) = launch(current).or(Ok::<(), anyhow::Error>(()))", "failed_launch_restores_original_and_keeps_unrelated_files"),
     ("renamed-temp", "installer.rs", "next.disable_cleanup(true);", "next.disable_cleanup(false);", "activation_never_removes_a_reused_temporary_name"),
     ("stage-unlink", "installer.rs", "let _ = fs::remove_dir(&self.0);", "let _ = &self.0;", "staging_preserves_unexpected_contents_and_recovery_files"),
+    ("publish-once", "queue.rs", "ensure!(claimed,", "ensure!(true,", "one_reservation_allows_exactly_one_publisher"),
+    ("duplicate-final-file", "naming.rs", "queue::commit(control)?;", "let _ = queue::commit(control);", "one_control_cannot_publish_a_second_copy"),
+    ("cancel-during-finalize", "queue.rs", "State::Running | State::Paused, true", "State::Running | State::Paused | State::Committing, true", "late_stop_keeps_the_worker_in_charge_until_it_finishes_saving"),
+    ("cancel-after-pause", "queue.rs", "State::Running | State::Paused, true", "State::Running, true", "pause_wins_before_commit_and_cancel_cannot_be_downgraded"),
+    ("conflicting-pictures", "naming.rs", "local_thumbnails::is_downloading(&path) || path.symlink_metadata().is_ok()", "path.symlink_metadata().is_ok()", "a_corrupt_reference_or_foreign_file_never_replaces_another_download"),
+    ("reused-photo", "local.rs", "file_guard::remove(path, &expected_revision)", "file_guard::remove(path, &file_guard::revision(path)?)", "regress_same_name_replacement_during_confirm"),
+    ("reused-video", REMOVAL, "revision.update(stamp.as_bytes());", "", "redelivered_identical_video_invalidates_old_confirmation"),
+    ("failed-mp4-record", FILES, "if let Some(revision) = created {", "if let Some(revision) = created.filter(|_| false) {", "regress_unwritable_receipt_leaves_no_unindexed_video"),
+    ("orphan-import", IMPORT, "copied_revision.as_deref()", "None", "an_unwritable_import_receipt_keeps_both_adopted_and_external_originals"),
+    ("nonlocal-drop", IMPORT, '!uri.starts_with("////") && ', "", DROP),
+    ("scheduled-player-pause", "motion/desktop.rs", "let _transaction = marker_lock()?;", "", "stale_pause_cannot_undo_a_scheduled_static_change"),
+    ("stale-retry", "motion/desktop.rs", "self.key == c.key && self.display == c.display", "self.key == c.key", "retry_is_bound_to_the_selected_video_and_display"),
+    ("monitor-scope", "motion/desktop.rs", "self.display.is_empty() || &self.display == id", "&self.display == id", "static_only_clears_overlapping_outputs"),
+    ("lost-backup", "preferences.rs", "if !backup.try_exists()?", "if backup.try_exists()?", "backup_is_byte_identical_and_repeat_edits_preserve_unknown_fields"),
+    ("overwrite-invalid-settings", "preferences.rs", 'serde_json::from_slice(&bytes).context("现有配置无法解析")?', 'serde_json::from_slice(&bytes).unwrap_or_else(|_|json!({}))', "invalid_or_truncated_existing_settings_are_never_reset_by_an_edit"),
+    ("late-interval", "schedule.rs", "minutes >= i64::from(interval_minutes)", "minutes > i64::from(interval_minutes)", "periodic_wall_clock_includes_suspended_time_and_coalesces_missed_intervals"),
+    ("backup-replaced-before-rollback", "installer.rs", "revision(backup)? == original", "true", "racing_restart_preserves_a_replaced_backup"),
+    ("rollback-gone", "installer.rs", "if current.try_exists()? {", "if true {", "regress_rollback_after_new_executable_disappears"),
+    ("rollback-replaced", "installer.rs", "revision(current)? == candidate", "true", "regress_rollback_preserves_third_party_replacement"),
+    ("rename-conflict", "installer.rs", 'move_new(current, backup).context', 'fs::rename(current, backup).context', "an_existing_backup_is_never_a_rename_target"),
 ]
 if os.name == "nt":
     CASES += [
+        ("windows-lock-conflict", "schedule.rs", "Some(code) == fs2::lock_contended_error().raw_os_error()", "false", "contended_schedule_lock_is_a_benign_skip_for_os_triggers"),
+        ("playback-backoff-reset", "motion/watch.rs", "healthy >= Duration::from_secs(60)", "healthy > Duration::from_secs(60)", "repeated_losses_back_off_with_no_restart_storm"),
         ('retry-cap', 'motion/watch.rs', '_ => 30_000,', '_ => 250,', 'repeated_losses_back_off_with_no_restart_storm'),
         ('repeat-repair', 'motion/watch.rs', 'if self.repaired {', 'if !self.repaired {', 'stalled_surface_with_a_ticking_clock_repairs_once_then_replaces'),
         ('pause-honored', 'motion/watch.rs', 'if suspended {', 'if !suspended {', 'a_transient_end_is_rewound_but_an_explicit_pause_is_preserved'),
@@ -101,28 +124,46 @@ def exercise(directory, report):
         status, output = run(filters)
         if status or not all(f"::{name} ... ok" in output for name in filters):
             raise RuntimeError("The unchanged test suite must pass.\n" + output[-2200:])
+        print(f"Clean control: {len(filters)} named tests passed", flush=True)
 
+    if len({case[0] for case in CASES}) != len(CASES):
+        raise RuntimeError("Duplicate mutation names")
+    for name, file, before, after, test in CASES:
+        original = (directory / NATIVE / "src" / file).read_bytes()
+        if before == after or original.count(before.encode()) != 1:
+            raise RuntimeError(f"Outdated anchor for {name} in {file}")
     baseline()
     rows = []
     for name, file, before, after, test in CASES:
         source = directory / NATIVE / "src" / file
         original = source.read_bytes()
-        if original.count(before.encode()) != 1:
-            raise RuntimeError(f"Outdated anchor for {name} in {file}")
+        start = time.monotonic()
         try:
             source.write_bytes(original.replace(before.encode(), after.encode()))
             status, output = run([test])
+        except subprocess.TimeoutExpired:
+            status, output = None, "cargo test exceeded 900s"
         finally:
             source.write_bytes(original)
-        killed = status != 0 and f"::{test} ... FAILED" in output and "test result: FAILED" in output
-        result = "killed" if killed else "survived" if not status else "error"
-        rows.append(dict(name=name, file=file, test=test, result=result))
+        failed = f"::{test} ... FAILED" in output and "test result: FAILED" in output
+        if status is None:
+            result = "timeout"
+        elif status and failed and "0 passed; 1 failed" in output:
+            result = "killed"
+        elif not status and f"::{test} ... ok" in output:
+            result = "survived"
+        elif "could not compile" in output:
+            result = "build-error"
+        else:
+            result = "inconclusive"
+        rows.append(dict(name=name, file=file, test=test, result=result,
+                         seconds=round(time.monotonic() - start, 3), exit_code=status))
         print(f"{name}: {result}", flush=True)
-        if not killed:
+        if result != "killed":
             print(output[-1100:], flush=True)
+        if report:
+            report.write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
     baseline()
-    if report:
-        report.write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
     if any(row["result"] != "killed" for row in rows):
         raise SystemExit("Some mutations survived or could not be tested")
     print(f"PASS: {len(rows)} mutations, both clean baselines passed")

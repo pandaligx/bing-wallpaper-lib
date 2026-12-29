@@ -497,6 +497,48 @@ test("tray sync keeps fetching new days without rebuilding the hidden gallery", 
   expect(reads).toBe(visibleReads);
 });
 
+test("reopening at the tray trim boundaries keeps the latest catalog and preview usable", async () => {
+  let syncs = 0, revisions = 0, reads = 0;
+  const areas: number[] = [];
+  const app = await open("./App.tsx", {
+    platform: "windows", width: 930, height: 680, clock: {},
+    modules: { "wallpaper-native": {
+      "Library.source": "GitHub", "Library.trayAvailable": true,
+      "Library.preferences": JSON.stringify({background_resident_enabled:true, auto_update_enabled:false,photo_motion:"off"}),
+      "Library.catalogRevision": () => ++revisions,
+      "Library.catalog": () => {
+        reads++;
+        return JSON.stringify([{date: "2026-12-" + (10 + syncs), headline: "Sunrise " + syncs,
+          description: "", thumbnail: "", preview: ""}]);
+      },
+      "Library.refresh": () => { syncs++; return ""; },
+      "Library.galleryViewport": (area:number) => { areas.push(area); },
+    } },
+  });
+  await app.waitFor("latest-photo");
+  await app.waitUntil(() => syncs === 1 && revisions >= 2 && areas.length > 0);
+  await app.clock!.fastForward(30 * 60 * 1000 - 150);
+  for (const ms of [419,420,421,599,600,601]) {
+    const prior = reads;
+    const trims = areas.filter(n => n === 0).length;
+    await app.window("main").pressClose();
+    await app.waitUntil(() => app.window("main").state()?.visible === false);
+    await app.clock!.runFor(ms);
+    expect(reads).toBe(prior);
+    expect(areas.filter(n => n === 0).length).toBe(trims + (ms >= 600 ? 1 : 0));
+    await app.reopen();
+    await app.waitUntil(() => app.window("main").state()?.visible === true && reads > prior);
+    await app.clock!.runFor(720);
+    expect(areas[areas.length-1] > 0).toBe(true);
+    await app.waitFor("latest-photo");
+    await app.press("latest-photo");
+    await app.waitFor("close-preview");
+    await app.keyboard.press("escape");
+    await app.waitFor("close-preview",{state:"gone"});
+  }
+  expect(syncs).toBe(2);
+}, 45000);
+
 test("minimize to tray persists residency before hiding and keeps the window recoverable if saving fails", async () => {
   let resident=false, writes=0, fail=true;
   const prefs=()=>JSON.stringify({background_resident_enabled:resident,language:"english",theme_preference:"system",auto_update_enabled:false});

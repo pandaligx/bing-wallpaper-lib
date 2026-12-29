@@ -440,7 +440,7 @@ test("deleting a fresh download retires its thumbnail retry and allows downloadi
       "Library.downloadHistory": "[]", "Library.saveDownloadHistory": null,
       "Library.beginDownload": null, "Library.finishDownload": null,
       "Library.download": () => { downloads++; present = true; return JSON.stringify({path: name, reused: false}); },
-      "Library.localFiles": () => JSON.stringify({folder, names: present ? [name] : []}),
+      "Library.localFiles": () => JSON.stringify({folder, names: present ? [name] : [], revisions: {[name]: "original"}}),
       "Library.localDetails": () => present ? JSON.stringify({width:32,height:18,bytes:512}) : null,
       "Library.localImage": () => {
         if (!present) { lateReads++; return null; }
@@ -449,7 +449,7 @@ test("deleting a fresh download retires its thumbnail retry and allows downloadi
         return png;
       },
       "Library.deleteLocal": (raw: string, selectedFolder: string) => {
-        expect(JSON.parse(raw)).toEqual([name]); expect(selectedFolder).toBe(folder);
+        expect(JSON.parse(raw)).toEqual({[name]: "original"}); expect(selectedFolder).toBe(folder);
         present = false;
         return JSON.stringify({deleted:[name],failed:[]});
       },

@@ -11,7 +11,8 @@ export const photoKey = (photo: Photo) => photo.id ?? photo.date;
 export const collection = signal<"bing" | "spotlight">("bing");
 export const catalog = signal<Photo[]>([]);
 export const photos = computed(() => catalog().filter(p => collection() === (p.id ? "spotlight" : "bing")));
-interface LocalListing { folder: string; names: string[] }
+interface LocalListing { folder: string; names: string[]; revisions?: Record<string,string> }
+export interface LocalDeletion { folder: string; names: string[]; revisions: Record<string,string> }
 const listing = signal<LocalListing>({ folder: "", names: [] });
 export const localFolder = computed(() => listing().folder);
 const removing = signal<ReadonlySet<string>>(new Set());
@@ -27,18 +28,24 @@ export async function scanLocalFiles() {
   const result: LocalListing = JSON.parse(await Library.localFiles());
   if (version === scanVersion) listing.set(result);
 }
-export async function deleteLocalFiles(folder: string, names: string[]) {
+// Freeze the identity shown when the dialog opens, even if a scan finishes
+// while it is on screen. The native side rejects missing and stale revisions.
+export function localDeletion(names: string[]): LocalDeletion {
+  const { folder, revisions } = listing();
+  return { folder, names, revisions: Object.fromEntries(names.map(name => [name, revisions?.[name] ?? ""])) };
+}
+export async function deleteLocalFiles({folder, names, revisions}: LocalDeletion) {
   const keys = names.map(name => fileKey(folder, name));
   removing.update(current => new Set([...current, ...keys]));
   try {
     const result: { deleted: string[]; failed: { name: string; error: string }[] } =
-      JSON.parse(await Library.deleteLocal(JSON.stringify(names), folder));
+      JSON.parse(await Library.deleteLocal(JSON.stringify(revisions), folder));
     // An older scan may have seen the files before unlink. Publish only the
     // successful deletions, then allow failed rows to reappear.
     ++scanVersion;
     const deleted = new Set(result.deleted);
     listing.update(list => list.folder === folder
-      ? { folder, names: list.names.filter(name => !deleted.has(name)) } : list);
+      ? { ...list, names: list.names.filter(name => !deleted.has(name)) } : list);
     return result;
   } finally {
     removing.update(current => {
@@ -224,10 +231,14 @@ const pending: Job[] = [];
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
 let dirty = false;
 let writing: Promise<void> | null = null;
+let reading: Promise<void> | undefined;
 export function flushHistory(): Promise<void> {
   if (saveTimer) clearTimeout(saveTimer);
   if (writing) return writing.then(() => dirty ? flushHistory() : undefined);
   writing = (async () => {
+    // A cached original can finish before the initial history read. Always
+    // serialize the merged list, even when the first write is a quit flush.
+    if (reading) await reading;
     while (dirty) {
       dirty = false;
       const rows = jobs().map(({ photo, ...job }) => ({
@@ -237,7 +248,10 @@ export function flushHistory(): Promise<void> {
       await Library.saveDownloadHistory(JSON.stringify(rows));
     }
   })()
-    .catch((error) => reportError(error))
+    .catch((error) => {
+      dirty = true;
+      reportError(error, () => void flushHistory());
+    })
     .finally(() => {
       writing = null;
     });
@@ -267,18 +281,29 @@ function restoredVideo(key: string, row?: VideoRow): Photo | undefined {
       || row.width <= row.height || row.height < 32 || row.width > 16384 || row.width*row.height > 67108864) return;
   return videoPhoto(key, typeof row.title === "string" ? row.title.slice(0, 240) : "MotionBGS", row.width, row.height);
 }
-export async function restoreHistory() {
-  const data: (Omit<Job, "photo"> & { date: string; video?: VideoRow })[] = JSON.parse(await Library.downloadHistory());
+export function restoreHistory() {
+  return reading ??= readHistory().finally(() => { reading = undefined; });
+}
+async function readHistory() {
+  const data: unknown = JSON.parse(await Library.downloadHistory());
+  if (!Array.isArray(data)) return;
   const byDate = new Map(catalog().map((p) => [photoKey(p), p]));
   const existing = new Set(jobs().map((j) => photoKey(j.photo)));
   const restored: Job[] = [];
-  for (const { date, video, ...j } of data) {
+  for (const row of data) {
+    if (!row || typeof row !== "object" || typeof row.date !== "string") continue;
+    const { date, video, state, apply, monitor, error, path } = row;
+    if (existing.has(date) ||
+        !["Waiting","Active","Done","Skipped","Failed","Pause","Cancelled"].includes(state)) continue;
     const photo = byDate.get(date) ?? restoredVideo(date, video);
-    if (photo && !existing.has(date)) {
+    if (photo) {
       restored.push({
-        ...j,
         photo,
-        state: j.state === "Waiting" || j.state === "Active" ? "Pause" : j.state,
+        state: state === "Waiting" || state === "Active" ? "Pause" : state,
+        apply: apply === "lockScreen" && !photo.video ? "lockScreen" : apply === true,
+        monitor: typeof monitor === "string" ? monitor : undefined,
+        error: typeof error === "string" ? error : undefined,
+        path: typeof path === "string" ? path : undefined,
       });
       existing.add(date);
     }
@@ -368,6 +393,8 @@ function enqueueRequests(requests: Pick<Job,"photo"|"apply"|"monitor">[]) {
       .filter((j) => j.state === "Active" || j.state === "Waiting")
       .map((j) => photoKey(j.photo)),
   );
+  // The file can be Done while a pending desktop apply still owns its key.
+  for (const key of active()) busy.add(key);
   const add: Job[] = [];
   for (const {photo, apply, monitor} of requests)
     if (!busy.has(photoKey(photo)) && !stopping.has(photoKey(photo))) {

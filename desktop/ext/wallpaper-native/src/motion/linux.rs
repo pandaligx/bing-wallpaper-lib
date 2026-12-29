@@ -55,10 +55,34 @@ pub(super) fn available() -> bool {
 struct Process(Child);
 impl Drop for Process {
     fn drop(&mut self) {
-        if self.0.try_wait().ok().flatten().is_none() {
-            let _ = self.0.kill();
+        // mpv is a grandchild of the application on X11. In particular, IPC
+        // may not exist yet when startup is interrupted. Allow normal quit
+        // first, then signal the dedicated group while we own its leader.
+        for attempt in 0..24 {
+            if self.0.try_wait().ok().flatten().is_some() {
+                return;
+            }
+            if attempt == 4 {
+                self.signal_group(libc::SIGTERM);
+            }
+            thread::sleep(Duration::from_millis(20));
         }
+        self.signal_group(libc::SIGKILL);
+        let _ = self.0.kill();
         let _ = self.0.wait();
+    }
+}
+impl Process {
+    fn signal_group(&self, signal: libc::c_int) {
+        if let Ok(pid) = libc::pid_t::try_from(self.0.id())
+            && pid > 1
+        {
+            // SAFETY: launch uses process_group(0); no other application or
+            // terminal shares this group and the creator owns the unreaped PID.
+            unsafe {
+                libc::killpg(pid, signal);
+            }
+        }
     }
 }
 fn launch(path: &Path, socket: &Path) -> Result<Process> {
@@ -96,6 +120,7 @@ fn launch(path: &Path, socket: &Path) -> Result<Process> {
         }
     };
     command
+        .process_group(0)
         .arg(path)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
@@ -205,4 +230,125 @@ pub(super) fn run(
         thread::sleep(Duration::from_millis(170));
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    #[ignore = "Disposable X11 session with mpv, xwinwrap and a silent fixture"]
+    fn x11_player_decodes_pauses_resumes_and_exits_with_its_wrapper() -> Result<()> {
+        let path = PathBuf::from(env::var_os("BWL_MOTION_X11_TEST").context("fixture")?);
+        ensure!(matches!(provider(), Some(Provider::X11(_, _))));
+        let dir = tempfile::Builder::new()
+            .prefix("bwl-test-")
+            .permissions(fs::Permissions::from_mode(0o700))
+            .tempdir_in("/tmp")?;
+        let socket = dir.path().join("control");
+        let mut process = launch(&path, &socket)?;
+        let start = Instant::now();
+        let mut ipc = loop {
+            ensure!(process.0.try_wait()?.is_none(), "wrapper exited before IPC");
+            ensure!(start.elapsed() < Duration::from_secs(12), "no mpv socket");
+            if let Ok(client) = Ipc::connect(&socket) {
+                break client;
+            }
+            thread::sleep(Duration::from_millis(75));
+        };
+        while ipc.request(json!(["get_property", "video-params/w"]))?["data"] != 640 {
+            ensure!(start.elapsed() < Duration::from_secs(15), "decode timeout");
+            thread::sleep(Duration::from_millis(50));
+        }
+        let pid = ipc.request(json!(["get_property", "pid"]))?["data"]
+            .as_u64()
+            .context("mpv pid")?;
+        let child_dir = PathBuf::from(format!("/proc/{pid}"));
+        ensure!(child_dir.is_dir());
+        let position = |ipc: &mut Ipc| -> Result<f64> {
+            ipc.request(json!(["get_property", "playback-time"]))?["data"]
+                .as_f64()
+                .context("playback time")
+        };
+        let wait = || thread::sleep(Duration::from_millis(450));
+        wait();
+        let playing = position(&mut ipc)?;
+        assert_eq!(
+            ipc.request(json!(["set_property", "pause", true]))?["error"],
+            "success"
+        );
+        wait();
+        let paused = position(&mut ipc)?;
+        wait();
+        let still = position(&mut ipc)?;
+        ensure!((paused - still).abs() < 0.05);
+        assert_eq!(
+            ipc.request(json!(["set_property", "pause", false]))?["error"],
+            "success"
+        );
+        wait();
+        let resumed = position(&mut ipc)?;
+        ensure!((resumed - still).abs() > 0.1, "frozen output");
+        println!(
+            "mpv 640x360 {pid} playing={playing} paused={paused} still={still} resumed={resumed}"
+        );
+        // Simulate an early decoder failure, before the IPC layer can send quit.
+        drop(process);
+        for _ in 0..35 {
+            if !child_dir.is_dir() {
+                break;
+            }
+            thread::sleep(Duration::from_millis(40));
+        }
+        ensure!(!child_dir.is_dir(), "mpv outlived its wrapper");
+        drop(ipc);
+        let control = Control::default();
+        let choice = Choice {
+            key: "motion:7286:hd:starlit-landscape".into(),
+            display: String::new(),
+            paused: false,
+        };
+        let (ready, rx) = std::sync::mpsc::sync_channel(1);
+        thread::scope(|scope| -> Result<()> {
+            let worker = scope.spawn(|| run(&path, &choice, false, &control, &ready));
+            rx.recv_timeout(Duration::from_secs(18))?
+                .map_err(anyhow::Error::msg)?;
+            control
+                .paused
+                .store(true, std::sync::atomic::Ordering::Release);
+            wait();
+            control
+                .paused
+                .store(false, std::sync::atomic::Ordering::Release);
+            wait();
+            let active = !worker.is_finished();
+            control
+                .quit
+                .store(true, std::sync::atomic::Ordering::Release);
+            worker.join().unwrap()?;
+            ensure!(active, "player stopped before quit");
+            Ok(())
+        })
+    }
+
+    #[test]
+    #[ignore = "Requires a hosted GNOME Wayland session or explicit capability fixture"]
+    fn gnome_wayland_does_not_attempt_an_xwayland_wallpaper() -> Result<()> {
+        ensure!(env::var_os("WAYLAND_DISPLAY").is_some());
+        ensure!(
+            env::var("XDG_CURRENT_DESKTOP")?
+                .to_lowercase()
+                .contains("gnome")
+        );
+        assert!(!available());
+        let state: serde_json::Value = serde_json::from_str(&super::super::status())?;
+        assert_eq!(state["available"], false);
+        assert!(super::super::preview_available());
+        assert!(
+            matches!(launch(Path::new("/unused.mp4"),Path::new("/unused.sock")),
+            Err(e) if e.to_string() == "motion.media")
+        );
+        Ok(())
+    }
 }

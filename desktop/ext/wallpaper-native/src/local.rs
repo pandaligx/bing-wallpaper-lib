@@ -1,4 +1,4 @@
-use crate::local_thumbnails;
+use crate::{file_guard, local_thumbnails};
 use anyhow::{Context, Result, ensure};
 use base64::{Engine, engine::general_purpose::STANDARD};
 use std::path::{Component, Path, PathBuf};
@@ -71,20 +71,26 @@ fn with_present_file<T>(
 
 pub fn files() -> Result<String> {
     let root = current_folder()?;
-    let mut names = Vec::new();
+    list_files(&root)
+}
+
+fn list_files(root: &Path) -> Result<String> {
+    let mut revisions = std::collections::BTreeMap::new();
     for entry in
-        std::fs::read_dir(&root).with_context(|| format!("读取本地图库 {}", root.display()))?
+        std::fs::read_dir(root).with_context(|| format!("读取本地图库 {}", root.display()))?
     {
         let entry = entry?;
         let Ok(name) = entry.file_name().into_string() else {
             continue;
         };
-        if file(&root, &name).is_ok() {
-            names.push(name);
+        if let Ok(path) = file(root, &name) {
+            // A picture may be readable but have no revision (e.g. an
+            // unavailable volume). Keep it visible, never delete it blind.
+            revisions.insert(name, file_guard::revision(&path).unwrap_or_default());
         }
     }
-    names.sort_unstable_by(|a, b| b.cmp(a));
-    Ok(serde_json::json!({"folder":root,"names":names}).to_string())
+    let names: Vec<_> = revisions.keys().rev().collect();
+    Ok(serde_json::json!({"folder":root,"names":names,"revisions":revisions}).to_string())
 }
 
 fn gallery_read<T>(
@@ -152,11 +158,16 @@ pub fn delete(folder: &str, names: &str) -> Result<String> {
 
 fn delete_in_folder(root: &Path, expected: &Path, names: &str) -> Result<String> {
     ensure!(root == expected, "下载目录已更改，请刷新图库");
-    let selected: std::collections::BTreeSet<String> = serde_json::from_str(names)?;
+    let selected: std::collections::BTreeMap<String, String> = serde_json::from_str(names)?;
     let mut deleted = Vec::new();
     let mut failed = Vec::new();
-    for name in selected {
-        let result = with_present_file(root, &name, local_thumbnails::remove_source);
+    for (name, expected_revision) in selected {
+        let result = with_present_file(root, &name, |path| {
+            local_thumbnails::remove_source_checked(path, || {
+                check_file(path)?;
+                file_guard::remove(path, &expected_revision)
+            })
+        });
         match result {
             Ok(_) => deleted.push(name),
             Err(e) => failed.push(serde_json::json!({"name":name,"error":format!("{e:#}")})),
@@ -169,6 +180,39 @@ fn delete_in_folder(root: &Path, expected: &Path, names: &str) -> Result<String>
 mod tests {
     use super::*;
     use serde_json::{Value, json};
+
+    fn selection(root: &Path, names: &[&str]) -> String {
+        let listing: Value = serde_json::from_str(&list_files(root).unwrap()).unwrap();
+        let map = names
+            .iter()
+            .map(|name| (*name, listing["revisions"][name].as_str().unwrap_or("")))
+            .collect::<std::collections::BTreeMap<_, _>>();
+        serde_json::to_string(&map).unwrap()
+    }
+
+    #[test]
+    fn regress_same_name_replacement_during_confirm() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let root = dir.path();
+        let name = "landscape.jpg";
+        let first = root.join(name);
+        std::fs::write(&first, b"original")?;
+        let selected = selection(root, &[name]);
+        let mtime = first.metadata()?.modified()?;
+        std::fs::rename(&first, root.join("moved.jpg"))?;
+        std::fs::write(&first, b"replaced")?;
+        std::fs::File::options()
+            .write(true)
+            .open(&first)?
+            .set_modified(mtime)?;
+        let result: Value = serde_json::from_str(&delete_in_folder(root, root, &selected)?)?;
+        assert!(first.is_file(), "a different picture was deleted: {result}");
+        assert_eq!(std::fs::read(&first)?, b"replaced");
+        assert_eq!(result["failed"].as_array().unwrap().len(), 1);
+        assert!(delete_in_folder(root, root, &json!([name]).to_string()).is_err());
+        assert_eq!(std::fs::read(root.join("moved.jpg"))?, b"original");
+        Ok(())
+    }
 
     #[test]
     #[ignore = "downloads one original Bing image twice into a temporary gallery"]
@@ -204,7 +248,7 @@ mod tests {
                 );
             }
             let deleted: Value = serde_json::from_str(
-                &delete_in_folder(root, root, &json!([name]).to_string()).unwrap(),
+                &delete_in_folder(root, root, &selection(root, &[name])).unwrap(),
             )
             .unwrap();
             assert_eq!(deleted, json!({"deleted":[name],"failed":[]}));
@@ -242,7 +286,7 @@ mod tests {
         let name = "2026-10-12_从铁轨到潮汐.uhd.jpg";
         let path = root.join(name);
         image::RgbImage::new(32, 18).save(&path).unwrap();
-        let select = json!([name]).to_string();
+        let select = selection(root, &[name]);
         let first = image_data(&path, false).unwrap();
         let thumb =
             local_thumbnails::cached_for(&local_thumbnails::fingerprint(&path).unwrap()).unwrap();
@@ -299,14 +343,14 @@ mod tests {
         assert!(
             with_present_file(root, name, |_| Ok(std::fs::read(root.join("absent"))?)).is_err()
         );
-        assert!(delete_in_folder(other.path(), root, &json!([name]).to_string()).is_err());
+        assert!(delete_in_folder(other.path(), root, &selection(root, &[name])).is_err());
         std::fs::write(root.join("part.jpg"), b"partial").unwrap();
         std::fs::write(root.join("part.jpg.aria2"), b"resume").unwrap();
         let result: Value = serde_json::from_str(
             &delete_in_folder(
                 root,
                 root,
-                &json!([name, "part.jpg", "../same.jpg", "gone.jpg", name]).to_string(),
+                &selection(root, &[name, "part.jpg", "../same.jpg", "gone.jpg", name]),
             )
             .unwrap(),
         )

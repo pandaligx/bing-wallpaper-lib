@@ -1,4 +1,5 @@
 //! The old program supervises a signed update until the new window opens.
+use crate::file_guard::{move_new, revision};
 use anyhow::{Context, Result, ensure};
 use std::{
     fs,
@@ -140,29 +141,59 @@ fn activate(
     backup: &Path,
     launch: impl FnOnce(&Path) -> Result<()>,
 ) -> Result<()> {
-    ensure!(!backup.try_exists()?, "备份已存在");
-    fs::rename(current, backup).context("无法备份正在运行的版本")?;
-    if let Err(e) = fs::rename(&*next, current) {
-        fs::rename(backup, current).context("无法还原旧版本")?;
-        return Err(e.into());
+    let original = revision(current)?;
+    let candidate = revision(next)?;
+    let verify_backup = || -> Result<()> {
+        ensure!(revision(backup)? == original, "备份已更改，已保留现场");
+        Ok(())
+    };
+    let restore = || -> Result<()> {
+        verify_backup()?;
+        move_new(backup, current).context("无法还原旧版本")
+    };
+    move_new(current, backup).context("无法备份正在运行的版本")?;
+    if let Err(e) = move_new(next, current) {
+        restore()?;
+        return Err(e);
     }
     // The temporary pathname is free as soon as rename succeeds. Never
     // unlink a new occupant when this guard is dropped after startup.
     next.disable_cleanup(true);
     if let Err(e) = launch(current) {
-        if next.try_exists()? {
-            *next = tempfile::NamedTempFile::new_in(backup.parent().context("没有备份目录")?)?
-                .into_temp_path();
+        // Keep the candidate at its known path if no verified predecessor
+        // remains. Verify again at the actual restore after moving it aside.
+        verify_backup()?;
+        // The failed binary may already have been removed or replaced by
+        // another installer. Only move our own file; never clobber a newcomer.
+        if current.try_exists()? {
+            ensure!(
+                revision(current)? == candidate,
+                "安装位置已更改，已保留旧版本备份"
+            );
+            if next.try_exists()? {
+                let spare =
+                    tempfile::NamedTempFile::new_in(backup.parent().context("没有备份目录")?)?;
+                let name = spare.path().to_owned();
+                spare.close()?;
+                let mut unused = tempfile::TempPath::try_from_path(name)?;
+                unused.disable_cleanup(true);
+                *next = unused;
+            }
+            move_new(current, next).context("无法移开失败的新版本")?;
+            ensure!(
+                revision(next)? == candidate,
+                "安装文件已更改，已保留旧版本备份"
+            );
+            next.disable_cleanup(false);
         }
-        fs::rename(current, &*next).context("无法移开失败的新版本")?;
-        next.disable_cleanup(false);
-        fs::rename(backup, current).context("无法还原旧版本")?;
+        restore()?;
         return Err(e);
     }
     Ok(())
 }
 fn run(version: &str) -> Result<()> {
     let current = target()?;
+    let old_revision = revision(&current)?;
     let parent = current.parent().context("没有安装目录")?;
     let staging = Staging::in_parent(parent)?;
     let provider = crate::region::selected()?.context("请选择更新地区")?;
@@ -176,6 +207,10 @@ fn run(version: &str) -> Result<()> {
     std::io::copy(&mut input, &mut std::io::sink())?;
     std::thread::sleep(Duration::from_millis(500));
     let backup = staging.0.as_path().join("previous");
+    ensure!(
+        revision(&current)? == old_revision,
+        "原程序已更改，请重新检查更新"
+    );
     let result = activate(&current, &mut next, &backup, |p| {
         let mut child = command(p)
             .env("BING_WALLPAPER_CONFIRM_WINDOW", "1")
@@ -204,7 +239,7 @@ fn run(version: &str) -> Result<()> {
         if backup.try_exists()? {
             anyhow::bail!("{error:#} · {}", staging.0.display());
         }
-        if current.try_exists()? {
+        if revision(&current).is_ok_and(|id| id == old_revision) {
             command(&current).spawn()?;
         }
         return Err(error);
@@ -212,7 +247,7 @@ fn run(version: &str) -> Result<()> {
     // On Windows the old executable remains mapped during supervision.
     // Only the replacement can retire it after observing a successful exit.
     #[cfg(target_os = "linux")]
-    let _ = fs::remove_file(backup);
+    let _ = crate::file_guard::remove(&backup, &old_revision);
     Ok(())
 }
 pub fn last_error() -> Result<String> {
@@ -308,5 +343,121 @@ mod tests {
         .unwrap();
         assert_eq!(fs::read(&old).unwrap(), b"old");
         assert_eq!(fs::read(&other).unwrap(), b"picture");
+    }
+
+    #[test]
+    fn regress_rollback_after_new_executable_disappears() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let root = dir.path();
+        let current = root.join("portable");
+        let backup = root.join("previous");
+        fs::write(&current, b"old")?;
+        let mut next = tempfile::NamedTempFile::new_in(root)?.into_temp_path();
+        fs::write(&next, b"new")?;
+        let result = activate(&current, &mut next, &backup, |p| {
+            fs::remove_file(p)?;
+            anyhow::bail!("startup failed")
+        });
+        assert!(result.is_err());
+        assert!(
+            current.exists(),
+            "the install path is empty even though the verified backup is available"
+        );
+        assert_eq!(fs::read(&current)?, b"old");
+        Ok(())
+    }
+
+    #[test]
+    fn regress_rollback_preserves_third_party_replacement() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let root = dir.path();
+        let current = root.join("portable");
+        let backup = root.join("previous");
+        fs::write(&current, b"old")?;
+        let mut next = tempfile::NamedTempFile::new_in(root)?.into_temp_path();
+        fs::write(&next, b"new")?;
+        let result = activate(&current, &mut next, &backup, |p| {
+            fs::rename(p, root.join("elsewhere"))?;
+            fs::write(p, b"independent replacement")?;
+            anyhow::bail!("startup failed")
+        });
+        assert!(result.is_err());
+        drop(next);
+        assert_eq!(fs::read(&current)?, b"independent replacement");
+        assert_eq!(fs::read(&backup)?, b"old");
+        Ok(())
+    }
+
+    #[test]
+    fn racing_restart_preserves_a_replaced_backup() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let current = dir.path().join("program");
+        let backup = dir.path().join("previous");
+        let saved = dir.path().join("other-version");
+        fs::write(&current, b"old")?;
+        let mut next = tempfile::NamedTempFile::new_in(dir.path())?.into_temp_path();
+        fs::write(&next, b"new")?;
+        let changed = activate(&current, &mut next, &backup, |_| {
+            std::thread::scope(|s| {
+                s.spawn(|| -> Result<()> {
+                    fs::rename(&backup, &saved)?;
+                    fs::write(&backup, b"independent")?;
+                    Ok(())
+                })
+                .join()
+                .unwrap()
+            })?;
+            anyhow::bail!("simulated lost startup signal")
+        });
+        assert!(changed.is_err());
+        assert_eq!(fs::read(saved)?, b"old");
+        assert_eq!(fs::read(backup)?, b"independent");
+        assert_eq!(
+            fs::read(current)?,
+            b"new",
+            "do not retire the candidate without a verified predecessor"
+        );
+        Ok(())
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn busy_program_survives_an_update_attempt_and_can_retry() -> Result<()> {
+        use std::os::windows::fs::OpenOptionsExt;
+        let dir = tempfile::tempdir()?;
+        let current = dir.path().join("program");
+        let backup = dir.path().join("previous");
+        fs::write(&current, b"old")?;
+        let mut next = tempfile::NamedTempFile::new_in(dir.path())?.into_temp_path();
+        fs::write(&next, b"new")?;
+        let busy = fs::OpenOptions::new()
+            .read(true)
+            .share_mode(1)
+            .open(&current)?;
+        assert!(activate(&current, &mut next, &backup, |_| panic!("file locked")).is_err());
+        assert_eq!(fs::read(&current)?, b"old");
+        assert_eq!(fs::read(&next)?, b"new");
+        assert!(!backup.try_exists()?);
+        drop(busy);
+        activate(&current, &mut next, &backup, |_| Ok(()))?;
+        assert_eq!(fs::read(backup)?, b"old");
+        assert_eq!(fs::read(current)?, b"new");
+        Ok(())
+    }
+
+    #[test]
+    fn an_existing_backup_is_never_a_rename_target() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let current = dir.path().join("installed");
+        let backup = dir.path().join("previous");
+        let mut next = tempfile::NamedTempFile::new_in(dir.path())?.into_temp_path();
+        fs::write(&current, b"active")?;
+        fs::write(&backup, b"independent")?;
+        fs::write(&next, b"new")?;
+        assert!(activate(&current, &mut next, &backup, |_| panic!("unexpected start")).is_err());
+        assert_eq!(fs::read(current)?, b"active");
+        assert_eq!(fs::read(backup)?, b"independent");
+        assert_eq!(fs::read(&next)?, b"new");
+        Ok(())
     }
 }

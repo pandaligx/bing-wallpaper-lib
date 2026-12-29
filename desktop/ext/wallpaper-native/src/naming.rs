@@ -529,6 +529,31 @@ mod tests {
     }
 
     #[test]
+    fn one_control_cannot_publish_a_second_copy() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let root = dir.path();
+        fs::create_dir(root.join(".bing-downloads"))?;
+        let target = Output::plan(root, &bing(), "{title}", FourK, None)?;
+        let (controller, _) = tokio::sync::watch::channel(queue::State::Running);
+        let first = target.publish(incoming(root, b"first"), &controller)?;
+        assert!(
+            target
+                .publish(incoming(root, b"second"), &controller)
+                .is_err()
+        );
+        assert_eq!(target.existing(), Some(first.clone()));
+        assert_eq!(fs::read(first)?, b"first");
+        assert_eq!(
+            fs::read_dir(root)?
+                .flatten()
+                .filter(|p| p.path().is_file())
+                .count(),
+            1
+        );
+        Ok(())
+    }
+
+    #[test]
     fn same_day_same_title_concurrent_publish_keeps_every_image_and_reuses_each() {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path();

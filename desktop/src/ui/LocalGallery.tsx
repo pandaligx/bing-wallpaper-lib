@@ -9,7 +9,7 @@ import { Library } from "wallpaper-native";
 import { canApply, run, notify, reportError, smoothWheel, t } from "../preferences";
 import { LockScreenAction, WallpaperAction } from "./WallpaperAction";
 import { PhotoViewer } from "./PhotoViewer";
-import { deleteLocalFiles, localFolder, page, scanLocalFiles } from "../library";
+import { deleteLocalFiles, localDeletion, localFolder, page, scanLocalFiles, type LocalDeletion } from "../library";
 import { columns } from "./Gallery";
 import { imagesSuspended } from "../motion";
 import { Action, AlertActions, BackToTop } from "./Action";
@@ -126,7 +126,7 @@ function FileDetails(props: { name: string; revision: number; overlay?: boolean 
 }
 // Invalidating the view clears its keyboard context and its pending dialog.
 const requested = linkedSignal<string>(() => { void page(); return ""; });
-const confirm = linkedSignal<{folder: string; names: string[]} | null>(() => {
+const confirm = linkedSignal<LocalDeletion | null>(() => {
   void page();
   return null;
 });
@@ -247,7 +247,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
       pending.delete(key);
       cache.delete(key);
     }
-    const result = await deleteLocalFiles(choice.folder, choice.names);
+    const result = await deleteLocalFiles(choice);
     const deleted = new Set(result.deleted);
     chosen.update(names => names.filter(name => !deleted.has(name)));
     if (deleted.has(requested())) requested.set("");
@@ -290,7 +290,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
           id="delete-selected"
           label={t("Delete selected") + " · " + selection().length}
           disabled={!selection().length}
-          press={() => confirm.set({folder: localFolder(), names: [...selection()]})}
+          press={() => confirm.set(localDeletion([...selection()]))}
         />
       </GlassToolbar>
       <EmptySearch />
@@ -349,7 +349,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
                     icon="trash-2"
                     id={"delete-local-" + name()}
                     label={t("Delete")}
-                    press={() => confirm.set({folder: localFolder(), names: [name()]})}
+                    press={() => confirm.set(localDeletion([name()]))}
                   />
                 </GlassGroup.Provider>
               </View>
@@ -380,7 +380,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
                 <Action icon="chevron-right" label={t("Next")} press={() => step(1)} />
                 <WallpaperAction disabled={!canApply()} apply={(id) => applyLocal(name(), id)} />
                 <LockScreenAction id="lock-local-preview" disabled={lockBusy()} press={() => applyLockScreen(name())} />
-                <Action id="delete-local-preview" icon="trash-2" label={t("Delete")} press={() => confirm.set({folder: localFolder(), names: [name()]})} />
+                <Action id="delete-local-preview" icon="trash-2" label={t("Delete")} press={() => confirm.set(localDeletion([name()]))} />
               </View>
             )}
           />

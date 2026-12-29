@@ -110,12 +110,20 @@ jobs:
           mkdir -p "$RUNNER_TEMP/font-test"
           cd "$RUNNER_TEMP/font-test"
           env -u APPIMAGE_EXTRACT_AND_RUN "${image[0]}" --appimage-extract >/dev/null
+          sha256sum "${image[0]}"
+          if [[ "$GITHUB_REF" == refs/heads/codex/motion-wallpapers-036 ]]; then
+            test "${#BING_WALLPAPER_UPDATE_PUBLIC_KEY}" = 43
+            grep -aFq "$BING_WALLPAPER_UPDATE_PUBLIC_KEY" squashfs-root/usr/lib/cn.lgxng.bingwallpaperlib/BingWallpaperLib
+            grep -aFq "$BING_WALLPAPER_UPDATE_PUBLIC_KEY" squashfs-root/usr/libexec/bing-wallpaper-task
+            echo 'Confirmed the configured update key in the packaged UI and task.'
+          fi
           resources="$PWD/squashfs-root/usr/share/bing-wallpaper"
           export FONTCONFIG_FILE="$resources/fonts.conf"
           test -s "$resources/licenses/fonts-noto-cjk"
           fc-list --format '%{file}\n' ':charset=58c1' | grep -Fx "$resources/fonts/NotoSansCJK-Regular.ttc"
           /usr/bin/python3 - <<'PY'
           import gi
+          gi.require_version("Pango", "1.0")
           gi.require_version("PangoCairo", "1.0")
           from gi.repository import Pango, PangoCairo
           ctx = PangoCairo.FontMap.get_default().create_context()
@@ -131,6 +139,9 @@ jobs:
           if-no-files-found: error
       - name: Test native extension
         run: cargo test --locked --manifest-path desktop/ext/wallpaper-native/Cargo.toml
+      - name: Verify full-disk recovery and native Linux video providers
+        if: runner.os == 'Linux' && github.ref == 'refs/heads/codex/motion-wallpapers-036' && github.event_name == 'workflow_dispatch' && !inputs.distribution
+        run: bash scripts/test-linux-media.sh
       - name: Register and trigger both native scheduled jobs
         if: runner.os != 'Windows'
         run: bash scripts/test-unix-task-registration.sh
@@ -181,6 +192,7 @@ jobs:
               export XDG_CURRENT_DESKTOP=GNOME
               node scripts/run-nsh-native-check.mjs appearance linux
               /usr/bin/python3 scripts/test-preview-blur.py target/nsh-validation
+              node scripts/run-nsh-native-check.mjs local-gallery linux
               node scripts/run-nsh-native-check.mjs desktop linux
               for key in picture-uri picture-uri-dark; do
                 value=$(gsettings get org.gnome.desktop.background "$key")
@@ -188,6 +200,7 @@ jobs:
               done'
           else
             node scripts/run-nsh-native-check.mjs appearance windows
+            node scripts/run-nsh-native-check.mjs local-gallery windows
             node scripts/run-nsh-native-check.mjs desktop windows
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -304,3 +317,48 @@ jobs:
     uses: ./.github/workflows/gnome-session-rehearsal.yml
     with:
       package_run: ${{ github.run_id }}
+
+  classic-migration:
+    needs: package
+    if: github.ref == 'refs/heads/codex/motion-wallpapers-036' && github.event_name == 'workflow_dispatch' && !inputs.distribution
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: desktop-windows
+          path: tested
+      - name: Migrate a disposable Windows profile from the unmodified 0.2.37 release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $name = 'bing-wallpaper-lib-v0.2.37-x64.exe'
+          $old = Join-Path $env:RUNNER_TEMP $name
+          gh release download v0.2.37 --repo pandaligx/bing-wallpaper-lib --pattern $name --dir $env:RUNNER_TEMP
+          if ($LASTEXITCODE -or (Get-FileHash $old).Hash -ne '3467d0d3874f05428fc03b83fe2487807950f00b5a7cfc7d576239de0d5d4ee4') { throw 'Legacy release mismatch' }
+          Get-FileHash tested/BingWallpaperLib.exe
+          ./scripts/test-legacy-windows-upgrade.ps1 -OldExe $old -NewExe (Get-Item tested/BingWallpaperLib.exe).FullName
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: windows-legacy-upgrade
+          path: target/legacy-upgrade-report
+          if-no-files-found: error
+
+  native-race:
+    needs: [package, offline-appimage, daily-settings, installed-desktops, classic-migration]
+    if: github.ref == 'refs/heads/codex/motion-wallpapers-036' && github.event_name == 'workflow_dispatch' && !inputs.distribution
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Instrument Rust including std and run controlled and randomized concurrency tests
+        run: bash scripts/test-native-race.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: linux-tsan-evidence
+          path: target/race-evidence
+          if-no-files-found: error

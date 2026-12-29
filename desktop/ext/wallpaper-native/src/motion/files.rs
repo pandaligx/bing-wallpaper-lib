@@ -210,6 +210,26 @@ pub(super) struct Destination {
     _lock: fs::File,
 }
 impl Destination {
+    /// Only a managed, newly published file can be rolled back. A user file
+    /// adopted in-place, or a new occupant of the same name, must survive.
+    fn record(&self, receipt: &Receipt, created: Option<&str>) -> Result<()> {
+        let record = || -> Result<()> {
+            paths::write_atomic(
+                &self.work.with_extension("json"),
+                &serde_json::to_vec(receipt)?,
+            )
+        };
+        if let Err(error) = record() {
+            if let Some(revision) = created {
+                let file = self.root.join(&receipt.name);
+                crate::file_guard::remove(&file, revision)
+                    .with_context(|| format!("{error:#} · 文件保留在 {}", file.display()))?;
+            }
+            return Err(error);
+        }
+        Ok(())
+    }
+
     pub fn open(key: &Key, settings: &AppSettings) -> Result<Self> {
         let root = settings.effective_download_dir()?;
         let work = folder(&root)?.join(key.filename());
@@ -260,6 +280,7 @@ impl Destination {
         )?;
         let length = self.work.metadata()?.len();
         let sha256 = naming::digest(&self.work)?;
+        let revision = crate::file_guard::revision(&self.work)?;
         queue::commit(tx)?;
         let mut temp = tempfile::TempPath::try_from_path(self.work.clone())?;
         for n in 0..10000 {
@@ -280,10 +301,7 @@ impl Destination {
                         copied: true,
                         saved: chrono::Utc::now().timestamp_millis(),
                     };
-                    paths::write_atomic(
-                        &self.work.with_extension("json"),
-                        &serde_json::to_vec(&receipt)?,
-                    )?;
+                    self.record(&receipt, Some(&revision))?;
                     return Ok(target);
                 }
                 Err(e) if e.error.kind() == std::io::ErrorKind::AlreadyExists => temp = e.path,

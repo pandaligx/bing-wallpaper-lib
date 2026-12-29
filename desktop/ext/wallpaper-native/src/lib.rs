@@ -3,6 +3,7 @@
 pub mod archive;
 mod catalog;
 mod diagnostics;
+mod file_guard;
 #[path = "../../../../src/i18n.rs"]
 pub mod i18n;
 mod installer;
@@ -23,6 +24,8 @@ pub mod paths;
 mod platform;
 mod preferences;
 mod queue;
+#[cfg(all(test, debug_assertions))]
+mod race_tests;
 mod region;
 mod regional_http;
 mod registration;

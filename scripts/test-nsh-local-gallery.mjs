@@ -15,6 +15,7 @@ for (const mode of ["card", "preview", "batch"]) {
   } else if (mode === "preview") {
     await app.press("label:Preview " + name);
     await app.waitFor("local-full-" + name, {timeout:15000});
+    await app.waitUntil(() => app.accessibility("local-full-" + name)?.busy === false, {timeout:15000});
     await app.press("delete-local-preview");
   } else {
     await app.press("select-all-local");

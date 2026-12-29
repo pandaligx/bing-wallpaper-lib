@@ -540,6 +540,30 @@ test("Local card and preview share one safe dialog, guard the active video and s
   expect(f.downloads).toEqual([]);
 });
 
+test("a second click cannot requeue the committed video while the player is opening",async()=>{
+  const f = fixture();
+  let started = false;
+  let release!: () => void;
+  const opening = new Promise<void>(resolve=>{release=resolve;});
+  const modules = {"wallpaper-native":{...f.modules["wallpaper-native"],
+    "Motion.apply":()=>{ started = true; return opening; },
+  }};
+  const app = await open("./App.tsx",{width:1024,height:700,locale:"en-US",platform:"windows",modules});
+  await app.waitFor("latest-photo");
+  await app.press("collection-motion");
+  await app.waitFor("motion-card-home-0");
+  await app.press("motion-card-home-0");
+  await app.waitFor("motion-apply");
+  await app.press("motion-apply");
+  await app.waitUntil(()=>started);
+  await app.waitFor("motion-delete");
+  expect(!!app.layout("motion-download")).toBe(false);
+  expect(app.accessibility("motion-delete")?.disabled).toBe(true);
+  release();
+  await app.waitUntil(()=>app.accessibility("motion-delete")?.disabled === false);
+  expect(f.downloads).toEqual([id]);
+});
+
 test("Video pending bytes drive the centered photo loading ring until close",async()=>{
   const f=fixture();
   let resolve!:(value:string)=>void;

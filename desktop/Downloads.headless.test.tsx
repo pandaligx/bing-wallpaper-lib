@@ -1,5 +1,54 @@
 import { expect, open, test } from "nsh/test";
 
+test("the first fast download waits for persisted history before rewriting it", async () => {
+  const latest = "2026-11-08", older = "2026-11-07";
+  const photos = [latest,older].map(date=>({date,headline:date,description:"",thumbnail:"",preview:""}));
+  const writes: string[][] = [];
+  let release!: (value:string)=>void;
+  const read = new Promise<string>(resolve=>{release=resolve;});
+  const app = await open("./App.tsx",{width:1024,height:720,locale:"en-US",clock:{},modules:{
+    "wallpaper-native":{
+      "Library.source":"", "Library.catalog":JSON.stringify(photos),
+      "Library.downloadHistory":()=>read, "Library.beginDownload":null, "Library.finishDownload":null,
+      "Library.saveDownloadHistory":(value:string)=>{writes.push(JSON.parse(value).map((r:{date:string})=>r.date));},
+      "Library.download":JSON.stringify({path:"fixture/latest.jpg",reused:false}),
+    },
+  }});
+  await app.waitFor("card-download-"+latest);
+  await app.press("card-download-"+latest);
+  await app.press("nav-downloads");
+  await app.waitFor("details-"+latest);
+  await app.clock!.runFor(900);
+  release(JSON.stringify([{date:older,state:"Done",path:"fixture/old.jpg",apply:false}]));
+  await app.waitFor("details-"+older);
+  await app.clock!.runFor(900);
+  await app.waitUntil(()=>writes.length>0,{timeout:2500});
+  expect(writes.every(batch=>batch.join(",")===[latest,older].join(","))).toBe(true);
+});
+
+test("a damaged download record cannot hide the good rows that follow it", async () => {
+  const dates = ["2026-11-08","2026-11-07","2026-11-06"];
+  const photos = dates.map(date => ({date, headline:date, description:"", thumbnail:"", preview:""}));
+  const rows = [
+    { date:dates[0], state:"Done", path:"fixture/saved.jpg" },
+    null, {date:dates[1], state:"Unknown"}, {date:dates[2], state:"Active", apply:false},
+    {date:dates[2], state:"Done", path:"fixture/stale.jpg"},
+  ];
+  const app = await open("./App.tsx", {width:1024,height:720,locale:"en-US",modules: {
+    "wallpaper-native": {
+      "Library.source":"", "Library.catalog":JSON.stringify(photos),
+      "Library.downloadHistory":JSON.stringify(rows), "Library.logError":null,
+    },
+  }});
+  await app.waitFor("latest-photo");
+  await app.press("nav-downloads");
+  await app.waitFor("details-"+dates[0],{timeout:2500});
+  await app.waitFor("retry-"+dates[2]);
+  expect(app.accessibility("filter-Finished")?.name).toBe("Finished · 1");
+  expect(app.accessibility("filter-Pause")?.name?.endsWith(" · 1")).toBe(true);
+  expect(!!app.layout("remove-"+dates[1])).toBe(false);
+});
+
 test("finishing the last of 29 monthly downloads clears its last progress sample", async () => {
   const photos = Array.from({ length: 29 }, (_, i) => ({
     date: "2026-11-" + String(29 - i).padStart(2, "0"),

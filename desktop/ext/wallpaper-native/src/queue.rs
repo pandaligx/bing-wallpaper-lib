@@ -88,19 +88,43 @@ pub fn check(state: State) -> Result<()> {
 }
 
 pub fn commit(tx: &watch::Sender<State>) -> Result<()> {
-    tx.send_if_modified(|state| {
+    let claimed = tx.send_if_modified(|state| {
         if *state != State::Running {
             return false;
         }
         *state = State::Committing;
         true
     });
-    check(*tx.borrow())
+    check(*tx.borrow())?;
+    ensure!(claimed, "下载已经提交");
+    Ok(())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn one_reservation_allows_exactly_one_publisher() {
+        let (tx, _rx) = watch::channel(State::Running);
+        let barrier = std::sync::Barrier::new(8);
+        let wins = std::thread::scope(|s| {
+            let racers: Vec<_> = (0..8)
+                .map(|_| {
+                    s.spawn(|| {
+                        barrier.wait();
+                        commit(&tx).is_ok()
+                    })
+                })
+                .collect();
+            racers
+                .into_iter()
+                .map(|r| usize::from(r.join().unwrap()))
+                .sum::<usize>()
+        });
+        assert_eq!(wins, 1, "one transfer cannot produce two final files");
+        assert_eq!(*tx.borrow(), State::Committing);
+    }
 
     #[test]
     fn late_stop_keeps_the_worker_in_charge_until_it_finishes_saving() {

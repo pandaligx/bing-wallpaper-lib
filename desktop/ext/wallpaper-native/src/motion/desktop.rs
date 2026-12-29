@@ -48,6 +48,19 @@ impl Choice {
 fn marker() -> Result<PathBuf> {
     Ok(paths::config_dir()?.join("motion-playing.json"))
 }
+// CHANGE serializes the UI. Scheduled static changes may also run in a
+// different process. Lock only the short marker transaction, never decoder
+// preparation or shutdown. Readers will see one complete atomic snapshot.
+fn marker_lock() -> Result<fs::File> {
+    let lock = fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(paths::config_dir()?.join("motion-playing.lock"))?;
+    fs2::FileExt::lock_exclusive(&lock)?;
+    Ok(lock)
+}
 fn requested() -> Result<Option<Choice>> {
     let path = marker()?;
     if !path.try_exists()? {
@@ -163,6 +176,7 @@ fn set(choice: Choice, restoring: bool) -> Result<()> {
     ensure!(path.is_file(), "motion.missing");
     let mut candidate = startup(&choice, &path, saved.clip.card.title, restoring)?;
     // Another process can finish an auto-wallpaper job during decoder startup.
+    let transaction = marker_lock()?;
     if restoring {
         ensure!(requested()?.as_ref() == Some(&choice), "motion.replaced");
     } else {
@@ -171,6 +185,7 @@ fn set(choice: Choice, restoring: bool) -> Result<()> {
     candidate.choice = choice;
     candidate.control.active.store(true, Ordering::Release);
     let previous = player().replace(candidate);
+    drop(transaction);
     drop(previous);
     Ok(())
 }
@@ -199,6 +214,7 @@ pub(super) fn restore() -> Result<bool> {
 }
 pub(super) fn pause(paused: bool) -> Result<()> {
     let _lock = CHANGE.lock().unwrap_or_else(|e| e.into_inner());
+    let _transaction = marker_lock()?;
     let mut guard = player();
     let session = guard.as_mut().context("motion.missing")?;
     let next = Choice {
@@ -230,6 +246,7 @@ pub(super) fn remove_video(key: &str, token: &str, allow_stop: bool) -> Result<(
     let verified = files::removal::Removal::verify(&id, token, &crate::preferences::load()?)?;
     let _lock = CHANGE.lock().unwrap_or_else(|e| e.into_inner());
     let root = crate::preferences::load()?.effective_download_dir()?;
+    let transaction = marker_lock()?;
     if owns_video(key)? {
         // Never allow an older dialog to stop a newly selected desktop.
         ensure!(allow_stop, "motion.playing");
@@ -247,7 +264,10 @@ pub(super) fn remove_video(key: &str, token: &str, allow_stop: bool) -> Result<(
                 None
             }
         };
+        drop(transaction);
         drop(removed);
+    } else {
+        drop(transaction);
     }
     verified.commit(&id, &root)?;
     if id.id == 0
@@ -260,23 +280,32 @@ pub(super) fn remove_video(key: &str, token: &str, allow_stop: bool) -> Result<(
 
 pub(super) fn stop() -> Result<()> {
     let _lock = CHANGE.lock().unwrap_or_else(|e| e.into_inner());
+    let transaction = marker_lock()?;
     forget()?;
     let removed = player().take();
+    drop(transaction);
     drop(removed);
     Ok(())
 }
 pub(crate) fn on_static(target: &WallpaperTarget) {
     let _lock = CHANGE.lock().unwrap_or_else(|e| e.into_inner());
-    if matches!(requested(), Ok(None)) && player().is_none() {
-        return;
-    }
-    if requested().is_ok_and(|v| v.is_some_and(|c| !c.overlaps(target))) {
-        return;
+    let transaction = match marker_lock() {
+        Ok(guard) => guard,
+        Err(err) => {
+            diagnostics::record(&format!("motion.stop: {err}"));
+            return;
+        }
+    };
+    match requested() {
+        Ok(None) if player().is_none() => return,
+        Ok(Some(choice)) if !choice.overlaps(target) => return,
+        _ => {}
     }
     if let Err(e) = forget() {
         diagnostics::record(&format!("motion.stop: {e}"))
     }
     let removed = player().take();
+    drop(transaction);
     drop(removed);
 }
 pub(super) fn preview_available() -> bool {
@@ -320,6 +349,86 @@ pub(super) fn status() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // This test changes PLAYER and the environment-dependent marker. Run in a
+    // separate test process with a unique, empty profile even in parallel suites.
+    #[cfg(debug_assertions)]
+    #[test]
+    fn stale_pause_cannot_undo_a_scheduled_static_change() -> Result<()> {
+        const GUARD: &str = "BWL_RACE_PAUSE_CHILD";
+        let Some(parent) = std::env::var_os(GUARD) else {
+            let profile = tempfile::Builder::new()
+                .prefix("bwl-race-pause-")
+                .tempdir()?;
+            let result = std::process::Command::new(std::env::current_exe()?)
+                .args([
+                    "--exact",
+                    "motion::desktop::tests::stale_pause_cannot_undo_a_scheduled_static_change",
+                    "--nocapture",
+                ])
+                .env(GUARD, profile.path())
+                .env("BING_WALLPAPER_TEST_PROFILE", profile.path())
+                .output()?;
+            assert!(
+                result.status.success(),
+                "{}",
+                String::from_utf8_lossy(&result.stderr)
+            );
+            assert!(profile.path().join("done").is_file());
+            return Ok(());
+        };
+        let parent = PathBuf::from(parent);
+        let root = paths::config_dir()?;
+        ensure!(
+            parent
+                .file_name()
+                .is_some_and(|s| s.to_string_lossy().starts_with("bwl-race-pause-"))
+                && root == parent.join("BingWallpaperLib")
+                && !marker()?.try_exists()?
+        );
+        let choice = Choice {
+            key: "motion:7286:4k:starlit-landscape".into(),
+            display: String::new(),
+            paused: false,
+        };
+        write(&choice)?;
+        let control = Arc::new(Control::default());
+        let worker = control.clone();
+        player().replace(Session {
+            thread: Some(thread::spawn(move || {
+                while !worker.should_stop() {
+                    thread::sleep(Duration::from_millis(5));
+                }
+            })),
+            choice,
+            title: String::new(),
+            control: control.clone(),
+        });
+        // An independent writer owns the marker transaction, as in the
+        // scheduled task process. A UI pause must re-read after that commit.
+        let owner = fs::File::create(root.join("motion-playing.lock"))?;
+        fs2::FileExt::lock_exclusive(&owner)?;
+        let (tx, rx) = mpsc::sync_channel(1);
+        let writer = thread::spawn(move || tx.send(pause(true)).unwrap());
+        let early = rx.recv_timeout(Duration::from_millis(140));
+        forget()?;
+        drop(owner);
+        assert!(
+            matches!(early, Err(mpsc::RecvTimeoutError::Timeout)),
+            "pause bypassed the scheduled task's marker transaction: {early:?}"
+        );
+        assert_eq!(
+            rx.recv_timeout(Duration::from_secs(10))?
+                .unwrap_err()
+                .to_string(),
+            "motion.replaced"
+        );
+        writer.join().unwrap();
+        assert!(!control.paused() && requested()?.is_none());
+        drop(player().take());
+        fs::write(parent.join("done"), b"checked")?;
+        Ok(())
+    }
     #[test]
     fn retry_is_bound_to_the_selected_video_and_display() {
         let selected = Choice {

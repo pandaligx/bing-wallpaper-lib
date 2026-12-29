@@ -12,6 +12,8 @@ use std::{fs, path::Path, time::SystemTime};
 pub(in crate::motion) struct Selection {
     name: String,
     token: String,
+    #[serde(skip)]
+    revision: String,
     managed: bool,
     pub(in crate::motion) playing: bool,
 }
@@ -38,9 +40,12 @@ fn describe_in(root: &Path, key: &Key) -> Result<Selection> {
     revision.update(root.canonicalize()?.as_os_str().as_encoded_bytes());
     revision.update([0]);
     revision.update(serde_json::to_vec(&r)?);
+    let stamp = crate::file_guard::revision(&root.join(&r.name))?;
+    revision.update(stamp.as_bytes());
     Ok(Selection {
         name: r.name,
         token: format!("{:x}", revision.finalize()),
+        revision: stamp,
         // Older imports did not record whether the app copied or adopted a
         // file. Unlist such an import without touching the original.
         managed: key.id != 0 || r.copied,
@@ -98,7 +103,8 @@ impl Removal {
         let file = self.dest.previous.context("motion.changed")?;
         let receipt = self.dest.work.with_extension("json");
         if self.selection.managed {
-            fs::remove_file(&file.path).context("motion.cannotDelete")?;
+            crate::file_guard::remove(&file.path, &self.selection.revision)
+                .context("motion.cannotDelete")?;
             // Missing originals already invalidate receipts. An unavailable
             // receipt cleanup must not invite a second destructive click.
             if let Err(e) = fs::remove_file(&receipt)
@@ -153,6 +159,49 @@ mod tests {
         let (tx, _) = watch::channel(State::Running);
         dest.publish(&key, item, &tx)?;
         Ok(key)
+    }
+
+    #[test]
+    fn regress_unwritable_receipt_leaves_no_unindexed_video() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let root = dir.path();
+        let settings = library(root);
+        let key = Key::parse("motion:22:hd:lake")?;
+        let receipt = Destination::open(&key, &settings)?
+            .work
+            .with_extension("json");
+        fs::create_dir(&receipt)?;
+        assert!(download(&settings).is_err());
+        let orphan = fs::read_dir(root)?
+            .flatten()
+            .map(|x| x.path())
+            .find(|p| p.extension().is_some_and(|e| e == "mp4"));
+        assert!(
+            orphan.is_none(),
+            "a failed transfer left an unindexed video: {orphan:?}"
+        );
+        assert!(receipt.is_dir());
+        fs::remove_dir(receipt)?;
+        download(&settings)?;
+        assert_eq!(files::local_in(root)?.len(), 1);
+        Ok(())
+    }
+    #[test]
+    fn redelivered_identical_video_invalidates_old_confirmation() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let root = dir.path();
+        let settings = library(root);
+        let key = download(&settings)?;
+        let selected = describe_in(root, &key)?;
+        let video = root.join(&selected.name);
+        let original = root.join("moved.mp4");
+        let plan = Removal::verify(&key, &selected.token, &settings)?;
+        fs::rename(&video, &original)?;
+        fs::copy(&original, &video)?;
+        assert!(plan.commit(&key, root).is_err());
+        assert!(Removal::verify(&key, &selected.token, &settings).is_err());
+        assert_eq!(fs::read(video)?, fs::read(original)?);
+        Ok(())
     }
     #[test]
     fn only_the_selected_verified_download_is_unlinked() -> Result<()> {
