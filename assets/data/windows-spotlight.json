@@ -69,6 +69,7 @@
       "height": 2160,
       "markets": [
         "AU",
+        "CN",
         "US"
       ],
       "title": "Stony shores",
@@ -95,10 +96,11 @@
     {
       "id": "spotlight-5a61223a0daa88da90ed03615dd10497c54c89cb3750a544c57a7daad5c1a876",
       "date": "2026-12-21",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/84689173-b360-210c-22bc-1d8a82d33a02_desktop-b025_ds_bengkuluindonesia_gettyimages-1474248042_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f30701aa-ae90-337a-ec8b-952eff334ef5_desktop-b025_ds_bengkuluindonesia_gettyimages-1474248042_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "BR",
         "CN",
         "JP",
@@ -670,14 +672,15 @@
     {
       "id": "spotlight-f641e5319b9926f929abfcf5084c521ee6fe353121510aec51ba7c7f8393c7d9",
       "date": "2026-12-14",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7bcf2eab-9bf9-2360-b34b-b1a0943a6ee7_desktop-b018_ds_mpcfarewellspitnz_farewell_spit_new_zealand_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1c1d64ff-11ed-9a38-fa2d-a279e54a684a_desktop-b018_ds_mpcfarewellspitnz_farewell_spit_new_zealand_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BR",
         "CA",
         "CH",
-        "IT"
+        "IT",
+        "US"
       ],
       "title": "A forma di kiwi",
       "description": "Questa panoramica, che mostra il Farewell Spit, in Nuova Zelanda, a forma di kiwi, è una delle innumerevoli immagini finemente dettagliate disponibili nel Microsoft Planetary Computer. Questo vasto database, alimentato dal cloud, consente agli scienziati di visualizzare un'intera cronologia di immagini satellitari nitide e dati ambientali per qualsiasi località del mondo. Analizzando questi dati, possono esplorare modi migliori per gestire le risorse naturali. Ad esempio, uno scienziato potrebbe confrontare le riprese di Farewell Spit anno per anno con i dati storici sul vento e sulle maree per mostrare come e perché le coste si sono spostate nel tempo.",
@@ -1250,6 +1253,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "IN",
         "NL"
       ],
       "title": "堪称天堂之地",
@@ -2132,7 +2136,7 @@
       "title": "Blaues Wasser, tosender Wind",
       "description": "Von der Form her gleicht Maui einer schiefen Acht: zwei fast kreisförmige Schildvulkane, die durch einen schmalen Landstreifen voneinander getrennt sind. Der aktive Haleakalā macht drei Viertel der Landmasse aus, während der erloschene Mauna Kahālāwai (besser bekannt als West Maui Mountains) das westliche Viertel bildet. Mit Ausnahme des niedrigen Isthmus, der die beiden verbindet, sowie des breiten Central Valley am Fuße des Haleakalā, lebt die Bevölkerung der Insel hauptsächlich in kleinen Städten, die sich an die zerklüftete Küste schmiegen und durch Ringstraßen verbunden sind, die die beiden Massive umrunden. Unser Aussichtspunkt befindet sich im schicken Wailea, einem von mehreren Ferienorten an der Südwestküste der Haleakalā-Seite. Über die azurblaue Weite der Māʻalaea Bay hinweg können wir die 34 Windkraftanlagen des Kaheawa-Windkraftprojekts sehen, die sich auf den windigen Hängen der West Mountains drehen.",
       "copyright": "© Darrell Gulin / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/fdff0bb2-0678-cd3d-74dc-a647ec95de3b_desktop-b024_ds_waileabeachmaui_superstock_7008-69764026_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1aa6c7ea-8704-db4f-eef5-3ea60b88c5e6_desktop-b024_ds_waileabeachmaui_superstock_7008-69764026_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -2615,6 +2619,7 @@
         "BR",
         "CN",
         "KR",
+        "NZ",
         "US"
       ],
       "card": "c9bf974f81ac5f66c8453b1b55fad7cb67125f3ac829241fa439f40d5f69862b"
@@ -2811,10 +2816,11 @@
       "title": "Wet and wild",
       "description": "The southwesternmost stretch of the Indian subcontinent has been known as the Malabar Coast for more than a millennium. Crossing four modern Indian states (including this one, Kerala), the beachy strip between the Western Ghats mountain range and the frothy Indian Ocean is one of the wettest parts of the country, and the first to receive monsoon rains each year. The extreme seasonal weather powers the Western Ghats' rich rainforests, home to 30% of all plant and animal species found in India—including more than 300 threatened ones. Another regional rarity: a special coffee variety known as Monsooned Malabar. These coffee trees are exposed to heavy rain and winds for months, resulting in a swollen, pale bean with almost no acidity.",
       "copyright": "© Anantha Krishnan / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9c0d65da-7cbd-8311-e491-5b6c627272b2_desktop-b021_ds_keralaindiacoast_gettyimages-1425265015_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c87fe7e5-beb0-1803-7358-1c7ceb8dfebd_desktop-b021_ds_keralaindiacoast_gettyimages-1425265015_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "CH",
         "CN",
         "HK",
@@ -3077,11 +3083,12 @@
       "title": "Lofty legends",
       "description": "The Carpathian Mountains cover about a quarter of Romania's land area, cutting a huge horseshoe through the country's center. Though our panoramic perch isn't the range's highest summit (that'd be the 8,350-foot Moldoveanu Peak), this massif known as Ceahlău might be the stuff of more legends, from tales of gods and devils to hyped-up histories of Roman conquest. Maybe the most famous involves a rock called Panagia—said to have been a beautiful peasant girl who climbed Ceahlău to court the sun itself, eventually turning to stone while waiting for her lover to emerge from the clouds.",
       "copyright": "© johny007pan / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/35b0f19e-0df4-f48b-d3b9-2b8301a5f32b_desktop-b025_ds_ceahlauromania_gettyimages-1176281673_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4becbabe-45f4-d88d-e40b-91a83b622275_desktop-b025_ds_ceahlauromania_gettyimages-1176281673_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "DE",
         "IN",
         "US"
       ],
@@ -3351,13 +3358,14 @@
       "title": "伊帕内玛的美丽风光",
       "description": "伊帕内玛 (Ipanema) 这个名字源自图皮语 (Tupi)，意为“臭水”，但这并未妨碍它成为美丽的代名词。这片风景迷人的街区位于里约热内卢东南部，坐落在开阔的大西洋沿岸，正是它启发了那首风情万种的巴萨诺瓦歌曲《伊帕内玛女孩》(The Girl from Ipanema) - 这首歌是有史以来被录制次数最多的流行金曲之一。伊帕内玛并非当地唯一与歌名有关联的海滨：相邻的便是著名的科帕卡巴纳海滩 (Copacabana)，它与巴瑞·曼尼洛 (Barry Manilow) 经典歌曲中讲述的那家著名夜总会同名。",
       "copyright": "© Donatas Dabravolskas / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/006cee5d-adcc-870a-eb38-e215ad039118_desktop-b024_ds_ipanemabeachrio_shutterstock_230870884_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5e7a9c81-4bb8-02ce-ba8c-b8a28727165f_desktop-b024_ds_ipanemabeachrio_shutterstock_230870884_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "DE",
         "ES",
+        "IN",
         "NL",
         "NZ",
         "US"
@@ -3549,7 +3557,7 @@
       "title": "Hamnøya 的避风港",
       "description": "要向家人描述欧洲的这片静谧角落，你可能得把键盘切换为挪威语才行 - 巍峨的 Festhæltinden 峰俯瞰着 Hamnøya 的港口，沿着公路前行便能抵达一座名字极短的村庄，称为“Å”。这个地方位于罗弗敦群岛 (Lofoten)，尽管该群岛以海洋为核心，大大小小的岛屿上点缀着众多渔村和码头，但汽车仍是这里的主要交通工具。2007 年建成的罗弗敦大陆连接线 (Lofoten Mainland Connection) 通过一系列壮观的桥梁和隧道，提供了一条通往 Å 镇的快速通道，其中包括 3.2 公里长的（请允许我们再用一个特殊字符）Sløverfjord 海底隧道。",
       "copyright": "© Damon McDonald / 500px Plus / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/17ffd458-2dff-59e1-8ea8-9198a95a1bdb_desktop-b025_ds_hamnoyaharbornorway_gettyimages-997014684_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b20f5b17-3cf0-f207-3bbb-f21f9af38ac9_desktop-b025_ds_hamnoyaharbornorway_gettyimages-997014684_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -4346,6 +4354,7 @@
       "markets": [
         "CA",
         "CN",
+        "IN",
         "KR",
         "MX",
         "NL",
@@ -4984,11 +4993,12 @@
       "title": "Sailing into sunset",
       "description": "Check out the western coast of Türkiye on a map (or chart, if you happen to be on a boat) and you'll find a long, tangled line defined by countless promontories and peninsulas. Additionally, the adjacent Aegean Sea is specked with numerous islands, making for a mélange of straits, channels, inlets, and bays that's a playground for sailors. Our photo subject, sailing westward into the sunset, is on course for an international journey: Most of the larger islands in these parts belong not to Türkiye but its seaward neighbor Greece.",
       "copyright": "© Anton Petrus / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/903d7716-8753-d7a3-2a94-2cf2d76a9da2_desktop-b025_ds_marmaristurkiye_gettyimages-1477994342_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/56961aa7-2db7-e0e7-83ab-9cea73719c20_desktop-b025_ds_marmaristurkiye_gettyimages-1477994342_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
+        "BE",
         "CA",
         "DE",
         "HK",
@@ -5824,11 +5834,12 @@
       "title": "Sardinian seaside",
       "description": "Most of Cea Beach is a long, wide stretch of soft white Sardinian sand, but one area stands out, both figuratively and literally. Stretching into the Mediterranean Sea is a line of furrowed and saw-toothed red rocks that are irresistible to beachgoers, photographers, and geologists in equal measure. The rocks here are porphyry, a kind of coarse-grained granite typically found in a purple or reddish hue. It's also relatively easy for the forces of nature to mark and score, so any group of these stacks near the surf usually end up looking like a collection of Neptune's amateur sculptures.",
       "copyright": "© Pilat666 / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/11b3d566-c450-89ab-0ffd-4de510242ead_desktop-b018_ds_sardiniaredrocks_gettyimages-1164144219_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/eab69916-16d5-69d8-0424-c4a296b460f6_desktop-b018_ds_sardiniaredrocks_gettyimages-1164144219_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "DE",
         "HK",
         "JP",
         "NZ",
@@ -5869,6 +5880,7 @@
         "CN",
         "JP",
         "KR",
+        "NZ",
         "US",
         "ZA"
       ],
@@ -6949,13 +6961,14 @@
       "title": "Of roads and rhododendrons",
       "description": "Amid the steeply rolling greenery of the Great Craggy Mountains, Catawba rhododendrons add a sprinkle of pink to mirror the blushing sunset. With roadside views like this, it's easy to see why the Blue Ridge Parkway is one of the nation's best regarded scenic drives. It's also one of the most widely accessible parts of the National Park System, given its fee-free entry and nearness to large East Coast cities. This combination of charm and convenience has made the parkway the most visited unit of the system by far, beating out flagships like Yellowstone and Yosemite by more than threefold.",
       "copyright": "© Sean Pavone / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/471823b0-ccdd-0b3a-2d76-d84753718f8a_desktop-b019_ds_greatcraggymountainsnc_gettyimages-1403500817_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/77bc1704-f329-751f-8abd-7ffcf6896c4d_desktop-b019_ds_greatcraggymountainsnc_gettyimages-1403500817_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CH",
         "CN",
         "FR",
+        "NZ",
         "US",
         "ZA"
       ],
@@ -7002,10 +7015,11 @@
       "title": "Fields of plenty",
       "description": "This overview of the fields in San Cristobal, Paraguay, is one of countless finely detailed images available in the Microsoft Planetary Computer. This vast, cloud-powered database lets scientists see a whole timeline of crisp satellite captures and environmental data for any location in the world. By analysing this data, scientists can explore better ways to manage natural resources. For example, by comparing images and data with year-over-year crop yields, a scientist could find environmental clues as to why some years are more productive than others.",
       "copyright": "© Copernicus Sentinel Data 2025",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d2912c36-a322-5fcb-43ef-3addba0fc44a_desktop-b018_ds_mpcsancristobal_san_cristobal_paraguay_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6aa7e150-b44d-6c24-7dd2-cda911718f08_desktop-b018_ds_mpcsancristobal_san_cristobal_paraguay_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "IN",
         "MX",
         "SE",
@@ -7579,6 +7593,7 @@
       "markets": [
         "BE",
         "CN",
+        "DE",
         "NL",
         "US"
       ],
