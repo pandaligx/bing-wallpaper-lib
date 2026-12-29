@@ -60,9 +60,12 @@ pub fn write_atomic(path: &std::path::Path, data: &[u8]) -> Result<()> {
     use std::io::Write;
     let mut temp = tempfile::NamedTempFile::new_in(path.parent().context("缺少父目录")?)
         .with_context(|| format!("创建临时文件以写入 {}", path.display()))?;
-    temp.write_all(data)?;
-    temp.as_file().sync_all()?;
     let context = || format!("保存文件 {}", path.display());
+    // NamedTempFile::write wraps an OS error in another io::Error with
+    // the random temp path. Preserve the raw code (notably ENOSPC) and
+    // report the destination that the user can actually identify.
+    temp.as_file_mut().write_all(data).with_context(context)?;
+    temp.as_file().sync_all().with_context(context)?;
     #[cfg(windows)]
     if path.ends_with("settings.json") {
         // A reader without FILE_SHARE_DELETE can briefly prevent MoveFileExW.

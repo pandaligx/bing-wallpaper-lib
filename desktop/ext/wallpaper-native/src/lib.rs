@@ -4,6 +4,7 @@ pub mod archive;
 mod catalog;
 mod diagnostics;
 mod file_guard;
+mod history;
 #[path = "../../../../src/i18n.rs"]
 pub mod i18n;
 mod installer;
@@ -312,22 +313,18 @@ impl Library {
     /// Read persisted task history from the application data directory.
     pub async fn download_history() -> Result<String, String> {
         disk("读取下载历史", || {
-            match std::fs::read_to_string(paths::app_data_dir()?.join("download-history.json")) {
-                Ok(text) => Ok(text),
-                Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok("[]".into()),
-                Err(e) => Err(e.into()),
+            let (text, backup) = history::read(&paths::app_data_dir()?)?;
+            if let Some(backup) = backup {
+                diagnostics::record(&format!("下载历史无法解析，已备份到 {}", backup.display()));
             }
+            Ok(text)
         })
         .await
     }
     /// Save the queue states after a transition, independently of engine segment data.
     pub async fn save_download_history(rows: String) -> Result<(), String> {
         disk("保存下载历史", move || {
-            anyhow::ensure!(rows.len() <= 32 * 1024 * 1024, "下载历史过大");
-            paths::write_atomic(
-                &paths::app_data_dir()?.join("download-history.json"),
-                rows.as_bytes(),
-            )
+            history::save(&paths::app_data_dir()?, &rows)
         })
         .await
     }

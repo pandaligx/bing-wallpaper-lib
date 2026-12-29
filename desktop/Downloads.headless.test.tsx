@@ -1,5 +1,58 @@
 import { expect, open, test } from "nsh/test";
 
+test("a transient history read failure must not let a new save discard the old tasks", async () => {
+  const latest = "2026-11-08", older = "2026-11-07";
+  const photos = [latest,older].map(date=>({date,headline:date,description:"",thumbnail:"",preview:""}));
+  const writes: string[][] = [];
+  let reads = 0;
+  const app = await open("./App.tsx",{width:1024,height:720,locale:"en-US",clock:{},modules:{
+    "wallpaper-native":{
+      "Library.source":"", "Library.catalog":JSON.stringify(photos), "Library.logError":null,
+      "Library.downloadHistory":()=>{
+        if (++reads === 1) throw Error("history temporarily locked");
+        return JSON.stringify([{date:older,state:"Done",path:"fixture/old.jpg",apply:false}]);
+      },
+      "Library.beginDownload":null, "Library.finishDownload":null,
+      "Library.saveDownloadHistory":(value:string)=>{writes.push(JSON.parse(value).map((r:{date:string})=>r.date));},
+      "Library.download":JSON.stringify({path:"fixture/latest.jpg",reused:false}),
+    },
+  }});
+  await app.waitFor("card-download-"+latest);
+  await app.waitUntil(()=>reads===1);
+  await app.clock!.runFor(200);
+  await app.press("card-download-"+latest);
+  await app.press("nav-downloads");
+  await app.waitFor("details-"+latest);
+  await app.clock!.runFor(1000);
+  await app.waitUntil(()=>writes.length>0,{timeout:2500});
+  expect(writes[0].join(",")).toBe([latest,older].join(","));
+  expect(reads).toBe(2);
+  await app.waitFor("details-"+older);
+});
+
+test("persistent history read errors never overwrite a queue on disk", async () => {
+  const date = "2026-11-08";
+  let attempts = 0, saves = 0;
+  const app = await open("./App.tsx",{width:1024,height:720,locale:"en-US",clock:{},modules:{
+    "wallpaper-native":{
+      "Library.source":"", "Library.logError":null,
+      "Library.catalog":JSON.stringify([{date,headline:date,description:"",thumbnail:"",preview:""}]),
+      "Library.downloadHistory":()=>{attempts++; throw Error("history locked");},
+      "Library.beginDownload":null, "Library.finishDownload":null,
+      "Library.saveDownloadHistory":()=>{saves++;},
+      "Library.download":JSON.stringify({path:"fixture/download.jpg",reused:false}),
+    },
+  }});
+  await app.waitFor("card-download-"+date);
+  await app.waitUntil(()=>attempts===1);
+  await app.press("card-download-"+date);
+  await app.press("nav-downloads");
+  await app.waitFor("details-"+date);
+  await app.clock!.runFor(1500);
+  expect(attempts >= 2).toBe(true);
+  expect(saves).toBe(0);
+});
+
 test("the first fast download waits for persisted history before rewriting it", async () => {
   const latest = "2026-11-08", older = "2026-11-07";
   const photos = [latest,older].map(date=>({date,headline:date,description:"",thumbnail:"",preview:""}));

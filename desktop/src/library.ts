@@ -232,13 +232,16 @@ let saveTimer: ReturnType<typeof setTimeout> | undefined;
 let dirty = false;
 let writing: Promise<void> | null = null;
 let reading: Promise<void> | undefined;
+let historyReady = false;
 export function flushHistory(): Promise<void> {
   if (saveTimer) clearTimeout(saveTimer);
   if (writing) return writing.then(() => dirty ? flushHistory() : undefined);
   writing = (async () => {
     // A cached original can finish before the initial history read. Always
     // serialize the merged list, even when the first write is a quit flush.
-    if (reading) await reading;
+    // If the previous attempt failed (for example another process briefly
+    // held the file), retry the read rather than replacing an unseen history.
+    if (dirty && !historyReady) await restoreHistory();
     while (dirty) {
       dirty = false;
       const rows = jobs().map(({ photo, ...job }) => ({
@@ -282,11 +285,13 @@ function restoredVideo(key: string, row?: VideoRow): Photo | undefined {
   return videoPhoto(key, typeof row.title === "string" ? row.title.slice(0, 240) : "MotionBGS", row.width, row.height);
 }
 export function restoreHistory() {
-  return reading ??= readHistory().finally(() => { reading = undefined; });
+  if (historyReady) return Promise.resolve();
+  return reading ??= readHistory().then(() => { historyReady = true; })
+    .finally(() => { reading = undefined; });
 }
 async function readHistory() {
   const data: unknown = JSON.parse(await Library.downloadHistory());
-  if (!Array.isArray(data)) return;
+  if (!Array.isArray(data)) throw new Error("Invalid download history");
   const byDate = new Map(catalog().map((p) => [photoKey(p), p]));
   const existing = new Set(jobs().map((j) => photoKey(j.photo)));
   const restored: Job[] = [];

@@ -347,8 +347,45 @@ jobs:
           path: target/legacy-upgrade-report
           if-no-files-found: error
 
+  packaged-library:
+    needs: package
+    if: github.ref == 'refs/heads/codex/motion-wallpapers-036' && github.event_name == 'workflow_dispatch' && !inputs.distribution
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2022
+            target: windows
+          - runner: ubuntu-24.04
+            target: linux
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: desktop-${{ matrix.target }}
+          path: tested
+      - name: Exercise the exact portable exe from a clean user profile
+        if: runner.os == 'Windows'
+        run: ./scripts/test-portable-library.ps1 -Exe (Get-Item tested/BingWallpaperLib.exe).FullName
+      - name: Exercise the exact AppImage through an X11 window
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          sudo apt-get -o Dir::Etc::sourcelist=sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -o Acquire::Retries=3 update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth xdotool imagemagick python3-pil dbus-x11 libgl1-mesa-dri libgles2 libegl1 libegl-mesa0 libwebkitgtk-6.0-4 libgtk-4-1
+          chmod +x tested/*.AppImage
+          xvfb-run -a -s '-screen 0 1440x900x24' dbus-run-session -- /usr/bin/python3 scripts/test-portable-library.py tested/*.AppImage evidence
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && runner.os == 'Linux'
+        with:
+          name: appimage-library
+          path: evidence/*.png
+          if-no-files-found: warn
+
   native-race:
-    needs: [package, offline-appimage, daily-settings, installed-desktops, classic-migration]
+    needs: [package, offline-appimage, daily-settings, installed-desktops, classic-migration, packaged-library]
     if: github.ref == 'refs/heads/codex/motion-wallpapers-036' && github.event_name == 'workflow_dispatch' && !inputs.distribution
     runs-on: ubuntu-24.04
     timeout-minutes: 60

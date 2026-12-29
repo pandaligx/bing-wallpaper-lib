@@ -74,7 +74,7 @@ pub fn files() -> Result<String> {
     list_files(&root)
 }
 
-fn list_files(root: &Path) -> Result<String> {
+pub(crate) fn list_files(root: &Path) -> Result<String> {
     let mut revisions = std::collections::BTreeMap::new();
     for entry in
         std::fs::read_dir(root).with_context(|| format!("读取本地图库 {}", root.display()))?

@@ -37,7 +37,11 @@ fn jitter(state: &mut u64) -> u64 {
 }
 
 fn delay(turns: u64) {
-    for _ in 0..turns {
+    // A yield alone can finish long before a publisher has hashed the data.
+    // Spread both sides of the publish decision over a sub-millisecond span.
+    let start = Instant::now();
+    let deadline = Duration::from_micros(turns * 32);
+    while start.elapsed() < deadline {
         thread::yield_now();
     }
 }
@@ -60,6 +64,7 @@ fn publish_pause_cancel_shutdown_and_retry() -> Result<()> {
     let key = photo.date.to_string();
     let image = ImageSource::Bing(photo);
     let mut counts = [0; 3];
+    let mut late_stops = 0;
     for round in 0..rounds {
         let dir = tempfile::tempdir()?;
         let root = dir.path();
@@ -116,6 +121,7 @@ fn publish_pause_cancel_shutdown_and_retry() -> Result<()> {
         let state = *tx.borrow();
         let committed = state == queue::State::Committing;
         let successes = results.iter().filter(|r| r.is_ok()).count();
+        late_stops += u32::from(paused && committed);
         println!(
             "seed={seed} round={round} publish pause={paused} cancel={cancel} waits={waits:?} observed={state:?} files={successes} us={}",
             start.elapsed().as_micros()
@@ -153,7 +159,9 @@ fn publish_pause_cancel_shutdown_and_retry() -> Result<()> {
         assert_eq!(fs::read(&occupied)?, b"other");
         assert_eq!(fs::read_dir(root)?.count(), 3, "stale partial or duplicate");
     }
-    println!("seed={seed} rounds={rounds} committed/paused/cancelled={counts:?}");
+    println!(
+        "seed={seed} rounds={rounds} committed/paused/cancelled={counts:?} late_stop={late_stops}"
+    );
     Ok(())
 }
 
@@ -229,6 +237,19 @@ fn child(role: &str, root: &Path) -> Result<()> {
     ensure!(config == root.join("BingWallpaperLib"));
     ensure!(root.join("start").is_file());
     match role {
+        "interrupted" => {
+            // Stop with a live lock, uncommitted bytes and an active job.
+            // A process exit bypasses normal Rust destructors.
+            let lock = schedule::task_lock(&config)?;
+            lock.try_lock_exclusive()?;
+            let photos = paths::default_wallpapers_dir()?;
+            queue::begin("2026-12-28")?;
+            let _pending = incoming(&photos, b"incomplete data");
+            crate::history::save(&config, r#"[{"date":"2026-12-28","state":"Active"}]"#)?;
+            let _unsaved = incoming(&config, b"{");
+            fs::write(root.join(role), b"in flight")?;
+            std::process::exit(37);
+        }
         "window" => {
             fs::write(root.join("waiting"), b"waiting")?;
             assert_eq!(schedule::tick_daily()?, "2026-12-29T08:00:00Z");
@@ -322,6 +343,34 @@ fn cross_process_daily_periodic_and_foreground() -> Result<()> {
     println!(
         "five children, triggers skipped while owned, UI observed completion, 24 settings edits, backup unchanged in {:?}",
         start.elapsed()
+    );
+    let interrupted = Command::new(std::env::current_exe()?)
+        .args([
+            "--exact",
+            "race_tests::cross_process_daily_periodic_and_foreground",
+            "--nocapture",
+        ])
+        .env(WORKER, "interrupted")
+        .env("BING_WALLPAPER_TEST_PROFILE", root)
+        .status()?;
+    assert_eq!(interrupted.code(), Some(37));
+    assert_eq!(fs::read(root.join("interrupted"))?, b"in flight");
+    let recovered = schedule::task_lock(&config)?;
+    recovered.try_lock_exclusive()?;
+    assert_eq!(
+        serde_json::from_slice::<Value>(&fs::read(config.join("settings.json"))?)?,
+        state
+    );
+    assert_eq!(
+        crate::history::read(&config)?.0,
+        r#"[{"date":"2026-12-28","state":"Active"}]"#
+    );
+    let photos = config.join("Wallpapers");
+    assert_eq!(fs::read_dir(&photos)?.count(), 1);
+    let listing: Value = serde_json::from_str(&crate::local::list_files(&photos)?)?;
+    assert_eq!(listing["names"], json!([]));
+    println!(
+        "abrupt exit: lock reclaimed, settings preserved, active job recoverable, no partial photo"
     );
     Ok(())
 }

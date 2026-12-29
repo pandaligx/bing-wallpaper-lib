@@ -203,11 +203,14 @@ mod tests {
         assert_eq!(full.raw_os_error(), Some(libc::ENOSPC));
         let second = json!({"show_fps":false});
         let e = edit(root, second.as_object().unwrap()).unwrap_err();
+        println!("settings write on full volume: {e:#}");
         assert_eq!(
             e.downcast_ref::<std::io::Error>()
                 .and_then(std::io::Error::raw_os_error),
-            Some(libc::ENOSPC)
+            Some(libc::ENOSPC),
+            "{e:#}"
         );
+        assert!(e.to_string().contains("settings.json"));
         assert_eq!(fs::read(&path)?, good);
         fs::remove_file(fill)?;
         edit(root, second.as_object().unwrap())?;
