@@ -2058,8 +2058,7 @@ dependencies = [
 [[package]]
 name = "libsqlite3-sys"
 version = "0.36.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "95b4103cffefa72eb8428cb6b47d6627161e51c2739fc5e3b734584157bc642a"
+source = "git+https://github.com/rusqlite/rusqlite?rev=93085d8ac3fc5375ce17f1b01c22d229485abd51#93085d8ac3fc5375ce17f1b01c22d229485abd51"
 dependencies = [
  "cc",
  "pkg-config",

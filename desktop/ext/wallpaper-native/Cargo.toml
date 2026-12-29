@@ -6,6 +6,11 @@ publish = false
 
 [workspace]
 
+[patch.crates-io]
+# SQLite 3.51.3 fixes the 3.51.1 Unix WAL close lock inversion. Keep the
+# same sys-crate revision in desktop/windows and desktop/.cargo (NSH host).
+libsqlite3-sys = { git = "https://github.com/rusqlite/rusqlite", rev = "93085d8ac3fc5375ce17f1b01c22d229485abd51" }
+
 # The AppImage includes this standalone scheduled-task executable as well as
 # the GUI. Keep its optimized code and discard unused functions and symbols.
 [profile.release]

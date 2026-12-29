@@ -31,6 +31,8 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Rust host build failed' }
     $binary = Join-Path $targetDir 'x86_64-pc-windows-msvc/release/bing-wallpaper-desktop.exe'
     & (Join-Path $PSScriptRoot 'check_windows_imports.ps1') -ExePath $binary -MinimumWindows1809 -SilentVideo
+    & node (Join-Path $PSScriptRoot 'check-desktop-sqlite.mjs') $binary
+    if ($LASTEXITCODE -ne 0) { throw 'Unexpected SQLite build in Windows executable' }
     $out = New-Item -ItemType Directory -Force -Path $OutputDirectory
     $artifact = Join-Path $out 'BingWallpaperLib.exe'
     $info = (Get-Item -LiteralPath $binary).VersionInfo

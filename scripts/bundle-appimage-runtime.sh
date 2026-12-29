@@ -5,6 +5,7 @@ export LC_ALL=C
 appdir=$(realpath "$1")
 app="$appdir/usr/lib/cn.lgxng.bingwallpaperlib"
 worker="$appdir/usr/libexec/bing-wallpaper-task"
+node "$(dirname "$0")/check-desktop-sqlite.mjs" "$app/BingWallpaperLib" "$worker"
 libs="$app/runtime"
 licenses="$appdir/usr/share/bing-wallpaper/licenses/runtime"
 mkdir -p "$libs" "$licenses"
