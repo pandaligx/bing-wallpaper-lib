@@ -624,6 +624,55 @@ for (const stop of [false,true]) {
   });
 }
 
+for (const command of ["stop","pause"]) {
+  test("a user " + command + " cancels a still pending replacement", async () => {
+    const f=fixture();
+    const original = "motion:217:4k:home-0", second = "motion:217:4k:home-1";
+    let finish!: () => void;
+    const blocked = new Promise<void>(resolve => {finish=resolve;});
+    const native = f.modules["wallpaper-native"];
+    const completed:string[]=[];
+    const modules = {"wallpaper-native":{
+      ...native,
+      "Motion.download":async (key:string) => {
+        const result = native["Motion.download"](key);
+        if (key === second) await blocked;
+        return result;
+      },
+      "Library.finishDownload":(key:string) => {completed.push(key);},
+    }};
+    const app=await open("./App.tsx",{width:1100,height:740,platform:"windows",locale:"en-US",modules});
+    await app.waitFor("latest-photo");
+    await app.press("collection-motion");
+    await app.waitFor("motion-card-home-0");
+    await app.press("motion-card-home-0");
+    await app.waitFor("motion-apply");
+    await app.press("motion-apply");
+    await app.waitUntil(()=>completed.includes(original));
+    await app.press("motion-next");
+    await app.waitUntil(()=>f.opens.includes("home-1"));
+    await app.waitFor("motion-apply");
+    await app.press("motion-apply");
+    await app.waitUntil(()=>f.downloads.includes(second));
+    await app.press("motion-close");
+    await app.waitFor("motion-desktop-stop");
+    if (command === "stop") {
+      await app.press("motion-desktop-stop");
+      await app.waitFor("motion-desktop-stop",{state:"gone"});
+    } else {
+      await app.press("motion-desktop-toggle");
+      await app.waitUntil(()=>f.pause());
+    }
+    finish();
+    await app.waitUntil(()=>completed.includes(second));
+    expect(f.applied).toEqual([original]);
+    expect(f.downloads).toEqual([original,second]);
+    expect(!!app.layout("motion-desktop-stop")).toBe(command !== "stop");
+    await app.waitUntil(()=>JSON.parse(f.history()).length===2 &&
+      JSON.parse(f.history()).every((row:{path?:string})=>!!row.path));
+  });
+}
+
 test("a second click cannot requeue the committed video while the player is opening",async()=>{
   const f = fixture();
   let started = false;

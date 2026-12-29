@@ -54,21 +54,24 @@ function Find-Control($name) {
     $match=[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty,$name)
     Read-WindowTree -App $script:running -Condition $match -First
 }
-function Press($name) {
+# Actions keep the same automation ID when their display text changes or
+# the library gains a second media type. Verify visible file names separately.
+function Press($id) {
+    $match=[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$id)
     Wait-For {
-        $match=[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty,$name)
         foreach ($control in (Read-WindowTree -App $script:running -Condition $match)) {
+            if (!$control.Current.IsEnabled) {continue}
             $pattern=$null
             if ($control.TryGetCurrentPattern([Windows.Automation.InvokePattern]::Pattern,[ref]$pattern)) {$pattern.Invoke();return $true}
             if ($control.TryGetCurrentPattern([Windows.Automation.TogglePattern]::Pattern,[ref]$pattern)) {$pattern.Toggle();return $true}
         }
         return $false
-    } $name
+    } "invoke $id"
 }
 function Exit-NewApp {
     Check ($script:running.CloseMainWindow()) 'Windows delivered the normal close request'
     Wait-For {$script:running.HasExited -or (Find-Control 'Quit wallpaper library?')} 'exit confirmation'
-    if (!$script:running.HasExited) {Press 'Exit application'}
+    if (!$script:running.HasExited) {Press 'confirm-exit'}
     Wait-For {$script:running.HasExited} 'normal shutdown'
     Check ($script:running.ExitCode -eq 0) 'New version exits normally after saving preferences'
     Close-App
@@ -115,9 +118,9 @@ try {
     $cacheHash=(Get-FileHash $cache).Hash
     for ($pass=1; $pass -le 2; $pass++) {
         $null=Open-App $new
-        Press 'Favorites'
+        Press 'nav-favorites'
         Wait-For {Find-Control 'Preview · 2017-07-01 · Archive sentinel'} 'favorite and legacy cache'
-        Press 'Downloaded wallpapers'
+        Press 'nav-local'
         Wait-For {Find-Control ("Preview "+$name)} 'custom Unicode download directory'
         Check (!(Find-Control 'Preview partial.jpg')) "Pass $pass excludes partial downloads"
         if ($pass -eq 1) {
@@ -125,8 +128,8 @@ try {
             $task=Get-ScheduledTask $periodicTask
             Check ($task.Actions.Execute -eq $new -and $task.Actions.Arguments -eq '--scheduled-wallpaper') 'New version repairs the periodic task alongside the login entry'
             Check ((Run-Flag $old '--background') -eq 0) '0.2.37 exits while the new version owns the profile'
-            Press 'Settings'
-            Press 'Smooth mouse wheel'
+            Press 'nav-settings'
+            Press 'smooth-wheel'
             Wait-For {
                 (Test-Path $backup) -and (Get-Content $settings -Raw | ConvertFrom-Json).smooth_wheel -eq $false
             } 'backup and committed preferences edit'
@@ -149,7 +152,7 @@ try {
             $buttons=Read-WindowTree -App $script:running -Condition $match -Names
             @($buttons | Where-Object {$_ -match '^Preview · \d{4}-\d{2}-\d{2}$'}).Count -gt 0
         } 'archive opens with a torn favorites file'
-        Press 'Downloaded wallpapers'
+        Press 'nav-local'
         Wait-For {Find-Control ("Preview "+$name)} 'local gallery opens with a torn favorites file'
         Close-App
         Check ((Get-FileHash $favorite).Hash -eq $tornHash) 'A damaged favorites file survives opening the archive and local gallery'
