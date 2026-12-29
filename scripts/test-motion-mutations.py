@@ -91,6 +91,8 @@ CASES = [
 ]
 if os.name == "nt":
     CASES += [
+        ("favorite-reader", "paths.rs", '| "favorites.json"', '| "unrelated.json"', "favorite_and_history_replacements_outlast_a_brief_reader"),
+        ("history-reader", "paths.rs", '| "download-history.json"', '| "unrelated.json"', "favorite_and_history_replacements_outlast_a_brief_reader"),
         ("long-staging", "naming.rs", "paths::native_temp(temp)?", "temp", "long_spotlight_staging_preserves_the_origin_and_receipt"),
         ("long-photo", "naming.rs", "paths::native_path(&path)?", "&path", "long_user_filename_does_not_replace_an_existing_photo"),
         ("long-import", IMPORT, "crate::paths::native_path(&root.join(&name))?", "root.join(&name)", "long_import_keeps_the_existing_video_before_choosing_a_suffix"),
