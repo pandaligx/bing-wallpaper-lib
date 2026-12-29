@@ -4,6 +4,7 @@ Run after the dependencies are cached. Every mutant is compiled in a disposable
 source copy, executes a named test, and must fail that test (not the build).
 """
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -74,7 +75,7 @@ CASES = [
     ("orphan-import", IMPORT, "copied_revision.as_deref()", "None", "an_unwritable_import_receipt_keeps_both_adopted_and_external_originals"),
     ("nonlocal-drop", IMPORT, '!uri.starts_with("////") && ', "", DROP),
     ("scheduled-player-pause", "motion/desktop.rs", "let _transaction = marker_lock()?;", "", "stale_pause_cannot_undo_a_scheduled_static_change"),
-    ("stale-retry", "motion/desktop.rs", "self.key == c.key && self.display == c.display", "self.key == c.key", "retry_is_bound_to_the_selected_video_and_display"),
+    ("stale-retry", "motion/desktop.rs", "current.is_some_and(|c| self.key == c.key", "current.is_none_or(|c| self.key == c.key", "retry_is_bound_to_the_selected_video_and_display"),
     ("monitor-scope", "motion/desktop.rs", "self.display.is_empty() || &self.display == id", "&self.display == id", "static_only_clears_overlapping_outputs"),
     ("lost-backup", "preferences.rs", "if !backup.try_exists()?", "if backup.try_exists()?", "backup_is_byte_identical_and_repeat_edits_preserve_unknown_fields"),
     ("accept-broken-history", "history.rs", "serde_json::from_str::<Vec<IgnoredAny>>(text).is_ok()", "true", "malformed_history_has_one_exact_recovery_copy_before_the_next_save"),
@@ -135,18 +136,26 @@ def exercise(directory, report):
 
     if len({case[0] for case in CASES}) != len(CASES):
         raise RuntimeError("Duplicate mutation names")
+    seen = {}
     for name, file, before, after, test in CASES:
         original = (directory / NATIVE / "src" / file).read_bytes()
         if before == after or original.count(before.encode()) != 1:
             raise RuntimeError(f"Outdated anchor for {name} in {file}")
+        # Different anchors and labels can still create the same broken file.
+        mutant = original.replace(before.encode(), after.encode())
+        fingerprint = (file, hashlib.sha256(mutant).hexdigest())
+        if fingerprint in seen:
+            raise RuntimeError(f"Duplicate mutated source: {name} and {seen[fingerprint]}")
+        seen[fingerprint] = name
     baseline()
     rows = []
     for name, file, before, after, test in CASES:
         source = directory / NATIVE / "src" / file
         original = source.read_bytes()
+        mutant = original.replace(before.encode(), after.encode())
         start = time.monotonic()
         try:
-            source.write_bytes(original.replace(before.encode(), after.encode()))
+            source.write_bytes(mutant)
             status, output = run([test])
         except subprocess.TimeoutExpired:
             status, output = None, "cargo test exceeded 900s"
@@ -163,7 +172,10 @@ def exercise(directory, report):
             result = "build-error"
         else:
             result = "inconclusive"
+        details = output.partition("panicked at ")[2].splitlines()
         rows.append(dict(name=name, file=file, test=test, result=result,
+                         mutated_sha256=hashlib.sha256(mutant).hexdigest(),
+                         diagnostic=" ".join(details[:2]).replace(str(directory), "<test>")[:500],
                          seconds=round(time.monotonic() - start, 3), exit_code=status))
         print(f"{name}: {result}", flush=True)
         if result != "killed":
