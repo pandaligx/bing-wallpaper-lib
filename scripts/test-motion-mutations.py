@@ -84,6 +84,7 @@ CASES = [
     ("overwrite-invalid-settings", "preferences.rs", 'serde_json::from_slice(&bytes).context("现有配置无法解析")?', 'serde_json::from_slice(&bytes).unwrap_or_else(|_|json!({}))', "invalid_or_truncated_existing_settings_are_never_reset_by_an_edit"),
     ("late-interval", "schedule.rs", "minutes >= i64::from(interval_minutes)", "minutes > i64::from(interval_minutes)", "periodic_wall_clock_includes_suspended_time_and_coalesces_missed_intervals"),
     ("backup-replaced-before-rollback", "installer.rs", "revision(backup)? == original", "true", "racing_restart_preserves_a_replaced_backup"),
+    ("two-installers", "installer.rs", "    install()", "    drop(_lease); install()", "only_one_installer_owns_the_program_through_rename_and_rollback"),
     ("rollback-gone", "installer.rs", "if current.try_exists()? {", "if true {", "regress_rollback_after_new_executable_disappears"),
     ("rollback-replaced", "installer.rs", "revision(current)? == candidate", "true", "regress_rollback_preserves_third_party_replacement"),
     ("rename-conflict", "installer.rs", 'move_new(current, backup).context', 'fs::rename(current, backup).context', "an_existing_backup_is_never_a_rename_target"),

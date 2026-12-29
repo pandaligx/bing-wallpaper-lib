@@ -191,13 +191,55 @@ fn activate(
     }
     Ok(())
 }
-fn run(version: &str) -> Result<()> {
-    let current = target()?;
-    let old_revision = revision(&current)?;
+// The in-process PIPE only serializes clicks in one window. Two supervisors
+// can both pass a revision check before either rename. Hold the installed
+// file itself from before STAGED until acknowledgement or rollback. The
+// claim follows the file when renamed and needs no portable sidecar.
+struct Installation(fs::File);
+
+impl Installation {
+    fn claim(path: &Path) -> Result<Self> {
+        let file = fs::File::open(path)?;
+        #[cfg(windows)]
+        {
+            use std::os::windows::io::AsRawHandle;
+            use windows::Win32::{Foundation::HANDLE, Storage::FileSystem::LockFile};
+            // Windows locks exclude readers too. Reserve a single byte at
+            // 4 GiB, outside the mapped program, without extending the file.
+            // SAFETY: the handle is borrowed from the live read handle.
+            unsafe { LockFile(HANDLE(file.as_raw_handle()), 0, 1, 1, 0)? };
+        }
+        #[cfg(unix)]
+        fs2::FileExt::try_lock_exclusive(&file)?;
+        Ok(Self(file))
+    }
+}
+
+impl Drop for Installation {
+    fn drop(&mut self) {
+        #[cfg(windows)]
+        {
+            use std::os::windows::io::AsRawHandle;
+            use windows::Win32::{Foundation::HANDLE, Storage::FileSystem::UnlockFile};
+            // SAFETY: same handle and byte range as the successful LockFile.
+            let _ = unsafe { UnlockFile(HANDLE(self.0.as_raw_handle()), 0, 1, 1, 0) };
+        }
+        #[cfg(unix)]
+        let _ = fs2::FileExt::unlock(&self.0);
+    }
+}
+
+fn with_installation(current: &Path, install: impl FnOnce() -> Result<()>) -> Result<()> {
+    let _lease = Installation::claim(current).context("无法独占更新程序")?;
+    install()
+}
+
+fn run(current: &Path, version: &str) -> Result<()> {
+    let old_revision = revision(current)?;
     let parent = current.parent().context("没有安装目录")?;
     let staging = Staging::in_parent(parent)?;
     let provider = crate::region::selected()?.context("请选择更新地区")?;
-    let mut next = prepare(provider, version, staging.0.as_path(), &current)?;
+    let mut next = prepare(provider, version, staging.0.as_path(), current)?;
     println!("{STAGED}");
     std::io::stdout().flush()?;
     let mut input = std::io::stdin().lock();
@@ -208,10 +250,10 @@ fn run(version: &str) -> Result<()> {
     std::thread::sleep(Duration::from_millis(500));
     let backup = staging.0.as_path().join("previous");
     ensure!(
-        revision(&current)? == old_revision,
+        revision(current)? == old_revision,
         "原程序已更改，请重新检查更新"
     );
-    let result = activate(&current, &mut next, &backup, |p| {
+    let result = activate(current, &mut next, &backup, |p| {
         let mut child = command(p)
             .env("BING_WALLPAPER_CONFIRM_WINDOW", "1")
             .env("BING_WALLPAPER_UPDATED_FROM", provider.name())
@@ -239,8 +281,8 @@ fn run(version: &str) -> Result<()> {
         if backup.try_exists()? {
             anyhow::bail!("{error:#} · {}", staging.0.display());
         }
-        if revision(&current).is_ok_and(|id| id == old_revision) {
-            command(&current).spawn()?;
+        if revision(current).is_ok_and(|id| id == old_revision) {
+            command(current).spawn()?;
         }
         return Err(error);
     }
@@ -268,7 +310,8 @@ pub fn last_error() -> Result<String> {
     }
 }
 pub fn supervise(version: &str) -> Result<()> {
-    let result = run(version);
+    let result =
+        target().and_then(|current| with_installation(&current, || run(&current, version)));
     if let Err(error) = &result {
         let _ = writeln!(std::io::stdout(), "BING-WALLPAPER-ERROR {error:#}");
     }
@@ -277,6 +320,39 @@ pub fn supervise(version: &str) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_one_installer_owns_the_program_through_rename_and_rollback() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let current = dir.path().join("installed");
+        let previous = dir.path().join("previous");
+        let unrelated = dir.path().join("another");
+        fs::write(&current, b"original")?;
+        fs::write(&unrelated, b"independent")?;
+        let second = |path: &Path| {
+            assert!(
+                with_installation(path, || Ok(())).is_err(),
+                "a second installer could also stage the same program"
+            );
+        };
+        let failed = with_installation(&current, || {
+            second(&current);
+            with_installation(&unrelated, || Ok(()))?;
+            assert_eq!(fs::read(&current)?, b"original");
+            move_new(&current, &previous)?;
+            second(&previous);
+            move_new(&previous, &current)?;
+            second(&current);
+            anyhow::bail!("failed to open a window")
+        });
+        assert_eq!(failed.unwrap_err().to_string(), "failed to open a window");
+        with_installation(&current, || Ok(()))?;
+        assert_eq!(fs::read(&current)?, b"original");
+        assert_eq!(fs::read(&unrelated)?, b"independent");
+        assert_eq!(fs::read_dir(dir.path())?.count(), 2);
+        Ok(())
+    }
+
     #[test]
     fn staging_preserves_unexpected_contents_and_recovery_files() -> Result<()> {
         let parent = tempfile::tempdir()?;
