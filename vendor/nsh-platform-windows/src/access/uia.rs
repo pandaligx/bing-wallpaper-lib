@@ -2,11 +2,10 @@
 //! fragment root, hosted by the window's own provider) and [`Element`] for
 //! each exposed view, with the control patterns.
 //!
-//! Providers are made whenever UI Automation asks for one and hold only
-//! the surface's key and the node id: each call finds the surface and the
-//! view again ([`target`]), and answers `UIA_E_ELEMENTNOTAVAILABLE` when
-//! either is gone or the view is no longer exposed. Two providers of one
-//! node are the same element to UIA (same runtime id).
+//! A view lazily shares one COM identity across navigation and events.
+//! Providers hold only ids. Every operation resolves the exposed view again
+//! and checks its generation, so a client cannot follow a recycled node id
+//! to a different control. Text ranges and deferred focus use the same check.
 //!
 //! The providers are server-side and use COM threading: calls from other
 //! processes are marshalled to the window's (main) thread, which owns the
@@ -39,7 +38,8 @@ use windows::{
         },
     },
     core::{
-        BOOL, BSTR, Error, HRESULT, IUnknown, IUnknownImpl, Interface, PCWSTR, Result, implement,
+        BOOL, BSTR, ComObject, Error, HRESULT, IUnknown, IUnknownImpl, Interface, PCWSTR, Result,
+        implement,
     },
 };
 
@@ -218,13 +218,81 @@ fn control_of(view: &NshView) -> Option<Control> {
     }
 }
 
+/// A view owns one reference. The COM object never owns the view or the surface.
+#[derive(Default)]
+pub(crate) struct ProviderSlot(RefCell<Option<ComObject<Element>>>);
+
+thread_local! {
+    static RETIRED: RefCell<Vec<ComObject<Element>>> = const { RefCell::new(Vec::new()) };
+}
+
+impl ProviderSlot {
+    fn generation(&self) -> Option<u64> {
+        self.0.borrow().as_ref().map(|p| p.get().generation)
+    }
+
+    pub(crate) fn retire(&self) {
+        let Some(mut instance) = self.0.take() else {
+            return;
+        };
+        if instance.get_mut().is_some() {
+            return; // No outstanding client references.
+        }
+        // Disconnect after the mount batch. COM calls can re-enter the window
+        // and cannot be made while handling a synchronous SendMessage.
+        let first = RETIRED.with_borrow_mut(|batch| {
+            batch.push(instance);
+            batch.len() == 1
+        });
+        if first && !crate::input::after_ms(1, disconnect_retired) {
+            RETIRED.take();
+        }
+    }
+}
+
+fn disconnect_retired() {
+    for instance in RETIRED.take() {
+        let p: IRawElementProviderSimple = instance.into_interface();
+        // SAFETY: the owning thread has detached this specific provider and
+        // holds no view or queue borrow across the outbound call.
+        let _ = unsafe { UiaDisconnectProvider(&p) };
+    }
+}
+
+fn provider(key: u64, view: &NshView) -> ComObject<Element> {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static NEXT: AtomicU64 = AtomicU64::new(1);
+    let slot = &view.access_provider().0;
+    let id = view.id();
+    if let Some(p) = slot.borrow().as_ref()
+        && (p.get().key, p.get().id) == (key, id)
+    {
+        return p.clone();
+    }
+    let p = ComObject::new(Element {
+        key,
+        id,
+        generation: NEXT.fetch_add(1, Ordering::Relaxed),
+    });
+    slot.replace(Some(p.clone()));
+    p
+}
+
+fn live_target(key: u64, id: NodeId, generation: u64) -> Result<Target> {
+    let t = target(key, id)?;
+    if t.view.access_provider().generation() != Some(generation) {
+        return Err(not_available());
+    }
+    Ok(t)
+}
+
 fn element(key: u64, view: &NshView) -> IRawElementProviderFragment {
-    Element { key, id: view.id() }.into()
+    provider(key, view).into_interface()
 }
 
 fn simple(key: u64, view: Option<&NshView>) -> IRawElementProviderSimple {
     match view {
-        Some(v) => Element { key, id: v.id() }.into(),
+        Some(v) => provider(key, v).into_interface(),
         None => Root {
             key,
             window: ROOT_ID,
@@ -837,7 +905,7 @@ pub(super) fn live_region_changed(surface: &Rc<Surface>, view: &NshView) {
 
 #[derive(Clone, Copy)]
 enum FocusTarget {
-    Element(u64, NodeId),
+    Element(u64, NodeId, u64),
     SystemDialog(u64, u64, Option<crate::system::DialogFocus>),
 }
 
@@ -866,7 +934,9 @@ fn schedule_focus(focus: FocusTarget) {
 /// and only the last element of a run of moves (the button that opens a
 /// dialog, then the dialog's field) is read.
 pub(super) fn focus_changed(surface: &Rc<Surface>, view: &NshView) {
-    schedule_focus(FocusTarget::Element(surface.key(), view.id()));
+    let key = surface.key();
+    let p = provider(key, view);
+    schedule_focus(FocusTarget::Element(key, p.get().id, p.get().generation));
 }
 
 /// The focus moved into or within an active drawn dialog.
@@ -937,12 +1007,12 @@ unsafe extern "system" fn raise_focus_changed(_: HWND, _: u32, id: usize, _: u32
 
 fn raise_focus_target(focus: FocusTarget) {
     let p: IRawElementProviderSimple = match focus {
-        FocusTarget::Element(key, id) => {
+        FocusTarget::Element(key, id, generation) => {
             // The surface or the element may be gone by now.
-            if target(key, id).is_err() {
+            let Ok(t) = live_target(key, id, generation) else {
                 return;
-            }
-            Element { key, id }.into()
+            };
+            provider(key, &t.view).into_interface()
         }
         FocusTarget::SystemDialog(key, serial, focus) => {
             let Ok(surface) = surface_of(key) else {
@@ -1219,11 +1289,12 @@ impl IRawElementProviderFragmentRoot_Impl for Root_Impl {
 struct Element {
     key: u64,
     id: NodeId,
+    generation: u64,
 }
 
 impl Element_Impl {
     fn target(&self) -> Result<Target> {
-        target(self.key, self.id)
+        live_target(self.key, self.id, self.generation)
     }
 
     /// The view and its control type, refusing changes to disabled
@@ -1356,7 +1427,7 @@ impl IRawElementProviderSimple_Impl for Element_Impl {
             return if t.view.state().kind == ViewKind::Input {
                 Ok(text::Text {
                     key: self.key,
-                    source: text::Source::View(self.id),
+                    source: text::Source::View(self.id, self.generation),
                 }
                 .into())
             } else {
@@ -2765,6 +2836,133 @@ fn control_type(c: Control) -> UIA_CONTROLTYPE_ID {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn mount_input(surface: &Rc<Surface>) -> IRawElementProviderSimple {
+        use nsh_core::MountItem;
+        for item in [
+            MountItem::Create {
+                id: 2,
+                kind: ViewKind::Input,
+            },
+            MountItem::Insert {
+                parent: ROOT_ID,
+                child: 2,
+                before: None,
+            },
+        ] {
+            surface.mounter.borrow_mut().apply(surface, &item);
+        }
+        simple(surface.key(), Some(&surface.view(2).unwrap()))
+    }
+
+    fn unmount_input(surface: &Rc<Surface>) {
+        use nsh_core::MountItem;
+        for item in [MountItem::Remove { id: 2 }, MountItem::Delete { id: 2 }] {
+            surface.mounter.borrow_mut().apply(surface, &item);
+        }
+    }
+
+    #[test]
+    fn repeated_navigation_reuses_one_provider_per_view() {
+        let view = NshView::new(17, ViewKind::Input);
+        let weak = view.downgrade();
+        let first = element(9, &view).cast::<IUnknown>().unwrap();
+        for _ in 0..192 {
+            let nav = element(9, &view).cast::<IUnknown>().unwrap();
+            let event = simple(9, Some(&view)).cast::<IUnknown>().unwrap();
+            assert_eq!(nav, first, "navigation issued a fresh provider");
+            assert_eq!(event, first, "events and navigation lost identity");
+        }
+        let elsewhere = NshView::new(17, ViewKind::Input);
+        assert_ne!(element(10, &elsewhere).cast::<IUnknown>().unwrap(), first);
+        drop(view);
+        assert!(!weak.is_alive(), "provider retained the view");
+        let replacement = NshView::new(17, ViewKind::Input);
+        assert_ne!(element(9, &replacement).cast::<IUnknown>().unwrap(), first);
+    }
+
+    #[test]
+    fn stale_provider_cannot_control_a_recycled_node_id() {
+        let app = crate::AppView::new(None, Default::default()).unwrap();
+        let surface = app.surface();
+        // SAFETY: query our local providers on the window thread; Var owns
+        // every returned property value, including unexpected successes.
+        let probe = |p: &IRawElementProviderSimple| unsafe {
+            p.GetPropertyValue(UIA_ControlTypePropertyId).map(Var)
+        };
+        let old = mount_input(surface);
+        assert!(probe(&old).is_ok());
+        unmount_input(surface);
+        assert_eq!(probe(&old).err().unwrap().code(), not_available().code());
+        let new = mount_input(surface);
+        assert!(probe(&new).is_ok());
+        assert_eq!(
+            probe(&old).err().map(|e| e.code()),
+            Some(not_available().code()),
+            "stale provider resolved a replacement control"
+        );
+        // Disconnection is delayed until Windows can make outbound COM calls.
+        // Retiring a previous instance must leave the replacement usable.
+        assert_eq!(RETIRED.with_borrow(Vec::len), 1);
+        disconnect_retired();
+        assert!(RETIRED.with_borrow(Vec::is_empty));
+        assert!(probe(&new).is_ok());
+        drop(new);
+        unmount_input(surface);
+        assert!(RETIRED.with_borrow(Vec::is_empty));
+    }
+
+    #[test]
+    fn delayed_focus_requires_the_original_input_generation() {
+        let app = crate::AppView::new(None, Default::default()).unwrap();
+        let surface = app.surface();
+        let _old = mount_input(surface);
+        let generation = || {
+            surface
+                .view(2)
+                .unwrap()
+                .access_provider()
+                .generation()
+                .unwrap()
+        };
+        let old = generation();
+        assert!(live_target(surface.key(), 2, old).is_ok());
+        unmount_input(surface);
+        let _new = mount_input(surface);
+        assert_ne!(generation(), old);
+        assert!(live_target(surface.key(), 2, old).is_err());
+        assert!(live_target(surface.key(), 2, generation()).is_ok());
+        disconnect_retired();
+    }
+
+    #[test]
+    fn detached_input_ranges_do_not_follow_recycled_node_ids() {
+        let app = crate::AppView::new(None, Default::default()).unwrap();
+        let surface = app.surface();
+        let old = mount_input(surface);
+        // SAFETY: pattern calls run on the owning thread with live COM
+        // handles throughout, including when their backing view is gone.
+        unsafe {
+            let text: ITextProvider = old
+                .GetPatternProvider(UIA_TextPatternId)
+                .unwrap()
+                .cast()
+                .unwrap();
+            let range = text.DocumentRange().unwrap();
+            assert!(range.GetText(-1).is_ok());
+            unmount_input(surface);
+            let _new = mount_input(surface);
+            assert_eq!(
+                range.GetText(-1).err().map(|e| e.code()),
+                Some(not_available().code()),
+                "old text range followed the replacement input"
+            );
+            assert_eq!(
+                text.DocumentRange().err().map(|e| e.code()),
+                Some(not_available().code())
+            );
+        }
+    }
 
     /// The touch keyboard finds the focus through Microsoft Active
     /// Accessibility, and opens only for an editable text there.

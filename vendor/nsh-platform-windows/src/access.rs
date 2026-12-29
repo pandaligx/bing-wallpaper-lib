@@ -48,6 +48,7 @@
 //! (`accessibilityLiveRegion`; UIA's equivalent of announcements).
 
 mod uia;
+pub(crate) use uia::ProviderSlot;
 
 use std::{cell::RefCell, rc::Rc, sync::Arc};
 
@@ -837,6 +838,7 @@ pub(crate) fn prepare(batch: &MountBatch) {
 /// rebuilt elsewhere in the same batch is not announced again, even if its
 /// children were deleted first.
 pub(crate) fn deleted(view: &NshView) {
+    view.access_provider().retire();
     if !PENDING.with_borrow(|p| p.listening) {
         return;
     }

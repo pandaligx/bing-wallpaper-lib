@@ -479,6 +479,7 @@ pub(crate) type Invalidate = Rc<dyn Fn(InvalidateTarget<'_>)>;
 pub(crate) type WindowRect = windows::Win32::Graphics::Direct2D::Common::D2D_RECT_F;
 
 struct Node {
+    provider: crate::access::ProviderSlot,
     state: RefCell<ViewState>,
     parent: RefCell<Weak<Node>>,
     children: RefCell<Vec<NshView>>,
@@ -618,6 +619,7 @@ impl NshView {
     /// A new, detached view of node `id`.
     pub(crate) fn new(id: NodeId, kind: ViewKind) -> Self {
         NshView(Rc::new(Node {
+            provider: Default::default(),
             state: RefCell::new(ViewState::new(id, kind)),
             parent: RefCell::new(Weak::new()),
             children: RefCell::new(Vec::new()),
@@ -633,6 +635,11 @@ impl NshView {
             has_motion_cache: Cell::new(false),
             scrolls: Cell::new(u32::from(kind == ViewKind::Scroll)),
         }))
+    }
+
+    /// The UI Automation identity, allocated only when an assistive client asks for it.
+    pub(crate) fn access_provider(&self) -> &crate::access::ProviderSlot {
+        &self.0.provider
     }
 
     /// Its state.

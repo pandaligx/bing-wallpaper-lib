@@ -72,3 +72,7 @@ private bytes and the working set after any change to this ordering.
 ## Embedded gallery images
 
 The portable host installs one immutable NSH `ReadAsset` callback before opening the bundled window. The application maps only an indexed Spotlight image ID to a byte slice. The Windows image loader and the release hook share this callback’s identity so they derive the same cache key. Directory and development server bases keep priority. Confirm that a cold, offline gallery renders after rebasing `src/image.rs`, including cards far outside the first page.
+
+The Windows accessibility bridge shares one lazy COM provider per exposed NSH view. Providers hold numeric ids only. A generation check prevents delayed focus, text ranges and old element handles from acting on a new control that reused an id. Removal detaches the provider immediately and defers outstanding client disconnections until the UI thread has left the mount batch. See [Microsoft’s UI Automation disconnection rules](https://learn.microsoft.com/en-us/windows/win32/api/uiautomationcoreapi/nf-uiautomationcoreapi-uiadisconnectprovider).
+
+Run `cargo test --locked --manifest-path vendor/nsh-platform-windows/Cargo.toml --no-default-features --features js,net,svg,webp,video,window-adapter --lib access:: -- --test-threads=1` from the project root on Windows. For memory checks, compare an idle gallery with a native UI Automation client that releases every result array. Record the reader lifecycle and private commit separately from the resident working set.

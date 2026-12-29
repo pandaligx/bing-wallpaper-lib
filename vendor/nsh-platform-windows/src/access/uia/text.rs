@@ -21,8 +21,8 @@ use windows::{
 };
 
 use super::{
-    Target, Var, bounds_to_uia_rect, dialog_input_provider, none, not_available, not_supported,
-    simple, surface_of, target,
+    Target, Var, bounds_to_uia_rect, dialog_input_provider, live_target, none, not_available,
+    not_supported, simple, surface_of,
 };
 
 mod geometry;
@@ -31,7 +31,7 @@ mod geometry;
 /// alert dialog's text field.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Source {
-    View(nsh_core::NodeId),
+    View(nsh_core::NodeId, u64),
     DialogInput(u64),
 }
 
@@ -45,7 +45,7 @@ enum Resolved {
 
 fn resolve(key: u64, source: Source) -> Result<Resolved> {
     match source {
-        Source::View(id) => Ok(Resolved::View(target(key, id)?)),
+        Source::View(id, generation) => Ok(Resolved::View(live_target(key, id, generation)?)),
         Source::DialogInput(serial) => {
             let surface = surface_of(key)?;
             let dialog =
@@ -571,6 +571,12 @@ impl Range_Impl {
 }
 
 #[cfg(test)]
+fn mounted_source(surface: &crate::surface::Surface, id: nsh_core::NodeId) -> Source {
+    let field = super::provider(surface.key(), &surface.view(id).unwrap());
+    Source::View(id, field.get().generation)
+}
+
+#[cfg(test)]
 mod geometry_tests;
 
 #[cfg(test)]
@@ -585,13 +591,13 @@ mod tests {
     fn range_endpoints_belong_to_one_input() {
         let start = TextPatternRangeEndpoint_Start;
         let end = TextPatternRangeEndpoint_End;
-        let selection = range(1, Source::View(2), 1, 4);
+        let selection = range(1, Source::View(2, 1), 1, 4);
         // SAFETY: all the ranges are live COM objects on this thread.
         unsafe {
             let original = selection.Clone().unwrap();
             for other in [
-                range(1, Source::View(3), 1, 4),
-                range(2, Source::View(2), 1, 4),
+                range(1, Source::View(3, 1), 1, 4),
+                range(2, Source::View(2, 1), 1, 4),
             ] {
                 assert!(!selection.Compare(&other).unwrap().as_bool());
                 assert_eq!(
@@ -616,7 +622,7 @@ mod tests {
                 .unwrap();
             assert!(
                 selection
-                    .Compare(&range(1, Source::View(2), 4, 4))
+                    .Compare(&range(1, Source::View(2, 1), 4, 4))
                     .unwrap()
                     .as_bool()
             );
@@ -652,8 +658,9 @@ mod tests {
     #[test]
     fn get_text_keeps_surrogate_pairs_intact() {
         let (surface, id) = mounted_input("xa😀b");
-        let span = range(surface.key(), Source::View(id), 1, 5);
-        let emoji = range(surface.key(), Source::View(id), 2, 4);
+        let source = mounted_source(&surface, id);
+        let span = range(surface.key(), source, 1, 5);
+        let emoji = range(surface.key(), source, 2, 4);
         // SAFETY: calls on live ranges of this thread's mounted input.
         unsafe {
             for (limit, expected) in [(0, ""), (1, "a"), (2, "a"), (3, "a😀"), (-1, "a😀b")] {
@@ -671,8 +678,9 @@ mod tests {
     #[test]
     fn move_at_document_boundaries() {
         let (surface, id) = mounted_input("first last");
-        let selection = range(surface.key(), Source::View(id), 1, 3);
-        let caret = range(surface.key(), Source::View(id), 3, 3);
+        let source = mounted_source(&surface, id);
+        let selection = range(surface.key(), source, 1, 3);
+        let caret = range(surface.key(), source, 3, 3);
         // SAFETY: calls on live ranges of this thread's mounted input.
         unsafe {
             assert_eq!(selection.Move(TextUnit_Word, -1).unwrap(), 0);
@@ -681,16 +689,16 @@ mod tests {
             assert_eq!(selection.GetText(-1).unwrap().to_string(), "last");
             assert_eq!(selection.Move(TextUnit_Document, -1).unwrap(), 0);
             assert_eq!(selection.GetText(-1).unwrap().to_string(), "last");
-            let partial = range(surface.key(), Source::View(id), 7, 9);
+            let partial = range(surface.key(), source, 7, 9);
             assert_eq!(partial.Move(TextUnit_Word, -1).unwrap(), -1);
             assert_eq!(partial.GetText(-1).unwrap().to_string(), "first ");
 
-            let end = range(surface.key(), Source::View(id), 10, 10);
+            let end = range(surface.key(), source, 10, 10);
             assert_eq!(caret.Move(TextUnit_Document, 1).unwrap(), 1);
             assert!(caret.Compare(&end).unwrap().as_bool());
             assert_eq!(caret.Move(TextUnit_Document, 1).unwrap(), 0);
             assert_eq!(caret.Move(TextUnit_Page, -2).unwrap(), -1);
-            let start = range(surface.key(), Source::View(id), 0, 0);
+            let start = range(surface.key(), source, 0, 0);
             assert!(caret.Compare(&start).unwrap().as_bool());
             caret.ExpandToEnclosingUnit(TextUnit_Document).unwrap();
             assert_eq!(caret.GetText(-1).unwrap().to_string(), "first last");
