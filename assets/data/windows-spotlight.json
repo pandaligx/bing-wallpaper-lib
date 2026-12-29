@@ -1045,6 +1045,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "CN",
         "GB",
         "MX",
@@ -1175,7 +1176,7 @@
     {
       "id": "spotlight-191834e6a1b599bb2da0664217c31b4c75d2556b8ef61e822f451dfcae552d8d",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0f8ecccd-594b-6f7f-9cbd-cca18651fbf6_desktop-b019_ds_binalongbaytasmania_gettyimages-1348136289_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/70b74f1e-3714-4ee9-100c-8719a2310296_desktop-b019_ds_binalongbaytasmania_gettyimages-1348136289_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -1889,6 +1890,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "CA",
         "CN",
         "ES",
@@ -2234,6 +2236,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "CA",
         "CN",
         "GB",
@@ -2636,6 +2639,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "CH",
         "CN",
         "FR",
@@ -3799,12 +3803,13 @@
       "title": "Seeing double",
       "description": "This striking photo of starry skies over the sands of Western Australia is actually two photos. The image was composed via a technique called exposure blending: The lower, terrestrial half of the image was taken at twilight, capturing enough light to reveal the dunes' fine details. The upper half was taken well after dusk, once the Milky Way attained enough light intensity for a crisp, clear snap. Finally, the two images were combined digitally. Would traditionalists call this cheating? Maybe some, but keep in mind that similar composites have been achieved in darkrooms since the 1850s.",
       "copyright": "© Nik Coli / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3a9ef89d-9a60-99db-b442-e0345c20d6b6_desktop-b017_ds_dunescervantesaustralia_shutterstock_1072692071_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e4f4fd3b-358e-09fd-c979-0c7419b9006a_desktop-b017_ds_dunescervantesaustralia_shutterstock_1072692071_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "IN",
+        "NO",
         "US"
       ],
       "card": "3c9e9f7f465eaf12616d28ce33b71d5a0b63c06cc229c0106a78661fc35e795c"
@@ -4537,6 +4542,7 @@
       "height": 2160,
       "markets": [
         "BE",
+        "CA",
         "CN",
         "US"
       ],
@@ -5171,7 +5177,7 @@
       "title": "一位特立独行传奇人物的遗产",
       "description": "建筑师安东尼·高迪在他漫长的职业生涯中，为一座他称之为故乡的西班牙城市增添了充满想象力的建筑点缀。历史上，巴塞罗那曾是航运和重工业的繁忙中心，城市氛围粗犷而务实，而高迪将这座广阔的城市视为画布，尽情施展他非同寻常的建筑设计理念。如今，加泰罗尼亚首府星罗棋布地矗立着 14 座高迪设计的建筑和建筑群，全都采用了标志性的繁复马赛克以及受自然形态启发的波浪形结构。这些建筑中包括绿意盎然的桂尔公园（照片中入口大门处的亭子便位于此），以及他的毕生杰作：瑰丽而奇特的圣家族大教堂。",
       "copyright": "© teresadiemme / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5bde0604-c9f2-1c8b-75af-3a8d5ee3c175_desktop-b021_ds_parkguellbarcelona_gettyimages-177845091_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/31151f68-ff79-3c38-438a-c64d5dbcf5ba_desktop-b021_ds_parkguellbarcelona_gettyimages-177845091_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5182,6 +5188,7 @@
         "IT",
         "NO",
         "SE",
+        "US",
         "ZA"
       ],
       "card": "b63fd4e4637346f73fec61a3fe0b78092dc292d6b08fb92f3085023a67a0bc40"
@@ -6808,6 +6815,7 @@
         "CA",
         "CH",
         "CN",
+        "NO",
         "US"
       ],
       "card": "860aa9215d20a162c34d7f65ec80c43e62570c5a628c2aaa8b3384a96a5fe521"
@@ -7296,7 +7304,8 @@
       "markets": [
         "CN",
         "DE",
-        "IN"
+        "IN",
+        "NO"
       ],
       "card": "46e4bd1df237aa36c7d960b4c6ad77f8d86ba7a8186be362ba87780a965ad34b"
     },
@@ -7461,6 +7470,7 @@
       "height": 2160,
       "markets": [
         "AU",
+        "CA",
         "MX",
         "NL",
         "US"
@@ -7529,11 +7539,12 @@
       "title": "一捧繁花，一身锋芒",
       "description": "无论是伐木啮齿动物（海狸）的真实尾巴，还是加拿大经典甜点海狸尾，通常都与海狸鼠尾仙人掌的沙漠生长地相距甚远。虽然海狸确实生活在西南部地区，但它们往往栖息在河流和湿地附近，而海狸鼠尾仙人掌则偏爱沙砾或碎石等干燥的基质。谈及甘美之物，这种多肉植物也有不少馈赠：鲜艳的洋红色花朵既吸引着传粉昆虫，也让赏花人流连忘返；而且作为刺梨仙人掌家族的一员，它甚至能结出可食用的果实。不过要小心那些“尾巴”，虽然它们通常不长尖刺，但表面覆盖着微小的刚毛簇（称为芒刺），扎进皮肤里同样会让人疼痛不已。",
       "copyright": "© MarieKazPhoto / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7e09f8cb-5dcf-8938-7dc4-a71337e591a4_desktop-b027_ds_beavertailcactus_gettyimages-1163612295_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/195b595c-231b-309f-7ca6-7617f1929f84_desktop-b027_ds_beavertailcactus_gettyimages-1163612295_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
+        "BR",
         "CN",
         "FR",
         "GB",
@@ -7807,6 +7818,7 @@
       "copyright": "c Juan Carlos Vindas / Moment / Getty Images",
       "markets": [
         "CH",
+        "CN",
         "GB",
         "NL",
         "SE",
