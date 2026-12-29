@@ -912,7 +912,7 @@
     {
       "id": "spotlight-d8ece0604f4bf20b0ca838ed994ae3a040681399ffbdec45c2ce8d6afe863e22",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4bbe3e06-8e5d-8b2b-51a5-b6ebde8b8765_desktop-b020_ds_porlockbayexmoor_estockphoto_2001-469238-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/205d47b0-2ab4-1e34-dc2a-7c9a8c31677b_desktop-b020_ds_porlockbayexmoor_estockphoto_2001-469238-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -934,6 +934,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CN",
         "SE"
       ],
@@ -1225,7 +1226,7 @@
     {
       "id": "spotlight-09bf41aa5ef4e4d00e1e3e29ba42bfd6fde1d03c6364211af3d3ae78b04cc3fe",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/eeee4b96-093c-89dd-49d9-c39f5bc3c5cf_desktop-b018_ds_hairywoodpecker_gettyimages-1820622850_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5396fdf1-cca5-21c2-0eae-a01b972e166a_desktop-b018_ds_hairywoodpecker_gettyimages-1820622850_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -1233,6 +1234,7 @@
         "CN",
         "GB",
         "JP",
+        "KR",
         "NO"
       ],
       "title": "つつく行為と害虫駆除",
@@ -1574,7 +1576,7 @@
     {
       "id": "spotlight-95e846c1ee56be8fde0a1bf4c28230a39834e3adf5843aa90878d3ba183047a3",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/70e50a3d-05fa-8cc2-a847-6ed625e01082_desktop-b021_ds_joshuatreebalancedrock_gettyimages-557771177_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6ebc25b6-3407-621c-6134-61d4daa812d3_desktop-b021_ds_joshuatreebalancedrock_gettyimages-557771177_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -1886,6 +1888,7 @@
         "ES",
         "FR",
         "HK",
+        "KR",
         "US"
       ],
       "title": "我们不需要道路",
@@ -2263,7 +2266,8 @@
       "height": 2160,
       "markets": [
         "CA",
-        "CN"
+        "CN",
+        "US"
       ],
       "title": "Span of steel",
       "description": "Sounding like the makings of a tongue twister, the Firth of Forth is one of Scotland's most important bodies of water, bordering the country's capital Edinburgh near its opening to the North Sea. A little further west, the hill-bounded inlet (the word &quot;firth&quot; relates to the Nordic 'fjord') narrows as we approach the Forth River. In 1882, engineers settled on this crossing – previously served by ferries – to build the Forth Bridge silhouetted in our sunrise shot. Ambitious for its time, it was the first large structure in Britain built from steel, and when completed, it boasted the longest main cantilever span in the world (today second only to Canada's very own Quebec Bridge).",
@@ -2312,10 +2316,11 @@
     {
       "id": "spotlight-037dd817baa90dbe707c67b9990d1d5174bb63197fda28beb70d061a633ef224",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f1545bdf-0356-7ae9-08fc-37331ec75d21_desktop-b026_ds_hinterseegermany_gettyimages-1293712951_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/28e5e89c-f673-b1b9-cfae-e855f7e37b75_desktop-b026_ds_hinterseegermany_gettyimages-1293712951_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CN",
         "ES",
         "FR",
@@ -2541,6 +2546,7 @@
         "IN",
         "IT",
         "NZ",
+        "TW",
         "US"
       ],
       "card": "c9bf974f81ac5f66c8453b1b55fad7cb67125f3ac829241fa439f40d5f69862b"
@@ -2964,6 +2970,7 @@
         "AT",
         "CH",
         "CN",
+        "GB",
         "HK",
         "IN",
         "JP",
@@ -3433,7 +3440,7 @@
       "title": "隐秘的西北部瑰宝",
       "description": "哈里斯海滩州立公园 (Harris Beach State Park) 坐落在俄勒冈州最南端，堪称这片海岸线独特魅力的缩影：广阔的细软沙滩和岩石密布的潮池绵延不绝，物种丰富的野生动植物在此地繁衍生息，壮观的海蚀柱矗立在海浪之中，还有高耸的西岸云杉扎根于悬崖之上。更令人惊喜的是，这座公园不像北部海岸那些游客众多的区域一般拥挤。这里有一种远离喧嚣的静谧氛围，但又并非难以抵达。公园配备现代化设施，露营者通常会提前很久预订房车、帐篷，甚至毡包的营位。",
       "copyright": "© Rob Tilley / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c985e18a-4bc1-e23a-20e6-04018943af91_desktop-b024_ds_harrisbeachoregon_superstock_7105-70371894_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/31c92a23-8269-3560-42f7-f93522cd0814_desktop-b024_ds_harrisbeachoregon_superstock_7105-70371894_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3607,7 +3614,8 @@
         "CA",
         "CN",
         "ES",
-        "IN"
+        "IN",
+        "TW"
       ],
       "card": "3c9e9f7f465eaf12616d28ce33b71d5a0b63c06cc229c0106a78661fc35e795c"
     },
@@ -3983,12 +3991,13 @@
       "title": "时髦的度假胜地",
       "description": "20 世纪 60 年代定居在这个撒丁岛海湾的嬉皮士群体将此地命名为“Valle della Luna”（月亮谷），或许是为了致敬当时极为激烈的太空竞赛。（或者可能是受到了其他超脱现实的旅行的启发？）这个名称肯定不是在指湛蓝的海浪或绿色灌木丛 - 尽管周围尘埃色调的岩石具有一定的月球特征。无论如何，这个月球社群执着地居住在这个海湾的角角落落，一直到 21 世纪 20 年代都是如此 - 他们为这个地方起的非同寻常名字也保留了下来。",
       "copyright": "© Peter Giovannini / imageBROKER / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a10a1936-85e8-6399-0bdc-69a1e90afdd6_desktop-b017_ds_valledellalunasardinia_gettyimages-999528326_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/fb42f546-1cb9-4c07-638c-ea93aa041d06_desktop-b017_ds_valledellalunasardinia_gettyimages-999528326_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
         "CN",
+        "GB",
         "IN",
         "NO",
         "US"
@@ -4008,6 +4017,7 @@
         "CN",
         "NZ",
         "SE",
+        "TW",
         "US"
       ],
       "card": "3c9e9f7f465eaf12616d28ce33b71d5a0b63c06cc229c0106a78661fc35e795c"
@@ -4023,6 +4033,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "GB",
         "IT",
         "JP",
         "US"
@@ -4424,6 +4435,7 @@
         "CN",
         "ES",
         "JP",
+        "KR",
         "US"
       ],
       "card": "5ee2423f92ffb569e91178a027e2add4c8c7c97541054cee9cb005ff72700f52"
@@ -5161,7 +5173,7 @@
       "title": "Of clouds and classic rock",
       "description": "That's not Smoke on the Water, just clouds. But the Swiss town of Montreux (seen here from atop the Dent de Jaman) is where Deep Purple first recorded that famous rock riff. Not only that, it's where the story behind the song took place: The band was in town to record at Montreux Casino, but a few days before their studio session, a fan at a Frank Zappa concert launched a flare that set the casino on fire. No one was seriously hurt, but the venue burned to the ground as the band watched smoke billow over Lake Geneva. The rest is rock 'n' roll history—as any weary-eared guitar store clerk will affirm.",
       "copyright": "© ADDICTIVE STOCK / pockstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a7da6815-922e-e52d-e8d3-8e7ca3c09431_desktop-b019_ds_dentdejamanpanorama_pocstock-0000958416_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/842a5096-1b0f-bf7d-0382-26616f412f77_desktop-b019_ds_dentdejamanpanorama_pocstock-0000958416_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -6241,7 +6253,7 @@
       "title": "Windows-søkelyset",
       "description": "Utforsk verden i bilder direkte fra skrivebordet. Finn ut mer om dagens bakgrunnsbilde, eller velg et nytt.",
       "copyright": "© Marco Bottigelli / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f5c2ada6-74ab-493f-d72d-486ea0b9928b_desktop-b024_ds_whiterhinonamibia_gettyimages-2226254547_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f3b8c032-d74b-72d3-f464-917def1dee0e_desktop-b024_ds_whiterhinonamibia_gettyimages-2226254547_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -6249,6 +6261,7 @@
         "CH",
         "CN",
         "FR",
+        "GB",
         "NO",
         "US",
         "ZA"
@@ -6613,10 +6626,11 @@
       "title": "Milan by morning",
       "description": "Milan is one of the European Union's biggest metropolises and one of the most visited cities in the world, but it's not without its quiet moments. Lying at the center of the city, even the Piazza del Duomo is starkly empty at this early-morning hour. Looming over the soon-to-be-tourist-filled void is the Piazza's namesake, the Duomo aka Milan Cathedral. A stunning and influential work of Gothic architecture that took 6 centuries to complete, the cathedral draws over 5 million visitors each year—40,000 of which can fit at once inside its expansive interior.",
       "copyright": "© Jonathan Herbert I JH Images / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c1d854f8-6f72-88a6-3fa7-b5a1ac3b9153_desktop-b026_ds_duomostreetmilan_gettyimages-947601778_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/636848db-5b93-eef3-427f-741428a43249_desktop-b026_ds_duomostreetmilan_gettyimages-947601778_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CN",
         "JP",
         "TW",
@@ -7088,6 +7102,7 @@
       "markets": [
         "AT",
         "BR",
+        "CN",
         "FR",
         "NZ",
         "US"
