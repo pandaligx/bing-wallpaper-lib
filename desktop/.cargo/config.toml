@@ -1,3 +1,7 @@
 # Same dependencies and version as the locked GTK crate. Use the patched
 # image callback priority in both the AppImage and the native test host.
 paths = ["linux/nsh-platform-linux"]
+
+[patch.crates-io]
+# NSH generates a separate workspace for the AppImage and test hosts.
+libsqlite3-sys = { git = "https://github.com/rusqlite/rusqlite", rev = "93085d8ac3fc5375ce17f1b01c22d229485abd51" }

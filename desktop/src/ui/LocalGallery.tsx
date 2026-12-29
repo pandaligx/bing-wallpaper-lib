@@ -1,6 +1,6 @@
 import { computed, effect, Image, keymap, linkedSignal, List, signal, View } from "nsh";
 import { Text } from "./Text";
-import { GlassDialog, GlassToolbar, dialogClass, glass } from "./Glass";
+import { GlassDialog, GlassGroup, GlassToolbar, dialogClass, glass } from "./Glass";
 import type { ListRef, ViewRef } from "nsh";
 import { fileResults as files, searching, searchSection } from "../search";
 import { EmptySearch } from "./SearchBox";
@@ -9,9 +9,11 @@ import { Library } from "wallpaper-native";
 import { canApply, run, notify, reportError, smoothWheel, t } from "../preferences";
 import { LockScreenAction, WallpaperAction } from "./WallpaperAction";
 import { PhotoViewer } from "./PhotoViewer";
-import { deleteLocalFiles, localFolder, page, scanLocalFiles } from "../library";
+import { deleteLocalFiles, localDeletion, localFolder, page, scanLocalFiles, type LocalDeletion } from "../library";
 import { columns } from "./Gallery";
-import { Action, AlertActions } from "./Action";
+import { imagesSuspended } from "../motion";
+import { selectDesktop } from "../desktopSelection";
+import { Action, AlertActions, BackToTop } from "./Action";
 
 function LocalImage(props: {
   name: string;
@@ -23,7 +25,7 @@ function LocalImage(props: {
   const request = computed(() => ({
     name: props.name, preview: !!props.preview, revision: props.revision ?? 0, folder: localFolder(),
   }));
-  const src = linkedSignal<string>(() => { void request(); return ""; });
+  const src = linkedSignal<string>(() => { void request(); void imagesSuspended(); return ""; });
   const failed = linkedSignal<boolean>(() => { void request(); return false; });
   const decoded = linkedSignal<boolean>(() => { void src(); return false; });
   let onImageError = () => {};
@@ -32,7 +34,7 @@ function LocalImage(props: {
     const { name, preview, revision, folder } = request();
     let visible = true,
       timer: ReturnType<typeof setTimeout> | undefined;
-    if (!name || !folder) return;
+    if (imagesSuspended() || !name || !folder) return;
     const stillListed = () => visible && localFolder() === folder && files().includes(name);
     function load(attempt: number) {
       const retry = (error: unknown) => {
@@ -125,12 +127,12 @@ function FileDetails(props: { name: string; revision: number; overlay?: boolean 
 }
 // Invalidating the view clears its keyboard context and its pending dialog.
 const requested = linkedSignal<string>(() => { void page(); return ""; });
-const confirm = linkedSignal<{folder: string; names: string[]} | null>(() => {
+const confirm = linkedSignal<LocalDeletion | null>(() => {
   void page();
   return null;
 });
-const preview = computed(() => requested() && files().includes(requested()) ? requested() : "");
-export const localDialog = computed(() => !!preview() || !!confirm());
+export const localPreview = computed(() => requested() && files().includes(requested()) ? requested() : "");
+export const localDialog = computed(() => !!localPreview() || !!confirm());
 
 export function LocalGallery(props: { sidebarWidth: number }) {
   let previewOpener: ViewRef | undefined;
@@ -146,6 +148,8 @@ export function LocalGallery(props: { sidebarWidth: number }) {
   const selectedNames = computed(() => new Set(selection()));
   const revision = signal(0);
   let grid: ListRef | undefined;
+  const scrolled = signal(false);
+  function scroll(y:number) { lastOffset=y; scrolled.set(y>12); }
   let lastOffset = 0, restoreOffset: number | undefined;
   effect(() => {
     const key = searchSection();
@@ -157,11 +161,12 @@ export function LocalGallery(props: { sidebarWidth: number }) {
     return () => clearTimeout(timer);
   });
   effect(() => {
-    if (!preview() || confirm()) return;
+    if (!localPreview() || confirm()) return;
     return keymap.bind({ left: () => step(-1), right: () => step(1) });
   });
   const cache = new Map<string, string>();
   const pending = new Map<string, Promise<string | null | undefined>>();
+  effect(() => { if (imagesSuspended()) { cache.clear(); pending.clear(); } });
   const cacheKey = (folder: string, generation: number, name: string) => folder + "\0" + generation + ":" + name;
   function loadImage(name: string, preview: boolean, generation: number, folder: string) {
     if (preview) return Library.localImage(name, true, folder);
@@ -196,9 +201,9 @@ export function LocalGallery(props: { sidebarWidth: number }) {
     missingScan ??= scanLocalFiles().catch(reportError).finally(() => { missingScan = undefined; });
   }
   run(scanLocalFiles);
-  const previewAspect = linkedSignal<number>(() => { void preview(); void localFolder(); return 16 / 9; });
+  const previewAspect = linkedSignal<number>(() => { void localPreview(); void localFolder(); return 16 / 9; });
   effect(() => {
-    const name = preview();
+    const name = localPreview();
     if (!name) return;
     let current = true;
     void Library.localDetails(name, localFolder())
@@ -218,9 +223,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
   }
   function applyLocal(name: string, monitor?: string) {
     run(async () => {
-      if (monitor === undefined) await Library.applyLocal(name, localFolder());
-      else await Library.applyLocalToMonitor(name, monitor, localFolder());
-      notify(t("Applied"));
+      if (await selectDesktop(monitor).photo(name, localFolder())) notify(t("Applied"));
     });
   }
   const lockBusy = signal(false);
@@ -243,7 +246,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
       pending.delete(key);
       cache.delete(key);
     }
-    const result = await deleteLocalFiles(choice.folder, choice.names);
+    const result = await deleteLocalFiles(choice);
     const deleted = new Set(result.deleted);
     chosen.update(names => names.filter(name => !deleted.has(name)));
     if (deleted.has(requested())) requested.set("");
@@ -256,7 +259,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
     );
   }
   const step = (delta: number) => {
-    const name = files()[files().indexOf(preview()) + delta];
+    const name = files()[files().indexOf(localPreview()) + delta];
     if (name) requested.set(name);
   };
   return (
@@ -286,7 +289,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
           id="delete-selected"
           label={t("Delete selected") + " · " + selection().length}
           disabled={!selection().length}
-          press={() => confirm.set({folder: localFolder(), names: [...selection()]})}
+          press={() => confirm.set(localDeletion([...selection()]))}
         />
       </GlassToolbar>
       <EmptySearch />
@@ -297,8 +300,8 @@ export function LocalGallery(props: { sidebarWidth: number }) {
         smoothWheel={smoothWheel()}
         testID="local-grid"
         ref={node => { grid = node; }}
-        onScroll={({offset}) => { lastOffset = offset.y; }}
-        onScrollEnd={({offset}) => { lastOffset = offset.y; }}
+        onScroll={({offset}) => scroll(offset.y)}
+        onScrollEnd={({offset}) => scroll(offset.y)}
         scrollEventThrottle={80}
         each={files()}
         keyExtractor={(name) => name}
@@ -310,7 +313,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
         {(name) => {
           let button: ViewRef | undefined;
           return (
-            <View class="w-full min-w-0 gap-1 overflow-hidden rounded-xl border border-border bg-card" style={glass("cell")}>
+            <View class="w-full min-w-0 gap-1 overflow-hidden rounded-xl border border-border" style={glass("cell")}>
               <Button
                 ref={(node) => {
                   button = node;
@@ -326,32 +329,37 @@ export function LocalGallery(props: { sidebarWidth: number }) {
                 <Text class="text-xs px-2 py-1 text-foreground line-clamp-1 text-center">{name()}</Text>
                 <FileDetails name={name()} revision={revision()} />
               </Button>
-              <View class="flex-row flex-wrap gap-1 px-2 pb-2">
-                <WallpaperAction
-                  id={"apply-local-" + name()}
-                  disabled={!canApply()}
-                  apply={(id) => applyLocal(name(), id)}
-                />
-                <LockScreenAction id={"lock-local-" + name()} disabled={lockBusy()} press={() => applyLockScreen(name())} />
-                <Action
-                  icon="square-check"
-                  id={"select-" + name()}
-                  selected={selectedNames().has(name())}
-                  label={t("Select")}
-                  press={() => toggle(name())}
-                />
-                <Action
-                  icon="trash-2"
-                  id={"delete-local-" + name()}
-                  label={t("Delete")}
-                  press={() => confirm.set({folder: localFolder(), names: [name()]})}
-                />
+              <View class="mx-2 mb-2 self-start flex-row flex-wrap gap-1 rounded-full" style={glass("strip")}>
+                <GlassGroup.Provider value={true}>
+                  <WallpaperAction
+                    id={"apply-local-" + name()}
+                    disabled={!canApply()}
+                    apply={(id) => applyLocal(name(), id)}
+                  />
+                  <LockScreenAction id={"lock-local-" + name()} disabled={lockBusy()} press={() => applyLockScreen(name())} />
+                  <Action
+                    icon="square-check"
+                    id={"select-" + name()}
+                    selected={selectedNames().has(name())}
+                    label={t("Select")}
+                    press={() => toggle(name())}
+                  />
+                  <Action
+                    icon="trash-2"
+                    id={"delete-local-" + name()}
+                    label={t("Delete")}
+                    press={() => confirm.set(localDeletion([name()]))}
+                  />
+                </GlassGroup.Provider>
               </View>
             </View>
           );
         }}
       </List>
-      <If when={preview()}>
+      <If when={scrolled()}>
+        <BackToTop id="local-top" press={() => { scroll(0); grid?.scrollToOffset({offset:0,animated:false}); }}/>
+      </If>
+      <If when={localPreview()}>
         {(name) => (
           <PhotoViewer
             identity={name()}
@@ -371,7 +379,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
                 <Action icon="chevron-right" label={t("Next")} press={() => step(1)} />
                 <WallpaperAction disabled={!canApply()} apply={(id) => applyLocal(name(), id)} />
                 <LockScreenAction id="lock-local-preview" disabled={lockBusy()} press={() => applyLockScreen(name())} />
-                <Action id="delete-local-preview" icon="trash-2" label={t("Delete")} press={() => confirm.set({folder: localFolder(), names: [name()]})} />
+                <Action id="delete-local-preview" icon="trash-2" label={t("Delete")} press={() => confirm.set(localDeletion([name()]))} />
               </View>
             )}
           />

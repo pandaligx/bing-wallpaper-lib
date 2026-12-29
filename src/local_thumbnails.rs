@@ -177,9 +177,15 @@ fn ensure_in_dir(source: &Path, expected: &SourceFingerprint, dir: &Path) -> Res
 
 /// Remove the original and its thumbnail as one operation with respect to cache readers.
 pub fn remove_source(source: &Path) -> Result<()> {
+    remove_source_checked(source, || Ok(std::fs::remove_file(source)?))
+}
+
+/// Hold the cache writer lock through the caller's final identity check.
+/// A stale selection must keep the original and its thumbnail together.
+pub fn remove_source_checked(source: &Path, unlink: impl FnOnce() -> Result<()>) -> Result<()> {
     let _write = CACHE_ACCESS.write().unwrap_or_else(|e| e.into_inner());
     let thumbnail = fingerprint(source).and_then(|fp| cache_path(&fp)).ok();
-    std::fs::remove_file(source).with_context(|| format!("无法删除图片 {}", source.display()))?;
+    unlink().with_context(|| format!("无法删除图片 {}", source.display()))?;
     if let Some(path) = thumbnail {
         let _ = std::fs::remove_file(path);
     }

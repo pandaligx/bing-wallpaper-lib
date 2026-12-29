@@ -82,6 +82,7 @@ const LATE: f64 = 0.05;
 const TEST_FRAME: f64 = 1.0 / 60.0;
 
 thread_local! {
+    static IDLE_TURN: Cell<u64> = const { Cell::new(0) };
     /// The surfaces of this thread, by key.
     static SURFACES: RefCell<FxHashMap<u64, Weak<Surface>>> = RefCell::default();
 }
@@ -1688,18 +1689,42 @@ impl Surface {
             }
             self.keep_deadline();
         }
-        let (any_paintable, any_painting) = SURFACES.with(|s| {
-            let mut paintable = false;
-            let mut painting = false;
-            for surface in s.borrow().values().filter_map(Weak::upgrade) {
-                paintable |= surface.has_paintable_window();
-                painting |= surface.is_painting();
-            }
-            (paintable, painting)
-        });
-        if !any_paintable && !any_painting {
+        if Self::all_idle() && !crate::gfx::is_trimmed() {
             crate::gfx::trim();
+            // Keep the platform's one heap/working-set release per idle
+            // transition, after the JS gallery has dropped its last image
+            // leases. NSH's idle cycle collector walks the released JS heap
+            // after 300 ms of quiet, at most once a second. The app drops
+            // its final leases at 600 ms. Allow a full collection interval
+            // before trimming so it doesn't immediately fault that heap back
+            // in. A quick task switch must not evict the active player.
+            const IDLE_RELEASE_MS: u64 = 1_800;
+            let turn = IDLE_TURN.get().wrapping_add(1);
+            IDLE_TURN.set(turn);
+            if !crate::input::after_ms(IDLE_RELEASE_MS, move || {
+                if turn == IDLE_TURN.get() && crate::gfx::is_trimmed() && Self::all_idle() {
+                    crate::app::release_process_memory();
+                }
+            }) {
+                crate::app::release_process_memory();
+            }
         }
+    }
+
+    fn all_idle() -> bool {
+        SURFACES.with(|surfaces| {
+            let Ok(surfaces) = surfaces.try_borrow() else {
+                return false;
+            };
+            let mut any = false;
+            for surface in surfaces.values().filter_map(Weak::upgrade) {
+                any = true;
+                if surface.has_paintable_window() || surface.is_painting() {
+                    return false;
+                }
+            }
+            any
+        })
     }
 
     /// The root view the input being handled is in.

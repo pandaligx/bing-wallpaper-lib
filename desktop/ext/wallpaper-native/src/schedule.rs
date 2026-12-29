@@ -24,6 +24,15 @@ fn periodic_due(now: i64, last: i64, interval_minutes: u16) -> bool {
     minutes < 0 || minutes >= i64::from(interval_minutes)
 }
 
+fn lock_contended(error: &std::io::Error) -> bool {
+    // LockFileEx returns ERROR_LOCK_VIOLATION (33). Rust doesn't classify
+    // this as WouldBlock on Windows. Keep genuine I/O errors observable.
+    error.kind() == std::io::ErrorKind::WouldBlock
+        || error
+            .raw_os_error()
+            .is_some_and(|code| Some(code) == fs2::lock_contended_error().raw_os_error())
+}
+
 pub fn run(argument: &str) -> Result<()> {
     let daily = match argument {
         "--daily-wallpaper" | "--change-now" => true,
@@ -34,7 +43,7 @@ pub fn run(argument: &str) -> Result<()> {
     let lock = task_lock(&root)?;
     match lock.try_lock_exclusive() {
         Ok(()) => (),
-        Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
+        Err(e) if lock_contended(&e) => {
             ensure!(argument != "--change-now", "已有壁纸任务正在执行");
             return Ok(());
         }
@@ -143,6 +152,25 @@ fn run_locked(root: &std::path::Path, daily: bool, manual: bool) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::periodic_due;
+
+    #[test]
+    fn contended_schedule_lock_is_a_benign_skip_for_os_triggers() -> anyhow::Result<()> {
+        let tmp = tempfile::tempdir()?;
+        let owner = super::task_lock(tmp.path())?;
+        let contender = super::task_lock(tmp.path())?;
+        fs2::FileExt::lock_exclusive(&owner)?;
+        let error = fs2::FileExt::try_lock_exclusive(&contender).unwrap_err();
+        assert!(
+            super::lock_contended(&error),
+            "A concurrent trigger was reported as a failure: {error:?}"
+        );
+        assert!(!super::lock_contended(
+            &std::io::ErrorKind::PermissionDenied.into()
+        ));
+        drop(owner);
+        fs2::FileExt::try_lock_exclusive(&contender)?;
+        Ok(())
+    }
 
     #[test]
     fn periodic_wall_clock_includes_suspended_time_and_coalesces_missed_intervals() {

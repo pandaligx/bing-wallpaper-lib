@@ -61,6 +61,7 @@ fn main() -> ExitCode {
     if fps && log::set_logger(&FrameLog).is_ok() {
         log::set_max_level(log::LevelFilter::Info);
     }
+    nsh_platform_windows::set_embedded_image_reader(wallpaper_native::embedded_image);
     wallpaper_native::mark_portable();
     wallpaper_native::set_image_releaser(nsh_platform_windows::release_image);
     wallpaper_native::set_frame_rate_reader(nsh_platform_windows::window_frame_rate);

@@ -1,0 +1,41 @@
+Bing Wallpaper Library • MotionDecode 1 • Windows x64
+
+MotionDecode-1.dll is an optional, separate, silent MP4 decoder. The application
+checks its byte length and SHA-256 before loading the component. Nothing is
+registered with the operating system. No Microsoft Store extensions are included.
+Normal Windows playback continues to use the system media engine first.
+
+The decoder uses FFmpeg 9.1 (https://ffmpeg.org/), Copyright (c) the FFmpeg
+developers, under the GNU Lesser General Public License version 2.1 or later.
+The wrapper motion_decode.c is also distributed under LGPL-2.1-or-later.
+See COPYING.LGPLv2.1 and LICENSE.md. The full, unchanged corresponding FFmpeg
+source and its original detached signature are included in source/. Users
+may study, modify, debug, reverse engineer for debugging such modifications,
+rebuild and redistribute the library under that license. There is no warranty.
+This binary is not produced or endorsed by FFmpeg or Microsoft.
+
+Rebuilding on Windows x64
+
+Start in an x64 Visual Studio Developer environment with MSVC 14.51, the
+Windows SDK, a compatible MSYS shell, GNU make and NASM 3.02 on PATH.
+Use a new empty build folder and copy the three files from source/ into it.
+Verify ffmpeg-9.1.tar.xz against the signature from https://ffmpeg.org/download.html.
+Upstream signing key FCF986EA15E6E293A5644F10B4322F04D67658D8.
+SHA-256 1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433
+
+Extract ffmpeg-9.1.tar.xz into this folder. From MSYS, in the same environment,
+use these commands in a subshell. FFmpeg itself is unmodified.
+
+(
+@CONFIG@
+)
+
+From the x64 developer command prompt in the build folder, compile the wrapper
+and link the four static LGPL libraries into the single substitutable DLL.
+
+cl.exe /nologo /utf-8 /std:c17 /O2 /MT /Gy /Gw /LD /W4 /WX /external:Iffmpeg-9.1 /external:W0 /DBUILDING_MOTION_DECODE /D_CRT_SECURE_NO_WARNINGS motion_decode.c /link /Brepro /OPT:REF /OPT:ICF /DYNAMICBASE /NXCOMPAT /INCREMENTAL:NO /OUT:MotionDecode-1.dll ffmpeg-9.1\libavformat\avformat.lib ffmpeg-9.1\libavcodec\avcodec.lib ffmpeg-9.1\libswscale\swscale.lib ffmpeg-9.1\libavutil\avutil.lib user32.lib ole32.lib bcrypt.lib
+
+For a modified build of the decoder, re-pin the local application's hashes
+with desktop/codec/package.py and rebuild the open-source Windows host. Keep
+the four exported functions and the layout of BwlPicture in motion_decode.c.
+The application accepts the exact component selected by that build.

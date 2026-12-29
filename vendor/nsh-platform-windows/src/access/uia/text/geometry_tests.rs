@@ -29,7 +29,7 @@ impl Field {
         text_input::config(&surface, &view, &config);
         let provider = Text {
             key: surface.key(),
-            source: Source::View(id),
+            source: mounted_source(&surface, id),
         }
         .into();
         let field = Self {
@@ -48,7 +48,8 @@ impl Field {
     }
 
     fn span(&self, start: u32, end: u32) -> ITextRangeProvider {
-        range(self.surface.key(), Source::View(self.view.id()), start, end)
+        let source = mounted_source(&self.surface, self.view.id());
+        range(self.surface.key(), source, start, end)
     }
 
     fn document(&self) -> ITextRangeProvider {
@@ -296,7 +297,7 @@ fn a_secondary_window_uses_its_own_screen_origin() {
         view,
         provider: Text {
             key: surface.key(),
-            source: Source::View(id),
+            source: mounted_source(surface, id),
         }
         .into(),
     };

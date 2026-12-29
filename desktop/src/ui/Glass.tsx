@@ -1,42 +1,12 @@
-import { colorScheme, createMotion, effect, platform, reduceMotion, shadersAvailable, Shader, signal, View, windowSize } from "nsh";
-import type { ViewStyle } from "nsh";
+import { colorScheme, context, createMotion, effect, platform, reduceMotion, shadersAvailable, Shader, signal, View, windowSize } from "nsh";
+import type { MouseEvent, ViewStyle } from "nsh";
 import type { JSX } from "nsh";
 import { Dialog, Toolbar, type DialogProps } from "nsh/base";
 import { uiFontSize } from "../preferences";
 
-// Glisse regular, clear and filled treatments, adapted to the native renderer.
-// Keep each recipe immutable so recycled gallery cells share their decorations.
-function materials(dark: boolean) {
-  const edge = dark ? "rgba(255,255,255,.13)" : "rgba(0,0,0,.08)";
-  const tint = dark ? "rgba(255,255,255,.09)" : "rgba(0,0,0,.045)";
-  const raised = dark ? "0 3px 10px rgba(0,0,0,.30)" : "0 3px 10px rgba(25,25,35,.12)";
-  return {
-    canvas: { backgroundColor: dark ? "#222225" : "#f5f5f7" },
-    panel: { backgroundColor: tint, boxShadow: `inset 0 0 0 0.5px ${edge}` },
-    cell: { backgroundColor: "transparent" },
-    progressRail: { backgroundColor: dark ? "rgba(255,255,255,.10)" : "rgba(0,0,0,.10)" },
-    progressInk: { backgroundColor: dark ? "#0091ff" : "#0088ff" },
-    button: { boxShadow: `inset 0 0 0 0.5px ${edge}` },
-    switchOff: { backgroundColor: dark ? "rgba(235,235,245,.3)" : "rgba(59,59,66,.3)" },
-    switchOn: { backgroundColor: dark ? "#30d158" : "#34c759" },
-    dialogAction: { backgroundColor: dark ? "rgba(255,255,255,.15)" : "rgba(0,0,0,.10)" },
-    dialogActionPressed: { backgroundColor: dark ? "rgba(255,255,255,.24)" : "rgba(0,0,0,.17)" },
-    well: { boxShadow: `inset 0 0 0 0.5px ${edge}` },
-    field: { boxShadow: dark
-      ? "inset 0 2px 5px rgba(0,0,0,.14), 0 0 0 0.5px rgba(255,255,255,.16), 0 1px 2px rgba(0,0,0,.18)"
-      : "inset 0 2px 5px rgba(70,70,80,.04), 0 0 0 0.5px rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.07)" },
-    thumb: { boxShadow: "inset 0 0 0 0.5px rgba(255,255,255,.70), 0 1px 3px rgba(0,0,0,.22)" },
-    floating: { boxShadow: raised, backdropFilter: "blur(16px) saturate(150%)",
-      backgroundColor: dark ? "rgba(40,40,40,.78)" : "rgba(255,255,255,.78)" },
-    popup: { backdropFilter: "blur(16px) saturate(150%)", boxShadow: raised,
-      backgroundColor: dark ? "rgba(28,28,31,.86)" : "rgba(250,250,252,.86)" },
-    scrim: { backdropFilter: "blur(8px)", backgroundColor: "rgba(0,0,0,.24)" },
-    photoScrim: { backdropFilter: "blur(18px)", backgroundColor: dark ? "rgba(15,15,17,.68)" : "rgba(56,56,60,.46)" },
-  } satisfies Record<string, ViewStyle>;
-}
-const light = materials(false), dark = materials(true);
-type Material = keyof typeof light;
-export const opaqueMaterials = signal(false);
+import { feedback, glass, opaqueMaterials, radius as radii, reflection } from "./GlassTheme";
+export { captionShade, desktopBackdrop, feedback, glass, glassMotion, opaqueMaterials } from "./GlassTheme";
+
 // GTK puts dialog content in a separate overlay. Blur the page widget beneath
 // it and retain the strongest remaining blur when stacked dialogs close.
 const gtkBackdrops = new Map<symbol, number>();
@@ -63,49 +33,91 @@ export function useDialogBackdrop(radius: number, open: () => boolean = () => tr
   });
 }
 
-export function glass(part: Material): ViewStyle {
-  const night = colorScheme() === "dark";
-  const surface = (night ? dark : light)[part];
-  if (!opaqueMaterials()) return surface;
-  if (part === "photoScrim" || part === "scrim") return { backgroundColor: night ? "#18181b" : "#55555a" };
-  if (part === "popup" || part === "floating" || part === "panel") return { backgroundColor: night ? "#303033" : "#fafafc" };
-  return surface;
-}
-export const popupClass = "rounded-xl border border-border";
-export const dialogClass = "m-auto self-center " + popupClass;
+export const popupClass = "rounded-xl";
+export const dialogClass = "m-auto self-center";
 export function GlassDialog(props: DialogProps & { accessibilityLabel: string }) {
   useDialogBackdrop(8, () => props.open !== false);
   const alert = () => props.role === "alertdialog";
-  const radius = () => alert() ? 26 : 14;
-  const shadow = () => colorScheme() === "dark" ? "0 8px 22px rgba(0,0,0,.30)" : "0 8px 22px rgba(25,25,35,.14)";
-  return <Dialog {...props} style={[
+  const radius = () => alert() ? radii.alert : radii.sheet;
+  return <Dialog {...props} animation={reduceMotion() ? "none" : props.animation ?? "fade"} style={[
     alert() ? { width: Math.min(300 * uiFontSize() / 12, windowSize().width - 32) } : undefined,
-    props.style, { backgroundColor: "transparent", borderRadius: radius(), boxShadow: shadow() },
+    props.style, { ...glass("dialogShell"), borderRadius: radius() },
   ]}>
     <GlassFace radius={radius()} finish="dialog" refraction={false} />
     {props.children}
   </Dialog>;
 }
-export const menuItemClass = "min-h-7 justify-center rounded-lg px-2 hover:bg-accent focus:bg-accent selected:bg-sidebar-accent";
-const toolbarCapsule = "h-7 shrink-0 flex-row items-center rounded-full px-1";
-export function GlassToolbar(props: { label: string; plain?: boolean; children?: JSX.Element }) {
-  return <Toolbar accessibilityLabel={props.label} class={props.plain ? "gap-1" : toolbarCapsule + " self-start"}>
-    <If when={!props.plain}><GlassFace finish="field" radius={14} onCanvas /></If>
+// Let Select lay out its native title. A flex-auto Text from renderItem
+// stretches to the row height but still draws on the first baseline.
+export const menuItemClass = "min-h-7 justify-center rounded-lg px-2 text-xs text-foreground hover:bg-foreground/5 focus:bg-foreground/10 selected:bg-foreground/10 active:bg-foreground/15 focus-visible:ring-1 focus-visible:ring-muted-foreground/25";
+export const GlassGroup = context(false);
+export function gleam() {
+  let width = 1, height = 1;
+  const point = signal<[number, number] | null>(null);
+  const reset = () => point.set(null);
+  function move(event: MouseEvent) {
+    if (opaqueMaterials() || reduceMotion()) return;
+    const x = Math.round(16 * Math.min(1, Math.max(0, event.position.x / width))) / 16;
+    const y = Math.round(4 * Math.min(1, Math.max(0, event.position.y / height))) / 4;
+    const p = point();
+    if (!p || x !== p[0] || y !== p[1]) point.set([x, y]);
+  }
+  function size(w:number,h:number) { width=Math.max(1,w); height=Math.max(1,h); }
+  return { size, move, reset, point };
+}
+
+export function Highlight(props: { point: [number, number] | null; radius?: number }) {
+  return <If when={!opaqueMaterials() && !reduceMotion() ? props.point : null}>
+    {(p) => <View importantForAccessibility="no-hide-descendants" class="absolute inset-0"
+      style={{ pointerEvents:"none", borderRadius:props.radius ?? radii.capsule, ...reflection(p()[0],p()[1]) }} />}
+  </If>;
+}
+
+// Select owns keyboard focus, popup state and accessibility. Its visual
+// trigger keeps a single hit area, including the chevron and label.
+export function GlassSelectTrigger(props: {
+  id?: string; expanded: boolean; iconOnly?: boolean; width?: number; disabled?: boolean; children?: JSX.Element;
+}) {
+  const grouped = GlassGroup();
+  const light = !grouped ? gleam() : undefined;
+  return <View testID={props.id}
+    class={"h-7 min-w-0 flex-row items-center rounded-full " +
+      (props.iconOnly ? "w-7 justify-center" : "gap-1 pl-3 pr-2")}
+    style={[props.expanded ? glass("openField") : grouped ? undefined : glass("field"),
+      props.width ? {width:props.width} : undefined, feedback()]}
+    hoverStyle={props.disabled || props.expanded ? undefined : glass(grouped ? "hover" : "buttonHover")}
+    activeStyle={props.disabled ? undefined : glass("pressed")}
+    onLayout={light ? ({bounds}) => light.size(bounds.size.width, bounds.size.height) : undefined}
+    onMouseMove={props.disabled ? undefined : light?.move} onMouseLeave={light?.reset}>
+    {light ? <Highlight point={props.disabled ? null : light.point()} /> : null}
     {props.children}
+  </View>;
+}
+
+// The card already supplies the surface for its actions. A second layer of
+// inset shadows and gradients on every visible row exceeds the high-Hz budget.
+// Keep the same toolbar semantics, hit boxes, focus and hover feedback.
+export function GlassToolbar(props: {
+  label: string; compact?: boolean; titlebar?: boolean; id?: string; children?: JSX.Element;
+}) {
+  const light = props.compact || props.titlebar ? undefined : gleam();
+  return <Toolbar testID={props.id} accessibilityLabel={props.label}
+      class={"h-7 shrink-0 flex-row items-center rounded-full " + (props.titlebar ? "gap-1 px-1" : props.compact ? "gap-1" : "self-start px-1")}
+      style={light ? glass("toolbar") : undefined}
+      onLayout={light ? ({bounds}) => light.size(bounds.size.width,bounds.size.height) : undefined}
+      onMouseMove={light?.move} onMouseLeave={light?.reset}>
+    {light ? <Highlight point={light.point()} /> : null}
+    <GlassGroup.Provider value={true}>{props.children}</GlassGroup.Provider>
   </Toolbar>;
 }
-export const captionShade = {
-  pointerEvents: "none" as const,
-  backgroundImage: "linear-gradient(180deg, rgba(8,14,22,0), rgba(8,14,22,.74))",
-};
 
 // Kelvin Zhang's marked-backdrop optics and rimMap, ported from Glisse 1.0.2
 // src/internal/{optics,refraction,lens}.ts. See glisse-LICENSE.txt.
-function lensProgram(surface: "backdrop" | "canvas" | "rim" | "thumb" | "slider") {
+function lensProgram(surface: "backdrop" | "rim" | "thumb" | "slider") {
   const optics = surface === "slider" ? { depth: 0.3, bend: 2.6, zoom: 1.08, dispersion: -0.08 }
     : surface === "thumb" ? { depth: 0.35, bend: 0.6, zoom: 0.8, dispersion: 0.10 } : undefined;
   return `
-struct Uniforms { radius: f32, shine: f32, saturation: f32, gain: f32, pressure: f32, pointer: vec2f, tint: vec4f, edge: vec4f, ground: vec4f }
+struct Uniforms { radius: f32, shine: f32, saturation: f32, gain: f32, pressure: f32, pointer: vec2f, tint: vec4f, edge: vec4f }
 fn shade(uv: vec2f) -> vec4f {
   let halfBox = max(nsh.size * 0.5, vec2f(0.5));
   let shorter = min(halfBox.x, halfBox.y);
@@ -123,7 +135,7 @@ fn shade(uv: vec2f) -> vec4f {
   let base = ${optics ? `vec2f(0.5) + (uv - vec2f(0.5)) / ${optics.zoom}` : "uv"} - offset;
   let dispersion = ${optics?.dispersion ?? "0.12"};
   let spread = offset * dispersion;
-  ${surface === "rim" ? "let seen = vec4f(0.0);" : surface === "canvas" ? "let seen = uniforms.ground;" : `var seen = sample_backdrop(base);
+  ${surface === "rim" ? "let seen = vec4f(0.0);" : `var seen = sample_backdrop(base);
   if (pull * abs(dispersion) * nsh.scale > 0.2) {
     let a = sample_backdrop(base + spread);
     let b = sample_backdrop(base + spread * 0.6667);
@@ -139,15 +151,18 @@ fn shade(uv: vec2f) -> vec4f {
   let grey = dot(gained, vec3f(0.2126, 0.7152, 0.0722));
   let saturated = clamp(mix(vec3f(grey), gained, uniforms.saturation), vec3f(0.0), vec3f(1.0));
   let glass = mix(saturated, uniforms.tint.rgb, uniforms.tint.a);
-  let facing = abs(normal.x + normal.y);
+  // A bright upper rim and a fainter opposing reflection. No per-frame
+  // animation or additional backdrop pass is needed for an idle surface.
+  let lightDir = normalize(vec2f(-0.52, -0.86) + (uniforms.pointer - vec2f(0.5)) * 0.42);
+  let facing = dot(normal, lightDir);
   let inward = max(-edge, 0.0);
-  let along = inward / (1.22 * sqrt(max(1.0, facing)));
+  let along = inward / (1.45 * sqrt(max(0.6, abs(facing))));
   let cover = clamp(0.5 - edge * nsh.scale, 0.0, 1.0);
   ${optics ? `let line = clamp(1.0 + edge / 1.5, 0.0, 1.0);
   let glow = clamp(1.0 + edge / max(1.5, shorter * 0.14), 0.0, 1.0);
   let light = dot(normal, vec2f(-0.7071));
   let lit = uniforms.shine * (0.3 + 0.7 * max(max(light, 0.0), -0.6 * light)) * max(line * line, 0.45 * glow * glow);`
-  : "let lit = uniforms.shine * pow(min(1.0, facing), 1.5) * max(0.0, 1.0 - pow(along, 1.5));"}
+  : "let lit = uniforms.shine * (0.18 + 0.82 * max(facing, -0.48 * facing)) * max(0.0, 1.0 - pow(along, 1.5));"}
   let halfPixel = 0.5 / nsh.scale;
   let lined = clamp((min(0.5, -edge + halfPixel) - max(0.0, -edge - halfPixel)) * nsh.scale, 0.0, 1.0);
   let bordered = mix(glass, uniforms.edge.rgb, uniforms.edge.a * lined);
@@ -169,53 +184,50 @@ fn shade(uv: vec2f) -> vec4f {
   return vec4f(mix(bordered, vec3f(1.0), glint + lit * (1.0 - glint)), cover);`}
 }`; }
 export const lensSource = lensProgram("backdrop");
-// Page toolbar capsules sit on the solid canvas, where all optical samples match.
-const toolbarLens = lensProgram("canvas");
 const rimLens = lensProgram("rim");
 const thumbLens = lensProgram("thumb");
 const sliderLens = lensProgram("slider");
 
-type Finish = "clear" | "regular" | "field" | "dialog" | "thumb" | "slider";
-export function GlassFace(props: { radius: number; finish?: Finish; pressed?: boolean; pointer?: [number, number]; id?: string; onCanvas?: boolean; refraction?: boolean }) {
+type Finish = "float" | "clear" | "dialog" | "thumb" | "slider";
+export function GlassFace(props: { radius: number; finish: Finish; pressed?: boolean; pointer?: [number, number]; id?: string; refraction?: boolean }) {
   const night = () => colorScheme() === "dark";
+  // Floating gallery controls first mount during scrolling. Keep their blur,
+  // tint, moving highlight and rim on the existing Direct2D device so that
+  // revealing a button cannot initialize a second GPU renderer mid-gesture.
+  const nativeOverlay = () => platform.os === "windows" && props.finish === "float";
   const isThumb = () => props.finish === "thumb" || props.finish === "slider";
   const fill = () => {
     switch (props.finish) {
-      case "slider":
-      case "thumb": return "#ffffff00";
-      case "dialog": return night() ? "#1c1c1f88" : "#fafafca3";
-      case "clear": return props.pressed ? (night() ? "#ffffff3d" : "#ffffff47") : (night() ? "#ffffff1f" : "#ffffff24");
-      case "field": return props.pressed ? (night() ? "#96969666" : "#ececf0cc") : (night() ? "#6e6e6e59" : "#fcfcfc80");
-      default: return props.pressed ? (night() ? "#4646469e" : "#ececf0d9") : (night() ? "#2828289e" : "#ffffff99");
+      case "float": return props.pressed ? "#101927be" : "#111e32a6";
+      case "clear": return props.pressed ? "#1520339e" : "#12203984";
+      default: return "#00000000";
     }
   };
-  const blur = () => props.finish === "slider" ? 0.3 : props.finish === "thumb" ? 1 : props.finish === "clear" ? 0.5 : props.finish === "field" ? 3 : 16;
-  const saturation = () => props.finish === "thumb" ? 1.45 : props.finish === "field" ? (night() ? 1.7 : 1.95) : 1.5;
+  const blur = () => props.finish === "slider" ? 0.3 : props.finish === "thumb" ? 1 : props.finish === "clear" ? 4 : 9;
+  const fallback = () => props.finish === "dialog" ? {} : isThumb() ? glass("thumb") : glass("photoBadge");
   return (
     <View class="absolute inset-0" importantForAccessibility="no-hide-descendants"
-      style={{ ...(props.finish === "field" ? glass("field") : {}), borderRadius: props.radius, pointerEvents: "none",
-        backdropFilter: opaqueMaterials() || props.onCanvas ? undefined : `blur(${blur()}px)` }}>
-      <If when={!opaqueMaterials() && props.radius > 0 && shadersAvailable()} else={
-        <View testID={props.id} class="absolute inset-0" style={{ borderRadius: props.radius,
-          backgroundColor: opaqueMaterials() ? (props.finish === "clear" ? "#333338" : night() ? "#28282b" : "#f7f7fa")
-            : isThumb() ? "#ffffff59" : props.finish === "dialog" ? "transparent" : fill() }} />
+      style={{ ...(props.finish === "dialog" ? glass("dialog") : {}), borderRadius: props.radius, pointerEvents: "none",
+        backdropFilter: opaqueMaterials() || props.finish === "dialog" || platform.os === "linux" ? undefined : `blur(${blur()}px)` }}>
+      <If when={!nativeOverlay() && !opaqueMaterials() && props.radius > 0 && shadersAvailable()} else={
+        <View testID={props.id} class="absolute inset-0" style={{
+          borderRadius: props.radius, ...fallback(),
+          ...(nativeOverlay() && !opaqueMaterials() ? { backgroundColor: fill() } : {}),
+        }}>
+          <Highlight radius={props.radius} point={nativeOverlay() ? props.pointer ?? null : null} />
+        </View>
       }>
-        <Shader source={props.refraction === false ? rimLens : props.onCanvas ? toolbarLens : props.finish === "slider" ? sliderLens : props.finish === "thumb" ? thumbLens : lensSource} class="absolute inset-0" style={{ borderRadius: props.radius }}
-          uniforms={{ radius: props.radius, saturation: saturation(), gain: props.finish === "field" && night() ? 1.1 : 1,
-            shine: isThumb() ? 0.9 : props.finish === "field" ? (night() ? 0.27 : 0.5) : (night() ? 0.13 : 0.3),
+        <Shader source={props.refraction === false ? rimLens : props.finish === "slider" ? sliderLens : props.finish === "thumb" ? thumbLens : lensSource} class="absolute inset-0" style={{ borderRadius: props.radius }}
+          uniforms={{ radius: props.radius, saturation: props.finish === "thumb" ? 1.45 : 1.5, gain: 1,
+            shine: isThumb() ? 0.9 : props.finish === "dialog" ? 0.56 : 0.78,
             pressure: props.pressed ? 1 : 0, pointer: props.pointer ?? [0.5, 0.5],
-            ground: (night() ? dark : light).canvas.backgroundColor,
             tint: props.finish === "dialog" ? "#00000000" : fill(), edge: night() ? "#ffffff14" : "#00000014" }} />
-      </If>
-      <If when={props.finish === "dialog" && !opaqueMaterials()}>
-        <View class="absolute inset-0" style={{ borderRadius: props.radius, backgroundColor: fill(),
-          boxShadow: night() ? "inset 0 0 0 0.5px rgba(255,255,255,.20)" : "inset 0 0 0 0.5px rgba(255,255,255,.55)" }} />
       </If>
     </View>
   );
 }
-export function PhotoLens(props: { pressed?: boolean; pointer?: [number, number] }) {
-  return <GlassFace radius={16} finish="clear" pressed={props.pressed} pointer={props.pointer} />;
+export function PhotoLens(props: { large?: boolean; pressed?: boolean; pointer?: [number, number] }) {
+  return <GlassFace radius={props.large ? 18 : 16} finish={props.large ? "float" : "clear"} pressed={props.pressed} pointer={props.pointer} />;
 }
 
 // Glisse press.ts integrates four damped springs. NSH owns their frame clock.
@@ -238,8 +250,8 @@ export function glassPress(allowStretch = true) {
   function move(point?: { x: number; y: number }, local?: { x: number; y: number }) {
     if (local) lastLocal = local;
     if (!held()) { origin = point; return; }
-    if (lastLocal) pointer.set([lastLocal.x / width, lastLocal.y / height]);
-    const aspect = width / height, base = 1 + (touch ? 15 : 6) / Math.max(width, height);
+    if (lastLocal) pointer.set([Math.min(1, Math.max(0, lastLocal.x / width)), Math.min(1, Math.max(0, lastLocal.y / height))]);
+    const aspect = width / height, base = 1 + (touch ? 7 : 3) / Math.max(width, height);
     if (!allowStretch || !origin || !point) { target(base, base, 0, 0, true); return; }
     const dx = (point.x - origin.x) / aspect, dy = point.y - origin.y, length = Math.hypot(dx, dy);
     if (!length) { target(base, base, 0, 0, true); return; }
@@ -254,7 +266,7 @@ export function glassPress(allowStretch = true) {
     size(w: number, h: number) { width = Math.max(1, w); height = Math.max(1, h); },
     touchStart(point: { x: number; y: number }) { origin = point; touch = true; },
     down() { held.set(true); move(); },
-    up() { held.set(false); target(1, 1, 0, 0, false); origin = undefined; lastLocal = undefined; touch = false; },
+    up() { held.set(false); pointer.set([0.5,0.5]); target(1, 1, 0, 0, false); origin = undefined; lastLocal = undefined; touch = false; },
     style: { transform: [{ translateX: motion.translateX }, { translateY: motion.translateY }, { scaleX: motion.scaleX }, { scaleY: motion.scaleY }] } satisfies ViewStyle,
   };
 }

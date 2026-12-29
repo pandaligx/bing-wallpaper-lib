@@ -10,7 +10,8 @@ export function nativeTestDirectory(root, platform) {
   const config = join(working, ".cargo");
   mkdirSync(config, { recursive: true });
   const backend = join(root, "vendor", "nsh-platform-windows").replaceAll("\\", "/");
+  const engine = join(root, "vendor", "nsh-engine").replaceAll("\\", "/");
   writeFileSync(join(config, "config.toml"),
-    `[patch.crates-io]\nnsh-platform-windows = { path = ${JSON.stringify(backend)} }\n`);
+    `[patch.crates-io]\nnsh-platform-windows = { path = ${JSON.stringify(backend)} }\nnsh-engine = { path = ${JSON.stringify(engine)} }\n`);
   return working;
 }

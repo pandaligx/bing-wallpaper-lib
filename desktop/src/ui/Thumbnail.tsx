@@ -1,4 +1,5 @@
-import { computed, effect, Image, linkedSignal } from "nsh";
+import { computed, effect, Image, linkedSignal, reduceMotion } from "nsh";
+import { imagesSuspended } from "../motion";
 import { Library } from "wallpaper-native";
 
 // Preserve hot cards when scrolling back across the 120-image boundary.
@@ -29,6 +30,7 @@ const tiles = new Map<string, string>();
 const requests = new Map<string, Promise<string>>();
 export function forgetTiles() {
   tiles.clear();
+  for (const url of recent) if (!visible.has(url)) recent.delete(url);
 }
 export function requestTile(id: string): Promise<string> {
   const pending = requests.get(id);
@@ -52,7 +54,11 @@ function pump() {
   }
 }
 
-export function Thumbnail(props: { src: string; spotlightId?: string; failed?: () => void }) {
+export function Thumbnail(props: { src: string; spotlightId?: string; fade?: boolean; failed?: () => void }) {
+  return <If when={!imagesSuspended()}><DecodedThumbnail {...props} /></If>;
+}
+
+function DecodedThumbnail(props: { src: string; spotlightId?: string; fade?: boolean; failed?: () => void }) {
   const stale = linkedSignal(() => { void props.spotlightId; return false; });
   const warm = computed(() => {
     const id = props.spotlightId;
@@ -64,22 +70,23 @@ export function Thumbnail(props: { src: string; spotlightId?: string; failed?: (
   effect(() => {
     const id = props.spotlightId;
     if (!id || warm()) return;
-    const immediate = poster();
+    // All shipped Spotlight cards already contain a complete 384px JPEG.
+    // Only photos published after this build need an asynchronous lookup.
+    if (poster()) return;
     let mounted = true;
     const load = async () => {
       try {
         const value = await requestTile(id);
         if (mounted && value) src.set(value);
       } catch {
-        if (mounted && !immediate) props.failed?.();
+        if (mounted) props.failed?.();
       }
     };
     const enqueue = () => { pending.push(load); pump(); };
-    const timer = immediate ? setTimeout(enqueue, 85) : undefined;
-    if (!immediate) enqueue();
+    const timer = setTimeout(enqueue, 32);
     return () => {
       mounted = false;
-      if (timer !== undefined) clearTimeout(timer);
+      clearTimeout(timer);
       const i = pending.indexOf(load);
       if (i >= 0) pending.splice(i, 1);
     };
@@ -116,5 +123,5 @@ export function Thumbnail(props: { src: string; spotlightId?: string; failed?: (
     else props.failed?.();
   }
   return <Image src={src() || undefined} placeholder={src() !== poster() ? poster() || undefined : undefined}
-    fadeDuration={0} onLoad={decoded} onError={failed} style={{ width: "100%", aspectRatio: 16 / 9 }} />;
+    fadeDuration={props.fade && !reduceMotion() ? 115 : 0} onLoad={decoded} onError={failed} style={{ width: "100%", aspectRatio: 16 / 9 }} />;
 }

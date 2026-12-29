@@ -98,10 +98,9 @@ try {
     "src",
     "ico",
     "assets/data",
-    "scripts/nsh-appimagetool.sh",
-    "scripts/linux-AppRun",
-    "scripts/bundle-appimage-runtime.sh",
-    "scripts/package-nsh-unix.sh",
+    // Keep the packaging entry point together with its helpers and checks.
+    // A second file list went stale when the SQLite check was introduced.
+    "scripts",
   ]);
   execFileSync("tar", ["-xf", tar, "-C", run]);
   const config = join(run, "desktop/nsh.json");

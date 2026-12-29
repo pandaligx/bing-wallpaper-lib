@@ -765,6 +765,110 @@ fn draw_spinner(
     cx.set_transform(world);
 }
 
+/// The Windows precision wheel and the display run on independent clocks.
+/// Near the same frequency, two packets can land in one frame and none in
+/// the next. A 3:4:1 split keeps a 2, 0 cadence level (3 + 1 = 4) and
+/// bridges an extra empty slot if the next pair is late. The weights sum
+/// to one, with a mean delay of 0.75 frames on continuous input only.
+#[derive(Clone, Copy, Default)]
+struct Tail {
+    // Input received since the last frame, measured in eighths.
+    queued: f32,
+    due: f32,
+    later: f32,
+    scheduled: bool,
+}
+
+impl Tail {
+    fn remaining(self) -> f32 {
+        self.queued * 5.0 + self.due + self.later
+    }
+
+    fn advance(&mut self) -> f32 {
+        let due = self.due;
+        self.due = self.queued * 4.0 + self.later;
+        self.later = std::mem::take(&mut self.queued);
+        self.scheduled = self.due != 0.0 || self.later != 0.0;
+        due
+    }
+}
+
+/// Owned only by the current gesture. A delayed frame cannot scroll a view
+/// after the pointer's latch was dropped or the view was removed.
+#[derive(Clone, Default)]
+pub(crate) struct Precision(Rc<std::cell::Cell<Tail>>);
+
+impl Precision {
+    pub(crate) fn flush(&self, surface: &Rc<Surface>, view: &NshView) {
+        let tail = self.0.get();
+        self.0.set(Tail {
+            scheduled: tail.scheduled,
+            ..Tail::default()
+        });
+        let dy = tail.remaining();
+        if dy != 0.0 {
+            wheel(surface, view, 0.0, dy);
+        }
+    }
+
+    pub(crate) fn send(
+        &self,
+        surface: &Rc<Surface>,
+        view: &NshView,
+        dx: f32,
+        dy: f32,
+        continuous: bool,
+    ) {
+        let host = Host::new(surface, view);
+        let held = self.0.get();
+        let rest = held.remaining();
+        if !continuous
+            || dx != 0.0
+            || dy == 0.0
+            || rest * dy < 0.0
+            || !shared::smooth_wheel(&host)
+            || host.scroll(|s, _| s.horizontal).unwrap_or(true)
+        {
+            // Apply the last movement before the new one. Combining opposite
+            // deltas before the scroll range is clamped loses travel at edges.
+            self.flush(surface, view);
+            wheel(surface, view, dx, dy);
+            return;
+        }
+        let eighth = dy * 0.125;
+        self.0.set(Tail {
+            queued: held.queued + eighth,
+            scheduled: true,
+            ..held
+        });
+        if !held.scheduled {
+            let weak = Rc::downgrade(&self.0);
+            let target = view.clone();
+            surface.on_frame(move |surface, _| {
+                let Some(pending) = weak.upgrade() else {
+                    return Next::Done;
+                };
+                let mut tail = pending.get();
+                if !target.attached() {
+                    pending.take();
+                    return Next::Done;
+                }
+                let dy = tail.advance();
+                pending.set(tail);
+                if dy != 0.0 {
+                    wheel(surface, &target, 0.0, dy);
+                }
+                if tail.scheduled {
+                    Next::Frame
+                } else {
+                    Next::Done
+                }
+            });
+        }
+        wheel(surface, view, dx, eighth * 3.0);
+    }
+}
+
 /// A wheel or touchpad scroll starts on `view` (a touchpad gesture: it
 /// ends with [`wheel_settle`]).
 pub(crate) fn wheel_begin(surface: &Rc<Surface>, view: &NshView) {
@@ -1004,6 +1108,121 @@ mod tests {
             s.horizontal = horizontal;
         }
         view
+    }
+
+    fn precise_view() -> (Rc<Surface>, NshView) {
+        let surface = Surface::new(Default::default());
+        let view = scroll_view(320.0, 240.0, (320.0, 3000.0), false);
+        view.insert_before(&surface.root, None);
+        {
+            let mut state = view.state_mut();
+            let scroll = state.scroll.as_mut().unwrap();
+            scroll.behavior.enabled = true;
+            scroll.behavior.smooth_wheel = true;
+        }
+        wheel_begin(&surface, &view);
+        (surface, view)
+    }
+
+    #[test]
+    fn precision_moves_on_every_frame_when_two_packets_alternate_with_none() {
+        let (surface, view) = precise_view();
+        let wheel = Precision::default();
+        let y = || view.state().scroll.as_ref().unwrap().y.0;
+        let start = surface.clock();
+        // First packet and isolated packets do not wait for another frame.
+        wheel.send(&surface, &view, 0.0, 8.0, false);
+        assert_eq!(y(), 8.0);
+        for frame in 1..=200 {
+            if frame % 2 == 1 {
+                for _ in 0..2 {
+                    wheel.send(&surface, &view, 0.0, 8.0, true);
+                }
+            }
+            surface.step_frame_clients_at(start + frame as f64 / 170.0);
+            assert_eq!(y(), ((frame + 1) * 8 - 2) as f32, "frame {frame}");
+        }
+        surface.step_frame_clients_at(start + 201.0 / 170.0);
+        assert_eq!(y(), 1608.0, "no artificial tail after the last packet");
+    }
+
+    #[test]
+    fn precision_keeps_late_pairs_moving_and_never_invents_distance() {
+        let (surface, view) = precise_view();
+        let wheel = Precision::default();
+        let start = surface.clock();
+        let mut delivered = 0.0;
+        let mut last = 0.0;
+        for (i, count) in [2, 0, 2, 0, 0, 2, 2, 0, 2, 0, 0, 2, 0, 0]
+            .into_iter()
+            .enumerate()
+        {
+            for _ in 0..count {
+                wheel.send(&surface, &view, 0.0, 8.0, true);
+                delivered += 8.0;
+            }
+            surface.step_frame_clients_at(start + (i + 1) as f64 / 170.0);
+            let y = view.state().scroll.as_ref().unwrap().y.0;
+            assert!(
+                y > last && y <= delivered,
+                "frame {i}, {last} -> {y} of {delivered}"
+            );
+            last = y;
+        }
+        assert_eq!(last, delivered);
+        surface.step_frame_clients_at(start + 0.1);
+        assert_eq!(view.state().scroll.as_ref().unwrap().y.0, delivered);
+    }
+
+    #[test]
+    fn precision_respects_reversal_edges_and_the_smooth_preference() {
+        let (surface, view) = precise_view();
+        let wheel = Precision::default();
+        let y = || view.state().scroll.as_ref().unwrap().y.0;
+        let start = surface.clock();
+        wheel.send(&surface, &view, 0.0, -12.0, true);
+        wheel.send(&surface, &view, 0.0, 8.0, true);
+        assert_eq!(y(), 8.0, "do not undo the new movement with clipped travel");
+        wheel.send(&surface, &view, 0.0, 8.0, true);
+        surface.step_frame_clients_at(start + 0.01);
+        assert_eq!(y(), 11.0, "reversal must not register two frame callbacks");
+        wheel.send(&surface, &view, 0.0, -8.0, true);
+        assert_eq!(y(), 8.0);
+        wheel.send(&surface, &view, 0.0, 10.0, true);
+        view.state_mut()
+            .scroll
+            .as_mut()
+            .unwrap()
+            .behavior
+            .smooth_wheel = false;
+        wheel.send(&surface, &view, 0.0, 10.0, true);
+        assert_eq!(y(), 28.0);
+        surface.step_frame_clients_at(start + 0.02);
+        surface.step_frame_clients_at(start + 0.03);
+        assert_eq!(y(), 28.0);
+    }
+
+    #[test]
+    fn precision_flushes_once_on_stop_and_cancels_a_dropped_gesture() {
+        let (surface, view) = precise_view();
+        let wheel = Precision::default();
+        let y = || view.state().scroll.as_ref().unwrap().y.0;
+        let start = surface.clock();
+        wheel.send(&surface, &view, 0.0, 8.0, true);
+        surface.step_frame_clients_at(start + 0.01);
+        wheel.send(&surface, &view, 0.0, 12.0, true);
+        wheel.flush(&surface, &view);
+        wheel.flush(&surface, &view);
+        wheel_settle(&surface, &view);
+        assert_eq!(y(), 20.0);
+        wheel_begin(&surface, &view);
+        let next = Precision::default();
+        next.send(&surface, &view, 0.0, 16.0, true);
+        assert_eq!(y(), 26.0);
+        drop(next);
+        surface.step_frame_clients_at(start + 0.02);
+        surface.step_frame_clients_at(start + 0.03);
+        assert_eq!(y(), 26.0, "a cancelled gesture cannot move the next view");
     }
 
     #[test]

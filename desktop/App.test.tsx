@@ -304,6 +304,41 @@ test("copies the displayed diagnostic log and opens only the requested destinati
   await app.press("close-diagnostics");
 });
 
+test("keeps offline diagnostics out of the gallery and retries from the current locale", async () => {
+  const reason = "GitCode · https://api.gitcode.com/archive / https://cn.bing.com/HPImageArchive.aspx";
+  const logs: string[] = [];
+  let attempts = 0;
+  const app = await open("./App.tsx", { platform:"windows", locale:"en-US", width:520, height:390,
+    modules:{"wallpaper-native":{
+      "Library.source":"GitCode",
+      "Library.preferences":JSON.stringify({language:"system",auto_update_enabled:false}),
+      "Library.refresh": () => {
+        attempts++;
+        if (attempts === 1) throw Error(reason);
+        return attempts === 2 ? reason : "";
+      },
+      "Library.logError": (msg:string) => logs.push(msg),
+    }},
+  });
+  await app.waitFor("retry-status");
+  for (const [tag,label] of [
+    ["zh-CN","部分壁纸来源暂时无法连接"], ["ja-JP","一部の壁紙の配信元に接続できません"],
+    ["ko-KR","일부 배경화면 서버에 연결할 수 없습니다"], ["ru-RU","Некоторые источники обоев недоступны"],
+    ["fr-FR","Certaines sources de fonds d’écran sont indisponibles"], ["en-US","Some wallpaper sources are unavailable"],
+  ]) {
+    await app.setLocaleSettings({languages:[tag]});
+    await app.waitUntil(()=>app.texts("status").includes(label));
+    expect(app.texts().join(" ").includes("https://")).toBe(false);
+  }
+  await app.press("retry-status");
+  await app.waitUntil(()=>attempts===2 && logs.length===2);
+  await app.waitFor("retry-status");
+  expect(logs.every(entry=>entry.includes(reason))).toBe(true);
+  await app.press("retry-status");
+  await app.waitUntil(()=>attempts===3);
+  await app.waitFor("status",{state:"gone"});
+});
+
 test("automatically stages an available update and waits for the user to restart", async () => {
   const requests: boolean[] = [];
   const app = await open("./App.tsx", {platform:"windows", modules:{"wallpaper-native":{
@@ -429,4 +464,130 @@ test("keeps a fresh toolbar clear when automatic updates are off and opens the r
     expect(app.layout("toolbar-update")).toBe(null);
     expect(checks).toBe(0);
   }
+});
+
+test("tray sync keeps fetching new days without rebuilding the hidden gallery", async () => {
+  let reads = 0, revisionChecks = 0, syncs = 0;
+  const app = await open("./App.tsx", { platform: "windows", width: 920, height: 680, clock: {},
+    modules: { "wallpaper-native": {
+      "Library.source": "GitHub", "Library.trayAvailable": true,
+      "Library.preferences": JSON.stringify({ background_resident_enabled: true, auto_update_enabled: false }),
+      // NSH function mocks return promises, even for synchronous exports.
+      // Observe bridge accesses here. Actual revisions are tested on Windows.
+      "Library.catalogRevision": () => ++revisionChecks,
+      "Library.catalog": () => {
+        reads++;
+        return JSON.stringify([{ date: "2026-12-01", headline: "Day",
+          description: "", thumbnail: "", preview: "" }]);
+      },
+      "Library.refresh": () => { syncs++; return ""; },
+    } },
+  });
+  await app.waitFor("latest-photo");
+  const period = 30 * 60 * 1000 + 1;
+  await app.waitUntil(() => syncs === 1 && revisionChecks === 2);
+  await app.clock!.fastForward(period);
+  await app.waitUntil(() => syncs === 2 && revisionChecks === 3);
+  const visibleReads = reads;
+  await app.window("main").pressClose();
+  await app.waitUntil(() => app.window("main").state()?.visible === false);
+  for (let i = 0; i < 2; i++) await app.clock!.fastForward(period);
+  expect(syncs).toBe(4);
+  expect(revisionChecks).toBe(3);
+  expect(reads).toBe(visibleReads);
+});
+
+test("reopening at the tray trim boundaries keeps the latest catalog and preview usable", async () => {
+  let syncs = 0, revisions = 0, reads = 0;
+  const areas: number[] = [];
+  const app = await open("./App.tsx", {
+    platform: "windows", width: 930, height: 680, clock: {},
+    modules: { "wallpaper-native": {
+      "Library.source": "GitHub", "Library.trayAvailable": true,
+      "Library.preferences": JSON.stringify({background_resident_enabled:true, auto_update_enabled:false,photo_motion:"off"}),
+      "Library.catalogRevision": () => ++revisions,
+      "Library.catalog": () => {
+        reads++;
+        return JSON.stringify([{date: "2026-12-" + (10 + syncs), headline: "Sunrise " + syncs,
+          description: "", thumbnail: "", preview: ""}]);
+      },
+      "Library.refresh": () => { syncs++; return ""; },
+      "Library.galleryViewport": (area:number) => { areas.push(area); },
+    } },
+  });
+  await app.waitFor("latest-photo");
+  await app.waitUntil(() => syncs === 1 && revisions >= 2 && areas.length > 0);
+  await app.clock!.fastForward(30 * 60 * 1000 - 150);
+  for (const ms of [419,420,421,599,600,601]) {
+    const prior = reads;
+    const trims = areas.filter(n => n === 0).length;
+    await app.window("main").pressClose();
+    await app.waitUntil(() => app.window("main").state()?.visible === false);
+    await app.clock!.runFor(ms);
+    expect(reads).toBe(prior);
+    expect(areas.filter(n => n === 0).length).toBe(trims + (ms >= 600 ? 1 : 0));
+    await app.reopen();
+    await app.waitUntil(() => app.window("main").state()?.visible === true && reads > prior);
+    await app.clock!.runFor(720);
+    expect(areas[areas.length-1] > 0).toBe(true);
+    await app.waitFor("latest-photo");
+    await app.press("latest-photo");
+    await app.waitFor("close-preview");
+    await app.keyboard.press("escape");
+    await app.waitFor("close-preview",{state:"gone"});
+  }
+  expect(syncs).toBe(2);
+}, 45000);
+
+test("minimize to tray persists residency before hiding and keeps the window recoverable if saving fails", async () => {
+  let resident=false, writes=0, fail=true;
+  const prefs=()=>JSON.stringify({background_resident_enabled:resident,language:"english",theme_preference:"system",auto_update_enabled:false});
+  const modules={"wallpaper-native":{
+    "Library.source":"","Library.trayAvailable":true,"Library.preferences":prefs,"Library.logError":null,
+    "Library.configure":(raw:string)=>{
+      writes++;
+      if(fail) throw Error("Preferences unavailable");
+      const data=JSON.parse(raw);
+      resident=data.background_resident_enabled===true;
+      return prefs();
+    },
+  }};
+  const app=await open("./App.tsx",{platform:"windows",width:920,height:680,modules});
+  await app.waitFor("latest-photo");
+  await app.window("main").pressClose();
+  await app.press("minimize-to-tray");
+  await app.waitFor("exit-prompt",{state:"gone"});
+  expect(app.window("main").state()?.visible).toBe(true);
+  expect(resident).toBe(false);
+  fail=false;
+  await app.window("main").pressClose();
+  await app.press("minimize-to-tray");
+  await app.waitUntil(()=>resident);
+  await app.waitUntil(()=>app.window("main").state()?.visible===false);
+  expect(writes).toBe(2);
+  const reopened=await open("./App.tsx",{platform:"windows",width:920,height:680,modules});
+  await reopened.waitFor("latest-photo");
+  await reopened.window("main").pressClose();
+  await reopened.waitUntil(()=>reopened.window("main").state()?.visible===false);
+  expect(writes).toBe(2);
+});
+
+test("release notes split bilingual paragraphs, retain version numbers, wrap bullets and keep Done reachable", async () => {
+  const text="## 新增\r\n- **视频** 导入与预览\r\n\r\n版本 0.3.6 已就绪。可用 BingWallpaperLib.exe 更新。\n" +
+    "New in 0.3.6. Open the library.\n" + "• A longer release note for accessibility checks.\n".repeat(18);
+  const app=await open("./App.tsx",{platform:"windows",width:970,height:675,locale:"en-US",
+    modules:{"wallpaper-native":{"Library.source":"GitHub","Library.refresh":"",
+      "Library.preferences":JSON.stringify({language:"system",ui_font_size:18,theme_preference:"system",auto_update_enabled:false}),
+      "Library.installedNotes":JSON.stringify({version:"0.3.6",cn:false,text})}}});
+  await app.waitFor("close-notes");
+  const rows=["新增","视频 导入与预览","版本 0.3.6 已就绪。","可用 BingWallpaperLib.exe 更新。","New in 0.3.6.","Open the library."];
+  for(let i=0;i<rows.length;i++) expect(app.texts("note-row-"+i)).toContain(rows[i]);
+  for(const [width,height] of [[1000,680],[640,414],[360,320]]){
+    await app.setViewport(width,height);
+    const done=app.layout("close-notes")!, notes=app.layout("release-notes")!;
+    expect(done.y+done.height<=height+1&&done.y>=0&&done.x+done.width<=width+1).toBe(true);
+    expect(notes.height>=38&&notes.y+notes.height<=done.y+1).toBe(true);
+  }
+  await app.press("close-notes");
+  await app.waitFor("close-notes",{state:"gone"});
 });

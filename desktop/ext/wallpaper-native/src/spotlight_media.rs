@@ -15,7 +15,7 @@ use std::{
 use tokio::sync::{Mutex, MutexGuard, Semaphore};
 
 const POSTER_INDEX: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/spotlight-posters.idx"));
-const POSTER_BYTES: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/spotlight-posters.webp"));
+const POSTER_BYTES: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/spotlight-posters.jpg"));
 
 fn poster_record(id: &str) -> Option<&'static [u8; 44]> {
     if !spotlight::valid_id(id) {
@@ -45,10 +45,29 @@ fn poster_bytes(id: &str) -> Option<&'static [u8]> {
     POSTER_BYTES.get(start..start.checked_add(len)?)
 }
 
+#[cfg(any(test, windows))]
+const POSTER_PREFIX: &str = "asset:/spotlight-cards/";
+
+/// Only resolve known, SHA-indexed cards. Never turn a URI into a disk path.
+#[cfg(any(test, windows))]
+pub fn embedded_image(uri: &str) -> Result<Vec<u8>, String> {
+    uri.strip_prefix(POSTER_PREFIX)
+        .and_then(|name| name.strip_suffix(".jpg"))
+        .and_then(poster_bytes)
+        .map(<[u8]>::to_vec)
+        .ok_or_else(|| "Unknown embedded image".to_owned())
+}
+
 pub fn poster(id: &str) -> Option<String> {
     use base64::{Engine, engine::general_purpose::STANDARD};
     let bytes = poster_bytes(id)?;
-    Some(format!("data:image/webp;base64,{}", STANDARD.encode(bytes)))
+    // The portable host installs the NSH reader before mounting its bundle.
+    // Development and other platform shells keep the same bytes inline.
+    #[cfg(windows)]
+    if crate::PORTABLE.load(std::sync::atomic::Ordering::Acquire) {
+        return Some(format!("{POSTER_PREFIX}{id}.jpg"));
+    }
+    Some(format!("data:image/jpeg;base64,{}", STANDARD.encode(bytes)))
 }
 
 pub(crate) const MAX_IMAGE: u64 = 32 << 20;
@@ -222,7 +241,11 @@ fn is_card(b: &[u8]) -> bool {
     b.starts_with(&[0xff, 0xd8])
         && b.ends_with(&[0xff, 0xd9])
         && imagesize::blob_size(b).is_ok_and(|size| {
-            size.width > 0 && size.width <= 480 && size.height > 0 && size.height <= 270
+            size.width <= 480
+                && size.height <= 270
+                && size.height > 0
+                && size.width >= size.height
+                && (size.width >= 320 || size.height >= 180)
         })
 }
 
@@ -302,6 +325,11 @@ async fn cached_card(path: &Path, migrate: bool) -> Result<Option<String>> {
 }
 
 pub async fn show(id: String, preview: bool) -> Result<String> {
+    // An embedded card is the complete verified gallery JPEG. A stale disk
+    // thumbnail or an unreachable mirror must never replace it.
+    if !preview && let Some(uri) = poster(&id) {
+        return Ok(uri);
+    }
     let photo = spotlight::entry(&id)?;
     let card = location(CARD, &id)?;
     if !preview {
@@ -341,10 +369,6 @@ pub async fn show(id: String, preview: bool) -> Result<String> {
             return image_uri(&original);
         }
         (bytes, write)
-    } else if !preview && let Some(uri) = poster(&id) {
-        // Permit a sharper local copy, but never fall back to a multi-MB
-        // original over the network merely because a gallery mirror is slow.
-        return Ok(uri);
     } else {
         (fetch(&photo).await?, true)
     };
@@ -397,8 +421,9 @@ pub async fn show(id: String, preview: bool) -> Result<String> {
     .await?
 }
 
-// Full gallery JPEGs use the selected regional mirror. Only the opening JPEG
-// page is embedded in addition to the offline WebP layer.
+// Reference page for round-trip tests only. Production carries each JPEG
+// once, as an indexed slice. Only new arrivals need regional mirror pages.
+#[cfg(test)]
 const COVER: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/spotlight-cover.bin"));
 const PAGE_LIMIT: usize = 4 << 20;
 
@@ -494,7 +519,6 @@ async fn try_page(photo: &Photo, path: &Path) -> Result<bool> {
     type Misses = HashMap<(String, &'static str), Instant>;
     static LOCKS: LazyLock<[Mutex<Misses>; 256]> =
         LazyLock::new(|| std::array::from_fn(|_| Mutex::new(HashMap::new())));
-    static FIRST: LazyLock<String> = LazyLock::new(|| format!("{:x}", Sha256::digest(COVER)));
     let Some(hash) = &photo.card else {
         return Ok(false);
     };
@@ -505,9 +529,7 @@ async fn try_page(photo: &Photo, path: &Path) -> Result<bool> {
     if card_ready(path) {
         return Ok(true);
     }
-    let bytes = if *hash == *FIRST && !COVER.is_empty() {
-        COVER.to_vec()
-    } else {
+    let bytes = {
         let Some(source) = crate::region::selected()? else {
             return Ok(false);
         };
@@ -552,6 +574,27 @@ mod tests {
     }
 
     #[test]
+    fn a_legacy_placeholder_is_not_a_gallery_card() {
+        for (width, height, expected) in [
+            (128, 72, false),
+            (256, 144, false),
+            (320, 180, true),
+            (288, 216, true),
+            (384, 216, true),
+            (480, 270, true),
+            (192, 270, false),
+            (481, 271, false),
+        ] {
+            let mut jpg = Vec::new();
+            image::codecs::jpeg::JpegEncoder::new(&mut jpg)
+                .encode_image(&image::RgbImage::new(width, height))
+                .unwrap();
+            assert_eq!(is_card(&jpg), expected, "{width}x{height}");
+            assert!(!is_card(&jpg[..jpg.len() - 2]));
+        }
+    }
+
+    #[test]
     fn every_embedded_card_decodes_without_network_or_profile() {
         let mut ids = std::collections::BTreeSet::new();
         for data in [
@@ -572,23 +615,37 @@ mod tests {
             "retired HD posters were bundled"
         );
         let start = std::time::Instant::now();
+        let runtime = crate::runtime().unwrap();
         for id in &ids {
+            use base64::{Engine, engine::general_purpose::STANDARD};
             let tile = poster_bytes(id).unwrap_or_else(|| panic!("no poster for {id}"));
-            let img = image::load_from_memory_with_format(tile, image::ImageFormat::WebP).unwrap();
-            assert!(img.width() <= 128 && img.height() <= 72);
+            // The development, Linux and macOS hosts request an inline card,
+            // even after the original has been saved in the user's library.
+            let inline = runtime.block_on(show(id.clone(), false)).unwrap();
+            let data = inline.strip_prefix("data:image/jpeg;base64,").unwrap();
+            assert_eq!(STANDARD.decode(data).unwrap(), tile);
+            let uri = format!("{POSTER_PREFIX}{id}.jpg");
+            assert_eq!(embedded_image(&uri).unwrap(), tile);
+            let img = image::load_from_memory_with_format(tile, image::ImageFormat::Jpeg).unwrap();
+            assert!(is_card(tile) && img.width() <= 384 && img.height() <= 216);
         }
         println!(
             "Verified {} local posters in {:?}",
             ids.len(),
             start.elapsed()
         );
+        let known = ids.first().unwrap();
+        for bad in [
+            format!("{POSTER_PREFIX}../secret.jpg"),
+            format!("{POSTER_PREFIX}{known}.jpg?path=secret"),
+            format!("asset:/other/{known}.jpg"),
+            format!("{POSTER_PREFIX}{}.jpg", id(0)),
+            format!("{POSTER_PREFIX}{known}.png"),
+        ] {
+            assert!(embedded_image(&bad).is_err(), "{bad}");
+        }
         assert!(poster("../dummy").is_none());
         assert!(poster(&id(0)).is_none());
-        assert!(
-            poster(ids.first().unwrap())
-                .unwrap()
-                .starts_with("data:image/webp;base64,")
-        );
     }
 
     #[test]
@@ -638,6 +695,7 @@ mod tests {
             let image =
                 image::load_from_memory_with_format(bytes, image::ImageFormat::Jpeg).unwrap();
             assert!(image.width() <= 384 && image.height() <= 216);
+            assert_eq!(poster_bytes(id), Some(*bytes));
         }
         println!(
             "decoded {} offline cards from {} bytes",
@@ -670,8 +728,8 @@ mod tests {
                 let timer = Instant::now();
                 for (id, _) in &page {
                     let path = show(id.clone(), false).await.unwrap();
-                    let path = url::Url::parse(&path).unwrap().to_file_path().unwrap();
-                    assert!(card_ready(&path));
+                    assert!(path.starts_with("data:image/jpeg;base64,"));
+                    assert!(is_card(poster_bytes(id).unwrap()));
                     assert!(cached(id).is_none());
                 }
                 println!(

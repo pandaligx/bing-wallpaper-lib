@@ -4,7 +4,9 @@ NSH 开发交付默认落在本地。维护者保管 Windows Authenticode 签名
 
 ## NSH 桌面重写分支
 
-液态玻璃样式参考项目内的 `.agents/skills/glisse/SKILL.md` 和 `desktop/DESIGN.md`。运行时使用原生 NSH 与 WGSL。Windows 材质对照从 `desktop/` 使用本项目的 Direct2D 后端。
+应用界面全部使用原生 NSH TSX，原生窗口直接承载画廊、预览和对话框。Rust 负责后台服务和系统集成。Windows 使用项目的 Direct2D 后端，玻璃材质参考 `.agents/skills/glisse/SKILL.md` 和 `desktop/DESIGN.md`。保持离线单文件启动，构建和运行均无需网页容器。
+
+从 0.3.6 起，Windows 对外交付和签名只用 `BingWallpaperLib.exe`，版本与构建号写入文件资源。0.3.0 至 0.3.5 按版本名匹配附件，发布脚本会从已验证的同一份文件生成兼容入口。保留现有用户的实际安装路径。动态视频功能、测试和可选组件见 [动态壁纸开发说明](desktop/MOTION.md)。
 
 新宿主位于 `desktop/`。从 `.agents/skills/nsh/SKILL.md` 和 `.agents/skills/nsh-design-guides/SKILL.md` 开始，开发 CLI、代码生成和原生宿主统一使用 NSH 0.11.1，来源提交 `9b9260cd8ce04e797729e424c6188f79715bce85`。项目内两份技能保留该提交的原始内容。使用 `desktop/DESIGN.md` 核对界面，使用 `desktop/README.md` 的命令运行测试和打包。
 

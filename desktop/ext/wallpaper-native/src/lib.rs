@@ -3,6 +3,8 @@
 pub mod archive;
 mod catalog;
 mod diagnostics;
+mod file_guard;
+mod history;
 #[path = "../../../../src/i18n.rs"]
 pub mod i18n;
 mod installer;
@@ -17,11 +19,14 @@ mod local;
 pub mod local_thumbnails;
 #[path = "../../../../src/model.rs"]
 pub mod model;
+mod motion;
 mod naming;
 pub mod paths;
 mod platform;
 mod preferences;
 mod queue;
+#[cfg(all(test, debug_assertions))]
+mod race_tests;
 mod region;
 mod regional_http;
 mod registration;
@@ -45,6 +50,9 @@ use std::{
     sync::{Mutex, OnceLock},
 };
 use tokio::runtime::Runtime;
+
+#[cfg(windows)]
+pub use spotlight_media::embedded_image;
 
 #[cfg(windows)]
 static PORTABLE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
@@ -161,7 +169,16 @@ async fn download_image(
                 let file = path.clone();
                 tokio::task::spawn_blocking(move || destination.apply(&file, target)).await??;
             }
-            Ok::<_, anyhow::Error>(serde_json::json!({"path":path,"reused":reused}).to_string())
+            // The UI may have selected a different desktop while the file
+            // downloaded. Return native path components so it can apply the
+            // winner through the same folder checks as the local gallery.
+            Ok::<_, anyhow::Error>(
+                serde_json::json!({
+                    "path": path, "reused": reused, "folder":path.parent(),
+                    "name":path.file_name().and_then(|v| v.to_str())
+                })
+                .to_string(),
+            )
         })
         .await
         .map_err(|e| e.to_string())?
@@ -214,6 +231,7 @@ fn gallery_budget(megapixels: u32, host_limit: usize) -> usize {
 fn native(registry: &mut Registry) {
     diagnostics::install_hook();
     registry.module::<Library>();
+    registry.module::<motion::Motion>();
 }
 
 #[module]
@@ -247,17 +265,33 @@ impl Library {
     pub async fn can_apply_wallpaper() -> Result<bool, String> {
         disk("检查桌面壁纸支持", || Ok(platform::available())).await
     }
-    /// Adjust idle image retention. NSH keeps in-use images leased at any limit.
+    /// Zero denotes a suspended gallery, after its images have unmounted.
+    /// Keep leased resources (including any currently displayed surface).
+    /// A late decode must not silently repopulate the two idle cache tiers.
     pub fn gallery_viewport(megapixels: u32) {
-        static HOST_LIMIT: OnceLock<usize> = OnceLock::new();
+        static HOST: OnceLock<(usize, usize)> = OnceLock::new();
         let budget = nsh_core::image::budget();
-        let limit = gallery_budget(megapixels, *HOST_LIMIT.get_or_init(|| budget.limit()));
-        if budget.limit() != limit {
-            budget.set_limit(limit);
+        let loader = nsh_core::image::loader::loader();
+        let &(pixels, encoded) = HOST.get_or_init(|| (budget.limit(), loader.encoded_limit()));
+        let (pixels, encoded) = if megapixels == 0 {
+            (0, 0)
+        } else {
+            (gallery_budget(megapixels, pixels), encoded)
+        };
+        if loader.encoded_limit() != encoded {
+            loader.set_encoded_limit(encoded);
+        }
+        if budget.limit() != pixels {
+            budget.set_limit(pixels);
+        }
+        if megapixels == 0 {
+            loader.clear();
+            Self::trim_images();
         }
     }
     /// Drop unused decoded images while keeping leases for visible views.
     pub fn trim_images() {
+        motion::trim();
         nsh_core::image::budget().clear();
     }
     /// Release one gallery URL when this host exposes its decoded image cache.
@@ -288,22 +322,18 @@ impl Library {
     /// Read persisted task history from the application data directory.
     pub async fn download_history() -> Result<String, String> {
         disk("读取下载历史", || {
-            match std::fs::read_to_string(paths::app_data_dir()?.join("download-history.json")) {
-                Ok(text) => Ok(text),
-                Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok("[]".into()),
-                Err(e) => Err(e.into()),
+            let (text, backup) = history::read(&paths::app_data_dir()?)?;
+            if let Some(backup) = backup {
+                diagnostics::record(&format!("下载历史无法解析，已备份到 {}", backup.display()));
             }
+            Ok(text)
         })
         .await
     }
     /// Save the queue states after a transition, independently of engine segment data.
     pub async fn save_download_history(rows: String) -> Result<(), String> {
         disk("保存下载历史", move || {
-            anyhow::ensure!(rows.len() <= 32 * 1024 * 1024, "下载历史过大");
-            paths::write_atomic(
-                &paths::app_data_dir()?.join("download-history.json"),
-                rows.as_bytes(),
-            )
+            history::save(&paths::app_data_dir()?, &rows)
         })
         .await
     }
@@ -421,12 +451,12 @@ impl Library {
             .map_err(message)
     }
 
-    /// Resolve the first frame synchronously from the embedded WebP index.
+    /// Resolve the first frame synchronously from the indexed gallery JPEG.
     pub fn spotlight_poster(id: String) -> String {
         spotlight_media::poster(&id).unwrap_or_default()
     }
 
-    /// Upgrade a visible tile to the regional high-resolution gallery image.
+    /// Fetch a full gallery card for a new arrival outside the bundled snapshot.
     pub async fn spotlight_thumbnail(id: String) -> Result<String, String> {
         runtime()
             .map_err(message)?
@@ -552,6 +582,9 @@ impl Library {
     /// Stop a queued or active image. Cancelling a previously paused image discards its partial transfer.
     pub async fn stop_download(date: String, cancel: bool) -> Result<(), String> {
         if !queue::stop(&date, cancel).map_err(message)? && cancel {
+            if date.starts_with("motion:") {
+                return disk("MotionBGS", move || motion::discard(&date)).await;
+            }
             runtime()
                 .map_err(message)?
                 .spawn(async move { transfer::discard_paused(&date).await })

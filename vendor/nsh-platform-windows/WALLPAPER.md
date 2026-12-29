@@ -12,9 +12,13 @@ Backdrop shaders read Direct2D pixels using the source bitmap's alpha mode. The 
 
 On Windows, a missing frame-latency signal triggers a device-health check after one second. A removed device or three successive timeouts in the visible foreground window release the old graphics resources. The host releases old flip chains and flushes deferred D3D11 destruction before assigning a new device to the same HWND. During driver changes the window retries creation with WARP. Software mode redraws on changes and uses fallback materials without probing a separate shader device. A display change can restore hardware drawing and glass effects. For local verification, `scripts/test-windows-graphics-recovery.py EXE OUTPUT` checks interactive recovery and launches the same executable again with the process-local `NSH_WINDOWS_FORCE_WARP=1`. The script simulates the timeout notification without changing installed drivers.
 
-The launcher uses the project's copy of `nsh-platform-windows` 0.11.1, upstream commit `9b9260cd8ce04e797729e424c6188f79715bce85`. Scrollable views follow the smooth wheel preference (enabled by default). Wheel notches use the native scroll animator and precision input retains its native deltas.
+The launcher uses the project's copy of `nsh-platform-windows` 0.11.1, upstream commit `9b9260cd8ce04e797729e424c6188f79715bce85`. Scrollable views follow the smooth wheel preference (enabled by default). Wheel notches use the native scroll animator. With smooth scrolling enabled, a continuous vertical precision gesture distributes a packet across the current frame and the following two in a 3:4:1 ratio. This covers a late packet pair with a mean delay of three quarters of a frame and preserves total travel. The first packet is immediate. A reversal flushes any pending distance in order before applying the new movement. Detached views cannot consume a previous gesture's pending input. Horizontal scroll, zoom, snapping and direct input with smoothing off keep native behavior.
 
-On a monitor running at 144 Hz or above, the visible main hardware window uses four flip-sequential buffers and can queue three frames. The limit is set once when the chain is created. On our 170 Hz machine, cycling the limit on ten move/size gestures added about 59 ms between wheel input and the first visible pixel change. Lower and unknown refresh rates use three buffers and a budget of two. Moving the window or changing the display mode rechecks the destination monitor. The latency waitable object paces submission. Composed transparent windows and software rendering keep two buffers and one queued frame. A minimized or cloaked window stops requesting presentations.
+To reproduce timing drift, capture 45 seconds of precision input at the display frequency using `scripts/measure-windows-scroll.ps1 -InputMode precision -PrecisionEventsPerSecond 170 -Seconds 45 -TraceTimeline` on a 170 Hz display, specifying the executable and output directory. Repeat with `-PairedPrecision` to deliver the same distance and number of packets in pairs. Compare the wheel times, repeated pixel samples and DXGI accumulated frame counts separately. The first raw second includes the input generator's start delay and time to the first visible response.
+
+The hardware main window has two presentation paths. A plain HWND uses four flip-sequential buffers at 144 Hz or above and three at lower rates. A DirectComposition base used for the window backdrop now uses three at 144 Hz or above and two otherwise. The extra slot lets Direct2D prepare the next gallery frame while the compositor displays the previous one. At 170 Hz, using four buffers for the base added about one refresh of wheel latency. Other composition layers, secondary windows and software devices keep two buffers. An unsupported three-buffer request retries with two.
+
+The waitable queue limit remains fixed for each chain. A monitor change or display mode switch rechecks the refresh tier after live resize. Minimized and cloaked windows stop requesting presentations. For the high-refresh regression, exercise both `window_state::tests::*_changes_its_queue_only_across_refresh_classes` cases and record `scripts/measure-windows-scroll.ps1 -TraceTimeline -Maximized`. Compare input-to-first-change time, the first and final seconds, the steady interval and the counts of frames coalesced by desktop duplication.
 
 `gfx.rs` tracks the damage since each buffer was last presented. It reconstructs newly created or resized buffers before repeating an unchanged scene. Keep the damage history, idle priming and the registered wait together when updating the host. The regression test is `gfx::flip_history_tests::repairs_every_buffer_before_repeating_a_scene`.
 
@@ -23,6 +27,8 @@ During a title-bar drag DWM moves the last presented picture. During a live resi
 The opaque continuous hardware HWND keeps a clean Direct2D scene. Each flip starts with a GPU copy of that scene and the correct D3D11 render target and viewport. The overlay can paint outside NSH damage during Present. Its previous digits and position never become part of NSH's source image. Only current scene damage is redrawn. Idle frames use the same DXGI Present entry point. The native test `idle_flip_replaces_external_overlay_pixels_with_the_clean_scene` exercises a complete buffer rotation.
 
 Run `scripts/test-windows-gamepp.py EXE OUTPUT PRESENTMON TESSDATA` with GamePP's compact top bar enabled. The test captures the original bar, including while the bottom-right grip is held, and pairs each reading with the preceding second of this process's displayed frames on the Windows performance counter. On released windows it also looks for extra copies of the photographed FPS label.
+
+Floating gallery controls use the active Direct2D device for blur, tint, rim and pointer highlights. Opening a back-to-top button while scrolling therefore does not need the DX12 renderer. Preview and dialog lenses still use native WGSL when supported.
 
 Live backdrop shaders use a staging texture per lens. The paint pass queues a GPU copy and a later display tick reads it with `D3D11_MAP_FLAG_DO_NOT_WAIT`. Offscreen captures still read synchronously. A reversed smooth mouse notch discards the previous direction's remaining travel and starts at the visible offset. To measure repeated reversals, use `measure-windows-scroll.ps1 -InputMode notches -NotchesPerSecond 40 -ReverseEverySeconds 0.45 -Maximized` together with the usual executable, output and PresentMon arguments. Inspect visible pixel intervals in addition to displayed frames.
 
@@ -39,7 +45,7 @@ Centered windows fit their complete frame within the selected monitor’s physic
 From the repository root, run the same features as the portable launcher. The two exclusions write to the actual Windows login registry or system clipboard. Reserve those for a disposable Windows account.
 
 ```powershell
-cargo test --locked --manifest-path vendor/nsh-platform-windows/Cargo.toml --target x86_64-pc-windows-msvc --lib --no-default-features --features js,net,svg,webp,window-adapter -- --test-threads=1 --skip login_item::tests::the_value_is_written_marked_and_removed_in_the_registry --skip system::tests::what_a_window_puts_on_the_clipboard_is_owned_by_it
+cargo test --locked --manifest-path vendor/nsh-platform-windows/Cargo.toml --target x86_64-pc-windows-msvc --lib --no-default-features --features js,net,svg,webp,video,window-adapter -- --test-threads=1 --skip login_item::tests::the_value_is_written_marked_and_removed_in_the_registry --skip system::tests::what_a_window_puts_on_the_clipboard_is_owned_by_it
 ```
 
 The device-loss test waits for a frame slot in each window before injecting an error. A deferred paint would leave the injected error pending. Both windows must recover and present on a newer device generation.
@@ -47,3 +53,26 @@ The device-loss test waits for a frame slot in each window before injecting an e
 The selection tests use a thread-local clipboard. On some Windows language packs DirectWrite splits one run of CJK text into several adjacent runs. The layout comparison checks the exact glyphs, fonts, positions, offsets and UTF-16 cluster indices when that happens. It keeps the existing comparisons for color layers, trimming signs, right-to-left runs, line metrics and attachments.
 
 Three unit tests require an active display to exercise caret blinking, the GPU view's scale and main-thread presentation. After creating the window, each fixture supplies an active display to the current thread's NSH model and restores its original state on drop. Screen lock and power event tests still exercise the original lifecycle. Frame measurements require a real foreground window and are discarded if the session locks.
+
+## Silent video
+
+The project separates the additive `video` feature from NSH's full `media` feature. The desktop executable uses only `video`. Upstream development hosts that select `media` retain audio and video. The portable host delay-loads MFPlat and verifies that its video entry points exist. Keep the dependency check in `scripts/check_windows_imports.ps1` when upgrading the platform crate.
+
+The optional playback path shares `desktop/codec/runtime` with the desktop worker. A preview can use it only while the Rust extension grants the exact, checked local URI to the current request. The renderer receives ready frames from a bounded worker queue and transfers them into its own Direct3D texture on the UI thread. Switching cards or closing the viewer invalidates that grant. See [the playback notes](../../desktop/MOTION.md) for the pinned component and isolated test commands.
+
+When the last window is hidden, `Surface::visibility_changed` frees the swap chain
+and GPU caches immediately. The gallery drops its image leases after 420 ms and
+evicts decoded pixels at 600 ms. The existing single process-memory release runs
+after 1.8 s only if the same idle interval is still active. This leaves NSH's
+idle collector time to visit detached nodes (300 ms of quiet and one second
+between collections) before trimming the working set. Restore and rapid
+minimize/restore must preserve the independent desktop player. Recheck both
+private bytes and the working set after any change to this ordering.
+
+## Embedded gallery images
+
+The portable host installs one immutable NSH `ReadAsset` callback before opening the bundled window. The application maps only an indexed Spotlight image ID to a byte slice. The Windows image loader and the release hook share this callback’s identity so they derive the same cache key. Directory and development server bases keep priority. Confirm that a cold, offline gallery renders after rebasing `src/image.rs`, including cards far outside the first page.
+
+The Windows accessibility bridge shares one lazy COM provider per exposed NSH view. Providers hold numeric ids only. A generation check prevents delayed focus, text ranges and old element handles from acting on a new control that reused an id. Removal detaches the provider immediately and defers outstanding client disconnections until the UI thread has left the mount batch. See [Microsoft’s UI Automation disconnection rules](https://learn.microsoft.com/en-us/windows/win32/api/uiautomationcoreapi/nf-uiautomationcoreapi-uiadisconnectprovider).
+
+Run `cargo test --locked --manifest-path vendor/nsh-platform-windows/Cargo.toml --no-default-features --features js,net,svg,webp,video,window-adapter --lib access:: -- --test-threads=1` from the project root on Windows. For memory checks, compare an idle gallery with a native UI Automation client that releases every result array. Record the reader lifecycle and private commit separately from the resident working set.

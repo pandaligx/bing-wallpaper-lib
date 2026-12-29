@@ -533,8 +533,8 @@ mod tests {
     #[test]
     #[ignore = "downloads verified UHD originals from Microsoft and a pinned GitHub commit"]
     fn downloads_and_reuses_a_verified_original() {
-        // The thumbnail loader reads the configured folder independently of
-        // the download service. Both must see the same disposable gallery.
+        // The preview loader reads the download folder independently of the
+        // transfer service. Bundled cards must not depend on either path.
         let profile =
             std::env::var_os("BING_WALLPAPER_TEST_PROFILE").expect("use an empty test profile");
         assert!(cfg!(debug_assertions) && !profile.is_empty());
@@ -545,10 +545,8 @@ mod tests {
         assert!(dir.read_dir().unwrap().next().is_none());
         crate::runtime().unwrap().block_on(async {
             let history = embedded(HISTORY).unwrap();
-            for entry in [
-                items.values().next().unwrap(),
-                history.values().next().unwrap(),
-            ] {
+            for source in [&items, &history] {
+                let entry = source.values().find(|photo| photo.card.is_some()).unwrap();
                 let id = &entry.id;
                 let get = || {
                     crate::transfer::controlled_download(
@@ -567,8 +565,13 @@ mod tests {
                 let thumb = crate::spotlight_media::show(id.clone(), false)
                     .await
                     .unwrap();
-                let path = url::Url::parse(&thumb).unwrap().to_file_path().unwrap();
-                assert!(image::image_dimensions(path).unwrap().0 <= 480);
+                assert_eq!(thumb, crate::spotlight_media::poster(id).unwrap());
+                let preview = crate::spotlight_media::show(id.clone(), true)
+                    .await
+                    .unwrap();
+                let original = url::Url::parse(&preview).unwrap().to_file_path().unwrap();
+                let bytes = std::fs::read(original).unwrap();
+                assert!(crate::spotlight_media::verified(&bytes, id));
                 assert_eq!(
                     crate::spotlight_media::show(id.clone(), false)
                         .await

@@ -1,5 +1,107 @@
 import { expect, open, test } from "nsh/test";
 
+test("a transient history read failure must not let a new save discard the old tasks", async () => {
+  const latest = "2026-11-08", older = "2026-11-07";
+  const photos = [latest,older].map(date=>({date,headline:date,description:"",thumbnail:"",preview:""}));
+  const writes: string[][] = [];
+  let reads = 0;
+  const app = await open("./App.tsx",{width:1024,height:720,locale:"en-US",clock:{},modules:{
+    "wallpaper-native":{
+      "Library.source":"", "Library.catalog":JSON.stringify(photos), "Library.logError":null,
+      "Library.downloadHistory":()=>{
+        if (++reads === 1) throw Error("history temporarily locked");
+        return JSON.stringify([{date:older,state:"Done",path:"fixture/old.jpg",apply:false}]);
+      },
+      "Library.beginDownload":null, "Library.finishDownload":null,
+      "Library.saveDownloadHistory":(value:string)=>{writes.push(JSON.parse(value).map((r:{date:string})=>r.date));},
+      "Library.download":JSON.stringify({path:"fixture/latest.jpg",reused:false}),
+    },
+  }});
+  await app.waitFor("card-download-"+latest);
+  await app.waitUntil(()=>reads===1);
+  await app.clock!.runFor(200);
+  await app.press("card-download-"+latest);
+  await app.press("nav-downloads");
+  await app.waitFor("details-"+latest);
+  await app.clock!.runFor(1000);
+  await app.waitUntil(()=>writes.length>0,{timeout:2500});
+  expect(writes[0].join(",")).toBe([latest,older].join(","));
+  expect(reads).toBe(2);
+  await app.waitFor("details-"+older);
+});
+
+test("persistent history read errors never overwrite a queue on disk", async () => {
+  const date = "2026-11-08";
+  let attempts = 0, saves = 0;
+  const app = await open("./App.tsx",{width:1024,height:720,locale:"en-US",clock:{},modules:{
+    "wallpaper-native":{
+      "Library.source":"", "Library.logError":null,
+      "Library.catalog":JSON.stringify([{date,headline:date,description:"",thumbnail:"",preview:""}]),
+      "Library.downloadHistory":()=>{attempts++; throw Error("history locked");},
+      "Library.beginDownload":null, "Library.finishDownload":null,
+      "Library.saveDownloadHistory":()=>{saves++;},
+      "Library.download":JSON.stringify({path:"fixture/download.jpg",reused:false}),
+    },
+  }});
+  await app.waitFor("card-download-"+date);
+  await app.waitUntil(()=>attempts===1);
+  await app.press("card-download-"+date);
+  await app.press("nav-downloads");
+  await app.waitFor("details-"+date);
+  await app.clock!.runFor(1500);
+  expect(attempts >= 2).toBe(true);
+  expect(saves).toBe(0);
+});
+
+test("the first fast download waits for persisted history before rewriting it", async () => {
+  const latest = "2026-11-08", older = "2026-11-07";
+  const photos = [latest,older].map(date=>({date,headline:date,description:"",thumbnail:"",preview:""}));
+  const writes: string[][] = [];
+  let release!: (value:string)=>void;
+  const read = new Promise<string>(resolve=>{release=resolve;});
+  const app = await open("./App.tsx",{width:1024,height:720,locale:"en-US",clock:{},modules:{
+    "wallpaper-native":{
+      "Library.source":"", "Library.catalog":JSON.stringify(photos),
+      "Library.downloadHistory":()=>read, "Library.beginDownload":null, "Library.finishDownload":null,
+      "Library.saveDownloadHistory":(value:string)=>{writes.push(JSON.parse(value).map((r:{date:string})=>r.date));},
+      "Library.download":JSON.stringify({path:"fixture/latest.jpg",reused:false}),
+    },
+  }});
+  await app.waitFor("card-download-"+latest);
+  await app.press("card-download-"+latest);
+  await app.press("nav-downloads");
+  await app.waitFor("details-"+latest);
+  await app.clock!.runFor(900);
+  release(JSON.stringify([{date:older,state:"Done",path:"fixture/old.jpg",apply:false}]));
+  await app.waitFor("details-"+older);
+  await app.clock!.runFor(900);
+  await app.waitUntil(()=>writes.length>0,{timeout:2500});
+  expect(writes.every(batch=>batch.join(",")===[latest,older].join(","))).toBe(true);
+});
+
+test("a damaged download record cannot hide the good rows that follow it", async () => {
+  const dates = ["2026-11-08","2026-11-07","2026-11-06"];
+  const photos = dates.map(date => ({date, headline:date, description:"", thumbnail:"", preview:""}));
+  const rows = [
+    { date:dates[0], state:"Done", path:"fixture/saved.jpg" },
+    null, {date:dates[1], state:"Unknown"}, {date:dates[2], state:"Active", apply:false},
+    {date:dates[2], state:"Done", path:"fixture/stale.jpg"},
+  ];
+  const app = await open("./App.tsx", {width:1024,height:720,locale:"en-US",modules: {
+    "wallpaper-native": {
+      "Library.source":"", "Library.catalog":JSON.stringify(photos),
+      "Library.downloadHistory":JSON.stringify(rows), "Library.logError":null,
+    },
+  }});
+  await app.waitFor("latest-photo");
+  await app.press("nav-downloads");
+  await app.waitFor("details-"+dates[0],{timeout:2500});
+  await app.waitFor("retry-"+dates[2]);
+  expect(app.accessibility("filter-Finished")?.name).toBe("Finished · 1");
+  expect(app.accessibility("filter-Pause")?.name?.endsWith(" · 1")).toBe(true);
+  expect(!!app.layout("remove-"+dates[1])).toBe(false);
+});
+
 test("finishing the last of 29 monthly downloads clears its last progress sample", async () => {
   const photos = Array.from({ length: 29 }, (_, i) => ({
     date: "2026-11-" + String(29 - i).padStart(2, "0"),
@@ -245,4 +347,74 @@ test("clears thousands of paused records in one confirmation and retains finishe
   await app.waitUntil(() => app.accessibility("filter-Failed")?.checked === "true");
   await app.keyboard.press("left");
   await app.waitFor("remove-" + photos[0].date);
+});
+
+test("back to top stays reachable in the local library and queue after resizing", async () => {
+  const photos = Array.from({ length: 108 }, (_, i) => ({
+    date: new Date(Date.UTC(2026, 11, 28 - i)).toISOString().slice(0, 10),
+    headline: "Image " + i, description: "", thumbnail: "", preview: "",
+  }));
+  const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j5WQAAAAASUVORK5CYII=";
+  const names = photos.map(p => p.date + ".jpg");
+  const app = await open("./App.tsx", {
+    platform: "windows", locale: "en-US", width: 1152, height: 720, reducedMotion: true,
+    modules: { "wallpaper-native": {
+      "Library.source": "", "Library.catalog": JSON.stringify(photos),
+      "Library.downloadHistory": JSON.stringify(photos.map(({date}) => ({date, state:"Pause"}))),
+      "Library.localFiles": JSON.stringify({ folder:"fixture", names }),
+      "Library.localImage": () => png, "Library.localDetails": () => JSON.stringify({width:800,height:450,bytes:1500}),
+      "Motion.inventory":JSON.stringify({ local:0, saved:0, directory:1234 }),
+    }},
+  });
+  await app.waitFor("latest-photo");
+  for (const [nav, grid, top, first] of [
+    ["nav-local", "local-grid", "local-top", "label:Preview " + names[0]],
+    ["nav-downloads", "task-list", "tasks-top", "batch-month"],
+  ]) {
+    await app.setViewport(1152, 720);
+    await app.press(nav);
+    await app.waitFor(first);
+    for (const [width,height] of [[1152,720],[630,410],[420,320]]) {
+      await app.setViewport(width,height);
+      await app.scroll(grid, 1670);
+      await app.waitFor(top);
+      const b = app.layout(top)!;
+      expect(b.x >= 0 && b.x+b.width <= width+1 && b.y >= 0 && b.y+b.height <= height+1).toBe(true);
+      await app.press(top);
+      await app.waitFor(top, {state:"gone"});
+      await app.waitFor(first);
+    }
+  }
+}, 90000);
+
+test("a long save path is visible above the photo without moving it or covering Close", async () => {
+  const path = "fixture/" + "wallpaper-gallery/".repeat(9) + "original.jpg";
+  const app = await open("./App.tsx", {
+    width: 628, height: 520, locale: "en-US", platform: "windows",
+    modules: { "wallpaper-native": {
+      "Library.source": "", "Library.downloadHistory": "[]",
+      "Library.catalog": JSON.stringify([{
+        date: "2026-12-28", headline: "Fixture", description: "", thumbnail: "", preview: "",
+      }]),
+      "Library.beginDownload": null, "Library.finishDownload": null, "Library.saveDownloadHistory": null,
+      "Library.download": () => JSON.stringify({ path, reused: false }),
+    } },
+  });
+  await app.waitFor("latest-photo");
+  await app.press("latest-photo");
+  await app.waitFor("download-photo");
+  const original = app.layout("preview-image")!;
+  await app.press("download-photo");
+  await app.waitFor("preview-notice");
+  expect(!!app.layout("window-notice")).toBe(false);
+  expect(app.texts("status").includes(path)).toBe(true);
+  const notice = app.layout("glass-status")!, close = app.layout("close-preview")!;
+  expect(notice.width > 100 && notice.x + notice.width <= close.x).toBe(true);
+  const image = app.layout("preview-image")!;
+  expect([image.x, image.y, image.width, image.height]).toEqual([original.x, original.y, original.width, original.height]);
+  await app.press("close-preview");
+  await app.waitFor("window-notice");
+  await app.waitFor("preview-notice", { state: "gone" });
+  await app.press("dismiss-status");
+  await app.waitFor("window-notice", { state: "gone" });
 });

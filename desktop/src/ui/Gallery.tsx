@@ -1,5 +1,7 @@
+import { LoadingRing, loadingLabel } from "./LoadingRing";
+import { recentSlides } from "../slides";
 import { TransferProgress } from "./TransferProgress";
-import { computed, createMotion, effect, Image, keymap, linkedSignal, List, signal, Text as NativeText, View, windowSize } from "nsh";
+import { computed, createMotion, effect, Image, keymap, linkedSignal, List, signal, View, windowSize } from "nsh";
 import { currentWindow } from "nsh/desktop";
 import { Text } from "./Text";
 import type { ListRef, ReadonlyListSource, ViewRef } from "nsh";
@@ -27,7 +29,8 @@ import { galleryResults as entries, matchedCaption, searching, searchSection } f
 import { EmptySearch } from "./SearchBox";
 import { canApply, photoMotion, run, smoothWheel, t } from "../preferences";
 import { Library } from "wallpaper-native";
-import { Action, GlassAction } from "./Action";
+import { imagesSuspended } from "../motion";
+import { Action, BackToTop, GlassAction } from "./Action";
 import { captionShade, GlassToolbar, glass, glassPress, PhotoLens } from "./Glass";
 import { requestTile, releasePreview, Thumbnail } from "./Thumbnail";
 
@@ -57,7 +60,7 @@ function CardActions(props: { photo: Photo; featured?: boolean; anchor?: () => V
   const progress = () => transfers().find((tr) => tr.date === photoKey(props.photo) && tr.state === "active");
   return (
     <View class="gap-1">
-      <GlassToolbar plain={!props.featured} label={props.photo.headline || props.photo.date}>
+      <GlassToolbar compact={!props.featured} label={props.photo.headline || props.photo.date}>
         <If when={props.featured}>
           <Action
             icon="eye"
@@ -100,18 +103,7 @@ function CardActions(props: { photo: Photo; featured?: boolean; anchor?: () => V
 }
 function Featured(props: { available: number; viewportHeight: number; visible: boolean; measured: (height: number) => void }) {
   const win = currentWindow();
-  const slides = computed(() => {
-    const recent = photos();
-    if (!recent.length) return recent;
-    const firstDay = new Date(recent[0].date + "T00:00:00Z");
-    firstDay.setUTCDate(firstDay.getUTCDate() - 13);
-    const cutoff = firstDay.toISOString().slice(0, 10);
-    // The catalog is newest first. One Spotlight day can contain over 100
-    // distinct photos. Bound the carousel by calendar days, not photo count.
-    let end = 1;
-    while (end < recent.length && recent[end].date >= cutoff) end++;
-    return recent.slice(0, end);
-  });
+  const slides = computed(() => recentSlides(photos()));
   const index = signal(0);
   const overHero = signal(false);
   const presented = signal<Photo | null>(null);
@@ -183,7 +175,7 @@ function Featured(props: { available: number; viewportHeight: number; visible: b
         class="flex-1 overflow-hidden rounded-lg bg-muted focus-visible:ring-2 focus-visible:ring-ring"
         style={{ height: Math.round(height() * 0.76) }}
       >
-        <CarouselImage side photo={at(delta)} shown={p => shown.set(p)} />
+        <If when={!imagesSuspended()}><CarouselImage side photo={at(delta)} shown={p => shown.set(p)} /></If>
         <If when={hoveredSide() === delta}>
           <If when={shown()}>{(p) => <QualityBadge photo={p()} id={"side-quality-" + delta} />}</If>
           <View class="absolute inset-0 items-center justify-center" style={{ pointerEvents: "none", opacity: reveal.opacity }}>
@@ -213,7 +205,7 @@ function Featured(props: { available: number; viewportHeight: number; visible: b
           class="overflow-hidden rounded-xl bg-muted focus-visible:ring-2 focus-visible:ring-ring"
           style={{ width: `${centerShare() * 100}%`, height: "100%" }}
         >
-          <CarouselImage photo={at()} shown={(photo) => presented.set(photo)} />
+          <If when={!imagesSuspended()}><CarouselImage photo={at()} shown={(photo) => presented.set(photo)} /></If>
           <If when={overHero() ? presented() : null}>{(p) => <QualityBadge photo={p()} id="hero-quality" />}</If>
           <If when={slides().length > 1}>
             <View testID="hero-countdown" class="absolute bottom-0 inset-x-0 overflow-hidden bg-white/25"
@@ -310,6 +302,7 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
         onScrollEnd={({offset}) => updateScroll(offset.y)}
         onViewableItemsChange={({ viewableItems }) => {
           if (!searching() && viewableItems.length) {
+            if (viewableItems[0].index > 0) scrolled.set(true);
             positions.set(section(), viewableItems[0].index);
           }
         }}
@@ -321,7 +314,7 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
             missing = signal(false);
           return (
             <View
-              class="overflow-hidden rounded-xl border border-border bg-card"
+              class="overflow-hidden rounded-xl border border-border"
               style={glass("cell")}
               onMouseEnter={() => hovered.set(true)}
               onMouseLeave={() => hovered.set(false)}
@@ -355,58 +348,16 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
         }}
       </List>
       <If when={scrolled()}>
-        <View class="absolute bottom-3 right-4">
-          <GlassAction
-            id="gallery-top"
-            icon="arrow-up"
-            label={t("Back to top")}
+          <BackToTop id="gallery-top"
             press={() => {
               grid?.scrollToOffset({ offset: 0, animated: false });
-              scrolled.set(false);
+              updateScroll(0);
             }}
           />
-        </View>
       </If>
     </View>
   );
 }
-// The image zooms underneath this status layer. The ring stays small and
-// centered, and its native clock exists only while the request is pending.
-function LoadingRing(props: { label: string }) {
-  const spin = createMotion();
-  effect(() => {
-    // The small activity indicator conveys progress even with Windows
-    // client-area effects off. Leave photo and dialog motion preferences alone.
-    void spin.play({
-      keyframes: [{ rotate: 0 }, { rotate: 360 }],
-      duration: 900, iterations: "infinite", easing: "linear", ignoreReduceMotion: true,
-    });
-    return () => spin.stop();
-  });
-  return (
-    <View class="absolute inset-0 items-center justify-center" style={{ pointerEvents: "none" }}>
-      <View testID="preview-loading" role="progressbar" accessibilityLabel={t("Loading full image")}
-        accessibilityValue={{ text: props.label }}
-        class="items-center justify-center rounded-full" style={{ width: 54, height: 54, backgroundColor: "#080F1F99" }}>
-        <View class="absolute inset-0 items-center justify-center" style={{ transform: [{ rotate: spin.rotate }] }}>
-          <Icon name="loading-ring" ink="white" size={52} />
-        </View>
-        <NativeText testID="preview-loading-value" class="text-white font-medium text-center"
-          style={{ fontSize: 11 }}>{props.label}</NativeText>
-      </View>
-    </View>
-  );
-}
-
-// Reserve completion for the image's onLoad. No clock-based percentages.
-function loadingLabel(received: number, total: number) {
-  if (!(received > 0)) return "0%";
-  if (total > 0) return Math.min(99, Math.floor(100 * received / total)) + "%";
-  if (received < 1024) return received + "B";
-  if (received < 1048576) return Math.floor(received / 1024) + "K";
-  return (received / 1048576).toFixed(1) + "M";
-}
-
 type PreviewAsset = {
   url: string;
   progress: (received: number, total: number) => void;
@@ -418,10 +369,11 @@ export function Preview(props: { photo: Photo }) {
   const attempt = signal(0);
   const request = computed(() => ({ photo: props.photo, attempt: attempt() }));
   const assets = linkedSignal<PreviewAsset[]>(() => { void request(); return []; });
-  const placeholder = linkedSignal(() => {
+  const firstFrame = computed(() => {
     const { id, preview, thumbnail } = request().photo;
     return id ? Library.spotlightPoster(id) : thumbnail === preview ? "" : thumbnail;
   });
+  const placeholder = linkedSignal(() => firstFrame());
   const state = linkedSignal<"pending" | "loading" | "ready" | "error">(() => {
     void request();
     return "pending";
@@ -463,7 +415,7 @@ export function Preview(props: { photo: Photo }) {
     }
     if (id) {
       Library.focusSpotlight(id);
-      void requestTile(id).then((value) => {
+      if (!firstFrame()) void requestTile(id).then((value) => {
         if (current && !settled && !displayed && value) placeholder.set(value);
       }).catch(() => {});
       void Library.spotlightPreview(id).then(display).catch((error) => finish(false, error));
@@ -491,15 +443,11 @@ export function Preview(props: { photo: Photo }) {
       closeId="close-preview"
       overlay={() => (
         <View class="absolute inset-0" style={{ pointerEvents: "box-none" }}>
-          <If when={state() === "loading"}><LoadingRing label={label()} /></If>
+          <If when={state() === "loading"}><LoadingRing id="preview-loading" description={t("Loading full image")} label={label()} /></If>
           <If when={state() === "error"}>
             <View class="absolute inset-0 items-center justify-center" style={{ pointerEvents: "box-none" }}>
-              <Button testID="retry-preview" accessibilityLabel={t("Retry")}
-                class="flex-row items-center gap-2 rounded-full px-3 h-9 bg-black/65 hover:bg-black/75 focus-visible:ring-2 focus-visible:ring-white"
-                onPress={() => attempt.set(attempt() + 1)}>
-                <Icon name="rotate-ccw" ink="white" size={15} />
-                <Text class="text-xs text-white">{t("Retry full image")}</Text>
-              </Button>
+              <Action id="retry-preview" icon="rotate-ccw" onGlass withLabel
+                label={t("Retry")} shortLabel={t("Retry full image")} press={() => attempt.set(attempt() + 1)} />
             </View>
           </If>
         </View>

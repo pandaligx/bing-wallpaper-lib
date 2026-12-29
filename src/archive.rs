@@ -46,7 +46,7 @@ pub fn merge_entries_prefer_primary(
         let same_image_index = image_key(&entry).and_then(|key| {
             entries
                 .iter()
-                .position(|existing| image_key(existing).as_deref() == Some(key.as_str()))
+                .position(|existing| image_key(existing) == Some(key))
         });
 
         if let Some(index) = same_image_index {
@@ -70,12 +70,12 @@ pub fn merge_entries_prefer_primary(
     entries
 }
 
-fn image_key(entry: &WallpaperEntry) -> Option<String> {
+fn image_key(entry: &WallpaperEntry) -> Option<&str> {
     let start = entry.url.find("OHR.")? + "OHR.".len();
     let rest = &entry.url[start..];
     let end = rest.find(['_', '.', '&', '?']).unwrap_or(rest.len());
     let key = rest[..end].trim();
-    (!key.is_empty()).then(|| key.to_string())
+    (!key.is_empty()).then_some(key)
 }
 
 /// 读取随 exe 内置的壁纸列表快照（已按日期倒序）。
@@ -185,12 +185,10 @@ fn non_empty_string(value: String) -> Option<String> {
 
 pub fn local_entries() -> Vec<WallpaperEntry> {
     let bundled = bundled_entries();
-    let entries = load_cache()
-        .ok()
-        .flatten()
-        .filter(|entries| !entries.is_empty())
-        .map(|cached| merge_entries_prefer_primary(cached, bundled.clone()))
-        .unwrap_or(bundled);
+    let entries = match load_cache() {
+        Ok(Some(cached)) if !cached.is_empty() => merge_entries_prefer_primary(cached, bundled),
+        _ => bundled,
+    };
     apply_bundled_corrections(entries)
 }
 

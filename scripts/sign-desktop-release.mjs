@@ -30,8 +30,12 @@ export async function makeManifest(directory, version) {
   const artifacts = [];
   for (const [os, arch, minimumSystem, suffix] of files) {
     const filename = `BingWallpaperLib-v${version}-${suffix}`;
-    const digest = await fingerprint(createReadStream(join(directory, filename)));
-    artifacts.push({ os, arch, minimumSystem, filename, ...digest });
+    // Keep one artifact per platform. Pre-0.3.6 clients look up the
+    // versioned name and ignore downloadName. Sign the fixed EXE only once.
+    const fixed = os === "windows" && !/^0\.3\.[0-5]$/.test(version);
+    const file = fixed ? { filename, downloadName: "BingWallpaperLib.exe" } : { filename };
+    const digest = await fingerprint(createReadStream(join(directory, file.downloadName ?? filename)));
+    artifacts.push({ os, arch, minimumSystem, ...file, ...digest });
   }
   const notes = JSON.parse(await readFile(join(directory, "release-notes.json"), "utf8"));
   for (const language of ["zh", "en"]) {
@@ -62,6 +66,15 @@ async function anonymousRequest(provider, address, timeout, request) {
   throw new Error(`${provider}: too many redirects`);
 }
 
+// Both remote names must come from the same local, Authenticode-verified file.
+export function distributionFiles(manifest) {
+  return manifest.artifacts.flatMap(asset => {
+    const localName = asset.downloadName ?? asset.filename;
+    const names = asset.downloadName ? [localName, asset.filename] : [localName];
+    return names.map(filename => ({ ...asset, localName, filename }));
+  });
+}
+
 export async function verifyPublished(manifest, request = fetch, tag = "v" + manifest.version) {
   const stable = "v" + manifest.version;
   const candidate = tag !== stable;
@@ -74,7 +87,7 @@ export async function verifyPublished(manifest, request = fetch, tag = "v" + man
     const release = await response.json();
     if (release.tag_name !== tag || release.draft || Boolean(release.prerelease) !== candidate)
       throw new Error(`${provider}: wrong release tag or publication channel`);
-    for (const asset of manifest.artifacts) {
+    for (const asset of distributionFiles(manifest)) {
       const matches = release.assets.filter(row => row.name === asset.filename);
       if (matches.length !== 1) throw new Error(`${provider}: expected exactly one ${asset.filename}`);
       const url = new URL(matches[0].browser_download_url);

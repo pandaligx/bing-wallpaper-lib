@@ -1,33 +1,10 @@
+import type { Preferences } from "./contracts";
+export type { Preferences } from "./contracts";
+import { motionLabels, topicNames } from "./motionLabels";
 import { computed, locale, localeSettings, reduceMotion, setColorScheme, setTheme, signal } from "nsh";
 import { setLocale } from "nsh/i18n";
 import { Library } from "wallpaper-native";
 
-export interface Preferences {
-  language: string;
-  ui_font_size?: number;
-  smooth_wheel?: boolean;
-  show_fps?: boolean;
-  photo_motion?: "full" | "system" | "off";
-  auto_update_enabled?: boolean;
-  theme_preference: "system" | "light" | "dark";
-  download_dir: string | null;
-  download_resolution: string;
-  download_filename?: string;
-  wallpaper_target: { type: string; monitor_id?: string };
-  startup_enabled: boolean;
-  background_resident_enabled: boolean;
-  auto_wallpaper_enabled: boolean;
-  auto_wallpaper_source: string;
-  auto_wallpaper_hour: number;
-  auto_wallpaper_minute: number;
-  auto_wallpaper_exit_after_done: boolean;
-  last_auto_wallpaper_date?: string | null;
-  last_daily_wallpaper_completion?: string | null;
-  periodic_task_enabled: boolean;
-  periodic_interval_minutes: number;
-  periodic_daily_first_latest: boolean;
-  periodic_wallpaper_source: string;
-}
 
 export const preferences = signal<Preferences | null>(null);
 export const smoothWheel = () => preferences()?.smooth_wheel ?? true;
@@ -36,14 +13,18 @@ export function photoMotion() {
   return preference === "system" ? (reduceMotion() ? "reduced" : "full") : preference;
 }
 export const uiFontSize = signal(12);
-export const status = signal("");
+const notice = signal<string | { label: string }>("");
+export function status() {
+  const value = notice();
+  return typeof value === "string" ? value : t(value.label);
+}
 export const isError = signal(false);
 export const retryNotice = signal<(() => void) | null>(null);
 let noticeTimer: ReturnType<typeof setTimeout> | undefined;
 function expireNotice(delay: number) {
   clearTimeout(noticeTimer);
   noticeTimer = setTimeout(() => {
-    status.set("");
+    notice.set("");
     retryNotice.set(null);
     isError.set(false);
   }, delay);
@@ -52,14 +33,14 @@ export function notify(message: string) {
   expireNotice(4000);
   retryNotice.set(null);
   isError.set(false);
-  status.set(message);
+  notice.set(message);
 }
-export function reportError(error: unknown, retry?: () => void) {
+export function reportError(error: unknown, retry?: () => void, summary?: string) {
   expireNotice(12000);
   retryNotice.set(retry ?? null);
   isError.set(true);
   const reason = error instanceof Error ? error.message : String(error);
-  status.set(reason.replace(/^(?:Error:\s*)+/, "").trim() || t("Failed"));
+  notice.set(summary ? { label: summary } : reason.replace(/^(?:Error:\s*)+/, "").trim() || t("Failed"));
   void Promise.resolve(Library.logError(reason)).catch(() => {});
 }
 export const applied = signal(false);
@@ -72,11 +53,15 @@ const keys =
 keys.push("Speed", "Remaining");
 export const monthNames = "January February March April May June July August September October November December".split(" ");
 const extras: Record<string, string[]> = {
+  ...motionLabels,
+  "Start date": ["开始日期", "開始日", "시작일", "Дата начала", "Date de début"],
+  "End date": ["结束日期", "終了日", "종료일", "Дата окончания", "Date de fin"],
   "Search wallpapers": ["搜索壁纸", "壁紙を検索", "배경 화면 검색", "Поиск обоев", "Rechercher un fond d’écran"],
   "Title, place or date": ["标题、地点或日期", "タイトル、場所、日付", "제목, 장소 또는 날짜", "Название, место или дата", "Titre, lieu ou date"],
   "File name": ["文件名", "ファイル名", "파일 이름", "Имя файла", "Nom du fichier"],
   "Bing and Spotlight": ["必应与聚焦", "Bing とスポットライト", "Bing 및 추천", "Bing и «Интересное»", "Bing et À la une"],
   "Search both galleries": ["同时搜索必应与聚焦", "両方のギャラリーを検索", "두 갤러리 모두 검색", "Искать в обеих галереях", "Rechercher dans les deux galeries"],
+  "Clear": ["清空", "クリア", "지우기", "Очистить", "Effacer"],
   "Clear search": ["清空搜索", "検索をクリア", "검색어 지우기", "Очистить поиск", "Effacer la recherche"],
   "Close search": ["关闭搜索", "検索を閉じる", "검색 닫기", "Закрыть поиск", "Fermer la recherche"],
   "No matching wallpapers": ["没有匹配的壁纸", "一致する壁紙がありません", "일치하는 배경 화면이 없습니다", "Обои не найдены", "Aucun fond d’écran trouvé"],
@@ -214,6 +199,10 @@ const extras: Record<string, string[]> = {
   Cancelled: ["已取消", "キャンセル済み", "취소됨", "Отменено", "Annulé"],
   Pause: ["暂停", "一時停止", "일시 정지", "Пауза", "Pause"],
   Retry: ["重试", "再試行", "재시도", "Повторить", "Réessayer"],
+  "Some wallpaper sources are unavailable": [
+    "部分壁纸来源暂时无法连接", "一部の壁紙の配信元に接続できません", "일부 배경화면 서버에 연결할 수 없습니다",
+    "Некоторые источники обоев недоступны", "Certaines sources de fonds d’écran sont indisponibles",
+  ],
   "Retry after": ["可重试时间", "再試行可能時刻", "다시 시도 가능 시간", "Повторите после", "Réessayer après"],
   "Insert field": ["插入字段", "項目を挿入", "필드 삽입", "Вставить поле", "Insérer un champ"],
   "Date and title": ["日期和标题", "日付とタイトル", "날짜 및 제목", "Дата и название", "Date et titre"],
@@ -249,6 +238,20 @@ const extras: Record<string, string[]> = {
 export function t(key: string) {
   return translations().labels[key] ?? key;
 }
+// Site tags share words with settings (e.g. "dark"). Use the slug as
+// a separate namespace to preserve the system theme and the site's original title.
+export function motionTopic(key:string, original:string) {
+  return topicNames[key.replace(/^tag:/, "")]?.[topicLocale()] ?? t(original);
+}
+export function motionSearch(input:string) {
+  const phrase = input.trim().toLowerCase();
+  if (!phrase || /^[\x00-\x7f]*$/.test(phrase)) return input;
+  // Keep a local-language search useful even after switching the interface language.
+  for (const [key,names] of Object.entries(topicNames)) {
+    if (names.some(name => name.toLowerCase() === phrase)) return key.replace(/-/g, " ");
+  }
+  return input;
+}
 const languageChoice = computed(() => preferences()?.language);
 const translations = computed(() => {
   const choice = languageChoice();
@@ -262,6 +265,7 @@ const translations = computed(() => {
   return translated as { locale: string; labels: Record<string, string> };
 });
 
+const topicLocale = computed(() => ["zh", "ja", "ko", "ru", "fr"].indexOf(translations().locale.split("-")[0]));
 let themeApplied = false;
 function accept(raw: string) {
   const value: Preferences = JSON.parse(raw);

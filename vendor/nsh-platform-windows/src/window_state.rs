@@ -979,8 +979,19 @@ mod tests {
 
     #[test]
     fn hardware_window_changes_its_queue_only_across_refresh_classes() {
+        check_refresh_classes(false);
+    }
+
+    #[test]
+    fn composition_window_changes_its_queue_only_across_refresh_classes() {
+        check_refresh_classes(true);
+    }
+
+    fn check_refresh_classes(transparent: bool) {
         use crate::{app::{AppOptions, AppView}, gfx};
-        let view = AppView::new(None, AppOptions { continuous_present: true, ..Default::default() }).unwrap();
+        let view = AppView::new(None, AppOptions {
+            continuous_present: true, transparent, ..Default::default()
+        }).unwrap();
         let hwnd = view.hwnd();
         let surface = view.surface();
         let gfx = gfx::get().unwrap();

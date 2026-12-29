@@ -58,7 +58,7 @@ export function RangeCalendar(props: {
           disabledMatcher={{ before: props.min, after: props.max }}
           yearRange={[Number(props.min.slice(0, 4)), Number(props.max.slice(0, 4)) + 1]}
           headerClass="flex-row items-center justify-between"
-          itemClass="group min-h-7 min-w-7 items-center justify-center rounded hover:bg-accent selected:bg-primary data-range-preview-middle:bg-accent data-range-preview-end:bg-accent disabled:opacity-35 focus-visible:ring-2 focus-visible:ring-ring"
+          itemClass="group min-h-7 min-w-7 items-center justify-center rounded-full hover:bg-accent selected:bg-primary data-range-preview-middle:bg-accent data-range-preview-end:bg-accent disabled:opacity-35 focus-visible:ring-2 focus-visible:ring-ring"
           itemStyle={{ fontSize: uiFontSize() }}
           renderItem={item}
           onChange={({ value }) => {

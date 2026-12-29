@@ -1,9 +1,16 @@
+import { ReleaseNotes } from "./src/ui/ReleaseNotes";
+import { MotionInstall } from "./src/ui/MotionInstall";
+import { MotionGallery, trimMotionPages } from "./src/ui/MotionGallery";
+import { forgetTiles } from "./src/ui/Thumbnail";
+import { GlassSegments } from "./src/ui/GlassSegments";
+import { VideoRemovalDialog, removingVideo } from "./src/ui/VideoRemoval";
+import { directorySize, repair, initPlayer, motionHidden, imagesSuspended, player, viewer, controlPlayer, watchPlayer,
+  refreshPlayer, refreshInventory, inventory, savedVersion, localVersion, importing, importVideos } from "./src/motion";
 import { TransferProgress } from "./src/ui/TransferProgress";
 import { computed, effect, Image, keymap, mount, perfStats, Scroll, setFpsEnabled, setFpsMode, signal, View, windowSize } from "nsh";
 import { Text } from "./src/ui/Text";
 import { closeSearch, searchDraft, searchOpen, watchSearch } from "./src/search";
 import { SearchBox } from "./src/ui/SearchBox";
-import { Toolbar } from "nsh/base";
 import { Application, currentWindow, displays, Tray, Window } from "nsh/desktop";
 import { Library } from "wallpaper-native";
 import {
@@ -16,9 +23,15 @@ import {
   jobs,
   saved,
   localFiles,
+  localFolder,
+  catalog,
+  mediaKind,
+  videoPage,
+  type MediaKind,
   scanLocalFiles,
   installUpdate,
   load,
+  loadCatalog,
   month,
   page,
   photos,
@@ -33,7 +46,6 @@ import {
 import {
   smoothWheel,
   uiFontSize,
-  applied,
   canApply,
   canSetLockScreen,
   configure,
@@ -43,19 +55,16 @@ import {
   preferences,
   run,
   startup,
-  status,
-  isError,
   notify,
   reportError,
-  retryNotice,
   t,
 } from "./src/preferences";
-import { Icon } from "./src/ui/Icon";
+import { StatusNotice } from "./src/ui/StatusNotice";
 import { Action, AlertActions } from "./src/ui/Action";
-import { GlassDialog, dialogClass, glass, opaqueMaterials, windowBlurRadius } from "./src/ui/Glass";
+import { desktopBackdrop, GlassDialog, GlassToolbar, dialogClass, glass, opaqueMaterials, windowBlurRadius } from "./src/ui/Glass";
 import { ToolbarChoice } from "./src/ui/WallpaperOptions";
 import { Gallery, Preview } from "./src/ui/Gallery";
-import { LocalGallery, localDialog } from "./src/ui/LocalGallery";
+import { LocalGallery, localDialog, localPreview } from "./src/ui/LocalGallery";
 import { DownloadCenter } from "./src/ui/DownloadCenter";
 import { languages, Region, Settings } from "./src/ui/Settings";
 
@@ -87,7 +96,7 @@ function FrameCounter() {
 const destinations = [
   { key: "home", icon: "house", label: "Home" },
   { key: "favorites", icon: "heart", label: "Favorites" },
-  { key: "local", icon: "images", label: "Downloaded wallpapers" },
+  { key: "local", icon: "images", label: "Local library" },
   { key: "downloads", icon: "arrow-down-to-line", label: "Download center" },
   { key: "settings", icon: "settings-2", label: "Settings" },
 ] as const;
@@ -121,19 +130,31 @@ function UpdateProgress(props: { bytes?: number }) {
   );
 }
 
-type Route = { key: ReturnType<typeof page>; month: string; collection: ReturnType<typeof collection> };
+type Route = { media?: MediaKind; key: ReturnType<typeof page>; month: string; collection: ReturnType<typeof collection> };
 const history: Route[] = [{ key: "home", month: "", collection: "bing" }];
 const cursor = signal(0),
   latest = signal(0);
 
 function App() {
   const win = currentWindow();
+  // NSH draws Windows caption buttons above the view tree. Give the whole
+  // caption to the preview while its own close button owns that corner.
+  // Changing the current photo must not rebuild the window or its toolbar.
+  const previewing = computed(() => !!selected() || !!viewer() || !!localPreview());
+  let captionHidden = false;
+  effect(() => {
+    const next = previewing();
+    if (next === captionHidden || Library.hostOs() !== "windows") return;
+    captionHidden = next;
+    win.set({ titleBar: { style: "hidden", height: 32, controls: next ? "app" : "system" } });
+  });
   const galleryArea = computed(() => {
     const { width, height } = windowSize();
     return Math.max(1, Math.ceil((width * height) / 1_000_000));
   });
   let appliedArea = 0;
   effect(() => {
+    if (imagesSuspended()) return;
     const area = galleryArea();
     if (area === appliedArea) return;
     const apply = () => {
@@ -163,17 +184,67 @@ function App() {
   });
 
   const inGallery = () => page() === "home" || page() === "month" || page() === "favorites";
-  const temporaryTray = signal(false);
+  const isLibrary = () => page() === "favorites" || page() === "local";
+  const saveTray = signal(false);
+  // Reading reactive state here would remount App at every window resize.
+  let minimized = false;
+  let hidden = false;
+  function visibility() {
+    const away = hidden || minimized;
+    if (away === motionHidden()) return;
+    motionHidden.set(away);
+    if (!away) {
+      imagesSuspended.set(false);
+      if (ready()) run(loadCatalog);
+      if (player().key) void refreshPlayer().catch(reportError);
+    }
+  }
+  effect(() => win.on("modeChange", event => {
+    minimized = event.minimized;
+    visibility();
+  }));
+  effect(() => {
+    if (!motionHidden()) return;
+    // Avoid decoder churn for a quick task switch. Drop hidden leases before
+    // evicting decoded pixels. The desktop player has its own lifetime.
+    const grace = setTimeout(() => imagesSuspended.set(true), 420);
+    const trim = setTimeout(() => {
+      if (!imagesSuspended()) return;
+      // No references to large image URIs or old topic pages while the
+      // desktop player runs. Resume restores both NSH budgets immediately.
+      forgetTiles();
+      trimMotionPages();
+      Library.galleryViewport(0);
+      appliedArea = 0;
+    }, 600);
+    return () => { clearTimeout(grace); clearTimeout(trim); };
+  });
   const show = () => {
+    hidden = minimized = false;
+    visibility();
     win.show();
     win.focus();
-    temporaryTray.set(false);
   };
   const canHide = () => !!preferences()?.background_resident_enabled && Library.trayAvailable();
   const hide = () => {
-    Library.trimImages();
+    hidden = true;
+    visibility();
     win.hide();
   };
+  async function rememberTray() {
+    if (saveTray() || !Library.trayAvailable()) return;
+    saveTray.set(true);
+    try {
+      await configure({background_resident_enabled:true});
+      if (canHide() && confirmingExit()) {
+        confirmingExit.set(false);
+        hide();
+      }
+    } catch (error) {
+      confirmingExit.set(false);
+      reportError(error);
+    } finally { saveTray.set(false); }
+  }
   requestWindowClose = () => {
     if (canHide()) hide();
     else confirmingExit.set(true);
@@ -201,19 +272,43 @@ function App() {
     closeSearch();
     collection.set(route.collection);
     month.set(route.month);
+    mediaKind.set(route.media ?? "images");
     page.set(route.key);
     drawer.set(false);
   }
-  function go(key: Route["key"], ym = month(), kind = collection()) {
-    if (key === page() && kind === collection() && (key !== "month" || ym === month())) {
+  const stillCount = (key: Route["key"]) => key === "local" ? localFiles().length : saved().length;
+  const videoTotal = (key: Route["key"]) => key === "local" ? inventory().local : inventory().saved;
+  function go(key: Route["key"], ym = month(), kind = collection(), media?: MediaKind) {
+    if (key === "favorites" || key === "local") {
+      media ??= key === page() ? mediaKind() :
+        videoTotal(key) && (!stillCount(key) || videoPage()) ? "videos" : "images";
+    }
+    if (key === page() && (!media || media === mediaKind()) && kind === collection() && (key !== "month" || ym === month())) {
       drawer.set(false);
       return;
     }
-    history.splice(cursor() + 1, history.length, { key, month: ym, collection: kind });
+    history.splice(cursor() + 1, history.length, { key, month: ym, collection: kind, media });
     cursor.set(history.length - 1);
     latest.set(cursor());
     visit(history[cursor()]);
   }
+  const goVideos = (key:"local"|"favorites") => {
+    closeSearch();
+    go(key,month(),collection(),"videos");
+  };
+  const importLocal = (dropped?:string[]) => {
+    const route = history[cursor()];
+    void importVideos(() => {
+      if (history[cursor()]!==route || viewer() || selected() || localDialog() || removingVideo() || confirmingExit()) return false;
+      goVideos("local");
+      return true;
+    },dropped);
+  };
+  const selectMedia = (kind:MediaKind) => {
+    closeSearch();
+    mediaKind.set(kind);
+    history[cursor()].media=kind;
+  };
   function travel(delta: number) {
     const next = cursor() + delta;
     if (next < 0 || next >= history.length) return;
@@ -221,11 +316,12 @@ function App() {
     visit(history[next]);
   }
   watchSearch();
+  watchPlayer();
   const composingSearch = signal(false);
   let searchField: import("nsh").InputRef | undefined;
   let searchOpener: import("nsh").ViewRef | undefined;
   function startSearch() {
-    if (!inGallery() && page() !== "local") go("home");
+    if (!inGallery() && page() !== "local" && page() !== "motion") go("home");
     drawer.set(false);
     if (!searchOpen()) searchOpen.set(true);
     else {
@@ -238,15 +334,20 @@ function App() {
     searchOpener?.focus();
   }
   effect(() => {
-    if (selected() || localDialog() || confirmingExit() || installed() || showUpdate()) return;
+    if (selected() || viewer() || localDialog() || removingVideo() || repair() || confirmingExit() || installed() || showUpdate()) return;
     return keymap.bind("mod+f", startSearch);
   });
   effect(() => {
-    if (!searchOpen() || composingSearch() || selected() || localDialog() || confirmingExit() || installed() || showUpdate()) return;
+    if (!searchOpen() || composingSearch() || selected() || viewer() || localDialog() || removingVideo() || repair() || confirmingExit() || installed() || showUpdate()) return;
     return keymap.bind("escape", endSearch, { when: "always", forFocus: true });
   });
   Application.on("reopen", show);
   run(scanLocalFiles);
+  effect(() => {
+    void localFolder(); void localVersion(); void savedVersion();
+    const timer = setTimeout(() => run(refreshInventory), 30);
+    return () => clearTimeout(timer);
+  });
   run(async () => canApply.set(await Library.canApplyWallpaper()));
   run(async () => canSetLockScreen.set(await Library.canApplyLockScreen()));
   Application.on("quit", flushHistory);
@@ -254,7 +355,7 @@ function App() {
     const settings = preferences();
     if (
       !settings ||
-      (!settings.background_resident_enabled && !temporaryTray()) ||
+      !settings.background_resident_enabled ||
       !Library.trayAvailable()
     ) {
       Tray.set(null);
@@ -265,6 +366,10 @@ function App() {
       onClick: show,
       menu: [
         { label: t("Open main window"), onSelect: show },
+        ...(player().key ? [
+          { label: t(player().paused ? "Resume live wallpaper" : "Pause live wallpaper"), onSelect: () => void controlPlayer(false) },
+          { label: t("Stop live wallpaper"), onSelect: () => void controlPlayer(true) },
+        ] : []),
         {
           label: t("Startup"),
           checked: settings.startup_enabled,
@@ -301,6 +406,7 @@ function App() {
     await load();
     ready.set(true);
     run(restoreHistory);
+    run(initPlayer);
     if (photos()[0]) expanded.set([photos()[0].date.slice(0, 4)]);
     if (photos().length)
       setTimeout(() => {
@@ -319,7 +425,7 @@ function App() {
   });
   run(async () => {
     await loadPreferences();
-    if (Library.backgroundLaunch() && canHide()) win.hide();
+    if (Library.backgroundLaunch() && canHide()) hide();
   });
   const automaticUpdates = computed(() => preferences()?.auto_update_enabled ?? !!preferences());
   effect(() => {
@@ -394,11 +500,12 @@ function App() {
   const searchBox = () => <SearchBox composing={state => composingSearch.set(state)} input={node => { searchField = node; }} close={endSearch} />;
   const wrapUpdate = () => update()?.state === "staged" &&
     windowSize().width - sidebarWidth() - win.titleBar().right < 264 + (searchOpen() && !separateSearch() ? 300 : 0) + t("Restart to finish updating").length * uiFontSize() * 0.8;
+  const bingTotal = computed(() => catalog().reduce((n,p)=> n + (p.id ? 0 : 1),0));
   const badgeCount = (id: string) =>
     ({
       home: photos().length,
-      favorites: saved().length,
-      local: localFiles().length,
+      favorites: saved().length + inventory().saved,
+      local: localFiles().length + inventory().local,
       downloads: jobs().length,
     })[id];
   const title = () =>
@@ -440,7 +547,7 @@ function App() {
             </View>
             <Scroll smoothWheel={smoothWheel()} testID={expandedRail() ? "sidebar" : "sidebar-icons"} class="flex-1">
             <View class={windowSize().height < 260 ? "px-2" : "gap-1 px-2 py-1"}>
-              <Action row={expandedRail()} id="nav-home" icon="house" label={t("Home")}
+              <Action navigation row={expandedRail()} id="nav-home" icon="house" label={t("Home")}
                 count={expandedRail() ? badgeCount("home") : undefined}
                 disclosure={expandedRail() ? homeExpanded() : undefined}
                 selected={page() === "home" && !(expandedRail() && homeExpanded())}
@@ -455,23 +562,28 @@ function App() {
               <If when={expandedRail() && homeExpanded()}>
                 <View class="ml-4 border-l border-sidebar-border pl-1">
                   <Each of={["bing", "spotlight"] as const}>{(kind) =>
-                    <Action row id={"collection-" + kind()} wrapLabel
+                    <Action navigation row id={"collection-" + kind()} wrapLabel count={kind() === "bing" ? bingTotal() : catalog().length - bingTotal()}
                       label={t(kind() === "bing" ? "Bing wallpapers" : "Spotlight wallpapers")}
                       selected={page() === "home" && collection() === kind()}
                       press={() => go("home", "", kind())} />
                   }</Each>
+                  <Action navigation row id="collection-motion" count={directorySize()} wrapLabel label={t("Live wallpapers")} selected={page() === "motion"}
+                    press={() => go("motion")} />
                 </View>
+              </If>
+              <If when={!expandedRail() || !homeExpanded()}>
+                <Action navigation row={expandedRail()} id="nav-motion" count={expandedRail() ? directorySize() : undefined} icon="video-frame" label={t("Live wallpapers")}
+                  selected={page() === "motion"} press={() => go("motion")} />
               </If>
               <Each of={destinations.slice(1, 4)}>
                 {(entry) => (
-                  <Action
+                  <Action navigation
                     count={expandedRail() ? badgeCount(entry().key) : undefined}
                     row={expandedRail()}
                     icon={entry().icon}
                     id={"nav-" + entry().key}
                     selected={page() === entry().key}
                     label={t(entry().label)}
-                    shortLabel={entry().key === "local" ? t("Local photos") : undefined}
                     press={() => go(entry().key)}
                   />
                 )}
@@ -485,7 +597,7 @@ function App() {
                 <Each of={index()}>
                   {(group) => (
                     <View>
-                      <Action
+                      <Action navigation
                         row
                         icon={expanded().includes(group()[0]) ? "chevron-down" : "chevron-right"}
                         id={"year-" + group()[0]}
@@ -501,7 +613,7 @@ function App() {
                         <View class="ml-4 border-l border-sidebar-border pl-1">
                           <Each of={group()[1]}>
                             {(ym) => (
-                              <Action
+                              <Action navigation
                                 row
                                 id={"month-" + ym()}
                                 label={ym()}
@@ -522,7 +634,7 @@ function App() {
             </If>
             </Scroll>
             <View class={"border-t border-sidebar-border " + (windowSize().height < 260 ? "px-2" : "p-2")}>
-              <Action
+              <Action navigation
                 row={expandedRail()}
                 icon="settings-2"
                 id="nav-settings"
@@ -543,8 +655,8 @@ function App() {
               paddingLeft: Math.max(12, win.titleBar().left - sidebarWidth() + 8),
             }}
           >
-            <Toolbar accessibilityLabel={t("Navigation")} class="shrink-0 flex-row items-center gap-1">
-              <Action
+            <GlassToolbar id="navigation-glass" titlebar label={t("Navigation")}>
+              <Action navigation
                 icon="chevron-left"
                 id="nav-back"
                 small
@@ -552,7 +664,7 @@ function App() {
                 disabled={cursor() === 0}
                 press={() => travel(-1)}
               />
-              <Action
+              <Action navigation
                 icon="chevron-right"
                 id="nav-forward"
                 small
@@ -560,7 +672,7 @@ function App() {
                 disabled={cursor() >= latest()}
                 press={() => travel(1)}
               />
-              <Action
+              <Action navigation
                 icon="panel-left"
                 id="navigation"
                 small
@@ -580,12 +692,12 @@ function App() {
                 items={languages.map(([value, label]) => ({ value, title: t(label) }))}
                 value={preferences()?.language ?? "system"}
                 choose={(id) => run(() => configure({ language: id }))} />
-            </Toolbar>
-            <If when={preferences()?.show_fps === true}><FrameCounter /></If>
-            <Action id="toolbar-search" small icon="search" selected={searchOpen()}
+              <If when={preferences()?.show_fps === true && !motionHidden()}><FrameCounter /></If>
+              <Action navigation id="toolbar-search" small icon="search" selected={searchOpen()}
               buttonRef={node => { searchOpener = node; }}
               label={t("Search wallpapers") + " (Ctrl+F)"}
               press={() => searchOpen() ? endSearch() : startSearch()} />
+            </GlassToolbar>
             <If when={searchOpen() && !separateSearch()}>
               <View class="min-w-0 shrink flex-row" style={{ width: 304 }}>{searchBox()}</View>
             </If>
@@ -602,20 +714,47 @@ function App() {
               <UpdateAction wrapLabel open={() => showUpdate.set(true)} />
             </View>
           </If>
-          <View class="flex-1 gap-2 p-3">
-            <If when={page() !== "home" && page() !== "settings"}>
-              <Text testID="page-title" class="self-start py-1 text-base font-semibold text-foreground">{title()}</Text>
+          <View class="flex-1 gap-2 p-3" testID="media-pane"
+            onFileDrop={({uris}) => {
+              if ((page()==="local" || page()==="motion") && uris.length && !viewer() && !localDialog()) importLocal(uris);
+            }}>
+            <If when={page() !== "home" && page() !== "motion" && page() !== "settings"}>
+              <View class="shrink-0 flex-row flex-wrap items-center gap-2">
+                <Text testID="page-title" class="min-w-0 py-1 text-base font-semibold text-foreground">{title()}</Text>
+                <If when={isLibrary()}>
+                  <GlassSegments label={t("Media type")} options={["images","videos"] as const} value={mediaKind()}
+                    title={kind => t(kind==="videos" ? "Videos" : "Images") + " · " + (kind==="videos" ? videoTotal(page()) : stillCount(page()))}
+                    itemId={kind => "library-"+kind} select={selectMedia} />
+                  <If when={page()==="local"}>
+                    <View class="flex-1" />
+                    <GlassToolbar label={t("Local library")}>
+                      <If when={videoPage()}>
+                        <Action icon="refresh-cw" id="scan-videos" label={t("Refresh")}
+                          press={() => localVersion.update(v => v+1)} />
+                        <Action icon="folder-open" id="open-video-folder" label={t("Open folder")}
+                          press={() => run(() => Library.openLocation("folder"))} />
+                      </If>
+                      <Action id="import-video" icon="plus" withLabel={windowSize().width - sidebarWidth() > 640 * uiFontSize()/12}
+                        disabled={importing()} label={t(importing() ? "Importing videos" : "Import videos")}
+                        press={() => importLocal()} />
+                    </GlassToolbar>
+                  </If>
+                </If>
+              </View>
             </If>
             <If when={!ready()}>
               <Text class="text-xs">{t("Loading wallpaper list...")}</Text>
             </If>
-            <If when={ready() && !source() && page() !== "settings"}>
+            <If when={ready() && !source() && page() !== "motion" && page() !== "settings"}>
               <Region />
             </If>
-            <If when={inGallery()}>
-              <Gallery sidebarWidth={sidebarWidth()} covered={confirmingExit() || !!installed() || (showUpdate() && !!update())} />
+            <If when={inGallery() && !videoPage()}>
+              <Gallery sidebarWidth={sidebarWidth()} covered={motionHidden() || confirmingExit() || !!installed() || (showUpdate() && !!update())} />
             </If>
-            <If when={page() === "local"}>
+            <If when={videoPage()}>
+              <MotionGallery sidebarWidth={sidebarWidth()} navigate={goVideos} importLocal={() => importLocal()} />
+            </If>
+            <If when={page() === "local" && !videoPage()}>
               <LocalGallery sidebarWidth={sidebarWidth()} />
             </If>
             <If when={page() === "downloads"}>
@@ -624,49 +763,19 @@ function App() {
             <If when={page() === "settings" && !!preferences()}>
               <Settings />
             </If>
-            <If when={!!status()}>
-              <View
-                class="flex-row items-center gap-2 rounded-xl border border-border bg-card px-2 py-1"
-                style={glass("floating")}
-                accessibilityLiveRegion={isError() ? "assertive" : "polite"}
-              >
-                <Icon
-                  name={isError() ? "circle-alert" : "circle-check"}
-                  ink={isError() ? "destructive" : "muted-foreground"}
-                />
-                <Text
-                  testID={applied() && status() === t("Applied") ? "applied" : "status"}
-                  class="flex-1 text-xs text-foreground"
-                >
-                  {status()}
-                </Text>
-                <If when={retryNotice()}>
-                  {(retry) => (
-                    <Action
-                      icon="rotate-ccw"
-                      id="retry-status"
-                      label={t("Retry")}
-                      press={() => {
-                        const action = retry();
-                        notify("");
-                        action();
-                      }}
-                    />
-                  )}
-                </If>
-                <Action id="dismiss-status" icon="x" label={t("Close")} press={() => notify("")} />
-              </View>
-            </If>
+            <If when={!previewing()}><StatusNotice /></If>
           </View>
         </View>
       </View>
-      <If when={selected()}>{(photo) => <Preview photo={photo()} />}</If>
+      <If when={!imagesSuspended() ? selected() : null}>{(photo) => <Preview photo={photo()} />}</If>
+      <VideoRemovalDialog />
       <If when={showUpdate() ? update() : null}>
         {(item) => (
           <GlassDialog
             open
             class={dialogClass}
             backdropStyle={glass("scrim")}
+            style={{width:Math.min(490,windowSize().width-32),alignSelf:"center"}}
             accessibilityLabel={t("Update available") + " · " + item().version}
             onOpenChange={({ open }) => {
               if (!open) showUpdate.set(false);
@@ -677,9 +786,11 @@ function App() {
                 {t("Update available")} · {item().version}
               </Text>
               <Text class="text-xs text-muted-foreground">
-                {item().path ||
-                  [source(), item().minimum, ((item().bytes || 0) / 1048576).toFixed(1) + " MiB"].join(" · ")}
+                {[source(),item().minimum,item().bytes ? (item().bytes!/1048576).toFixed(1)+" MiB" : ""].filter(Boolean).join(" · ")}
               </Text>
+              <If when={item().notes}>
+                {(text) => <ReleaseNotes text={text()} reserve={downloadingUpdate()?252:198} />}
+              </If>
               <If when={downloadingUpdate()}>
                 <UpdateProgress bytes={item().bytes} />
               </If>
@@ -717,21 +828,21 @@ function App() {
             }}
           >
             <View class="gap-3 p-5">
-              <Text class="text-base font-semibold text-foreground">
-                {item().cn ? "更新内容" : "What’s new"} · {item().version}
-              </Text>
-              <Scroll style={{ maxHeight: windowSize().height * 0.55 }} smoothWheel={smoothWheel()}>
-                <Text class="text-xs text-foreground">
-                  {item().text || (item().cn ? "已更新到此版本。" : "Updated to this version.")}
+              <View class="flex-row items-center gap-3">
+                <Image src={brand} style={{width:36,height:36}} />
+                <Text class="min-w-0 flex-1 text-base font-semibold text-foreground">
+                  {item().cn ? "更新内容" : "What’s new"} · {item().version}
                 </Text>
-              </Scroll>
+              </View>
+              <ReleaseNotes text={item().text || (item().cn ? "已更新到此版本。" : "Updated to this version.")} reserve={164} />
               <View class="flex-row justify-end">
-                <Action primary label={item().cn ? "完成" : "Done"} press={() => installed.set(null)} />
+                <Action id="close-notes" primary label={item().cn ? "完成" : "Done"} press={() => installed.set(null)} />
               </View>
             </View>
           </GlassDialog>
         )}
       </If>
+      <MotionInstall />
       <If when={confirmingExit()}>
         <GlassDialog
           open
@@ -759,11 +870,7 @@ function App() {
                 { id: "cancel-exit", buttonRef: node => { cancelExit = node; },
                   label: t("Cancel"), press: () => confirmingExit.set(false) },
                 ...(Library.trayAvailable() ? [{
-                  id: "minimize-to-tray", label: t("Minimize to tray"), press: () => {
-                    confirmingExit.set(false);
-                    temporaryTray.set(true);
-                    hide();
-                  },
+                  id: "minimize-to-tray", label: t("Minimize to tray"), disabled: saveTray(), press: () => void rememberTray(),
                 }] : []),
                 { id: "confirm-exit", primary: true, label: t("Exit application"), press: () => Application.quit() },
               ]} />
@@ -784,6 +891,7 @@ function initialSize() {
 mount(() => (
   <Window
     id="main"
+    backdrop={desktopBackdrop}
     title="必应每日壁纸库"
     defaultSize={initialSize()}
     defaultPosition="center"

@@ -221,7 +221,7 @@ impl Composition {
             layer.swap = None;
         }
         if layer.swap.is_none() {
-            let swap = composition_swap_chain(gfx, size, DXGI_SWAP_CHAIN_FLAG(0))?;
+            let swap = composition_swap_chain(gfx, size, DXGI_SWAP_CHAIN_FLAG(0), 2)?;
             // SAFETY: plain calls on live objects of this thread.
             unsafe { layer.visual.SetContent(&swap)? };
             layer.swap = Some(swap);
@@ -559,6 +559,7 @@ pub(crate) fn composition_swap_chain(
     gfx: &Gfx,
     size: (u32, u32),
     flags: DXGI_SWAP_CHAIN_FLAG,
+    buffers: u32,
 ) -> Result<IDXGISwapChain1> {
     // SAFETY: plain factory creation.
     let factory: IDXGIFactory2 = unsafe { CreateDXGIFactory2(DXGI_CREATE_FACTORY_FLAGS(0))? };
@@ -572,7 +573,7 @@ pub(crate) fn composition_swap_chain(
             Quality: 0,
         },
         BufferUsage: DXGI_USAGE_RENDER_TARGET_OUTPUT,
-        BufferCount: 2,
+        BufferCount: buffers,
         Scaling: DXGI_SCALING_STRETCH,
         SwapEffect: DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL,
         AlphaMode: DXGI_ALPHA_MODE_PREMULTIPLIED,

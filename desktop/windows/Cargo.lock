@@ -268,7 +268,7 @@ dependencies = [
 
 [[package]]
 name = "bing-wallpaper-desktop"
-version = "0.3.5"
+version = "0.3.6"
 dependencies = [
  "embed-resource",
  "log",
@@ -370,6 +370,15 @@ name = "bumpalo"
 version = "3.20.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "87a0cf66fd1eb2fb7b822cb78370d82303750809bc6ba855f3f58e517d3238db"
+
+[[package]]
+name = "bwl-motion-runtime"
+version = "1.0.0"
+dependencies = [
+ "anyhow",
+ "sha2 0.10.9",
+ "windows 0.58.0",
+]
 
 [[package]]
 name = "bytemuck"
@@ -578,6 +587,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1af709f1f33454bf52eadfc8c78b3b9ef9cb26fb54d16dc9cd9a7299f899fd1b"
 dependencies = [
  "unicode-segmentation",
+]
+
+[[package]]
+name = "core-foundation"
+version = "0.9.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "91e195e091a93c46f7102ec7818a2aa394e1e1771c3ab4825963fa03e45afb8f"
+dependencies = [
+ "core-foundation-sys",
+ "libc",
 ]
 
 [[package]]
@@ -1641,9 +1660,11 @@ dependencies = [
  "percent-encoding",
  "pin-project-lite",
  "socket2",
+ "system-configuration",
  "tokio",
  "tower-service",
  "tracing",
+ "windows-registry",
 ]
 
 [[package]]
@@ -2037,8 +2058,7 @@ dependencies = [
 [[package]]
 name = "libsqlite3-sys"
 version = "0.36.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "95b4103cffefa72eb8428cb6b47d6627161e51c2739fc5e3b734584157bc642a"
+source = "git+https://github.com/rusqlite/rusqlite?rev=93085d8ac3fc5375ce17f1b01c22d229485abd51#93085d8ac3fc5375ce17f1b01c22d229485abd51"
 dependencies = [
  "cc",
  "pkg-config",
@@ -2475,6 +2495,7 @@ dependencies = [
 name = "nsh-platform-windows"
 version = "0.11.1"
 dependencies = [
+ "bwl-motion-runtime",
  "cc",
  "crossbeam-channel",
  "image",
@@ -3493,7 +3514,7 @@ version = "0.7.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1167586491e2b18b8bfbb293e8180ec17c201c4f076d7cb3070ca964e7598f98"
 dependencies = [
- "core-foundation",
+ "core-foundation 0.10.1",
  "core-foundation-sys",
  "jni",
  "log",
@@ -3569,7 +3590,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b7f4bc775c73d9a02cde8bf7b2ec4c9d12743edf609006c7facc23998404cd1d"
 dependencies = [
  "bitflags 2.13.2",
- "core-foundation",
+ "core-foundation 0.10.1",
  "core-foundation-sys",
  "libc",
  "security-framework-sys",
@@ -3948,6 +3969,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "system-configuration"
+version = "0.7.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a13f3d0daba03132c0aa9767f98351b3488edc2c100cda2d2ec2b04f3d8d3c8b"
+dependencies = [
+ "bitflags 2.13.2",
+ "core-foundation 0.9.4",
+ "system-configuration-sys",
+]
+
+[[package]]
+name = "system-configuration-sys"
+version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8e1d1b10ced5ca923a1fcb8d03e96b8d3268065d724548c0211415ff6ac6bac4"
+dependencies = [
+ "core-foundation-sys",
+ "libc",
+]
+
+[[package]]
 name = "taffy"
 version = "0.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4131,6 +4173,7 @@ dependencies = [
  "bytes",
  "futures-core",
  "futures-sink",
+ "futures-util",
  "libc",
  "pin-project-lite",
  "tokio",
@@ -4574,31 +4617,38 @@ dependencies = [
 
 [[package]]
 name = "wallpaper-native"
-version = "0.3.5"
+version = "0.3.6"
 dependencies = [
  "anyhow",
  "ashpd",
  "base64 0.23.1",
+ "bwl-motion-runtime",
  "chrono",
  "dirs 5.0.1",
  "fs2",
  "gosh-dl",
+ "html5ever",
+ "hyper-util",
  "image",
  "imagesize",
+ "libc",
  "log",
  "miniz_oxide 0.9.1",
  "nsh-core",
  "rand 0.8.8",
  "reqwest",
  "ring",
+ "roxmltree 0.21.2",
  "semver",
  "serde",
  "serde_json",
  "sha2 0.10.9",
  "tempfile",
  "tokio",
+ "tokio-util",
  "url",
  "windows 0.58.0",
+ "windows-core 0.58.0",
  "zip",
 ]
 
@@ -5080,6 +5130,17 @@ checksum = "6e2e40844ac143cdb44aead537bbf727de9b044e107a0f1220392177d15b0f26"
 dependencies = [
  "windows-core 0.62.2",
  "windows-link",
+]
+
+[[package]]
+name = "windows-registry"
+version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "02752bf7fbdcce7f2a27a742f798510f3e5ad88dbe84871e5168e2120c3d5720"
+dependencies = [
+ "windows-link",
+ "windows-result 0.4.1",
+ "windows-strings 0.5.1",
 ]
 
 [[package]]

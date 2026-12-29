@@ -79,7 +79,7 @@ function SettingsGroup(props: { id: string; label: string; icon: IconName; child
       testID={props.id}
       role="group"
       accessibilityLabel={props.label}
-      class="min-w-0 rounded-xl"
+      class="min-w-0 rounded-2xl" style={glass("panel")}
     >
       <View class="min-h-9 flex-row items-center gap-2 border-b border-border px-3 py-1">
         <Icon name={props.icon} ink="muted-foreground" />
@@ -499,7 +499,7 @@ export function Settings() {
                       />
                     </View>
                     <Scroll
-                      class="rounded-lg bg-muted p-2"
+                      class="rounded-xl p-2"
                       style={{ ...glass("well"), height: Math.min(210, windowSize().height / 3) }}
                     >
                       <Text class="text-xs text-foreground">{diagnostic()}</Text>

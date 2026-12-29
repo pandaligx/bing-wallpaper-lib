@@ -299,6 +299,52 @@ test("centers a single column of settings while preserving the folder draft on r
   }
 });
 
+for (const target of ["one","two","all","lock"]) {
+  test("a delayed desktop photo respects a newer selection on " + target, async () => {
+    const dates = ["2026-11-26", "2026-11-25"];
+    const selected: string[] = [], started: string[] = [], finished: string[] = [];
+    let release!: () => void;
+    const first = new Promise<void>(resolve => { release = resolve; });
+    const app = await open("./App.tsx", {platform:"windows",width:1180,height:830,modules:{
+      "wallpaper-native":{
+        "Library.catalog":JSON.stringify(dates.map(date => ({date,headline:date,description:"",preview:"",thumbnail:""}))),
+        "Library.source":"", "Library.canApplyWallpaper":true, "Library.canApplyLockScreen":true,
+        "Library.monitors":JSON.stringify([{id:"one",label:"Internal"},{id:"two",label:"External"}]),
+        "Library.beginDownload":null, "Library.finishDownload":(date:string) => { finished.push(date); },
+        "Library.downloadHistory":"[]", "Library.saveDownloadHistory":null, "Library.progress":"[]",
+        "Library.download":async (date:string,apply:boolean) => {
+          started.push(date);
+          if (date === dates[0]) await first;
+          if (apply) selected.push("unexpected");
+          return JSON.stringify({ name:date+".jpg", folder:"fixture", path:"fixture/"+date+".jpg", reused:false });
+        },
+        "Library.applyLocalToMonitor":(name:string,id:string,folder:string) => { selected.push(folder+"/"+name+"@"+id); },
+        "Library.downloadToLockScreen":(date:string) => {
+          selected.push("lock");
+          return JSON.stringify({path:"fixture/"+date+".jpg",reused:false});
+        },
+      }
+    }});
+    await app.waitFor("card-apply-" + dates[1]);
+    const choose = async (date:string,id:string) => {
+      const action = "card-apply-" + date;
+      await app.press(action);
+      await app.waitFor(action+"-"+id);
+      await app.press(action+"-"+id);
+    };
+    await choose(dates[0],"one");
+    await app.waitUntil(() => started.includes(dates[0]));
+    if (target === "lock") await app.press("card-lock-" + dates[1]);
+    else await choose(dates[1],target);
+    await app.waitUntil(() => finished.includes(dates[1]));
+    release();
+    await app.waitUntil(() => finished.includes(dates[0]));
+    const expected = [target === "lock" ? "lock" : "fixture/"+dates[1]+".jpg@"+(target === "all" ? "" : target)];
+    if (target === "two" || target === "lock") expected.push("fixture/"+dates[0]+".jpg@one");
+    expect(selected).toEqual(expected);
+  });
+}
+
 test("acts directly on individual photos in the gallery, favorites and local folder", async () => {
   const photos = ["2026-11-26", "2026-11-25"].map((date) => ({
     date,
@@ -334,7 +380,7 @@ test("acts directly on individual photos in the gallery, favorites and local fol
         "Library.favorite": JSON.stringify([photos[1].date]),
         "Library.download": (date: string, apply: boolean) => {
           transfers.push([date, apply]);
-          return JSON.stringify({ path: date + ".jpg", reused: false });
+          return JSON.stringify({ path: date + ".jpg", name: date + ".jpg", folder: "fixture", reused: false });
         },
         "Library.localFiles": JSON.stringify({ folder: "fixture", names: [file, longName] }),
         "Library.localImage": () => "",
@@ -350,11 +396,13 @@ test("acts directly on individual photos in the gallery, favorites and local fol
   await app.press("card-download-" + date);
   await app.waitFor(date + ".jpg");
   await app.press("card-apply-" + photos[0].date);
-  await app.waitUntil(() => transfers.length === 2);
+  await app.waitUntil(() => transfers.length === 2 && applied.length === 1);
   expect(transfers).toEqual([
     [date, false],
-    [photos[0].date, true],
+    [photos[0].date, false],
   ]);
+  expect(applied).toEqual([photos[0].date + ".jpg"]);
+  applied.length = 0;
   await app.press("card-lock-" + date);
   await app.waitFor("Lock screen updated");
   await app.press("latest-photo");
@@ -440,7 +488,7 @@ test("deleting a fresh download retires its thumbnail retry and allows downloadi
       "Library.downloadHistory": "[]", "Library.saveDownloadHistory": null,
       "Library.beginDownload": null, "Library.finishDownload": null,
       "Library.download": () => { downloads++; present = true; return JSON.stringify({path: name, reused: false}); },
-      "Library.localFiles": () => JSON.stringify({folder, names: present ? [name] : []}),
+      "Library.localFiles": () => JSON.stringify({folder, names: present ? [name] : [], revisions: {[name]: "original"}}),
       "Library.localDetails": () => present ? JSON.stringify({width:32,height:18,bytes:512}) : null,
       "Library.localImage": () => {
         if (!present) { lateReads++; return null; }
@@ -449,7 +497,7 @@ test("deleting a fresh download retires its thumbnail retry and allows downloadi
         return png;
       },
       "Library.deleteLocal": (raw: string, selectedFolder: string) => {
-        expect(JSON.parse(raw)).toEqual([name]); expect(selectedFolder).toBe(folder);
+        expect(JSON.parse(raw)).toEqual({[name]: "original"}); expect(selectedFolder).toBe(folder);
         present = false;
         return JSON.stringify({deleted:[name],failed:[]});
       },
@@ -531,7 +579,8 @@ test("shares one pending Spotlight tile between the grid, carousel and viewer", 
     platform: "windows", clock: {}, reducedMotion: true,
     modules: { "wallpaper-native": {
       "Library.source": "", "Library.catalog": JSON.stringify([item]), "Library.favorites": "[]",
-      "Library.spotlightPoster": pixel, "Library.spotlightPreview": () => pixel,
+      // A post-release photo has no bundled card.
+      "Library.spotlightPoster": "", "Library.spotlightPreview": () => pixel,
       "Library.spotlightThumbnail": () => { calls++; return tile; },
     } },
   });

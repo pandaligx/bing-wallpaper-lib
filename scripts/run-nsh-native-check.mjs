@@ -36,7 +36,7 @@ try {
   if (profile && scenario === 'local-gallery') {
     const data = join(profile, 'BingWallpaperLib'), photos = join(data, 'Wallpapers');
     mkdirSync(photos, { recursive: true });
-    writeFileSync(join(data, 'settings.json'), JSON.stringify({ language: 'en', auto_update_enabled: false, photo_motion: 'off' }));
+    writeFileSync(join(data, 'settings.json'), JSON.stringify({ background_resident_enabled: false, language: 'en', auto_update_enabled: false, photo_motion: 'off' }));
     writeFileSync(join(data, 'favorites.json'), '["2026-10-12"]');
     for (let i = 0; i < 28; i++) copyFileSync(join(root, 'scripts/fixtures/appearance/snow.jpg'), join(photos, '0000-' + i + '.jpg'));
   } else if (profile) {
@@ -65,7 +65,7 @@ try {
     });
     writeFileSync(join(data, 'wallpapers_cache.json'), JSON.stringify(catalog));
   }
-  const args = ['test', file, '--target', target, '--foreground'];
+  const args = ['test', file, '--target', target, process.env.NSH_TEST_HEADLESS === '1' ? '--headless' : '--foreground'];
   const env = profile ? { ...process.env, BING_WALLPAPER_TEST_PROFILE: profile } : process.env;
   const result = spawnSync(process.env.NSH_BIN || 'nsh', args, { stdio: 'inherit', env, cwd: nativeTestDirectory(root, target) });
   if (result.error) throw result.error;

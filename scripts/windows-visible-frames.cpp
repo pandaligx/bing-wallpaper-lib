@@ -19,7 +19,7 @@ static void check(HRESULT hr, const char* operation) {
     if (FAILED(hr)) throw std::runtime_error(operation);
 }
 
-static int measure(HWND window, int seconds, bool resizing, bool timedChanges) {
+static int measure(HWND window, int seconds, bool resizing, bool timedChanges, bool trace) {
     SetProcessDPIAware();
     // Missing a desktop-duplication wake coalesces pictures irreversibly.
     // Only the observer thread receives the boost; the application runs normally.
@@ -75,7 +75,7 @@ static int measure(HWND window, int seconds, bool resizing, bool timedChanges) {
     texture.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
     // Reading the texture just submitted makes this probe wait for the current
     // GPU frame. Read seven desktop frames behind, and keep their QPC timestamps.
-    struct Capture { ComPtr<ID3D11Texture2D> pixels; long long timestamp; UINT sampleWidth; };
+    struct Capture { ComPtr<ID3D11Texture2D> pixels; long long timestamp; UINT sampleWidth; UINT accumulated; };
     std::array<Capture, 8> copies{};
     for (auto& frame : copies)
         check(device->CreateTexture2D(&texture, nullptr, &frame.pixels), "CreateTexture2D");
@@ -84,6 +84,11 @@ static int measure(HWND window, int seconds, bool resizing, bool timedChanges) {
     std::array<unsigned char, detailWidth * detailHeight * 4> lastDetail{};
     std::vector<int> distinct(seconds), skipped(seconds);
     std::vector<long long> timestamps;
+    // Buffer observations until sampling ends so writing the trace cannot
+    // delay AcquireNextFrame. A repeated picture is distinct from a lost one.
+    struct Sample { long long qpc; UINT accumulated; bool changed; };
+    std::vector<Sample> timeline;
+    if (trace) timeline.reserve(size_t(seconds) * 500);
     LARGE_INTEGER frequency{};
     QueryPerformanceFrequency(&frequency);
     LARGE_INTEGER startQpc{};
@@ -140,6 +145,7 @@ static int measure(HWND window, int seconds, bool resizing, bool timedChanges) {
             ++distinct[second];
             if (timedChanges || (second > 0 && second < seconds - 1)) timestamps.push_back(frame.timestamp);
         }
+        if (trace) timeline.push_back({frame.timestamp, frame.accumulated, havePrevious && changed});
         havePrevious = true;
     };
     for (;;) {
@@ -164,6 +170,7 @@ static int measure(HWND window, int seconds, bool resizing, bool timedChanges) {
             check(resource.As(&desktop), "Desktop texture");
             auto& frame = copies[queued++ % copies.size()];
             frame.timestamp = info.LastPresentTime.QuadPart;
+            frame.accumulated = info.AccumulatedFrames;
             if (resizing) {
                 RECT client{};
                 GetClientRect(window, &client);
@@ -217,17 +224,24 @@ static int measure(HWND window, int seconds, bool resizing, bool timedChanges) {
     for (auto count : skipped) printf("%d\n", count);
     for (size_t i = 1; i < timestamps.size(); ++i)
         printf("%.3f\n", (timestamps[i] - timestamps[i - 1]) * 1000.0 / frequency.QuadPart);
+    if (trace) {
+        printf("timeline %lld %lld\n", startQpc.QuadPart, frequency.QuadPart);
+        puts("qpc,accumulated,changed");
+        for (const auto& f : timeline)
+            printf("%lld,%u,%d\n", f.qpc, f.accumulated, f.changed ? 1 : 0);
+    }
     return havePrevious ? 0 : 1;
 }
 
 int main(int argc, char** argv) {
     const bool resizing = argc == 4 && strcmp(argv[3], "--resize") == 0;
     const bool timedChanges = argc == 4 && strcmp(argv[3], "--timestamps") == 0;
-    if (argc != 3 && !resizing && !timedChanges) return 2;
+    const bool trace = argc == 4 && strcmp(argv[3], "--timeline") == 0;
+    if (argc != 3 && !resizing && !timedChanges && !trace) return 2;
     const int seconds = std::atoi(argv[2]);
     if (seconds < 5 || seconds > 180) return 2;
     try {
-        return measure(reinterpret_cast<HWND>(static_cast<uintptr_t>(_strtoui64(argv[1], nullptr, 10))), seconds, resizing, timedChanges);
+        return measure(reinterpret_cast<HWND>(static_cast<uintptr_t>(_strtoui64(argv[1], nullptr, 10))), seconds, resizing, timedChanges, trace);
     } catch (const std::exception& error) {
         fprintf(stderr, "%s\n", error.what());
         return 1;

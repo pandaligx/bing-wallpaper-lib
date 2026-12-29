@@ -761,7 +761,7 @@ pub(crate) async fn probe(
 }
 
 pub fn progress() -> Result<String> {
-    let mut rows = Vec::new();
+    let mut rows = crate::motion::progress();
     let mut direct: std::collections::HashMap<_, _> = crate::queue::running_originals()
         .into_iter()
         .filter_map(|key| crate::spotlight_origin::leading_transfer(&key).map(|p| (key, p)))
@@ -849,6 +849,22 @@ pub async fn pause(id: &str) -> Result<()> {
         .context("找不到下载任务")?;
     engine.pause(job.id).await?;
     Ok(())
+}
+
+#[cfg(test)]
+pub(crate) async fn init_live_test_engine() {
+    // Live photo tests share the application's runtime and OnceCell. Keep
+    // SQLite alive for both tests, independent of their temporary galleries.
+    ENGINE
+        .get_or_init(|| async {
+            let mut config = EngineConfig::default().max_concurrent_downloads(4);
+            config.http.max_redirects = 0;
+            let storage = gosh_dl::SqliteStorage::in_memory().await.unwrap();
+            DownloadEngine::with_storage(config, Arc::new(storage))
+                .await
+                .unwrap()
+        })
+        .await;
 }
 
 #[cfg(test)]
@@ -1044,16 +1060,12 @@ mod tests {
             ..Default::default()
         };
         crate::runtime().unwrap().block_on(async {
-            let mut config = EngineConfig::default().database_path(root.path().join("test.sqlite"));
-            config.http.max_redirects = 0;
-            let engine = DownloadEngine::new(config).await.unwrap();
-            assert!(ENGINE.set(engine).is_ok());
+            init_live_test_engine().await;
             let output = download(entry.clone(), settings.clone()).await.unwrap();
             assert_eq!(validate_image(&output).unwrap(), (1920, 1080));
             let stamp = output.metadata().unwrap().modified().unwrap();
             assert_eq!(download(entry, settings).await.unwrap(), output);
             assert_eq!(output.metadata().unwrap().modified().unwrap(), stamp);
-            ENGINE.get().unwrap().shutdown().await.unwrap();
         });
     }
 
