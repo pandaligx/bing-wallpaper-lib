@@ -69,21 +69,26 @@ export function requestTile(id: string): Promise<string> {
 // Skip queued decodes when their virtual rows have already left the screen.
 // Allow a short settling interval for verified offline tiles. A fast fling
 // should not consume the mirror quota or outrun the newly visible page.
-export function imageQueue(concurrency: number) {
-  const pending: Array<() => Promise<void>> = [];
+export function imageQueue(concurrency: number, inView?: (key: string) => boolean) {
+  const pending: Array<{ load: () => Promise<void>; key: string }> = [];
   let loading = 0;
   function pump() {
     while (loading < concurrency && pending.length) {
-      const next = pending.pop()!;
+      // The List mounts rows beyond the viewport. Re-evaluate priority as a
+      // slot opens so a reversal can supersede work from the old direction.
+      // Until the first viewability event, preserve the original row order.
+      const index = inView ? pending.findIndex(item => inView(item.key)) : 0;
+      const [next] = pending.splice(Math.max(0, index), 1);
       loading++;
-      void next().finally(() => { loading--; pump(); });
+      void next.load().finally(() => { loading--; pump(); });
     }
   }
-  return (load: () => Promise<void>) => {
-    pending.push(load);
+  return (load: () => Promise<void>, key = "") => {
+    const item = { load, key };
+    pending.push(item);
     pump();
     return () => {
-      const index = pending.indexOf(load);
+      const index = pending.indexOf(item);
       if (index >= 0) pending.splice(index, 1);
     };
   };

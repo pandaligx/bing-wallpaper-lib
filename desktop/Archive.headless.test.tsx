@@ -524,6 +524,23 @@ test("deleting a fresh download retires its thumbnail retry and allows downloadi
   expect(errors).toEqual([]);
 });
 
+test("local gallery requests its first two visible rows before offscreen thumbnails", async () => {
+  const files = Array.from({ length: 29 }, (_, i) => "Photo-" + i + ".png");
+  const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j5WQAAAAASUVORK5CYII=";
+  const reads: string[] = [];
+  const app = await open("./App.tsx", { platform: "windows", width: 1160, height: 780, modules: {
+    "wallpaper-native": {
+      "Library.source": "", "Library.localFiles": JSON.stringify({ folder: "fixture", names: files }),
+      "Library.localImage": (name: string) => { reads.push(name); return png; },
+      "Library.localDetails": () => JSON.stringify({width:3840,height:2160,bytes:1500}),
+    },
+  }});
+  await app.waitFor("latest-photo");
+  await app.press("nav-local");
+  await app.waitFor("local-image-" + files[7]);
+  expect(reads.slice(0,8)).toEqual(files.slice(0,8));
+});
+
 test("recovers a thumbnail on the same page and applies a one-time monitor selection", async () => {
   const files = Array.from({ length: 29 }, (_, i) => "Photo-" + i + ".png");
   const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j5WQAAAAASUVORK5CYII=";

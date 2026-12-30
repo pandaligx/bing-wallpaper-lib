@@ -1163,6 +1163,12 @@ impl SwapChain {
         }
     }
 
+    /// Ordinary damage may share a continuous frame already in flight.
+    /// Leave first paint, software rendering and recovery to window_frame.
+    pub(crate) fn continuous_frame_ready(&self) -> Option<bool> {
+        (self.repeat_idle && self.shown && !self.stale()).then(|| self.ready())
+    }
+
     /// Whether a frame can be presented without waiting for the vertical
     /// blank. When not, `WM_NSH_PAINT` comes as soon as it can.
     pub(crate) fn ready(&self) -> bool {

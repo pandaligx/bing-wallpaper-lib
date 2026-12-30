@@ -70,7 +70,7 @@ function LocalImage(props: {
           }
         } catch (error) { retry(error); }
       };
-      if (props.schedule) cancel = props.schedule(read);
+      if (props.schedule) cancel = props.schedule(read, name);
       else void read();
     }
     load(0);
@@ -182,7 +182,8 @@ export function LocalGallery(props: { sidebarWidth: number }) {
   const cacheKey = (folder: string, generation: number, name: string) => folder + "\0" + generation + ":" + name;
   // Keep at most two thumbnail requests inside Rust, matching its disk
   // semaphore. A recycled row can leave the queue without starting any IO.
-  const schedule = imageQueue(2);
+  const viewport = new Set<string>();
+  const schedule = imageQueue(2, name => viewport.has(name));
   async function loadImage(name: string, preview: boolean, generation: number, folder: string) {
     if (preview) return Library.localImage(name, true, folder);
     const key = cacheKey(folder, generation, name);
@@ -316,6 +317,10 @@ export function LocalGallery(props: { sidebarWidth: number }) {
         smoothWheel={smoothWheel()}
         testID="local-grid"
         ref={node => { grid = node; }}
+        onViewableItemsChange={({ viewableItems }) => {
+          viewport.clear();
+          for (const row of viewableItems) viewport.add(row.item);
+        }}
         onScroll={({offset}) => scroll(offset.y)}
         onScrollEnd={({offset}) => scroll(offset.y)}
         scrollEventThrottle={80}

@@ -1191,6 +1191,36 @@ fn retry_timer_fired(surface: &Rc<Surface>, window: &AppWindow) {
     }
 }
 
+/// WM_PAINT can arrive after the latency callback has obtained a frame
+/// but before WM_NSH_PAINT runs. Whichever consumes it has to sample the
+/// current scroll position. Never advance animation for a deferred frame.
+fn paint_invalidated(surface: &Rc<Surface>, window: &AppWindow) {
+    let hwnd = window.hwnd;
+    if !window.painting.get()
+        && surface.continuous_present.get()
+        && crate::fps::is_main(hwnd.0 as isize)
+        && crate::gfx::composed(hwnd)
+        && !crate::window::shell(hwnd).is_some_and(|s| s.sizing.get())
+    {
+        // Drop the borrow before running an animation callback. It can
+        // change the window or tear down the swap chain.
+        let ready = window.swap.try_borrow().ok().and_then(|slot| {
+            slot.as_ref()?.continuous_frame_ready()
+        });
+        match ready {
+            Some(false) => {
+                // ready() already armed the latency wake. Preserve the
+                // damage until it fires, just like FrameResult::Deferred.
+                window.invalid.set(true);
+                return;
+            }
+            Some(true) => surface.tick_for_present(hwnd),
+            None => {}
+        }
+    }
+    paint(surface, window);
+}
+
 /// Draws `window` (`WM_PAINT`, and at once when resized).
 fn paint(surface: &Rc<Surface>, window: &AppWindow) {
     paint_scene(surface, window, false);
@@ -1514,21 +1544,21 @@ pub(crate) fn handle(
             if let Some(window) = &window
                 && crate::window::is_paintable(hwnd)
             {
-                paint(surface, window);
+                paint_invalidated(surface, window);
             }
             // SAFETY: as above.
             let _ = unsafe { EndPaint(hwnd, &ps) };
             Some(Some(LRESULT(0)))
         }
         crate::window::WM_NSH_PAINT => {
-            // Drawn now: a pending `WM_PAINT` would only draw the same frame
-            // again.
-            // SAFETY: a plain call on this window.
-            let _ = unsafe { windows::Win32::Graphics::Gdi::ValidateRect(Some(hwnd), None) };
             if let Some(window) = &window
                 && crate::window::is_paintable(hwnd)
             {
                 surface.tick_for_present(hwnd);
+                // The tick itself may invalidate the window. Consume that
+                // region here, but preserve any damage raised during paint.
+                // SAFETY: a plain call on this paintable window.
+                let _ = unsafe { windows::Win32::Graphics::Gdi::ValidateRect(Some(hwnd), None) };
                 let idle = surface.continuous_present.get() && !window.invalid.get();
                 if !idle || !crate::gfx::repeat_visible(surface, &window.swap, hwnd) {
                     paint_scene(surface, window, idle);
