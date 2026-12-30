@@ -3,7 +3,7 @@ import { LoadingRing, loadingLabel } from "./LoadingRing";
 import { computed, effect, keymap, linkedSignal, Video, View, windowSize } from "nsh";
 import { Button, Dialog } from "nsh/base";
 import { Motion } from "wallpaper-native";
-import { active, download, jobs, transfers, videoPhoto } from "../library";
+import { active, download, tasks, transfers, videoPhoto } from "../library";
 import { localVideoKeys, friendly, motionError, motionHidden, imagesSuspended, offerPlayer, repair, nextRequest, revealVideo, setLocalVideo, pixels, player, playerBusy,
   savedVersion, videoKey, type Clip, type VideoCard } from "../motion";
 import { photoMotion, preferences, status, t, uiFontSize } from "../preferences";
@@ -70,7 +70,7 @@ export function MotionViewer(props: {
     const data = clip(), option = choice();
     return data && option ? videoKey(data, option) : "";
   });
-  const job = computed(() => jobs().find(item => item.photo.id===selected()));
+  const job = computed(() => tasks.get(selected()));
   const fileKey = computed(() => {
     const key = selected() || props.card.localKey;
     return key && (key === props.card.localKey || localVideoKeys().has(key)) ? key : "";

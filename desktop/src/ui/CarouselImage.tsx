@@ -1,6 +1,6 @@
 import { createMotion, effect, Image, signal, View } from "nsh";
 import { Library } from "wallpaper-native";
-import { requestTile, releasePreview } from "./Thumbnail";
+import { requestTile, releaseCarousel } from "./Thumbnail";
 import { photoMotion } from "../preferences";
 import { photoKey, type Photo } from "../library";
 import { Text } from "./Text";
@@ -32,7 +32,7 @@ export function CarouselImage(props: { photo: Photo; side?: boolean; shown?: (ph
     loading = next;
     const old = details[next]();
     details[next].set("");
-    if (old) setTimeout(() => releasePreview(old), 0);
+    if (old) setTimeout(() => releaseCarousel(old), 0);
     layers[next].set(wanted);
     const id = wanted.id;
     if (!id) { show(next, uri(wanted)); return; }
@@ -109,7 +109,7 @@ export function CarouselImage(props: { photo: Photo; side?: boolean; shown?: (ph
     mounted = false;
     if (!props.side) for (const source of details) {
       const url = source();
-      if (url.startsWith("file:")) releasePreview(url);
+      if (url.startsWith("file:")) releaseCarousel(url);
     }
     blend.stop();
     reveal.stop();

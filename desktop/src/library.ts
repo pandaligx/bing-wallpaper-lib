@@ -7,6 +7,7 @@ import { selectDesktop } from "./desktopSelection";
 import { Application } from "nsh/desktop";
 import { applied, isError, notify, reportError, t } from "./preferences";
 export { status } from "./preferences";
+import { taskTable } from "./taskTable";
 
 export const photoKey = (photo: Photo) => photo.id ?? photo.date;
 export const collection = signal<"bing" | "spotlight">("bing");
@@ -161,8 +162,8 @@ export async function loadCatalog() {
   // for startup readiness. On restore, read just the newest native revision.
   const suspended = () => lastCatalogRevision !== undefined && motionHidden();
   if (suspended()) return;
-  const revision = Library.catalogRevision();
-  if (revision === lastCatalogRevision) return;
+  const revision = await Library.catalogRevision();
+  if (suspended() || (lastCatalogRevision !== undefined && revision <= lastCatalogRevision)) return;
   const raw = await Library.catalog();
   // The window may have been hidden again while the native read was pending.
   if (suspended() || (lastCatalogRevision !== undefined && revision <= lastCatalogRevision)) return;
@@ -226,9 +227,13 @@ export function favorite(photo: Photo) {
   void syncFavorites(photoKey(photo));
 }
 
-export const jobs = signal<Job[]>([]);
+export const tasks = taskTable(photoKey);
+const jobs = tasks.rows;
 let workers = 0;
-const pending: (Job & { selection?: ReturnType<typeof selectDesktop> })[] = [];
+// Insertion order is the queue order. Cancelling a waiting row and taking
+// the next one never move the thousands of items behind it.
+type Pending = Job & { selection?: ReturnType<typeof selectDesktop> };
+const pending = new Map<string, Pending>();
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
 let dirty = false;
 let writing: Promise<void> | null = null;
@@ -314,18 +319,17 @@ async function readHistory() {
       existing.add(date);
     }
   }
-  jobs.update((current) => [...current, ...restored]);
+  if (restored.length) tasks.replace([...jobs(), ...restored]);
 }
-function change(date: string, patch: Partial<Job>) {
-  jobs.update((list) => list.map((j) => (photoKey(j.photo) === date ? { ...j, ...patch } : j)));
-  saveHistory();
+function change(date: string, patch: Partial<Omit<Job, "photo">>) {
+  if (tasks.patch(date, patch)) saveHistory();
 }
 async function worker() {
   workers++;
   try {
-    while (pending.length) {
-      const job = pending.shift()!;
-      const date = photoKey(job.photo);
+    while (pending.size) {
+      const [date, job] = pending.entries().next().value!;
+      pending.delete(date);
       change(date, { state: "Active" });
       active.update((dates) => [...dates, date]);
       let reserved = false;
@@ -362,7 +366,7 @@ async function worker() {
                 motionError(error, () => void retry().catch(motionError));
               }
             }
-          } else if (!job.apply && !pending.length && !isError()) notify(result.path);
+          } else if (!job.apply && !pending.size && !isError()) notify(result.path);
         } else if (job.apply === "lockScreen") notify(t("Lock screen updated"));
         else if (selection) {
           try {
@@ -376,7 +380,7 @@ async function worker() {
             change(date, { error: String(error) });
             reportError(error);
           }
-        } else if (!pending.length && !isError()) notify(result.path);
+        } else if (!pending.size && !isError()) notify(result.path);
       } catch (err) {
         if (String(err).includes("queue:paused")) change(date, { state: "Pause" });
         else if (String(err).includes("queue:cancelled")) change(date, { state: "Cancelled" });
@@ -402,46 +406,41 @@ export function resumeVideos(items: Job[]) {
   enqueueRequests(items.filter(job => job.photo.video && job.state==="Pause"));
 }
 function enqueueRequests(requests: Pick<Job,"photo"|"apply"|"monitor">[]) {
-  const busy = new Set(
-    jobs()
-      .filter((j) => j.state === "Active" || j.state === "Waiting")
-      .map((j) => photoKey(j.photo)),
-  );
-  // The file can be Done while a pending desktop apply still owns its key.
-  for (const key of active()) busy.add(key);
+  // Applying a desktop may still own a completed file's key.
+  const busy = new Set(active());
   const add: Job[] = [];
-  for (const {photo, apply, monitor} of requests)
-    if (!busy.has(photoKey(photo)) && !stopping.has(photoKey(photo))) {
-      busy.add(photoKey(photo));
+  for (const {photo, apply, monitor} of requests) {
+    const key = photoKey(photo), current = tasks.get(key);
+    if (!busy.has(key) && !stopping.has(key) &&
+        current?.state !== "Waiting" && current?.state !== "Active") {
+      busy.add(key);
       add.push({ photo, apply, monitor, state: "Waiting" });
     }
+  }
   if (!add.length) return;
   if (add.some(job => job.apply===true)) applied.set(false);
   notify("");
   const added = new Set(add.map((j) => photoKey(j.photo)));
-  jobs.update((list) => [...add, ...list.filter((j) => !added.has(photoKey(j.photo)))]);
+  tasks.replace([...add, ...jobs().filter(j => !added.has(photoKey(j.photo)))]);
   saveHistory();
   for (const job of add) {
-    pending.push(job.apply === true
+    pending.set(photoKey(job.photo), job.apply === true
       ? { ...job, selection: selectDesktop(job.monitor, !!job.photo.video) }
       : job);
   }
-  while (workers < 4 && pending.length) void worker();
+  while (workers < 4 && pending.size) void worker();
 }
 const stopping = new Set<string>();
 export async function stopJob(job: Job, cancel: boolean) {
   const date = photoKey(job.photo);
   if (stopping.has(date)) return;
   stopping.add(date);
-  const index = pending.findIndex((queued) => photoKey(queued.photo) === date);
-  if (index >= 0) {
-    pending.splice(index, 1);
-  }
+  const waiting = pending.delete(date);
   try {
     await Library.stopDownload(date, cancel);
-    if (index >= 0 || job.state === "Pause") change(date, { state: cancel ? "Cancelled" : "Pause" });
+    if (waiting || job.state === "Pause") change(date, { state: cancel ? "Cancelled" : "Pause" });
   } catch (error) {
-    if (index >= 0) change(date, { state: "Failed", error: String(error) });
+    if (waiting) change(date, { state: "Failed", error: String(error) });
     reportError(error);
   } finally {
     stopping.delete(date);
@@ -449,16 +448,16 @@ export async function stopJob(job: Job, cancel: boolean) {
 }
 export function pauseJobs(items: Job[]) {
   const dates = new Set(items.map((job) => photoKey(job.photo)));
-  const waiting = new Set(pending.filter((job) => dates.has(photoKey(job.photo))).map((job) => photoKey(job.photo)));
+  const waiting = new Set<string>();
+  for (const key of dates) if (pending.delete(key)) waiting.add(key);
   if (waiting.size) {
-    const rest = pending.filter((job) => !waiting.has(photoKey(job.photo)));
-    pending.splice(0, pending.length, ...rest);
-    jobs.update((rows) =>
-      rows.map((job) => (waiting.has(photoKey(job.photo)) ? { ...job, state: "Pause" } : job)),
-    );
+    tasks.replace(jobs().map(job => waiting.has(photoKey(job.photo)) ? { ...job, state: "Pause" } : job));
     saveHistory();
   }
-  for (const job of items) if (active().includes(photoKey(job.photo))) void stopJob(job, false);
+  for (const key of active()) {
+    const job = dates.has(key) ? tasks.get(key) : undefined;
+    if (job) void stopJob(job, false);
+  }
 }
 // Removing a file also retires its completed row. A queued retry, a paused
 // transfer and a new download of the same key must keep their checkpoints.
@@ -467,7 +466,7 @@ export function forgetVideoDownload(key: string) {
   const after = before.filter(job => !(job.photo.video && job.path && photoKey(job.photo) === key &&
     (job.state === "Done" || job.state === "Skipped")));
   if (before.length !== after.length) {
-    jobs.set(after);
+    tasks.replace(after);
     return commitRemoval();
   }
 }
@@ -481,8 +480,8 @@ export function removeJobs(dates: string[]) {
       void Library.stopDownload(key, true).catch(motionError).finally(() => stopping.delete(key));
     }
   }
-  jobs.update((rows) =>
-    rows.filter(
+  tasks.replace(
+    jobs().filter(
       (job) =>
         !remove.has(photoKey(job.photo)) ||
         job.state === "Active" ||

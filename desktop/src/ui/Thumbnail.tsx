@@ -1,27 +1,51 @@
-import { computed, effect, Image, linkedSignal, reduceMotion } from "nsh";
-import { imagesSuspended } from "../motion";
+import { computed, effect, Image, linkedSignal, reduceMotion, View } from "nsh";
+import { imagesSuspended, motionHidden } from "../motion";
 import { Library } from "wallpaper-native";
 
 // Preserve hot cards when scrolling back across the 120-image boundary.
 const CARD_LIMIT = 120;
 const visible = new Map<string, number>();
 const recent = new Set<string>();
+// The portable Windows host can discard one decoded source. Other hosts
+// already have a byte-bounded native LRU. Clearing it when one card goes
+// cold evicts the very rows needed on the next reversal.
+let selective = true;
+function releaseOne(url: string) {
+  if (selective) selective = Library.releaseImage(url);
+  return selective;
+}
 function trimThumbnails() {
   if (recent.size <= CARD_LIMIT) return;
   for (const url of recent) {
     if (visible.has(url)) continue;
     recent.delete(url);
-    if (!Library.releaseImage(url)) {
-      Library.trimImages();
-      recent.clear();
-      for (const mounted of visible.keys()) recent.add(mounted);
-      return;
-    }
+    releaseOne(url);
     if (recent.size <= CARD_LIMIT) return;
   }
 }
+let previewTrim: ReturnType<typeof setTimeout> | undefined;
+let previewGeneration = 0;
+export function releaseCarousel(url: string) {
+  // A rotating cover must not flush unrelated rows on Linux every four seconds.
+  if (url && !imagesSuspended() && !recent.has(url)) releaseOne(url);
+}
+export function cancelPreviewTrim() {
+  ++previewGeneration;
+  clearTimeout(previewTrim);
+  previewTrim = undefined;
+}
 export function releasePreview(url: string) {
-  if (url && !recent.has(url) && !Library.releaseImage(url)) Library.trimImages();
+  const generation = previewGeneration;
+  // Let the Image relinquish its lease before asking Windows for a precise
+  // eviction. Never run an older global trim over a newly opened preview.
+  setTimeout(() => {
+    if (!url || recent.has(url) || imagesSuspended() || releaseOne(url) || generation !== previewGeneration) return;
+    clearTimeout(previewTrim);
+    previewTrim = setTimeout(() => {
+      if (generation === previewGeneration && !motionHidden() && !imagesSuspended()) Library.trimImages();
+      previewTrim = undefined;
+    }, 180);
+  }, 0);
 }
 // A virtual row can return several times per second. A decoded disk tile
 // already in the LRU needs neither another base64 poster nor a Rust round trip.
@@ -29,6 +53,7 @@ export function releasePreview(url: string) {
 const tiles = new Map<string, string>();
 const requests = new Map<string, Promise<string>>();
 export function forgetTiles() {
+  cancelPreviewTrim();
   tiles.clear();
   for (const url of recent) if (!visible.has(url)) recent.delete(url);
 }
@@ -44,18 +69,63 @@ export function requestTile(id: string): Promise<string> {
 // Skip queued decodes when their virtual rows have already left the screen.
 // Allow a short settling interval for verified offline tiles. A fast fling
 // should not consume the mirror quota or outrun the newly visible page.
-const pending: Array<() => Promise<void>> = [];
-let loading = 0;
-function pump() {
-  while (loading < 6 && pending.length) {
-    const next = pending.pop()!;
-    loading++;
-    void next().finally(() => { loading--; pump(); });
+export function imageQueue(concurrency: number) {
+  const pending: Array<() => Promise<void>> = [];
+  let loading = 0;
+  function pump() {
+    while (loading < concurrency && pending.length) {
+      const next = pending.pop()!;
+      loading++;
+      void next().finally(() => { loading--; pump(); });
+    }
   }
+  return (load: () => Promise<void>) => {
+    pending.push(load);
+    pump();
+    return () => {
+      const index = pending.indexOf(load);
+      if (index >= 0) pending.splice(index, 1);
+    };
+  };
+}
+const enqueueTile = imageQueue(6);
+
+// Warm only the nearest part of NSH's lookahead. New boundaries replace
+// any work that has not started. A preview always gets network priority.
+export function thumbnailLookahead() {
+  let waiting: string[] = [];
+  const loading = new Set<string>();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  function fill() {
+    while (waiting.length && loading.size < 2 && !motionHidden()) {
+      const url = waiting.shift()!;
+      if (recent.has(url) || loading.has(url)) continue;
+      loading.add(url);
+      void Image.prefetch(url).catch(() => {}).finally(() => {
+        loading.delete(url);
+        if (!timer) fill();
+      });
+    }
+  }
+  function cancel() {
+    clearTimeout(timer);
+    timer = undefined;
+    waiting = [];
+  }
+  function warm(urls: string[]) {
+    cancel();
+    waiting = urls;
+    timer = setTimeout(() => { timer = undefined; fill(); }, 24);
+  }
+  return { warm, cancel };
 }
 
 export function Thumbnail(props: { src: string; spotlightId?: string; fade?: boolean; failed?: () => void }) {
-  return <If when={!imagesSuspended()}><DecodedThumbnail {...props} /></If>;
+  // Keeping just the tile geometry avoids collapsing a row when its pixels
+  // are released. A tray transition must not change the measured scroll anchor.
+  return <If when={!imagesSuspended()} else={<View style={{ width: "100%", aspectRatio: 16 / 9 }} />}>
+    <DecodedThumbnail {...props} />
+  </If>;
 }
 
 function DecodedThumbnail(props: { src: string; spotlightId?: string; fade?: boolean; failed?: () => void }) {
@@ -72,7 +142,7 @@ function DecodedThumbnail(props: { src: string; spotlightId?: string; fade?: boo
     if (!id || warm()) return;
     // All shipped Spotlight cards already contain a complete 384px JPEG.
     // Only photos published after this build need an asynchronous lookup.
-    if (poster()) return;
+    if (poster() || motionHidden()) return;
     let mounted = true;
     const load = async () => {
       try {
@@ -82,18 +152,19 @@ function DecodedThumbnail(props: { src: string; spotlightId?: string; fade?: boo
         if (mounted) props.failed?.();
       }
     };
-    const enqueue = () => { pending.push(load); pump(); };
-    const timer = setTimeout(enqueue, 32);
+    let cancel: (() => void) | undefined;
+    const timer = setTimeout(() => { cancel = enqueueTile(load); }, 32);
     return () => {
       mounted = false;
       clearTimeout(timer);
-      const i = pending.indexOf(load);
-      if (i >= 0) pending.splice(i, 1);
+      cancel?.();
     };
   });
   effect(() => {
     const url = src();
-    if (!url) return;
+    // Inline Linux posters have no per-URL cache handle. Do not retain 120
+    // base64 strings in addition to the native byte-limited pixel cache.
+    if (!url || url.startsWith("data:")) return;
     visible.set(url, (visible.get(url) ?? 0) + 1);
     recent.delete(url);
     recent.add(url);

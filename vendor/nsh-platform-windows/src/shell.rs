@@ -298,6 +298,11 @@ pub(crate) fn restyled(current: (u32, u32), next: (u32, u32)) -> (u32, u32) {
 /// backdrop (`DWMWA_SYSTEMBACKDROP_TYPE`).
 const SYSTEM_BACKDROP_BUILD: u32 = 22621;
 
+/// Reports the same OS capability that the native frame uses for its material.
+pub fn supports_system_backdrop() -> bool {
+    system_backdrop(Backdrop::Popover) != Backdrop::None
+}
+
 /// The backdrop the system draws behind a window that asks for `backdrop`:
 /// none before Windows 11 22H2, where the window keeps its own background.
 pub(crate) fn system_backdrop(backdrop: Backdrop) -> Backdrop {

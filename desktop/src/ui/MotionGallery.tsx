@@ -1,10 +1,11 @@
 import { requestVideoRemoval } from "./VideoRemoval";
 import { computed, effect, linkedSignal, List, signal, View, windowSize } from "nsh";
 import type { ListRef, ViewRef } from "nsh";
+import { appendList, type AppendList } from "../appendList";
 import { Button } from "nsh/base";
 import { page as currentPage } from "../library";
 import { Motion } from "wallpaper-native";
-import { directorySize, friendly, localVersion, imported, importing, imagesSuspended, refreshDirectory, refreshInventory, motionError, nextRequest, savedVersion, videoCount,
+import { directorySize, friendly, localVersion, imported, importing, imagesSuspended, motionHidden, refreshDirectory, refreshInventory, motionError, nextRequest, savedVersion, videoCount,
   viewer, player, playerBusy, controlPlayer, cardId, refreshPlayer, type Topic, type VideoCard, type VideoPage } from "../motion";
 import { closeSearch, query } from "../search";
 import { motionSearch, motionTopic, smoothWheel, t, uiFontSize } from "../preferences";
@@ -28,7 +29,7 @@ const isTag = (name: string) => name.startsWith("tag:");
 const label = (tag: string) => tag.replace(/^tag:/, "").split("-").map(s => s.slice(0,1).toUpperCase() + s.slice(1)).join(" ");
 const group = computed(() => groups().find(item => item.key === category()));
 const scope = computed(() => shelf() || subcategory() || category());
-const memory = new Map<string, { items: VideoCard[]; at: number; more: boolean; page: number; stale: boolean; time: number }>();
+const memory = new Map<string, { items: AppendList<VideoCard>; total: number; at: number; more: boolean; page: number; stale: boolean; time: number }>();
 
 // Also invoked when this page is no longer mounted. Keep the selected
 // screen, query and scroll anchor. Obsolete topic pages can be read again.
@@ -138,7 +139,7 @@ function MotionTile(props: { item:VideoCard; open:(card:VideoCard, opener?:ViewR
   const missing = linkedSignal(() => { void current(); return false; });
   let opener: ViewRef | undefined;
   effect(() => {
-    if (imagesSuspended()) return;
+    if (imagesSuspended() || motionHidden()) return;
     const item = props.item, id = nextRequest();
     void props.revision;
     let live = true;
@@ -199,7 +200,7 @@ function MotionTile(props: { item:VideoCard; open:(card:VideoCard, opener?:ViewR
 }
 
 export function MotionGallery(props: Shortcuts & {sidebarWidth:number}) {
-  const rows = signal<VideoCard[]>([]), busy = signal(false), more = signal(false);
+  const rows = signal(appendList(cardId)), busy = signal(false), more = signal(false);
   const failure = signal(""), stale = signal(false), revision = signal(0), atTop = signal(true);
   const section = computed(() => query() ? (shelf() || "index") + "/" + query() : scope());
   const empty = () => query() ? "No videos found" : shelf() === "saved" ? "No saved videos"
@@ -213,7 +214,7 @@ export function MotionGallery(props: Shortcuts & {sidebarWidth:number}) {
   const remember = () => {
     if (!current || !rows().length || current.includes("/") || current === "local" || current === "saved") return;
     memory.delete(current);
-    memory.set(current, {items:rows(),page,more:more(),at:visible,stale:stale(),time:Date.now()});
+    memory.set(current, {items:rows(),total:videoCount() ?? rows().length,page,more:more(),at:visible,stale:stale(),time:Date.now()});
     if (memory.size > 3) memory.delete(memory.keys().next().value!);
   };
   function updateScroll(y:number) {
@@ -228,7 +229,7 @@ export function MotionGallery(props: Shortcuts & {sidebarWidth:number}) {
     },0);
   }
   async function load(append=false, refresh=false) {
-    if (!live || (append && (busy() || !more() || !!failure() || current !== section()))) return;
+    if (!live || (append && (motionHidden() || busy() || !more() || !!failure() || current !== section()))) return;
     const turn = ++epoch, key = scope(), search = query();
     const number = append ? page + 1 : 1;
     const position = append || refresh || shelf() ? visible : 0;
@@ -240,15 +241,8 @@ export function MotionGallery(props: Shortcuts & {sidebarWidth:number}) {
       const result = JSON.parse(await Motion.list(key,term,number,refresh)) as VideoPage;
       if (!live || turn !== epoch || section() !== current) return;
       if (result.groups.length && !append) groups.set(result.groups);
-      const previous = append ? rows() : [];
-      const seen = new Set(previous.map(cardId));
-      const delta = result.items.filter(card => {
-        const id = cardId(card);
-        if (seen.has(id)) return false;
-        seen.add(id);
-        return true;
-      });
-      rows.set([...previous,...delta]);
+      const previous = append ? rows() : appendList(cardId);
+      rows.set(previous.append(result.items));
       stale.set(result.stale || (append && stale()));
       page = number;
       if (refresh) revision.update(version => version+1);
@@ -278,7 +272,7 @@ export function MotionGallery(props: Shortcuts & {sidebarWidth:number}) {
       epoch++;
       failure.set("");
       more.set(false);
-      rows.set([]);
+      rows.set(appendList(cardId));
       stale.set(false);
       atTop.set(true);
       const last = memory.get(name);
@@ -286,7 +280,7 @@ export function MotionGallery(props: Shortcuts & {sidebarWidth:number}) {
         page = last.page;
         visible = last.at;
         rows.set(last.items);
-        videoCount.set(last.items.length);
+        videoCount.set(last.total);
         more.set(last.more);
         busy.set(false);
         restore(visible);
@@ -305,7 +299,7 @@ export function MotionGallery(props: Shortcuts & {sidebarWidth:number}) {
     return () => clearTimeout(timer);
   });
   effect(() => {
-    if (shelf()) return;
+    if (shelf() || motionHidden()) return;
     const timer=setTimeout(refreshDirectory, 300);
     return () => clearTimeout(timer);
   });
@@ -333,13 +327,15 @@ export function MotionGallery(props: Shortcuts & {sidebarWidth:number}) {
   function step(by:number) {
     const clip = viewer();
     if (!clip) return;
-    const index = rows().findIndex(card => cardId(card)===cardId(clip));
-    const next = rows()[index+by];
+    const index = rows().indexOf(cardId(clip));
+    const target = index + by;
+    if (index < 0 || target < 0 || target >= rows().length) return;
+    const next = rows().at(target);
     if (next) { viewer.set(next); if (index+by+2 >= rows().length) void load(true); }
   }
   const currentIndex = computed(() => {
     const clip=viewer();
-    return clip ? rows().findIndex(card => cardId(card)===cardId(clip)) : -1;
+    return clip ? rows().indexOf(cardId(clip)) : -1;
   });
   const retry = () => {
     const append = rows().length>0 && page>0 && more();

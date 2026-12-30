@@ -51,8 +51,9 @@ test("keeps every same-day Spotlight slide within the two-week window", async ()
     { date: dates[0], headline: "Daily" },
     ...dates.map((date, i) => ({ date, id: id(i), headline: "Scene " + i })),
   ].map(p => ({ ...p, description: "", preview: "", thumbnail: "" }));
-  // The synthetic IDs have no native catalog entry. Supply a decodable poster for
-  // each so a missing image cannot leave the previous slide on screen.
+  // These synthetic IDs are absent from the bundled posters. Use the async
+  // tile path for distinct images. A mocked function always returns a promise,
+  // whereas spotlightPoster is a synchronous string on a real host.
   const tile = (key: string) => "data:image/svg+xml," + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="36"><rect width="64" height="36" fill="#' +
     key.slice(-6) + '"/></svg>');
@@ -60,7 +61,7 @@ test("keeps every same-day Spotlight slide within the two-week window", async ()
     platform: "windows", width: 1160, height: 780, clock: {}, reducedMotion: true,
     modules: { "wallpaper-native": {
       "Library.catalog": JSON.stringify(items), "Library.source": "", "Library.favorites": "[]",
-      "Library.spotlightPoster": tile, "Library.spotlightPreview": tile, "Library.spotlightThumbnail": tile,
+      "Library.spotlightPoster": "", "Library.spotlightPreview": tile, "Library.spotlightThumbnail": tile,
     } },
   });
   await app.waitFor("photo-" + dates[0]);

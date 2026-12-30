@@ -18,7 +18,7 @@ export function GlassInput(props: Pick<InputProps, "value" | "onChange" | "acces
       <Input testID={props.testID} autoCorrect={false} autoCapitalize="none"
         placeholder={props.placeholder} maxLength={props.maxLength} onSubmit={props.onSubmit}
         accessibilityLabel={props.accessibilityLabel} value={props.value} onChange={props.onChange}
-        class="h-full w-full rounded-full bg-transparent px-2 text-xs text-foreground"
+        class="h-full w-full rounded-full bg-transparent px-2 text-xs text-foreground focus-visible:ring-1 focus-visible:ring-muted-foreground/60"
         style={{ fontSize: uiFontSize() }} />
     </View>
   );
@@ -157,8 +157,8 @@ function SwitchTrack(props: ToggleProps) {
   effect(() => settle(props.value));
   effect(() => () => { void position.stop(); });
   return <View testID={props.id && props.id + "-track"} importantForAccessibility="no-hide-descendants"
-    class="shrink-0 justify-center rounded-full" disabled={props.disabled}
-    style={{ width: 160 * unit, height: 16, ...glass("switchOff") }}
+    class="justify-center rounded-full" disabled={props.disabled}
+    style={{ width: 160 * unit, height: 16 }}
     pan={props.disabled ? undefined : { x: position }} panActivation={{ activeOffsetX: 4, failOffsetY: 10 }}
     onPressDown={() => press(true)} onPressUp={() => { if (!dragging) press(false); }}
     onPress={() => props.change(!props.value)}
@@ -168,7 +168,7 @@ function SwitchTrack(props: ToggleProps) {
       press(false);
       const next = !e.cancelled && Math.abs(e.translation.y) <= 24 && !props.disabled
         ? (e.value?.x ?? (props.value ? travel : 0) + e.translation.x) > travel / 2 : props.value;
-      settle(props.value);
+      settle(next);
       if (next !== props.value) props.change(next);
     }}>
     <View class="absolute inset-0 rounded-full" style={{ pointerEvents: "none", opacity: fill,
@@ -202,11 +202,14 @@ export function Toggle(props: ToggleProps) {
         disabled={props.disabled}
         accessibilityLabel={props.label}
         onChange={({ checked }) => change(checked)}
-        trackClass="hidden"
-        class="min-h-8 flex-row items-center gap-2 rounded-lg focus-visible:ring-1 focus-visible:ring-muted-foreground/60 disabled:opacity-45"
+        trackClass="shrink-0 rounded-full justify-center"
+        trackStyle={{ width: 160 * 16 / 67, height: 16, ...glass("switchOff") }}
+        thumbClass="w-full h-full justify-center rounded-full"
+        thumb={<SwitchTrack id={props.id} label={props.label} value={checked()}
+          disabled={props.disabled || pending() !== null} change={change} />}
+        class="min-h-8 flex-row-reverse items-center gap-2 rounded-lg focus-visible:ring-1 focus-visible:ring-muted-foreground/60 disabled:opacity-45"
     >
       <FieldLabel label={props.label} />
-      <SwitchTrack id={props.id} label={props.label} value={checked()} disabled={props.disabled} change={change} />
     </Switch>
   );
 }

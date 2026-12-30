@@ -27,6 +27,7 @@ interface ActionProps {
   filled?: boolean;
   selected?: boolean;
   disclosure?: boolean;
+  expanded?: boolean;
   disabled?: boolean;
   buttonRef?: (button: ViewRef) => void;
 }
@@ -68,7 +69,7 @@ export function Action(props: ActionProps) {
       ref={props.buttonRef}
       testID={props.id}
       accessibilityLabel={props.label}
-      expanded={props.disclosure}
+      expanded={props.expanded ?? props.disclosure}
       selected={props.selected ?? props.filled}
       disabled={props.disabled}
       onPress={props.press}
