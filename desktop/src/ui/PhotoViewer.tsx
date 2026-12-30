@@ -21,7 +21,7 @@ interface ViewerProps {
 }
 
 export function PhotoViewer(props: ViewerProps) {
-  useDialogBackdrop(18);
+  useDialogBackdrop(8);
   let close: ViewRef | undefined;
   const zoomMotion = createMotion();
   let zoom = 1, offset = { x: 0, y: 0 };

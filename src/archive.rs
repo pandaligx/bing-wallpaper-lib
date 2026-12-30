@@ -40,11 +40,37 @@ pub fn merge_entries_prefer_primary(
     primary: Vec<WallpaperEntry>,
     fallback: Vec<WallpaperEntry>,
 ) -> Vec<WallpaperEntry> {
+    let mut entries = dedup_by_date(fallback);
+    let primary = dedup_by_date(primary);
+    // The two Bing windows contain at most sixteen rows. A scan is cheaper
+    // for those and the small, bundled set of corrections.
+    if primary.len() <= 16 {
+        merge_recent(&mut entries, primary);
+    } else {
+        merge_archive(&mut entries, primary);
+    }
+    entries.sort_by_key(|entry| std::cmp::Reverse(entry.date));
+    entries
+}
+
+fn merge_recent(rows: &mut Vec<WallpaperEntry>, primary: Vec<WallpaperEntry>) {
+    for entry in primary {
+        let same_image =
+            image_key(&entry).and_then(|key| rows.iter().position(|r| image_key(r) == Some(key)));
+        let index = same_image.or_else(|| rows.iter().position(|r| r.date == entry.date));
+        match index {
+            Some(i) if rows[i].date == entry.date => rows[i] = entry,
+            Some(_) => {}
+            None => rows.push(entry),
+        }
+    }
+}
+
+fn merge_archive(entries: &mut Vec<WallpaperEntry>, primary: Vec<WallpaperEntry>) {
     // A cached archive usually contains every bundled date. Scanning and
     // parsing all earlier URLs for each one delays the first scroll. Keep
     // row indices in the original input order until the final sort. The same
     // OHR can legitimately occur on more than one day.
-    let mut entries = dedup_by_date(fallback);
     let mut dates = HashMap::with_capacity(entries.len());
     let mut images: HashMap<String, BTreeSet<usize>> = HashMap::with_capacity(entries.len());
     for (index, entry) in entries.iter().enumerate() {
@@ -54,7 +80,7 @@ pub fn merge_entries_prefer_primary(
         }
     }
 
-    for entry in dedup_by_date(primary) {
+    for entry in primary {
         let key = image_key(&entry);
         if let Some(&index) = key.and_then(|k| images.get(k)?.first()) {
             if entries[index].date == entry.date {
@@ -80,9 +106,6 @@ pub fn merge_entries_prefer_primary(
             entries[index] = entry;
         }
     }
-
-    entries.sort_by_key(|entry| std::cmp::Reverse(entry.date));
-    entries
 }
 
 fn image_key(entry: &WallpaperEntry) -> Option<&str> {
@@ -256,25 +279,6 @@ mod tests {
 
     #[test]
     fn indexed_merge_matches_ordered_archive_rules() {
-        // Small independent reference matching the pre-index lookup order.
-        fn scan(
-            primary: Vec<WallpaperEntry>,
-            fallback: Vec<WallpaperEntry>,
-        ) -> Vec<WallpaperEntry> {
-            let mut rows = dedup_by_date(fallback);
-            for entry in dedup_by_date(primary) {
-                let same_image = image_key(&entry)
-                    .and_then(|key| rows.iter().position(|r| image_key(r) == Some(key)));
-                let index = same_image.or_else(|| rows.iter().position(|r| r.date == entry.date));
-                match index {
-                    Some(i) if rows[i].date == entry.date => rows[i] = entry,
-                    Some(_) => {}
-                    None => rows.push(entry),
-                }
-            }
-            rows.sort_by_key(|row| std::cmp::Reverse(row.date));
-            rows
-        }
         let start = NaiveDate::from_ymd_opt(2020, 1, 1).unwrap();
         let sample = |day, key: u32, order| WallpaperEntry {
             date: start + Days::new(day),
@@ -299,8 +303,14 @@ mod tests {
             let primary: Vec<_> = (0..96 - size)
                 .map(|i| sample(u64::from(draw() % 50), draw() % 22, i + 100))
                 .collect();
-            let expected = scan(primary.clone(), fallback.clone());
-            assert_eq!(merge_entries_prefer_primary(primary, fallback), expected);
+            let mut scan = dedup_by_date(fallback.clone());
+            let mut indexed = scan.clone();
+            let incoming = dedup_by_date(primary.clone());
+            merge_recent(&mut scan, incoming.clone());
+            merge_archive(&mut indexed, incoming);
+            assert_eq!(indexed, scan);
+            scan.sort_by_key(|r| std::cmp::Reverse(r.date));
+            assert_eq!(merge_entries_prefer_primary(primary, fallback), scan);
         }
     }
 

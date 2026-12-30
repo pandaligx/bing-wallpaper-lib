@@ -87,7 +87,7 @@ export function MotionViewer(props: {
   let attempt = 0;
   let live = true;
   let closeButton:import("nsh").ViewRef | undefined;
-  useDialogBackdrop(18);
+  useDialogBackdrop(8);
   effect(() => () => { live=false; attempt++; Motion.focus(0); });
   effect(() => {
     if (imagesSuspended()) return;

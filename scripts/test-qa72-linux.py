@@ -6,10 +6,10 @@ from PIL import Image, ImageChops, ImageStat
 assert os.getenv("RUNNER_ENVIRONMENT") == "github-hosted" and os.getenv("DISPLAY")
 def measure_blur():
     """Only the native NSH test fixture is varied. No package is rebuilt."""
-    entry = Path("desktop/App.tsx")
+    entry = Path("desktop/src/ui/PhotoViewer.tsx")
     test = Path("scripts/test-nsh-appearance.mjs")
     original, scenario = entry.read_bytes(), test.read_bytes()
-    before = b"filter: windowBlurRadius() ? "
+    before = b"useDialogBackdrop(8);"
     assert original.count(before) == 1
     samples = Path("target/gtk72")
     samples.mkdir(parents=True, exist_ok=True)
@@ -44,10 +44,10 @@ for (let round = 0; round < 6; round++) {
     try:
         test.write_text(steps)
         # Two warm/cold pairs in alternating order on the same native runner.
-        for i, mode in enumerate(["normal", "plain", "plain", "normal"]):
+        for i, mode in enumerate(["normal", "baseline18", "baseline18", "normal"]):
             cur = samples / f"{i}-{mode}"
             cur.mkdir()
-            entry.write_bytes(original if mode=="normal" else original.replace(before, b"filter: windowBlurRadius() > 128 ? "))
+            entry.write_bytes(original if mode=="normal" else original.replace(before, b"useDialogBackdrop(18);"))
             env = dict(os.environ, NSH_EVIDENCE_DIR=str(cur.resolve()), XDG_CURRENT_DESKTOP="GNOME")
             env.pop("BING_WALLPAPER_TEST_PROFILE",None)
             begin = time.monotonic()
