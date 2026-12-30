@@ -4,12 +4,13 @@
     {
       "id": "spotlight-5dcef84e148648e8e20d929f86c849955cc9469df40f077f7c7cf03562e3b726",
       "date": "2026-12-28",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8e2b73d5-4ada-cf5e-c624-110798985b64_desktop-b025_ds_eldwayenparkpismo_gettyimages-1169061464_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3046a116-453d-4924-f7da-29f5201a11d6_desktop-b025_ds_eldwayenparkpismo_gettyimages-1169061464_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
-        "CA"
+        "CA",
+        "CN"
       ],
       "title": "A perfect Pismo pit stop",
       "description": "If you're road tripping between San Francisco and Los Angeles, the quickest route is a long, inland stretch of I-5, but where's the fun in that? If you've got all day, the scenic route is the way to go – 800 kilometres of the beautiful Pacific Coast Highway connect the two biggest urban centres in the US state of California. Roadside attractions vary from Big Sur's stunning seaside cliffs to the dozens of charming beach communities lining the coast at sea level. This low-tide shot was taken at Eldwayen Ocean Park in the town of Pismo Beach, just a few blocks off the storied highway.",
@@ -19,11 +20,12 @@
     {
       "id": "spotlight-c9c75ada32bbdfe32d58dfdb5ad79d7a2b2aefc70ba928fc7d054f1421bb32eb",
       "date": "2026-12-24",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ad175f4c-19f8-5e0d-5d93-b57cc5633eaf_desktop-b023_ds_flamingosizmir_gettyimages-1275764822_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/39d1e181-4ba5-f264-043f-54ca0b0dfec5_desktop-b023_ds_flamingosizmir_gettyimages-1275764822_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
+        "HK",
         "TW"
       ],
       "title": "Windows 焦點",
@@ -148,13 +150,14 @@
     {
       "id": "spotlight-9bf06017f2e91f5aa176c23dfa00b2ce7529667b3bbcee5004e801e539af6b0f",
       "date": "2026-12-18",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1f598c96-67a1-7d52-f8a2-c39a35290306_desktop-b026_ds_miamiskyline_gettyimages-1023153642_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7a0498f6-34fe-6908-ec6f-2efdafbe9f37_desktop-b026_ds_miamiskyline_gettyimages-1023153642_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
         "CN",
         "MX",
+        "SE",
         "US"
       ],
       "title": "Schönes Miami",
@@ -431,6 +434,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "ES",
         "IN",
         "IT",
         "SE"
@@ -871,12 +875,13 @@
     {
       "id": "spotlight-1ee94a66f2f29105ddcd473c8b8248ebd98b5a408666e35c89fda57da35ddafe",
       "date": "2026-12-14",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4bb4ace8-9df2-c630-22eb-10bebe6e3077_desktop-b027_ds_mountlokinunavut_gettyimages-1458824610_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/57f2dfb9-9d91-3dcc-1926-9bd59798180b_desktop-b027_ds_mountlokinunavut_gettyimages-1458824610_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
         "BE",
+        "CN",
         "DE",
         "TW",
         "US"
@@ -1012,13 +1017,14 @@
     {
       "id": "spotlight-a4cb4c37380279e51f872d0d36d60c66261a132894b399cd3457f8c27e6ef08e",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8e877dd4-b4b4-ade7-ad3c-ebbb932804fb_desktop-b023_ds_paintedstorkindia_gettyimages-1368460815_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d5658b4d-ad5a-13ae-8902-4ca282c818e9_desktop-b023_ds_paintedstorkindia_gettyimages-1368460815_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CA",
         "CN",
         "FR",
+        "HK",
         "IT",
         "JP",
         "US"
@@ -1555,13 +1561,14 @@
     {
       "id": "spotlight-b2624a8c91cf2cfcadcb57d4b4692cf01f8c8cc2f115b04cf7a5b56bb0ee4e29",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/df05648b-b88d-b057-a98a-666af56ff2ec_desktop-b019_ds_commonmerganser_gettyimages-2185652772_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/449394f5-f7a8-d8bf-580e-56c9e13d6c0a_desktop-b019_ds_commonmerganser_gettyimages-2185652772_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
         "BR",
         "CN",
+        "FR",
         "IT",
         "JP",
         "KR",
@@ -1670,7 +1677,7 @@
       "title": "Windows Spotlight",
       "description": "Utforska världen i bilder på din egen dator. Läs mer om dagens bakgrundsbild eller välj en annan.",
       "copyright": "© ESA/Webb, NASA & CSA, A. Adamo (Stockholm University), G. Bortolini, and the FEAST JWST team",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/38ea51a3-7f68-f2ec-a179-6bc540029fda_desktop-b025_ds_dwarfgalaxies_nasa_54960149350_87a438fa86_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d8d983ca-de95-c1a2-0324-e1d7c274514d_desktop-b025_ds_dwarfgalaxies_nasa_54960149350_87a438fa86_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -1679,7 +1686,8 @@
         "ES",
         "IT",
         "NL",
-        "SE"
+        "SE",
+        "US"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
     },
@@ -2305,14 +2313,16 @@
     {
       "id": "spotlight-0d492b4265532ca7d631786cc2daea8ab1162e417deb8667e6264fbb63c72be8",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d982fffc-3aec-9df1-2710-9ec35e9031e8_desktop-b027_ds_laketengiznasa_nasa_gsfc_20171208_archive_e000280_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/04e6aa09-d22f-c10b-d325-715133faf2ee_desktop-b027_ds_laketengiznasa_nasa_gsfc_20171208_archive_e000280_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BR",
         "CA",
         "CN",
+        "HK",
         "IN",
+        "SE",
         "US"
       ],
       "title": "Laços com o céu",
@@ -2547,7 +2557,7 @@
       "title": "寂静的神圣建筑",
       "description": "西班牙帕伦苏埃拉圣尤拉利亚教堂 (Church of Santa Eulalia) 的残骸如骨架般耸立，散发着一种诡谲之美。该教堂建于 13 至 15 世纪，采用哥特式风格，曾是这座小镇的仪式中心。如今，其尖拱门和雉堞状的塔楼静静矗立，无声地见证着几个世纪以来的虔诚、衰落与变迁。自 19 世纪逐渐废弃后，这座教堂的建筑石材被拆取用于修建道路和其他公共工程。然而，其宏伟气势依然存在，仍能唤起近乎神圣的敬畏之情。",
       "copyright": "© mikhail mandrygin / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1c4a654a-bb62-eb5a-73e5-00a6efc577d0_desktop-b022_ds_santaeulaliaspain_shutterstock_324538172_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2cee2e5c-a5eb-c2d2-870a-091fc84e3843_desktop-b022_ds_santaeulaliaspain_shutterstock_324538172_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -2555,6 +2565,7 @@
         "CN",
         "DE",
         "FR",
+        "HK",
         "NZ",
         "US"
       ],
@@ -2976,12 +2987,13 @@
       "title": "Iceland's Niagara?",
       "description": "Springing from the massive Vatnajökull ice cap, the 110-mile Skjálfandafljót River tumbles in torrents at several mighty waterfalls. Arguably the most beautiful of these is Goðafoss—meaning either 'waterfall of the gods' or 'waterfall of the chieftain.' Here, the river plunges in a 100-foot-wide horseshoe into aquamarine waters 40 feet below. When they're gushing, the falls make a fine aerial view for fallen warriors being swooped to Valhalla—or for well-piloted drone cams.",
       "copyright": "© cristian negroni / pocstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3af432f4-d9af-b658-ae26-440f9b2aa93a_desktop-b018_ds_godafossaerial_pocstock-0000187348_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d43990b6-a742-3a26-9b23-f6496bf6fc20_desktop-b018_ds_godafossaerial_pocstock-0000187348_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BR",
         "CN",
+        "ES",
         "IN",
         "IT",
         "MX",
@@ -4354,6 +4366,7 @@
         "BE",
         "CA",
         "CN",
+        "ES",
         "IN",
         "NL",
         "TW",
@@ -4608,6 +4621,7 @@
         "BE",
         "CN",
         "DE",
+        "FR",
         "IN",
         "US"
       ],
@@ -4889,7 +4903,7 @@
       "title": "从灭绝边缘复苏",
       "description": "数以百万计的大角羊曾经漫步于美国西部：美洲原住民留下的岩画描绘了绵延不绝的大角羊群，刘易斯与克拉克在太平洋开拓之路上也常常能见到它们的踪影。过度捕猎和栖息地丧失使美国大角羊的数量一度锐减至 15,000 只，但如今已回升至约 70,000 只。最早开展的大角羊拯救工作就发生在亚利桑那州（图中这只大角羊拍摄于巨人柱国家公园）。1936 年，当地童子军发起了亚利桑那州首次大角羊保护行动，当时该州仅存约 150 只大角羊，如今已恢复到 6,000 只。",
       "copyright": "© Jason Savelsberg / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7f3a698b-cae4-0250-3513-088b79b36b1c_desktop-b021_ds_bighornsaguaronp_gettyimages-1307968914_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6eba27e3-b961-de41-0953-0d7626d64002_desktop-b021_ds_bighornsaguaronp_gettyimages-1307968914_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5318,7 +5332,7 @@
       "title": "不断变化的海岸",
       "description": "即使你曾幸运地造访过这个偏远之地，你可能也未必能从这张航拍图中立刻认出它，因为索塔文托海滩会在潮汐的作用下不断变化着形态。当海洋潮水达到最高水位时，前景中的平坦沙洲会隐没于波涛之下，但当潮水退至极低时，它们又会“生长”成一条绵延约 10 公里的沙滩海岸。因此，虽然富埃特文图拉岛的西南端到处都是广阔的沙滩和碧蓝的浅海，但你永远也不会看到这座加那利群岛地标呈现出完全相同的模样。",
       "copyright": "© Reinhard Schmid / Huber / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8db29ff0-95df-4d11-b36f-4da194299c42_desktop-b020_ds_sotaventofuerteventura_estockphoto_2500-325114-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2a683369-8925-b06c-ef36-302700532115_desktop-b020_ds_sotaventofuerteventura_estockphoto_2500-325114-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -6058,11 +6072,12 @@
       "title": "A bubbly bevvy's birthplace",
       "description": "The Veneto Region's name relates to its most famous locale, Venice, but we're in quite a different world than that city of canals and islets. Here in the region's uplands, just 30 miles north of Venice, the Prosecco Hills unfurl in a patchwork of vineyards and winding roads. This aerial view captures Val Bona, a prized corridor of the wine country where DOCG-certified Prosecco Superiore is born. The rolling terrain and temperate climate make this UNESCO-listed landscape ideal for cultivating Glera grapes—the sparkling soul of Italy's favorite fizz.",
       "copyright": "© Giovanni Simeone / Sime / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/edf2ba91-5f41-7d5d-114e-e31914480ac6_desktop-b022_ds_valbonavenetoitaly_estockphoto_2001-478256-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/37876690-9204-195d-5c75-fa8de205c1a5_desktop-b022_ds_valbonavenetoitaly_estockphoto_2001-478256-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "ES",
         "NL",
         "SE",
         "US",
@@ -6875,7 +6890,7 @@
       "title": "Amigos de conveniencia",
       "description": "Tanto si lo sabe como si no, este tiburón ballena está a punto de convertirse en el autobús interurbano de los peces que lo flanquean. A pesar de tener el siniestro apodo de “pegadores”, en realidad ni siquiera resultan molestos para el gigante de alta mar. De hecho, el vínculo entre las rémoras y otros peces mayores, como los tiburones, es un ejemplo clásico de simbiosis, ya sea en forma de comensalismo (en cuyo caso, un animal se beneficia de la relación y el otro no recibe ninguna ayuda ni perjuicio) o de mutualismo (en cuyo caso, ambos animales se benefician). En esta ocasión, la rémora obtiene su recompensa fijándose al animal mayor con una ventosa de su vientre, lo que le permite viajar gratis y ahorrar energía. También hay estudios que sugieren que la amistad no es unidireccional, sino que la acción de la ventosa podría ayudar a eliminar parásitos y piel muerta del tiburón.",
       "copyright": "© Jason Edwards / The Image Bank / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/76be06b2-8155-ee1e-a979-ad11a17b4ebe_desktop-b021_ds_whalesharkremora_gettyimages-452418213_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/92dae4be-ade4-0bc9-98c7-a96ed2701924_desktop-b021_ds_whalesharkremora_gettyimages-452418213_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -6883,6 +6898,7 @@
         "CN",
         "ES",
         "IN",
+        "SE",
         "US"
       ],
       "card": "860aa9215d20a162c34d7f65ec80c43e62570c5a628c2aaa8b3384a96a5fe521"
