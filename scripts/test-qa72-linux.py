@@ -1,7 +1,7 @@
 """Temporary desktop checks for the draft. The AppImage stays unmodified."""
 import hashlib, io, json, os, signal, subprocess as sp, sys, tempfile, time
 from pathlib import Path
-from PIL import Image, ImageChops, ImageStat
+from PIL import Image, ImageChops, ImageStat, ImageGrab
 
 assert os.getenv("RUNNER_ENVIRONMENT") == "github-hosted" and os.getenv("DISPLAY")
 def measure_blur():
@@ -72,6 +72,41 @@ if sys.argv[1:] == ["--gtk"]:
 
 image, out = (Path(s).resolve() for s in sys.argv[1:])
 out.mkdir(parents=True, exist_ok=True)
+
+# All runs use this same, disposable virtual X display. The official baseline
+# is checked against the locally verified, published 0.3.6 manifest.
+if "BWL_SAMPLE_ID" not in os.environ:
+    assert image.is_file() and not (out / "gallery-memory.jsonl").exists()
+    staging = Path(tempfile.mkdtemp(dir=os.environ["RUNNER_TEMP"], prefix="resident-"))
+    old = staging / "BingWallpaperLib-v0.3.6-linux-x86_64.AppImage"
+    url = "https://github.com/pandaligx/bing-wallpaper-lib/releases/download/v0.3.6/" + old.name
+    sp.run(["curl", "--fail", "--location", "--silent", "--show-error", "--proto", "=https",
+            "--proto-redir", "=https", "--max-time", "140", "--retry", "2", "--output", str(old), url],
+           timeout=450, check=True)
+    assert old.stat().st_size == 60340728
+    assert hashlib.sha256(old.read_bytes()).hexdigest() == "2b2a212b2da03b37cd6e398ce71b6dbb2d42aad7a111e12b665de0f6abbec184"
+    old.chmod(0o700)
+    # Reversing the order puts both sides on a cold and a warm display.
+    # An alternative GSK timeout is process-local and absent in the package.
+    for index, mode in enumerate(["standard", "stable", "short", "short", "stable", "standard"]):
+        selected = old if mode == "stable" else image
+        target = out if index == 0 else staging / str(index)
+        args = dict(os.environ, BWL_SAMPLE_ID=str(index), BWL_SAMPLE_MODE=mode)
+        args.pop("GSK_CACHE_TIMEOUT", None)
+        if mode == "short":
+            args["GSK_CACHE_TIMEOUT"] = "3"
+        print("Comparing", index, mode, flush=True)
+        sp.run([sys.executable, __file__, str(selected), str(target)], env=args, check=True, timeout=269)
+        if index:
+            with (out / "gallery-memory.jsonl").open("a") as log:
+                log.write((target / "gallery-memory.jsonl").read_text())
+    print("PASS native Linux cold/warm runs and long reclaim", flush=True)
+    sys.exit(0)
+
+sample = int(os.environ["BWL_SAMPLE_ID"])
+mode = os.environ["BWL_SAMPLE_MODE"]
+digest = hashlib.sha256(image.read_bytes()).hexdigest()
+
 profile = Path(tempfile.mkdtemp(dir=os.environ["RUNNER_TEMP"], prefix="scroll72-"))
 config = profile / "config/BingWallpaperLib"
 config.mkdir(parents=True)
@@ -101,7 +136,10 @@ def measure(phase, **timing):
     status = (proc/"status").read_text().splitlines()
     fields = {k:int(v.strip().split()[0]) for k,v in (s.split(":",1) for s in status)
               if k in {"VmRSS","RssAnon","Threads","VmHWM"}}
-    fields.update(phase=phase, fds=len(list((proc/"fd").iterdir())), **timing)
+    counters = (proc/"stat").read_text().rsplit(")", 1)[-1].split()
+    ticks = int(counters[11]) + int(counters[12])
+    fields.update(phase=phase, fds=len(list((proc/"fd").iterdir())), trial=sample, mode=mode, sha=digest,
+                  processMs=round(1000*ticks/os.sysconf("SC_CLK_TCK")), **timing)
     print(json.dumps(fields),flush=True)
     with (out/"gallery-memory.jsonl").open("a") as f:
         print(json.dumps(fields), file=f)
@@ -141,39 +179,57 @@ try:
         time.sleep(1.4)
         measure("up-"+str(i))
     before=shot("11-before-minimize")
-    # Sample the same process after image suspension, and again after the
-    # glibc worker has had time to release free pages. Stagger dwell times.
-    for index, dwell in enumerate((4.8, .22, 1.65, 4.8, 2.05, 4.8)):
+    # Observe a short absence, each idle tier and a pause longer than
+    # GTK 4.14's normal 15 second cache collection period.
+    pos = dict(line.split("=", 1) for line in run("xdotool", "getwindowgeometry", "--shell", hwnd).decode().splitlines() if "=" in line)
+    rx, ry, width, height = (int(pos[k]) for k in ("X", "Y", "WIDTH", "HEIGHT"))
+    field_rect = (rx+width//3, ry+height//5, rx+width-32, ry+height-110)
+    try:
+        test = ImageGrab.grab(bbox=field_rect, xdisplay=os.environ["DISPLAY"])
+        direct = max(ImageStat.Stat(test).stddev)>8
+    except (OSError,RuntimeError,ValueError,NotImplementedError):
+        direct = False
+    for index, dwell in enumerate((4.8, .22, 1.65, 4.8, 2.05, 4.8, 23.0)):
         run("xdotool","windowminimize",hwnd)
         started=time.monotonic()
         if dwell>4:
             time.sleep(2.05)
             measure("cache-"+str(index),hiddenMs=round(1000*(time.monotonic()-started)))
+        if index == 6:
+            for seconds in (5, 10, 16):
+                time.sleep(max(.001,seconds-(time.monotonic()-started)))
+                measure("long-"+str(seconds),hiddenMs=round(1000*(time.monotonic()-started)))
         time.sleep(max(.001,dwell-(time.monotonic()-started)))
         hidden=sp.run(["xdotool","search","--onlyvisible","--pid",str(pid),"--name","必应每日壁纸库"],stdout=sp.PIPE,timeout=5)
         assert hwnd not in hidden.stdout.decode().splitlines()
         measure("hidden-"+str(index),hiddenMs=round(1000*(time.monotonic()-started)))
+        if direct:
+            background = ImageGrab.grab(bbox=field_rect, xdisplay=os.environ["DISPLAY"])
+            blank = background.convert("RGB").resize((72,48))
         mapped=time.monotonic()
         run("xdotool","windowmap",hwnd)
         run("xdotool","windowactivate",hwnd)
         visible=None
         for probe in range(24):
             try:
-                raw=run("import","-silent","-window",hwnd,"png:-")
-                im=Image.open(io.BytesIO(raw)).convert("RGB")
+                if direct:
+                    field = ImageGrab.grab(bbox=field_rect, xdisplay=os.environ["DISPLAY"]).convert("RGB")
+                else:
+                    raw=run("import","-silent","-window",hwnd,"png:-")
+                    im=Image.open(io.BytesIO(raw)).convert("RGB")
+                    w,h=im.size
+                    field=im.crop((w//3,h//5,w-32,h-110))
             except (sp.CalledProcessError,OSError):
                 time.sleep(.08)
                 continue
-            w,h=im.size
-            field=im.crop((w//3,h//5,w-32,h-110))
-            if max(ImageStat.Stat(field).stddev)>8:
+            if max(ImageStat.Stat(field).stddev)>8 and (not direct or diff(blank,field.resize((72,48)))>4):
                 visible=round(1000*(time.monotonic()-mapped))
                 break
             time.sleep(.08)
         time.sleep(1.45)
         after=shot(f"12-restored-{index}")
         assert max(ImageStat.Stat(after).stddev)>8, "missing restored gallery"
-        measure("restored-"+str(index),firstTextureMs=visible)
+        measure("restored-"+str(index),firstTextureMs=visible,reader="xcb" if direct else "import")
         assert visible is not None,"no textured content after restoring"
     mouse(76, start_height-22,"click","1")
     time.sleep(1.5)

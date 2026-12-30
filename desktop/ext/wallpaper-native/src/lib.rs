@@ -283,11 +283,11 @@ impl Library {
         gallery_memory::apply(pixels, encoded);
         if megapixels == 0 {
             loader.clear();
-            Self::trim_images();
             motion::trim();
+            // Clear last. NSH 0.11.1's image budget already asks the system
+            // allocator to return free pages here on GNU/Linux.
+            Self::trim_images();
         }
-        #[cfg(all(target_os = "linux", target_env = "gnu"))]
-        gallery_memory::reclaim_idle_pages(megapixels == 0);
     }
 
     /// Reduce both LRU tiers for a short absence. A pressured host requests

@@ -72,65 +72,6 @@ pub(super) fn under_pressure() -> bool {
     false
 }
 
-// GTK and the decoders can leave large free spans in glibc after their
-// buffers are dropped. Only trim after a sustained absence, off the UI
-// thread. A restore invalidates both a sleeping and a queued worker.
-#[cfg(any(test, all(target_os = "linux", target_env = "gnu")))]
-mod idle_pages {
-    use std::sync::atomic::{AtomicU64, Ordering};
-
-    #[derive(Default)]
-    struct Epoch(AtomicU64);
-
-    impl Epoch {
-        fn advance(&self) -> u64 {
-            self.0.fetch_add(1, Ordering::Relaxed).wrapping_add(1)
-        }
-
-        fn current(&self, task: u64) -> bool {
-            self.0.load(Ordering::Relaxed) == task
-        }
-    }
-
-    #[cfg(all(target_os = "linux", target_env = "gnu"))]
-    pub(crate) fn viewport(suspended: bool) {
-        static EPOCH: Epoch = Epoch(AtomicU64::new(0));
-        let task = EPOCH.advance();
-        if !suspended {
-            return;
-        }
-        let Ok(runtime) = crate::runtime() else {
-            return;
-        };
-        runtime.spawn(async move {
-            tokio::time::sleep(std::time::Duration::from_millis(1800)).await;
-            if EPOCH.current(task) {
-                tokio::task::spawn_blocking(move || {
-                    if EPOCH.current(task) {
-                        // SAFETY: glibc's MT-safe hint only releases free pages.
-                        // No image, decoder or application pointer is passed in.
-                        unsafe { libc::malloc_trim(0) };
-                    }
-                });
-            }
-        });
-    }
-
-    #[test]
-    fn restoring_then_hiding_never_reuses_the_old_request() {
-        let epoch = Epoch::default();
-        let first = epoch.advance();
-        assert!(epoch.current(first));
-        epoch.advance();
-        assert!(!epoch.current(first));
-        let next = epoch.advance();
-        assert!(!epoch.current(first));
-        assert!(epoch.current(next));
-    }
-}
-#[cfg(all(target_os = "linux", target_env = "gnu"))]
-pub(super) use idle_pages::viewport as reclaim_idle_pages;
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -143,6 +84,39 @@ mod tests {
         assert_eq!(idle_limits(u32::MAX, host), idle_limits(16, host));
         assert_eq!(idle_limits(8, (128, 0)), (128, 0));
         assert_eq!(idle_limits(0, host), (0, 0));
+    }
+
+    #[test]
+    fn idle_tiers_evict_cold_cards_but_keep_shared_preview_until_last_release() {
+        use nsh_core::image::{Budget, MemoryCache};
+
+        // Use a private NSH budget so other gallery tests can run concurrently.
+        let host = (40 * MIB, 16 * MIB);
+        let pixels = Budget::new(host.0);
+        let cards = MemoryCache::new(&pixels);
+        drop(cards.insert("cold", 1, 4 * MIB));
+        let hero = cards.insert("shared", 2, 8 * MIB);
+        let (_, preview) = cards.get(&"shared").unwrap();
+
+        pixels.set_limit(idle_limits(16, host).0);
+        assert_eq!(pixels.used(), 12 * MIB);
+        pixels.set_limit(idle_limits(8, host).0);
+        assert!(cards.get(&"cold").is_none());
+        assert_eq!(pixels.used(), 8 * MIB);
+        pixels.set_limit(0);
+        pixels.clear();
+        drop(hero);
+        assert_eq!(pixels.used(), 8 * MIB);
+        drop(preview);
+        assert_eq!(pixels.used(), 0);
+
+        // A late decode cannot occupy the suspended cache. A new lease
+        // after restoring the viewport can be kept warm normally.
+        drop(cards.insert("late", 3, MIB));
+        assert!(cards.get(&"late").is_none());
+        pixels.set_limit(host.0);
+        drop(cards.insert("restored", 4, MIB));
+        assert_eq!(pixels.used(), MIB);
     }
 
     #[test]
