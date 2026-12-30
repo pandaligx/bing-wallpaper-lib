@@ -1,5 +1,38 @@
 import { expect, open, test } from "nsh/test";
 
+test("keeps keyboard focus on the same archive year when a newer year arrives", async () => {
+  let checks = 0;
+  const catalogue = ["2027-01-01", "2026-12-31", "2018-09-11"].map(date => ({
+    date, headline: date, description: "", thumbnail: "", preview: "",
+  }));
+  const app = await open("./App.tsx", {
+    width: 1100, height: 740, platform: "windows", reducedMotion: true, clock: {},
+    modules: { "wallpaper-native": {
+      "Library.catalogRevision": () => ++checks,
+      "Library.catalog": () => JSON.stringify(catalogue.slice(checks < 3 ? 1 : 0)),
+      "Library.source": "GitHub", "Library.refresh": "", "Library.favorites": "[]",
+      "Library.preferences": JSON.stringify({ auto_update_enabled: false, photo_motion: "off" }),
+    } },
+  });
+  const expanded = () => app.accessibility("year-2018")?.expanded;
+  await app.waitUntil(() => checks === 2);
+  await app.waitFor("year-2018");
+  await app.press("year-2018");
+  expect(expanded()).toBe(true);
+  await app.keyboard.press("left");
+  expect(expanded()).toBe(false);
+  await app.keyboard.press("right");
+  expect(expanded()).toBe(true);
+  await app.clock!.fastForward(30 * 60 * 1000 + 1);
+  await app.waitFor("year-2027");
+  expect(expanded()).toBe(true);
+  await app.keyboard.press("left");
+  expect(expanded()).toBe(false);
+  await app.keyboard.press("right");
+  expect(expanded()).toBe(true);
+  await app.waitFor("month-2018-09");
+});
+
 test("hides FPS by default and keeps the search button beside the language picker", async () => {
   let show: boolean | undefined;
   const settings = () => JSON.stringify({

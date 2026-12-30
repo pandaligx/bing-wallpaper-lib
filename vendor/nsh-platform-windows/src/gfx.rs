@@ -581,7 +581,7 @@ struct Wake {
     hwnd: isize,
 }
 
-/// Allow one extra frame of overlap with DWM while scrolling or resizing.
+/// Allow one extra frame of overlap with DWM for notched wheels or resizing.
 /// The carousel changes even without user input. Waiting for a fully static
 /// frame before taking the spare adds one refresh of latency to navigation.
 /// Keep the DXGI latency limit fixed and hold one real token between gestures.
@@ -591,9 +591,9 @@ struct IdleToken {
 }
 
 impl IdleToken {
-    fn moving(sizing: bool, scroll_age: Option<std::time::Duration>) -> bool {
+    fn moving(sizing: bool, notch_age: Option<std::time::Duration>) -> bool {
         // Cover a detent burst and the smooth-scroll tail without scheduling a timer.
-        sizing || scroll_age.is_some_and(|age| age < std::time::Duration::from_millis(300))
+        sizing || notch_age.is_some_and(|age| age < std::time::Duration::from_millis(300))
     }
 
     fn reserve(&self, wake: &Wake) -> bool {
@@ -1172,7 +1172,7 @@ impl SwapChain {
             && self.history.buffers == 4
             && self.shown
             && crate::window::shell(HWND(self.latency.wake.hwnd as *mut _)).is_some_and(|shell| {
-                !IdleToken::moving(shell.sizing.get(), shell.last_scroll.get().map(|t| t.elapsed()))
+                !IdleToken::moving(shell.sizing.get(), shell.last_notch.get().map(|t| t.elapsed()))
             })
     }
 

@@ -32,7 +32,7 @@ import { Library } from "wallpaper-native";
 import { imagesSuspended, motionHidden } from "../motion";
 import { Action, BackToTop, GlassAction } from "./Action";
 import { captionShade, GlassToolbar, glass, glassPress, PhotoLens } from "./Glass";
-import { requestTile, cancelPreviewTrim, releasePreview, thumbnailLookahead, Thumbnail } from "./Thumbnail";
+import { requestTile, cancelPreviewTrim, holdOriginal, thumbnailLookahead, Thumbnail } from "./Thumbnail";
 
 // Keep a stable media key and the intra-row offset. A day can have several
 // Spotlight images, so a date (or a row number after a refresh) is not enough.
@@ -426,6 +426,7 @@ export function Preview(props: { photo: Photo }) {
   const attempt = signal(0);
   const request = computed(() => ({ photo: props.photo, attempt: attempt() }));
   const assets = linkedSignal<PreviewAsset[]>(() => { void request(); return []; });
+  effect(() => holdOriginal(assets()[0]?.url ?? "", "preview"));
   const firstFrame = computed(() => {
     const { id, preview, thumbnail } = request().photo;
     return id ? Library.spotlightPoster(id) : thumbnail === preview ? "" : thumbnail;
@@ -482,7 +483,6 @@ export function Preview(props: { photo: Photo }) {
       current = false;
       clearTimeout(timer);
       if (id) Library.focusSpotlight("");
-      if (displayed) releasePreview(displayed);
     };
   });
   const item = () => props.photo;

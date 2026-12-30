@@ -72,6 +72,65 @@ pub(super) fn under_pressure() -> bool {
     false
 }
 
+// GTK and the decoders can leave large free spans in glibc after their
+// buffers are dropped. Only trim after a sustained absence, off the UI
+// thread. A restore invalidates both a sleeping and a queued worker.
+#[cfg(any(test, all(target_os = "linux", target_env = "gnu")))]
+mod idle_pages {
+    use std::sync::atomic::{AtomicU64, Ordering};
+
+    #[derive(Default)]
+    struct Epoch(AtomicU64);
+
+    impl Epoch {
+        fn advance(&self) -> u64 {
+            self.0.fetch_add(1, Ordering::Relaxed).wrapping_add(1)
+        }
+
+        fn current(&self, task: u64) -> bool {
+            self.0.load(Ordering::Relaxed) == task
+        }
+    }
+
+    #[cfg(all(target_os = "linux", target_env = "gnu"))]
+    pub(crate) fn viewport(suspended: bool) {
+        static EPOCH: Epoch = Epoch(AtomicU64::new(0));
+        let task = EPOCH.advance();
+        if !suspended {
+            return;
+        }
+        let Ok(runtime) = crate::runtime() else {
+            return;
+        };
+        runtime.spawn(async move {
+            tokio::time::sleep(std::time::Duration::from_millis(1800)).await;
+            if EPOCH.current(task) {
+                tokio::task::spawn_blocking(move || {
+                    if EPOCH.current(task) {
+                        // SAFETY: glibc's MT-safe hint only releases free pages.
+                        // No image, decoder or application pointer is passed in.
+                        unsafe { libc::malloc_trim(0) };
+                    }
+                });
+            }
+        });
+    }
+
+    #[test]
+    fn restoring_then_hiding_never_reuses_the_old_request() {
+        let epoch = Epoch::default();
+        let first = epoch.advance();
+        assert!(epoch.current(first));
+        epoch.advance();
+        assert!(!epoch.current(first));
+        let next = epoch.advance();
+        assert!(!epoch.current(first));
+        assert!(epoch.current(next));
+    }
+}
+#[cfg(all(target_os = "linux", target_env = "gnu"))]
+pub(super) use idle_pages::viewport as reclaim_idle_pages;
+
 #[cfg(test)]
 mod tests {
     use super::*;

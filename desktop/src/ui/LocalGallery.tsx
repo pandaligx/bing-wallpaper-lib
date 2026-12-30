@@ -9,7 +9,7 @@ import { Library } from "wallpaper-native";
 import { canApply, run, notify, reportError, smoothWheel, t } from "../preferences";
 import { LockScreenAction, WallpaperAction } from "./WallpaperAction";
 import { PhotoViewer } from "./PhotoViewer";
-import { imageQueue, cancelPreviewTrim, releasePreview } from "./Thumbnail";
+import { imageQueue, cancelPreviewTrim, holdOriginal } from "./Thumbnail";
 import { deleteLocalFiles, localDeletion, localFolder, page, scanLocalFiles, type LocalDeletion } from "../library";
 import { columns } from "./Gallery";
 import { imagesSuspended, motionHidden } from "../motion";
@@ -31,11 +31,11 @@ function LocalImage(props: {
   const failed = linkedSignal<boolean>(() => { void request(); return false; });
   const decoded = linkedSignal<boolean>(() => { void src(); return false; });
   let onImageError = () => {};
+  if (props.preview) effect(() => holdOriginal(src(), "preview"));
 
   effect(() => {
     const { name, preview, revision, folder } = request();
     let visible = true,
-      original = "",
       timer: ReturnType<typeof setTimeout> | undefined;
     let cancel: (() => void) | undefined;
     if (imagesSuspended() || !name || !folder || (!preview && motionHidden())) return;
@@ -64,7 +64,6 @@ function LocalImage(props: {
           if (!visible) return;
           if (data == null) props.missing();
           else {
-            if (preview) original = data;
             failed.set(false);
             src.set(data);
           }
@@ -78,7 +77,6 @@ function LocalImage(props: {
       visible = false;
       clearTimeout(timer);
       cancel?.();
-      if (original) releasePreview(original);
     };
   });
   return (

@@ -1,6 +1,6 @@
 import { createMotion, effect, Image, signal, View } from "nsh";
 import { Library } from "wallpaper-native";
-import { requestTile, releaseCarousel } from "./Thumbnail";
+import { requestTile, holdOriginal } from "./Thumbnail";
 import { photoMotion } from "../preferences";
 import { photoKey, type Photo } from "../library";
 import { Text } from "./Text";
@@ -10,6 +10,9 @@ export function CarouselImage(props: { photo: Photo; side?: boolean; shown?: (ph
   const layers = [signal<Photo | null>(null), signal<Photo | null>(null)];
   const sources = [signal(""), signal("")];
   const details = [signal(""), signal("")];
+  if (!props.side) for (const slot of [0, 1]) {
+    effect(() => holdOriginal(layers[slot]()?.id ? details[slot]() : sources[slot](), "hero"));
+  }
   const active = signal(-1);
   const blend = createMotion({ initial: { opacity: 0 } });
   const reveal = createMotion({ initial: { opacity: 0 } });
@@ -30,9 +33,7 @@ export function CarouselImage(props: { photo: Photo; side?: boolean; shown?: (ph
     if (front >= 0 && layers[front]() && photoKey(layers[front]()!) === photoKey(wanted) && uri(layers[front]()!) === uri(wanted)) return;
     const next = front === 0 ? 1 : 0;
     loading = next;
-    const old = details[next]();
     details[next].set("");
-    if (old) setTimeout(() => releaseCarousel(old), 0);
     layers[next].set(wanted);
     const id = wanted.id;
     if (!id) { show(next, uri(wanted)); return; }
@@ -107,10 +108,6 @@ export function CarouselImage(props: { photo: Photo; side?: boolean; shown?: (ph
   });
   effect(() => () => {
     mounted = false;
-    if (!props.side) for (const source of details) {
-      const url = source();
-      if (url.startsWith("file:")) releaseCarousel(url);
-    }
     blend.stop();
     reveal.stop();
   });

@@ -286,6 +286,8 @@ impl Library {
             Self::trim_images();
             motion::trim();
         }
+        #[cfg(all(target_os = "linux", target_env = "gnu"))]
+        gallery_memory::reclaim_idle_pages(megapixels == 0);
     }
 
     /// Reduce both LRU tiers for a short absence. A pressured host requests

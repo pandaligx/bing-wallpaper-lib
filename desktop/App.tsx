@@ -658,7 +658,7 @@ function App() {
                 {t("Archive")}
               </Text>
               <View class="px-2">
-                <Each of={index()}>
+                <Each of={index()} key={group => group[0]}>
                   {(group) => <ArchiveYear year={group()[0]} months={group()[1]} />}
                 </Each>
               </View>

@@ -25,27 +25,50 @@ function trimThumbnails() {
 }
 let previewTrim: ReturnType<typeof setTimeout> | undefined;
 let previewGeneration = 0;
-export function releaseCarousel(url: string) {
-  // A rotating cover must not flush unrelated rows on Linux every four seconds.
-  if (url && !imagesSuspended() && !recent.has(url)) releaseOne(url);
-}
 export function cancelPreviewTrim() {
   ++previewGeneration;
   clearTimeout(previewTrim);
   previewTrim = undefined;
 }
-export function releasePreview(url: string) {
-  const generation = previewGeneration;
-  // Let the Image relinquish its lease before asking Windows for a precise
-  // eviction. Never run an older global trim over a newly opened preview.
-  setTimeout(() => {
-    if (!url || recent.has(url) || imagesSuspended() || releaseOne(url) || generation !== previewGeneration) return;
-    clearTimeout(previewTrim);
-    previewTrim = setTimeout(() => {
-      if (generation === previewGeneration && !motionHidden() && !imagesSuspended()) Library.trimImages();
-      previewTrim = undefined;
-    }, 180);
-  }, 0);
+
+// The hero, a card and a preview can share one decoded source. The Windows
+// host removes *all* size variants, even those still leased by another Image.
+function pin(url: string) {
+  visible.set(url, (visible.get(url) ?? 0) + 1);
+  return () => {
+    const count = visible.get(url) ?? 1;
+    if (count === 1) visible.delete(url);
+    else visible.set(url, count - 1);
+    trimThumbnails();
+  };
+}
+const retiring = new Map<string, ReturnType<typeof setTimeout>>();
+export function holdOriginal(url: string, owner: "hero" | "preview") {
+  if (!url) return;
+  const unpin = pin(url);
+  const pending = retiring.get(url);
+  if (pending !== undefined) {
+    clearTimeout(pending);
+    retiring.delete(url);
+  }
+  return () => {
+    unpin();
+    if (visible.has(url) || recent.has(url)) return;
+    const generation = previewGeneration;
+    // Unmount the Image before releasing it. A new owner in the same tick
+    // cancels retirement, including when navigating back to this URI.
+    retiring.set(url, setTimeout(() => {
+      retiring.delete(url);
+      if (visible.has(url) || recent.has(url) || imagesSuspended() || releaseOne(url)) return;
+      // Portable hosts have an idle LRU. Never flush it for hero rotation.
+      if (owner === "hero" || generation !== previewGeneration) return;
+      clearTimeout(previewTrim);
+      previewTrim = setTimeout(() => {
+        if (generation === previewGeneration && !motionHidden() && !imagesSuspended()) Library.trimImages();
+        previewTrim = undefined;
+      }, 180);
+    }, 0));
+  };
 }
 // A virtual row can return several times per second. A decoded disk tile
 // already in the LRU needs neither another base64 poster nor a Rust round trip.
@@ -170,16 +193,11 @@ function DecodedThumbnail(props: { src: string; spotlightId?: string; fade?: boo
     // Inline Linux posters have no per-URL cache handle. Do not retain 120
     // base64 strings in addition to the native byte-limited pixel cache.
     if (!url || url.startsWith("data:")) return;
-    visible.set(url, (visible.get(url) ?? 0) + 1);
+    const unpin = pin(url);
     recent.delete(url);
     recent.add(url);
     trimThumbnails();
-    return () => {
-      const count = visible.get(url) ?? 1;
-      if (count === 1) visible.delete(url);
-      else visible.set(url, count - 1);
-      trimThumbnails();
-    };
+    return unpin;
   });
   function decoded() {
     const id = props.spotlightId, file = src();

@@ -1,5 +1,52 @@
 import { expect, open, test } from "nsh/test";
 
+for (const scenario of ["reuse", "hero", "portable"] as const) {
+  test("retires only unused preview pixels · " + scenario, async () => {
+    const image = (color: string) => "data:image/svg+xml," + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="36"><rect width="64" height="36" fill="' + color + '"/></svg>');
+    const shared = image("green");
+    const pictures = [scenario === "hero" ? shared : "", shared, scenario === "portable" ? image("blue") : shared];
+    const items = pictures.map((preview, i) => ({
+      date: "2026-12-0" + (3 - i), headline: "Forest " + i, description: "", credit: "Photo " + i, thumbnail: "", preview,
+    }));
+    let releases = 0, trims = 0;
+    const app = await open("./App.tsx", {
+      platform: scenario === "portable" ? "linux" : "windows",
+      width: 1050, height: 720, reducedMotion: true, clock: {},
+      modules: { "wallpaper-native": {
+        "Library.source": "", "Library.catalog": JSON.stringify(items), "Library.favorites": "[]",
+        "Library.preferences": JSON.stringify({ photo_motion: "off", wallpaper_target: {} }),
+        "Library.releaseImage": scenario === "portable" ? false : (url: string) => {
+          if (url === shared) releases++;
+          return true;
+        },
+        "Library.trimImages": () => { trims++; },
+      } },
+    });
+    await app.waitFor("photo-" + items[1].date);
+    await app.press("photo-" + items[1].date);
+    await app.waitUntil(() => app.texts().includes("Photo 1"));
+    await app.clock!.runFor(35);
+    await app.keyboard.press("right");
+    await app.waitUntil(() => app.texts().includes("Photo 2"));
+    await app.clock!.runFor(20);
+    await app.clock!.runFor(250);
+    expect(releases).toBe(0);
+    expect(trims).toBe(0);
+    await app.keyboard.press("escape");
+    await app.waitFor("close-preview", { state: "gone" });
+    await app.clock!.runFor(20);
+    await app.clock!.runFor(250);
+    expect(releases).toBe(scenario === "reuse" ? 1 : 0);
+    expect(trims).toBe(scenario === "portable" ? 1 : 0);
+    if (scenario === "hero") {
+      await app.press("nav-settings");
+      await app.clock!.runFor(250);
+      expect(releases).toBe(1);
+    }
+  });
+}
+
 test("switches catalogues and previews two Spotlight originals collected on the same date", async () => {
   const date = "2026-12-03";
   const first = "spotlight-" + "a".repeat(64), second = "spotlight-" + "b".repeat(64);

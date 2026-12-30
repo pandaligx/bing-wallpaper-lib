@@ -96,12 +96,12 @@ def shot(name):
     return snap.crop((w//3, h//5, w-32, h-110)).resize((72,48))
 def diff(a,b):
     return round(sum(ImageStat.Stat(ImageChops.difference(a,b)).mean)/3,1)
-def measure(phase):
+def measure(phase, **timing):
     assert child.poll() is None
     status = (proc/"status").read_text().splitlines()
     fields = {k:int(v.strip().split()[0]) for k,v in (s.split(":",1) for s in status)
               if k in {"VmRSS","RssAnon","Threads","VmHWM"}}
-    fields.update(phase=phase, fds=len(list((proc/"fd").iterdir())))
+    fields.update(phase=phase, fds=len(list((proc/"fd").iterdir())), **timing)
     print(json.dumps(fields),flush=True)
     with (out/"gallery-memory.jsonl").open("a") as f:
         print(json.dumps(fields), file=f)
@@ -141,18 +141,40 @@ try:
         time.sleep(1.4)
         measure("up-"+str(i))
     before=shot("11-before-minimize")
-    run("xdotool","windowminimize",hwnd)
-    time.sleep(4)
-    hidden=sp.run(["xdotool","search","--onlyvisible","--pid",str(pid),"--name","必应每日壁纸库"],stdout=sp.PIPE,timeout=5)
-    assert hwnd not in hidden.stdout.decode().splitlines()
-    measure("minimized")
-    run("xdotool","windowmap",hwnd)
-    time.sleep(.5)
-    run("xdotool","windowactivate",hwnd)
-    time.sleep(2)
-    after=shot("12-restored")
-    assert max(ImageStat.Stat(after).stddev)>8, "missing restored gallery"
-    measure("restored")
+    # Sample the same process after image suspension, and again after the
+    # glibc worker has had time to release free pages. Stagger dwell times.
+    for index, dwell in enumerate((4.8, .22, 1.65, 4.8, 2.05, 4.8)):
+        run("xdotool","windowminimize",hwnd)
+        started=time.monotonic()
+        if dwell>4:
+            time.sleep(2.05)
+            measure("cache-"+str(index),hiddenMs=round(1000*(time.monotonic()-started)))
+        time.sleep(max(.001,dwell-(time.monotonic()-started)))
+        hidden=sp.run(["xdotool","search","--onlyvisible","--pid",str(pid),"--name","必应每日壁纸库"],stdout=sp.PIPE,timeout=5)
+        assert hwnd not in hidden.stdout.decode().splitlines()
+        measure("hidden-"+str(index),hiddenMs=round(1000*(time.monotonic()-started)))
+        mapped=time.monotonic()
+        run("xdotool","windowmap",hwnd)
+        run("xdotool","windowactivate",hwnd)
+        visible=None
+        for probe in range(24):
+            try:
+                raw=run("import","-silent","-window",hwnd,"png:-")
+                im=Image.open(io.BytesIO(raw)).convert("RGB")
+            except (sp.CalledProcessError,OSError):
+                time.sleep(.08)
+                continue
+            w,h=im.size
+            field=im.crop((w//3,h//5,w-32,h-110))
+            if max(ImageStat.Stat(field).stddev)>8:
+                visible=round(1000*(time.monotonic()-mapped))
+                break
+            time.sleep(.08)
+        time.sleep(1.45)
+        after=shot(f"12-restored-{index}")
+        assert max(ImageStat.Stat(after).stddev)>8, "missing restored gallery"
+        measure("restored-"+str(index),firstTextureMs=visible)
+        assert visible is not None,"no textured content after restoring"
     mouse(76, start_height-22,"click","1")
     time.sleep(1.5)
     shot("13-settings")
