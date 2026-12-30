@@ -137,14 +137,16 @@ const cursor = signal(0),
 
 function App() {
   const win = currentWindow();
-  // NSH draws Windows caption buttons above the view tree. Give the whole
-  // caption to the preview while its own close button owns that corner.
-  // Changing the current photo must not rebuild the window or its toolbar.
+  // Win32 and GTK place their window controls above the view tree. Give
+  // that corner to the preview for its entire lifetime, including navigation.
+  // Keep the hidden title bar and its height to avoid remapping the window.
   const previewing = computed(() => !!selected() || !!viewer() || !!localPreview());
   let captionHidden = false;
   effect(() => {
     const next = previewing();
-    if (next === captionHidden || Library.hostOs() !== "windows") return;
+    if (next === captionHidden) return;
+    const host = Library.hostOs();
+    if (host !== "windows" && host !== "linux") return;
     captionHidden = next;
     win.set({ titleBar: { style: "hidden", height: 32, controls: next ? "app" : "system" } });
   });

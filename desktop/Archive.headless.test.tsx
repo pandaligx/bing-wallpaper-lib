@@ -16,6 +16,7 @@ for (const scenario of ["reuse", "hero", "portable"] as const) {
       modules: { "wallpaper-native": {
         "Library.source": "", "Library.catalog": JSON.stringify(items), "Library.favorites": "[]",
         "Library.preferences": JSON.stringify({ photo_motion: "off", wallpaper_target: {} }),
+        "Library.hostOs": scenario === "portable" ? "linux" : "windows",
         "Library.releaseImage": scenario === "portable" ? false : (url: string) => {
           if (url === shared) releases++;
           return true;

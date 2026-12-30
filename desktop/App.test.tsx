@@ -307,7 +307,9 @@ test("opens a dated preview, archive month, favorites, downloads, local gallery 
 test("restores the Linux preview when a second dialog closes", async () => {
   const app = await open("./App.tsx", {
     platform: "linux", width: 900, height: 660,
-    modules: { "wallpaper-native": { "Library.trayAvailable": false, "Library.opaqueMaterials": false, "Library.source": "" } },
+    modules: { "wallpaper-native": {
+      "Library.hostOs": "linux", "Library.trayAvailable": false, "Library.opaqueMaterials": false, "Library.source": "",
+    } },
   });
   await app.waitFor("latest-photo");
   await app.window("main").pressClose();
@@ -323,6 +325,10 @@ test("restores the Linux preview when a second dialog closes", async () => {
   await app.waitFor("close-preview");
   await app.press("close-preview");
   await app.waitFor("close-preview", { state: "gone" });
+  await app.window("main").pressClose();
+  await app.waitFor("cancel-exit");
+  await app.press("cancel-exit");
+  await app.waitFor("exit-prompt", { state: "gone" });
   await app.press("nav-downloads");
   await app.waitFor("batch-all");
 });
