@@ -65,11 +65,17 @@ def click(point):
     subprocess.run(["xdotool", "mousemove", "--window", window, str(x), str(y), "click", "1"], check=True)
 
 
+def has_spotlight_count(words):
+    return any(re.sub(r"[^0-9]", "", token) == str(count) for token in words)
+
+
 tab_box = (12, 25, 204, 220)
-tabs = find("01-home", tab_box, lambda w: "spotlight" in w)
+tabs = find("01-home", tab_box, lambda w: "spotlight" in w and has_spotlight_count(w))
 click(tabs["spotlight"])
-year = oldest[:4]
-sidebar = find("02-spotlight", (0, 25, 212, 730), lambda w: year in w and any(re.sub(r"[^0-9]", "", t) == str(count) for t in w))
+# Both collections always show their own counts. Only Home's badge changes
+# when the selection takes effect. Never take year coordinates from Bing.
+home_row = (12, 40, 204, 76)
+find("02-spotlight", home_row, lambda w: "home" in w and has_spotlight_count(w))
 # In this fixed 1160-DIP window the first card begins at (222, 466).
 # Sample only its top-right corner; the pointer and caption are outside it.
 corner = (441, 470, 521, 506)
@@ -95,6 +101,9 @@ print("PASS: native Spotlight hover paints the resolution badge and mouse leave 
 subprocess.run(["xdotool", "mousemove", "--window", window, "620", "505", "click", "--repeat", "14", "5"], check=True)
 scrolled = find("03-scrolled", tab_box, lambda w: "spotlight" in w)
 assert abs(scrolled["spotlight"][1] - tabs["spotlight"][1]) <= 2, "Source selector moved with the gallery"
+year = oldest[:4]
+archive_box = (0, 245, 198, 730)
+sidebar = find("03-year", archive_box, lambda w: year in w, scroll_at=(110, 650))
 click(sidebar[year])
 month = calendar.month_name[int(oldest[5:7])].lower()
 # The current year stays expanded. Its March can be visible before the
@@ -103,7 +112,7 @@ def oldest_month_visible(words):
     return year in words and month in words and words[month][1] > words[year][1]
 
 
-months = find("03-expanded", (0, 245, 198, 730), oldest_month_visible, scroll_at=(110, 650))
+months = find("03-expanded", archive_box, oldest_month_visible, scroll_at=(110, 650))
 click(months[month])
 find("04-month", (170, 22, 780, 750), lambda w: any(oldest in re.sub(r"[^0-9-]", "", s) for s in w))
 # A date label alone previously passed on an entirely empty grid. Inspect the
