@@ -238,7 +238,7 @@ export function Settings() {
             <View class="flex-row items-center gap-2">
               <FieldLabel label={t("Font size")} />
               <FontSizeSlider label={t("Font size")} save={(size) => save({ ui_font_size: size })} />
-              <Text class="text-xs text-muted-foreground">{uiFontSize()}</Text>
+              <Text testID="font-size-value" class="text-xs text-muted-foreground">{uiFontSize()}</Text>
             </View>
           </SettingsGroup>
           <SettingsGroup id="group-storage" icon="hard-drive" label={t("Storage")}>

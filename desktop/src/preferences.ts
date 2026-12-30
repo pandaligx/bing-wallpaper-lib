@@ -53,6 +53,11 @@ const keys =
 keys.push("Speed", "Remaining");
 export const monthNames = "January February March April May June July August September October November December".split(" ");
 const extras: Record<string, string[]> = {
+  // Compact sidebar copy. The control keeps its full accessible name.
+  "Bing": ["必应壁纸", "Bing 壁紙", "Bing 배경", "Обои Bing", "Fonds Bing"],
+  "Spotlight": ["聚焦壁纸", "スポットライト", "추천 배경", "Обои Spotlight", "À la une"],
+  "Live": ["动态壁纸", "ライブ壁紙", "라이브 배경", "Живые обои", "Fonds animés"],
+  "Downloads": ["下载中心", "ダウンロード", "다운로드", "Загрузки", "Téléchargements"],
   ...motionLabels,
   "Start date": ["开始日期", "開始日", "시작일", "Дата начала", "Date de début"],
   "End date": ["结束日期", "終了日", "종료일", "Дата окончания", "Date de fin"],

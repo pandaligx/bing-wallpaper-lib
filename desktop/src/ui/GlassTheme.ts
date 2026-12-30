@@ -94,6 +94,7 @@ function palette(night: boolean, solid: boolean) {
     floating: { ...pane(opaque ? base : mist, base, elevated), backdropFilter: opaque ? undefined : "blur(16px) saturate(145%)" },
     popup: { ...pane(opaque ? base : popupFill, base, elevated), backdropFilter: opaque ? undefined : "blur(16px) saturate(145%)" },
     dialog: pane(opaque ? base : night ? "#1f2736c9" : "#f4f8ffda", base, edge, lit(night ? "#e1f2ff2b" : "#ffffffae", night ? "#719ee414" : "#adcfff2b")),
+    calendarBase: {backgroundColor: base},
     dialogShell: {backgroundColor: "transparent", boxShadow: night ? "0 10px 32px #00000061" : "0 10px 32px #1c335b33"},
     dialogAction: pane(night ? "#cce6ff20" : "#ffffff99", night ? "#414956" : "#e2e9f3"),
     scrim: { ...(!solid && {backdropFilter:"blur(9px)"}), backgroundColor: solid ? (night ? "#18181b" : "#55555a") : night ? "#050b154d" : "#15243638" },

@@ -545,13 +545,15 @@ function App() {
   });
   const narrow = () => windowSize().width < 800;
   const expandedRail = () => (narrow() ? drawer() : !sidebarCollapsed());
-  const sidebarWidth = () =>
-    expandedRail()
-      ? Math.min(
-          windowSize().width * 0.42,
-          Math.max(166, Math.min(260, t("Bing Wallpaper Library").length * uiFontSize() * 0.58 + 56)),
-        )
-      : 46;
+  // CJK glyphs usually occupy a full em. Leave room for the rail icon
+  // and counts without changing width each time a download completes.
+  const preferredRail = computed(() => {
+    const size = uiFontSize();
+    const span = (text:string) => Array.from(text).reduce((n,c) => n + (c >= "\u2e80" ? 1 : 0.58), 0) * size;
+    return Math.min(272, Math.ceil(Math.max(166, span(t("Bing Wallpaper Library")) + 56,
+      span(t("Downloads")) + 94, span(t("Live")) + 76 + 3 * size, span(t("Spotlight")) + 76 + 2 * size)));
+  });
+  const sidebarWidth = () => expandedRail() ? Math.min(windowSize().width * 0.42, preferredRail()) : 46;
   const brand = Library.brandIcon();
   // Let a long translation occupy the full content width under the title bar
   // when navigation, the FPS counter and the OS caption buttons share a narrow window.
@@ -623,15 +625,16 @@ function App() {
                   <Each of={["bing", "spotlight"] as const}>{(kind) =>
                     <Action navigation row id={"collection-" + kind()} wrapLabel count={kind() === "bing" ? bingTotal() : catalog().length - bingTotal()}
                       label={t(kind() === "bing" ? "Bing wallpapers" : "Spotlight wallpapers")}
+                      shortLabel={t(kind() === "bing" ? "Bing" : "Spotlight")}
                       selected={page() === "home" && collection() === kind()}
                       press={() => go("home", "", kind())} />
                   }</Each>
-                  <Action navigation row id="collection-motion" count={directorySize()} wrapLabel label={t("Live wallpapers")} selected={page() === "motion"}
+                  <Action navigation row id="collection-motion" count={directorySize()} wrapLabel label={t("Live wallpapers")} shortLabel={t("Live")} selected={page() === "motion"}
                     press={() => go("motion")} />
                 </View>
               </If>
               <If when={!expandedRail() || !homeExpanded()}>
-                <Action navigation row={expandedRail()} id="nav-motion" count={expandedRail() ? directorySize() : undefined} icon="video-frame" label={t("Live wallpapers")}
+                <Action navigation row={expandedRail()} id="nav-motion" count={expandedRail() ? directorySize() : undefined} icon="video-frame" wrapLabel shortLabel={t("Live")} label={t("Live wallpapers")}
                   selected={page() === "motion"} press={() => go("motion")} />
               </If>
               <Each of={destinations.slice(1, 4)}>
@@ -643,6 +646,8 @@ function App() {
                     id={"nav-" + entry().key}
                     selected={page() === entry().key}
                     label={t(entry().label)}
+                    shortLabel={entry().key === "downloads" ? t("Downloads") : undefined}
+                    wrapLabel
                     press={() => go(entry().key)}
                   />
                 )}

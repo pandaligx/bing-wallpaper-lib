@@ -76,6 +76,9 @@ test("lifts the font slider lens during a drag and saves its native value on rel
   const nativeThumb = app.layout("role:adjustable[Font size]")!;
   expect(Math.abs(thumb.x - nativeThumb.x)).toBeLessThan(1);
   expect(Math.abs(thumb.width - nativeThumb.width)).toBeLessThan(1);
+  const value = app.layout("font-size-value")!;
+  // The expanded thumb reaches 20 px past either end of the track.
+  expect(value.x - (track.x + track.width) >= 22).toBe(true);
   expect(nativeThumb.width).toBe(24);
   expect(nativeThumb.height).toBe(16);
   expect(size).toBe(12);

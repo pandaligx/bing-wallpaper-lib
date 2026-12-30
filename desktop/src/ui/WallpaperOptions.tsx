@@ -115,7 +115,9 @@ function thumbLift(kind: "slider" | "switch") {
 
 export function FontSizeSlider(props: { label: string; save: (size: number) => void }) {
   const { lens, scale, face, press } = thumbLift("slider");
-  return <View class="h-8 justify-center" style={{ width: 120 }}
+  // The native thumb is centered on each endpoint. Its glass face
+  // expands to 40 px under a finger, so reserve space outside the track.
+  return <View class="mx-4 h-8 shrink justify-center" style={{ width: 120 }}
     onTouchStartCapture={() => press(true)} onTouchEndCapture={() => press(false)}
     onTouchCancelCapture={() => press(false)}>
     <Slider testID="font-size" min={10} max={20} step={1} value={uiFontSize()}

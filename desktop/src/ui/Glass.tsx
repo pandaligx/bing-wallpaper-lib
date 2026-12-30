@@ -41,7 +41,7 @@ export function GlassDialog(props: DialogProps & { accessibilityLabel: string })
   const radius = () => alert() ? radii.alert : radii.sheet;
   return <Dialog {...props} animation={reduceMotion() ? "none" : props.animation ?? "fade"} style={[
     alert() ? { width: Math.min(300 * uiFontSize() / 12, windowSize().width - 32) } : undefined,
-    props.style, { ...glass("dialogShell"), borderRadius: radius() },
+    glass("dialogShell"), props.style, { borderRadius: radius() },
   ]}>
     <GlassFace radius={radius()} finish="dialog" refraction={false} />
     {props.children}

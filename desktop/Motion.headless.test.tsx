@@ -90,6 +90,8 @@ test("Live covers follow the viewport instead of fetching every mounted cell", a
   await app.waitUntil(()=>requests.includes("home-0"));
   await app.wait(180);
   expect(requests.includes("home-8")).toBe(true);
+  // Three columns at this size. Give the first two rows the first batch.
+  expect(requests.slice(0,6).sort()).toEqual(items("home").slice(0,6).map(v=>v.slug));
   expect(requests.length<=24).toBe(true);
   expect(requests.includes("home-47")).toBe(false);
   await app.scroll("motion-grid",12000);

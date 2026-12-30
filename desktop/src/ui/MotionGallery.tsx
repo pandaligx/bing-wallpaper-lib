@@ -132,7 +132,7 @@ function CardsHeader(props: Shortcuts & { width:number; stale:boolean; busy:bool
   </View>;
 }
 
-function MotionTile(props: { item:VideoCard; nearby:boolean; open:(card:VideoCard, opener?:ViewRef)=>void; revision:number }) {
+function MotionTile(props: { item:VideoCard; nearby:boolean; leading:()=>boolean; open:(card:VideoCard, opener?:ViewRef)=>void; revision:number }) {
   const current = computed(() => cardId(props.item));
   // A scroll can change both ends of the range without moving this card
   // out of it. Keep the same in-flight request across those notifications.
@@ -149,8 +149,8 @@ function MotionTile(props: { item:VideoCard; nearby:boolean; open:(card:VideoCar
     let started = false;
     // Ignore cells that only fly by during a fling. Cancellation stops both
     // outstanding transfers and requests still waiting for a network slot.
-    const timer = setTimeout(() => {
-      if (loaded === item && loadedRevision === revision && image() && !missing()) return;
+    const start = () => {
+      if (!live || (loaded === item && loadedRevision === revision && image() && !missing())) return;
       started = true;
       void Motion.poster(id, item.localKey || item.slug, item.cover).then(src => {
         started = false;
@@ -161,6 +161,13 @@ function MotionTile(props: { item:VideoCard; nearby:boolean; open:(card:VideoCar
           missing.set(false);
         }
       }).catch(() => { started = false; if (live) missing.set(true); });
+    };
+    // Let the first two rows enter the transfer queue before overscan.
+    // Read direction when the tile settles, without restarting on every row.
+    let timer = setTimeout(() => {
+      if (!live) return;
+      if (props.leading()) start();
+      else timer = setTimeout(start, 36);
     }, 45);
     return () => {
       live = false;
@@ -223,7 +230,13 @@ export function MotionGallery(props: Shortcuts & {sidebarWidth:number}) {
   const count = () => columns(props.sidebarWidth);
   // The native list can mount several screens of overscan. Only issue
   // requests for the visible cards and one adjacent row on either side.
-  const viewport = signal<{first:number; last:number} | undefined>(undefined);
+  const viewport = signal<{first:number; last:number; down:boolean} | undefined>(undefined);
+  const leading = (index:number) => {
+    const range = viewport(), span = 2 * count();
+    if (!range) return index < span;
+    return range.down ? index > range.last - span && index <= range.last
+      : index >= range.first && index < range.first + span;
+  };
   const nearby = (index:number) => {
     const range = viewport(), cols = count();
     if (!range) return index < cols * (1 + Math.ceil(windowSize().height / (width()/cols*9/16)));
@@ -380,8 +393,9 @@ export function MotionGallery(props: Shortcuts & {sidebarWidth:number}) {
         onScroll={({offset}) => updateScroll(offset.y)} onScrollEnd={({offset}) => updateScroll(offset.y)}
         onViewableItemsChange={({viewableItems}) => {
           if (viewableItems.length) {
-            visible = viewableItems[0].index;
-            viewport.set({first:visible, last:viewableItems[viewableItems.length-1].index});
+            const first = viewableItems[0].index;
+            viewport.set({first, last:viewableItems[viewableItems.length-1].index, down:first > visible});
+            visible = first;
             if (visible>0) atTop.set(false);
           }
         }}
@@ -392,7 +406,7 @@ export function MotionGallery(props: Shortcuts & {sidebarWidth:number}) {
               press={() => failure() ? retry() : void load(true)} />
           </View>
         </If>}>
-        {(item,index) => <MotionTile nearby={nearby(index())} item={item()} revision={revision()} open={(card,ref) => { opener=ref; viewer.set(card); }} />}
+        {(item,index) => <MotionTile nearby={nearby(index())} leading={() => leading(index())} item={item()} revision={revision()} open={(card,ref) => { opener=ref; viewer.set(card); }} />}
       </List>
       <If when={!atTop()}>
         <BackToTop id="motion-back-top" press={() => { atTop.set(true); restore(0); }} />
