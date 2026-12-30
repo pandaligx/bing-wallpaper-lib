@@ -138,6 +138,9 @@ jobs:
       - name: Verify full-disk recovery and native Linux video providers
         if: runner.os == 'Linux' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && !inputs.distribution
         run: bash scripts/test-linux-media.sh
+      - name: Check X11 and Wayland capabilities on this draft only
+        if: runner.os == 'Linux' && github.event_name == 'pull_request' && github.event.pull_request.draft == true && github.repository == 'pandaligx/bing-wallpaper-lib' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'qa/nsh-native-03672-20261230'
+        run: bash scripts/test-linux-media.sh
       - name: Register and trigger both native scheduled jobs
         if: runner.os != 'Windows'
         run: bash scripts/test-unix-task-registration.sh
@@ -379,11 +382,19 @@ jobs:
           sudo apt-get install -y --no-install-recommends xvfb xauth xdotool imagemagick python3-pil dbus-x11 at-spi2-core libgl1-mesa-dri libgles2 libegl1 libegl-mesa0 libwebkitgtk-6.0-4 libgtk-4-1
           chmod +x tested/*.AppImage
           xvfb-run -a -s '-screen 0 1440x900x24' dbus-run-session -- /usr/bin/python3 scripts/test-portable-library.py tested/*.AppImage evidence
+      - name: Exercise the gallery and record minimized memory on an isolated X11 desktop
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y --no-install-recommends openbox
+          xvfb-run -a -s '-screen 0 1440x900x24' dbus-run-session -- /usr/bin/python3 scripts/test-qa72-linux.py tested/*.AppImage evidence
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always() && runner.os == 'Linux'
         with:
           name: appimage-library
-          path: evidence/*.png
+          path: |
+            evidence/*.png
+            evidence/gallery-memory.jsonl
           if-no-files-found: warn
 
   native-race:
@@ -391,6 +402,98 @@ jobs:
     if: >-
       !cancelled() && !failure() && github.ref == 'refs/heads/main' &&
       github.event_name == 'workflow_dispatch' && !inputs.distribution && inputs.offline_recheck == ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Require all prerequisites in a full acceptance run
+        if: ${{ !inputs.race_only }}
+        env:
+          PREREQUISITES: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key) = \(.value.result)"' <<< "$PREREQUISITES"
+          jq -e 'all(.[]; .result == "success")' <<< "$PREREQUISITES"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Instrument Rust including std and run controlled and randomized concurrency tests
+        env:
+          BWL_COMPARE_TSAN: ${{ inputs.race_only }}
+        run: bash scripts/test-native-race.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: linux-tsan-evidence
+          path: target/race-evidence
+          if-no-files-found: error
+
+  # Additional read-only checks only for this temporary draft. No releases or credentials.
+  candidate-migration:
+    needs: package
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft == true && github.repository == 'pandaligx/bing-wallpaper-lib' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'qa/nsh-native-03672-20261230'
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: desktop-windows
+          path: tested
+      - name: Migrate a disposable Windows profile from the unmodified 0.2.37 release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $name = 'bing-wallpaper-lib-v0.2.37-x64.exe'
+          $old = Join-Path $env:RUNNER_TEMP $name
+          gh release download v0.2.37 --repo pandaligx/bing-wallpaper-lib --pattern $name --dir $env:RUNNER_TEMP
+          if ($LASTEXITCODE -or (Get-FileHash $old).Hash -ne '3467d0d3874f05428fc03b83fe2487807950f00b5a7cfc7d576239de0d5d4ee4') { throw 'Legacy release mismatch' }
+          Get-FileHash tested/BingWallpaperLib.exe
+          ./scripts/test-legacy-windows-upgrade.ps1 -OldExe $old -NewExe (Get-Item tested/BingWallpaperLib.exe).FullName
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: windows-legacy-upgrade
+          path: target/legacy-upgrade-report
+          if-no-files-found: error
+
+  candidate-library:
+    needs: package
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft == true && github.repository == 'pandaligx/bing-wallpaper-lib' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'qa/nsh-native-03672-20261230'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2022
+            target: windows
+          - runner: ubuntu-24.04
+            target: linux
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: desktop-${{ matrix.target }}
+          path: tested
+      - name: Exercise the exact portable exe from a clean user profile
+        if: runner.os == 'Windows'
+        run: ./scripts/test-portable-library.ps1 -Exe (Get-Item tested/BingWallpaperLib.exe).FullName
+      - name: Exercise the exact AppImage through an X11 window
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          sudo apt-get -o Dir::Etc::sourcelist=sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -o Acquire::Retries=3 update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth xdotool imagemagick python3-pil dbus-x11 at-spi2-core libgl1-mesa-dri libgles2 libegl1 libegl-mesa0 libwebkitgtk-6.0-4 libgtk-4-1
+          chmod +x tested/*.AppImage
+          xvfb-run -a -s '-screen 0 1440x900x24' dbus-run-session -- /usr/bin/python3 scripts/test-portable-library.py tested/*.AppImage evidence
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && runner.os == 'Linux'
+        with:
+          name: appimage-library
+          path: evidence/*.png
+          if-no-files-found: warn
+
+  candidate-race:
+    needs: [package, offline-appimage, daily-settings, installed-desktops, candidate-migration, candidate-library]
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft == true && github.repository == 'pandaligx/bing-wallpaper-lib' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'qa/nsh-native-03672-20261230'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
