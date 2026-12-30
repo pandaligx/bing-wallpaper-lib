@@ -7,7 +7,7 @@ on:
         required: true
   workflow_dispatch:
     inputs:
-      package_run:
+      main_run:
         description: "Successful NSH native desktop acceptance run ID for the current main commit"
         type: string
         required: true
@@ -16,8 +16,9 @@ permissions:
   actions: read
 jobs:
   desktop:
-    # The reusable call consumes its own build, including for PR and tag checks.
-    if: inputs.package_run == github.run_id || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    # Only reusable callers supply package_run. The desktop build uses its own
+    # run. A release recheck uses the original run validated by its evidence job.
+    if: inputs.package_run != '' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     strategy:
@@ -30,9 +31,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Verify the source of a separately requested AppImage
-        if: inputs.package_run != github.run_id
+        if: inputs.package_run == ''
         env:
-          PACKAGE_RUN: ${{ inputs.package_run }}
+          PACKAGE_RUN: ${{ inputs.main_run }}
         run: |
           set -euo pipefail
           [[ "$PACKAGE_RUN" =~ ^[1-9][0-9]*$ ]]
@@ -54,7 +55,7 @@ jobs:
         with:
           name: desktop-linux
           github-token: ${{ github.token }}
-          run-id: ${{ inputs.package_run }}
+          run-id: ${{ inputs.package_run || inputs.main_run }}
           path: ${{ runner.temp }}/appimage
       - name: Set and observe the background with the tested AppImage
         run: |
