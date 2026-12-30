@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { spawn, execFileSync } from "node:child_process";
 import { generateKeyPairSync } from "node:crypto";
 import { once } from "node:events";
-import { createReadStream } from "node:fs";
+import { closeSync, createReadStream, openSync } from "node:fs";
 import { chmod, copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -46,11 +46,20 @@ async function exercise(input, success) {
   };
   const envelope = signManifest({ format: 1, version, artifacts: [entry] }, privateKey);
   await writeFile(join(staged, "signed-release.json"), JSON.stringify(envelope));
-  const child = spawn(current, ["--install-wallpaper-update", version], {
-    env,
-    detached: true,
-    stdio: ["pipe", "pipe", "inherit"],
-  });
+  // The restored app can inherit stderr and outlive the installer. Capture
+  // the negative control in a file so it never blocks on that pipe closing.
+  const diagnostic = join(run, "rollback.stderr");
+  const stderr = success ? "inherit" : openSync(diagnostic, "wx");
+  let child;
+  try {
+    child = spawn(current, ["--install-wallpaper-update", version], {
+      env,
+      detached: true,
+      stdio: ["pipe", "pipe", stderr],
+    });
+  } finally {
+    if (!success) closeSync(stderr);
+  }
   const ended = once(child, "exit");
   const lines = createInterface({ input: child.stdout });
   let ready = false;
@@ -71,13 +80,22 @@ async function exercise(input, success) {
   }
   const timer = setTimeout(stopGroup, 180000);
   try {
-    const [code] = await ended;
+    const [code, signal] = await ended;
+    if (!success) {
+      const output = await readFile(diagnostic, "utf8");
+      const enoexec = /^Error: [^\r\n]+ \(os error 8\)\r?$/m;
+      const other = output.replace(enoexec, "").trim();
+      if (other) console.error(other);
+      assert.match(output, enoexec, "The invalid AppImage must fail with ENOEXEC");
+    }
+    assert.equal(signal, null, "Installer was terminated during the rehearsal");
     assert.ok(ready, trace.join("\n"));
     assert.equal(code === 0, success, trace.join("\n"));
     assert.deepEqual(
       await fingerprint(createReadStream(current)),
       await fingerprint(createReadStream(success ? candidate : original)),
     );
+    if (!success) console.log("PASS · invalid update fixture rejected with ENOEXEC and old bytes restored");
   } finally {
     clearTimeout(timer);
     lines.close();

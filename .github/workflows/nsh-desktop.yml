@@ -145,7 +145,10 @@ jobs:
         if: runner.os == 'Linux'
         shell: bash
         run: |
-          xvfb-run -a dbus-run-session -- bash -euo pipefail -c '
+          # Each private session bus owns its document portal mount. Never
+          # reuse the systemd user's /run/user/$UID/doc between Xvfb sessions.
+          sudo apt-get install -y --no-install-recommends at-spi2-core rtkit
+          XDG_RUNTIME_DIR="$(mktemp -d)" xvfb-run -a dbus-run-session -- bash -euo pipefail -c '
             export XDG_CONFIG_HOME="$RUNNER_TEMP/installed-config" XDG_DATA_HOME="$RUNNER_TEMP/installed-data"
             export XDG_CACHE_HOME="$RUNNER_TEMP/installed-cache" XDG_CURRENT_DESKTOP=GNOME
             image=(target/nsh-release/*.AppImage)
@@ -184,7 +187,7 @@ jobs:
           mkdir -p target/nsh-validation
           if [[ "$RUNNER_OS" == Linux ]]; then
             sudo apt-get install -y gsettings-desktop-schemas python3-pil
-            xvfb-run -a dbus-run-session -- bash -euc '
+            XDG_RUNTIME_DIR="$(mktemp -d)" xvfb-run -a dbus-run-session -- bash -euc '
               export XDG_CURRENT_DESKTOP=GNOME
               node scripts/run-nsh-native-check.mjs appearance linux
               /usr/bin/python3 scripts/test-preview-blur.py target/nsh-validation
@@ -211,10 +214,10 @@ jobs:
         run: |
           sudo apt-get install -y --no-install-recommends plasma-desktop plasma-workspace kwin-x11 kactivitymanagerd libkf5config-bin
           xvfb-run -a dbus-run-session -- bash scripts/test-nsh-plasma.sh
-          xvfb-run -a dbus-run-session -- bash scripts/test-linux-lock-screen.sh
+          XDG_RUNTIME_DIR="$(mktemp -d)" xvfb-run -a dbus-run-session -- bash scripts/test-linux-lock-screen.sh
       - name: Rehearse a signed AppImage update and automatic rollback
         if: runner.os == 'Linux'
-        run: xvfb-run -a dbus-run-session -- node scripts/rehearse-linux-update.mjs
+        run: XDG_RUNTIME_DIR="$(mktemp -d)" xvfb-run -a dbus-run-session -- node scripts/rehearse-linux-update.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always() && runner.os == 'Linux' && steps.plasma.outcome != 'skipped'
         with:
@@ -373,7 +376,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get -o Dir::Etc::sourcelist=sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -o Acquire::Retries=3 update -qq
-          sudo apt-get install -y --no-install-recommends xvfb xauth xdotool imagemagick python3-pil dbus-x11 libgl1-mesa-dri libgles2 libegl1 libegl-mesa0 libwebkitgtk-6.0-4 libgtk-4-1
+          sudo apt-get install -y --no-install-recommends xvfb xauth xdotool imagemagick python3-pil dbus-x11 at-spi2-core libgl1-mesa-dri libgles2 libegl1 libegl-mesa0 libwebkitgtk-6.0-4 libgtk-4-1
           chmod +x tested/*.AppImage
           xvfb-run -a -s '-screen 0 1440x900x24' dbus-run-session -- /usr/bin/python3 scripts/test-portable-library.py tested/*.AppImage evidence
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
