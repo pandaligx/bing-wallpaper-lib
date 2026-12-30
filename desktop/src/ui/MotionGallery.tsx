@@ -132,25 +132,35 @@ function CardsHeader(props: Shortcuts & { width:number; stale:boolean; busy:bool
   </View>;
 }
 
-function MotionTile(props: { item:VideoCard; open:(card:VideoCard, opener?:ViewRef)=>void; revision:number }) {
+function MotionTile(props: { item:VideoCard; nearby:boolean; open:(card:VideoCard, opener?:ViewRef)=>void; revision:number }) {
   const current = computed(() => cardId(props.item));
+  // A scroll can change both ends of the range without moving this card
+  // out of it. Keep the same in-flight request across those notifications.
+  const nearby = computed(() => props.nearby);
   const hovered = linkedSignal(() => { void current(); return false; });
   const image = linkedSignal(() => { void current(); void imagesSuspended(); return ""; });
   const missing = linkedSignal(() => { void current(); return false; });
   let opener: ViewRef | undefined;
+  let loaded: VideoCard | undefined, loadedRevision = -1;
   effect(() => {
-    if (imagesSuspended() || motionHidden()) return;
-    const item = props.item, id = nextRequest();
-    void props.revision;
+    if (imagesSuspended() || motionHidden() || !nearby()) return;
+    const item = props.item, id = nextRequest(), revision = props.revision;
     let live = true;
     let started = false;
     // Ignore cells that only fly by during a fling. Cancellation stops both
     // outstanding transfers and requests still waiting for a network slot.
     const timer = setTimeout(() => {
+      if (loaded === item && loadedRevision === revision && image() && !missing()) return;
       started = true;
       void Motion.poster(id, item.localKey || item.slug, item.cover).then(src => {
-        if (live) { image.set(src); missing.set(false); }
-      }).catch(() => { if (live) missing.set(true); });
+        started = false;
+        if (live) {
+          loaded = item;
+          loadedRevision = revision;
+          image.set(src);
+          missing.set(false);
+        }
+      }).catch(() => { started = false; if (live) missing.set(true); });
     }, 45);
     return () => {
       live = false;
@@ -211,6 +221,14 @@ export function MotionGallery(props: Shortcuts & {sidebarWidth:number}) {
   let live = true, prevColumns = 0;
   const width = () => Math.max(125, windowSize().width - props.sidebarWidth - 24);
   const count = () => columns(props.sidebarWidth);
+  // The native list can mount several screens of overscan. Only issue
+  // requests for the visible cards and one adjacent row on either side.
+  const viewport = signal<{first:number; last:number} | undefined>(undefined);
+  const nearby = (index:number) => {
+    const range = viewport(), cols = count();
+    if (!range) return index < cols * (1 + Math.ceil(windowSize().height / (width()/cols*9/16)));
+    return index >= range.first - cols && index <= range.last + cols;
+  };
   const remember = () => {
     if (!current || !rows().length || current.includes("/") || current === "local" || current === "saved") return;
     memory.delete(current);
@@ -272,6 +290,7 @@ export function MotionGallery(props: Shortcuts & {sidebarWidth:number}) {
       epoch++;
       failure.set("");
       more.set(false);
+      viewport.set(undefined);
       rows.set(appendList(cardId));
       stale.set(false);
       atTop.set(true);
@@ -362,6 +381,7 @@ export function MotionGallery(props: Shortcuts & {sidebarWidth:number}) {
         onViewableItemsChange={({viewableItems}) => {
           if (viewableItems.length) {
             visible = viewableItems[0].index;
+            viewport.set({first:visible, last:viewableItems[viewableItems.length-1].index});
             if (visible>0) atTop.set(false);
           }
         }}
@@ -372,7 +392,7 @@ export function MotionGallery(props: Shortcuts & {sidebarWidth:number}) {
               press={() => failure() ? retry() : void load(true)} />
           </View>
         </If>}>
-        {(item) => <MotionTile item={item()} revision={revision()} open={(card,ref) => { opener=ref; viewer.set(card); }} />}
+        {(item,index) => <MotionTile nearby={nearby(index())} item={item()} revision={revision()} open={(card,ref) => { opener=ref; viewer.set(card); }} />}
       </List>
       <If when={!atTop()}>
         <BackToTop id="motion-back-top" press={() => { atTop.set(true); restore(0); }} />

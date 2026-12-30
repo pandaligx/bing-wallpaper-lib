@@ -79,6 +79,27 @@ test("append-only motion snapshots deduplicate each new page and isolate search 
   expect(current.spliceFrom!([1,2,3])).toBe(undefined);
 });
 
+test("Live covers follow the viewport instead of fetching every mounted cell", async()=>{
+  const f=fixture(), requests:string[]=[];
+  const modules={"wallpaper-native":{...f.modules["wallpaper-native"],
+    "Motion.poster":(_id:number, name:string)=>{requests.push(name);return "";}
+  }};
+  const app=await open("./App.tsx",{width:960,height:700,platform:"windows",modules});
+  await app.waitFor("latest-photo");
+  await app.press("collection-motion");
+  await app.waitUntil(()=>requests.includes("home-0"));
+  await app.wait(180);
+  expect(requests.includes("home-8")).toBe(true);
+  expect(requests.length<=24).toBe(true);
+  expect(requests.includes("home-47")).toBe(false);
+  await app.scroll("motion-grid",12000);
+  await app.waitUntil(()=>requests.includes("home-47"));
+  requests.length=0;
+  await app.press("motion-back-top");
+  await app.waitUntil(()=>requests.includes("home-0"));
+  expect(requests.includes("home-47")).toBe(false);
+});
+
 test("the second live page overlaps the first without duplicating or moving its last card", async()=>{
   const f=fixture();
   f.modules["wallpaper-native"]["Motion.list"]=(key:string,_term:string,page:number)=>{
