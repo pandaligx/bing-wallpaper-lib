@@ -4,10 +4,11 @@
     {
       "id": "spotlight-5dcef84e148648e8e20d929f86c849955cc9469df40f077f7c7cf03562e3b726",
       "date": "2026-12-28",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3046a116-453d-4924-f7da-29f5201a11d6_desktop-b025_ds_eldwayenparkpismo_gettyimages-1169061464_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8e2b73d5-4ada-cf5e-c624-110798985b64_desktop-b025_ds_eldwayenparkpismo_gettyimages-1169061464_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "CA"
       ],
       "title": "A perfect Pismo pit stop",
@@ -220,6 +221,7 @@
       "height": 2160,
       "markets": [
         "AU",
+        "DE",
         "IT",
         "KR",
         "NO",
@@ -1634,12 +1636,13 @@
       "title": "Choroso ou alegre?",
       "description": "Dados os pios alegres e o comportamento animado, é um pouco inesperado que o nome do tangará-lacrimoso signifique choroso ou triste (provavelmente é uma referência às marcas amarelas em forma de lágrimas abaixo dos olhos do pássaro). Os coloridos passeriformes conhecidos como tangarás constituem a segunda maior família de aves do mundo, representando cerca de 4% de todas as espécies de aves e aproximadamente 12% das encontradas na América Central e na América do Sul. Esta última categoria inclui o tangará-lacrimoso, que prospera nos países andinos do norte, como Colômbia, Equador, Peru e Venezuela.",
       "copyright": "© Jong-Won Heo / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/471f2134-0154-1643-3825-b33dfa062cb9_desktop-b020_ds_lacrimosemountaintanager_gettyimages-2188419557_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e6f5c02b-0d60-410d-a391-dfe6047c9009_desktop-b020_ds_lacrimosemountaintanager_gettyimages-2188419557_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BR",
         "CN",
+        "DE",
         "US"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
@@ -2189,13 +2192,14 @@
     {
       "id": "spotlight-24a72aa2a3b281e132e237d8f9d785ef367468e211388c3f75bcaa0535ff8af4",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d73ac9ec-9866-7a07-7a83-f813ba142c11_desktop-b027_ds_pragserseeboathouse_gettyimages-984012458_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c51d1cd1-e21f-2abd-3bd9-3c7d76a4509c_desktop-b027_ds_pragserseeboathouse_gettyimages-984012458_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
         "CH",
         "ES",
+        "IN",
         "KR"
       ],
       "title": "Windows Spotlight",
@@ -2263,7 +2267,7 @@
     {
       "id": "spotlight-10412f26756c069aeffdff2b5123410dd823da479a3e761a5dae7e10b60a0c72",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/770a858e-0606-ed94-e729-7c2f0207e5d8_desktop-b020_ds_llamamachupicchu_gettyimages-520467166_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/315d29b8-3970-1173-5223-74314804a2c1_desktop-b020_ds_llamamachupicchu_gettyimages-520467166_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -2274,6 +2278,7 @@
         "FR",
         "IN",
         "NL",
+        "NZ",
         "SE"
       ],
       "title": "高耸遗迹中的美洲驼",
@@ -2339,7 +2344,7 @@
     {
       "id": "spotlight-037dd817baa90dbe707c67b9990d1d5174bb63197fda28beb70d061a633ef224",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/28e5e89c-f673-b1b9-cfae-e855f7e37b75_desktop-b026_ds_hinterseegermany_gettyimages-1293712951_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f1545bdf-0356-7ae9-08fc-37331ec75d21_desktop-b026_ds_hinterseegermany_gettyimages-1293712951_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -2348,6 +2353,7 @@
         "ES",
         "FR",
         "HK",
+        "NZ",
         "US"
       ],
       "title": "L’hiver sur le Hintersee",
@@ -2876,7 +2882,7 @@
       "title": "海峡的故事",
       "description": "这张概览图展示了意大利繁忙的墨西拿海峡 (Strait of Messina)，它是 Microsoft 行星计算机提供的无数精细图像之一。借助这个云技术驱动的庞大数据库，科学家可以查看全球任何位置的清晰卫星图像和环境数据的完整时间线。通过分析这些数据，科学家可以探索更好的方法来管理土地和水资源、应对气候变化，并针对自然灾害做好准备。以墨西拿海峡为例，观测者可以追踪海峡强劲的潮汐流随时间的变化，以记录其对海岸生态系统的影响，或者追踪在这条未架设桥梁的水道中纵横交错的各类船只航线的规律。",
       "copyright": "© Sentinel-2 / Copernicus Sentinel Data 2025",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/df10f564-e58b-f0d0-f593-249454c3c027_desktop-b024_ds_pcstraitofmessina_planetarycomputing_messina_mspc-sentinel_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/af926dfd-dfa6-bf6f-0fbc-16b2d9607d98_desktop-b024_ds_pcstraitofmessina_planetarycomputing_messina_mspc-sentinel_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -2884,6 +2890,7 @@
         "DE",
         "HK",
         "JP",
+        "NZ",
         "TW"
       ],
       "card": "c9bf974f81ac5f66c8453b1b55fad7cb67125f3ac829241fa439f40d5f69862b"
@@ -2951,7 +2958,7 @@
       "title": "亚利桑那州的雪景",
       "description": "北缘 (North Rim) 是大峡谷国家公园 (Grand Canyon National Park) 少数几处每年冬季都会降雪的区域之一。大雪迫使国家公园管理局在冬季关闭该区域，因此很少有游客能亲眼目睹像照片中这般令人惊叹的景色。2025 年，北缘的开放季格外短暂，彼时龙布拉沃大火 (Dragon Bravo Fire) 席卷此地，多座历史建筑遭焚毁，其中就包括北缘园区管理总部。如今，来到北缘的游客将见证一片正在恢复中的森林景观，新的生命正从灰烬中重生。",
       "copyright": "© Rodger Crossman / 500px Plus / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/53939685-27dc-e8fb-28b0-bb7cb7157d48_desktop-b027_ds_grandcanyonwinter_gettyimages-2030359595_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d59b65ae-c2a9-80f4-4e51-61c42a8c584f_desktop-b027_ds_grandcanyonwinter_gettyimages-2030359595_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3766,7 +3773,7 @@
       "title": "被遗弃的传教站",
       "description": "尽管圣米格尔-达斯米松伊斯 (São Miguel das Missões) 的建筑风格具有鲜明的欧洲特色，但透过这座废墟的外门可以看见的棕榈树，却悄然揭示了它坐落于狂野的新大陆之境。它是 17 世纪末耶稣会建立的几座传教站之一，位于巴西、阿根廷和巴拉圭三国交界处附近。这些传教站的使命是什么？是通过将原住民瓜拉尼人引入规划有序的天主教社区来“教化”他们 - 这种教化工作一直持续到 1767 年西班牙将耶稣会驱逐出美洲为止。传教站将天主教与当地原住民信仰相融合，塑造了该地区经久不衰的文化，联合国教科文组织已将包括圣米格尔在内的多处废墟列为世界遗产地。",
       "copyright": "© robertharding / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/db20d18e-e5f9-2229-47c3-0cf4dcfb36a8_desktop-b022_ds_saomiguelruinsbrazil_shutterstock_offset_2456397767_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/79f0c065-031b-2df4-78c2-6164e9b14dd1_desktop-b022_ds_saomiguelruinsbrazil_shutterstock_offset_2456397767_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3990,11 +3997,12 @@
       "title": "A vampire's vantage?",
       "description": "Horror buffs have the best chance at recognizing this dramatically designed castle perched high on a precipice. Several scenes from the 1922 silent film 'Nosferatu' were shot here at Orava Castle, which stood in for the Transylvanian keep of the evil vampire Count Orlok. While the real Transylvania is located a couple country borders away in Romania, Orava was built when this part of modern-day Slovakia lay within medieval Hungary.",
       "copyright": "© Manfred Bortoli / Sime / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b248ffb8-80ee-c4de-5d39-6f7384844e3f_desktop-b019_ds_oravacastleslovakia_estockphoto_2001-469473-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9cdae9c6-a1b4-64a7-71ef-007e1dc09e6f_desktop-b019_ds_oravacastleslovakia_estockphoto_2001-469473-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CH",
+        "CN",
         "IT",
         "US"
       ],
@@ -4343,6 +4351,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "CA",
         "CN",
         "IN",
@@ -4617,6 +4626,7 @@
         "BR",
         "CN",
         "GB",
+        "IN",
         "IT",
         "NL",
         "NO",
@@ -4916,7 +4926,7 @@
       "title": "没有那么宏伟，但更加绿意盎然",
       "description": "从地质学角度看，可以将苏米德罗峡谷视为美国大峡谷的异卵双胞胎：虽然规模和外观差异很大，但这两个峡谷几乎是在同一时期形成的。大约 3,500 万年前，当科罗拉多河在美国西南部开凿出巨大裂缝时，格里哈尔瓦河也在墨西哥恰帕斯州辛勤工作。虽然最终造就的苏米德罗峡谷比美国大峡谷浅得多，深约 980 米，但该峡谷以更宜人的气候（这里可没有 38 摄氏度的沙漠酷热！）和丰富的绿色植被弥补了这一不足。",
       "copyright": "© ADDICTIVE STOCK / pocstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b9ed51ff-5a50-83d3-e176-1451798e6e76_desktop-b018_ds_sumiderocanyonchiapas_pocstock-0000289589_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b743f289-6f48-166a-272c-60c7c88b9e7b_desktop-b018_ds_sumiderocanyonchiapas_pocstock-0000289589_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5346,7 +5356,7 @@
       "title": "Between the tides",
       "description": "On the southern coast of Western Australia, Wylie Bay offers a surreal blend of white sand, turquoise surf, and rugged granite outcrops. This aerial view captures the freedom of beach driving, a popular pastime here in Esperance, where the sand is packed solid enough to support vehicles and the scenery is simply spectacular. Just be sure to check the tides before you go lest you get stuck on a sandbar or swamped in rising seawater. Missed your low-tide time window? Nearby Wylie Bay Rock offers a different angle, rewarding those who hike to the top with an oceanic panorama.",
       "copyright": "© Amazing Aerial Premium / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ae740584-b271-0e3f-41da-b3db51844a26_desktop-b022_ds_wyliebayaustralia_shutterstock_offset_2330508429_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f0e2db22-54a7-9d08-7296-c8932524b9f3_desktop-b022_ds_wyliebayaustralia_shutterstock_offset_2330508429_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5358,6 +5368,7 @@
         "ES",
         "FR",
         "HK",
+        "IN",
         "IT",
         "NL",
         "TW",
@@ -5456,7 +5467,7 @@
       "title": "熠熠生辉的特罗姆瑟",
       "description": "即使在北极光的光芒下黯然失色，特罗姆瑟的路灯还是会在每年冬天大量亮起。这个拥有数百年历史的挪威定居点是北极圈内最大的城市之一，每年 11 月到次年 1 月，这里全天都会陷入黑暗。即便如此，观赏极光的最佳时间还是晚上 - 在这个冬季仙境的最佳观赏期，通常一周有多个晚上可以看到极光。",
       "copyright": "© Juan Maria Coy Vergara / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c5be7198-a0b8-ff4b-7252-5e9fe0291c05_desktop-b018_ds_tromsoauroraborealis_gettyimages-1446646686_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/fa26175c-92e2-3568-cfe6-7dce6fc98721_desktop-b018_ds_tromsoauroraborealis_gettyimages-1446646686_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5847,7 +5858,8 @@
         "ES",
         "HK",
         "JP",
-        "NO"
+        "NO",
+        "US"
       ],
       "card": "89076667c092dfcda72c9ad19fcf569ffcdb608688d097e4175ac7abf61338e3"
     },
@@ -6638,11 +6650,12 @@
       "title": "Fowl party",
       "description": "Did you know there's no such thing as a female peacock? What we're seeing here is a trio of peahens—the term for ladies of the peafowl family. Lacking the fancy tail feathers boasted by males, peahens spend plenty of time on the prowl for peacocks' eye-popping posterior plumage, the males' main signal for attracting mates. Why so besotted with bodacious booty feathers? Some biologists say it's just an affinity for pretty colours, while others cite the handicap principle—the idea that toting long trails of feathers is so burdensome, only the fittest birds manage to survive with them. Either way, let's hope this peahen posse knows how to pick 'em.",
       "copyright": "© Safique Hazarika Photography / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d84626be-e2f5-bfb2-53a7-d3e02a7f5311_desktop-b018_ds_peahensricefield_gettyimages-2171530356_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c099a15e-0306-f0bf-cc3d-e99dd9c755ca_desktop-b018_ds_peahensricefield_gettyimages-2171530356_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
+        "BE",
         "CA",
         "IN",
         "NZ",
@@ -6683,7 +6696,8 @@
         "CH",
         "FR",
         "HK",
-        "JP"
+        "JP",
+        "US"
       ],
       "card": "860aa9215d20a162c34d7f65ec80c43e62570c5a628c2aaa8b3384a96a5fe521"
     },
@@ -6693,7 +6707,7 @@
       "title": "Milan by morning",
       "description": "Milan is one of the European Union's biggest metropolises and one of the most visited cities in the world, but it's not without its quiet moments. Lying at the center of the city, even the Piazza del Duomo is starkly empty at this early-morning hour. Looming over the soon-to-be-tourist-filled void is the Piazza's namesake, the Duomo aka Milan Cathedral. A stunning and influential work of Gothic architecture that took 6 centuries to complete, the cathedral draws over 5 million visitors each year—40,000 of which can fit at once inside its expansive interior.",
       "copyright": "© Jonathan Herbert I JH Images / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/636848db-5b93-eef3-427f-741428a43249_desktop-b026_ds_duomostreetmilan_gettyimages-947601778_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c1d854f8-6f72-88a6-3fa7-b5a1ac3b9153_desktop-b026_ds_duomostreetmilan_gettyimages-947601778_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -6948,6 +6962,7 @@
         "DE",
         "ES",
         "IN",
+        "NZ",
         "SE",
         "US"
       ],
@@ -7214,6 +7229,7 @@
       "markets": [
         "CN",
         "FR",
+        "IN",
         "MX",
         "NL",
         "SE",
