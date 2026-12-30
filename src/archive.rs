@@ -4,7 +4,7 @@ use crate::paths::cache_file;
 use anyhow::{Context, Result};
 use chrono::{Days, NaiveDate};
 use serde::Deserialize;
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashMap, HashSet};
 
 pub fn parse_bing_window(text: &str) -> Result<Vec<WallpaperEntry>> {
     let response: BingArchiveResponse =
@@ -40,29 +40,44 @@ pub fn merge_entries_prefer_primary(
     primary: Vec<WallpaperEntry>,
     fallback: Vec<WallpaperEntry>,
 ) -> Vec<WallpaperEntry> {
+    // A cached archive usually contains every bundled date. Scanning and
+    // parsing all earlier URLs for each one delays the first scroll. Keep
+    // row indices in the original input order until the final sort. The same
+    // OHR can legitimately occur on more than one day.
     let mut entries = dedup_by_date(fallback);
+    let mut dates = HashMap::with_capacity(entries.len());
+    let mut images: HashMap<String, BTreeSet<usize>> = HashMap::with_capacity(entries.len());
+    for (index, entry) in entries.iter().enumerate() {
+        dates.insert(entry.date, index);
+        if let Some(key) = image_key(entry) {
+            images.entry(key.to_owned()).or_default().insert(index);
+        }
+    }
 
     for entry in dedup_by_date(primary) {
-        let same_image_index = image_key(&entry).and_then(|key| {
-            entries
-                .iter()
-                .position(|existing| image_key(existing) == Some(key))
-        });
-
-        if let Some(index) = same_image_index {
+        let key = image_key(&entry);
+        if let Some(&index) = key.and_then(|k| images.get(k)?.first()) {
             if entries[index].date == entry.date {
                 entries[index] = entry;
             }
             continue;
         }
 
-        if let Some(index) = entries
-            .iter()
-            .position(|existing| existing.date == entry.date)
+        let index = *dates.entry(entry.date).or_insert(entries.len());
+        // Replacing the first occurrence must expose the next match to
+        // subsequent rows, including when a correction removes an OHR.
+        if let Some(previous) = entries.get(index).and_then(image_key)
+            && let Some(indices) = images.get_mut(previous)
         {
-            entries[index] = entry;
-        } else {
+            indices.remove(&index);
+        }
+        if let Some(key) = key {
+            images.entry(key.to_owned()).or_default().insert(index);
+        }
+        if index == entries.len() {
             entries.push(entry);
+        } else {
+            entries[index] = entry;
         }
     }
 
@@ -238,6 +253,56 @@ pub fn has_new_entry(cached: &[WallpaperEntry], fetched: &[WallpaperEntry]) -> b
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn indexed_merge_matches_ordered_archive_rules() {
+        // Small independent reference matching the pre-index lookup order.
+        fn scan(
+            primary: Vec<WallpaperEntry>,
+            fallback: Vec<WallpaperEntry>,
+        ) -> Vec<WallpaperEntry> {
+            let mut rows = dedup_by_date(fallback);
+            for entry in dedup_by_date(primary) {
+                let same_image = image_key(&entry)
+                    .and_then(|key| rows.iter().position(|r| image_key(r) == Some(key)));
+                let index = same_image.or_else(|| rows.iter().position(|r| r.date == entry.date));
+                match index {
+                    Some(i) if rows[i].date == entry.date => rows[i] = entry,
+                    Some(_) => {}
+                    None => rows.push(entry),
+                }
+            }
+            rows.sort_by_key(|row| std::cmp::Reverse(row.date));
+            rows
+        }
+        let start = NaiveDate::from_ymd_opt(2020, 1, 1).unwrap();
+        let sample = |day, key: u32, order| WallpaperEntry {
+            date: start + Days::new(day),
+            title: format!("row {order}"),
+            headline: None,
+            url: match key {
+                0 => "no-key".to_owned(),
+                1 => "https://example.test/OHR._UHD.jpg".to_owned(),
+                _ => format!("https://example.test/OHR.Album{key}_region{order}.jpg"),
+            },
+            copyright_link: None,
+        };
+        let mut state = 31_u32;
+        let mut draw = || {
+            state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+            state >> 8
+        };
+        for size in 0..96 {
+            let fallback: Vec<_> = (0..size)
+                .map(|i| sample(u64::from(draw() % 39), draw() % 14, i))
+                .collect();
+            let primary: Vec<_> = (0..96 - size)
+                .map(|i| sample(u64::from(draw() % 50), draw() % 22, i + 100))
+                .collect();
+            let expected = scan(primary.clone(), fallback.clone());
+            assert_eq!(merge_entries_prefer_primary(primary, fallback), expected);
+        }
+    }
 
     #[test]
     fn parses_zxyongyo_archive_json() {
