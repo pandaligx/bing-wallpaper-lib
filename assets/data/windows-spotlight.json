@@ -153,6 +153,7 @@
       "markets": [
         "AT",
         "CN",
+        "MX",
         "US"
       ],
       "title": "Schönes Miami",
@@ -169,7 +170,8 @@
       "markets": [
         "CN",
         "FR",
-        "KR"
+        "KR",
+        "US"
       ],
       "title": "Windows Spotlight",
       "description": "바탕 화면에서 사진으로 세상을 여행해 보세요. 오늘의 배경 이미지에 대해 자세히 알아보거나 새 배경 이미지를 선택할 수 있습니다.",
@@ -427,6 +429,7 @@
       "markets": [
         "CN",
         "IN",
+        "IT",
         "SE"
       ],
       "title": "一座已沉没小镇的遗迹",
@@ -465,7 +468,7 @@
     {
       "id": "spotlight-335a8fc839571e354620111b9a7675469759418019ec173d359e8b908f56417c",
       "date": "2026-12-16",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/bf49dc96-ebb6-46fe-ef4b-55741a9d90c8_desktop-b023_ds_lakemisurinaitaly_gettyimages-2178056553_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0236de48-cc8b-3869-d473-7119375c0b9b_desktop-b023_ds_lakemisurinaitaly_gettyimages-2178056553_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -751,7 +754,8 @@
         "CH",
         "KR",
         "TW",
-        "US"
+        "US",
+        "ZA"
       ],
       "title": "Concrete connection",
       "description": "Numerous nooks and countless crannies make Norway's coast one of the longest in the world. Vast fjords and narrow channels divide islands and peninsulas in all directions, and this complex geography calls for a lot of land connections. Concrete cantilever bridges—like this one, the more southerly of the twin Fredvang Bridges—are commonplace not just in archipelagic areas like here in Lofoten, but all over Norway. Their prevalence began in the postwar period when steel was scarce, leading Norwegians to advance the use of prestressed concrete for short, strait-hopping spans.",
@@ -1214,13 +1218,14 @@
     {
       "id": "spotlight-0c9de5ea5fd6dc59d81cd6133f29a9f070234cc366da3a10ce886a784bc6b1f6",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a4492c6c-b1bf-bf9f-5efa-502ab24c3b86_desktop-b026_ds_cameronhighlands_superstock_6188-64717902_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/04b4655d-d10b-8d65-a7ca-50556a6e5ef2_desktop-b026_ds_cameronhighlands_superstock_6188-64717902_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "ES",
         "GB",
+        "JP",
         "US",
         "ZA"
       ],
@@ -2086,11 +2091,12 @@
     {
       "id": "spotlight-409e83e43f6629b4b23373e7a9db8afb60d7b97ae3cca6d5b988165e13e0aa4d",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f5ab6d63-1475-1f73-791f-3eaa44dd7949_desktop-b024_ds_seaturtlekauai_gettyimages-1224516592_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a3d1caba-4987-2d98-a2a5-578244857c18_desktop-b024_ds_seaturtlekauai_gettyimages-1224516592_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BR",
+        "CN",
         "ES",
         "TW",
         "US"
@@ -3389,7 +3395,7 @@
       "title": "A Highland haven",
       "description": "The phrase 'Eigg, Muck, and Rùm' rings a bit like a Scottish delicacy, à la rumbledethumps, cullen skink, or neeps and tatties. Indeed, the trio are a feast for the eyes from this beach in the Highlands. They're the three Small Isles visible from Camusdarach Beach, an outpost of soft, white sand in Scotland's rural Lochaber region. Set several hours' drive from big cities like Glasgow and Edinburgh, the site nonetheless sees plenty of summer visitors seeking vast views and a dip in the crystal-clear waters. A portion of these pilgrims are drawn by film fandom: Scenes from the acclaimed movie 'Local Hero' were shot on location at Camusdarach.",
       "copyright": "© Westend61 / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/25137eb6-48fc-4d35-3ade-e789612cc197_desktop-b024_ds_beachlochaberscotland_gettyimages-1190945841_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/83c49ec6-f372-6b96-28c4-2eb6c0fa2a4c_desktop-b024_ds_beachlochaberscotland_gettyimages-1190945841_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5146,7 +5152,7 @@
       "title": "Paddling pristine seas",
       "description": "Mention kayaking and many people picture the daring exploits of whitewater kayakers, tucked into their crafts as they tumble and roll down hostile rapids. But kayaks are versatile vessels that come in a variety of shapes and sizes—some meant for long tours through angry ocean chop, others more suited to short trips on serene seas. Our photo subject made a great choice with this flat-top model, perfect for trawling the calm, crystalline coastline of Crete.",
       "copyright": "© Matteo Colombo / Digital Vision / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/df979e4a-c4cf-f1f7-cacd-b8199862d163_desktop-b017_ds_kayakagiospavlos_gettyimages-1952691914_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/030b6b42-3498-e70c-514d-737f15186b5e_desktop-b017_ds_kayakagiospavlos_gettyimages-1952691914_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5155,6 +5161,7 @@
         "CN",
         "FR",
         "HK",
+        "JP",
         "US"
       ],
       "card": "b63fd4e4637346f73fec61a3fe0b78092dc292d6b08fb92f3085023a67a0bc40"
@@ -5275,13 +5282,14 @@
       "title": "暮色中的圆顶大教堂",
       "description": "米兰大教堂 (Milan Cathedral) 的建造耗时 600 多年，而正如这张暮色中的意大利第二大城市的照片所示，这里的修缮工作从未真正停止。21 世纪以来，这座被米兰居民亲切称为圆顶大教堂 (Duomo) 的建筑进行了大规模整修，从内部到外部无一不包，而外部修复是在大量脚手架的辅助下完成的。大部分修缮资金来自捐赠，其中一项计划允许当地人、企业甚至痴迷的游客“认领”大教堂 135 座尖塔中的一座。",
       "copyright": "© Simone Simone / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/92601835-7832-9aee-6134-b4e93c2d20c9_desktop-b026_ds_duomonightmilan_gettyimages-1159241371_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1c2b97b5-8b1b-247e-dd5d-7d1b3f06e383_desktop-b026_ds_duomonightmilan_gettyimages-1159241371_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "ES",
         "GB",
+        "IT",
         "US"
       ],
       "card": "b63fd4e4637346f73fec61a3fe0b78092dc292d6b08fb92f3085023a67a0bc40"
@@ -5736,6 +5744,7 @@
       "markets": [
         "CN",
         "DE",
+        "JP",
         "KR",
         "NZ",
         "US"
@@ -5767,13 +5776,14 @@
       "title": "具有历史意义的岬角",
       "description": "波特兰灯塔并非位于同名的缅因州城市，而是矗立在附近伊丽莎白角的一处岩石岬角上。这座灯塔比缅因州本身还要古老：它于 1791 年首次点亮，当时缅因州仍是马萨诸塞州的一部分，时任总统为乔治·华盛顿，灯塔所用的燃料为鲸油。波特兰灯塔是美国联邦政府最早资助的项目之一，在华盛顿总统的敦促下，国会通过了 1,500 美元的拨款，建成了这座灯塔。",
       "copyright": "© Haizhan Zheng / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/32517185-ca03-c11e-e922-b722e3756391_desktop-b019_ds_portlandheadlight_gettyimages-845573574_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/07f1e806-3ab2-2b2e-2226-375c7fe50560_desktop-b019_ds_portlandheadlight_gettyimages-845573574_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "JP",
-        "SE"
+        "SE",
+        "ZA"
       ],
       "card": "89076667c092dfcda72c9ad19fcf569ffcdb608688d097e4175ac7abf61338e3"
     },
@@ -5931,12 +5941,13 @@
       "title": "夜色中的山谷",
       "description": "二十多处已命名的山谷（在英语中称为“valley”或“dale”），构成了英格兰北部这片名为约克郡谷地 (Yorkshire Dales) 的静谧地带，图中展示的即是山谷映照在罕见极光下的动人美景。其中一些山谷的名字因其他事物而为人熟知，比如因毛发蓬乱的大型梗犬而闻名的艾尔谷 (Airedale)，或者以淡味奶酪而著称的温斯利代尔山谷 (Wensleydale)。还有一些山谷的名字则较为直白，比如因银灰色桦木林而得名的银谷 (Silverdale)，或者以幽深地势而命名的深谷 (Deepdale)。图中这片略显诡谲的景观位于里布尔河谷 (Ribblesdale)，其名字源于里布尔河 (River Ribble) - 这条河从附近的里布尔黑德高架桥 (Ribblehead Viaduct) 的奔流而下，蜿蜒 120 公里，最终汇入爱尔兰海 (Irish Sea)。好奇“Ribble”一词的由来吗？虽然它的起源已无从考证，但一些语言学家推测它源于古英语中的“ripel”，意为“裂口”，或许是指这条河在其流经地貌上撕开的一道绵长裂谷。",
       "copyright": "© Alexander W Helin / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b4b76c4f-0f2e-30b1-1433-b7817e47d719_desktop-b025_ds_auroratreeuk_gettyimages-2207121356_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f2eecb43-7e4e-fbde-2ce1-4c4a8aacb611_desktop-b025_ds_auroratreeuk_gettyimages-2207121356_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "ES",
+        "MX",
         "US"
       ],
       "card": "4ddc1befebc45c45c4d0094b890033f6d65e840e9c46d30746a8468cdde251e2"
@@ -6394,7 +6405,8 @@
         "CA",
         "CN",
         "IT",
-        "US"
+        "US",
+        "ZA"
       ],
       "card": "4ddc1befebc45c45c4d0094b890033f6d65e840e9c46d30746a8468cdde251e2"
     },
@@ -6860,7 +6872,8 @@
         "ES",
         "GB",
         "NZ",
-        "US"
+        "US",
+        "ZA"
       ],
       "card": "860aa9215d20a162c34d7f65ec80c43e62570c5a628c2aaa8b3384a96a5fe521"
     },
@@ -7051,6 +7064,7 @@
       "markets": [
         "BE",
         "IN",
+        "IT",
         "MX",
         "SE",
         "US"
@@ -7085,12 +7099,13 @@
       "title": "Windows Spotlight",
       "description": "바탕 화면에서 사진으로 세상을 여행해 보세요. 오늘의 배경 이미지에 대해 자세히 알아보거나 새 배경 이미지를 선택할 수 있습니다.",
       "copyright": "© pics721 / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b5d4281f-7ad8-f7ab-4222-8dbd02a212da_desktop-b023_ds_bentonitehillsutah_gettyimages-2216525344_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9adab7e4-e86e-b794-ae8e-1a7611df8bd4_desktop-b023_ds_bentonitehillsutah_gettyimages-2216525344_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BR",
         "FR",
+        "JP",
         "KR"
       ],
       "card": "46e4bd1df237aa36c7d960b4c6ad77f8d86ba7a8186be362ba87780a965ad34b"
@@ -7536,6 +7551,7 @@
       "markets": [
         "AT",
         "CN",
+        "IT",
         "NO",
         "US",
         "ZA"
@@ -7702,6 +7718,7 @@
       "markets": [
         "CN",
         "IN",
+        "MX",
         "NO",
         "US",
         "ZA"
