@@ -269,7 +269,7 @@
     {
       "id": "spotlight-54b03d3e9581d44998037fc57be683ae47b4a60c3e4a0d51ca2ff58ab30f2a90",
       "date": "2026-12-17",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e49e976b-cbe9-5534-5373-3da563deedef_desktop-b019_ds_treasureislandmichigan_gettyimages-1610654171_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d6dd630a-8b52-7e71-4923-665b24608589_desktop-b019_ds_treasureislandmichigan_gettyimages-1610654171_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -277,6 +277,7 @@
         "DE",
         "ES",
         "IT",
+        "KR",
         "NZ",
         "TW",
         "US"
@@ -485,10 +486,11 @@
     {
       "id": "spotlight-26a5af7e4a1c403505478ac12faab119d853e95fa55694e453bf5ae3ba30cdd3",
       "date": "2026-12-16",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d4a5e63a-61b5-8ecb-87e0-06e453904f31_2256728678588573196_128000000005893849_assets__landscapeimage_asset_1769765383767.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0f91e412-7e50-5289-7885-6f84fdce88b1_2256728678588573196_128000000005893829_assets__landscapeimage_asset_1769765383767.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CN",
         "HK",
         "IT",
@@ -1069,6 +1071,7 @@
       "markets": [
         "BE",
         "CN",
+        "GB",
         "US"
       ],
       "title": "Des plateaux hauts et chauds",
@@ -1765,6 +1768,7 @@
         "CA",
         "CN",
         "GB",
+        "TW",
         "US"
       ],
       "title": "Basque in the sun",
@@ -2711,7 +2715,7 @@
       "title": "狂野模式的海滩",
       "description": "哈纳卡皮艾海滩是可爱岛上的一处令人惊叹的僻静之地。该海滩以其恶劣的自然环境和崎岖的风景而闻名，可通过卡拉劳步道抵达 - 这条步道也以危险著称，但沿途可以欣赏纳帕利海岸的壮丽美景。如果你下定决心游览哈纳卡皮艾海滩，请安排好徒步时间，否则可能会面临无法抵达海滩的窘境：冬季，汹涌澎湃的海浪会将沙子冲走，只留下参差不齐的岩石。即使在有沙子的夏季，也应谨慎行事，因为海浪对游泳者甚至靠近海岸的旁观者来说仍然非常危险。",
       "copyright": "© RooM the Agency / Alamy Stock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6a7e0c67-c598-792d-28b4-620d6f1f3382_desktop-b017_ds_hanakapiaikauai_gettyimages-1142844681_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/24caaa11-1a94-191b-6baf-5059fcd83dd0_desktop-b017_ds_hanakapiaikauai_gettyimages-1142844681_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -2719,6 +2723,7 @@
         "AU",
         "CN",
         "FR",
+        "GB",
         "TW",
         "ZA"
       ],
@@ -4092,7 +4097,7 @@
       "title": "布拉尼克堡垒",
       "description": "这座经过重建的城堡既以其德语旧名“Rihemberk”为人所知，也因其附近的一座斯洛文尼亚现代小镇而被称为“布拉尼克城堡”(Branik Castle)。在众多曾矗立于此山顶的城堡中，它是最晚建成的一座。此地最早由罗马人筑垒设防，之后先后成为多个贵族家族的居所，最早的记录可追溯至 13 世纪。数百年间，随着建筑群几经易主，历任所有者不断对其进行改造和扩建 - 直到二战期间，游击队用炸药重创城堡，这一进程才戛然而止。战后，前南斯拉夫将此地收归国有，但直到 20 世纪 80 年代才启动重建工作 - 尽管如今城堡外观已修缮一新，但部分战前风貌仍未能恢复。",
       "copyright": "© Samo Trebizan / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/86e8ab50-c183-6ec7-6639-9b12394833d6_desktop-b025_ds_rihemberkslovenia_shutterstock_1166990035_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c835a692-6027-79e7-5425-d0a6207d5f82_desktop-b025_ds_rihemberkslovenia_shutterstock_1166990035_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -4215,6 +4220,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "GB",
         "NL",
         "US"
       ],
@@ -4513,7 +4519,7 @@
       "title": "坚硬的岩石，倾斜的树",
       "description": "在约书亚树国家公园 (Joshua Tree National Park) 狂风肆虐的荒凉美景中，一棵扭曲的杜松和一块泪珠状巨石构成了令人震撼的视觉奇观。杜松是无比坚韧的常绿树，能在干旱的气候中茁壮成长，通常能存活数百年。其浆果（实际上是种子球果，而非真正的浆果）是鸟类和哺乳动物的食物来源，多节的树干则诉说着严酷沙漠环境中的生存传奇。而比杜松更久远的故事，蕴藏在杜松约书亚树国家公园的地质构造中，其中包括历经数百万年风蚀水磨雕琢而成的二长花岗岩岩层。",
       "copyright": "© Pete Saloutos / Connect Images / ImageSource / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b83c79c7-3e6e-5527-ea89-8de255176766_desktop-b023_ds_juniperjoshuatree_superstock_1439-67886892_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1e3ad1bf-53d0-641b-4690-018b54e156b0_desktop-b023_ds_juniperjoshuatree_superstock_1439-67886892_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -4862,7 +4868,8 @@
       "width": 3840,
       "height": 2160,
       "markets": [
-        "CN"
+        "CN",
+        "US"
       ],
       "card": "b63fd4e4637346f73fec61a3fe0b78092dc292d6b08fb92f3085023a67a0bc40"
     },
@@ -5237,6 +5244,7 @@
       "markets": [
         "CN",
         "FR",
+        "GB",
         "US"
       ],
       "card": "b63fd4e4637346f73fec61a3fe0b78092dc292d6b08fb92f3085023a67a0bc40"
@@ -5559,6 +5567,7 @@
         "BR",
         "ES",
         "IT",
+        "TW",
         "US",
         "ZA"
       ],
@@ -5958,7 +5967,7 @@
       "title": "Un templo emblemático",
       "description": "Angkor ¿Cuál es un símbolo tan firme de Camboya que su forma ha adornado las banderas del país durante más de un siglo, incluso a través de largos periodos de agitación política. Considerado el edificio religioso más grande del mundo, el templo hindú convertido en budista se encuentra en este lugar desde el siglo XII, cuidadosamente alineado de este a oeste para adaptarse al movimiento del sol. Las cinco distintivas torres centrales del templo, dispuestas en un patrón simétrico llamado quincunx, representan , la mítica cima de cinco puntas donde residen los dioses hindúes.",
       "copyright": "© WJHLeonard Photography / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/69604971-a856-36eb-7950-8164807149cc_desktop-b024_ds_angkorwatsunrise_gettyimages-163188137_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/711d7ced-9c1c-8197-4a66-9d88823c38b2_desktop-b024_ds_angkorwatsunrise_gettyimages-163188137_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5969,6 +5978,7 @@
         "MX",
         "NO",
         "SE",
+        "TW",
         "US"
       ],
       "card": "4ddc1befebc45c45c4d0094b890033f6d65e840e9c46d30746a8468cdde251e2"
@@ -6091,10 +6101,11 @@
       "title": "这里的海拔到底有多低？",
       "description": "死亡谷国家公园 (Death Valley National Park) 是美国本土最大的国家公园，位于加利福尼亚州和内华达州交界处。它以最炎热、最干燥和海拔最低的国家公园而闻名，同时，园中的恶水盆地 (Badwater Basin) 也是北美洲的最低点，低于海平面 86 米。在这片罕有降雨的地区，雨水落下时会积聚在 520 平方公里的盐滩上的某些区域。雨水会溶解地面上的部分盐分，然后迅速干涸。实际上，该地区被认为是美国蒸发潜力最大的区域。雨水在这里根本无法留存，在其消逝过程中，盐晶会重新沉积于地表。",
       "copyright": "© Andre Erlich / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/dbc59efd-e167-b51e-b742-de4274ac0cf9_desktop-b023_ds_badwaterbasin_gettyimages-696670398_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/44f224cf-f937-151d-a6ed-a4403c178710_desktop-b023_ds_badwaterbasin_gettyimages-696670398_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CA",
         "CN",
         "HK",
@@ -6131,10 +6142,11 @@
       "title": "Windows Spotlight",
       "description": "Utforska världen i bilder på din egen dator. Läs mer om dagens bakgrundsbild eller välj en annan.",
       "copyright": "© Addictive Creative / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f7a89f38-3b38-ba42-1880-2b277b17cd56_desktop-b023_ds_clownfishphilippines_shutterstock_offset_2023788884_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/50a2f2d5-48b5-db7c-094a-7242eb83b00b_desktop-b023_ds_clownfishphilippines_shutterstock_offset_2023788884_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CN",
         "JP",
         "SE",
@@ -6492,9 +6504,11 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CN",
         "ES",
         "IN",
+        "KR",
         "NL",
         "NO",
         "US",
@@ -6546,7 +6560,7 @@
       "title": "Windows 焦點",
       "description": "直接透過桌面上的圖片探索世界。深入了解今天的背景影像，或選擇一張新影像。",
       "copyright": "© Jong-Won Heo / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c26dd03f-1e74-abca-014f-6d1cf4eedd8e_desktop-b020_ds_redpiersouthkorea_gettyimages-2187698757_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2f73529a-2a6c-a992-35a8-af2d893a94b8_desktop-b020_ds_redpiersouthkorea_gettyimages-2187698757_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -6554,6 +6568,7 @@
         "DE",
         "GB",
         "JP",
+        "KR",
         "MX",
         "TW",
         "US"
@@ -7497,6 +7512,7 @@
         "CA",
         "MX",
         "NL",
+        "TW",
         "US"
       ],
       "card": "46e4bd1df237aa36c7d960b4c6ad77f8d86ba7a8186be362ba87780a965ad34b"
