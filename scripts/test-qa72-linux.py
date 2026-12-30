@@ -4,6 +4,72 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageStat
 
 assert os.getenv("RUNNER_ENVIRONMENT") == "github-hosted" and os.getenv("DISPLAY")
+def measure_blur():
+    """Only the native NSH test fixture is varied. No package is rebuilt."""
+    entry = Path("desktop/App.tsx")
+    test = Path("scripts/test-nsh-appearance.mjs")
+    original, scenario = entry.read_bytes(), test.read_bytes()
+    before = b"filter: windowBlurRadius() ? "
+    assert original.count(before) == 1
+    samples = Path("target/gtk72")
+    samples.mkdir(parents=True, exist_ok=True)
+    steps = """
+await app.setViewport(1100,740);
+await app.waitFor("latest-photo", {timeout: 30000});
+await app.setColorScheme("dark");
+const pause = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+await pause(850);
+for (let round = 0; round < 6; round++) {
+  for (const area of round % 2 ? ["preview", "exit"] : ["exit", "preview"]) {
+    const exit = area === "exit";
+    const button = exit ? "cancel-exit" : "close-preview";
+    const start = Date.now();
+    if (exit) await app.window("main").pressClose();
+    else await app.press("latest-photo");
+    await app.waitFor(button, {timeout:15000});
+    const shown = Date.now();
+    await capture(area + "-sample.png");
+    const painted = Date.now();
+    await pause(270);
+    await capture(area + "-steady.png");
+    const leaving = Date.now();
+    await app.press(button);
+    await app.waitFor(button, {state: "gone", timeout:15000});
+    const closed = Date.now();
+    await capture(area + "-" + round + "-" + (shown-start) + "-" + (painted-start) + "-" + (closed-leaving) + ".png");
+    await pause(360);
+  }
+}
+"""
+    try:
+        test.write_text(steps)
+        # Two warm/cold pairs in alternating order on the same native runner.
+        for i, mode in enumerate(["normal", "plain", "plain", "normal"]):
+            cur = samples / f"{i}-{mode}"
+            cur.mkdir()
+            entry.write_bytes(original if mode=="normal" else original.replace(before, b"filter: windowBlurRadius() > 128 ? "))
+            env = dict(os.environ, NSH_EVIDENCE_DIR=str(cur.resolve()), XDG_CURRENT_DESKTOP="GNOME")
+            env.pop("BING_WALLPAPER_TEST_PROFILE",None)
+            begin = time.monotonic()
+            sp.run(["node","scripts/run-nsh-native-check.mjs","appearance","linux"],env=env,timeout=380,check=True)
+            elapsed = time.monotonic()-begin
+            records = []
+            for f in sorted(cur.glob("*-*-*-*-*.png")):
+                area, rnd, opened, captured, closed = f.stem.split("-")
+                records.append(dict(scene=area, index=int(rnd), presentation=int(opened),
+                                    capture=int(captured), dismissal=int(closed)))
+                f.unlink()
+            assert len(records)==12, records
+            (cur/"timings.json").write_text(json.dumps(dict(mode=mode, wallSeconds=elapsed, units="ms", samples=records)))
+            print("GTK overlay measurement",i,mode,"native events",len(records),flush=True)
+    finally:
+        test.write_bytes(scenario)
+        entry.write_bytes(original)
+
+if sys.argv[1:] == ["--gtk"]:
+    measure_blur()
+    sys.exit(0)
+
 image, out = (Path(s).resolve() for s in sys.argv[1:])
 out.mkdir(parents=True, exist_ok=True)
 profile = Path(tempfile.mkdtemp(dir=os.environ["RUNNER_TEMP"], prefix="scroll72-"))
@@ -57,6 +123,7 @@ try:
     proc=Path("/proc")/str(pid)
     time.sleep(4)
     start=shot("08-bing-dark")
+    start_height=Image.open(out/"08-bing-dark.png").height
     measure("home")
     mouse(75,118,"click","1")
     time.sleep(2)
@@ -65,12 +132,12 @@ try:
     assert diff(start,base)>3
     # Move past the 120-card cache and return, using the real GTK event path.
     for i in range(3):
-        mouse(750,485,"click","--repeat","110","--delay","24","5")
+        mouse(750,485,"click","--repeat","310","--delay","16","5")
         time.sleep(1)
         after=shot(f"10-scrolled-{i}")
         assert diff(base,after)>3, "scroll did not change the gallery"
         measure("down-"+str(i))
-        mouse(750,485,"click","--repeat","118","--delay","24","4")
+        mouse(750,485,"click","--repeat","320","--delay","16","4")
         time.sleep(1.4)
         measure("up-"+str(i))
     before=shot("11-before-minimize")
@@ -80,12 +147,13 @@ try:
     assert hwnd not in hidden.stdout.decode().splitlines()
     measure("minimized")
     run("xdotool","windowmap",hwnd)
+    time.sleep(.5)
     run("xdotool","windowactivate",hwnd)
     time.sleep(2)
     after=shot("12-restored")
     assert max(ImageStat.Stat(after).stddev)>8, "missing restored gallery"
     measure("restored")
-    mouse(76,758,"click","1")
+    mouse(76, start_height-22,"click","1")
     time.sleep(1.5)
     shot("13-settings")
     print("PASS Linux gallery switches, three reversals and native minimize/restore",flush=True)

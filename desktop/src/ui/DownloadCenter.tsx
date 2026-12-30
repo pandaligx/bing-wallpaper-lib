@@ -2,8 +2,7 @@ import { requestVideoRemoval } from "./VideoRemoval";
 import { TransferProgress } from "./TransferProgress";
 import { computed, List, signal, View, windowSize } from "nsh";
 import { Text } from "./Text";
-import { AlertDialog } from "nsh/base";
-import { GlassGroup, glass } from "./Glass";
+import { GlassDialog, GlassGroup, dialogClass, glass } from "./Glass";
 import { Library } from "wallpaper-native";
 import { revealVideo } from "../motion";
 import { Icon } from "./Icon";
@@ -12,7 +11,7 @@ import { catalog, collection, photoKey, enqueue, resumeVideos, tasks, removeJobs
 import { taskGroups as groups, category, type TaskGroup } from "../taskTable";
 import type { Job, Photo } from "../library";
 import { run, smoothWheel, t } from "../preferences";
-import { Action, BackToTop } from "./Action";
+import { Action, AlertActions, BackToTop } from "./Action";
 import { RangeCalendar, type DateRange } from "./RangeCalendar";
 import { GlassSegments } from "./GlassSegments";
 
@@ -162,29 +161,25 @@ export function DownloadCenter() {
   });
   const group = signal<TaskGroup>("All tasks");
   const filtered = computed(() => tasks.matching(media(), group()));
-  let confirming = false;
+  // Capture exact rows, not a live filter. A transfer may finish, retry or
+  // reappear under the same key while the confirmation is open.
+  const clearing = signal<Job[] | null>(null);
   function confirmClear(keys: string[]) {
-    if (confirming) return;
+    if (clearing()) return;
     const rows = tasks.rows(keys).filter(job => category(job.state) !== "Queued");
-    if (!rows.length) return;
-    confirming = true;
-    return run(async () => {
-      try {
-        const { action } = await AlertDialog.show({
-          title: t("Remove task") + " · " + rows.length,
-          description: t("Keep downloaded files"),
-          closeOnEscape: true, closeOnBackdropPress: true,
-          actions: [
-            { id: "cancel", label: t("Cancel"), role: "cancel" },
-            { id: "remove", label: t("Delete"), role: "destructive" },
-          ],
-        });
-        if (action !== "remove") return;
-        // A retry completed under the same key is not the confirmed record.
-        removeJobs(rows.filter(job => tasks.get(photoKey(job.photo)) === job).map(job => photoKey(job.photo)));
-      } finally { confirming = false; }
-    });
+    if (rows.length) clearing.set(rows);
   }
+  function dismissClear() {
+    clearing.set(null);
+  }
+  function clearRecords() {
+    const rows = clearing();
+    if (!rows) return;
+    dismissClear();
+    const keys = rows.filter(job => tasks.get(photoKey(job.photo)) === job).map(job => photoKey(job.photo));
+    if (keys.length) removeJobs(keys);
+  }
+  const clearTitle = () => t("Clear list") + " · " + (clearing()?.length ?? 0);
   const clearCount = () => group() === "Queued" ? 0 :
     group() === "All tasks" ? counts()["All tasks"] - counts().Queued : counts()[group()];
   const contains = (state: "Queued" | "Pause") =>
@@ -257,7 +252,7 @@ export function DownloadCenter() {
           <Action
             icon="trash-2"
             id="remove-batch"
-            label={t("Remove task")}
+            label={t("Clear list")}
             disabled={!selectedState().clear}
             press={() => confirmClear(selectedKeys())}
           />
@@ -315,6 +310,21 @@ export function DownloadCenter() {
         {(key) => <If when={tasks.get(key())}>{(job) => <Task job={job()} />}</If>}
       </List>
       <If when={scrolled()}><BackToTop id="tasks-top" press={top} /></If>
+      <If when={clearing()}>
+        <GlassDialog open testID="clear-records-prompt" role="alertdialog" class={dialogClass}
+          accessibilityLabel={clearTitle()} accessibilityDescription={t("Keep downloaded files")}
+          backdropStyle={glass("scrim")} closeOnEscape closeOnBackdropPress
+          onOpenChange={({ open }) => { if (!open) dismissClear(); }}>
+          <View class="gap-3 p-4">
+            <Text class="text-sm font-semibold text-foreground">{clearTitle()}</Text>
+            <Text class="text-xs text-muted-foreground">{t("Keep downloaded files")}</Text>
+            <AlertActions actions={[
+              { id: "cancel-clear", label: t("Cancel"), press: dismissClear },
+              { id: "confirm-clear", label: t("Clear list"), primary: true, destructive: true, press: clearRecords },
+            ]} />
+          </View>
+        </GlassDialog>
+      </If>
       <If when={calendarOpen()}>
         <RangeCalendar
           min={min()}
