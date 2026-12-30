@@ -66,7 +66,7 @@ The migration baseline is the repository commit `e6ce419`. The root Cargo projec
 
 The daily schedule uses local time. Its clock picker saves both hour and minute on confirmation. A successful system wallpaper change records a completion timestamp that the open window can observe when the scheduled worker finishes. The lock-screen action is separate from desktop scheduling. Windows uses the current user's lock-screen API. KDE Plasma uses the screen locker configuration when the KDE configuration utilities are available.
 
-Windows 0.2.37 用户首次切换 NSH 版时退出旧版（含托盘），手动打开维护者签名的新 exe。两个版本使用同一用户数据目录，升级时保留旧 exe、收藏和原图。Gitee 计划只承载这一次过渡发行；之后由 GitCode 和 GitHub 分发。正式切换仍需维护者授权。开发分支的 Windows 0.2.37 profile upgrade 工作流在一次性 Windows 用户目录连续启动两份程序，产物仅供验收。
+Windows 0.2.37 用户首次切换 NSH 版时退出旧版（含托盘），手动打开维护者签名的新 exe。两个版本使用同一用户数据目录，升级时保留旧 exe、收藏和原图。Gitee 只承载过渡发行，后续由 GitCode 和 GitHub 分发。在 `main` 手动运行 **Windows 0.2.37 profile upgrade** 可单独复测迁移。工作流在一次性 Windows 用户目录连续启动两份程序，产物仅供验收。
 
 ### Windows 经典版迁移附件
 
@@ -89,6 +89,12 @@ Changing a legacy setting preserves unknown keys and saves the original bytes on
 The Windows executable accepts `--daily-wallpaper` and `--scheduled-wallpaper`. The AppImage dispatches the same flags to its bundled helper. Each job takes a cross-process lock and records success after applying the image. Registration uses Windows Task Scheduler or the user's systemd instance.
 
 ## 当前验收和交付顺序
+
+在 GitHub Actions 选择 [NSH native desktop acceptance](../.github/workflows/nsh-desktop.yml) → **Run workflow**，分支选 `main`，保留默认输入。普通推送和定时归档不触发完整验收。验收包只保存在 Actions，不会发布或改写更新清单。
+
+全量运行应通过 10 个任务。Windows 和 Linux 分别打包并测试原生窗口，随后用同一批产物验收离线 AppImage、Windows 日常设置、GNOME 和 Plasma、经典版迁移及双端图库，最后运行 Linux ThreadSanitizer。检查每个任务的结果，特别是 `native-race` 的前置任务清单和竞态报告。
+
+单独复测时，`race_only` 只运行竞态诊断，`offline_recheck` 只复测未改变的 AppImage，两者互斥。单独运行 [Verify the packaged Linux desktops](../.github/workflows/gnome-session-rehearsal.yml) 时，填入同一 `main` 提交已成功的完整验收运行 ID。`distribution` 仅用于匹配版本标签的构建。
 
 | 顺序 | 验收内容 | 交付条件 |
 | --- | --- | --- |

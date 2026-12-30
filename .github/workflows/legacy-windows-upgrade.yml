@@ -1,12 +1,11 @@
 name: Windows 0.2.37 profile upgrade
 on:
   workflow_dispatch:
-  push:
-    branches: [codex/windows-legacy-upgrade]
 permissions:
   contents: read
 jobs:
   upgrade:
+    if: github.ref == 'refs/heads/main'
     runs-on: windows-2022
     timeout-minutes: 90
     env:
@@ -54,4 +53,4 @@ jobs:
         with:
           name: windows-legacy-upgrade
           path: target/legacy-upgrade-report
-          if-no-files-found: ignore
+          if-no-files-found: error

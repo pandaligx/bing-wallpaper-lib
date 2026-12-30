@@ -7,26 +7,13 @@ on:
         type: string
         default: ""
       race_only:
-        description: "Diagnose the Linux race detector on the 0.3.6 development branch, without packaging"
+        description: "Only diagnose the Linux race detector on main, without packaging"
         type: boolean
         default: false
       distribution:
         description: Build signed production artifacts from a version tag
         type: boolean
         default: false
-  push:
-    branches: [rewrite/nsh-desktop, codex/release-0.3.0, codex/liquid-glass]
-    paths:
-      - "desktop/**"
-      - "!desktop/*.md"
-      - "src/**"
-      - "assets/**"
-      - "ico/**"
-      - "vendor/**"
-      - ".cargo/**"
-      - "scripts/**"
-      - "!scripts/test-gnome-session.sh"
-      - "!scripts/test-packaged-plasma.sh"
   pull_request:
     paths: ['desktop/**', 'src/**', 'assets/data/**', 'vendor/nsh-platform-windows/**', '.github/workflows/nsh-desktop.yml', 'scripts/build-nsh-windows.ps1']
 permissions:
@@ -37,9 +24,12 @@ concurrency:
   cancel-in-progress: false
 jobs:
   package:
+    # Normal main pushes (including archive refreshes) never start a build.
     if: >-
-      inputs.distribution || (inputs.offline_recheck == '' &&
-      !(inputs.race_only && github.ref == 'refs/heads/codex/motion-wallpapers-036'))
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'workflow_dispatch' &&
+      (inputs.distribution || (github.ref == 'refs/heads/main' &&
+      inputs.offline_recheck == '' && !inputs.race_only)))
     strategy:
       fail-fast: false
       matrix:
@@ -117,7 +107,7 @@ jobs:
           cd "$RUNNER_TEMP/font-test"
           env -u APPIMAGE_EXTRACT_AND_RUN "${image[0]}" --appimage-extract >/dev/null
           sha256sum "${image[0]}"
-          if [[ "$GITHUB_REF" == refs/heads/codex/motion-wallpapers-036 ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" == refs/heads/main ]]; then
             test "${#BING_WALLPAPER_UPDATE_PUBLIC_KEY}" = 43
             grep -aFq "$BING_WALLPAPER_UPDATE_PUBLIC_KEY" squashfs-root/usr/lib/cn.lgxng.bingwallpaperlib/BingWallpaperLib
             grep -aFq "$BING_WALLPAPER_UPDATE_PUBLIC_KEY" squashfs-root/usr/libexec/bing-wallpaper-task
@@ -146,7 +136,7 @@ jobs:
       - name: Test native extension
         run: cargo test --locked --manifest-path desktop/ext/wallpaper-native/Cargo.toml
       - name: Verify full-disk recovery and native Linux video providers
-        if: runner.os == 'Linux' && github.ref == 'refs/heads/codex/motion-wallpapers-036' && github.event_name == 'workflow_dispatch' && !inputs.distribution
+        if: runner.os == 'Linux' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && !inputs.distribution
         run: bash scripts/test-linux-media.sh
       - name: Register and trigger both native scheduled jobs
         if: runner.os != 'Windows'
@@ -236,7 +226,8 @@ jobs:
     needs: package
     if: >-
       !cancelled() && (needs.package.result == 'success' ||
-      (inputs.offline_recheck != '' && !inputs.distribution))
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      inputs.offline_recheck != '' && !inputs.distribution))
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     steps:
@@ -251,8 +242,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RECHECK: ${{ inputs.offline_recheck }}
+          RACE_ONLY: ${{ inputs.race_only }}
         run: |
           set -euo pipefail
+          [[ "$RACE_ONLY" != true ]] || { echo "::error::Choose only one diagnostic mode"; exit 1; }
           [[ "$RECHECK" =~ ^([0-9]+):([0-9a-f]{64})$ ]]
           run="${BASH_REMATCH[1]}"
           expected="${BASH_REMATCH[2]}"
@@ -326,7 +319,7 @@ jobs:
 
   classic-migration:
     needs: package
-    if: github.ref == 'refs/heads/codex/motion-wallpapers-036' && github.event_name == 'workflow_dispatch' && !inputs.distribution
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && !inputs.distribution
     runs-on: windows-2022
     timeout-minutes: 15
     steps:
@@ -355,7 +348,7 @@ jobs:
 
   packaged-library:
     needs: package
-    if: github.ref == 'refs/heads/codex/motion-wallpapers-036' && github.event_name == 'workflow_dispatch' && !inputs.distribution
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && !inputs.distribution
     strategy:
       fail-fast: false
       matrix:
@@ -393,13 +386,18 @@ jobs:
   native-race:
     needs: [package, offline-appimage, daily-settings, installed-desktops, classic-migration, packaged-library]
     if: >-
-      !cancelled() && github.ref == 'refs/heads/codex/motion-wallpapers-036' &&
-      github.event_name == 'workflow_dispatch' && !inputs.distribution && inputs.offline_recheck == '' &&
-      ((inputs.race_only && needs.package.result == 'skipped') ||
-      (!inputs.race_only && success() && needs.package.result == 'success'))
+      !cancelled() && !failure() && github.ref == 'refs/heads/main' &&
+      github.event_name == 'workflow_dispatch' && !inputs.distribution && inputs.offline_recheck == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
+      - name: Require all prerequisites in a full acceptance run
+        if: ${{ !inputs.race_only }}
+        env:
+          PREREQUISITES: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key) = \(.value.result)"' <<< "$PREREQUISITES"
+          jq -e 'all(.[]; .result == "success")' <<< "$PREREQUISITES"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Instrument Rust including std and run controlled and randomized concurrency tests
         env:
