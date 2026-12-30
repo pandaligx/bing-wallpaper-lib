@@ -602,6 +602,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "NO",
         "SE",
         "US"
       ],
@@ -773,7 +774,7 @@
     {
       "id": "spotlight-628c48576ba7bfa298149767f53c9348e560a8a244cc7b4c4c23eb776d8a3e7d",
       "date": "2026-12-14",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/be498811-0bd1-16eb-eb4f-3f3607d68cff_desktop-b025_ds_herbertlakebanff_gettyimages-931704252_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/39776397-9ec2-5a49-e548-109d55546ae1_desktop-b025_ds_herbertlakebanff_gettyimages-931704252_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -781,6 +782,7 @@
         "CN",
         "FR",
         "IN",
+        "NO",
         "US"
       ],
       "title": "Light on the lake",
@@ -934,6 +936,7 @@
       "height": 2160,
       "markets": [
         "AT",
+        "BR",
         "CN",
         "GB",
         "NL",
@@ -1094,6 +1097,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "CN",
         "JP",
         "KR"
@@ -1714,11 +1718,12 @@
     {
       "id": "spotlight-8712560dbbd638ae9465e3ff821c2685a340ae191c940d54a7d052afd79ad26b",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/34d2bb4f-afde-aa33-21c5-cac6f99c3ba2_desktop-b026_ds_emeraldlakesnz_shutterstock_2450449329_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/23a63b5d-f325-d331-8f6a-7c06cb86c16a_desktop-b026_ds_emeraldlakesnz_shutterstock_2450449329_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BR",
+        "CA",
         "CN",
         "ES",
         "FR",
@@ -1854,6 +1859,7 @@
       "height": 2160,
       "markets": [
         "BE",
+        "BR",
         "CN",
         "ES",
         "KR",
@@ -1972,6 +1978,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "CN",
         "IN",
         "NL",
@@ -3479,7 +3486,8 @@
       "height": 2160,
       "markets": [
         "CN",
-        "TW"
+        "TW",
+        "US"
       ],
       "card": "ffeddd4a5628e378dd18e9188c951557ff1639c1b01e8651b01176ce09fce53b"
     },
@@ -4420,11 +4428,12 @@
       "title": "Burly bird",
       "description": "The snow and sea in this photo somewhat conceal the scale of this ample avian—one of the biggest birds of prey in the world. Though named for a noted German naturalist, Steller's sea eagle does most of its breeding in eastern Siberia, with adults migrating down the Asian seaboard as far as Taiwan. And where it's present, it's not hard to spot. A female Steller's sea eagle (they're larger than males) can weigh more than 20 pounds, and wingspans over 9 feet have been reported.",
       "copyright": "© JOY PAN / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/dae811ac-17a6-42a8-94ed-44b877a9b8a2_desktop-b019_ds_stellersseaeagle_gettyimages-2169070192_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ac1289c6-7fbf-eff3-3a3c-5696734322c0_desktop-b019_ds_stellersseaeagle_gettyimages-2169070192_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "NO",
         "US",
         "ZA"
       ],
@@ -5532,11 +5541,12 @@
       "title": "十三掌高且俊朗不凡",
       "description": "这匹精神俊朗的冰岛马正驻足入镜，很难一眼看出它的体型：这个品种只比小型矮马略大一点，通常仅有 13 至 14 掌高。公元 870 年左右，首批拓荒者从欧洲大陆迁居冰岛，带来了矮小壮实的役用牲畜帮助他们开垦土地——这就是如今冰岛马的祖先，历经数代恶劣环境和繁重劳作的锤炼。作为冰岛境内唯一允许饲养的马种，这些小巧而强健的“大力士”数量相当可观：约有 8 万匹，在这个人口稀少的北欧国家，相当于每 5 人就拥有一匹马。",
       "copyright": "© Isignstock Contributors / Ingram Publishing / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a4d82865-60d9-0530-59a9-bd83b36ed25f_desktop-b027_ds_icelandichorsecloseup_superstock_1525-26897674_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/57f41a92-dfab-1feb-c020-83aff8f48676_desktop-b027_ds_icelandichorsecloseup_superstock_1525-26897674_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
+        "BR",
         "CN",
         "IN",
         "IT"
@@ -5922,7 +5932,7 @@
       "title": "Bequem über das Meer",
       "description": "Bevor die lange, geschwungene Brücke auf unserem Foto im Jahr 2015 eröffnet wurde, mussten die Bewohner des westlichen Teils von Dalian in China mit langen Staus auf dem Weg ins Stadtzentrum kämpfen. Die steile Topografie des Gebiets ließ nur wenige Optionen für eine neue Autobahn an Land zu, also schauten die Ingenieure auf das Meer. Die Xinghai Bay Bridge ist die erste bodenverankerte Hängebrücke, die in China gebaut wurde, und ermöglicht es Reisenden, über mehr als 6 Kilometer Wasser an Südküste der Stadt hinwegzusausen, wobei die doppelstöckigen Autobahnen auf beiden Seiten mit Pendlertunneln verbunden sind.",
       "copyright": "© zhuang wang / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e613d4ee-c790-ac3a-d4c8-2fa124ab366f_desktop-b021_ds_bridgedalianchina_gettyimages-1143054545_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b70a5391-1754-0505-1770-c5ec4587d501_desktop-b021_ds_bridgedalianchina_gettyimages-1143054545_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -7722,7 +7732,7 @@
       "title": "Überbleibsel eines Vulkans",
       "description": "Die Gebirgskette entlang des östlichen Rands von Oahu ist alles, was von einem einzigen, riesigen Schildvulkan übrig geblieben ist. Heute bekannt als Ko'olau Range, gehörte dieser 55 Kilometer lange Abschnitt mit steilen Gebirgskämmen einst zum riesigen Rand des Kraters um den Vulkan Ko'olau, bis ein Ausbruch den größten Teil davon vor über 10.000 Jahren in den Pazifischen Ozean stürzte. Heute säumen kleine Strandgemeinden die schmale Luvküste zwischen den Bergen und dem Pazifik und verleihen der Insel im Gegensatz zum geschäftigen Honolulu ein ländliches Flair.",
       "copyright": "© Warren Ishii / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/95f734a5-4cc1-ee9d-21d2-6b3996a0b684_desktop-b018_ds_kaaawahawaii_gettyimages-1419103634_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/7d8dc715-8b0b-b63c-f505-e16763db38f2_desktop-b018_ds_kaaawahawaii_gettyimages-1419103634_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
