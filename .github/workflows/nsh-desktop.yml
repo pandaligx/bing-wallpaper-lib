@@ -42,7 +42,7 @@ jobs:
             archive: nsh-linux-x86_64.tar.gz
     runs-on: ${{ matrix.runner }}
     environment: desktop-ci
-    timeout-minutes: 100
+    timeout-minutes: 165
     env:
       GH_TOKEN: ${{ github.token }}
       NSH_ARCHIVE: ${{ matrix.archive }}

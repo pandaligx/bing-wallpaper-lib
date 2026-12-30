@@ -2060,6 +2060,7 @@ fn handle(
             }
         }
         WM_MOUSEWHEEL | WM_MOUSEHWHEEL => {
+            data.shell.last_scroll.set(Some(std::time::Instant::now()));
             let mut p = POINT {
                 x: lo(lparam.0),
                 y: hi(lparam.0),

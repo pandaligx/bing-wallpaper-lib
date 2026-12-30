@@ -571,6 +571,8 @@ pub(crate) struct Shell {
     pub(crate) inactive: Cell<bool>,
     /// Inside the system's move or resize loop.
     pub(crate) sizing: Cell<bool>,
+    /// When this window last got a wheel or precision touchpad scroll message.
+    pub(crate) last_scroll: Cell<Option<std::time::Instant>>,
     /// DWM is translating the most recently presented frame during a title-bar drag.
     pub(crate) moving_picture: Cell<bool>,
     /// During a live resize the last composed picture stays up until this layout arrives.
@@ -613,6 +615,7 @@ impl Shell {
             pressed: Cell::new(0),
             inactive: Cell::new(false),
             sizing: Cell::new(false),
+            last_scroll: Cell::new(None),
             moving_picture: Cell::new(false),
             pending_layout: Cell::new(None),
             applied_layout: Cell::new(None),

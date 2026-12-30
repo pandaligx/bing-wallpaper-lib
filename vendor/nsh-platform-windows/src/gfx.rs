@@ -484,13 +484,6 @@ pub(crate) fn repeat_visible(surface: &std::rc::Rc<crate::surface::Surface>, swa
         return false;
     }
     if chain.ready() {
-        if chain.adaptive_composition
-            && chain.history.buffers == 4
-            && chain.idle_token.reserve(&chain.latency.wake)
-        {
-            chain.await_next_present();
-            return true;
-        }
         if let Err(error) = chain.present(Some(Vec::new()), true) {
             log::warn!("idle present failed: {error}");
             *slot = None;
@@ -588,33 +581,38 @@ struct Wake {
     hwnd: isize,
 }
 
-/// High-refresh composition can overlap one more render with DWM. Filling
-/// every slot with identical idle pictures would also delay the next input by
-/// one refresh. Save one real token during a repeat and spend it once when
-/// the content changes. Never change DXGI's queue limit during a gesture.
+/// Allow one extra frame of overlap with DWM while scrolling or resizing.
+/// The carousel changes even without user input. Waiting for a fully static
+/// frame before taking the spare adds one refresh of latency to navigation.
+/// Keep the DXGI latency limit fixed and hold one real token between gestures.
 #[derive(Default)]
 struct IdleToken {
-    reserved: bool,
+    reserved: Cell<bool>,
 }
 
 impl IdleToken {
-    fn reserve(&mut self, wake: &Wake) -> bool {
-        if self.reserved || wake.armed.load(Ordering::Acquire) {
+    fn moving(sizing: bool, scroll_age: Option<std::time::Duration>) -> bool {
+        // Cover a detent burst and the smooth-scroll tail without scheduling a timer.
+        sizing || scroll_age.is_some_and(|age| age < std::time::Duration::from_millis(300))
+    }
+
+    fn reserve(&self, wake: &Wake) -> bool {
+        if self.reserved.get() || wake.armed.load(Ordering::Acquire) {
             return false;
         }
-        self.reserved = wake.holding.swap(false, Ordering::AcqRel);
-        self.reserved
+        self.reserved.set(wake.holding.swap(false, Ordering::AcqRel));
+        self.reserved.get()
     }
 
     /// On a successful flip the current token has been spent. Transfer the
     /// spare into its place only when no registered waiter owns that slot.
-    fn presented(&mut self, wake: &Wake, same_scene: bool) -> bool {
-        if self.reserved
-            && !same_scene
+    fn presented(&self, wake: &Wake, keep_spare: bool) -> bool {
+        if self.reserved.get()
+            && !keep_spare
             && !wake.armed.load(Ordering::Acquire)
             && wake.holding.load(Ordering::Acquire)
         {
-            self.reserved = false;
+            self.reserved.set(false);
             return true;
         }
         wake.holding.store(false, Ordering::Release);
@@ -1169,14 +1167,29 @@ impl SwapChain {
         (self.repeat_idle && self.shown && !self.stale()).then(|| self.ready())
     }
 
+    fn reserve_between_gestures(&self) -> bool {
+        self.adaptive_composition
+            && self.history.buffers == 4
+            && self.shown
+            && crate::window::shell(HWND(self.latency.wake.hwnd as *mut _)).is_some_and(|shell| {
+                !IdleToken::moving(shell.sizing.get(), shell.last_scroll.get().map(|t| t.elapsed()))
+            })
+    }
+
     /// Whether a frame can be presented without waiting for the vertical
     /// blank. When not, `WM_NSH_PAINT` comes as soon as it can.
     pub(crate) fn ready(&self) -> bool {
-        if self.latency.ready() {
-            true
-        } else {
-            !self.latency.defer()
+        if !self.latency.ready() {
+            return !self.latency.defer();
         }
+        if !self.idle_token.reserved.get()
+            && self.reserve_between_gestures()
+            && self.idle_token.reserve(&self.latency.wake)
+        {
+            // Take a different slot for this picture or re-arm the normal wait.
+            return self.latency.ready() || !self.latency.defer();
+        }
+        true
     }
 
     /// Whether a resized window's frame can be presented: waits for the
@@ -1272,8 +1285,10 @@ impl SwapChain {
             _ => unsafe { self.swap.Present(1, DXGI_PRESENT(0)).ok() },
         };
         if result.is_ok() {
+            let keep_spare = same_scene
+                || (self.idle_token.reserved.get() && self.reserve_between_gestures());
             let wake = &self.latency.wake;
-            if self.idle_token.presented(wake, same_scene) {
+            if self.idle_token.presented(wake, keep_spare) {
                 // Match the regular latency callback. Defer sees the held
                 // token, so there must be exactly one paint on the way.
                 post_ready(wake, crate::window::WM_NSH_PAINT, 0);
@@ -1313,6 +1328,18 @@ mod flip_history_tests {
     use super::*;
 
     #[test]
+    fn reserve_returns_after_the_scroll_tail_unless_a_drag_is_active() {
+        use std::time::Duration;
+        let ms = |n| Some(Duration::from_millis(n));
+        assert!(!IdleToken::moving(false, None));
+        assert!(IdleToken::moving(false, ms(0)));
+        assert!(IdleToken::moving(false, ms(299)));
+        assert!(!IdleToken::moving(false, ms(300)));
+        assert!(IdleToken::moving(true, None));
+        assert!(IdleToken::moving(true, ms(500)));
+    }
+
+    #[test]
     fn a_spare_is_held_once_and_spent_only_on_a_changed_frame() {
         let wake = Wake {
             generation: 1,
@@ -1321,7 +1348,7 @@ mod flip_history_tests {
             armed: AtomicBool::new(false),
             hwnd: 0,
         };
-        let mut spare = IdleToken::default();
+        let spare = IdleToken::default();
         for _ in 0..128 {
             assert!(!spare.reserve(&wake));
             wake.holding.store(true, Ordering::Release);
