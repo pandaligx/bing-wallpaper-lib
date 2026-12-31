@@ -69,13 +69,14 @@
     {
       "id": "spotlight-80188c2f7680a0185d61b2b89db616e7048d40cc2011104fd9a02244d60553bc",
       "date": "2026-12-22",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/94fc1992-679f-e3fb-cca4-2ecf78fa8a62_desktop-b023_ds_samitilakesikkim_gettyimages-898203888_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a554f62a-1389-4f1b-e9fe-0cf429a41d7c_desktop-b023_ds_samitilakesikkim_gettyimages-898203888_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
         "CN",
         "MX",
+        "NO",
         "US"
       ],
       "title": "Stony shores",
@@ -86,11 +87,12 @@
     {
       "id": "spotlight-a6a13612f1fe5c50d5c3befd38d11cdcd1690a9cddd8e06deab6db3a452d91b5",
       "date": "2026-12-21",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a0a98ed5-2239-ee99-2305-d02d5fa8321b_desktop-b020_ds_flamingofloreanagnp_alamy-2rteaed-34094615_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2a09a45c-fd55-b121-68e5-2a6ea7e1aad0_desktop-b020_ds_flamingofloreanagnp_alamy-2rteaed-34094615_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "IT",
+        "NO",
         "NZ",
         "US"
       ],
@@ -1233,6 +1235,7 @@
       "height": 2160,
       "markets": [
         "BE",
+        "BR",
         "CH",
         "CN",
         "GB",
@@ -1880,7 +1883,7 @@
       "title": "Windows-søkelyset",
       "description": "Utforsk verden i bilder direkte fra skrivebordet. Finn ut mer om dagens bakgrunnsbilde, eller velg et nytt.",
       "copyright": "© I am happy taking photographs. / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/26bb84a6-767c-d142-4721-2567525380aa_desktop-b020_ds_dragonflyloosestrife_gettyimages-1435491821_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e960d752-7dac-eb53-c25a-2758e82db5f1_desktop-b020_ds_dragonflyloosestrife_gettyimages-1435491821_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -2959,6 +2962,7 @@
         "CH",
         "CN",
         "NL",
+        "NO",
         "US"
       ],
       "card": "c9bf974f81ac5f66c8453b1b55fad7cb67125f3ac829241fa439f40d5f69862b"
@@ -4262,7 +4266,7 @@
       "title": "海滨城堡",
       "description": "埃尔莫罗堡垒 (El Morro Fortress) 外观饱经风霜，透着悠远古朴的气息，但其最近一次用作军事设施其实是在 1961 年。这座位于圣胡安 (San Juan) 海岸的防御瞭望堡垒的确拥有数百年历史，始建于 1539 年，彼时波多黎各仍属西班牙统治，而当时西班牙的君主正是神圣罗马帝国皇帝查理五世 (Charles V)。尽管此后欧洲政局几经动荡，西班牙始终掌控着波多黎各，直至 1898 年美西战争结束。自此，这座扼守加勒比海的关键战略门户成为美国领地。美军将此地停用且不再作为军事基地后，堡垒交由美国国家公园管理局管理，并于 1983 年被列入联合国教科文组织世界遗产。",
       "copyright": "© Félix Bahamonde / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b44a291f-0493-d58a-0f78-e9fcf25b9aca_desktop-b027_ds_elmorrosanjuan_gettyimages-995992070_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/96d7eb2b-662f-03ac-4ff0-1d2d72bb0190_desktop-b027_ds_elmorrosanjuan_gettyimages-995992070_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5314,6 +5318,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "CN",
         "FR",
         "GB",
@@ -5884,11 +5889,12 @@
       "title": "Éblouissant Woraksan",
       "description": "Le parc national de Woraksan protège près de 260 kilomètres carrés de nature sauvage dans le centre de la Corée du Sud, autour de la montagne dont il porte le nom. Pins et chênes apportent une touche de verdure à ce paysage rocailleux, notamment un grand nombre de petits pins rouges coréens noueux qui s’accrochent aux rochers. Bien que les randonnées ici vous mènent à des altitudes respectables, elles ne sont en général pas jugées trop difficiles, si bien que les photographes affluent en toutes saisons pour saisir des vues vertigineuses sur des sentiers comme celui-ci.",
       "copyright": "© Channarong Luecha / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8efc5d3b-3fc6-2dee-4a78-3c89772dd697_desktop-b018_ds_woraksannpsouthkorea_gettyimages-1647217941_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c3498710-2bca-6f06-1d77-2fbf3d232643_desktop-b018_ds_woraksannpsouthkorea_gettyimages-1647217941_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
+        "BR",
         "CN",
         "HK",
         "IT",
@@ -6131,10 +6137,11 @@
       "title": "A bubbly bevvy's birthplace",
       "description": "The Veneto Region's name relates to its most famous locale, Venice, but we're in quite a different world than that city of canals and islets. Here in the region's uplands, just 30 miles north of Venice, the Prosecco Hills unfurl in a patchwork of vineyards and winding roads. This aerial view captures Val Bona, a prized corridor of the wine country where DOCG-certified Prosecco Superiore is born. The rolling terrain and temperate climate make this UNESCO-listed landscape ideal for cultivating Glera grapes—the sparkling soul of Italy's favorite fizz.",
       "copyright": "© Giovanni Simeone / Sime / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/37876690-9204-195d-5c75-fa8de205c1a5_desktop-b022_ds_valbonavenetoitaly_estockphoto_2001-478256-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/edf2ba91-5f41-7d5d-114e-e31914480ac6_desktop-b022_ds_valbonavenetoitaly_estockphoto_2001-478256-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "CN",
         "ES",
         "NL",
@@ -6904,6 +6911,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CA",
         "CN",
         "GB",
         "HK",
@@ -6954,10 +6962,11 @@
       "title": "Amigos de conveniencia",
       "description": "Tanto si lo sabe como si no, este tiburón ballena está a punto de convertirse en el autobús interurbano de los peces que lo flanquean. A pesar de tener el siniestro apodo de “pegadores”, en realidad ni siquiera resultan molestos para el gigante de alta mar. De hecho, el vínculo entre las rémoras y otros peces mayores, como los tiburones, es un ejemplo clásico de simbiosis, ya sea en forma de comensalismo (en cuyo caso, un animal se beneficia de la relación y el otro no recibe ninguna ayuda ni perjuicio) o de mutualismo (en cuyo caso, ambos animales se benefician). En esta ocasión, la rémora obtiene su recompensa fijándose al animal mayor con una ventosa de su vientre, lo que le permite viajar gratis y ahorrar energía. También hay estudios que sugieren que la amistad no es unidireccional, sino que la acción de la ventosa podría ayudar a eliminar parásitos y piel muerta del tiburón.",
       "copyright": "© Jason Edwards / The Image Bank / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/92dae4be-ade4-0bc9-98c7-a96ed2701924_desktop-b021_ds_whalesharkremora_gettyimages-452418213_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/76be06b2-8155-ee1e-a979-ad11a17b4ebe_desktop-b021_ds_whalesharkremora_gettyimages-452418213_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BR",
         "CA",
         "CN",
         "ES",
@@ -7756,7 +7765,7 @@
       "title": "熠熠生辉的多伦多",
       "description": "加拿大最大的城市多伦多沿着安大略湖 (Lake Ontario) 西北岸不断延展，临湖远眺对岸，其天际线美不胜收。这座城市拥有近 300 万人口，将现代化摩天大楼、错落有致的住宅塔楼与湖畔绿茵空间完美相融，独具特色。在城市天际线中，最醒目的当属加拿大国家电视塔 (CN Tower)，这座混凝土结构的通信兼观景塔采用独特的锥形设计，旨在增强结构稳定性和抗风能力。塔楼高 553 米，是世界上最高的独立式建筑之一，也是这座湖畔都会的真正地标。",
       "copyright": "© mbbirdy / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4738306b-d919-d333-3c1e-b33464f3bedf_desktop-b023_ds_torontoskyline_gettyimages-165090427_3840x2160_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e51c6048-68e8-06e8-7bb4-ffa36c56c6ff_desktop-b023_ds_torontoskyline_gettyimages-165090427_3840x2160_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
