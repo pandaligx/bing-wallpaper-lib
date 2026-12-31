@@ -42,7 +42,8 @@
       "markets": [
         "CN",
         "FR",
-        "IN"
+        "IN",
+        "NZ"
       ],
       "title": "让我们登上山峡更高处",
       "description": "如果你想知道新罕布什尔州为何有着“花岗岩州”的昵称，弗兰科尼亚山峡州立公园 (Franconia Notch State Park) 便是最佳例证。该山峡中遍布康威花岗岩 (Conway granite) 峭壁和山崖，是穿越白山山脉 (White Mountains) 最重要的通道之一，而白山山脉覆盖了新罕布什尔州约四分之一的区域。在这个绿意盎然的夏日，我们正漫步于溪峡 (Flume Gorge) 中的小径，这是一条 3.2 公里的环形步道，沿途可以欣赏到 27 米高的花岗岩峭壁，巍然耸立于湍急的弗卢姆溪 (Flume Brook) 和雪崩瀑布 (Avalanche Falls) 之上。",
@@ -670,7 +671,7 @@
     {
       "id": "spotlight-fbfc49ae5e673ec0ebc8f1e1edd43a31462277c77361962e580bdfb87ec8722d",
       "date": "2026-12-14",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d552bd75-c1e3-2292-f09a-831f3e4d8287_desktop-b026_ds_rippleaustria_gettyimages-108327817_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e4c0b887-6b1d-7c8d-febd-02463a015df8_desktop-b026_ds_rippleaustria_gettyimages-108327817_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -780,7 +781,7 @@
     {
       "id": "spotlight-628c48576ba7bfa298149767f53c9348e560a8a244cc7b4c4c23eb776d8a3e7d",
       "date": "2026-12-14",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/39776397-9ec2-5a49-e548-109d55546ae1_desktop-b025_ds_herbertlakebanff_gettyimages-931704252_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/be498811-0bd1-16eb-eb4f-3f3607d68cff_desktop-b025_ds_herbertlakebanff_gettyimages-931704252_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -884,7 +885,7 @@
     {
       "id": "spotlight-1ee94a66f2f29105ddcd473c8b8248ebd98b5a408666e35c89fda57da35ddafe",
       "date": "2026-12-14",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/57f2dfb9-9d91-3dcc-1926-9bd59798180b_desktop-b027_ds_mountlokinunavut_gettyimages-1458824610_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4bb4ace8-9df2-c630-22eb-10bebe6e3077_desktop-b027_ds_mountlokinunavut_gettyimages-1458824610_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -1119,13 +1120,14 @@
     {
       "id": "spotlight-3e103c95b198debf95540b5cf6034dc358bd0641a31bb2c93d1df8e3c3a6f342",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/95a631ba-2061-1b3c-8278-f59058a1f5da_desktop-b022_ds_veratrumviride_gettyimages-1395730852_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4e3bd5a4-60be-eabf-393b-8ffeff5f258e_desktop-b022_ds_veratrumviride_gettyimages-1395730852_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
         "CN",
         "HK",
+        "IN",
         "NO"
       ],
       "title": "不要吃！",
@@ -1367,7 +1369,7 @@
     {
       "id": "spotlight-d7a6384e6e38cf5218df19d13e274f4f98dcea70772b6756dc3602104d3755f9",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2b4e5a49-3c88-fb48-da87-3889a380c146_desktop-b022_ds_rainbowmountainsperu_gettyimages-1284771550_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b3b0dea9-c3f4-cb40-007f-c2b3b55d1600_desktop-b022_ds_rainbowmountainsperu_gettyimages-1284771550_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -1615,7 +1617,7 @@
     {
       "id": "spotlight-95e846c1ee56be8fde0a1bf4c28230a39834e3adf5843aa90878d3ba183047a3",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6ebc25b6-3407-621c-6134-61d4daa812d3_desktop-b021_ds_joshuatreebalancedrock_gettyimages-557771177_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/70e50a3d-05fa-8cc2-a847-6ed625e01082_desktop-b021_ds_joshuatreebalancedrock_gettyimages-557771177_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -1628,6 +1630,7 @@
         "GB",
         "JP",
         "KR",
+        "NZ",
         "SE",
         "US"
       ],
@@ -1789,13 +1792,15 @@
     {
       "id": "spotlight-7e81c7bd4655728135f0fa0d21d45a4ba864db18af4773a2469916c40b0ab0cd",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f28650db-2815-50c6-0147-30c00063b710_desktop-b027_ds_urepelfrance_gettyimages-1328325405_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/10e50480-004d-0a8a-5452-e0032b5f1760_desktop-b027_ds_urepelfrance_gettyimages-1328325405_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CA",
         "CN",
+        "DE",
         "GB",
+        "IN",
         "TW",
         "US"
       ],
@@ -2494,6 +2499,7 @@
         "BE",
         "CN",
         "GB",
+        "IN",
         "JP",
         "SE",
         "US"
@@ -3922,6 +3928,7 @@
       "markets": [
         "AU",
         "BR",
+        "CN",
         "GB",
         "IT",
         "KR",
@@ -4384,7 +4391,7 @@
       "title": "Of piers and pangas",
       "description": "Opened in 2013, the sleek, stylish Los Muertos Pier serves Puerto Vallarta, Mexico, as the flashier sequel to two much simpler predecessors. The first was a ramshackle wooden structure built to ferry camera equipment for the 1964 film 'The Night of the Iguana,' later replaced by a simple, sturdy concrete outcrop. The latest pier is a tourist attraction in itself, but it's also a gateway to further fun in the sun: Small skiffs known as pangas flock to and from the lower dock, offering passage directly from the pier to many of the region's beaches. Once the bustle dies down in the evening, the fleet can be seen anchored near the pier, typically framed by one of the city's signature sunsets.",
       "copyright": "© Frank Fell / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/dad636ca-babb-ee71-bc85-174302eb2c42_desktop-b025_ds_losmuertospier_gettyimages-678399005_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ca2770a3-2f83-7b91-a671-86c3f046f040_desktop-b025_ds_losmuertospier_gettyimages-678399005_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5551,6 +5558,7 @@
         "CN",
         "FR",
         "MX",
+        "NZ",
         "US"
       ],
       "card": "89076667c092dfcda72c9ad19fcf569ffcdb608688d097e4175ac7abf61338e3"
@@ -5735,6 +5743,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "BR",
         "CH",
         "IT",
@@ -5824,10 +5833,11 @@
       "title": "钟顶堡垒",
       "description": "自 13 世纪以来，这座塔楼便一直守护着法国南部的科利乌尔 (Collioure) 港。不过，它早已褪去防御堡垒的身份，此后还历经数次翻新改造。在约 400 年的军事用途后，它于 1693 年被改建为教堂钟楼；而它那独具特色的穹顶，更是直到 1810 年才增建而成。数十年后，这座塔楼因成为保罗·西涅克 (Paul Signac) 1887 年画作的题材而载入了艺术史，他曾与乔治·修拉 (Georges Seurat) 携手，开创了点彩画派这一技法。",
       "copyright": "© Design Pics / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c0daca92-be94-0c7e-4b0a-48f9c20bb851_desktop-b027_ds_colliourebelltower_superstock_1889-49025674_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0b8f683a-61df-2259-53dd-e588fc89a515_desktop-b027_ds_colliourebelltower_superstock_1889-49025674_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "CN",
         "DE",
         "ES",
@@ -5850,6 +5860,7 @@
         "CN",
         "JP",
         "SE",
+        "US",
         "ZA"
       ],
       "card": "89076667c092dfcda72c9ad19fcf569ffcdb608688d097e4175ac7abf61338e3"
@@ -6624,7 +6635,7 @@
       "title": "Windows 焦點",
       "description": "直接透過桌面上的圖片探索世界。深入了解今天的背景影像，或選擇一張新影像。",
       "copyright": "© Jong-Won Heo / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2f73529a-2a6c-a992-35a8-af2d893a94b8_desktop-b020_ds_redpiersouthkorea_gettyimages-2187698757_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c26dd03f-1e74-abca-014f-6d1cf4eedd8e_desktop-b020_ds_redpiersouthkorea_gettyimages-2187698757_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -7530,6 +7541,7 @@
         "BR",
         "CN",
         "DE",
+        "IN",
         "IT",
         "KR"
       ],
@@ -7917,6 +7929,7 @@
       "markets": [
         "AU",
         "CH",
+        "DE",
         "KR",
         "MX",
         "NL",
