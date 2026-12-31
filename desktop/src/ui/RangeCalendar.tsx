@@ -35,7 +35,7 @@ export function RangeCalendar(props: {
       open
       accessibilityLabel={t("Select a date range")}
       class={dialogClass + " p-2"}
-      style={{ width: Math.min(318, windowSize().width - 16) }}
+      style={{ ...glass("calendarBase"), width: Math.min(Math.max(318, uiFontSize() * 19), windowSize().width - 16) }}
       backdropStyle={glass("scrim")}
       onOpenChange={({ open }) => {
         if (!open) props.close();

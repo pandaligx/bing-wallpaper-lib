@@ -20,7 +20,7 @@ import {
   checkUpdate,
   downloadingUpdate,
   flushHistory,
-  jobs,
+  tasks,
   saved,
   localFiles,
   localFolder,
@@ -137,14 +137,16 @@ const cursor = signal(0),
 
 function App() {
   const win = currentWindow();
-  // NSH draws Windows caption buttons above the view tree. Give the whole
-  // caption to the preview while its own close button owns that corner.
-  // Changing the current photo must not rebuild the window or its toolbar.
+  // Win32 and GTK place their window controls above the view tree. Give
+  // that corner to the preview for its entire lifetime, including navigation.
+  // Keep the hidden title bar and its height to avoid remapping the window.
   const previewing = computed(() => !!selected() || !!viewer() || !!localPreview());
   let captionHidden = false;
   effect(() => {
     const next = previewing();
-    if (next === captionHidden || Library.hostOs() !== "windows") return;
+    if (next === captionHidden) return;
+    const host = Library.hostOs();
+    if (host !== "windows" && host !== "linux") return;
     captionHidden = next;
     win.set({ titleBar: { style: "hidden", height: 32, controls: next ? "app" : "system" } });
   });
@@ -153,17 +155,18 @@ function App() {
     return Math.max(1, Math.ceil((width * height) / 1_000_000));
   });
   let appliedArea = 0;
+  function applyArea(area: number) {
+    if (area === appliedArea) return;
+    Library.galleryViewport(area);
+    appliedArea = area;
+  }
   effect(() => {
-    if (imagesSuspended()) return;
+    if (motionHidden()) return;
     const area = galleryArea();
     if (area === appliedArea) return;
-    const apply = () => {
-      Library.galleryViewport(area);
-      appliedArea = area;
-    };
     // Grow before new rows appear. Shrink only when the resize has settled.
-    if (area > appliedArea) return apply();
-    const timer = setTimeout(apply, 250);
+    if (area > appliedArea) return applyArea(area);
+    const timer = setTimeout(() => applyArea(area), 250);
     return () => clearTimeout(timer);
   });
   let cancelExit: import("nsh").ViewRef | undefined;
@@ -189,9 +192,13 @@ function App() {
   // Reading reactive state here would remount App at every window resize.
   let minimized = false;
   let hidden = false;
+  const background = signal<"visible" | "minimized" | "tray">("visible");
   function visibility() {
+    background.set(hidden ? "tray" : minimized ? "minimized" : "visible");
     const away = hidden || minimized;
     if (away === motionHidden()) return;
+    // Restore the native limits before any image is mounted again.
+    if (!away) applyArea(galleryArea());
     motionHidden.set(away);
     if (!away) {
       imagesSuspended.set(false);
@@ -204,20 +211,38 @@ function App() {
     visibility();
   }));
   effect(() => {
-    if (!motionHidden()) return;
-    // Avoid decoder churn for a quick task switch. Drop hidden leases before
-    // evicting decoded pixels. The desktop player has its own lifetime.
-    const grace = setTimeout(() => imagesSuspended.set(true), 420);
-    const trim = setTimeout(() => {
-      if (!imagesSuspended()) return;
-      // No references to large image URIs or old topic pages while the
-      // desktop player runs. Resume restores both NSH budgets immediately.
-      forgetTiles();
-      trimMotionPages();
+    const stage = background();
+    if (stage === "visible") return;
+    const tray = stage === "tray";
+    let live = true;
+    const current = () => live && background() === stage;
+    // Leave the visible cards mounted across quick task switches. The
+    // desktop video, downloads and scheduler have independent lifetimes.
+    const grace = setTimeout(() => {
+      if (current()) imagesSuspended.set(true);
+    }, tray ? 160 : 420);
+    function suspend() {
+      if (!current()) return;
       Library.galleryViewport(0);
       appliedArea = 0;
-    }, 600);
-    return () => { clearTimeout(grace); clearTimeout(trim); };
+    }
+    let deep: ReturnType<typeof setTimeout> | undefined;
+    const trim = setTimeout(() => {
+      if (!current()) return;
+      forgetTiles();
+      trimMotionPages();
+      appliedArea = 0;
+      if (!Library.galleryIdle(tray ? 8 : 16)) return suspend();
+      // Finish before the host's sole 1.8 s working-set pass. Releasing a
+      // second cache after that pass faults the inactive heap back into RAM.
+      deep = setTimeout(suspend, tray ? 680 : 700);
+    }, tray ? 320 : 600);
+    return () => {
+      live = false;
+      clearTimeout(grace);
+      clearTimeout(trim);
+      clearTimeout(deep);
+    };
   });
   const show = () => {
     hidden = minimized = false;
@@ -268,6 +293,40 @@ function App() {
     }
     return [...byYear.entries()];
   });
+  function ArchiveYear(props: { year: string; months: string[] }) {
+    const open = () => expanded().includes(props.year);
+    const toggle = () => expanded.update(years =>
+      years.includes(props.year) ? years.filter(y => y !== props.year) : [...years, props.year]);
+    let heading: import("nsh").ViewRef | undefined;
+    let first: import("nsh").ViewRef | undefined;
+    const focus = signal<"year" | "month" | null>(null);
+    effect(() => {
+      if (focus() === "month") return keymap.bind("left", () => heading?.focus(), { forFocus: true });
+      if (focus() === "year") return keymap.bind({
+        left: () => { if (open()) toggle(); },
+        right: () => { if (open()) first?.focus(); else toggle(); },
+      }, { forFocus: true });
+    });
+    return <View>
+      <View onFocusIn={() => focus.set("year")} onFocusOut={() => focus.set(null)}>
+        <Action navigation row id={"year-" + props.year} label={props.year}
+          icon={open() ? "chevron-down" : "chevron-right"} expanded={open()}
+          buttonRef={node => { heading = node; }} press={() => { heading?.focus(); toggle(); }} />
+      </View>
+      <If when={open()}>
+        <View class="ml-4 border-l border-sidebar-border pl-1"
+          onFocusIn={() => focus.set("month")} onFocusOut={() => focus.set(null)}>
+          <Each of={props.months}>
+            {(ym) => <Action navigation row id={"month-" + ym()} label={ym()}
+              buttonRef={node => { if (ym() === props.months[0]) first = node; }}
+              shortLabel={t(monthNames[Number(ym().slice(5)) - 1])}
+              selected={page() === "month" && month() === ym()}
+              press={() => go("month", ym())} />}
+          </Each>
+        </View>
+      </If>
+    </View>;
+  }
   function visit(route: Route) {
     closeSearch();
     collection.set(route.collection);
@@ -397,7 +456,9 @@ function App() {
     });
   });
   effect(() => {
-    if (!active().length && !downloadingUpdate()) return;
+    // Only the visible progress display polls. Rust owns the transfers and
+    // the workers advance queued items even when the window is in the tray.
+    if (motionHidden() || (!active().length && !downloadingUpdate())) return;
     const start = setTimeout(pollTransfers, 0);
     const timer = setInterval(pollTransfers, 250);
     return () => { clearTimeout(start); clearInterval(timer); };
@@ -486,13 +547,15 @@ function App() {
   });
   const narrow = () => windowSize().width < 800;
   const expandedRail = () => (narrow() ? drawer() : !sidebarCollapsed());
-  const sidebarWidth = () =>
-    expandedRail()
-      ? Math.min(
-          windowSize().width * 0.42,
-          Math.max(166, Math.min(260, t("Bing Wallpaper Library").length * uiFontSize() * 0.58 + 56)),
-        )
-      : 46;
+  // CJK glyphs usually occupy a full em. Leave room for the rail icon
+  // and counts without changing width each time a download completes.
+  const preferredRail = computed(() => {
+    const size = uiFontSize();
+    const span = (text:string) => Array.from(text).reduce((n,c) => n + (c >= "\u2e80" ? 1 : 0.58), 0) * size;
+    return Math.min(272, Math.ceil(Math.max(166, span(t("Bing Wallpaper Library")) + 56,
+      span(t("Downloads")) + 94, span(t("Live")) + 76 + 3 * size, span(t("Spotlight")) + 76 + 2 * size)));
+  });
+  const sidebarWidth = () => expandedRail() ? Math.min(windowSize().width * 0.42, preferredRail()) : 46;
   const brand = Library.brandIcon();
   // Let a long translation occupy the full content width under the title bar
   // when navigation, the FPS counter and the OS caption buttons share a narrow window.
@@ -506,7 +569,7 @@ function App() {
       home: photos().length,
       favorites: saved().length + inventory().saved,
       local: localFiles().length + inventory().local,
-      downloads: jobs().length,
+      downloads: tasks.keys().length,
     })[id];
   const title = () =>
     page() === "month"
@@ -564,15 +627,16 @@ function App() {
                   <Each of={["bing", "spotlight"] as const}>{(kind) =>
                     <Action navigation row id={"collection-" + kind()} wrapLabel count={kind() === "bing" ? bingTotal() : catalog().length - bingTotal()}
                       label={t(kind() === "bing" ? "Bing wallpapers" : "Spotlight wallpapers")}
+                      shortLabel={t(kind() === "bing" ? "Bing" : "Spotlight")}
                       selected={page() === "home" && collection() === kind()}
                       press={() => go("home", "", kind())} />
                   }</Each>
-                  <Action navigation row id="collection-motion" count={directorySize()} wrapLabel label={t("Live wallpapers")} selected={page() === "motion"}
+                  <Action navigation row id="collection-motion" count={directorySize()} wrapLabel label={t("Live wallpapers")} shortLabel={t("Live")} selected={page() === "motion"}
                     press={() => go("motion")} />
                 </View>
               </If>
               <If when={!expandedRail() || !homeExpanded()}>
-                <Action navigation row={expandedRail()} id="nav-motion" count={expandedRail() ? directorySize() : undefined} icon="video-frame" label={t("Live wallpapers")}
+                <Action navigation row={expandedRail()} id="nav-motion" count={expandedRail() ? directorySize() : undefined} icon="video-frame" wrapLabel shortLabel={t("Live")} label={t("Live wallpapers")}
                   selected={page() === "motion"} press={() => go("motion")} />
               </If>
               <Each of={destinations.slice(1, 4)}>
@@ -584,6 +648,8 @@ function App() {
                     id={"nav-" + entry().key}
                     selected={page() === entry().key}
                     label={t(entry().label)}
+                    shortLabel={entry().key === "downloads" ? t("Downloads") : undefined}
+                    wrapLabel
                     press={() => go(entry().key)}
                   />
                 )}
@@ -594,41 +660,8 @@ function App() {
                 {t("Archive")}
               </Text>
               <View class="px-2">
-                <Each of={index()}>
-                  {(group) => (
-                    <View>
-                      <Action navigation
-                        row
-                        icon={expanded().includes(group()[0]) ? "chevron-down" : "chevron-right"}
-                        id={"year-" + group()[0]}
-                        label={group()[0]}
-                        press={() => {
-                          const y = group()[0];
-                          expanded.update((years) =>
-                            years.includes(y) ? years.filter((v) => v !== y) : [...years, y],
-                          );
-                        }}
-                      />
-                      <If when={expanded().includes(group()[0])}>
-                        <View class="ml-4 border-l border-sidebar-border pl-1">
-                          <Each of={group()[1]}>
-                            {(ym) => (
-                              <Action navigation
-                                row
-                                id={"month-" + ym()}
-                                label={ym()}
-                                shortLabel={t(monthNames[Number(ym().slice(5)) - 1])}
-                                selected={page() === "month" && month() === ym()}
-                                press={() => {
-                                  go("month", ym());
-                                }}
-                              />
-                            )}
-                          </Each>
-                        </View>
-                      </If>
-                    </View>
-                  )}
+                <Each of={index()} key={group => group[0]}>
+                  {(group) => <ArchiveYear year={group()[0]} months={group()[1]} />}
                 </Each>
               </View>
             </If>
@@ -891,7 +924,7 @@ function initialSize() {
 mount(() => (
   <Window
     id="main"
-    backdrop={desktopBackdrop}
+    backdrop={opaqueMaterials() ? "none" : desktopBackdrop}
     title="必应每日壁纸库"
     defaultSize={initialSize()}
     defaultPosition="center"

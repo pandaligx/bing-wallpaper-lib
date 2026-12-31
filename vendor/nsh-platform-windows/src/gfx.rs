@@ -515,6 +515,8 @@ pub(crate) struct SwapChain {
     continuous_hwnd: Option<IDXGISwapChain2>,
     /// Only the continuous main surface follows its monitor on DirectComposition.
     adaptive_composition: bool,
+    /// One of the chain's existing wait tokens, held only by the UI thread.
+    idle_token: IdleToken,
     /// Clean application pixels. An overlay may change the flip buffer inside
     /// Present. Its previous FPS digits must never become part of the next frame.
     scene: Option<ID2D1Bitmap1>,
@@ -579,6 +581,50 @@ struct Wake {
     hwnd: isize,
 }
 
+/// Allow one extra frame of overlap with DWM during scroll bursts.
+/// The carousel changes even without user input. Waiting for a fully static
+/// frame before taking the spare adds one refresh of latency to navigation.
+/// Keep the DXGI latency limit fixed and hold one real token between gestures.
+#[derive(Default)]
+struct IdleToken {
+    reserved: Cell<bool>,
+}
+
+impl IdleToken {
+    fn allow_overlap(
+        sizing: bool,
+        wheel: crate::shell::WheelActivity,
+        now: std::time::Instant,
+    ) -> bool {
+        // During a native resize, queuing another frame uses a stale client
+        // rectangle. Keep one slot free even if a wheel gesture just ended.
+        !sizing && wheel.overlaps(now)
+    }
+
+    fn reserve(&self, wake: &Wake) -> bool {
+        if self.reserved.get() || wake.armed.load(Ordering::Acquire) {
+            return false;
+        }
+        self.reserved.set(wake.holding.swap(false, Ordering::AcqRel));
+        self.reserved.get()
+    }
+
+    /// On a successful flip the current token has been spent. Transfer the
+    /// spare into its place only when no registered waiter owns that slot.
+    fn presented(&self, wake: &Wake, keep_spare: bool) -> bool {
+        if self.reserved.get()
+            && !keep_spare
+            && !wake.armed.load(Ordering::Acquire)
+            && wake.holding.load(Ordering::Acquire)
+        {
+            self.reserved.set(false);
+            return true;
+        }
+        wake.holding.store(false, Ordering::Release);
+        false
+    }
+}
+
 /// The frame latency waitable object of one swap chain. A window whose
 /// queue is full does not draw (and does not block its thread in
 /// `Present`): it is asked to paint again when the compositor frees a
@@ -603,6 +649,10 @@ unsafe extern "system" fn latency_signaled(context: *mut std::ffi::c_void, timeo
         (crate::window::WM_NSH_PAINT, 0)
     };
     wake.armed.store(false, Ordering::Release);
+    post_ready(&wake, message, count);
+}
+
+fn post_ready(wake: &Wake, message: u32, count: usize) {
     let hwnd = HWND(wake.hwnd as *mut _);
     // SAFETY: posting to a window of another thread is allowed; a destroyed
     // window just fails. A posted message comes before `WM_PAINT`, which waits
@@ -778,10 +828,8 @@ impl SwapChain {
     }
 
     fn composition_buffers(hwnd: HWND) -> u32 {
-        // The compositor also queues a frame. At high refresh a single app
-        // slot serializes the next paint behind DWM. Two overlap drawing and
-        // composition. A third added a refresh of latency in the wheel trace.
-        if Self::high_refresh(hwnd) { 3 } else { 2 }
+        // Only the main hardware surface at 144 Hz or higher gets a spare.
+        if Self::high_refresh(hwnd) { 4 } else { 2 }
     }
 
     /// Retire the drag-sized presentation space on release. Overlay clients
@@ -861,7 +909,14 @@ impl SwapChain {
                     crate::compose::composition_swap_chain(gfx, size, SWAP_CHAIN_FLAGS, buffers)?;
                 Self::made(swap, hwnd, size, true, buffers, !gfx.software)
             };
-            let mut chain = match create(count) {
+            let preferred = create(count).or_else(|err| {
+                if count != 4 {
+                    return Err(err);
+                }
+                log::warn!("DirectComposition: retrying with three buffers after {err}");
+                create(3)
+            });
+            let mut chain = match preferred {
                 // An older driver or a nearly full adapter may only accept
                 // the previous two-buffer configuration. Keep it usable.
                 Err(err) if count > 2 => {
@@ -936,6 +991,7 @@ impl SwapChain {
             capacity: (size.0.max(1), size.1.max(1)),
             continuous_hwnd: None,
             adaptive_composition: false,
+            idle_token: IdleToken::default(),
             scene: None,
             scene_current: false,
             notify_resize: false,
@@ -1110,14 +1166,40 @@ impl SwapChain {
         }
     }
 
+    /// Ordinary damage may share a continuous frame already in flight.
+    /// Leave first paint, software rendering and recovery to window_frame.
+    pub(crate) fn continuous_frame_ready(&self) -> Option<bool> {
+        (self.repeat_idle && self.shown && !self.stale()).then(|| self.ready())
+    }
+
+    fn reserve_between_gestures(&self) -> bool {
+        self.adaptive_composition
+            && self.history.buffers == 4
+            && self.shown
+            && crate::window::shell(HWND(self.latency.wake.hwnd as *mut _))
+                .is_some_and(|shell| {
+                    !IdleToken::allow_overlap(
+                        shell.sizing.get(),
+                        shell.wheel.get(),
+                        std::time::Instant::now(),
+                    )
+                })
+    }
+
     /// Whether a frame can be presented without waiting for the vertical
     /// blank. When not, `WM_NSH_PAINT` comes as soon as it can.
     pub(crate) fn ready(&self) -> bool {
-        if self.latency.ready() {
-            true
-        } else {
-            !self.latency.defer()
+        if !self.latency.ready() {
+            return !self.latency.defer();
         }
+        if !self.idle_token.reserved.get()
+            && self.reserve_between_gestures()
+            && self.idle_token.reserve(&self.latency.wake)
+        {
+            // Take a different slot for this picture or re-arm the normal wait.
+            return self.latency.ready() || !self.latency.defer();
+        }
+        true
     }
 
     /// Whether a resized window's frame can be presented: waits for the
@@ -1213,8 +1295,14 @@ impl SwapChain {
             _ => unsafe { self.swap.Present(1, DXGI_PRESENT(0)).ok() },
         };
         if result.is_ok() {
-            // The token went with the presented frame.
-            self.latency.wake.holding.store(false, Ordering::Release);
+            let keep_spare = same_scene
+                || (self.idle_token.reserved.get() && self.reserve_between_gestures());
+            let wake = &self.latency.wake;
+            if self.idle_token.presented(wake, keep_spare) {
+                // Match the regular latency callback. Defer sees the held
+                // token, so there must be exactly one paint on the way.
+                post_ready(wake, crate::window::WM_NSH_PAINT, 0);
+            }
         }
         self.shown = result.is_ok();
         if self.shown {
@@ -1248,6 +1336,55 @@ impl SwapChain {
 #[cfg(test)]
 mod flip_history_tests {
     use super::*;
+
+    #[test]
+    fn live_resize_keeps_the_spare_even_during_a_scroll_burst() {
+        let start = std::time::Instant::now();
+        let now = start + std::time::Duration::from_millis(7);
+        let idle = crate::shell::WheelActivity::default();
+        let fine = idle.packet(true, start);
+        let burst = fine.packet(true, now);
+        let notch = idle.packet(false, start);
+        for wheel in [idle, fine, burst, notch] {
+            assert!(!IdleToken::allow_overlap(true, wheel, now));
+        }
+        assert!(!IdleToken::allow_overlap(false, idle, now));
+        assert!(!IdleToken::allow_overlap(false, fine, now));
+        assert!(IdleToken::allow_overlap(false, burst, now));
+        assert!(IdleToken::allow_overlap(false, notch, now));
+    }
+
+    #[test]
+    fn a_spare_is_held_once_and_spent_only_on_a_changed_frame() {
+        let wake = Wake {
+            generation: 1,
+            timeouts: AtomicUsize::new(0),
+            holding: AtomicBool::new(false),
+            armed: AtomicBool::new(false),
+            hwnd: 0,
+        };
+        let spare = IdleToken::default();
+        for _ in 0..128 {
+            assert!(!spare.reserve(&wake));
+            wake.holding.store(true, Ordering::Release);
+            wake.armed.store(true, Ordering::Release);
+            assert!(!spare.reserve(&wake));
+            wake.armed.store(false, Ordering::Release);
+            assert!(spare.reserve(&wake));
+            assert!(!wake.holding.load(Ordering::Acquire));
+            for _ in 0..4 {
+                wake.holding.store(true, Ordering::Release);
+                assert!(!spare.reserve(&wake));
+                assert!(!spare.presented(&wake, true));
+                assert!(!wake.holding.load(Ordering::Acquire));
+            }
+            wake.holding.store(true, Ordering::Release);
+            assert!(spare.presented(&wake, false));
+            assert!(wake.holding.load(Ordering::Acquire));
+            assert!(!spare.presented(&wake, false));
+            assert!(!wake.holding.load(Ordering::Acquire));
+        }
+    }
 
     #[test]
     fn idle_flip_replaces_external_overlay_pixels_with_the_clean_scene() {

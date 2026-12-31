@@ -9,9 +9,10 @@ import { Library } from "wallpaper-native";
 import { canApply, run, notify, reportError, smoothWheel, t } from "../preferences";
 import { LockScreenAction, WallpaperAction } from "./WallpaperAction";
 import { PhotoViewer } from "./PhotoViewer";
+import { imageQueue, cancelPreviewTrim, holdOriginal } from "./Thumbnail";
 import { deleteLocalFiles, localDeletion, localFolder, page, scanLocalFiles, type LocalDeletion } from "../library";
 import { columns } from "./Gallery";
-import { imagesSuspended } from "../motion";
+import { imagesSuspended, motionHidden } from "../motion";
 import { selectDesktop } from "../desktopSelection";
 import { Action, AlertActions, BackToTop } from "./Action";
 
@@ -20,6 +21,7 @@ function LocalImage(props: {
   preview?: boolean;
   revision?: number;
   loadImage: (name: string, preview: boolean, revision: number, folder: string) => Promise<string | null | undefined>;
+  schedule?: ReturnType<typeof imageQueue>;
   missing: () => void;
 }) {
   const request = computed(() => ({
@@ -29,12 +31,15 @@ function LocalImage(props: {
   const failed = linkedSignal<boolean>(() => { void request(); return false; });
   const decoded = linkedSignal<boolean>(() => { void src(); return false; });
   let onImageError = () => {};
+  if (props.preview) effect(() => holdOriginal(src(), "preview"));
 
   effect(() => {
     const { name, preview, revision, folder } = request();
     let visible = true,
       timer: ReturnType<typeof setTimeout> | undefined;
-    if (imagesSuspended() || !name || !folder) return;
+    let cancel: (() => void) | undefined;
+    if (imagesSuspended() || !name || !folder || (!preview && motionHidden())) return;
+    if (preview) cancelPreviewTrim();
     const stillListed = () => visible && localFolder() === folder && files().includes(name);
     function load(attempt: number) {
       const retry = (error: unknown) => {
@@ -53,20 +58,25 @@ function LocalImage(props: {
         }
       };
       onImageError = () => retry(t("Preview unavailable") + " · " + name);
-      void props
-        .loadImage(name, preview, revision, folder)
-        .then((data) => {
+      const read = async () => {
+        try {
+          const data = await props.loadImage(name, preview, revision, folder);
           if (!visible) return;
           if (data == null) props.missing();
-          else src.set(data);
-        })
-        .catch(retry);
+          else {
+            failed.set(false);
+            src.set(data);
+          }
+        } catch (error) { retry(error); }
+      };
+      if (props.schedule) cancel = props.schedule(read, name);
+      else void read();
     }
     load(0);
     return () => {
       visible = false;
       clearTimeout(timer);
-      if (preview) setTimeout(() => Library.trimImages(), 0);
+      cancel?.();
     };
   });
   return (
@@ -168,28 +178,33 @@ export function LocalGallery(props: { sidebarWidth: number }) {
   const pending = new Map<string, Promise<string | null | undefined>>();
   effect(() => { if (imagesSuspended()) { cache.clear(); pending.clear(); } });
   const cacheKey = (folder: string, generation: number, name: string) => folder + "\0" + generation + ":" + name;
-  function loadImage(name: string, preview: boolean, generation: number, folder: string) {
+  // Keep at most two thumbnail requests inside Rust, matching its disk
+  // semaphore. A recycled row can leave the queue without starting any IO.
+  const viewport = new Set<string>();
+  const schedule = imageQueue(2, name => viewport.has(name));
+  async function loadImage(name: string, preview: boolean, generation: number, folder: string) {
     if (preview) return Library.localImage(name, true, folder);
     const key = cacheKey(folder, generation, name);
     const hit = cache.get(key);
     if (hit) {
       cache.delete(key);
       cache.set(key, hit);
-      return Promise.resolve(hit);
+      return hit;
     }
     const shared = pending.get(key);
     if (shared) return shared;
-    const request: Promise<string | null | undefined> = Library.localImage(name, false, folder)
-      .then((data) => {
-        if (data && pending.get(key) === request && generation === revision() && folder === localFolder()) {
-          cache.set(key, data);
-          if (cache.size > 120) cache.delete(cache.keys().next().value!);
-        }
-        return data;
-      })
-      .finally(() => { if (pending.get(key) === request) pending.delete(key); });
+    const request = Library.localImage(name, false, folder);
     pending.set(key, request);
-    return request;
+    try {
+      const data = await request;
+      if (data && pending.get(key) === request && generation === revision() && folder === localFolder()) {
+        cache.set(key, data);
+        if (cache.size > 120) cache.delete(cache.keys().next().value!);
+      }
+      return data;
+    } finally {
+      if (pending.get(key) === request) pending.delete(key);
+    }
   }
   async function scan() {
     cache.clear();
@@ -300,6 +315,10 @@ export function LocalGallery(props: { sidebarWidth: number }) {
         smoothWheel={smoothWheel()}
         testID="local-grid"
         ref={node => { grid = node; }}
+        onViewableItemsChange={({ viewableItems }) => {
+          viewport.clear();
+          for (const row of viewableItems) viewport.add(row.item);
+        }}
         onScroll={({offset}) => scroll(offset.y)}
         onScrollEnd={({offset}) => scroll(offset.y)}
         scrollEventThrottle={80}
@@ -325,7 +344,7 @@ export function LocalGallery(props: { sidebarWidth: number }) {
                 accessibilityLabel={t("Preview") + " " + name()}
                 class="w-full min-w-0 focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <LocalImage name={name()} revision={revision()} loadImage={loadImage} missing={missing} />
+                <LocalImage name={name()} revision={revision()} loadImage={loadImage} schedule={schedule} missing={missing} />
                 <Text class="text-xs px-2 py-1 text-foreground line-clamp-1 text-center">{name()}</Text>
                 <FileDetails name={name()} revision={revision()} />
               </Button>
@@ -369,7 +388,9 @@ export function LocalGallery(props: { sidebarWidth: number }) {
             close={closePreview}
             anchor={previewOpener}
             photo={() => <View class="absolute inset-0">
-              <Image src={cache.get(cacheKey(localFolder(), revision(), name()))} class="absolute inset-0" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+              <If when={!imagesSuspended()}>
+                <Image src={cache.get(cacheKey(localFolder(), revision(), name()))} class="absolute inset-0" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+              </If>
               <LocalImage name={name()} preview loadImage={loadImage} missing={missing} />
             </View>}
             details={() => <FileDetails name={name()} revision={revision()} overlay />}

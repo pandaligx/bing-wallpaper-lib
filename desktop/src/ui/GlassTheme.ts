@@ -1,9 +1,10 @@
 import { colorScheme, platform, reduceMotion, signal, type ViewStyle } from "nsh";
+import { Library } from "wallpaper-native";
 
 // One material palette for desktop controls. The same lighting works with
 // a compositor backdrop, a flat surface, and the native gallery's photo lens.
 export const opaqueMaterials = signal(false);
-export const desktopBackdrop = platform.os === "windows" ? "popover"
+export const desktopBackdrop = platform.os === "windows" && Library.systemBackdropAvailable() ? "popover"
   : platform.os === "macos" ? "sidebar" : "none";
 export const glassMotion = {
   feedback: {transitionProperty: "colors", transitionDuration: 120, transitionTimingFunction: "ease-out"},
@@ -92,12 +93,13 @@ function palette(night: boolean, solid: boolean) {
     field: pane(night ? "#383f4bb8" : "#fdffffad", base, ridge),
     floating: { ...pane(opaque ? base : mist, base, elevated), backdropFilter: opaque ? undefined : "blur(16px) saturate(145%)" },
     popup: { ...pane(opaque ? base : popupFill, base, elevated), backdropFilter: opaque ? undefined : "blur(16px) saturate(145%)" },
-    dialog: pane(night ? "#1f2736c9" : "#f4f8ffda", base, edge, lit(night ? "#e1f2ff2b" : "#ffffffae", night ? "#719ee414" : "#adcfff2b")),
+    dialog: pane(opaque ? base : night ? "#1f2736c9" : "#f4f8ffda", base, edge, lit(night ? "#e1f2ff2b" : "#ffffffae", night ? "#719ee414" : "#adcfff2b")),
+    calendarBase: {backgroundColor: base},
     dialogShell: {backgroundColor: "transparent", boxShadow: night ? "0 10px 32px #00000061" : "0 10px 32px #1c335b33"},
     dialogAction: pane(night ? "#cce6ff20" : "#ffffff99", night ? "#414956" : "#e2e9f3"),
     scrim: { ...(!solid && {backdropFilter:"blur(9px)"}), backgroundColor: solid ? (night ? "#18181b" : "#55555a") : night ? "#050b154d" : "#15243638" },
     photoScrim: { ...(!solid && {backdropFilter:"blur(18px)"}), backgroundColor: solid ? (night ? "#18181b" : "#55555a") : night ? "#0e1219ac" : "#272f4279" },
-    previewBar: pane(night ? "#293243de" : "#f6faffde", base, rim),
+    previewBar: pane(opaque ? base : night ? "#293243de" : "#f6faffde", base, rim),
     photoButton: {boxShadow: "inset 0 0 0 0.75px #ffffff77, 0 2px 7px #0911244a"},
     photoHover: {backgroundColor: "#030e222b"},
     photoDown: {backgroundColor: "#030e2240"},

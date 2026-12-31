@@ -196,8 +196,9 @@ test("applies appearance, monitor, source and interval controls to the intended 
   expect(f.state.periodic_wallpaper_source).toBe("random_favorites");
   await app.press("periodic-first-latest");
   expect(f.state.periodic_daily_first_latest).toBe(false);
-  for (const input of ["0", "1440", "1", "1439"]) {
+  for (const input of ["0", "1440", "23.5", "1", "1439"]) {
     await app.clear("periodic-interval");
+    expect(app.accessibility("save-interval")?.disabled).toBe(true);
     await app.type("periodic-interval", input);
     const valid = input === "1" || input === "1439";
     expect(app.accessibility("save-interval")?.disabled).toBe(!valid);
@@ -207,6 +208,28 @@ test("applies appearance, monitor, source and interval controls to the intended 
     }
   }
 });
+
+test("leaves a newer folder draft alone when a disk read returns late", async () => {
+  const f = fixture();
+  let finish: ((value: string) => void) | undefined;
+  const app = await open("./App.tsx", { ...options, modules: { "wallpaper-native": { ...f.modules,
+    "Library.downloadFolder": () => new Promise<string>(resolve => { finish = resolve; }),
+  } } });
+  await app.press("nav-settings");
+  await app.waitUntil(() => !!finish);
+  await app.type("folder-path", "E:\\相册");
+  finish!("D:\\Previous");
+  finish = undefined;
+  await app.press("save-folder");
+  await app.waitUntil(() => !!finish);
+  await app.clear("folder-path");
+  await app.type("folder-path", "E:\\壁纸");
+  finish!("E:\\相册");
+  await app.setViewport(1180, 1760);
+  expect(app.value("folder-path")).toBe("E:\\壁纸");
+  expect(f.writes).toEqual([{ download_dir: "E:\\相册" }]);
+});
+
 
 test("routes storage, cache, region, update and project actions, including folder dialog cancellation", async () => {
   const f = fixture();

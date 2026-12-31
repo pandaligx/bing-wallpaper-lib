@@ -2,7 +2,11 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-Browse years of Bing photos, 4K Windows Spotlight images and live wallpapers on Windows and Linux. Find a photo by place or date, schedule a daily change or use a video from your own library.
+## About
+
+Bing Daily Wallpaper Library is a free wallpaper app for Windows and Linux. Find a Bing photo you remember by date or place, save original 4K Windows Spotlight images, or turn a favorite video into a live wallpaper.
+
+Schedule a fresh background each day, download a whole month of photos at once, or import your own clips. Your downloaded photos and videos stay available offline.
 
 [![GitHub Stars](https://img.shields.io/github/stars/pandaligx/bing-wallpaper-lib?style=flat&label=GitHub%20Stars&color=916819)](https://github.com/pandaligx/bing-wallpaper-lib/stargazers)
 [![Total GitHub release asset downloads](https://img.shields.io/github/downloads/pandaligx/bing-wallpaper-lib/total?style=flat&label=GitHub%20downloads&color=286B78)](https://github.com/pandaligx/bing-wallpaper-lib/releases)

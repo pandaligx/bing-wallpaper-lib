@@ -20,6 +20,7 @@
 //!   window (Windows 11 shows its snap layouts over a maximize control).
 
 use std::cell::Cell;
+use std::time::{Duration, Instant};
 
 use nsh_core::{
     desktop::{
@@ -298,6 +299,11 @@ pub(crate) fn restyled(current: (u32, u32), next: (u32, u32)) -> (u32, u32) {
 /// backdrop (`DWMWA_SYSTEMBACKDROP_TYPE`).
 const SYSTEM_BACKDROP_BUILD: u32 = 22621;
 
+/// Reports the same OS capability that the native frame uses for its material.
+pub fn supports_system_backdrop() -> bool {
+    system_backdrop(Backdrop::Popover) != Backdrop::None
+}
+
 /// The backdrop the system draws behind a window that asks for `backdrop`:
 /// none before Windows 11 22H2, where the window keeps its own background.
 pub(crate) fn system_backdrop(backdrop: Backdrop) -> Backdrop {
@@ -550,6 +556,40 @@ pub(crate) enum SysClose {
     Elsewhere,
 }
 
+/// When the high-refresh composition chain may use its spare frame.
+/// Kept per window, independent of the scroll distance and direction.
+#[derive(Clone, Copy, Default)]
+pub(crate) enum WheelActivity {
+    #[default]
+    Idle,
+    Notch(Instant),
+    Fine {
+        at: Instant,
+        burst: bool,
+    },
+}
+
+impl WheelActivity {
+    pub(crate) fn packet(self, precise: bool, now: Instant) -> Self {
+        if !precise {
+            return Self::Notch(now);
+        }
+        // Keep the first packet responsive. A second picture queued before
+        // more input arrives would just repeat the initial position.
+        let burst = matches!(self, Self::Fine { at, .. }
+            if now.duration_since(at) < Duration::from_millis(28));
+        Self::Fine { at: now, burst }
+    }
+
+    pub(crate) fn overlaps(self, now: Instant) -> bool {
+        match self {
+            Self::Notch(at) => now.duration_since(at) < Duration::from_millis(300),
+            Self::Fine { at, burst: true } => now.duration_since(at) < Duration::from_millis(90),
+            Self::Fine { burst: false, .. } | Self::Idle => false,
+        }
+    }
+}
+
 /// What one native window holds of the app's window API.
 pub(crate) struct Shell {
     /// Its kind (normal for the main window).
@@ -566,6 +606,7 @@ pub(crate) struct Shell {
     pub(crate) inactive: Cell<bool>,
     /// Inside the system's move or resize loop.
     pub(crate) sizing: Cell<bool>,
+    pub(crate) wheel: Cell<WheelActivity>,
     /// DWM is translating the most recently presented frame during a title-bar drag.
     pub(crate) moving_picture: Cell<bool>,
     /// During a live resize the last composed picture stays up until this layout arrives.
@@ -608,6 +649,7 @@ impl Shell {
             pressed: Cell::new(0),
             inactive: Cell::new(false),
             sizing: Cell::new(false),
+            wheel: Cell::default(),
             moving_picture: Cell::new(false),
             pending_layout: Cell::new(None),
             applied_layout: Cell::new(None),
@@ -1253,6 +1295,25 @@ mod tests {
     };
 
     use super::*;
+
+    #[test]
+    fn precise_overlap_needs_adjacent_packets_and_expires_without_a_timer() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let first = WheelActivity::default().packet(true, start);
+        assert!(!first.overlaps(start));
+        let pair = first.packet(true, at(27));
+        assert!(pair.overlaps(at(27)));
+        assert!(pair.overlaps(at(116)));
+        assert!(!pair.overlaps(at(117)));
+        let gap = pair.packet(true, at(55));
+        assert!(!gap.overlaps(at(55)));
+        assert!(gap.packet(true, at(61)).overlaps(at(61)));
+        let notch = pair.packet(false, at(31));
+        assert!(notch.overlaps(at(330)));
+        assert!(!notch.overlaps(at(331)));
+        assert!(!notch.packet(true, at(35)).overlaps(at(35)));
+    }
 
     /// `capture: false` leaves the window out of screen captures
     /// (`WDA_EXCLUDEFROMCAPTURE`) and `true` puts it back (#7141).

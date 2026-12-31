@@ -7,14 +7,20 @@ import { Library } from "wallpaper-native";
 import { revealVideo } from "../motion";
 import { Icon } from "./Icon";
 import type { ListRef, ViewRef } from "nsh";
-import { catalog, photoKey, enqueue, resumeVideos, jobs, removeJobs, pauseJobs, month, stopJob, photos, saved, transfers } from "../library";
+import { catalog, collection, photoKey, enqueue, resumeVideos, tasks, removeJobs, pauseJobs, month, stopJob, photos, saved, transfers } from "../library";
+import { taskGroups as groups, category, type TaskGroup } from "../taskTable";
 import type { Job, Photo } from "../library";
 import { run, smoothWheel, t } from "../preferences";
 import { Action, AlertActions, BackToTop } from "./Action";
 import { RangeCalendar, type DateRange } from "./RangeCalendar";
 import { GlassSegments } from "./GlassSegments";
 
-const range = signal<DateRange>([null, null]);
+// The catalogues cover different dates. A range left on one calendar must
+// never appear as the interval on the other.
+const ranges = {
+  bing: signal<DateRange>([null, null]),
+  spotlight: signal<DateRange>([null, null]),
+};
 function Task(props: { job: Job }) {
   const job = () => props.job;
   const details = signal(false);
@@ -108,8 +114,8 @@ export function DownloadCenter() {
   let grid:ListRef | undefined;
   const kinds=["All media","Images","Videos"] as const;
   const media=signal<typeof kinds[number]>("All media");
-  const videoCount=computed(() => jobs().filter(j => j.photo.video).length);
-  const listing=computed(() => media()==="All media" ? jobs() : jobs().filter(j => !!j.photo.video === (media()==="Videos")));
+  const videoCount = () => tasks.counts().Videos["All tasks"];
+  const counts = () => tasks.counts()[media()];
   const top=()=> { scrolled.set(false); grid?.scrollToOffset({offset:0,animated:false}); };
   let rangeButton: ViewRef | undefined;
   function closeCalendar() {
@@ -117,11 +123,12 @@ export function DownloadCenter() {
     rangeButton?.focus();
   }
   const scope = signal<"all" | "month" | "favorites" | "range" | null>(null);
-  const removing = signal<string[]>([]);
   const min = () => photos()[photos().length - 1]?.date ?? "";
   const max = () => photos()[0]?.date ?? "";
   const currentMonth = () => month() || max().slice(0, 7);
-  const span = () => range();
+  const span = () => ranges[collection()]();
+  const scopeName = () => scope() === "favorites" ? t("Favorites") :
+    t(collection() === "spotlight" ? "Spotlight wallpapers" : "Bing wallpapers");
   const valid = () =>
     !!(span()[0] && span()[1] && span()[0]! >= min() && span()[1]! <= max() && span()[0]! <= span()[1]!);
   const selection = computed<Photo[]>(() => {
@@ -140,42 +147,49 @@ export function DownloadCenter() {
         return [];
     }
   });
-  const selectedTasks = computed(() => {
-    const dates = new Set(selection().map(photoKey));
-    return jobs().filter((j) => dates.has(photoKey(j.photo)));
+  const selectedKeys = computed(() => selection().map(photoKey));
+  const selectedState = computed(() => {
+    let queued = false, clear = false;
+    for (const key of selectedKeys()) {
+      const job = tasks.get(key);
+      if (!job) continue;
+      if (category(job.state) === "Queued") queued = true;
+      else clear = true;
+      if (queued && clear) break;
+    }
+    return { queued, clear };
   });
-  const removable = computed(() =>
-    selectedTasks()
-      .filter((j) => j.state !== "Active" && j.state !== "Waiting")
-      .map((j) => photoKey(j.photo)),
-  );
-  const groups = ["All tasks", "Queued", "Pause", "Finished", "Failed"] as const;
-  type Group = (typeof groups)[number];
-  const group = signal<Group>("All tasks");
-  function category(state: Job["state"]): Group {
-    if (state === "Waiting" || state === "Active") return "Queued";
-    if (state === "Pause" || state === "Failed") return state;
-    return "Finished";
+  const group = signal<TaskGroup>("All tasks");
+  const filtered = computed(() => tasks.matching(media(), group()));
+  // Capture exact rows, not a live filter. A transfer may finish, retry or
+  // reappear under the same key while the confirmation is open.
+  const clearing = signal<Job[] | null>(null);
+  function confirmClear(keys: string[]) {
+    if (clearing()) return;
+    const rows = tasks.rows(keys).filter(job => category(job.state) !== "Queued");
+    if (rows.length) clearing.set(rows);
   }
-  const counts = computed(() => {
-    const result = { "All tasks": listing().length, Queued: 0, Pause: 0, Finished: 0, Failed: 0 };
-    for (const job of listing()) result[category(job.state)]++;
-    return result;
-  });
-  const filtered = computed(() =>
-    group() === "All tasks" ? listing() : listing().filter((j) => category(j.state) === group()),
-  );
-  const clearable = computed(() =>
-    filtered()
-      .filter((j) => category(j.state) !== "Queued")
-      .map((j) => photoKey(j.photo)),
-  );
+  function dismissClear() {
+    clearing.set(null);
+  }
+  function clearRecords() {
+    const rows = clearing();
+    if (!rows) return;
+    dismissClear();
+    const keys = rows.filter(job => tasks.get(photoKey(job.photo)) === job).map(job => photoKey(job.photo));
+    if (keys.length) removeJobs(keys);
+  }
+  const clearTitle = () => t("Clear list") + " · " + (clearing()?.length ?? 0);
+  const clearCount = () => group() === "Queued" ? 0 :
+    group() === "All tasks" ? counts()["All tasks"] - counts().Queued : counts()[group()];
+  const contains = (state: "Queued" | "Pause") =>
+    (group() === "All tasks" || group() === state) && counts()[state] > 0;
   const short = () => windowSize().height < 520;
   const controls = () => (
     <View class="gap-2">
       <If when={media() !== "Videos"}>
       <View class="shrink-0 gap-2 rounded-xl p-2" style={glass("panel")}>
-        <Text class="text-xs font-semibold text-foreground">{t("Download scope")}{videoCount() ? " · " + t("Images") : ""}</Text>
+        <Text testID="download-scope" class="text-xs font-semibold text-foreground">{t("Download scope") + " · " + scopeName()}</Text>
         <View class="flex-row flex-wrap gap-2">
           <Action
             icon="archive"
@@ -209,7 +223,7 @@ export function DownloadCenter() {
           <View
             onKeyDown={({ key }) => {
               if (["delete", "backspace"].includes(key.toLowerCase())) {
-                range.set([null, null]);
+                ranges[collection()].set([null, null]);
                 scope.set("range");
               }
             }}
@@ -232,15 +246,15 @@ export function DownloadCenter() {
             icon="pause"
             id="pause-batch"
             label={t("Pause")}
-            disabled={!selectedTasks().some((j) => j.state === "Waiting" || j.state === "Active")}
-            press={() => pauseJobs(selectedTasks())}
+            disabled={!selectedState().queued}
+            press={() => pauseJobs(tasks.rows(selectedKeys()))}
           />
           <Action
             icon="trash-2"
             id="remove-batch"
-            label={t("Remove task")}
-            disabled={!removable().length}
-            press={() => removing.set(removable())}
+            label={t("Clear list")}
+            disabled={!selectedState().clear}
+            press={() => confirmClear(selectedKeys())}
           />
         </View>
       </View>
@@ -250,25 +264,25 @@ export function DownloadCenter() {
           <Text class="text-sm font-semibold text-foreground">{t("Tasks")}</Text>
         }>
           <GlassSegments options={kinds} label={t("Media type")} value={media()}
-            title={kind => t(kind) + " · " + (kind==="Videos" ? videoCount() : kind==="Images" ? jobs().length-videoCount() : jobs().length)}
+            title={kind => t(kind) + " · " + tasks.counts()[kind]["All tasks"]}
             itemId={kind=>"tasks-"+kind} select={kind=>{ media.set(kind); group.set("All tasks"); top(); }} />
         </If>
         <View class="flex-1" />
         <If when={media()==="Videos"}>
           <Action id="pause-videos" icon="pause" label={t("Pause")}
-            disabled={!filtered().some(job => category(job.state)==="Queued")} press={()=>pauseJobs(filtered())} />
+            disabled={!contains("Queued")} press={()=>pauseJobs(tasks.rows(filtered()))} />
           <Action id="resume-videos" icon="play" label={t("Resume")}
-            disabled={!filtered().some(job => job.state==="Pause")}
-            press={() => resumeVideos(filtered())} />
+            disabled={!contains("Pause")}
+            press={() => resumeVideos(tasks.rows(filtered()))} />
         </If>
         <Action id="open-download-folder" icon="folder-open" label={t("Open folder")} press={() => run(() => Library.openLocation("folder"))}/>
         <Action
           id="clear-task-view"
           row
           icon="trash-2"
-          label={t("Clear list") + " · " + clearable().length}
-          disabled={!clearable().length}
-          press={() => removing.set(clearable())}
+          label={t("Clear list") + " · " + clearCount()}
+          disabled={!clearCount()}
+          press={() => confirmClear(filtered())}
         />
       </View>
       <GlassSegments options={groups} value={group()} label={t("Tasks")}
@@ -288,54 +302,41 @@ export function DownloadCenter() {
         onScroll={({offset})=>scrolled.set(offset.y>12)} onScrollEnd={({offset})=>scrolled.set(offset.y>12)}
         header={<If when={short()}>{controls()}</If>}
         each={filtered()}
-        keyExtractor={(j) => photoKey(j.photo)}
+        keyExtractor={(key) => key}
         estimatedItemSize={48}
         class="flex-1"
         contentStyle={{ gap: 0 }}
       >
-        {(j) => <Task job={j()} />}
+        {(key) => <If when={tasks.get(key())}>{(job) => <Task job={job()} />}</If>}
       </List>
       <If when={scrolled()}><BackToTop id="tasks-top" press={top} /></If>
+      <If when={clearing()}>
+        <GlassDialog open testID="clear-records-prompt" role="alertdialog" class={dialogClass}
+          accessibilityLabel={clearTitle()} accessibilityDescription={t("Keep downloaded files")}
+          backdropStyle={glass("scrim")} closeOnEscape closeOnBackdropPress
+          onOpenChange={({ open }) => { if (!open) dismissClear(); }}>
+          <View class="gap-3 p-4">
+            <Text class="text-sm font-semibold text-foreground">{clearTitle()}</Text>
+            <Text class="text-xs text-muted-foreground">{t("Keep downloaded files")}</Text>
+            <AlertActions actions={[
+              { id: "cancel-clear", label: t("Cancel"), press: dismissClear },
+              { id: "confirm-clear", label: t("Clear list"), primary: true, destructive: true, press: clearRecords },
+            ]} />
+          </View>
+        </GlassDialog>
+      </If>
       <If when={calendarOpen()}>
         <RangeCalendar
           min={min()}
           max={max()}
-          value={range()}
+          value={span()}
           close={closeCalendar}
           choose={(value) => {
-            range.set(value);
+            ranges[collection()].set(value);
             scope.set("range");
             closeCalendar();
           }}
         />
-      </If>
-      <If when={removing().length > 0}>
-        <GlassDialog
-          open
-          role="alertdialog"
-          accessibilityLabel={t("Remove task") + " · " + removing().length}
-          accessibilityDescription={t("Keep downloaded files")}
-          class={dialogClass + " p-4"}
-          backdropStyle={glass("scrim")}
-          onOpenChange={({ open }) => {
-            if (!open) removing.set([]);
-          }}
-        >
-          <View class="gap-3">
-            <Text class="text-sm font-semibold">
-              {t("Remove task")} · {removing().length}
-            </Text>
-            <Text class="text-xs text-muted-foreground">{t("Keep downloaded files")}</Text>
-            <AlertActions actions={[
-              { label: t("Cancel"), press: () => removing.set([]) },
-              { id: "confirm-remove-tasks", primary: true, destructive: true, label: t("Delete"),
-                press: () => {
-                  removeJobs(removing());
-                  removing.set([]);
-                } },
-            ]} />
-          </View>
-        </GlassDialog>
       </If>
     </View>
   );

@@ -1,4 +1,5 @@
 import { expect, open, test } from "nsh/test";
+import { appendList } from "./src/appendList";
 
 const photo = { date:"2026-12-12", headline:"Bing landscape", description:"", thumbnail:"", preview:"" };
 const topics = [
@@ -55,6 +56,72 @@ function fixture(missing: "preview" | "desktop" | "unsupported" | "" = "") {
   return {modules,opens,closed,downloads,applied,lists,history:()=>history,favorite:()=>favorite,
     installs:()=>installs, block:(on:boolean)=>{block=on;}, pause:()=>paused, network:(value:boolean)=>{fail=value;}, interrupt:(value:boolean)=>{down=value;}};
 }
+
+test("append-only motion snapshots deduplicate each new page and isolate search and refresh", async () => {
+  let keys = 0;
+  const start = appendList((id: number) => { keys++; return String(id); });
+  const old = start.append([0, 1, 2]);
+  let current = old;
+  for (let first=3; first<10000; first+=50) {
+    current = current.append(Array.from({length:51},(_,i)=>first+i-1));
+  }
+  expect(keys).toBe(3 + 200*51);
+  expect(old.length).toBe(3);
+  expect(old.indexOf("77")).toBe(-1);
+  expect(current.indexOf("77")).toBe(77);
+  expect(current.at(77)).toBe(77);
+  expect(current.spliceFrom!(old)).toEqual([3,0,10000]);
+  expect(current.append([1,2])===current).toBe(true);
+  const unrelated = old.append([20000]);
+  expect(unrelated.at(3)).toBe(20000);
+  expect(unrelated.spliceFrom!(old)).toBe(undefined);
+  expect(current.spliceFrom!(unrelated)).toBe(undefined);
+  expect(current.spliceFrom!([1,2,3])).toBe(undefined);
+});
+
+test("Live covers follow the viewport instead of fetching every mounted cell", async()=>{
+  const f=fixture(), requests:string[]=[];
+  const modules={"wallpaper-native":{...f.modules["wallpaper-native"],
+    "Motion.poster":(_id:number, name:string)=>{requests.push(name);return "";}
+  }};
+  const app=await open("./App.tsx",{width:960,height:700,platform:"windows",modules});
+  await app.waitFor("latest-photo");
+  await app.press("collection-motion");
+  await app.waitUntil(()=>requests.includes("home-0"));
+  await app.wait(180);
+  expect(requests.includes("home-8")).toBe(true);
+  // Three columns at this size. Give the first two rows the first batch.
+  expect(requests.slice(0,6).sort()).toEqual(items("home").slice(0,6).map(v=>v.slug));
+  expect(requests.length<=24).toBe(true);
+  expect(requests.includes("home-47")).toBe(false);
+  await app.scroll("motion-grid",12000);
+  await app.waitUntil(()=>requests.includes("home-47"));
+  requests.length=0;
+  await app.press("motion-back-top");
+  await app.waitUntil(()=>requests.includes("home-0"));
+  expect(requests.includes("home-47")).toBe(false);
+});
+
+test("the second live page overlaps the first without duplicating or moving its last card", async()=>{
+  const f=fixture();
+  f.modules["wallpaper-native"]["Motion.list"]=(key:string,_term:string,page:number)=>{
+    f.lists.push(key+":"+page);
+    const rows=page===1?items("home"):[items("home")[47],...items("more")];
+    return JSON.stringify({items:rows,more:page===1,groups:topics,total:96,stale:false});
+  };
+  const app=await open("./App.tsx",{width:960,height:700,platform:"windows",modules:f.modules});
+  await app.waitFor("latest-photo");
+  await app.press("collection-motion");
+  await app.waitFor("motion-card-home-0");
+  await app.scroll("motion-grid",12000);
+  await app.waitUntil(()=>f.lists.includes("home:2"));
+  await app.waitFor("motion-card-more-0");
+  await app.press("motion-card-more-0");
+  await app.waitUntil(()=>f.opens.includes("more-0"));
+  await app.press("motion-prev");
+  await app.waitUntil(()=>f.opens.includes("home-47"));
+  expect(f.lists.filter(key=>key==="home:2").length).toBe(1);
+});
 
 test("MotionBGS enters from Home, uses website category then subcategory and searches the desktop catalogue",async()=>{
   const f=fixture();

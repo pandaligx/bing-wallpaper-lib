@@ -129,6 +129,47 @@ test("finishing the last of 29 monthly downloads clears its last progress sample
   await app.waitFor("label:Download progress", { state: "gone", timeout: 1200 });
 });
 
+test("tray pauses UI polling without pausing the fifth transfer or losing the last completion", async () => {
+  const photos = Array.from({length: 6}, (_, i) => ({
+    date:"2026-11-0"+(6-i), headline:"Test "+i, description:"", thumbnail:"", preview:"",
+  }));
+  let resume!: () => void, start = 0, hidden = false, hiddenPolls = 0;
+  const gate = new Promise<void>(resolve => { resume = resolve; });
+  const writes: string[][] = [];
+  const app = await open("./App.tsx", {width:1080,height:760,locale:"en-US",platform:"windows",clock:{},
+    modules:{"wallpaper-native":{
+      "Library.trayAvailable":true, "Library.source":"", "Library.catalog":JSON.stringify(photos),
+      "Library.preferences":JSON.stringify({background_resident_enabled:true, auto_update_enabled:false}),
+      "Library.downloadHistory":"[]","Library.beginDownload":null,"Library.finishDownload":null,
+      "Library.progress":()=>{ if (hidden) hiddenPolls++; return "[]"; },
+      "Library.saveDownloadHistory":(raw:string)=>{writes.push(JSON.parse(raw).map((r:{state:string})=>r.state));},
+      "Library.download":async(date:string)=>{
+        start++;
+        await gate;
+        return JSON.stringify({path:"fixture/"+date+".jpg",reused:false});
+      },
+    }},
+  });
+  await app.waitFor("latest-photo");
+  await app.press("nav-downloads");
+  await app.press("batch-month");
+  await app.press("start-batch");
+  await app.waitUntil(()=>start===4);
+  await app.window("main").pressClose();
+  await app.waitUntil(()=>app.window("main").state()?.visible===false);
+  hidden=true;
+  await app.clock!.runFor(2000);
+  expect(hiddenPolls).toBe(0);
+  resume();
+  await app.waitUntil(()=>start===6);
+  await app.clock!.runFor(850);
+  expect(writes[writes.length-1]).toEqual(photos.map(()=>"Done"));
+  hidden=false;
+  await app.reopen();
+  await app.waitUntil(()=>app.accessibility("filter-Finished")?.name==="Finished · 6");
+  expect(app.accessibility("filter-Queued")?.name).toBe("Queued · 0");
+});
+
 test("downloads each distinct Spotlight image from the same day exactly once", async () => {
   const date = "2026-12-11";
   const ids = ["a", "b", "c"].map(letter => "spotlight-" + letter.repeat(64));
@@ -200,6 +241,42 @@ test("every day of a six-row month takes a pointer selection in a short download
   await app.keyboard.press("escape");
   await app.waitFor("close-range",{state:"gone"});
 }, 60000);
+
+test("keeps the Bing and Spotlight download ranges separate, including same-day photos", async () => {
+  const now = new Date();
+  const ym = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+  const make = (day: string, id?: string) => ({
+    date: ym + "-" + day, id, headline: id || day, description: "", thumbnail: "", preview: "",
+  });
+  const app = await open("./App.tsx", {
+    platform: "windows", width: 1120, height: 680, reducedMotion: true, locale: "en-US",
+    modules: { "wallpaper-native": {
+      "Library.catalog": JSON.stringify([make("15"), make("14"), make("12", "spotlight:a"), make("12", "spotlight:b")]),
+      "Library.source": "", "Library.downloadHistory": "[]", "Library.spotlightPoster": "", "Library.spotlightThumbnail": "",
+    } },
+  });
+  await app.waitFor("latest-photo");
+  await app.press("nav-downloads");
+  expect(app.texts("download-scope")).toContain("Download scope · Bing wallpapers");
+  await app.press("range-picker");
+  await app.press("label:" + ym + "-14");
+  await app.press("label:" + ym + "-15");
+  expect(app.accessibility("start-batch")?.name).toBe("Start download · 2");
+  await app.press("collection-spotlight");
+  await app.waitFor("latest-photo");
+  await app.press("nav-downloads");
+  expect(app.texts("download-scope")).toContain("Download scope · Spotlight wallpapers");
+  expect(app.texts("range-picker")).toContain("Select a date range");
+  await app.press("range-picker");
+  expect(app.accessibility("label:" + ym + "-14")?.disabled).toBe(true);
+  await app.press("label:" + ym + "-12");
+  await app.press("label:" + ym + "-12");
+  expect(app.accessibility("start-batch")?.name).toBe("Start download · 2");
+  await app.press("collection-bing");
+  await app.waitFor("latest-photo");
+  await app.press("nav-downloads");
+  expect(app.texts("range-picker")).toContain(ym + "-14 — " + ym + "-15");
+});
 
 test("batches by month, favorite, history and inclusive calendar range and retries a failed date", async () => {
   const now = new Date();
@@ -277,7 +354,8 @@ test("batches by month, favorite, history and inclusive calendar range and retri
   expect(calls.slice(-2).sort()).toEqual(dates.slice(0, 2).sort());
   await app.waitFor("remove-" + dates[0]);
   await app.press("remove-batch");
-  await app.press("confirm-remove-tasks");
+  await app.waitFor("confirm-clear");
+  await app.press("confirm-clear");
   await app.waitFor("remove-" + dates[0], { state: "gone" });
   await app.waitFor("remove-" + dates[2]);
 });
@@ -322,7 +400,7 @@ test("restores interrupted transfers, cancels a paused task and retries it", asy
 });
 
 test("clears thousands of paused records in one confirmation and retains finished tasks", async () => {
-  const photos = Array.from({length: 2400}, (_, i) => ({
+  const photos = Array.from({length: 10000}, (_, i) => ({
     date: new Date(Date.UTC(2026, 10, 28 - i)).toISOString().slice(0, 10),
     headline: "Photo " + i, thumbnail: "", preview: "", description: "",
   }));
@@ -336,10 +414,20 @@ test("clears thousands of paused records in one confirmation and retains finishe
   await app.waitFor("latest-photo");
   await app.press("nav-downloads");
   await app.press("filter-Pause");
-  await app.waitUntil(() => app.accessibility("clear-task-view")?.name?.includes("2399") === true);
+  await app.waitUntil(() => app.accessibility("clear-task-view")?.name?.includes("9999") === true);
   await app.press("clear-task-view");
-  await app.waitFor("role:alertdialog[Remove task · 2399]");
-  await app.press("confirm-remove-tasks");
+  await app.waitFor("clear-records-prompt");
+  expect(app.accessibility("clear-records-prompt")?.name).toBe("Clear list · 9999");
+  await app.waitFor("Keep downloaded files");
+  await app.keyboard.press("escape");
+  await app.waitFor("clear-records-prompt", { state: "gone" });
+  expect(remaining).toBe(10000);
+  await app.press("clear-task-view");
+  await app.press("cancel-clear");
+  await app.waitFor("clear-records-prompt", { state: "gone" });
+  expect(remaining).toBe(10000);
+  await app.press("clear-task-view");
+  await app.press("confirm-clear");
   await app.waitUntil(() => remaining === 1);
   await app.press("filter-Finished");
   await app.waitFor("remove-" + photos[0].date);
@@ -415,6 +503,37 @@ test("a long save path is visible above the photo without moving it or covering 
   await app.press("close-preview");
   await app.waitFor("window-notice");
   await app.waitFor("preview-notice", { state: "gone" });
+  const shown = app.layout("glass-status")!;
+  if (shown.width < 140 || shown.height < 20 || shown.y < 0 || shown.x < 0 ||
+      shown.x + shown.width > 629 || shown.y + shown.height > 521) {
+    throw Error("Visible toast escaped the content area " + JSON.stringify(shown));
+  }
   await app.press("dismiss-status");
   await app.waitFor("window-notice", { state: "gone" });
+});
+
+test("a success notice expires after its preview closes and does not capture Escape", async () => {
+  const date = "2026-03-01";
+  const app = await open("./App.tsx", {
+    width: 840, height: 640, platform: "windows", clock: {}, reducedMotion: true,
+    modules: { "wallpaper-native": {
+      "Library.source": "", "Library.downloadHistory": "[]",
+      "Library.catalog": JSON.stringify([{ date, headline:"Sea", description:"", thumbnail:"", preview:"" }]),
+      "Library.beginDownload": null, "Library.finishDownload": null, "Library.saveDownloadHistory": null,
+      "Library.download": () => JSON.stringify({ path: "photos/sea.jpg", reused: false }),
+    } },
+  });
+  await app.waitFor("latest-photo");
+  await app.press("latest-photo");
+  await app.press("download-photo");
+  await app.waitFor("preview-notice");
+  await app.keyboard.press("escape");
+  await app.waitFor("window-notice");
+  await app.press("toolbar-search");
+  await app.waitFor("search-input");
+  await app.keyboard.press("escape");
+  await app.waitFor("search-input", { state:"gone" });
+  expect(!!app.layout("window-notice")).toBe(true);
+  await app.clock!.runFor(4100);
+  expect(!!app.layout("window-notice")).toBe(false);
 });

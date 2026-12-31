@@ -14,6 +14,18 @@ The [Spotlight gallery](../docs/windows-spotlight.md) accepts verified landscape
 
 The gallery budgets 40 MiB for NSH decoded images at the default window size. Larger windows allow 48 MiB per megapixel of logical area, rounded up to whole megapixels and capped by NSH’s host limit. Visible images retain their leases even when a 4K preview takes it over budget. The window grows its allowance immediately and delays trimming during a resize. The carousel uses the most recent 14 calendar days, including all distinct photos on the same date.
 
+### Hiding and restoring the native gallery
+
+| Transition | Pause gallery images | Cap idle decoded and encoded bytes | Release unused images and motion metadata |
+| --- | ---: | ---: | ---: |
+| Minimize | 420 ms | 12 + 4 MiB at 600 ms | 1,300 ms |
+| Hide to tray | 160 ms | 6 + 2 MiB at 320 ms | 1,000 ms |
+
+The interim limits never exceed the original host limits. The caps apply to cache entries without a lease. They exclude the desktop video, graphics surfaces, application state and on-disk files. If available RAM falls below one sixteenth of installed RAM, capped at 1 GiB, skip straight to the last step at the interim check. Restore the viewport budget before remounting images. Cancel every outstanding timer on a change of visibility. Keep the final trim ahead of the Windows working-set pass at 1.8 seconds. On GNU/Linux, release the idle motion index and connection pools before clearing the image budget. NSH 0.11.1 already asks glibc to return free pages when it clears that budget. Reuse this pass so that a restored window never competes with a second scheduled trim.
+
+Hidden views stop polling progress. Existing workers continue serving the queue and persisting results. On wake, the visible list resumes at a stable photo ID and row offset even if a new archive page has arrived. The archive keys each year by its label so a new day or year preserves keyboard focus. On Windows the hero and preview release an original only when the last visible owner leaves it. Reopening the same image cancels pending eviction. Other hosts drop idle decoded entries after a short delay that a subsequent preview cancels. A carousel transition or a single thumbnail aging out must never clear the entire gallery.
+
+
 Spotlight uses the same virtual gallery as Bing. The Rust build indexes the verified gallery JPEGs from each `.bin` page by image ID, with one copy of each card in the executable. At 384 × 216 the usual card is at least as large as Bing’s 320 × 180 thumbnail. The Windows host reads `asset:/spotlight-cards/<id>.jpg` through NSH’s image loader. Other shells use the same JPEG bytes in a data URI. No network access or settling delay is needed for bundled cards. Only later arrivals request pages from the selected mirror. An old low-resolution placeholder is never accepted as a gallery card. The `.tiny` pages remain for previous clients. Run `python scripts/spotlight_cards.py` with Pillow to rebuild a missing or damaged index.
 
 Run `scripts/measure-windows-scroll.ps1` again with `-Spotlight` and a fresh output directory to repeat the same pixel-based scroll workload in the Spotlight gallery. The script invokes the native selector and checks for a Spotlight hero before recording. See [the video guide](MOTION.md) for cache release, media measurements and deletion tests.

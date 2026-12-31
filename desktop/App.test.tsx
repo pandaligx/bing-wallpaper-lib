@@ -1,5 +1,38 @@
 import { expect, open, test } from "nsh/test";
 
+test("keeps keyboard focus on the same archive year when a newer year arrives", async () => {
+  let checks = 0;
+  const catalogue = ["2027-01-01", "2026-12-31", "2018-09-11"].map(date => ({
+    date, headline: date, description: "", thumbnail: "", preview: "",
+  }));
+  const app = await open("./App.tsx", {
+    width: 1100, height: 740, platform: "windows", reducedMotion: true, clock: {},
+    modules: { "wallpaper-native": {
+      "Library.catalogRevision": () => ++checks,
+      "Library.catalog": () => JSON.stringify(catalogue.slice(checks < 3 ? 1 : 0)),
+      "Library.source": "GitHub", "Library.refresh": "", "Library.favorites": "[]",
+      "Library.preferences": JSON.stringify({ auto_update_enabled: false, photo_motion: "off" }),
+    } },
+  });
+  const expanded = () => app.accessibility("year-2018")?.expanded;
+  await app.waitUntil(() => checks === 2);
+  await app.waitFor("year-2018");
+  await app.press("year-2018");
+  expect(expanded()).toBe(true);
+  await app.keyboard.press("left");
+  expect(expanded()).toBe(false);
+  await app.keyboard.press("right");
+  expect(expanded()).toBe(true);
+  await app.clock!.fastForward(30 * 60 * 1000 + 1);
+  await app.waitFor("year-2027");
+  expect(expanded()).toBe(true);
+  await app.keyboard.press("left");
+  expect(expanded()).toBe(false);
+  await app.keyboard.press("right");
+  expect(expanded()).toBe(true);
+  await app.waitFor("month-2018-09");
+});
+
 test("hides FPS by default and keeps the search button beside the language picker", async () => {
   let show: boolean | undefined;
   const settings = () => JSON.stringify({
@@ -76,6 +109,9 @@ test("lifts the font slider lens during a drag and saves its native value on rel
   const nativeThumb = app.layout("role:adjustable[Font size]")!;
   expect(Math.abs(thumb.x - nativeThumb.x)).toBeLessThan(1);
   expect(Math.abs(thumb.width - nativeThumb.width)).toBeLessThan(1);
+  const value = app.layout("font-size-value")!;
+  // The expanded thumb reaches 20 px past either end of the track.
+  expect(value.x - (track.x + track.width) >= 22).toBe(true);
   expect(nativeThumb.width).toBe(24);
   expect(nativeThumb.height).toBe(16);
   expect(size).toBe(12);
@@ -145,6 +181,54 @@ test("honors reduced transparency in both themes and keeps the gallery and calen
   }
 });
 
+// Stretch the complete title bar, including controls that ordinarily do not
+// appear together during a fresh install. Do not reserve the caption area twice.
+for (const [locale, size, scale, theme, reduced] of [
+  ["zh-CN", 10, 1, "light", true], ["en-US", 12, 1.25, "dark", false],
+  ["ja-JP", 14, 1.5, "light", false], ["ko-KR", 16, 1.75, "dark", true],
+  ["fr-FR", 18, 2, "light", true], ["ru-RU", 20, 2, "dark", false],
+] as const) {
+  test("keeps search, FPS and restart separate at " + locale + " / " + size + " pt", async () => {
+    const app = await open("./App.tsx", {
+      platform: "windows", width: 1920, height: 1000, uiScale: scale,
+      locale, colorScheme: theme, reducedMotion: reduced,
+      modules: { "wallpaper-native": {
+        "Library.source": "GitHub", "Library.refresh": "",
+        "Library.preferences": JSON.stringify({
+          language: "system", ui_font_size: size, theme_preference: "system", show_fps: true, auto_update_enabled: true,
+        }),
+        "Library.checkUpdate": (download: boolean) => JSON.stringify({
+          state: download ? "staged" : "available", version: "0.3.7", provider: "GitHub",
+        }),
+      } },
+    });
+    await app.waitFor("toolbar-update");
+    await app.waitUntil(() => (app.layout("toolbar-update")?.width ?? 0) > 32);
+    await app.press("toolbar-search");
+    await app.waitFor("search-input");
+    for (const [w, h] of [[1920, 1000], [Math.round(870 * scale), Math.round(600 * scale)],
+                          [Math.round(630 * scale), Math.round(386 * scale)]]) {
+      await app.setViewport(w, h);
+      const bar = app.layout("window-toolbar")!;
+      const right = bar.x + bar.width;
+      const buttons = ["toolbar-language", "toolbar-fps", "toolbar-search", "search-box", "toolbar-update"];
+      const rects = buttons.map(id => app.layout(id)!);
+      for (let i = 0; i < rects.length; i++) {
+        const a = rects[i];
+        if (!a || a.width <= 0 || a.height <= 0 || a.x < bar.x - 1 || a.x + a.width > right + 1)
+          throw Error(buttons[i] + " outside title area " + JSON.stringify({ bar, rects }));
+        for (const b of rects.slice(0, i)) {
+          if (a.x + 1 < b.x + b.width && b.x + 1 < a.x + a.width &&
+              a.y + 1 < b.y + b.height && b.y + 1 < a.y + a.height)
+            throw Error("overlapping controls " + JSON.stringify({ bar, rects }));
+        }
+      }
+    }
+    await app.keyboard.press("escape");
+    await app.waitFor("search-input", { state: "gone" });
+  });
+}
+
 test("restores the system language from both pickers and follows subsequent system changes", async () => {
   let language = "system";
   const settings = () => JSON.stringify({
@@ -204,6 +288,11 @@ test("opens a dated preview, archive month, favorites, downloads, local gallery 
   await app.waitFor("folder-path");
   await app.scroll("sidebar", 1500);
   await app.press("year-2018");
+  expect(app.accessibility("year-2018")?.expanded).toBe(true);
+  await app.keyboard.press("left");
+  await app.waitUntil(()=>app.accessibility("year-2018")?.expanded===false);
+  await app.keyboard.press("right");
+  await app.waitUntil(()=>app.accessibility("year-2018")?.expanded===true);
   await app.scroll("sidebar", 500);
   await app.press("month-2018-09");
   expect(app.texts()).toContain("2018-09");
@@ -218,7 +307,9 @@ test("opens a dated preview, archive month, favorites, downloads, local gallery 
 test("restores the Linux preview when a second dialog closes", async () => {
   const app = await open("./App.tsx", {
     platform: "linux", width: 900, height: 660,
-    modules: { "wallpaper-native": { "Library.trayAvailable": false, "Library.opaqueMaterials": false, "Library.source": "" } },
+    modules: { "wallpaper-native": {
+      "Library.hostOs": "linux", "Library.trayAvailable": false, "Library.opaqueMaterials": false, "Library.source": "",
+    } },
   });
   await app.waitFor("latest-photo");
   await app.window("main").pressClose();
@@ -234,6 +325,10 @@ test("restores the Linux preview when a second dialog closes", async () => {
   await app.waitFor("close-preview");
   await app.press("close-preview");
   await app.waitFor("close-preview", { state: "gone" });
+  await app.window("main").pressClose();
+  await app.waitFor("cancel-exit");
+  await app.press("cancel-exit");
+  await app.waitFor("exit-prompt", { state: "gone" });
   await app.press("nav-downloads");
   await app.waitFor("batch-all");
 });
@@ -472,8 +567,7 @@ test("tray sync keeps fetching new days without rebuilding the hidden gallery", 
     modules: { "wallpaper-native": {
       "Library.source": "GitHub", "Library.trayAvailable": true,
       "Library.preferences": JSON.stringify({ background_resident_enabled: true, auto_update_enabled: false }),
-      // NSH function mocks return promises, even for synchronous exports.
-      // Observe bridge accesses here. Actual revisions are tested on Windows.
+      // Incrementing mocked revisions exercise the same merge path after a hidden refresh.
       "Library.catalogRevision": () => ++revisionChecks,
       "Library.catalog": () => {
         reads++;
@@ -499,7 +593,7 @@ test("tray sync keeps fetching new days without rebuilding the hidden gallery", 
 
 test("reopening at the tray trim boundaries keeps the latest catalog and preview usable", async () => {
   let syncs = 0, revisions = 0, reads = 0;
-  const areas: number[] = [];
+  const areas: number[] = [], idles: number[] = [];
   const app = await open("./App.tsx", {
     platform: "windows", width: 930, height: 680, clock: {},
     modules: { "wallpaper-native": {
@@ -513,22 +607,27 @@ test("reopening at the tray trim boundaries keeps the latest catalog and preview
       },
       "Library.refresh": () => { syncs++; return ""; },
       "Library.galleryViewport": (area:number) => { areas.push(area); },
+      "Library.galleryIdle": (mib:number) => { idles.push(mib); return true; },
     } },
   });
   await app.waitFor("latest-photo");
   await app.waitUntil(() => syncs === 1 && revisions >= 2 && areas.length > 0);
   await app.clock!.fastForward(30 * 60 * 1000 - 150);
-  for (const ms of [419,420,421,599,600,601]) {
+  for (const ms of [159,160,319,320,321,419,420,599,600,601,999,1000,1001,1299,1301,1519,1520,1521,1801]) {
     const prior = reads;
     const trims = areas.filter(n => n === 0).length;
+    const beforeIdle = idles.length;
     await app.window("main").pressClose();
     await app.waitUntil(() => app.window("main").state()?.visible === false);
     await app.clock!.runFor(ms);
     expect(reads).toBe(prior);
-    expect(areas.filter(n => n === 0).length).toBe(trims + (ms >= 600 ? 1 : 0));
+    expect(idles.length).toBe(beforeIdle + (ms >= 320 ? 1 : 0));
+    if (ms >= 320) expect(idles[beforeIdle]).toBe(8);
+    expect(areas.filter(n => n === 0).length).toBe(trims + (ms >= 1000 ? 1 : 0));
     await app.reopen();
     await app.waitUntil(() => app.window("main").state()?.visible === true && reads > prior);
-    await app.clock!.runFor(720);
+    await app.clock!.runFor(1600);
+    expect(areas.filter(n => n === 0).length).toBe(trims + (ms >= 1000 ? 1 : 0));
     expect(areas[areas.length-1] > 0).toBe(true);
     await app.waitFor("latest-photo");
     await app.press("latest-photo");
@@ -537,7 +636,84 @@ test("reopening at the tray trim boundaries keeps the latest catalog and preview
     await app.waitFor("close-preview",{state:"gone"});
   }
   expect(syncs).toBe(2);
-}, 45000);
+}, 60000);
+
+test("pins the same photo and row offset when the tray adds newer days and columns change", async () => {
+  const data = Array.from({length: 190}, (_, i) => ({
+    date: new Date(Date.UTC(2026, 11, 1 - i)).toISOString().slice(0, 10),
+    headline: "View " + i, description: "", thumbnail: "", preview: "",
+  }));
+  let start = 13, checks = 0, reads = 0;
+  const app = await open("./App.tsx", {
+    platform: "windows", width: 1120, height: 720, reducedMotion: true, clock: {},
+    modules: { "wallpaper-native": {
+      "Library.source": "", "Library.trayAvailable": true,
+      "Library.preferences": JSON.stringify({background_resident_enabled:true, auto_update_enabled:false}),
+      "Library.catalogRevision": () => ++checks,
+      "Library.catalog": () => { reads++; return JSON.stringify(data.slice(start)); },
+    } },
+  });
+  await app.waitFor("latest-photo");
+  await app.scroll("wallpaper-grid", 1820);
+  await app.waitFor("gallery-top");
+  await app.clock!.runFor(350);
+  const gridY = () => app.layout("wallpaper-grid")!.y;
+  const anchor = data.find(p => {
+    const card = app.layout("photo-" + p.date);
+    return card && card.y <= gridY() + 3 && card.y + card.height + 28 > gridY();
+  });
+  if (!anchor) throw new Error("No card crossed the start of the viewport");
+  const id = "photo-" + anchor.date;
+  const initial = app.layout(id)!.y - gridY();
+  const checkRow = (stage: string) => {
+    const bounds = app.layout(id);
+    if (!bounds || Math.abs(bounds.y - gridY() - initial) > 3)
+      throw new Error(stage + " lost " + id + ", offset " + initial + " -> " + (bounds && bounds.y - gridY()));
+  };
+  const before = reads;
+  await app.window("main").pressClose();
+  await app.waitUntil(() => app.window("main").state()?.visible === false);
+  start = 0;
+  await app.clock!.runFor(2000);
+  expect(reads).toBe(before);
+  await app.reopen();
+  await app.waitUntil(() => app.window("main").state()?.visible === true && reads > before);
+  await app.waitUntil(() => app.texts().includes("190"));
+  await app.clock!.runFor(500);
+  checkRow("new archive");
+  for (const width of [1390, 1120]) {
+    await app.setViewport(width, 720);
+    await app.clock!.runFor(350);
+    checkRow("width " + width);
+  }
+  await app.press("gallery-top");
+  await app.waitFor("latest-photo");
+  await app.press("latest-photo");
+  await app.waitFor("close-preview");
+  expect(app.texts().some(line => line.includes(data[0].date))).toBe(true);
+});
+
+test("memory pressure skips the intermediate tray budget and only trims once per hide", async () => {
+  const areas: number[] = [];
+  const app = await open("./App.tsx", {
+    platform:"windows",width:930,height:680,clock:{},
+    modules:{"wallpaper-native":{
+      "Library.source":"", "Library.trayAvailable":true,
+      "Library.preferences":JSON.stringify({background_resident_enabled:true,auto_update_enabled:false}),
+      "Library.galleryViewport":(area:number)=>{ areas.push(area); },
+      "Library.galleryIdle":false,
+    }},
+  });
+  await app.waitFor("latest-photo");
+  await app.window("main").pressClose();
+  await app.clock!.runFor(321);
+  expect(areas[areas.length-1]).toBe(0);
+  await app.clock!.runFor(2000);
+  expect(areas.filter(n=>n===0).length).toBe(1);
+  await app.reopen();
+  await app.waitFor("latest-photo");
+  expect(areas[areas.length-1] > 0).toBe(true);
+});
 
 test("minimize to tray persists residency before hiding and keeps the window recoverable if saving fails", async () => {
   let resident=false, writes=0, fail=true;

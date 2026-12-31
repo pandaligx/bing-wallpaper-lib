@@ -1694,10 +1694,10 @@ impl Surface {
             // Keep the platform's one heap/working-set release per idle
             // transition, after the JS gallery has dropped its last image
             // leases. NSH's idle cycle collector walks the released JS heap
-            // after 300 ms of quiet, at most once a second. The app drops
-            // its final leases at 600 ms. Allow a full collection interval
-            // before trimming so it doesn't immediately fault that heap back
-            // in. A quick task switch must not evict the active player.
+            // after 300 ms of quiet, at most once a second. The gallery
+            // drops its last mounted tiles within 420 ms and completes its
+            // idle budget reduction by 1.3 s. Keep the single sweep after
+            // both stages so old release callbacks cannot fault pages back in.
             const IDLE_RELEASE_MS: u64 = 1_800;
             let turn = IDLE_TURN.get().wrapping_add(1);
             IDLE_TURN.set(turn);

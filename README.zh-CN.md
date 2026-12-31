@@ -2,7 +2,11 @@
 
 [English](README.md) · **简体中文**
 
-在 Windows 和 Linux 上浏览历年必应每日壁纸、4K Windows 聚焦照片和动态壁纸。按地点或日期找一张照片，定时换新，也可以把自己的视频设为桌面背景。
+## 关于
+
+必应每日壁纸库是一款免费的 Windows 和 Linux 桌面壁纸应用。你可以按日期或地点找回历年的必应壁纸，收藏 4K Windows 聚焦原图，也能把喜欢的视频设为动态壁纸。
+
+支持每日定时换壁纸、按月批量下载原图和导入本地视频。下载到本地的照片和视频，离线也能使用。
 
 [![GitHub Stars](https://img.shields.io/github/stars/pandaligx/bing-wallpaper-lib?style=flat&label=GitHub%20Stars&color=916819)](https://github.com/pandaligx/bing-wallpaper-lib/stargazers)
 [![GitHub 发行附件累计下载量](https://img.shields.io/github/downloads/pandaligx/bing-wallpaper-lib/total?style=flat&label=GitHub%20downloads&color=286B78)](https://github.com/pandaligx/bing-wallpaper-lib/releases)

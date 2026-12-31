@@ -2072,6 +2072,12 @@ fn handle(
             // default); deltas that are not whole notches come from precision
             // touchpads and high-resolution wheels.
             let precise = (delta as i32) % 120 != 0;
+            let wheel = &data.shell.wheel;
+            wheel.set(if delta == 0.0 {
+                Default::default()
+            } else {
+                wheel.get().packet(precise, std::time::Instant::now())
+            });
             let (dx, dy) = if msg == WM_MOUSEHWHEEL {
                 (delta / 120.0 * chars_per_notch() * 16.0, 0.0)
             } else {
@@ -5579,9 +5585,17 @@ mod tests {
             assert!(ClientToScreen(hwnd, &mut at).as_bool());
             let lparam = LPARAM((u32::from(at.x as u16) | (u32::from(at.y as u16) << 16)) as isize);
 
+            use crate::shell::WheelActivity;
+            let shell = shell(hwnd).expect("wheel target");
             SendMessageW(hwnd, WM_MOUSEWHEEL, Some(wheel_wparam(120)), Some(lparam));
+            assert!(matches!(shell.wheel.get(), WheelActivity::Notch(_)));
             SendMessageW(hwnd, WM_MOUSEWHEEL, Some(wheel_wparam(-60)), Some(lparam));
+            assert!(matches!(
+                shell.wheel.get(),
+                WheelActivity::Fine { burst: false, .. }
+            ));
             SendMessageW(hwnd, WM_MOUSEHWHEEL, Some(wheel_wparam(120)), Some(lparam));
+            assert!(matches!(shell.wheel.get(), WheelActivity::Notch(_)));
             SendMessageW(hwnd, WM_MOUSEHWHEEL, Some(wheel_wparam(-120)), Some(lparam));
 
             // Changing settings via `WM_SETTINGCHANGE` invalidates both caches.

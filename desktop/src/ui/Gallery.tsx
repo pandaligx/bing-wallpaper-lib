@@ -29,12 +29,15 @@ import { galleryResults as entries, matchedCaption, searching, searchSection } f
 import { EmptySearch } from "./SearchBox";
 import { canApply, photoMotion, run, smoothWheel, t } from "../preferences";
 import { Library } from "wallpaper-native";
-import { imagesSuspended } from "../motion";
+import { imagesSuspended, motionHidden } from "../motion";
 import { Action, BackToTop, GlassAction } from "./Action";
 import { captionShade, GlassToolbar, glass, glassPress, PhotoLens } from "./Glass";
-import { requestTile, releasePreview, Thumbnail } from "./Thumbnail";
+import { requestTile, cancelPreviewTrim, holdOriginal, thumbnailLookahead, Thumbnail } from "./Thumbnail";
 
-const positions = new Map<string, number>();
+// Keep a stable media key and the intra-row offset. A day can have several
+// Spotlight images, so a date (or a row number after a refresh) is not enough.
+type Position = { index: number; id: string; inset: number; y: number };
+const positions = new Map<string, Position>();
 const slideDurationMs = 4000;
 let previewOpener: ViewRef | undefined;
 let previewAnchor: ViewRef | undefined;
@@ -237,35 +240,81 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
     return { length: snapshot.length, at: (index: number) => snapshot[index] };
   });
   let grid: ListRef | undefined;
+  const ahead = thumbnailLookahead();
+  effect(() => {
+    void entries();
+    void props.covered;
+    void selected();
+    return ahead.cancel;
+  });
+  function prefetch({ first, last }: { first: number; last: number }) {
+    if (props.covered || selected() || motionHidden()) return;
+    const items = entries();
+    const urls: string[] = [];
+    for (let i = first; i <= last && urls.length < Math.min(4, previousColumns); i++) {
+      const item = items[i];
+      if (!item || item.id || !item.thumbnail.startsWith("https://")) continue;
+      urls.push(item.thumbnail);
+    }
+    ahead.warm(urls);
+  }
   let previousSection: string | undefined;
   let previousColumns = 0;
-  let version = 0;
-  let beforeSearch: { section: string; offset: number } | undefined;
+  let previousRows: readonly Photo[] | undefined;
+  let version = 0, measurement = 0;
+  function rememberPosition() {
+    if (!grid || searching()) return;
+    const snapshot = entries(), key = section(), y = offsetY;
+    const ticket = ++measurement;
+    void grid.measureScrollPosition().then(pos => {
+      if (!pos || ticket !== measurement || snapshot !== entries() || key !== section() || searching()) return;
+      const prior = positions.get(key);
+      const index = prior && prior.index >= pos.index && prior.index < pos.index + previousColumns &&
+        snapshot[prior.index] && photoKey(snapshot[prior.index]) === prior.id ? prior.index : pos.index;
+      const item = snapshot[index];
+      if (item) positions.set(key, { index, id: photoKey(item), inset: pos.offset, y });
+    }).catch(() => {}); // Disposed while the platform was measuring.
+  }
+  effect(() => {
+    if (motionHidden()) rememberPosition();
+  });
   effect(() => {
     const normal = section();
-    const key = searching() ? normal + "/search/" + searchSection() : normal,
-      count = columns(props.sidebarWidth);
-    if (!grid || (previousSection === key && previousColumns === count)) return;
+    const key = searching() ? normal + "/search/" + searchSection() : normal;
+    const count = columns(props.sidebarWidth), snapshot = entries();
+    if (!grid || (previousSection === key && previousColumns === count && previousRows === snapshot)) return;
     const sameSection = previousSection === key;
+    const sameLayout = sameSection && previousColumns === count;
     previousSection = key;
     previousColumns = count;
-    if (searching() && !beforeSearch) beforeSearch = { section: normal, offset: offsetY };
-    const restore = !searching() && beforeSearch?.section === normal ? beforeSearch.offset : undefined;
-    if (!searching()) beforeSearch = undefined;
-    const index = positions.get(key) ?? 0;
+    previousRows = snapshot;
+    ++measurement;
     const turn = ++version;
-    // The native list retains its pixel offset across layout. An index of
-    // zero also covers a partially scrolled hero or first row.
-    if (sameSection && !index) return;
+    const saved = searching() ? undefined : positions.get(normal);
+    // Keep the hero partially in view when the user is still near the top.
+    let index = saved?.index ?? 0;
+    const inRows = saved && saved.y > 0 && saved.inset >= 0 && snapshot.length > 0;
+    if (inRows &&
+        (!snapshot[index] || photoKey(snapshot[index]) !== saved.id)) {
+      const found = snapshot.findIndex(photo => photoKey(photo) === saved.id);
+      index = found < 0 ? Math.min(index, snapshot.length - 1) : found;
+      positions.set(normal, { ...saved, index, id: photoKey(snapshot[index]) });
+    }
+    if (sameSection && (!inRows || (sameLayout && saved?.index === index))) return;
     const timer = setTimeout(() => {
       if (turn !== version || previousSection !== key || !grid) return;
-      scrolled.set(restore !== undefined ? restore > 12 : index > 0);
-      if (restore !== undefined) grid.scrollToOffset({ offset: restore, animated: false });
-      else if (index && entries().length) grid.scrollToIndex({ index: Math.min(index, entries().length - 1), animated: false });
-      else grid.scrollToOffset({ offset: 0, animated: false });
+      if (saved && inRows) {
+        scrolled.set(true);
+        grid.scrollToIndex({ index, viewOffset: -saved.inset, animated: false });
+      } else {
+        const y = saved?.y ?? 0;
+        updateScroll(y);
+        grid.scrollToOffset({ offset: y, animated: false });
+      }
     }, 0);
     return () => clearTimeout(timer);
   });
+  effect(() => () => { ++measurement; ++version; });
   return (
     <View class="flex-1 gap-2">
       <EmptySearch />
@@ -296,14 +345,21 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
             (((windowSize().width - props.sidebarWidth - 24) / columns(props.sidebarWidth)) * 9) / 16,
           ) + 32
         }
-        initialScrollIndex={positions.get(section()) || undefined}
+        initialScrollIndex={searching() ? undefined : positions.get(section())?.index || undefined}
+        onPrefetch={prefetch}
         scrollEventThrottle={80}
         onScroll={({offset}) => updateScroll(offset.y)}
-        onScrollEnd={({offset}) => updateScroll(offset.y)}
+        onScrollEnd={({offset}) => { updateScroll(offset.y); rememberPosition(); }}
         onViewableItemsChange={({ viewableItems }) => {
-          if (!searching() && viewableItems.length) {
-            if (viewableItems[0].index > 0) scrolled.set(true);
-            positions.set(section(), viewableItems[0].index);
+          if (!motionHidden() && !searching() && viewableItems.length) {
+            const { index, item } = viewableItems[0];
+            if (index > 0) scrolled.set(true);
+            const last = positions.get(section());
+            // A changed column count or an insertion can move the anchor into
+            // the middle of this row. A visibility event has no pixel offset.
+            if (last && last.index >= index && last.index < index + previousColumns &&
+                viewableItems.some(token => token.index === last.index && photoKey(token.item) === last.id)) return;
+            positions.set(section(), { index, id: photoKey(item), inset: 0, y: offsetY });
           }
         }}
         contentStyle={{ gap: 6 }}
@@ -352,6 +408,7 @@ export function Gallery(props: { sidebarWidth: number; covered?: boolean }) {
             press={() => {
               grid?.scrollToOffset({ offset: 0, animated: false });
               updateScroll(0);
+              if (!searching()) positions.delete(section());
             }}
           />
       </If>
@@ -369,6 +426,7 @@ export function Preview(props: { photo: Photo }) {
   const attempt = signal(0);
   const request = computed(() => ({ photo: props.photo, attempt: attempt() }));
   const assets = linkedSignal<PreviewAsset[]>(() => { void request(); return []; });
+  effect(() => holdOriginal(assets()[0]?.url ?? "", "preview"));
   const firstFrame = computed(() => {
     const { id, preview, thumbnail } = request().photo;
     return id ? Library.spotlightPoster(id) : thumbnail === preview ? "" : thumbnail;
@@ -381,6 +439,7 @@ export function Preview(props: { photo: Photo }) {
   const label = linkedSignal<string>(() => { void request(); return "0%"; });
   effect(() => {
     const { id, preview: url } = request().photo;
+    cancelPreviewTrim();
     let current = true, settled = false, displayed = "";
     const progress = (received: number, total: number) => {
       if (current && !settled) label.set(loadingLabel(received, total));
@@ -424,7 +483,6 @@ export function Preview(props: { photo: Photo }) {
       current = false;
       clearTimeout(timer);
       if (id) Library.focusSpotlight("");
-      if (displayed) setTimeout(() => releasePreview(displayed), 0);
     };
   });
   const item = () => props.photo;

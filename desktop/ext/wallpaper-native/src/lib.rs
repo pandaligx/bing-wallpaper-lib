@@ -4,6 +4,7 @@ pub mod archive;
 mod catalog;
 mod diagnostics;
 mod file_guard;
+mod gallery_memory;
 mod history;
 #[path = "../../../../src/i18n.rs"]
 pub mod i18n;
@@ -57,7 +58,10 @@ pub use spotlight_media::embedded_image;
 #[cfg(windows)]
 static PORTABLE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 #[cfg(windows)]
-pub fn mark_portable() {
+static SYSTEM_BACKDROP: OnceLock<bool> = OnceLock::new();
+#[cfg(windows)]
+pub fn mark_portable(system_backdrop: bool) {
+    let _ = SYSTEM_BACKDROP.set(system_backdrop);
     PORTABLE.store(true, std::sync::atomic::Ordering::Release);
 }
 
@@ -269,29 +273,35 @@ impl Library {
     /// Keep leased resources (including any currently displayed surface).
     /// A late decode must not silently repopulate the two idle cache tiers.
     pub fn gallery_viewport(megapixels: u32) {
-        static HOST: OnceLock<(usize, usize)> = OnceLock::new();
-        let budget = nsh_core::image::budget();
         let loader = nsh_core::image::loader::loader();
-        let &(pixels, encoded) = HOST.get_or_init(|| (budget.limit(), loader.encoded_limit()));
+        let (pixels, encoded) = gallery_memory::host_limits();
         let (pixels, encoded) = if megapixels == 0 {
             (0, 0)
         } else {
             (gallery_budget(megapixels, pixels), encoded)
         };
-        if loader.encoded_limit() != encoded {
-            loader.set_encoded_limit(encoded);
-        }
-        if budget.limit() != pixels {
-            budget.set_limit(pixels);
-        }
+        gallery_memory::apply(pixels, encoded);
         if megapixels == 0 {
             loader.clear();
+            motion::trim();
+            // Clear last. NSH 0.11.1's image budget already asks the system
+            // allocator to return free pages here on GNU/Linux.
             Self::trim_images();
         }
     }
+
+    /// Reduce both LRU tiers for a short absence. A pressured host requests
+    /// immediate suspension instead, after the UI drops its remaining leases.
+    pub fn gallery_idle(mib: u32) -> bool {
+        if gallery_memory::under_pressure() {
+            return false;
+        }
+        let (pixels, encoded) = gallery_memory::idle_limits(mib, gallery_memory::host_limits());
+        gallery_memory::apply(pixels, encoded);
+        true
+    }
     /// Drop unused decoded images while keeping leases for visible views.
     pub fn trim_images() {
-        motion::trim();
         nsh_core::image::budget().clear();
     }
     /// Release one gallery URL when this host exposes its decoded image cache.
@@ -613,6 +623,19 @@ impl Library {
     /// Enumerate monitor IDs supported by the desktop wallpaper provider.
     pub async fn monitors() -> Result<String, String> {
         disk("读取显示器", platform::monitors).await
+    }
+
+    /// Distinct from the user's transparency preference. A fallback frame
+    /// needs an opaque canvas, but local controls may still use highlights.
+    pub fn system_backdrop_available() -> bool {
+        #[cfg(windows)]
+        {
+            SYSTEM_BACKDROP.get().copied().unwrap_or(true)
+        }
+        #[cfg(not(windows))]
+        {
+            cfg!(target_os = "macos")
+        }
     }
 
     /// Whether native accessibility or appearance settings request solid surfaces.

@@ -221,8 +221,8 @@ fn cached_poster(dir: &Path, key: &str) -> Option<PathBuf> {
 }
 
 pub(super) async fn thumbnail(name: String, cover: String) -> Result<String> {
-    let _permit = TILE_LIMIT.acquire().await?;
     if name.starts_with("video:") || name.starts_with("motion:") {
+        let _permit = TILE_LIMIT.acquire().await?;
         let key = super::files::Key::library(&name)?;
         let _guard = catalog::lock(&name).await;
         static DECODER: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(1);
@@ -252,17 +252,46 @@ pub(super) async fn thumbnail(name: String, cover: String) -> Result<String> {
     }
     ensure!(site::slug(&name), "motion.slug");
     let src = if cover.is_empty() {
+        let _permit = TILE_LIMIT.acquire().await?;
         catalog::detail(&name, false).await?.card.cover
     } else {
         cover
     };
-    let key = poster_key(&src).context("motion.cover")?;
+    remote_poster(catalog::root()?, &src, &TILE_LIMIT).await
+}
+
+async fn remote_poster(
+    dir: PathBuf,
+    src: &str,
+    transfers: &tokio::sync::Semaphore,
+) -> Result<String> {
+    let key = poster_key(src).context("motion.cover")?;
+    // A few cold covers on a slow connection must not hold up the rest
+    // of a cached page. This read is bounded independently of transfers.
+    // Published files are atomic. Misses recheck under the normal key lock.
+    let _permit = match transfers.try_acquire() {
+        Ok(permit) => permit,
+        Err(_) => {
+            static READERS: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(2);
+            let reader = READERS.acquire().await?;
+            let root = dir.clone();
+            let id = key.to_owned();
+            let cached = tokio::task::spawn_blocking(move || {
+                let _reader = reader;
+                cached_poster(&root, &id)
+            })
+            .await?;
+            if let Some(path) = cached {
+                return uri(&path);
+            }
+            transfers.acquire().await?
+        }
+    };
     let _guard = catalog::lock(key).await;
-    let dir = catalog::root()?;
     if let Some(cached) = cached_poster(&dir, key) {
         return uri(&cached);
     }
-    let data = network::get(&src, Asset::Cover, POSTER_LIMIT).await?;
+    let data = network::get(src, Asset::Cover, POSTER_LIMIT).await?;
     ensure!(tile_valid(&data), "motion.cover");
     let path = poster_path(&dir, key);
     crate::paths::write_atomic(&path, &data)?;
@@ -370,6 +399,30 @@ pub(super) async fn preview(id: u32, name: String, local: String) -> Result<Stri
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[tokio::test]
+    async fn cached_posters_can_pass_a_full_transfer_queue_without_starting_another_download()
+    -> Result<()> {
+        let temp = tempfile::tempdir()?;
+        let dir = temp.path();
+        let src = "/i/c/364x205/media/10635/winter.3840x2160.jpg";
+        let path = poster_path(dir, poster_key(src).unwrap());
+        let slots = tokio::sync::Semaphore::new(0);
+        let lookup = || remote_poster(dir.to_owned(), src, &slots);
+        fs::write(&path, b"partial")?;
+        assert!(
+            tokio::time::timeout(Duration::from_millis(50), lookup())
+                .await
+                .is_err()
+        );
+        image::RgbImage::new(64, 36).save(&path)?;
+        assert_eq!(
+            tokio::time::timeout(Duration::from_secs(3), lookup()).await??,
+            uri(&path)?
+        );
+        assert_eq!(slots.available_permits(), 0);
+        Ok(())
+    }
+
     #[test]
     fn favorites_reuse_only_matching_verified_poster_crops_offline() -> Result<()> {
         let temp = tempfile::tempdir()?;

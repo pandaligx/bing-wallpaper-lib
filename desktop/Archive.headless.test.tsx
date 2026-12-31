@@ -1,5 +1,53 @@
 import { expect, open, test } from "nsh/test";
 
+for (const scenario of ["reuse", "hero", "portable"] as const) {
+  test("retires only unused preview pixels · " + scenario, async () => {
+    const image = (color: string) => "data:image/svg+xml," + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="36"><rect width="64" height="36" fill="' + color + '"/></svg>');
+    const shared = image("green");
+    const pictures = [scenario === "hero" ? shared : "", shared, scenario === "portable" ? image("blue") : shared];
+    const items = pictures.map((preview, i) => ({
+      date: "2026-12-0" + (3 - i), headline: "Forest " + i, description: "", credit: "Photo " + i, thumbnail: "", preview,
+    }));
+    let releases = 0, trims = 0;
+    const app = await open("./App.tsx", {
+      platform: scenario === "portable" ? "linux" : "windows",
+      width: 1050, height: 720, reducedMotion: true, clock: {},
+      modules: { "wallpaper-native": {
+        "Library.source": "", "Library.catalog": JSON.stringify(items), "Library.favorites": "[]",
+        "Library.preferences": JSON.stringify({ photo_motion: "off", wallpaper_target: {} }),
+        "Library.hostOs": scenario === "portable" ? "linux" : "windows",
+        "Library.releaseImage": scenario === "portable" ? false : (url: string) => {
+          if (url === shared) releases++;
+          return true;
+        },
+        "Library.trimImages": () => { trims++; },
+      } },
+    });
+    await app.waitFor("photo-" + items[1].date);
+    await app.press("photo-" + items[1].date);
+    await app.waitUntil(() => app.texts().includes("Photo 1"));
+    await app.clock!.runFor(35);
+    await app.keyboard.press("right");
+    await app.waitUntil(() => app.texts().includes("Photo 2"));
+    await app.clock!.runFor(20);
+    await app.clock!.runFor(250);
+    expect(releases).toBe(0);
+    expect(trims).toBe(0);
+    await app.keyboard.press("escape");
+    await app.waitFor("close-preview", { state: "gone" });
+    await app.clock!.runFor(20);
+    await app.clock!.runFor(250);
+    expect(releases).toBe(scenario === "reuse" ? 1 : 0);
+    expect(trims).toBe(scenario === "portable" ? 1 : 0);
+    if (scenario === "hero") {
+      await app.press("nav-settings");
+      await app.clock!.runFor(250);
+      expect(releases).toBe(1);
+    }
+  });
+}
+
 test("switches catalogues and previews two Spotlight originals collected on the same date", async () => {
   const date = "2026-12-03";
   const first = "spotlight-" + "a".repeat(64), second = "spotlight-" + "b".repeat(64);
@@ -51,8 +99,9 @@ test("keeps every same-day Spotlight slide within the two-week window", async ()
     { date: dates[0], headline: "Daily" },
     ...dates.map((date, i) => ({ date, id: id(i), headline: "Scene " + i })),
   ].map(p => ({ ...p, description: "", preview: "", thumbnail: "" }));
-  // The synthetic IDs have no native catalog entry. Supply a decodable poster for
-  // each so a missing image cannot leave the previous slide on screen.
+  // These synthetic IDs are absent from the bundled posters. Use the async
+  // tile path for distinct images. A mocked function always returns a promise,
+  // whereas spotlightPoster is a synchronous string on a real host.
   const tile = (key: string) => "data:image/svg+xml," + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="36"><rect width="64" height="36" fill="#' +
     key.slice(-6) + '"/></svg>');
@@ -60,7 +109,7 @@ test("keeps every same-day Spotlight slide within the two-week window", async ()
     platform: "windows", width: 1160, height: 780, clock: {}, reducedMotion: true,
     modules: { "wallpaper-native": {
       "Library.catalog": JSON.stringify(items), "Library.source": "", "Library.favorites": "[]",
-      "Library.spotlightPoster": tile, "Library.spotlightPreview": tile, "Library.spotlightThumbnail": tile,
+      "Library.spotlightPoster": "", "Library.spotlightPreview": tile, "Library.spotlightThumbnail": tile,
     } },
   });
   await app.waitFor("photo-" + dates[0]);
@@ -521,6 +570,23 @@ test("deleting a fresh download retires its thumbnail retry and allows downloadi
   await app.waitFor("local-image-" + name);
   expect(downloads).toBe(2);
   expect(errors).toEqual([]);
+});
+
+test("local gallery requests its first two visible rows before offscreen thumbnails", async () => {
+  const files = Array.from({ length: 29 }, (_, i) => "Photo-" + i + ".png");
+  const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j5WQAAAAASUVORK5CYII=";
+  const reads: string[] = [];
+  const app = await open("./App.tsx", { platform: "windows", width: 1160, height: 780, modules: {
+    "wallpaper-native": {
+      "Library.source": "", "Library.localFiles": JSON.stringify({ folder: "fixture", names: files }),
+      "Library.localImage": (name: string) => { reads.push(name); return png; },
+      "Library.localDetails": () => JSON.stringify({width:3840,height:2160,bytes:1500}),
+    },
+  }});
+  await app.waitFor("latest-photo");
+  await app.press("nav-local");
+  await app.waitFor("local-image-" + files[7]);
+  expect(reads.slice(0,8)).toEqual(files.slice(0,8));
 });
 
 test("recovers a thumbnail on the same page and applies a one-time monitor selection", async () => {

@@ -1,10 +1,11 @@
 import { requestVideoRemoval } from "./VideoRemoval";
 import { computed, effect, linkedSignal, List, signal, View, windowSize } from "nsh";
 import type { ListRef, ViewRef } from "nsh";
+import { appendList, type AppendList } from "../appendList";
 import { Button } from "nsh/base";
 import { page as currentPage } from "../library";
 import { Motion } from "wallpaper-native";
-import { directorySize, friendly, localVersion, imported, importing, imagesSuspended, refreshDirectory, refreshInventory, motionError, nextRequest, savedVersion, videoCount,
+import { directorySize, friendly, localVersion, imported, importing, imagesSuspended, motionHidden, refreshDirectory, refreshInventory, motionError, nextRequest, savedVersion, videoCount,
   viewer, player, playerBusy, controlPlayer, cardId, refreshPlayer, type Topic, type VideoCard, type VideoPage } from "../motion";
 import { closeSearch, query } from "../search";
 import { motionSearch, motionTopic, smoothWheel, t, uiFontSize } from "../preferences";
@@ -28,7 +29,7 @@ const isTag = (name: string) => name.startsWith("tag:");
 const label = (tag: string) => tag.replace(/^tag:/, "").split("-").map(s => s.slice(0,1).toUpperCase() + s.slice(1)).join(" ");
 const group = computed(() => groups().find(item => item.key === category()));
 const scope = computed(() => shelf() || subcategory() || category());
-const memory = new Map<string, { items: VideoCard[]; at: number; more: boolean; page: number; stale: boolean; time: number }>();
+const memory = new Map<string, { items: AppendList<VideoCard>; total: number; at: number; more: boolean; page: number; stale: boolean; time: number }>();
 
 // Also invoked when this page is no longer mounted. Keep the selected
 // screen, query and scroll anchor. Obsolete topic pages can be read again.
@@ -131,25 +132,42 @@ function CardsHeader(props: Shortcuts & { width:number; stale:boolean; busy:bool
   </View>;
 }
 
-function MotionTile(props: { item:VideoCard; open:(card:VideoCard, opener?:ViewRef)=>void; revision:number }) {
+function MotionTile(props: { item:VideoCard; nearby:boolean; leading:()=>boolean; open:(card:VideoCard, opener?:ViewRef)=>void; revision:number }) {
   const current = computed(() => cardId(props.item));
+  // A scroll can change both ends of the range without moving this card
+  // out of it. Keep the same in-flight request across those notifications.
+  const nearby = computed(() => props.nearby);
   const hovered = linkedSignal(() => { void current(); return false; });
   const image = linkedSignal(() => { void current(); void imagesSuspended(); return ""; });
   const missing = linkedSignal(() => { void current(); return false; });
   let opener: ViewRef | undefined;
+  let loaded: VideoCard | undefined, loadedRevision = -1;
   effect(() => {
-    if (imagesSuspended()) return;
-    const item = props.item, id = nextRequest();
-    void props.revision;
+    if (imagesSuspended() || motionHidden() || !nearby()) return;
+    const item = props.item, id = nextRequest(), revision = props.revision;
     let live = true;
     let started = false;
     // Ignore cells that only fly by during a fling. Cancellation stops both
     // outstanding transfers and requests still waiting for a network slot.
-    const timer = setTimeout(() => {
+    const start = () => {
+      if (!live || (loaded === item && loadedRevision === revision && image() && !missing())) return;
       started = true;
       void Motion.poster(id, item.localKey || item.slug, item.cover).then(src => {
-        if (live) { image.set(src); missing.set(false); }
-      }).catch(() => { if (live) missing.set(true); });
+        started = false;
+        if (live) {
+          loaded = item;
+          loadedRevision = revision;
+          image.set(src);
+          missing.set(false);
+        }
+      }).catch(() => { started = false; if (live) missing.set(true); });
+    };
+    // Let the first two rows enter the transfer queue before overscan.
+    // Read direction when the tile settles, without restarting on every row.
+    let timer = setTimeout(() => {
+      if (!live) return;
+      if (props.leading()) start();
+      else timer = setTimeout(start, 36);
     }, 45);
     return () => {
       live = false;
@@ -199,7 +217,7 @@ function MotionTile(props: { item:VideoCard; open:(card:VideoCard, opener?:ViewR
 }
 
 export function MotionGallery(props: Shortcuts & {sidebarWidth:number}) {
-  const rows = signal<VideoCard[]>([]), busy = signal(false), more = signal(false);
+  const rows = signal(appendList(cardId)), busy = signal(false), more = signal(false);
   const failure = signal(""), stale = signal(false), revision = signal(0), atTop = signal(true);
   const section = computed(() => query() ? (shelf() || "index") + "/" + query() : scope());
   const empty = () => query() ? "No videos found" : shelf() === "saved" ? "No saved videos"
@@ -210,10 +228,24 @@ export function MotionGallery(props: Shortcuts & {sidebarWidth:number}) {
   let live = true, prevColumns = 0;
   const width = () => Math.max(125, windowSize().width - props.sidebarWidth - 24);
   const count = () => columns(props.sidebarWidth);
+  // The native list can mount several screens of overscan. Only issue
+  // requests for the visible cards and one adjacent row on either side.
+  const viewport = signal<{first:number; last:number; down:boolean} | undefined>(undefined);
+  const leading = (index:number) => {
+    const range = viewport(), span = 2 * count();
+    if (!range) return index < span;
+    return range.down ? index > range.last - span && index <= range.last
+      : index >= range.first && index < range.first + span;
+  };
+  const nearby = (index:number) => {
+    const range = viewport(), cols = count();
+    if (!range) return index < cols * (1 + Math.ceil(windowSize().height / (width()/cols*9/16)));
+    return index >= range.first - cols && index <= range.last + cols;
+  };
   const remember = () => {
     if (!current || !rows().length || current.includes("/") || current === "local" || current === "saved") return;
     memory.delete(current);
-    memory.set(current, {items:rows(),page,more:more(),at:visible,stale:stale(),time:Date.now()});
+    memory.set(current, {items:rows(),total:videoCount() ?? rows().length,page,more:more(),at:visible,stale:stale(),time:Date.now()});
     if (memory.size > 3) memory.delete(memory.keys().next().value!);
   };
   function updateScroll(y:number) {
@@ -228,7 +260,7 @@ export function MotionGallery(props: Shortcuts & {sidebarWidth:number}) {
     },0);
   }
   async function load(append=false, refresh=false) {
-    if (!live || (append && (busy() || !more() || !!failure() || current !== section()))) return;
+    if (!live || (append && (motionHidden() || busy() || !more() || !!failure() || current !== section()))) return;
     const turn = ++epoch, key = scope(), search = query();
     const number = append ? page + 1 : 1;
     const position = append || refresh || shelf() ? visible : 0;
@@ -240,15 +272,8 @@ export function MotionGallery(props: Shortcuts & {sidebarWidth:number}) {
       const result = JSON.parse(await Motion.list(key,term,number,refresh)) as VideoPage;
       if (!live || turn !== epoch || section() !== current) return;
       if (result.groups.length && !append) groups.set(result.groups);
-      const previous = append ? rows() : [];
-      const seen = new Set(previous.map(cardId));
-      const delta = result.items.filter(card => {
-        const id = cardId(card);
-        if (seen.has(id)) return false;
-        seen.add(id);
-        return true;
-      });
-      rows.set([...previous,...delta]);
+      const previous = append ? rows() : appendList(cardId);
+      rows.set(previous.append(result.items));
       stale.set(result.stale || (append && stale()));
       page = number;
       if (refresh) revision.update(version => version+1);
@@ -278,7 +303,8 @@ export function MotionGallery(props: Shortcuts & {sidebarWidth:number}) {
       epoch++;
       failure.set("");
       more.set(false);
-      rows.set([]);
+      viewport.set(undefined);
+      rows.set(appendList(cardId));
       stale.set(false);
       atTop.set(true);
       const last = memory.get(name);
@@ -286,7 +312,7 @@ export function MotionGallery(props: Shortcuts & {sidebarWidth:number}) {
         page = last.page;
         visible = last.at;
         rows.set(last.items);
-        videoCount.set(last.items.length);
+        videoCount.set(last.total);
         more.set(last.more);
         busy.set(false);
         restore(visible);
@@ -305,7 +331,7 @@ export function MotionGallery(props: Shortcuts & {sidebarWidth:number}) {
     return () => clearTimeout(timer);
   });
   effect(() => {
-    if (shelf()) return;
+    if (shelf() || motionHidden()) return;
     const timer=setTimeout(refreshDirectory, 300);
     return () => clearTimeout(timer);
   });
@@ -333,13 +359,15 @@ export function MotionGallery(props: Shortcuts & {sidebarWidth:number}) {
   function step(by:number) {
     const clip = viewer();
     if (!clip) return;
-    const index = rows().findIndex(card => cardId(card)===cardId(clip));
-    const next = rows()[index+by];
+    const index = rows().indexOf(cardId(clip));
+    const target = index + by;
+    if (index < 0 || target < 0 || target >= rows().length) return;
+    const next = rows().at(target);
     if (next) { viewer.set(next); if (index+by+2 >= rows().length) void load(true); }
   }
   const currentIndex = computed(() => {
     const clip=viewer();
-    return clip ? rows().findIndex(card => cardId(card)===cardId(clip)) : -1;
+    return clip ? rows().indexOf(cardId(clip)) : -1;
   });
   const retry = () => {
     const append = rows().length>0 && page>0 && more();
@@ -365,7 +393,9 @@ export function MotionGallery(props: Shortcuts & {sidebarWidth:number}) {
         onScroll={({offset}) => updateScroll(offset.y)} onScrollEnd={({offset}) => updateScroll(offset.y)}
         onViewableItemsChange={({viewableItems}) => {
           if (viewableItems.length) {
-            visible = viewableItems[0].index;
+            const first = viewableItems[0].index;
+            viewport.set({first, last:viewableItems[viewableItems.length-1].index, down:first > visible});
+            visible = first;
             if (visible>0) atTop.set(false);
           }
         }}
@@ -376,7 +406,7 @@ export function MotionGallery(props: Shortcuts & {sidebarWidth:number}) {
               press={() => failure() ? retry() : void load(true)} />
           </View>
         </If>}>
-        {(item) => <MotionTile item={item()} revision={revision()} open={(card,ref) => { opener=ref; viewer.set(card); }} />}
+        {(item,index) => <MotionTile nearby={nearby(index())} leading={() => leading(index())} item={item()} revision={revision()} open={(card,ref) => { opener=ref; viewer.set(card); }} />}
       </List>
       <If when={!atTop()}>
         <BackToTop id="motion-back-top" press={() => { atTop.set(true); restore(0); }} />

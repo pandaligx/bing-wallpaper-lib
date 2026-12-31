@@ -2,6 +2,7 @@ import { appInfo, Clipboard, computed, linkedSignal, Scroll, signal, View, windo
 import { forgetTiles } from "./Thumbnail";
 import { screens as displays } from "./WallpaperAction";
 import { FileDialog } from "nsh/desktop";
+import { NumberInput } from "nsh/base";
 import type { JSX } from "nsh";
 import { Text } from "./Text";
 import { Library } from "wallpaper-native";
@@ -151,9 +152,36 @@ function FilenameField() {
 export function Settings() {
   const s = () => preferences()!;
   const diagnostic = signal<string | null>(null);
-  const path = signal(""),
-    interval = signal<string | null>(null);
-  run(async () => path.set(await Library.downloadFolder()));
+  const path = signal("");
+  const interval = signal<number | null | undefined>(undefined);
+  const savingInterval = signal(false);
+  const validInterval = (v: number | null | undefined): v is number =>
+    typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= 1439;
+  function saveInterval() {
+    const draft = interval();
+    if (savingInterval() || !validInterval(draft)) return;
+    savingInterval.set(true);
+    void run(async () => {
+      try {
+        await configure({ periodic_interval_minutes: draft }, true);
+        if (interval() === draft) interval.set(undefined);
+      } finally { savingInterval.set(false); }
+    });
+  }
+  // Disk reads can finish after the user has already typed the next folder.
+  let pathRevision = 0;
+  async function refreshPath(revision: number) {
+    const value = await Library.downloadFolder();
+    if (revision === pathRevision) path.set(value);
+  }
+  function savePath(folder: string | null) {
+    const revision = ++pathRevision;
+    return run(async () => {
+      await configure({ download_dir: folder });
+      if (revision === pathRevision) await refreshPath(revision);
+    });
+  }
+  run(() => refreshPath(pathRevision));
   const save = (patch: Partial<Preferences>, scheduled = false) => run(() => configure(patch, scheduled));
   const monitorOptions = () => {
     const options = [
@@ -210,7 +238,7 @@ export function Settings() {
             <View class="flex-row items-center gap-2">
               <FieldLabel label={t("Font size")} />
               <FontSizeSlider label={t("Font size")} save={(size) => save({ ui_font_size: size })} />
-              <Text class="text-xs text-muted-foreground">{uiFontSize()}</Text>
+              <Text testID="font-size-value" class="text-xs text-muted-foreground">{uiFontSize()}</Text>
             </View>
           </SettingsGroup>
           <SettingsGroup id="group-storage" icon="hard-drive" label={t("Storage")}>
@@ -220,7 +248,7 @@ export function Settings() {
                 testID="folder-path"
                 accessibilityLabel={t("Wallpaper download folder")}
                 value={path()}
-                onChange={({ value }) => path.set(value)}
+                onChange={({ value }) => { ++pathRevision; path.set(value); }}
               />
               <GlassToolbar label={t("Wallpaper download folder")}>
                 <Action
@@ -229,11 +257,9 @@ export function Settings() {
                   label={t("Choose and save")}
                   press={() =>
                     run(async () => {
+                      const revision = pathRevision;
                       const result = await FileDialog.openFolder({ title: t("Wallpaper download folder") });
-                      if (result) {
-                        await configure({ download_dir: result });
-                        path.set(result);
-                      }
+                      if (result && revision === pathRevision) await savePath(result);
                     })
                   }
                 />
@@ -241,23 +267,13 @@ export function Settings() {
                   icon="save"
                   id="save-folder"
                   label={t("Save")}
-                  press={() =>
-                    run(async () => {
-                      await configure({ download_dir: path().trim() || null });
-                      path.set(await Library.downloadFolder());
-                    })
-                  }
+                  press={() => savePath(path().trim() || null)}
                 />
                 <Action
                   icon="rotate-ccw"
                   id="default-folder"
                   label={t("Default")}
-                  press={() =>
-                    run(async () => {
-                      await configure({ download_dir: null });
-                      path.set(await Library.downloadFolder());
-                    })
-                  }
+                  press={() => savePath(null)}
                 />
                 <Action
                   icon="folder-open"
@@ -371,32 +387,28 @@ export function Settings() {
             />
             <View class="flex-row flex-wrap items-center gap-2">
               <FieldLabel label={t("Repeat interval") + " (min)"} />
-              <GlassInput
-                testID="periodic-interval"
+              <NumberInput testID="periodic-interval" step={1}
                 accessibilityLabel={t("Repeat interval")}
-                value={interval() ?? String(s().periodic_interval_minutes)}
-                onChange={({ value }) => interval.set(value)}
+                value={interval() === undefined ? s().periodic_interval_minutes : interval()}
+                class="h-7 shrink-0 flex-row rounded-full items-center"
+                style={{ ...glass("well"), width: 82 + uiFontSize()*3 }}
+                inputClass="h-full min-w-0 flex-1 rounded-full bg-transparent text-center text-xs text-foreground focus-visible:ring-1 focus-visible:ring-muted-foreground/60"
+                inputStyle={{fontSize:uiFontSize()}}
+                decrementButtonClass="size-7 items-center justify-center rounded-full hover:bg-foreground/10 active:bg-foreground/15"
+                incrementButtonClass="size-7 items-center justify-center rounded-full hover:bg-foreground/10 active:bg-foreground/15"
+                decrementButton={<Text class="text-xs text-foreground">−</Text>}
+                incrementButton={<Icon name="plus" size={13} ink="foreground" />}
+                onChange={({value}) => interval.set(value)} onSubmit={saveInterval}
               />
               <Action
                 icon="save"
                 id="save-interval"
                 label={t("Save")}
-                disabled={
-                  !/^\d{1,4}$/.test(interval() ?? "") || Number(interval()) < 1 || Number(interval()) > 1439
-                }
-                press={() => run(async () => {
-                  const draft = interval();
-                  await configure({ periodic_interval_minutes: Number(draft) }, true);
-                  if (interval() === draft) interval.set(null);
-                })}
+                disabled={savingInterval() || !validInterval(interval())}
+                press={saveInterval}
               />
             </View>
-            <If
-              when={
-                interval() !== null &&
-                (!/^\d{1,4}$/.test(interval()!) || Number(interval()) < 1 || Number(interval()) > 1439)
-              }
-            >
+            <If when={interval() !== undefined && !validInterval(interval())}>
               <Text class="text-xs text-destructive">{t("Enter 1–1439 minutes")}</Text>
             </If>
           </SettingsGroup>
