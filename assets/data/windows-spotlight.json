@@ -488,7 +488,8 @@
         "CH",
         "CN",
         "IN",
-        "NO"
+        "NO",
+        "US"
       ],
       "title": "Windows-søkelyset",
       "description": "Utforsk verden i bilder direkte fra skrivebordet. Finn ut mer om dagens bakgrunnsbilde, eller velg et nytt.",
@@ -1002,6 +1003,7 @@
       "markets": [
         "AT",
         "NL",
+        "SE",
         "US"
       ],
       "title": "The Red Earl's ruin",
@@ -1085,12 +1087,13 @@
     {
       "id": "spotlight-70b801391d35b4f7e6d229d423e547c50da4af7ba01747d24d21b21e3d5dcc38",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5ca9bbf9-3388-bf87-f040-323c99b3d8c3_desktop-b020_ds_hoggarmountainsalgeria_gettyimages-2055824163_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5f4250c9-54bc-7df5-6f38-b58dfe8aae92_desktop-b020_ds_hoggarmountainsalgeria_gettyimages-2055824163_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
         "CN",
+        "ES",
         "GB",
         "JP",
         "US"
@@ -1120,7 +1123,7 @@
     {
       "id": "spotlight-3e103c95b198debf95540b5cf6034dc358bd0641a31bb2c93d1df8e3c3a6f342",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4e3bd5a4-60be-eabf-393b-8ffeff5f258e_desktop-b022_ds_veratrumviride_gettyimages-1395730852_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/95a631ba-2061-1b3c-8278-f59058a1f5da_desktop-b022_ds_veratrumviride_gettyimages-1395730852_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -1128,7 +1131,8 @@
         "CN",
         "HK",
         "IN",
-        "NO"
+        "NO",
+        "SE"
       ],
       "title": "不要吃！",
       "description": "这种有毒植物的名字可谓五花八门，从好听的到难听的都有，比如假藜芦、熊玉米、魔鬼之噬、可怜安妮、痒痒草等等。这种多年生植物的学名为“美洲藜芦”(Veratrum viride)，其叶片宽大微曲，沿着高达 1.8 米的茎秆排列成规整的螺旋形，生长着大簇吸引人的黄绿色野花。尽管外表赏心悦目，但在美国东部和加拿大，它却是采食者们需要警惕的对象，因为美洲藜芦的幼叶与备受追捧的南欧蒜极为相似，容易误采误食。",
@@ -1224,7 +1228,7 @@
     {
       "id": "spotlight-10a27adc791a5812677d1020b91ea4ae1cc84c376104d19aadab574c2ad8508f",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c1309742-80c6-6261-2105-91257593720f_desktop-b026_ds_mountainroaditaly_gettyimages-1205068599_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e705ee59-dae8-4a9b-50ff-70c3908d4420_desktop-b026_ds_mountainroaditaly_gettyimages-1205068599_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -1232,6 +1236,7 @@
         "CH",
         "CN",
         "GB",
+        "HK",
         "IN",
         "US",
         "ZA"
@@ -1332,12 +1337,13 @@
     {
       "id": "spotlight-f7816e399595f850094fd20f2cef7618c13ff669e0bc3af87220e83714cdf963",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ef3d4cd1-1826-b900-0fa7-e5c9661558fa_desktop-b027_ds_suzhouchina_gettyimages-860109120_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9671c262-3a7c-c43f-e9ea-77759a357b47_desktop-b027_ds_suzhouchina_gettyimages-860109120_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
         "CN",
+        "ES",
         "IN",
         "IT",
         "US"
@@ -1369,13 +1375,14 @@
     {
       "id": "spotlight-d7a6384e6e38cf5218df19d13e274f4f98dcea70772b6756dc3602104d3755f9",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b3b0dea9-c3f4-cb40-007f-c2b3b55d1600_desktop-b022_ds_rainbowmountainsperu_gettyimages-1284771550_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2b4e5a49-3c88-fb48-da87-3889a380c146_desktop-b022_ds_rainbowmountainsperu_gettyimages-1284771550_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
         "CN",
         "DE",
+        "HK",
         "NL",
         "NO",
         "TW",
@@ -1702,6 +1709,7 @@
         "AT",
         "CN",
         "ES",
+        "HK",
         "IT",
         "NL",
         "SE",
@@ -2011,12 +2019,13 @@
       "title": "A Southwest silhouette",
       "description": "Lending its name to both this national park and an international chart-topper, the Joshua tree is one of the most distinctive plants in the American West. This many-armed monocot grows mainly in the Mojave Desert around the meeting point of Arizona, California and Nevada. The plant typically lives about 150 years, spreading to form Seussian shapes against sci-fi skies. Have you spotted a stand of these strange trees on a Southwest road trip?",
       "copyright": "© Wirestock Creators / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3488d4d0-e9b1-faa5-d4ee-57c22262d2c6_desktop-b017_ds_milkywayjoshuatree_gettyimages-1042751272_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c61215dd-b524-7efd-994f-28b507582743_desktop-b017_ds_milkywayjoshuatree_gettyimages-1042751272_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "ES",
+        "FR",
         "NL",
         "NO",
         "NZ",
@@ -2674,7 +2683,7 @@
       "title": "昔日的巨大粮仓",
       "description": "菲斯、马拉喀什、拉巴特以及这座城市梅克内斯，构成了摩洛哥四大皇城，它们都是该国历史上的首都。梅克内斯从 1672 年到 1727 年曾短暂成为首都，当时的苏丹穆莱+伊斯梅尔将其视为自己的统治中心，并围绕一座气势恢宏的城堡加固了整个城市。毗邻城堡的是饱经风霜的 Heri es-Swani 废墟，这个庞大的粮仓曾经为梅克内斯供应粮食，如今成为了一座迷宫般的纪念碑，诉说着摩洛哥的那段往日时光。",
       "copyright": "© Calin Stan / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5a23b6dd-c7fa-d4d0-d976-7b7a9a529c66_desktop-b019_ds_meknesmorocco_shutterstock_458611105_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/cf5ee98d-d74d-a2c4-251c-d7debe18277d_desktop-b019_ds_meknesmorocco_shutterstock_458611105_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -2683,6 +2692,7 @@
         "CN",
         "KR",
         "NZ",
+        "SE",
         "US"
       ],
       "card": "c9bf974f81ac5f66c8453b1b55fad7cb67125f3ac829241fa439f40d5f69862b"
@@ -2802,7 +2812,8 @@
       "height": 2160,
       "markets": [
         "AT",
-        "CN"
+        "CN",
+        "ES"
       ],
       "card": "c9bf974f81ac5f66c8453b1b55fad7cb67125f3ac829241fa439f40d5f69862b"
     },
@@ -3186,13 +3197,14 @@
       "title": "布达佩斯的城堡",
       "description": "尽管匈牙利布达佩斯的历史可追溯至中世纪甚至更早时期，但它如今的城市风貌大多形成于 20 世纪初。照片前景中带塔楼的屏障，是渔人堡的一部分。该城堡建成于 1902 年，用以取代 18 世纪初期在这片多瑙河河畔的山坡上首次修建的城墙。城堡后方耸立着马提亚斯教堂的尖顶，该教堂建于 14 世纪，并在 19 世纪进行了修复（不过，当地传说其原始建筑可追溯至 1015 年）。在同一片步行可达的建筑群内，还有另一座历经多次修缮和扩建的著名建筑：布达城堡。",
       "copyright": "© By Raul_Wong / Moment Open / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d38bb944-1b82-91db-748c-ed36712932b1_desktop-b021_ds_matthiaschurchbudapest_gettyimages-154240149_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6b737b22-e53d-f117-cceb-6e5a1175433e_desktop-b021_ds_matthiaschurchbudapest_gettyimages-154240149_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "IT",
         "KR",
+        "SE",
         "US"
       ],
       "card": "ffeddd4a5628e378dd18e9188c951557ff1639c1b01e8651b01176ce09fce53b"
@@ -3294,7 +3306,7 @@
       "title": "地表之下的灯光秀",
       "description": "广西的绚丽美景甚至延伸到了地表之下，其陡峭的喀斯特地貌中隐藏着一个神奇的地下世界。虽然芦笛岩的壮丽景观由自然雕琢而成，但也得到了一点人类的助力：该岩洞自第二次世界大战后首次引入人工照明，如今布满五彩斑斓的电灯，照亮了洞内的天然镜池，为本就奇幻的氛围更添几分神秘色彩。芦笛岩之名并非源于洞内宛如笛子般的钟乳石和石笋（甚至还有图中这样的石柱），而是源于洞外生长的竹状芦苇，这种芦苇长久以来被用来制作传统乐器箫。",
       "copyright": "© Maciej Bledowski / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8f5e087d-3c85-763f-710f-9cab22b18f3c_desktop-b021_ds_reedflutecavechina_shutterstock_752725777_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/76e6c49e-9441-7376-2a1f-1e4c491f2628_desktop-b021_ds_reedflutecavechina_shutterstock_752725777_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3644,7 +3656,7 @@
       "title": "辫状水域上的桥梁",
       "description": "Markarfljót 河蜿蜒流经冰岛南部高地，在火山平原上冲刷出一条辫状河道。这张鸟瞰图捕捉到了这条河的众多汊道，以及横跨在其上的桥梁，桥址靠近名为索斯莫克 (Þórsmörk) 的偏远山谷 - 此地以北欧神话中的雷神托尔 (Thor) 命名。Markarfljót 河由冰川融水供水，两侧是崎岖的地形，既是自然奇观，也是串联起冰岛壮丽地貌的至关重要的纽带。穿过这座桥的游客通常会前往塞里雅兰瀑布 (Seljalandsfoss)，该瀑布从一个洞穴口倾泻而下，那些敢于冒险进入洞内的人将欣赏到令人惊叹的壮丽美景。",
       "copyright": "© HRAUN / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3c56362b-a3cd-0e55-fc00-fd474c4c201a_desktop-b022_ds_markarfljotriveraerial_gettyimages-1071052284_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0dd24dc0-6ed9-1697-e511-b942fa698051_desktop-b022_ds_markarfljotriveraerial_gettyimages-1071052284_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3737,7 +3749,7 @@
       "title": "Purple polyps",
       "description": "Acropora is a genus of hard coral including more than a hundred species, some known as elkhorn or staghorn corals for the antlerlike texture of their multitudinous polyps. Acropora species' tough exoskeletons and fast growth are critical to living reef structures across the globe, with Acropora found in the Pacific and Indian oceans as well as the Caribbean. While these carapaced Cnidarians come in a seemingly endless palette of colors, purple specimens like this are considered quite rare.",
       "copyright": "© tunart / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f86eb922-7ba9-acb8-5c94-e014e71c7f72_desktop-b019_ds_acroporacoral_gettyimages-480585433_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4766e072-bddb-0856-1f3e-69ee4c22843a_desktop-b019_ds_acroporacoral_gettyimages-480585433_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -4575,7 +4587,7 @@
       "title": "坚硬的岩石，倾斜的树",
       "description": "在约书亚树国家公园 (Joshua Tree National Park) 狂风肆虐的荒凉美景中，一棵扭曲的杜松和一块泪珠状巨石构成了令人震撼的视觉奇观。杜松是无比坚韧的常绿树，能在干旱的气候中茁壮成长，通常能存活数百年。其浆果（实际上是种子球果，而非真正的浆果）是鸟类和哺乳动物的食物来源，多节的树干则诉说着严酷沙漠环境中的生存传奇。而比杜松更久远的故事，蕴藏在杜松约书亚树国家公园的地质构造中，其中包括历经数百万年风蚀水磨雕琢而成的二长花岗岩岩层。",
       "copyright": "© Pete Saloutos / Connect Images / ImageSource / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1e3ad1bf-53d0-641b-4690-018b54e156b0_desktop-b023_ds_juniperjoshuatree_superstock_1439-67886892_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b83c79c7-3e6e-5527-ea89-8de255176766_desktop-b023_ds_juniperjoshuatree_superstock_1439-67886892_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5091,6 +5103,7 @@
         "AT",
         "BE",
         "CA",
+        "CN",
         "DE",
         "HK",
         "NZ",
@@ -6153,7 +6166,7 @@
       "title": "Windows 焦點",
       "description": "直接透過桌面上的圖片探索世界。深入了解今天的背景影像，或換一張新的。",
       "copyright": "© worldpitou / YAY Images / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/91692d43-5fb9-37c7-df94-4a78e0669be1_desktop-b026_ds_watthamkhaoprang_superstock_5507-49071153_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e799fc0e-1ce4-b8e3-2615-b90a4a99d1de_desktop-b026_ds_watthamkhaoprang_superstock_5507-49071153_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -6293,11 +6306,12 @@
       "title": "De rocas y películas",
       "description": "Parte de la misma formación geológica que la Sierra Nevada, las colinas de Alabama (que en realidad están en California) tienen un aspecto propio. Formadas principalmente de monzogranito al igual que las Sierras, su menor elevación las ha sometido a distintas fuerzas de meteorización, dando como resultado formas redondeadas que contrastan con las cumbres afiladas de las Sierras. Aunque esta región escénica es remota, su distancia razonable de viaje desde Hollywood la ha convertido en un sitio de rodaje básico para películas del oeste, desde clásicos como &quot;Bonanza&quot; hasta tomas de género más nuevas como&quot;Django Unchained&quot;.",
       "copyright": "© Pilat666 / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/794bb9fc-882a-bb73-7ef9-67c1ad4c5193_desktop-b017_ds_alabamahillsca_gettyimages-1288664181_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c751462b-c511-8043-da6b-67da5a64e2aa_desktop-b017_ds_alabamahillsca_gettyimages-1288664181_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "FR",
         "HK",
         "MX",
         "NZ",
@@ -6713,7 +6727,7 @@
       "title": "Fowl party",
       "description": "Did you know there's no such thing as a female peacock? What we're seeing here is a trio of peahens—the term for ladies of the peafowl family. Lacking the fancy tail feathers boasted by males, peahens spend plenty of time on the prowl for peacocks' eye-popping posterior plumage, the males' main signal for attracting mates. Why so besotted with bodacious booty feathers? Some biologists say it's just an affinity for pretty colours, while others cite the handicap principle—the idea that toting long trails of feathers is so burdensome, only the fittest birds manage to survive with them. Either way, let's hope this peahen posse knows how to pick 'em.",
       "copyright": "© Safique Hazarika Photography / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d84626be-e2f5-bfb2-53a7-d3e02a7f5311_desktop-b018_ds_peahensricefield_gettyimages-2171530356_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c099a15e-0306-f0bf-cc3d-e99dd9c755ca_desktop-b018_ds_peahensricefield_gettyimages-2171530356_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -6721,6 +6735,7 @@
         "BE",
         "CA",
         "CN",
+        "FR",
         "IN",
         "NZ",
         "US"
@@ -7421,7 +7436,7 @@
       "title": "A candy-striped light",
       "description": "While immigrating to the soon-to-be United States in 1772, Alexander Hamilton escaped a close call when his ship nearly sank off North Carolina's Outer Banks. So when the young nation's lighthouses were later placed under Treasury Secretary Hamilton's authority, this was the first area he recommended for a new one. 'Hamilton's Light' lasted until just after the Civil War, when the current Cape Hatteras Lighthouse was built. The tallest lighthouse in the United States from base to top, it had to be painstakingly relocated in 1999 from unstable ground just a few paces from shore. Now set 1,500 feet inland, the 210-foot tower is one of the tallest structures ever moved.",
       "copyright": "© biletskiyevgeniy.com / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ac1fa51d-57ea-efa2-10c2-c56c5e7d73b6_desktop-b017_ds_capehatteraslighthouse_alamy-eg0j6d_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9f0adf8f-e553-68fb-4f85-273ebd5d1dac_desktop-b017_ds_capehatteraslighthouse_alamy-eg0j6d_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
