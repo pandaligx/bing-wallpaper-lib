@@ -25,7 +25,7 @@ Schedule a fresh background each day, download a whole month of photos at once, 
 
 If you use 0.3.6, update from the app on either platform. When the download finishes, select the restart button in the title bar. The Windows updater keeps your current file name and location.
 
-**Stable release 0.3.7** · [Release notes](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.7#english) · [GitHub Releases](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.7) · [GitCode Releases](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/v0.3.7)
+**Stable release 0.3.7** · [Release notes](docs/releases/0.3.7.md#english) · [GitHub Releases](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.7) · [GitCode Releases](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/v0.3.7)
 
 ## Live wallpapers and local videos
 

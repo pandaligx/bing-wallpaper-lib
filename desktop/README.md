@@ -120,6 +120,10 @@ The Windows executable accepts `--daily-wallpaper` and `--scheduled-wallpaper`. 
 
 仓库手动发布工作流接受维护者提供的已签 Windows 附件 SHA-256，使用 Windows 验证 Authenticode 后才继续。签名之前的测试摘要仅用于本地比对。普通构建与界面验收使用本地输出目录或 CI 构建产物。
 
+交签前先核对两站正式版的三段版本号。自动更新只接受更高的 `X.Y.Z`。只增加 Windows 的第四段构建号，现有用户将收不到更新。先同步修改 `desktop/nsh.json`、NSH 锁文件、两个 Rust 包和对应锁文件，再用同一次验收生成两个平台的文件。交签前读取 Windows 文件版本和 AppImage 内的版本，不能靠改名升级。
+
+通过 Actions 网页发布时，多行说明可分别填入 `json:` 和 `JSON.stringify(说明文本)` 的拼接结果。发布工作流会先还原 Markdown，普通文本仍可直接使用。发布后先核对两站匿名下载及签名清单，再切换 README。更新 `verify-public-upgrade.yml` 中的上版与新版摘要后，在 `main` 手动运行 **Verify published desktop upgrades**。四组任务分别用 GitHub、GitCode 的上版正式程序验证 Windows 和 Linux 的自动下载、取消、安装及重启。
+
 在仓库根目录执行以下命令可构建独立的本地 Windows 测试版，并测量正常启动后的画廊滚动。屏幕采样需要可见的原生窗口。指定 `-InputMode precision` 可改测细粒度滚动输入。使用独立 Windows 测试账号并关闭计划任务。`nominalRefreshHz` 记录窗口所在显示器的标称刷新率。`visibleFps` 由 DXGI 观察窗口内的图库像素，`firstVisibleFps` 记录开始滚动的第一秒，`minimumIncludingStartAndEnd` 包含首尾。比较稳定阶段时只取完整的中间秒，并同时列出 `observerSkippedFrames`，避免把页面回调率、显示器设置和真实画面混为一谈。
 
 加 `-TraceTimeline` 后，`observations.csv` 记录每次桌面合成的计时值、合并帧数和像素是否改变，`wheel.csv` 记录同一高精度时钟下的滚轮事件。原始图片不写入文件。用 `scroll.json` 中的 `observerStartQpc` 和 `qpcFrequency` 对齐两条时间线。首秒保留输入前的准备时间 `beforeInputMs`。`longVisibleIntervals` 按显示器刷新周期的 1.5 倍判断长帧，获取不到刷新率时才用实测中位数作为基准。

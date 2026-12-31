@@ -1,0 +1,50 @@
+name: Verify published desktop upgrades
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+# These values describe one release pair. Keep them independent of the moving
+# latest alias so the test cannot pass after staging a different build.
+env:
+  PREVIOUS_VERSION: "0.3.6"
+  PREVIOUS_BUILD: "71"
+  PREVIOUS_WINDOWS_SHA: "d2831003346cb596e18369dc360642cf1aa1e56660d4888ab31f7efeecc382c7"
+  PREVIOUS_LINUX_SHA: "2b2a212b2da03b37cd6e398ce71b6dbb2d42aad7a111e12b665de0f6abbec184"
+  TARGET_VERSION: "0.3.7"
+  TARGET_BUILD: "72"
+  MANIFEST_SHA: "59ee0b07092d4dd8653d9449044aa541fcee7a15c8cb5476bdc7429869604061"
+  WINDOWS_SHA: "374c7410450b7fd6bdad2929af2f1b17cb4c0b6542bc8c4706f45cf558456010"
+  LINUX_SHA: "bcd9729fdbea93d4913494ea7739b01135414a0c0fd484983134fd6e181ba1ba"
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [GitHub, GitCode]
+        os: [windows-2022, ubuntu-24.04]
+    env:
+      SITE: ${{ matrix.site }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check automatic download, signature and Windows replacement
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/verify-public-upgrade.ps1
+      - name: Open and update the production AppImage
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends xvfb gsettings-desktop-schemas xauth x11-utils icewm xdotool imagemagick dbus-x11 libgl1-mesa-dri libgles2 libegl1 libegl-mesa0 mesa-vulkan-drivers
+          XDG_RUNTIME_DIR="$(mktemp -d)" xvfb-run -a dbus-run-session -- bash scripts/verify-public-upgrade.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: runner.os == 'Linux'
+        with:
+          name: upgraded-window-${{ matrix.site }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 7

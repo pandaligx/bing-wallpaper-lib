@@ -25,7 +25,7 @@
 
 已安装 0.3.6 的用户可直接在应用内更新。下载完成后，点击标题栏的「请重启完成更新」。Windows 便携版会保留原文件名和安装位置。
 
-**0.3.7 正式版** · [更新日志](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.7#简体中文) · [GitCode 发行页](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/v0.3.7) · [GitHub 发行页](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.7)
+**0.3.7 正式版** · [更新日志](docs/releases/0.3.7.md#简体中文) · [GitCode 发行页](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/v0.3.7) · [GitHub 发行页](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.7)
 
 ## 动态壁纸与本地视频
 
