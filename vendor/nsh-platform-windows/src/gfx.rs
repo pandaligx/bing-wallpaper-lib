@@ -581,7 +581,7 @@ struct Wake {
     hwnd: isize,
 }
 
-/// Allow one extra frame of overlap with DWM for notched wheels or resizing.
+/// Allow one extra frame of overlap with DWM during scroll bursts or resizing.
 /// The carousel changes even without user input. Waiting for a fully static
 /// frame before taking the spare adds one refresh of latency to navigation.
 /// Keep the DXGI latency limit fixed and hold one real token between gestures.
@@ -591,9 +591,8 @@ struct IdleToken {
 }
 
 impl IdleToken {
-    fn moving(sizing: bool, notch_age: Option<std::time::Duration>) -> bool {
-        // Cover a detent burst and the smooth-scroll tail without scheduling a timer.
-        sizing || notch_age.is_some_and(|age| age < std::time::Duration::from_millis(300))
+    fn moving(sizing: bool, wheel: crate::shell::WheelActivity) -> bool {
+        sizing || wheel.overlaps(std::time::Instant::now())
     }
 
     fn reserve(&self, wake: &Wake) -> bool {
@@ -1171,9 +1170,8 @@ impl SwapChain {
         self.adaptive_composition
             && self.history.buffers == 4
             && self.shown
-            && crate::window::shell(HWND(self.latency.wake.hwnd as *mut _)).is_some_and(|shell| {
-                !IdleToken::moving(shell.sizing.get(), shell.last_notch.get().map(|t| t.elapsed()))
-            })
+            && crate::window::shell(HWND(self.latency.wake.hwnd as *mut _))
+                .is_some_and(|shell| !IdleToken::moving(shell.sizing.get(), shell.wheel.get()))
     }
 
     /// Whether a frame can be presented without waiting for the vertical
@@ -1328,15 +1326,13 @@ mod flip_history_tests {
     use super::*;
 
     #[test]
-    fn reserve_returns_after_the_scroll_tail_unless_a_drag_is_active() {
-        use std::time::Duration;
-        let ms = |n| Some(Duration::from_millis(n));
-        assert!(!IdleToken::moving(false, None));
-        assert!(IdleToken::moving(false, ms(0)));
-        assert!(IdleToken::moving(false, ms(299)));
-        assert!(!IdleToken::moving(false, ms(300)));
-        assert!(IdleToken::moving(true, None));
-        assert!(IdleToken::moving(true, ms(500)));
+    fn a_drag_may_overlap_even_without_a_wheel_burst() {
+        let idle = crate::shell::WheelActivity::default();
+        assert!(!IdleToken::moving(false, idle));
+        assert!(IdleToken::moving(true, idle));
+        let fine = idle.packet(true, std::time::Instant::now());
+        assert!(!IdleToken::moving(false, fine));
+        assert!(IdleToken::moving(true, fine));
     }
 
     #[test]

@@ -139,7 +139,7 @@ jobs:
         if: runner.os == 'Linux' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && !inputs.distribution
         run: bash scripts/test-linux-media.sh
       - name: Check X11 and Wayland capabilities on this draft only
-        if: runner.os == 'Linux' && github.event_name == 'pull_request' && github.event.pull_request.draft == true && github.repository == 'pandaligx/bing-wallpaper-lib' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'qa/nsh-native-03672-20261230'
+        if: runner.os == 'Linux' && github.event_name == 'pull_request' && github.event.pull_request.draft == true && github.repository == 'pandaligx/bing-wallpaper-lib' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'qa/nsh-native-03672-20261231'
         run: bash scripts/test-linux-media.sh
       - name: Register and trigger both native scheduled jobs
         if: runner.os != 'Windows'
@@ -228,13 +228,13 @@ jobs:
           path: target/nsh-validation/kde/*.png
           if-no-files-found: warn
       - name: Compare native GTK overlay cost using only disposable NSH fixtures
-        if: runner.os == 'Linux' && github.event_name == 'pull_request' && github.event.pull_request.draft == true && github.repository == 'pandaligx/bing-wallpaper-lib' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'qa/nsh-native-03672-20261230'
+        if: runner.os == 'Linux' && github.event_name == 'pull_request' && github.event.pull_request.draft == true && github.repository == 'pandaligx/bing-wallpaper-lib' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'qa/nsh-native-03672-20261231'
         run: |
           set -euo pipefail
           XDG_RUNTIME_DIR="$(mktemp -d)" xvfb-run -a dbus-run-session -- /usr/bin/python3 scripts/test-qa72-linux.py --gtk
           git diff --exit-code -- desktop/App.tsx scripts/test-nsh-appearance.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: runner.os == 'Linux' && github.event_name == 'pull_request' && github.event.pull_request.draft == true && github.repository == 'pandaligx/bing-wallpaper-lib' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'qa/nsh-native-03672-20261230'
+        if: runner.os == 'Linux' && github.event_name == 'pull_request' && github.event.pull_request.draft == true && github.repository == 'pandaligx/bing-wallpaper-lib' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'qa/nsh-native-03672-20261231'
         with:
           name: gtk-overlay-samples
           path: target/gtk72
@@ -431,7 +431,7 @@ jobs:
   # Additional read-only checks only for this temporary draft. No releases or credentials.
   candidate-migration:
     needs: package
-    if: github.event_name == 'pull_request' && github.event.pull_request.draft == true && github.repository == 'pandaligx/bing-wallpaper-lib' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'qa/nsh-native-03672-20261230'
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft == true && github.repository == 'pandaligx/bing-wallpaper-lib' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'qa/nsh-native-03672-20261231'
     runs-on: windows-2022
     timeout-minutes: 15
     steps:
@@ -460,7 +460,7 @@ jobs:
 
   candidate-library:
     needs: package
-    if: github.event_name == 'pull_request' && github.event.pull_request.draft == true && github.repository == 'pandaligx/bing-wallpaper-lib' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'qa/nsh-native-03672-20261230'
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft == true && github.repository == 'pandaligx/bing-wallpaper-lib' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'qa/nsh-native-03672-20261231'
     strategy:
       fail-fast: false
       matrix:
@@ -505,7 +505,7 @@ jobs:
 
   candidate-race:
     needs: [package, offline-appimage, daily-settings, installed-desktops, candidate-migration, candidate-library]
-    if: github.event_name == 'pull_request' && github.event.pull_request.draft == true && github.repository == 'pandaligx/bing-wallpaper-lib' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'qa/nsh-native-03672-20261230'
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft == true && github.repository == 'pandaligx/bing-wallpaper-lib' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'qa/nsh-native-03672-20261231'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
