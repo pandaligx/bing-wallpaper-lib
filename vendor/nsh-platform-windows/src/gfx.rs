@@ -581,7 +581,7 @@ struct Wake {
     hwnd: isize,
 }
 
-/// Allow one extra frame of overlap with DWM during scroll bursts or resizing.
+/// Allow one extra frame of overlap with DWM during scroll bursts.
 /// The carousel changes even without user input. Waiting for a fully static
 /// frame before taking the spare adds one refresh of latency to navigation.
 /// Keep the DXGI latency limit fixed and hold one real token between gestures.
@@ -591,8 +591,14 @@ struct IdleToken {
 }
 
 impl IdleToken {
-    fn moving(sizing: bool, wheel: crate::shell::WheelActivity) -> bool {
-        sizing || wheel.overlaps(std::time::Instant::now())
+    fn allow_overlap(
+        sizing: bool,
+        wheel: crate::shell::WheelActivity,
+        now: std::time::Instant,
+    ) -> bool {
+        // During a native resize, queuing another frame uses a stale client
+        // rectangle. Keep one slot free even if a wheel gesture just ended.
+        !sizing && wheel.overlaps(now)
     }
 
     fn reserve(&self, wake: &Wake) -> bool {
@@ -1171,7 +1177,13 @@ impl SwapChain {
             && self.history.buffers == 4
             && self.shown
             && crate::window::shell(HWND(self.latency.wake.hwnd as *mut _))
-                .is_some_and(|shell| !IdleToken::moving(shell.sizing.get(), shell.wheel.get()))
+                .is_some_and(|shell| {
+                    !IdleToken::allow_overlap(
+                        shell.sizing.get(),
+                        shell.wheel.get(),
+                        std::time::Instant::now(),
+                    )
+                })
     }
 
     /// Whether a frame can be presented without waiting for the vertical
@@ -1326,13 +1338,20 @@ mod flip_history_tests {
     use super::*;
 
     #[test]
-    fn a_drag_may_overlap_even_without_a_wheel_burst() {
+    fn live_resize_keeps_the_spare_even_during_a_scroll_burst() {
+        let start = std::time::Instant::now();
+        let now = start + std::time::Duration::from_millis(7);
         let idle = crate::shell::WheelActivity::default();
-        assert!(!IdleToken::moving(false, idle));
-        assert!(IdleToken::moving(true, idle));
-        let fine = idle.packet(true, std::time::Instant::now());
-        assert!(!IdleToken::moving(false, fine));
-        assert!(IdleToken::moving(true, fine));
+        let fine = idle.packet(true, start);
+        let burst = fine.packet(true, now);
+        let notch = idle.packet(false, start);
+        for wheel in [idle, fine, burst, notch] {
+            assert!(!IdleToken::allow_overlap(true, wheel, now));
+        }
+        assert!(!IdleToken::allow_overlap(false, idle, now));
+        assert!(!IdleToken::allow_overlap(false, fine, now));
+        assert!(IdleToken::allow_overlap(false, burst, now));
+        assert!(IdleToken::allow_overlap(false, notch, now));
     }
 
     #[test]
