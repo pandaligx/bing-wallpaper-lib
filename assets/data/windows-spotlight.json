@@ -469,6 +469,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "KR",
         "US"
       ],
       "title": "Coral shores",
@@ -817,10 +818,11 @@
     {
       "id": "spotlight-5234bacdc53bfe757fef3f8e25edcb7e2909aebc2f75028fe20d7270adf11192",
       "date": "2026-12-14",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/15a3a800-b9e1-c5ef-1deb-fd6ed54e1f9e_desktop-b026_ds_parinacotabolivia_superstock_1525-26410520_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/153d3a59-9367-5d12-9449-cf338090182c_desktop-b026_ds_parinacotabolivia_superstock_1525-26410520_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "ES",
         "IN",
         "TW"
@@ -1523,6 +1525,7 @@
         "KR",
         "NZ",
         "SE",
+        "TW",
         "US"
       ],
       "title": "Windows Spotlight",
@@ -1826,11 +1829,12 @@
     {
       "id": "spotlight-766ac89a1bca39e14fd16d6621096900ef643d91125ea0188e7ec0d5d8066f5c",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/74a0e2b6-5cfe-3ea1-9386-05555369a2e9_desktop-b019_ds_deadvleinamibia_estockphoto_2001-479597-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6e039da1-b760-7cbc-ed06-72368e9ea6ff_desktop-b019_ds_deadvleinamibia_estockphoto_2001-479597-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BR",
+        "CN",
         "IT",
         "NL",
         "SE",
@@ -3692,7 +3696,7 @@
       "title": "瀑布最底层",
       "description": "这个被秋色环绕的阶梯式瀑布由多个层级组成，目前我们看到的是它的最底层。虽然关西瀑布的主瀑不在画面中，但闭上眼睛，仿佛可以听到它从 60 米高出倾泻而下，坠入上方水潭时发出的轰鸣声。在较低的层级，瀑布通常水流平缓，最终汇入宁静的蓝绿色水潭。如果你碰巧在炎热潮湿的夏季来到老挝，那么有个好消息：部分水潭可以游泳，让你在观光之余尽享清凉。",
       "copyright": "© Casanowe / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e5e729f1-c1fe-7d19-283d-67d698befa19_desktop-b019_ds_tatkuangsilaos_gettyimages-485381038_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5eefdd5d-3038-9fe5-af07-8ffa39452e17_desktop-b019_ds_tatkuangsilaos_gettyimages-485381038_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3727,10 +3731,11 @@
       "title": "Purple polyps",
       "description": "Acropora is a genus of hard coral including more than a hundred species, some known as elkhorn or staghorn corals for the antlerlike texture of their multitudinous polyps. Acropora species' tough exoskeletons and fast growth are critical to living reef structures across the globe, with Acropora found in the Pacific and Indian oceans as well as the Caribbean. While these carapaced Cnidarians come in a seemingly endless palette of colors, purple specimens like this are considered quite rare.",
       "copyright": "© tunart / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/4766e072-bddb-0856-1f3e-69ee4c22843a_desktop-b019_ds_acroporacoral_gettyimages-480585433_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f86eb922-7ba9-acb8-5c94-e014e71c7f72_desktop-b019_ds_acroporacoral_gettyimages-480585433_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "BR",
         "CN",
         "ES",
@@ -4752,7 +4757,7 @@
       "title": "Quite the night light",
       "description": "Overlooking majestic columnar rock formations and seasonal daffodil fields, the chalk-white shape of Tsumekizaki Lighthouse is striking against a speckled night sky. This beacon built in 1937 warns ships off the rocky Izu Peninsula southwest of Tokyo, guiding them as they pass between the mainland and the Izu Islands. The Izus, a small archipelago home to about 26,000 people, are part of the broader Tokyo Islands group that stretches a thousand miles into the South Pacific.",
       "copyright": "© d3_plus D.Naruse @ Japan / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d7c98aed-d32f-1083-8eca-2c3f5d75811b_desktop-b018_ds_tsumekizakilighthouse_gettyimages-1617942081_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/07c4368e-01e1-90f4-dd8d-78848b2697a6_desktop-b018_ds_tsumekizakilighthouse_gettyimages-1617942081_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -4915,6 +4920,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "GB",
         "US"
       ],
       "card": "b63fd4e4637346f73fec61a3fe0b78092dc292d6b08fb92f3085023a67a0bc40"
@@ -5651,10 +5657,11 @@
       "title": "An Arctic archipelago",
       "description": "At any time of the year, the Lofoten archipelago is a fantastic panorama of craggy peaks, steep cliffs, scattered islands, and gem-like water. The scene gets even more unearthly when autumn and the first snows arrive. Cod fishing is still a key industry here in the Lofoten area of northwestern Norway, but tourism is a growing trade, even after the summer crowds have departed. A series of bridges (one of which is seen in our image) connect the area's small, isolated fishing villages, and they also help visitors explore this extraordinary landscape no matter the season.",
       "copyright": "© den-belitsky / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/329994c0-538c-6d6e-d476-a45bf6925dc2_desktop-b023_ds_lofotenmountainbridge_gettyimages-1783928015_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0575e2e5-45dc-dbc8-58e1-6c3b8f52e067_desktop-b023_ds_lofotenmountainbridge_gettyimages-1783928015_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AT",
         "CH",
         "CN",
         "HK",
@@ -7059,7 +7066,7 @@
       "title": "A petal-topped temple",
       "description": "Elegant building design is a hallmark of the Bahá'í Faith, and this might be the grandest example. The Lotus Temple, located in the Indian capital of New Delhi, shares characteristics with other Bahá'í Houses of Worship, like its nine-sided floor plan and austere interior free of pictures or other likenesses—not to mention its racking up of design awards since its 1986 opening. Its architect Fariborz Sahba modeled the structure after the lotus blossom, a national symbol of India sacred to both Hindus and Buddhists, and the 'petals' are clad in Greek marble quarried from the same source as the Parthenon. The Bahá'í interfaith tradition welcomes all people inside, and up to 5 million admirers and worshippers visit each year.",
       "copyright": "© extradeda / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e68d3564-c5ea-1967-5462-8aadc07fbdea_desktop-b022_ds_lotustempleindia_shutterstock_2519740549_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5145b22c-33b7-678a-b2bb-8e2273c399d1_desktop-b022_ds_lotustempleindia_shutterstock_2519740549_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -7071,6 +7078,7 @@
         "HK",
         "IT",
         "JP",
+        "KR",
         "US"
       ],
       "card": "860aa9215d20a162c34d7f65ec80c43e62570c5a628c2aaa8b3384a96a5fe521"
@@ -7802,6 +7810,7 @@
       "markets": [
         "CN",
         "IN",
+        "KR",
         "MX",
         "NO",
         "US",
