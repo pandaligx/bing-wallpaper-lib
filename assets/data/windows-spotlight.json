@@ -56,6 +56,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "IT",
         "NL",
         "NZ"
       ],
@@ -73,6 +74,7 @@
       "markets": [
         "AU",
         "CN",
+        "MX",
         "US"
       ],
       "title": "Stony shores",
@@ -202,14 +204,15 @@
     {
       "id": "spotlight-c00d85f05cafb7e14ee59f19331b930cd88ad97424b7d136f46ad4de679ec7ba",
       "date": "2026-12-17",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/85ce6e8b-701b-f8fa-8c6f-b638cd6ea7e2_desktop-b024_ds_manuelantonioparkcr_gettyimages-1497653867_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b1587793-f5c7-0a0f-fe5a-509dfd20c268_desktop-b024_ds_manuelantonioparkcr_gettyimages-1497653867_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BR",
         "CN",
         "NO",
-        "US"
+        "US",
+        "ZA"
       ],
       "title": "Um pequeno paraíso",
       "description": "Este pode não ser o maior parque nacional deste país da América Central, mas pode ser o mais bonito. Situado em menos de 13 quilômetros quadrados de terra, o Parque Nacional Manuel Antonio, na Costa Rica, é um pedaço do paraíso na costa central do Pacífico. A reserva natural foi criada em 1972 para preservar a área contra o desenvolvimento comercial. Em vez de resorts à beira-mar e lojas de souvenirs, os visitantes vão encontrar quatro praias imaculadas, algumas repletas de rocas com vegetação em cima, e trilhas acessíveis que atravessam as densas florestas tropicais que cobrem as colinas acima da costa. O parque é um exemplo do grande impacto que um pequeno paraíso preservado pode causar.",
@@ -795,7 +798,7 @@
     {
       "id": "spotlight-5f3bb77be36494825383a84d6e4d029e2ae484b5268165f2ad158e48dd7921c9",
       "date": "2026-12-14",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/050c4334-87d6-9103-b2ff-7abb9a134c2e_desktop-b020_ds_pointofayrlighthouse_gettyimages-1300001581_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/662ff2f4-42b9-554b-e747-410e32cb9738_desktop-b020_ds_pointofayrlighthouse_gettyimages-1300001581_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -1086,6 +1089,7 @@
         "BE",
         "CN",
         "GB",
+        "JP",
         "US"
       ],
       "title": "Des plateaux hauts et chauds",
@@ -1382,12 +1386,13 @@
     {
       "id": "spotlight-d78e2aa48c423ddefd4b3dfffabce0f2dc1935f19ae5027362f2158795af37aa",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/542ce451-3733-fc5e-4f4e-9ab5eeff6bab_desktop-b021_ds_galtajirajasthanindia_gettyimages-2080737173_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/50d43114-9dec-fefa-fb62-f7ea61087838_desktop-b021_ds_galtajirajasthanindia_gettyimages-2080737173_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CH",
         "ES",
+        "IT",
         "JP",
         "NO",
         "US"
@@ -1731,6 +1736,7 @@
         "ES",
         "FR",
         "IN",
+        "JP",
         "MX",
         "NL",
         "US"
@@ -3849,14 +3855,15 @@
       "title": "Seeing double",
       "description": "This striking photo of starry skies over the sands of Western Australia is actually two photos. The image was composed via a technique called exposure blending: The lower, terrestrial half of the image was taken at twilight, capturing enough light to reveal the dunes' fine details. The upper half was taken well after dusk, once the Milky Way attained enough light intensity for a crisp, clear snap. Finally, the two images were combined digitally. Would traditionalists call this cheating? Maybe some, but keep in mind that similar composites have been achieved in darkrooms since the 1850s.",
       "copyright": "© Nik Coli / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e4f4fd3b-358e-09fd-c979-0c7419b9006a_desktop-b017_ds_dunescervantesaustralia_shutterstock_1072692071_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3a9ef89d-9a60-99db-b442-e0345c20d6b6_desktop-b017_ds_dunescervantesaustralia_shutterstock_1072692071_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "IN",
         "NO",
-        "US"
+        "US",
+        "ZA"
       ],
       "card": "3c9e9f7f465eaf12616d28ce33b71d5a0b63c06cc229c0106a78661fc35e795c"
     },
@@ -4485,13 +4492,14 @@
       "title": "这些蓝色冰山漂浮在何处",
       "description": "这片偏远泻湖名为杰古沙龙冰河湖 (Jökulsárlón)，其波澜壮阔的传奇故事始于冰岛最大的冰川，终于浩瀚无垠的大海。该泻湖属于瓦特纳冰川 (Vatnajökull)，其冰盖覆盖冰岛 8% 的国土，包含数十条溢出冰川，融水汇入众多溪流、河流和湖泊。284 米深的杰古沙龙冰河湖是布雷扎梅尔克冰川 (Breiðamerkurjökull) 的终点，与瓦特纳冰川的其他部分一样，该溢出冰川长期处于消退状态。正因如此，这片水域在不断扩张：自 20 世纪 30 年代冰川退缩露出湖面以来，这片宁静的水域与湛蓝的冰山便逐渐填满了冰川与通往大西洋的一段短窄水道之间的空隙，长约 8 公里。",
       "copyright": "© Maurizio Rellini / Sime / eStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/474a1f98-d054-6c05-c37a-b73a8115e003_desktop-b025_ds_blueicebergjokulsarlon_estockphoto_2001-425373-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a0a7df8e-72db-ae21-4b65-8b1afc6e666f_desktop-b025_ds_blueicebergjokulsarlon_estockphoto_2001-425373-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "DE",
         "IT",
+        "MX",
         "US"
       ],
       "card": "5ee2423f92ffb569e91178a027e2add4c8c7c97541054cee9cb005ff72700f52"
@@ -5591,6 +5599,7 @@
       "markets": [
         "CA",
         "CN",
+        "MX",
         "US"
       ],
       "card": "89076667c092dfcda72c9ad19fcf569ffcdb608688d097e4175ac7abf61338e3"
@@ -5678,12 +5687,13 @@
       "title": "鸭子与深湖",
       "description": "这些列队巡游的鸭子是聚集在太浩湖的众多水禽的一部分，由于湖水深邃且蓄水量巨大，即使在冬季也不会完全结冰。在这片浩瀚的高山湖泊上，还能看到许多人群：有扬帆航行的，有游泳的，有钓鱼的，还有各种自然爱好者。在湖畔，徒步爱好者成群结队沿着步道跋涉，老饕享受着美食佳肴，赌客则在湖边赌场里碰运气。每年冬天，即便位于两个较为温暖的州（加利福尼亚州和内华达州）之间，这片高海拔地区也会化作粉雪天堂，吸引着滑雪者、单板滑雪者甚至雪圈玩家前往。",
       "copyright": "© John Doornkamp / Design Pics",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0055ff71-684e-b37e-9369-b503fdb4f240_desktop-b019_ds_laketahoesunset_designpics-1822030_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/92b1012b-fb17-4f54-3ff3-43c8bd3df814_desktop-b019_ds_laketahoesunset_designpics-1822030_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "HK",
+        "IT",
         "ZA"
       ],
       "card": "89076667c092dfcda72c9ad19fcf569ffcdb608688d097e4175ac7abf61338e3"
@@ -5843,13 +5853,14 @@
       "title": "Éblouissant Woraksan",
       "description": "Le parc national de Woraksan protège près de 260 kilomètres carrés de nature sauvage dans le centre de la Corée du Sud, autour de la montagne dont il porte le nom. Pins et chênes apportent une touche de verdure à ce paysage rocailleux, notamment un grand nombre de petits pins rouges coréens noueux qui s’accrochent aux rochers. Bien que les randonnées ici vous mènent à des altitudes respectables, elles ne sont en général pas jugées trop difficiles, si bien que les photographes affluent en toutes saisons pour saisir des vues vertigineuses sur des sentiers comme celui-ci.",
       "copyright": "© Channarong Luecha / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c3498710-2bca-6f06-1d77-2fbf3d232643_desktop-b018_ds_woraksannpsouthkorea_gettyimages-1647217941_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8efc5d3b-3fc6-2dee-4a78-3c89772dd697_desktop-b018_ds_woraksannpsouthkorea_gettyimages-1647217941_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
         "CN",
         "HK",
+        "IT",
         "US"
       ],
       "card": "89076667c092dfcda72c9ad19fcf569ffcdb608688d097e4175ac7abf61338e3"
@@ -6186,7 +6197,7 @@
       "title": "Windows Spotlight",
       "description": "Utforska världen i bilder på din egen dator. Läs mer om dagens bakgrundsbild eller välj en annan.",
       "copyright": "© Addictive Creative / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/50a2f2d5-48b5-db7c-094a-7242eb83b00b_desktop-b023_ds_clownfishphilippines_shutterstock_offset_2023788884_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f7a89f38-3b38-ba42-1880-2b277b17cd56_desktop-b023_ds_clownfishphilippines_shutterstock_offset_2023788884_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -6194,7 +6205,8 @@
         "CN",
         "JP",
         "SE",
-        "TW"
+        "TW",
+        "US"
       ],
       "card": "4ddc1befebc45c45c4d0094b890033f6d65e840e9c46d30746a8468cdde251e2"
     },
@@ -6337,7 +6349,7 @@
       "title": "A bug's bane",
       "description": "The colourful plumage, the winter layovers in the tropics – who doesn't love the European bee-eater? Bees. Bee-eaters really do eat bees, and other insects as well. They catch bugs midair, carry them to a perch and pound them to rub out most or all of the venom, making them safe to eat. You can find these jewel-toned birds throughout much of Europe, especially in nature reserves and parks. It's easy to see why they're a favourite subject of photographers, whether perching, flying, hunting or (as it seems here) bragging about their daily haul of bees.",
       "copyright": "© Martin Demmel / ImageBROKER on Offset",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ef329879-3551-3527-9244-ad6cd9315292_desktop-b024_ds_beeeatersspain_shutterstock_offset_1877629123.jpg_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/86b60734-c9d0-6ad0-dc23-3ba463828803_desktop-b024_ds_beeeatersspain_shutterstock_offset_1877629123.jpg_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -7153,6 +7165,7 @@
         "GB",
         "HK",
         "IN",
+        "JP",
         "SE",
         "TW",
         "US"
