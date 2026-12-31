@@ -15,11 +15,11 @@ on:
         type: boolean
         default: false
       notes_zh:
-        description: Chinese release notes shown after restart
+        description: Chinese notes shown after restart (plain text or json:"..." for multiline)
         type: string
         required: true
       notes_en:
-        description: English release notes shown after restart
+        description: English notes shown after restart (plain text or json:"..." for multiline)
         type: string
         required: true
       signed_windows_sha256:
@@ -150,6 +150,23 @@ jobs:
         with:
           name: verified-signed-windows
           path: release-files
+      - name: Prepare bilingual release notes
+        env:
+          NOTES_ZH: ${{ inputs.notes_zh }}
+          NOTES_EN: ${{ inputs.notes_en }}
+        # The Actions web form uses single-line fields. Preserve Markdown when
+        # given json:"..." and keep accepting plain text from the API and CLI.
+        run: |
+          node <<'NODE'
+          const { writeFileSync } = require("node:fs");
+          function note(value) {
+            const text = value.startsWith("json:") ? JSON.parse(value.slice(5)) : value;
+            if (typeof text !== "string" || !text.trim()) throw Error("Missing release notes");
+            return text.trim();
+          }
+          const notes = { zh: note(process.env.NOTES_ZH), en: note(process.env.NOTES_EN) };
+          writeFileSync("release-files/release-notes.json", JSON.stringify(notes) + "\n");
+          NODE
       - name: Keep the classic Windows updater working on later GitHub releases
         if: inputs.version != '0.3.0'
         shell: bash
@@ -203,11 +220,6 @@ jobs:
             done
             gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest
           fi
-      - name: Prepare bilingual release notes
-        env:
-          NOTES_ZH: ${{ inputs.notes_zh }}
-          NOTES_EN: ${{ inputs.notes_en }}
-        run: jq -n --arg zh "$NOTES_ZH" --arg en "$NOTES_EN" '{zh:$zh, en:$en}' > release-files/release-notes.json
       - name: Mirror the final Gitee transition release
         id: gitee
         if: inputs.version == '0.3.0'

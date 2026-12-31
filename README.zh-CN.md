@@ -15,17 +15,17 @@
 
 ## 下载
 
-[![免费下载 Windows x64 便携版](docs/badges/download-windows-zh.svg)](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/download/v0.3.6/BingWallpaperLib.exe)
-[![免费下载 Linux x86_64 AppImage](docs/badges/download-linux-zh.svg)](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/download/v0.3.6/BingWallpaperLib-v0.3.6-linux-x86_64.AppImage)
+[![免费下载 Windows x64 便携版](docs/badges/download-windows-zh.svg)](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/download/v0.3.7/BingWallpaperLib.exe)
+[![免费下载 Linux x86_64 AppImage](docs/badges/download-linux-zh.svg)](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/download/v0.3.7/BingWallpaperLib-v0.3.7-linux-x86_64.AppImage)
 
 | 系统 | 如何运行 |
 | --- | --- |
 | Windows x64 | 下载单文件 exe 后直接打开。目标系统为 Windows 10 1809 及以上，已实测 Windows 11。 |
 | Linux x86_64 | 在文件属性中允许作为程序执行，然后双击 AppImage。包内自带 GTK 运行库，支持 GNOME 和 KDE Plasma。 |
 
-已安装 0.3.5 的用户可直接在应用内更新。下载完成后，点击标题栏的「请重启完成更新」。Windows 便携版会保留原文件名和安装位置。
+已安装 0.3.6 的用户可直接在应用内更新。下载完成后，点击标题栏的「请重启完成更新」。Windows 便携版会保留原文件名和安装位置。
 
-**0.3.6 正式版** · [更新日志](docs/releases/0.3.6.md#简体中文) · [GitCode 发行页](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/v0.3.6) · [GitHub 发行页](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.6)
+**0.3.7 正式版** · [更新日志](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.7#简体中文) · [GitCode 发行页](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/v0.3.7) · [GitHub 发行页](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.7)
 
 ## 动态壁纸与本地视频
 

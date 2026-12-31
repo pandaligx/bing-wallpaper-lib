@@ -15,17 +15,17 @@ Schedule a fresh background each day, download a whole month of photos at once, 
 
 ## Download
 
-[![Free download for Windows x64](docs/badges/download-windows-en.svg)](https://github.com/pandaligx/bing-wallpaper-lib/releases/download/v0.3.6/BingWallpaperLib.exe)
-[![Free download for Linux x86_64](docs/badges/download-linux-en.svg)](https://github.com/pandaligx/bing-wallpaper-lib/releases/download/v0.3.6/BingWallpaperLib-v0.3.6-linux-x86_64.AppImage)
+[![Free download for Windows x64](docs/badges/download-windows-en.svg)](https://github.com/pandaligx/bing-wallpaper-lib/releases/download/v0.3.7/BingWallpaperLib.exe)
+[![Free download for Linux x86_64](docs/badges/download-linux-en.svg)](https://github.com/pandaligx/bing-wallpaper-lib/releases/download/v0.3.7/BingWallpaperLib-v0.3.7-linux-x86_64.AppImage)
 
 | System | Getting started |
 | --- | --- |
 | Windows x64 | Open the portable executable. The target is Windows 10 1809 or later. Tested on Windows 11. |
 | Linux x86_64 | Allow the AppImage to run as a program in its file properties, then open it. The package includes its GTK runtime and supports GNOME and KDE Plasma. |
 
-If you use 0.3.5, update from the app on either platform. When the download finishes, select the restart button in the title bar. The Windows updater keeps your current file name and location.
+If you use 0.3.6, update from the app on either platform. When the download finishes, select the restart button in the title bar. The Windows updater keeps your current file name and location.
 
-**Stable release 0.3.6** · [Release notes](docs/releases/0.3.6.md#english) · [GitHub Releases](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.6) · [GitCode Releases](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/v0.3.6)
+**Stable release 0.3.7** · [Release notes](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.7#english) · [GitHub Releases](https://github.com/pandaligx/bing-wallpaper-lib/releases/tag/v0.3.7) · [GitCode Releases](https://gitcode.com/gcw_qWIjmve7/bing-wallpaper-lib/releases/v0.3.7)
 
 ## Live wallpapers and local videos
 
