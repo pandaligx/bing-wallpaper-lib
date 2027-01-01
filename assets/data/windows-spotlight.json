@@ -145,6 +145,7 @@
       "height": 2160,
       "markets": [
         "AU",
+        "CN",
         "SE"
       ],
       "title": "2,000 arches, infinite sky",
@@ -173,11 +174,12 @@
     {
       "id": "spotlight-5b2725d256a470e2a7942b218b7410c109df48388d4047c40bf9c36c90cab06a",
       "date": "2026-12-18",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0c1e023a-1a80-995b-8975-7fd06ecb1519_desktop-b027_ds_seattleskyline_gettyimages-2054239183_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e3918394-485b-1de8-b481-743e377b085c_desktop-b027_ds_seattleskyline_gettyimages-2054239183_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "DE",
         "FR",
         "KR",
         "US"
@@ -410,6 +412,7 @@
         "GB",
         "IN",
         "KR",
+        "NZ",
         "US"
       ],
       "title": "Topographical triplets",
@@ -1004,12 +1007,13 @@
     {
       "id": "spotlight-cb45792ca8d9ba5770efda1a78253d78022c6949e83ac9b959f8194ff96cc90d",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a40a7bbf-33df-9cdc-d64f-d3e48e46fd2b_desktop-b024_ds_dunlucecastle_gettyimages-659437730_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e5e39a0f-6467-1714-8ccb-989f4348c006_desktop-b024_ds_dunlucecastle_gettyimages-659437730_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
         "NL",
+        "NZ",
         "SE",
         "US"
       ],
@@ -1811,7 +1815,7 @@
     {
       "id": "spotlight-7e81c7bd4655728135f0fa0d21d45a4ba864db18af4773a2469916c40b0ab0cd",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/10e50480-004d-0a8a-5452-e0032b5f1760_desktop-b027_ds_urepelfrance_gettyimages-1328325405_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f28650db-2815-50c6-0147-30c00063b710_desktop-b027_ds_urepelfrance_gettyimages-1328325405_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -1902,6 +1906,7 @@
         "CN",
         "ES",
         "GB",
+        "IN",
         "KR",
         "MX",
         "NL",
@@ -1982,6 +1987,7 @@
         "BR",
         "CN",
         "FR",
+        "NZ",
         "US",
         "ZA"
       ],
@@ -2427,7 +2433,7 @@
       "title": "Negócio de risco",
       "description": "Corral del Risco é uma faixa litorânea selvagem e rochosa perto de Punta de Mita, uma cidade turística na costa do Pacífico mexicano. Esta vista aérea captura a beleza natural do litoral, com as ondas quebrando em pedregulhos moldados por séculos de erosão. A área faz parte da Riviera Nayarit, conhecida pela biodiversidade, resorts de luxo e vilas de pescadores tradicionais. As pilhas de rochas aqui são remanescentes de antigos fluxos de lava, e as águas ao redor são cheias de vida marinha, tornando esta uma área famosa para mergulho com snorkel e cilindro. Se preferir ficar em terra firme, Punta de Mita está localizada em uma península que oferece vistas panorâmicas da Baía de Banderas e das Ilhas Marietas.",
       "copyright": "© Marek Bubenik / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/29fafa48-9ea2-0aaf-cdcb-ee185057fd8d_desktop-b022_ds_corraldelriscomexico_gettyimages-1255943530_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9d384f5f-fe9a-5200-43bc-8126c6a851cd_desktop-b022_ds_corraldelriscomexico_gettyimages-1255943530_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3008,10 +3014,11 @@
       "title": "'Who' you laughing at?",
       "description": "Seems like this snowy owl thinks you're quite the hoot. Whether it's having a chuckle or a yawn, this wise flyer is right at home pretty much anywhere there's a chill in the air. While most common in snow-prone places like Canada, Russia, and Scandinavia, snowies have been spotted wintering as far south as the Gulf Coast of the United States. In addition to being well-traveled, these birds are notably long-lived: The oldest known wild specimen, originally banded in Massachusetts in the 1990s, was last seen at the ripe avian age of 23.",
       "copyright": "© Vicki Jauron, Babylon and Beyond Photography / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5c569481-495a-66d8-3f77-8d9dd555949e_desktop-b024_ds_snowyowlny_gettyimages-955706804_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/eeb366ae-f5b6-16ad-2ea1-26c85c103c73_desktop-b024_ds_snowyowlny_gettyimages-955706804_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "CA",
         "CN",
         "GB",
@@ -3428,6 +3435,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "IN",
         "KR",
         "US"
       ],
@@ -3600,7 +3608,8 @@
       "height": 2160,
       "markets": [
         "CN",
-        "DE"
+        "DE",
+        "NZ"
       ],
       "card": "ffeddd4a5628e378dd18e9188c951557ff1639c1b01e8651b01176ce09fce53b"
     },
@@ -4876,13 +4885,14 @@
       "title": "鱼儿要小心",
       "description": "鲜亮的羽翼和精准的捕猎技巧，使得翠鸟科鸟类成为全球观鸟者的最爱。普通翠鸟遍布欧洲、亚洲和北非，常常如同蓝色电光般一闪而过，俯冲捕捉水中猎物。在静息时 - 比如这只摄于德国的个体 - 翠鸟通常会一动不动地栖于水面上方，耐心地搜寻游鱼踪迹。如果根本看不到翠鸟的身影，可能意味着生态系统出现了问题：翠鸟对水质高度敏感，因此被视为指示物种。",
       "copyright": "© Photo Art / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/33c3ca8c-63b3-f264-5ee9-a34964b39665_desktop-b023_ds_kingfishergermany_gettyimages-1352980505_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/544b22a1-80a4-ee64-0c21-3cc1a9b43740_desktop-b023_ds_kingfishergermany_gettyimages-1352980505_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
         "CA",
         "CN",
+        "DE",
         "JP",
         "NL",
         "NO",
@@ -5393,7 +5403,7 @@
       "title": "暮色中的圆顶大教堂",
       "description": "米兰大教堂 (Milan Cathedral) 的建造耗时 600 多年，而正如这张暮色中的意大利第二大城市的照片所示，这里的修缮工作从未真正停止。21 世纪以来，这座被米兰居民亲切称为圆顶大教堂 (Duomo) 的建筑进行了大规模整修，从内部到外部无一不包，而外部修复是在大量脚手架的辅助下完成的。大部分修缮资金来自捐赠，其中一项计划允许当地人、企业甚至痴迷的游客“认领”大教堂 135 座尖塔中的一座。",
       "copyright": "© Simone Simone / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/1c2b97b5-8b1b-247e-dd5d-7d1b3f06e383_desktop-b026_ds_duomonightmilan_gettyimages-1159241371_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/92601835-7832-9aee-6134-b4e93c2d20c9_desktop-b026_ds_duomonightmilan_gettyimages-1159241371_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5412,7 +5422,7 @@
       "title": "不断变化的海岸",
       "description": "即使你曾幸运地造访过这个偏远之地，你可能也未必能从这张航拍图中立刻认出它，因为索塔文托海滩会在潮汐的作用下不断变化着形态。当海洋潮水达到最高水位时，前景中的平坦沙洲会隐没于波涛之下，但当潮水退至极低时，它们又会“生长”成一条绵延约 10 公里的沙滩海岸。因此，虽然富埃特文图拉岛的西南端到处都是广阔的沙滩和碧蓝的浅海，但你永远也不会看到这座加那利群岛地标呈现出完全相同的模样。",
       "copyright": "© Reinhard Schmid / Huber / eStock Photo",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2a683369-8925-b06c-ef36-302700532115_desktop-b020_ds_sotaventofuerteventura_estockphoto_2500-325114-01_rm_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8db29ff0-95df-4d11-b36f-4da194299c42_desktop-b020_ds_sotaventofuerteventura_estockphoto_2500-325114-01_rm_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5613,13 +5623,14 @@
       "title": "十三掌高且俊朗不凡",
       "description": "这匹精神俊朗的冰岛马正驻足入镜，很难一眼看出它的体型：这个品种只比小型矮马略大一点，通常仅有 13 至 14 掌高。公元 870 年左右，首批拓荒者从欧洲大陆迁居冰岛，带来了矮小壮实的役用牲畜帮助他们开垦土地——这就是如今冰岛马的祖先，历经数代恶劣环境和繁重劳作的锤炼。作为冰岛境内唯一允许饲养的马种，这些小巧而强健的“大力士”数量相当可观：约有 8 万匹，在这个人口稀少的北欧国家，相当于每 5 人就拥有一匹马。",
       "copyright": "© Isignstock Contributors / Ingram Publishing / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/57f41a92-dfab-1feb-c020-83aff8f48676_desktop-b027_ds_icelandichorsecloseup_superstock_1525-26897674_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a4d82865-60d9-0530-59a9-bd83b36ed25f_desktop-b027_ds_icelandichorsecloseup_superstock_1525-26897674_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
         "BR",
         "CN",
+        "DE",
         "IN",
         "IT"
       ],
@@ -5746,12 +5757,13 @@
       "title": "鸭子与深湖",
       "description": "这些列队巡游的鸭子是聚集在太浩湖的众多水禽的一部分，由于湖水深邃且蓄水量巨大，即使在冬季也不会完全结冰。在这片浩瀚的高山湖泊上，还能看到许多人群：有扬帆航行的，有游泳的，有钓鱼的，还有各种自然爱好者。在湖畔，徒步爱好者成群结队沿着步道跋涉，老饕享受着美食佳肴，赌客则在湖边赌场里碰运气。每年冬天，即便位于两个较为温暖的州（加利福尼亚州和内华达州）之间，这片高海拔地区也会化作粉雪天堂，吸引着滑雪者、单板滑雪者甚至雪圈玩家前往。",
       "copyright": "© John Doornkamp / Design Pics",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/92b1012b-fb17-4f54-3ff3-43c8bd3df814_desktop-b019_ds_laketahoesunset_designpics-1822030_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0055ff71-684e-b37e-9369-b503fdb4f240_desktop-b019_ds_laketahoesunset_designpics-1822030_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "HK",
+        "IN",
         "IT",
         "ZA"
       ],
@@ -6461,6 +6473,7 @@
       "height": 2160,
       "markets": [
         "AT",
+        "BE",
         "CN",
         "ES",
         "GB",
@@ -6549,13 +6562,14 @@
       "title": "Here's your bill",
       "description": "Among flying birds, the Australian Pelican definitely punches with the heavyweight class, with the biggest males reaching up to 28 pounds. This Down Under pelican variety also boasts a humongous honker, holding the record among all birds for longest bill—the proboscis that won top prize measured at 20 inches long. The bulky beak is a tool of the bird's trade: Like other pelicans, Aussies use the giant pouch on their bill for fishing, either diving to scoop up prey or using their pouch as a sort of dragnet, trawling for fish and crustaceans while wading the shallows.",
       "copyright": "© Dale Allman Photography / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/2d91beb6-863c-82d5-3f2c-f4246706cf93_desktop-b027_ds_australianpelican_gettyimages-91127944_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3df9d281-a91e-7204-a02d-771467757eb2_desktop-b027_ds_australianpelican_gettyimages-91127944_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CA",
         "CH",
         "CN",
+        "DE",
         "IN",
         "US"
       ],
@@ -7635,6 +7649,7 @@
       "height": 2160,
       "markets": [
         "AT",
+        "BE",
         "HK",
         "IT",
         "MX",
