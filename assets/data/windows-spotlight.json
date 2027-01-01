@@ -756,13 +756,14 @@
     {
       "id": "spotlight-a962d1222b58a8055c1395f59b88e3ce3f921c14d68606193c694d8bae6e7695",
       "date": "2026-12-14",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/18a95827-249f-bde4-0931-dae021b9c6c2_desktop-b027_ds_kasprowywierchpoland_gettyimages-2172792677_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/fd3776d2-0406-86cd-b0ae-11dd82e00d5e_desktop-b027_ds_kasprowywierchpoland_gettyimages-2172792677_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
         "CH",
         "CN",
+        "NL",
         "US"
       ],
       "title": "Poland panorama",
@@ -773,7 +774,7 @@
     {
       "id": "spotlight-7ffb5ade5322eb2681e100431bd1c2de2d646fbe89cd3c4c7b6cd6d3a98adcb0",
       "date": "2026-12-14",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/381ed7eb-6c3b-64a7-cb43-6f2a013e0ebf_desktop-b024_ds_fredvangbridgenorway_gettyimages-1154384324_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/44204f89-7f05-db37-5091-b433d5a631e2_desktop-b024_ds_fredvangbridgenorway_gettyimages-1154384324_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -1263,10 +1264,11 @@
     {
       "id": "spotlight-0c9de5ea5fd6dc59d81cd6133f29a9f070234cc366da3a10ce886a784bc6b1f6",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/04b4655d-d10b-8d65-a7ca-50556a6e5ef2_desktop-b026_ds_cameronhighlands_superstock_6188-64717902_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a4492c6c-b1bf-bf9f-5efa-502ab24c3b86_desktop-b026_ds_cameronhighlands_superstock_6188-64717902_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CH",
         "CN",
         "ES",
         "GB",
@@ -1352,7 +1354,7 @@
     {
       "id": "spotlight-f7816e399595f850094fd20f2cef7618c13ff669e0bc3af87220e83714cdf963",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9671c262-3a7c-c43f-e9ea-77759a357b47_desktop-b027_ds_suzhouchina_gettyimages-860109120_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ef3d4cd1-1826-b900-0fa7-e5c9661558fa_desktop-b027_ds_suzhouchina_gettyimages-860109120_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -1709,6 +1711,7 @@
         "BE",
         "CN",
         "KR",
+        "NL",
         "US"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
@@ -2925,7 +2928,7 @@
       "title": "Wet and wild",
       "description": "The southwesternmost stretch of the Indian subcontinent has been known as the Malabar Coast for more than a millennium. Crossing four modern Indian states (including this one, Kerala), the beachy strip between the Western Ghats mountain range and the frothy Indian Ocean is one of the wettest parts of the country, and the first to receive monsoon rains each year. The extreme seasonal weather powers the Western Ghats' rich rainforests, home to 30% of all plant and animal species found in India—including more than 300 threatened ones. Another regional rarity: a special coffee variety known as Monsooned Malabar. These coffee trees are exposed to heavy rain and winds for months, resulting in a swollen, pale bean with almost no acidity.",
       "copyright": "© Anantha Krishnan / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/9c0d65da-7cbd-8311-e491-5b6c627272b2_desktop-b021_ds_keralaindiacoast_gettyimages-1425265015_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c87fe7e5-beb0-1803-7358-1c7ceb8dfebd_desktop-b021_ds_keralaindiacoast_gettyimages-1425265015_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3218,6 +3221,7 @@
       "height": 2160,
       "markets": [
         "CA",
+        "CN",
         "DE",
         "HK",
         "IT",
@@ -3520,6 +3524,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "BR",
         "CA",
         "CN",
@@ -3618,7 +3623,8 @@
       "markets": [
         "CN",
         "DE",
-        "NZ"
+        "NZ",
+        "US"
       ],
       "card": "ffeddd4a5628e378dd18e9188c951557ff1639c1b01e8651b01176ce09fce53b"
     },
@@ -5247,11 +5253,12 @@
       "title": "Peninsular paradise",
       "description": "When it comes to road tripping in this part of southern Thailand, the buck stops on the other side of that distant, rocky outcrop jutting into the sea. Thanks to those impassable crags, traffic here on the Railay Peninsula is limited to boats—usually scrappy long-tail boats hired from nearby cities. Though a bit hard to reach, Railay is beloved by beachgoers and enjoys a devoted following among rock climbers, so the peninsula is often abustle despite its isolation.",
       "copyright": "© Tuul & Bruno Morandi / The Image Bank / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b2b347c3-ab43-1a22-43cc-7c95ce5e6382_desktop-b019_ds_railaybeachthailand_gettyimages-483582293_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3f7f4573-0817-f8cb-be1b-5c14b4443ee6_desktop-b019_ds_railaybeachthailand_gettyimages-483582293_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
+        "CN",
         "ES",
         "IN",
         "TW",
@@ -6334,6 +6341,7 @@
         "BR",
         "DE",
         "IN",
+        "NL",
         "NZ",
         "SE",
         "US",
@@ -6429,6 +6437,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "CN",
         "IT",
         "MX",
@@ -7129,6 +7138,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "AU",
         "BE",
         "CN",
         "HK",
@@ -7664,7 +7674,7 @@
       "title": "Windows 焦點",
       "description": "直接透過桌面上的圖片探索世界。深入了解今天的背景影像，或換一張新的。",
       "copyright": "© Nick Brundle Photography / Moment / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8c4cb77b-3a4c-2078-f4e2-c24ed4f15112_desktop-b025_ds_hallstattaustria_gettyimages-1339878012_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/202815aa-3799-12c2-7697-e612b6dcd405_desktop-b025_ds_hallstattaustria_gettyimages-1339878012_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
