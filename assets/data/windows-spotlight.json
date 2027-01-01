@@ -104,7 +104,7 @@
     {
       "id": "spotlight-5a61223a0daa88da90ed03615dd10497c54c89cb3750a544c57a7daad5c1a876",
       "date": "2026-12-21",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f30701aa-ae90-337a-ec8b-952eff334ef5_desktop-b025_ds_bengkuluindonesia_gettyimages-1474248042_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/84689173-b360-210c-22bc-1d8a82d33a02_desktop-b025_ds_bengkuluindonesia_gettyimages-1474248042_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -634,7 +634,8 @@
         "FR",
         "JP",
         "MX",
-        "US"
+        "US",
+        "ZA"
       ],
       "title": "« L’île magique »",
       "description": "À cheval entre l’île de Santa Catarina et le continent noyé au loin dans les nuages, Florianópolis, dans le sud-est du Brésil, compte plus d’un million d’habitants. Avec plus de 40 plages, cette « île magique » a été une destination touristique populaire pour de nombreuses générations de Sud-Américains. Mais le reste du monde rattrape rapidement son retard : Florianópolis se classe aujourd’hui régulièrement parmi les 5 villes brésiliennes accueillant le plus de visiteurs internationaux. Célèbre centre de surf, la région offre également une multitude d’autres plaisirs sportifs, comme le parapente ou le VTT.",
@@ -847,6 +848,7 @@
       "markets": [
         "CN",
         "IT",
+        "MX",
         "US"
       ],
       "title": "花团锦簇的盛景",
@@ -952,6 +954,7 @@
         "BR",
         "CN",
         "GB",
+        "JP",
         "NL",
         "US"
       ],
@@ -1273,13 +1276,14 @@
     {
       "id": "spotlight-09bf41aa5ef4e4d00e1e3e29ba42bfd6fde1d03c6364211af3d3ae78b04cc3fe",
       "date": "2026-12-13",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5396fdf1-cca5-21c2-0eae-a01b972e166a_desktop-b018_ds_hairywoodpecker_gettyimages-1820622850_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/eeee4b96-093c-89dd-49d9-c39f5bc3c5cf_desktop-b018_ds_hairywoodpecker_gettyimages-1820622850_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BR",
         "CN",
         "GB",
+        "IT",
         "JP",
         "KR",
         "NO"
@@ -2268,6 +2272,7 @@
         "AT",
         "AU",
         "GB",
+        "JP",
         "MX",
         "NO",
         "US"
@@ -2460,7 +2465,8 @@
       "markets": [
         "CN",
         "NL",
-        "US"
+        "US",
+        "ZA"
       ],
       "card": "c9bf974f81ac5f66c8453b1b55fad7cb67125f3ac829241fa439f40d5f69862b"
     },
@@ -2750,7 +2756,8 @@
       "markets": [
         "BR",
         "FR",
-        "US"
+        "US",
+        "ZA"
       ],
       "card": "c9bf974f81ac5f66c8453b1b55fad7cb67125f3ac829241fa439f40d5f69862b"
     },
@@ -3425,7 +3432,7 @@
       "title": "A teal-tinted tweeter",
       "description": "Tanagers are the second-largest bird family in the world, making up about 4% of all bird species, but most types of tanager are endemic to particular regions of Central and South America. The green-headed tanager's only home is here in the Atlantic Forest, a vast bioregion stretching from Brazil into corners of Paraguay and Argentina. Thanks in part to protected reserves and corridors, birdwatchers can spot these dazzling flyers throughout the forest—often even in city parks and gardens.",
       "copyright": "© Glenn Bartley / All Canada Photos / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/fb49399c-bb2a-99b6-1e28-c5e710462689_desktop-b023_ds_greenheadedtanager_superstock_1990-12335279_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3e779485-a1f8-ff5e-32b2-65d71d038b9b_desktop-b023_ds_greenheadedtanager_superstock_1990-12335279_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3434,6 +3441,7 @@
         "DE",
         "ES",
         "GB",
+        "IT",
         "MX",
         "NL",
         "US"
@@ -3741,11 +3749,12 @@
       "title": "Rocky Portknockie",
       "description": "Pareidolia is the term for noticing familiar faces and shapes in natural phenomena, and it comes up often in the naming of rock formations like this one off Portknockie, Scotland. This 50-foot chunk of quartzite poking above the North Sea waves is said to look like the very tip of a violin bow, lending it the name Bow Fiddle Rock. And what about 'Portknockie'? That naming history is a little less straightforward: The Gaelic word chnocaidh, meaning hill, became 'knockie' through anglicization.",
       "copyright": "© abzee / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b1d7bd51-1f1e-6f1d-8d53-e34746b2070b_desktop-b024_ds_bowfiddlerockscotland_gettyimages-143922706_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a707a446-0a38-8e32-7439-9e10d6b6fbe8_desktop-b024_ds_bowfiddlerockscotland_gettyimages-143922706_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
+        "IT",
         "US",
         "ZA"
       ],
@@ -3814,7 +3823,7 @@
       "title": "轮子？谁还用得上？",
       "description": "天空常年阴霾，山丘光秃秃没有树木，五彩斑斓的滨海小屋错落其间 - 这片岛屿地区明明远在斯堪的纳维亚半岛 (Scandinavia) 以南，却自带浓郁北欧格调。这里是德国赫尔戈兰群岛 (Heligoland)，约 1,300 名居民全都聚居在主岛上。拉远视角，整座岛屿仿佛被劈成两半：镜头下的这一侧是缓坡山丘，而岛屿西侧则是垂直坠入北海的陡峭绝壁。算上东部无人居住但用作机场的迪讷岛 (Düne)，赫尔戈兰总面积仅 4.1 平方公里，是徒步爱好者的天堂：除了少量应急车辆和骑单车巡逻的警察外，全岛禁止一切轮式交通，完全步行化。",
       "copyright": "© Frans Sellies / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/bd8972b1-ff86-e5bd-859c-0cf6de6f1cde_desktop-b027_ds_heligolandgermany_gettyimages-2211326256_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b3591159-b460-4f5a-60f4-672b22f5abe8_desktop-b027_ds_heligolandgermany_gettyimages-2211326256_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -5342,6 +5351,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "CN",
         "HK",
         "IN",
         "NL",
@@ -6547,13 +6557,14 @@
       "title": "条纹科学",
       "description": "为什么斑马有条纹？科学给出的答案丰富多样。最初人们认为，条纹能让斑马在稀树草原（比如坦桑尼亚的这片草原）高高的草丛中伪装自己。但其他研究表明，条纹还可以迷惑捕食者，减少阳光辐射对斑马的影响，甚至还能驱赶昆虫。可以确定的是：条纹能帮助我们辨别斑马物种（比如腹部条纹是图中格兰特斑马的特点），甚至还能辨别个体，因为每只斑马的条纹图案就像人类指纹一样独一无二。",
       "copyright": "© Gary van Eijk / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f9151e49-2105-dc6f-4b76-b51074f33d79_desktop-b023_ds_grantszebra_gettyimages-1475579427_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a017629f-cae3-372f-61c0-500e4f8860f8_desktop-b023_ds_grantszebra_gettyimages-1475579427_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
         "CN",
         "FR",
+        "MX",
         "NL"
       ],
       "card": "4ddc1befebc45c45c4d0094b890033f6d65e840e9c46d30746a8468cdde251e2"
@@ -7442,7 +7453,8 @@
         "IN",
         "JP",
         "NO",
-        "US"
+        "US",
+        "ZA"
       ],
       "card": "46e4bd1df237aa36c7d960b4c6ad77f8d86ba7a8186be362ba87780a965ad34b"
     },
@@ -7476,6 +7488,7 @@
         "AU",
         "CH",
         "CN",
+        "IT",
         "KR",
         "NO",
         "NZ",
@@ -7670,6 +7683,7 @@
         "BE",
         "CN",
         "IT",
+        "MX",
         "ZA"
       ],
       "card": "46e4bd1df237aa36c7d960b4c6ad77f8d86ba7a8186be362ba87780a965ad34b"
@@ -7744,6 +7758,7 @@
         "DE",
         "FR",
         "HK",
+        "JP",
         "NO",
         "US"
       ],
