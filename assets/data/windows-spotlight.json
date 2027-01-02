@@ -497,7 +497,9 @@
         "CH",
         "CN",
         "IN",
+        "KR",
         "NO",
+        "TW",
         "US"
       ],
       "title": "Windows-søkelyset",
@@ -831,7 +833,7 @@
     {
       "id": "spotlight-5234bacdc53bfe757fef3f8e25edcb7e2909aebc2f75028fe20d7270adf11192",
       "date": "2026-12-14",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/153d3a59-9367-5d12-9449-cf338090182c_desktop-b026_ds_parinacotabolivia_superstock_1525-26410520_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/15a3a800-b9e1-c5ef-1deb-fd6ed54e1f9e_desktop-b026_ds_parinacotabolivia_superstock_1525-26410520_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -839,7 +841,8 @@
         "CH",
         "ES",
         "IN",
-        "TW"
+        "TW",
+        "US"
       ],
       "title": "A cloud-crowned crater",
       "description": "Known for its symmetry and smooth snowcap, the volcanic cone called Parinacota is seen beneath billowy lenticular clouds in this soft-glow shot. Along with its neighbor peak Pomerape, Parinacota is part of the short Nevados de Payachatas chain marking the border of Bolivia and Chile. Volcanoes abound here in the Andes, numbering around 150 and divided into four distinct zones. Along with the Central Volcanic Zone that includes Parinacota, the Northern Zone covers the volcanoes of Ecuador and Colombia, and the Southern and Austral Zones straddle the long, squiggly border of Chile and Argentina.",
@@ -1473,7 +1476,7 @@
     {
       "id": "spotlight-d098abb5e9c96dae2e4d734cb951a5cd1f7e3976c8e5c1f6d256d629c5094ffa",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/96634096-30eb-4b3d-8d9d-95d7b8cda0d7_desktop-b019_ds_portageglacieralaska_designpics-34532178_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/27bdf11d-d1dc-936e-8a69-d6d06c112558_desktop-b019_ds_portageglacieralaska_designpics-34532178_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -2794,11 +2797,12 @@
       "title": "Watercolor wilderness",
       "description": "This overview of sprawling tidal flats in Derby, Australia, is one of countless finely detailed images available in the Microsoft Planetary Computer. This vast, cloud-powered database lets scientists see a whole timeline of crisp satellite captures and environmental data for any location in the world. By analyzing this data, scientists can explore better ways to manage resources and combat climate change. Here in northwestern Australia, for example, a scientist might observe changes in the coastline over time to track effects of the region's 40-foot tides—the highest on the continent.",
       "copyright": "© Copernicus Sentinel Data 2025",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/d8b91b6d-43ea-380f-590f-16da9f6ef155_desktop-b019_ds_mpcderbyaustralia2_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/52baa240-e339-9156-a024-2c0221661d9c_desktop-b019_ds_mpcderbyaustralia2_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "ES",
+        "GB",
         "IT",
         "US"
       ],
@@ -3019,6 +3023,7 @@
         "CN",
         "KR",
         "NZ",
+        "TW",
         "US"
       ],
       "card": "c9bf974f81ac5f66c8453b1b55fad7cb67125f3ac829241fa439f40d5f69862b"
@@ -3712,13 +3717,14 @@
       "title": "辫状水域上的桥梁",
       "description": "Markarfljót 河蜿蜒流经冰岛南部高地，在火山平原上冲刷出一条辫状河道。这张鸟瞰图捕捉到了这条河的众多汊道，以及横跨在其上的桥梁，桥址靠近名为索斯莫克 (Þórsmörk) 的偏远山谷 - 此地以北欧神话中的雷神托尔 (Thor) 命名。Markarfljót 河由冰川融水供水，两侧是崎岖的地形，既是自然奇观，也是串联起冰岛壮丽地貌的至关重要的纽带。穿过这座桥的游客通常会前往塞里雅兰瀑布 (Seljalandsfoss)，该瀑布从一个洞穴口倾泻而下，那些敢于冒险进入洞内的人将欣赏到令人惊叹的壮丽美景。",
       "copyright": "© HRAUN / E+ / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/0dd24dc0-6ed9-1697-e511-b942fa698051_desktop-b022_ds_markarfljotriveraerial_gettyimages-1071052284_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/3c56362b-a3cd-0e55-fc00-fd474c4c201a_desktop-b022_ds_markarfljotriveraerial_gettyimages-1071052284_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CN",
         "ES",
         "JP",
+        "KR",
         "NO",
         "SE",
         "US",
@@ -5164,7 +5170,7 @@
       "title": "Sailing into sunset",
       "description": "Check out the western coast of Türkiye on a map (or chart, if you happen to be on a boat) and you'll find a long, tangled line defined by countless promontories and peninsulas. Additionally, the adjacent Aegean Sea is specked with numerous islands, making for a mélange of straits, channels, inlets, and bays that's a playground for sailors. Our photo subject, sailing westward into the sunset, is on course for an international journey: Most of the larger islands in these parts belong not to Türkiye but its seaward neighbor Greece.",
       "copyright": "© Anton Petrus / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/903d7716-8753-d7a3-2a94-2cf2d76a9da2_desktop-b025_ds_marmaristurkiye_gettyimages-1477994342_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/56961aa7-2db7-e0e7-83ab-9cea73719c20_desktop-b025_ds_marmaristurkiye_gettyimages-1477994342_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -6311,7 +6317,7 @@
       "title": "Windows Spotlight",
       "description": "Utforska världen i bilder på din egen dator. Läs mer om dagens bakgrundsbild eller välj en annan.",
       "copyright": "© Addictive Creative / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f7a89f38-3b38-ba42-1880-2b277b17cd56_desktop-b023_ds_clownfishphilippines_shutterstock_offset_2023788884_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/50a2f2d5-48b5-db7c-094a-7242eb83b00b_desktop-b023_ds_clownfishphilippines_shutterstock_offset_2023788884_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -6409,7 +6415,7 @@
       "title": "Lake or spelling test?",
       "description": "More than 400 lakes lurk in the rugged folds of Bolivia's stark Andean topography, and if their sheer numbers weren't tough enough to keep track of, their many names are liable to bamboozle the unprepared traveler. This lake's name is variously written as Huayna Khota, Chojña Qota, Ch'uxña Quta, and a variety of spellings in between. For place names in Bolivia, this is a common phenomenon: Officially styled as the Plurinational State of Bolivia, the nation constitutionally enshrines dozens of Indigenous tongues and dialects as languages of the law.",
       "copyright": "© Alfredo Santamaria / 500px / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/110a1cf7-6d5a-9aca-e820-69f2f7e8e49d_desktop-b022_ds_huaynakhotabolivia_gettyimages-1506077256_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/f1800edf-92f3-fdd5-6562-ec16141bdf05_desktop-b022_ds_huaynakhotabolivia_gettyimages-1506077256_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -6418,6 +6424,7 @@
         "ES",
         "IN",
         "JP",
+        "KR",
         "NL",
         "NO",
         "SE",
@@ -6804,6 +6811,7 @@
       "markets": [
         "CN",
         "FR",
+        "GB",
         "MX",
         "NL",
         "TW",
@@ -6848,6 +6856,7 @@
         "IN",
         "KR",
         "NZ",
+        "TW",
         "US"
       ],
       "card": "860aa9215d20a162c34d7f65ec80c43e62570c5a628c2aaa8b3384a96a5fe521"
@@ -7331,6 +7340,7 @@
         "AU",
         "CN",
         "FR",
+        "GB",
         "HK",
         "MX",
         "US"
@@ -7503,6 +7513,7 @@
         "CN",
         "FR",
         "IN",
+        "KR",
         "NO",
         "US"
       ],
