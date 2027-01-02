@@ -10,7 +10,8 @@
       "markets": [
         "BE",
         "CA",
-        "CN"
+        "CN",
+        "NZ"
       ],
       "title": "A perfect Pismo pit stop",
       "description": "If you're road tripping between San Francisco and Los Angeles, the quickest route is a long, inland stretch of I-5, but where's the fun in that? If you've got all day, the scenic route is the way to go – 800 kilometres of the beautiful Pacific Coast Highway connect the two biggest urban centres in the US state of California. Roadside attractions vary from Big Sur's stunning seaside cliffs to the dozens of charming beach communities lining the coast at sea level. This low-tide shot was taken at Eldwayen Ocean Park in the town of Pismo Beach, just a few blocks off the storied highway.",
@@ -20,11 +21,12 @@
     {
       "id": "spotlight-c9c75ada32bbdfe32d58dfdb5ad79d7a2b2aefc70ba928fc7d054f1421bb32eb",
       "date": "2026-12-24",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/39d1e181-4ba5-f264-043f-54ca0b0dfec5_desktop-b023_ds_flamingosizmir_gettyimages-1275764822_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ad175f4c-19f8-5e0d-5d93-b57cc5633eaf_desktop-b023_ds_flamingosizmir_gettyimages-1275764822_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
+        "DE",
         "HK",
         "TW"
       ],
@@ -1335,6 +1337,7 @@
         "FR",
         "JP",
         "KR",
+        "NZ",
         "TW",
         "US"
       ],
@@ -1441,7 +1444,7 @@
       "title": "Windows 焦點",
       "description": "直接透過桌面上的圖片探索世界。深入了解今天的背景影像，或換一張新的。",
       "copyright": "© Artie Photography (Artie Ng) / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/b16d8954-6815-3e35-1e7f-95e15deef432_desktop-b024_ds_angkorwatdetail_gettyimages-523345872_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/62c443df-fcba-9e9f-0a29-b5c4e5bcfe5e_desktop-b024_ds_angkorwatdetail_gettyimages-523345872_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -1451,6 +1454,7 @@
         "IT",
         "NL",
         "NO",
+        "NZ",
         "SE"
       ],
       "card": "321d2deae8f2e93e28ef3f21ad8e5adae43b464ab839f8e6ecb8f64e7907fba5"
@@ -1909,13 +1913,14 @@
       "title": "Windows-søkelyset",
       "description": "Utforsk verden i bilder direkte fra skrivebordet. Finn ut mer om dagens bakgrunnsbilde, eller velg et nytt.",
       "copyright": "© I am happy taking photographs. / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/26bb84a6-767c-d142-4721-2567525380aa_desktop-b020_ds_dragonflyloosestrife_gettyimages-1435491821_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e960d752-7dac-eb53-c25a-2758e82db5f1_desktop-b020_ds_dragonflyloosestrife_gettyimages-1435491821_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BE",
         "BR",
         "CN",
+        "DE",
         "ES",
         "GB",
         "IN",
@@ -1972,13 +1977,14 @@
     {
       "id": "spotlight-66561e6fca7f788bc101664cc7bfcb2f7f89a2be9c0a458080b6d52d2cd3427c",
       "date": "2026-12-12",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/17b683df-7c58-cd61-3cbb-2a6bcf21f2b2_desktop-b025_ds_floatplanealaska_superstock_5514-65786210_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8a290ea0-84db-e5c4-002d-504643ff27a2_desktop-b025_ds_floatplanealaska_superstock_5514-65786210_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "BR",
         "CA",
         "CN",
+        "DE",
         "ES",
         "FR",
         "HK",
@@ -2057,6 +2063,7 @@
       "height": 2160,
       "markets": [
         "CN",
+        "DE",
         "ES",
         "FR",
         "NL",
@@ -2408,6 +2415,7 @@
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "CH",
         "CN",
         "DE",
@@ -2709,11 +2717,12 @@
       "title": "Peaks of Paraguay",
       "description": "What's in a name? In this case, a lot of the letter Y. The Ybytyruzú mountain range gets its name from Guarani, an indigenous language with 6.5 million speakers that's one of two official ones here in Paraguay. 'Ybyty' means mountain and 'ruzú' means big, and the name 'Big Mountains' is relatively accurate: Cerro Tres Kandú, the highest point in Paraguay, rises within the Ybytyruzú. While not an especially lofty peak at 2,762 feet, it's impressively prominent against the low plains that abut the range.",
       "copyright": "© Jan-Schneckenhaus / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/79e3eff1-fe5a-7005-f3db-0ca872be2457_desktop-b019_ds_ybytyruzuparaguay_gettyimages-1435114995_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/c62a8891-a461-75a8-f3bb-b9a13ff66f5e_desktop-b019_ds_ybytyruzuparaguay_gettyimages-1435114995_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AU",
+        "BE",
         "US"
       ],
       "card": "c9bf974f81ac5f66c8453b1b55fad7cb67125f3ac829241fa439f40d5f69862b"
@@ -2964,6 +2973,7 @@
         "CN",
         "ES",
         "GB",
+        "IN",
         "KR",
         "SE",
         "US"
@@ -3380,7 +3390,7 @@
       "title": "田园诗般与世隔绝的美景",
       "description": "你可能会认为，如此令人惊叹的美景会被游客挤得水泄不通，但拉拉里亚海滩有一道进入壁垒：爱琴海。这个引人瞩目的地方与世隔绝，意味着你需要租船或乘船才能抵达，因此与斯基亚索斯岛上的 60 多个海滩相比，前往拉拉里亚海滩可能颇为麻烦。即便如此，由于拥有著名的岩石拱门和宁静的碧蓝海水，拉拉里亚海滩依然是这个希腊小岛的必游景点之一。",
       "copyright": "© SHansche / iStock / Getty Images Plus",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/8c023fc5-2618-78a4-482b-1bb301f6ae5e_desktop-b018_ds_lalariabeachgreece_gettyimages-1904348386_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/a801311d-f625-d539-8805-c6f0cf6cc5a5_desktop-b018_ds_lalariabeachgreece_gettyimages-1904348386_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
@@ -3543,6 +3553,7 @@
         "CA",
         "CN",
         "HK",
+        "IN",
         "US"
       ],
       "card": "ffeddd4a5628e378dd18e9188c951557ff1639c1b01e8651b01176ce09fce53b"
@@ -3738,10 +3749,11 @@
       "title": "Stuff of dreams",
       "description": "Covering a sizeable chunk of New Mexico and stretching into each of the Four Corners states, the San Juan Basin is host to both the stunning geology of the present and incredible glimpses into the past. Here we see a slice of the Ah-Shi-Sle-Pah Wilderness known as the Valley of Dreams for its somewhat hallucinatory-looking hoodoos, similar to the strange forms in nearby Bisti/De-Na-Zin. The vast high desert basin has much to offer paleontologists and archaeologists alike: Here in Ah-Shi-Sle-Pah, prehistoric fossils (including a noted species of ankylosaurus named for the spot) have been unearthed, and nearby Chaco Canyon is a well-preserved window into the Pueblo culture that thrived in this region as early as the year 900.",
       "copyright": "© Robert Postma / Design Pics / SuperStock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/e60e2022-583e-1b5d-a59f-44e540fbbe40_desktop-b026_ds_valleyofdreamsnm_superstock_1889-60429295_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/dfd59071-bf5b-9049-ed79-1b1c4e3331e1_desktop-b026_ds_valleyofdreamsnm_superstock_1889-60429295_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
+        "BE",
         "CH",
         "CN",
         "ES",
@@ -4573,6 +4585,7 @@
         "BE",
         "CN",
         "ES",
+        "IN",
         "SE",
         "US"
       ],
@@ -4805,11 +4818,12 @@
       "title": "Sun's out, buttresses out",
       "description": "As Catedrais is one of the most beautiful and mysterious beaches in northern Spain. It's on the famous Camino de Santiago pilgrimage route and its official name is Aguas Santas (Holy Waters) beach. It's also known as As Catedrais because its arches, thought to have been carved by the action of salty water and wind over millions of years, look like the buttresses of a Catholic church. However, some geologists have argued that these arches and caves are not entirely natural but are the remains of an ancient Roman gold mine, and believe certain formations suggest they were created by humans rather than nature.",
       "copyright": "© Marco Bottigelli / Moment / Getty Images",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/ce0a0df9-90c7-4607-ea6c-005fbffe05c1_desktop-b021_ds_ascatedraisgalicia_gettyimages-1576504959_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/21403791-49ca-e7b1-18f1-ddaa0f12b99c_desktop-b021_ds_ascatedraisgalicia_gettyimages-1576504959_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "AT",
+        "BE",
         "CH",
         "CN",
         "GB",
@@ -6553,13 +6567,14 @@
       "title": "Harmoniser le trafic",
       "description": "Avec ses formes simples et ses lignes épurées, ce pont jeté sur la rivière Liffey porte justement le nom d’un écrivain qui s’exprimait dans une langue minimaliste pour produire un effet maximal. Le pont Samuel Beckett, un pont tournant à haubans, est l’un des plus de 20 ouvrages d’art reliant les parties nord et sud de Dublin. Son immense pilier en forme de harpe a été livré sur le chantier par barge en une seule pièce, « cordes » comprises. Cette forme aussi pratique qu’élégante est également un clin d’œil à un instrument qui est un symbole national de l’Irlande depuis plus de 800 ans.",
       "copyright": "© Norbert Tuzimek / Shutterstock",
-      "url": "https://res.public.onecdn.static.microsoft/creativeservice/5f9ac303-e958-58e3-8b24-6d7b90f7b693_desktop-b025_ds_samuelbeckettbridge_shutterstock_625919843_3840x2160.jpg",
+      "url": "https://res.public.onecdn.static.microsoft/creativeservice/6eab4d62-fd4e-22a6-13a0-aff0acff7f56_desktop-b025_ds_samuelbeckettbridge_shutterstock_625919843_3840x2160.jpg",
       "width": 3840,
       "height": 2160,
       "markets": [
         "CH",
         "CN",
         "FR",
+        "NZ",
         "SE",
         "US",
         "ZA"
@@ -7105,7 +7120,8 @@
         "GB",
         "IN",
         "KR",
-        "TW"
+        "TW",
+        "US"
       ],
       "card": "860aa9215d20a162c34d7f65ec80c43e62570c5a628c2aaa8b3384a96a5fe521"
     },
